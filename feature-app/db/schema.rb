@@ -216,6 +216,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_132022) do
     t.string "client_id", null: false
     t.string "client_name"
     t.jsonb "redirect_uris", default: [], null: false
+    t.datetime "metadata_fetched_at"
+    t.datetime "metadata_expires_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["client_id"], name: "index_cm_oauth_clients_on_client_id", unique: true

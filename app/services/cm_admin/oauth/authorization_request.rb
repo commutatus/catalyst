@@ -46,8 +46,8 @@ module CmAdmin
       attr_reader :base_url
 
       def validate
-        @client = CmOauthClient.find_by(client_id: params[:client_id]) if params[:client_id].present?
-        return fail!(:invalid_client, "Unknown client_id.") unless client
+        @client, metadata_error = find_client
+        return fail!(:invalid_client, metadata_error || "Unknown client_id.") unless client
         return fail!(:invalid_redirect_uri, "redirect_uri is not registered for this client.") unless redirect_uri_allowed?
         return fail!(:unsupported_response_type, "response_type must be code.") unless params[:response_type] == "code"
         return fail!(:invalid_request, "code_challenge is required (PKCE).") unless params[:code_challenge].to_s.match?(/\A[A-Za-z0-9\-_]{43}\z/)
@@ -55,6 +55,17 @@ module CmAdmin
 
         if params[:resource].present? && !CmAdmin::Mcp::Oauth.resource_matches?(params[:resource], base_url)
           fail!(:invalid_target, "resource must be #{CmAdmin::Mcp::Oauth.resource_url(base_url)}.")
+        end
+      end
+
+      def find_client
+        client_id = params[:client_id]
+        return [nil, nil] if client_id.blank?
+
+        if CmAdmin::Mcp::Oauth.client_metadata_documents_enabled? && CmAdmin::Oauth::ClientMetadataFetcher.metadata_url?(client_id)
+          CmOauthClient.find_or_refresh_from_metadata(client_id)
+        else
+          [CmOauthClient.find_by(client_id:), nil]
         end
       end
 

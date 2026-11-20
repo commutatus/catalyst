@@ -816,6 +816,7 @@ rails generate cm_admin:add_mcp_oauth
 **What it does:**
 
 - Creates the `create_cm_oauth_tables` migration (`cm_oauth_clients`, `cm_oauth_grants`, `cm_oauth_tokens`)
+- `cm_oauth_clients` holds both registered clients and clients identified by a Client ID Metadata Document, with `metadata_fetched_at` and `metadata_expires_at` tracking when a document was last fetched
 
 **Next steps:**
 
