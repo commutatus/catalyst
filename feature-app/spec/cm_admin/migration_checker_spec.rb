@@ -100,6 +100,37 @@ RSpec.describe CmAdmin::MigrationChecker do
     end
   end
 
+  describe ".install_order" do
+    it "puts templates after the templates creating the tables their foreign keys reference" do
+      order = described_class.install_order(%w[
+        create_ct_bot_artifacts create_ct_bot_messages create_ct_bot_conversations
+        migrate_cm_cron_job_logs migrate_cm_cron_jobs
+        migrate_cm_support_ticket_employees migrate_cm_support_tickets
+      ])
+
+      expect(order.index("create_ct_bot_conversations")).to be < order.index("create_ct_bot_messages")
+      expect(order.index("create_ct_bot_messages")).to be < order.index("create_ct_bot_artifacts")
+      expect(order.index("migrate_cm_cron_jobs")).to be < order.index("migrate_cm_cron_job_logs")
+      expect(order.index("migrate_cm_support_tickets")).to be < order.index("migrate_cm_support_ticket_employees")
+    end
+
+    it "keeps the given order for templates without dependencies between them" do
+      expect(described_class.install_order(%w[create_otp_requests create_ct_user_groups does_not_exist]))
+        .to eq(%w[create_otp_requests create_ct_user_groups does_not_exist])
+    end
+
+    it "orders every pending template on an empty schema" do
+      allow(described_class).to receive(:check_operation).and_return(true)
+      migrate_dir = Dir.mktmpdir
+
+      pending = described_class.pending_migrations(migrate_dir: migrate_dir)
+
+      expect(pending.index("migrate_cm_cron_jobs")).to be < pending.index("migrate_cm_cron_job_logs")
+    ensure
+      FileUtils.remove_entry(migrate_dir)
+    end
+  end
+
   describe ".check_pending_migrations!" do
     it "lists pending migrations with the install hint in development" do
       allow(Rails.env).to receive(:development?).and_return(true)
