@@ -7,7 +7,7 @@ sidebar_position: 11
 
 # MCP Server
 
-cm-admin includes a [Model Context Protocol](https://modelcontextprotocol.io) server that exposes MCP-enabled models to AI clients (Claude Desktop, Cursor, Windsurf, Copilot Chat) over JSON-RPC. Clients authenticate with Personal Access Tokens, and every tool call goes through the same Pundit scopes as the web UI.
+cm-admin includes a [Model Context Protocol](https://modelcontextprotocol.io) server that exposes MCP-enabled models to AI clients (Claude Desktop, Cursor, Windsurf, Copilot Chat) over JSON-RPC. Clients authenticate with Personal Access Tokens or, when enabled, by signing in through OAuth (the "Connect" flow in Claude). Every tool call goes through the same Pundit scopes as the web UI.
 
 ## Quick example
 
@@ -169,6 +169,57 @@ config.included_models = [..., ApiToken]
 
 Now there's an "API Tokens" sidebar entry where users can create PATs.
 
+### 6. (Optional) Let clients sign in with OAuth
+
+Claude (claude.ai, Desktop, mobile and Claude Code) and other MCP clients that follow the
+[MCP authorization spec](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)
+can connect without a PAT: the user adds the server URL, signs in to cm-admin in the browser and
+approves access on a consent screen. cm-admin acts as the OAuth 2.1 authorization server, so no
+external identity provider is needed.
+
+```bash
+rails generate cm_admin:add_mcp_oauth
+rails db:migrate
+```
+
+```ruby
+# config/initializers/cm_admin.rb
+CmAdmin.configure do |config|
+  config.mcp_enabled = true
+  config.mcp_oauth_enabled = true
+end
+```
+
+Users then add `https://<host>/<mount_path>/mcp` as a custom connector in Claude and leave the
+OAuth client ID and secret empty; Claude registers itself.
+
+| Endpoint                                               | Purpose                                                                      |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `<mount_path>/.well-known/oauth-protected-resource`    | Protected resource metadata (RFC 9728), linked from the `401` on `/mcp`      |
+| `/.well-known/oauth-authorization-server/<mount_path>` | Authorization server metadata (RFC 8414), drawn on the host app's routes     |
+| `<mount_path>/oauth/register`                          | Dynamic Client Registration (RFC 7591); clients are public and must use PKCE |
+| `<mount_path>/oauth/authorize`                         | Sign-in (your normal cm-admin login) and consent screen                      |
+| `<mount_path>/oauth/token`                             | `authorization_code` and `refresh_token` grants                              |
+| `<mount_path>/oauth/revoke`                            | Token revocation (RFC 7009)                                                  |
+
+How it behaves:
+
+- An unauthenticated or invalid request to `/mcp` gets a `401` with
+  `WWW-Authenticate: Bearer resource_metadata="…"`, which is how the client finds the sign-in flow.
+- Access tokens last 1 hour and refresh tokens 30 days. Refresh tokens rotate on every use; replaying
+  an old one revokes every token from that sign-in.
+- Redirect URIs must be `https`, or `http` on `localhost`/`127.0.0.1`, matched with the port
+  ignored so Claude Code's ephemeral callback port works.
+- Tokens act as the user who approved access, with that user's role permissions. PATs keep working
+  alongside OAuth.
+- Tokens are stored as SHA-256 digests in `cm_oauth_tokens`; set `revoked_at` on a row to cut off a
+  connection.
+
+The sign-in step uses your app's Devise login. After signing in, the user must land back on the
+authorize URL: the built-in OTP and password sessions do this through `stored_location_for`; a
+custom sessions controller must do the same. If your app sets a `form-action` Content Security
+Policy, allow the client's callback (e.g. `https://claude.ai`), or the redirect after **Allow** is blocked.
+
 ## Tools
 
 | Tool                | Description                                                                                                     |
@@ -190,7 +241,8 @@ while preserving the action suffix.
 
 ### Client config
 
-The exact JSON shape varies by client; the universal fields are `serverUrl`
+With OAuth enabled, clients that support it (such as Claude) only need the server URL. Otherwise
+the exact JSON shape varies by client; the universal fields are `serverUrl`
 (or `url`) and an `Authorization: Bearer <pat>` header.
 
 ```json

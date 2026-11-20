@@ -44,6 +44,7 @@ end
 | `enable_webhook_processing` | `Boolean`               | `false`                                         | Logs incoming webhooks to `cm_webhook_events` and processes them asynchronously.                                                                         |
 | `email_template_settings`   | `Hash`                  | `{ show_copyright: true, footer_content: nil }` | Default email template options (copyright footer, custom footer content).                                                                                |
 | `mcp_enabled`               | `Boolean`               | `false`                                         | Mounts the built-in MCP server endpoint at `<mount_path>/mcp`.                                                                                           |
+| `mcp_oauth_enabled`         | `Boolean`               | `false`                                         | Lets MCP clients such as Claude sign in through OAuth instead of a PAT. Needs `mcp_enabled`.                                                             |
 | `mcp_system_prompt`         | `String\|nil`           | `nil`                                           | Custom system prompt sent to MCP AI clients during the `initialize` handshake.                                                                           |
 | `layout_css_files`          | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the cm-admin CSS bundle.                                                                                         |
 | `stylesheet_import_paths`   | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
@@ -272,6 +273,14 @@ When `true`, the MCP Rack endpoint is mounted at `<cm_admin_engine_mount_path>/m
 
 ```ruby
 config.mcp_enabled = true
+```
+
+### `mcp_oauth_enabled`
+
+When `true` (and `mcp_enabled` is `true`), cm-admin serves the OAuth 2.1 endpoints that let MCP clients such as Claude connect by signing in through the browser. Run `rails generate cm_admin:add_mcp_oauth` first. See [Let clients sign in with OAuth](../features/mcp-server.md#6-optional-let-clients-sign-in-with-oauth). Defaults to `false`.
+
+```ruby
+config.mcp_oauth_enabled = true
 ```
 
 ### `mcp_system_prompt`
