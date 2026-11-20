@@ -15,7 +15,7 @@ module CmAdmin
         FileUtils.mkdir_p(migrate_dir)
         version = next_version(migrate_dir)
 
-        template_names.filter_map do |template_name|
+        MigrationChecker.install_order(template_names).filter_map do |template_name|
           path = write_migration(template_name, migrate_dir, version)
           version += 1 if path
           path
