@@ -218,8 +218,9 @@ When cm-admin fetches a metadata document, it:
 - only fetches `https` URLs on the default port, without credentials, fragments or `.`/`..` path
   segments
 - refuses hosts that resolve to private, loopback, link-local or other reserved addresses, and
-  connects straight to the address it checked (bypassing any `HTTPS_PROXY`) so DNS rebinding can't
-  swap it
+  connects straight to the addresses it checked (bypassing any `HTTPS_PROXY`) so DNS rebinding
+  can't swap them. If an address can't be reached (for example an IPv6 address on a server without
+  IPv6), it tries the next one
 - doesn't follow redirects, gives up after a few seconds and reads at most 5 KB
 - requires a JSON content type, a `client_id` equal to the URL and `token_endpoint_auth_method`
   set to `none`; documents with a client secret are rejected
@@ -228,9 +229,11 @@ When cm-admin fetches a metadata document, it:
   not used when fetching it again fails
 
 A document that can't be fetched or isn't valid shows an error page instead of redirecting back to
-the client. Fetches only happen on the authorize page, after the user has signed in. Because a
-document's `client_name` is chosen by whoever hosts it, the consent screen shows the document's
-host next to the name, for example **Claude Code (claude.ai)**.
+the client. Fetches only happen on the authorize page, after the user has signed in.
+
+Client names are chosen by the client, so the consent screen doesn't rely on them alone. A CIMD
+client gets a **Verified domain: claude.ai** badge showing the host that serves its document. A
+client registered through DCR gets an **Unverified app** badge, even if its name claims a domain.
 
 If your servers can't make outbound `https` requests directly (for example, they can only reach the
 internet through a proxy), set `config.mcp_oauth_client_metadata_documents = false`. cm-admin then

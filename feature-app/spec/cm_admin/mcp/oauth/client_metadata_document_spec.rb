@@ -27,6 +27,7 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
   end
   let(:resolved_addresses) { ["160.79.104.10"] }
   let(:http_starts) { [] }
+  let(:unreachable_addresses) { [] }
 
   before do
     allow(Addrinfo).to receive(:getaddrinfo) do
@@ -44,6 +45,8 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
     http = instance_double(Net::HTTP)
     allow(http).to receive(:request) { |_request, &block| block.call(response) }
     allow(Net::HTTP).to receive(:start) do |*args, **options, &block|
+      raise Errno::ENETUNREACH if unreachable_addresses.include?(options[:ipaddr])
+
       http_starts << {args:, options:}
       block.call(http)
     end
@@ -80,7 +83,8 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
       get "/cm_admin/oauth/authorize", params: authorize_params
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Claude Code", "(claude.ai)")
+      expect(response.body).to include("Claude Code", "Verified domain: claude.ai")
+      expect(response.body).not_to include("Unverified app")
 
       post "/cm_admin/oauth/authorize", params: authorize_params.merge(decision: "approve")
       post "/cm_admin/oauth/token", params: {
@@ -136,6 +140,17 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
       expect(response).to have_http_status(:bad_request)
       expect(response.body).to include("private or reserved address")
       expect(Net::HTTP).not_to have_received(:start)
+    end
+
+    it "marks a dynamically registered client as unverified, whatever name it claims" do
+      client = CmOauthClient.create!(client_name: "Claude Code (claude.ai)", redirect_uris: ["https://claude.ai/api/mcp/auth_callback"])
+
+      get "/cm_admin/oauth/authorize", params: authorize_params.merge(
+        client_id: client.client_id, redirect_uri: "https://claude.ai/api/mcp/auth_callback"
+      )
+
+      expect(response.body).to include("Unverified app")
+      expect(response.body).not_to include("Verified domain")
     end
 
     it "leaves non-URL client IDs to dynamic registration lookups" do
@@ -248,6 +263,22 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
         expect(fetch.error).to include("private or reserved address")
         expect(Net::HTTP).not_to have_received(:start)
       end
+    end
+
+    it "falls back to the next address when one can't be reached" do
+      resolved_addresses.replace(["2607:6bc0::10", "160.79.104.10"])
+      unreachable_addresses << "2607:6bc0::10"
+
+      expect(fetch).to be_success
+      expect(http_starts.map { |start| start[:options][:ipaddr] }).to eq(["160.79.104.10"])
+    end
+
+    it "fails once every address has been tried" do
+      resolved_addresses.replace(["2607:6bc0::10", "160.79.104.10"])
+      allow(Net::HTTP).to receive(:start).and_raise(Errno::ECONNREFUSED)
+
+      expect(fetch.error).to include("could not be fetched")
+      expect(Net::HTTP).to have_received(:start).twice
     end
 
     it "fails when the host cannot be resolved" do

@@ -44,7 +44,7 @@ module CmAdmin
 
       def call
         uri = validated_uri
-        response, body = fetch(uri, public_address(uri.host))
+        response, body = fetch(uri, public_addresses(uri.host))
         Result.new(metadata: parse(body), expires_in: cache_ttl(response["Cache-Control"]), error: nil)
       rescue Error => e
         Result.new(metadata: nil, expires_in: nil, error: e.message)
@@ -65,12 +65,12 @@ module CmAdmin
         fail!("is not a valid URL")
       end
 
-      def public_address(host)
+      def public_addresses(host)
         addresses = Addrinfo.getaddrinfo(host.delete_prefix("[").delete_suffix("]"), 443, nil, :STREAM, timeout: OPEN_TIMEOUT)
           .map { |addrinfo| IPAddr.new(addrinfo.ip_address) }.uniq
         fail!("host could not be resolved") if addresses.empty?
         fail!("host resolves to a private or reserved address") unless addresses.all? { |ip| public_ip?(ip) }
-        addresses.first.to_s
+        addresses.map(&:to_s)
       rescue SocketError, IPAddr::InvalidAddressError, IO::TimeoutError
         fail!("host could not be resolved")
       end
@@ -82,11 +82,27 @@ module CmAdmin
         false
       end
 
+      # Hosts often lack IPv6 egress even when DNS lists an IPv6 address first, so fall through to the next one.
+      def fetch(uri, addresses)
+        deadline = now + TOTAL_TIMEOUT
+        addresses.each_with_index do |ip, index|
+          return fetch_from(uri, ip, deadline)
+        rescue Net::OpenTimeout, SystemCallError
+          raise if index == addresses.size - 1 || now >= deadline
+        end
+      rescue Error
+        raise
+      rescue Net::OpenTimeout, Net::ReadTimeout, Net::WriteTimeout
+        fail!("timed out")
+      rescue OpenSSL::SSL::SSLError, SocketError, SystemCallError, IOError, Net::HTTPBadResponse, Net::ProtocolError
+        fail!("could not be fetched")
+      end
+
       # Connecting to the address we checked (no proxy) stops DNS rebinding between the check and the request.
-      def fetch(uri, ip)
-        deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + TOTAL_TIMEOUT
+      def fetch_from(uri, ip, deadline)
+        open_timeout = [OPEN_TIMEOUT, deadline - now].min
         Net::HTTP.start(uri.host, 443, nil, ipaddr: ip, use_ssl: true, verify_mode: OpenSSL::SSL::VERIFY_PEER,
-          open_timeout: OPEN_TIMEOUT, ssl_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT,
+          open_timeout:, ssl_timeout: open_timeout, read_timeout: READ_TIMEOUT,
           write_timeout: READ_TIMEOUT, max_retries: 0) do |http|
           request = Net::HTTP::Get.new(uri, "Accept" => "application/json")
           http.request(request) do |response|
@@ -97,12 +113,6 @@ module CmAdmin
             return [response, read_body(response, deadline)]
           end
         end
-      rescue Error
-        raise
-      rescue Net::OpenTimeout, Net::ReadTimeout, Net::WriteTimeout
-        fail!("timed out")
-      rescue OpenSSL::SSL::SSLError, SocketError, SystemCallError, IOError, Net::HTTPBadResponse, Net::ProtocolError
-        fail!("could not be fetched")
       end
 
       def read_body(response, deadline)
@@ -110,7 +120,7 @@ module CmAdmin
         response.read_body do |chunk|
           body << chunk
           fail!("is larger than #{MAX_BYTES} bytes") if body.bytesize > MAX_BYTES
-          fail!("timed out") if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+          fail!("timed out") if now > deadline
         end
         body
       end
@@ -142,6 +152,8 @@ module CmAdmin
 
         max_age.to_i.clamp(MIN_CACHE_TTL.to_i, MAX_CACHE_TTL.to_i).seconds
       end
+
+      def now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
       def fail!(reason)
         raise Error, "The client metadata document #{reason}."

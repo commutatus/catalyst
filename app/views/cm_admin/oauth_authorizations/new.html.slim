@@ -12,11 +12,14 @@
         h1.heading Allow access?
         h5.sub-heading
           strong = client_name
-          - if authorization.client.metadata_host
-            |  (#{authorization.client.metadata_host})
           |  wants to access #{project_name} as 
           strong = current_user.email
           | .
+        .d-flex.justify-content-center.mt-2
+          - if authorization.client.metadata_host
+            = render CmAdmin::UI::Badge::Component.new(label: "Verified domain: #{authorization.client.metadata_host}", color: :green, helper_text: "This app's details are published at #{authorization.client.client_id}.")
+          - else
+            = render CmAdmin::UI::Badge::Component.new(label: "Unverified app", color: :yellow, helper_text: "This app registered itself, so its name has not been checked. Only allow access if you started this sign-in yourself.")
       .auth-card__form-body
         p
           | It will be able to use the MCP tools with the same permissions as your role.
