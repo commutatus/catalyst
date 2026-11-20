@@ -69,7 +69,9 @@ module CmAdmin
         addresses = Addrinfo.getaddrinfo(host.delete_prefix("[").delete_suffix("]"), 443, nil, :STREAM, timeout: OPEN_TIMEOUT)
           .map { |addrinfo| IPAddr.new(addrinfo.ip_address) }.uniq
         fail!("host could not be resolved") if addresses.empty?
-        fail!("host resolves to a private or reserved address") unless addresses.all? { |ip| public_ip?(ip) }
+        unless Rails.env.development? || addresses.all? { |ip| public_ip?(ip) }
+          fail!("host resolves to a private or reserved address")
+        end
         addresses.map(&:to_s)
       rescue SocketError, IPAddr::InvalidAddressError, IO::TimeoutError
         fail!("host could not be resolved")

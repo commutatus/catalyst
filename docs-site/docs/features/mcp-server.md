@@ -220,7 +220,8 @@ When cm-admin fetches a metadata document, it:
 - refuses hosts that resolve to private, loopback, link-local or other reserved addresses, and
   connects straight to the addresses it checked (bypassing any `HTTPS_PROXY`) so DNS rebinding
   can't swap them. If an address can't be reached (for example an IPv6 address on a server without
-  IPv6), it tries the next one
+  IPv6), it tries the next one. In development, private and loopback addresses are allowed so you
+  can test against local servers
 - doesn't follow redirects, gives up after a few seconds and reads at most 5 KB
 - requires a JSON content type, a `client_id` equal to the URL and `token_endpoint_auth_method`
   set to `none`; documents with a client secret are rejected

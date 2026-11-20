@@ -281,6 +281,14 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
       expect(Net::HTTP).to have_received(:start).twice
     end
 
+    it "allows private and loopback addresses in development" do
+      allow(Rails.env).to receive(:development?).and_return(true)
+      resolved_addresses.replace(["127.0.0.1"])
+
+      expect(fetch).to be_success
+      expect(http_starts.sole[:options][:ipaddr]).to eq("127.0.0.1")
+    end
+
     it "fails when the host cannot be resolved" do
       allow(Addrinfo).to receive(:getaddrinfo).and_raise(SocketError)
 
