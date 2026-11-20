@@ -45,5 +45,13 @@ module CmAdmin
         CmAdmin::OmniChannel::InboundSmsProcessor.new(payload).process
       end
     end
+
+    def process_twilio_conversations_event
+      if event_type == "GroupMessageStatus"
+        CmAdmin::OmniChannel::SyncSmsStatus.apply_payload!(payload)
+      else
+        CmAdmin::OmniChannel::InboundGroupSmsProcessor.new(payload).process
+      end
+    end
   end
 end

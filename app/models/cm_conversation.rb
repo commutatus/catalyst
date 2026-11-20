@@ -1,3 +1,5 @@
+require "digest"
+
 class CmConversation < ApplicationRecord
   enum :channel, {email: 0, whatsapp: 1, sms: 2}
   enum :status, {open: 0, closed: 1, archived: 2}
@@ -17,6 +19,14 @@ class CmConversation < ApplicationRecord
       .or(where(id: CmMessage.where("subject ILIKE :q OR body_text ILIKE :q", q: pattern).select(:conversation_id)))
   }
 
+  # Stable identity for a group thread: the same set of members always maps
+  # to the same key, so a repeated group send reuses the existing thread
+  # instead of colliding with a member's 1:1 conversation.
+  def self.group_key_for(channel, identifiers)
+    members = Array(identifiers).map { |identifier| identifier.to_s.strip }.reject(&:blank?).sort
+    "#{channel}-#{Digest::SHA256.hexdigest(members.join("|"))[0, 24]}"
+  end
+
   def self.latest_messages_by_conversation(conversations)
     return {} if conversations.empty?
 
@@ -35,6 +45,7 @@ class CmConversation < ApplicationRecord
 
   def display_name
     return subject if is_group? && subject.present?
+    return participants.compact.join(", ") if is_group?
     return identifier if contact.blank?
 
     CmAdmin::OmniChannel::ContactLinker.display_name_for(contact, identifier)
@@ -61,6 +72,8 @@ class CmConversation < ApplicationRecord
   end
 
   def display_label
+    return subject.presence || participants.compact.join(", ") if is_group?
+
     subject.presence || identifier
   end
 end

@@ -15,17 +15,35 @@ module CmAdmin
       }.freeze
 
       class << self
+        # Conversations delivery receipts arrive on on-message-updated and do
+        # not use the SMS "MessageStatus" key, so the status is read from the
+        # first recognised source in the payload.
+        def status_from_payload(payload)
+          raw = %w[MessageStatus Status Delivery].filter_map { |key| payload[key].presence }.first
+          raw ||= delivery_state_from_json(payload["MessageDelivery"])
+          TWILIO_TO_MESSAGE_STATUS.key?(raw) ? raw : nil
+        end
+
         def apply_payload!(payload)
           message = CmMessage.find_by(provider: :twilio, provider_message_id: payload["MessageSid"])
           return unless message
 
-          status = TWILIO_TO_MESSAGE_STATUS[payload["MessageStatus"]]
+          status = TWILIO_TO_MESSAGE_STATUS[status_from_payload(payload)]
           return unless status
 
           result = message.apply_status!(status, error_code: payload["ErrorCode"].presence,
             failure_reason: payload["ErrorMessage"].presence)
           Broadcasts.thread_updated(message.conversation, message.channel) if result == StatusTransitionGuard::RESULT_APPLIED
           result
+        end
+
+        private
+
+        def delivery_state_from_json(raw)
+          parsed = JSON.parse(raw.to_s)
+          parsed["state"].presence if parsed.is_a?(Hash)
+        rescue JSON::ParserError
+          nil
         end
       end
     end

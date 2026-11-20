@@ -33,21 +33,36 @@ module CmAdmin
 
       def create_conversation(channel)
         recipients = recipients_for(channel)
-        CmConversation.create!(
-          channel: channel,
-          identifier: recipients.first,
-          subject: @attributes[:subject],
-          is_group: recipients.size > 1,
-          participants: recipients,
-          contact: ContactLinker.link_for(channel, recipients.first)
-        )
+        if channel.to_s == "sms" && recipients.many?
+          find_or_create_group_conversation(recipients)
+        else
+          find_or_create_direct_conversation(channel, recipients)
+        end
+      end
+
+      def find_or_create_direct_conversation(channel, recipients)
+        CmConversation.find_or_create_by!(channel: channel.to_sym, identifier: recipients.first) do |conversation|
+          conversation.subject = @attributes[:subject]
+          conversation.participants = recipients
+          conversation.contact = ContactLinker.link_for(channel, recipients.first)
+        end
+      end
+
+      def find_or_create_group_conversation(recipients)
+        group_key = CmConversation.group_key_for(:sms, recipients)
+        CmConversation.find_or_create_by!(channel: :sms, group_key: group_key) do |conversation|
+          conversation.identifier = group_key
+          conversation.is_group = true
+          conversation.subject = @attributes[:subject]
+          conversation.participants = recipients
+        end
       end
 
       def recipients_for(channel)
         @recipients ||= {}
         @recipients[channel] ||= begin
           identifiers = CmAdmin::Utils.normalize_identifiers(@attributes[:to])
-          channel.to_s == "sms" ? CmAdmin::Utils.normalize_phone(identifiers) : identifiers
+          (channel.to_s == "sms") ? CmAdmin::Utils.normalize_phone(identifiers) : identifiers
         end
       end
 

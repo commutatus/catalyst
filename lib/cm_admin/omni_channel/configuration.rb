@@ -3,7 +3,7 @@ module CmAdmin
     class Configuration
       attr_accessor :enabled, :channels, :providers, :default_provider, :sender_identities,
         :live_updates, :contact_linking, :reply_to_address, :webhook_base_url, :messaging_service_sid,
-        :default_country_code
+        :conversations_service_sid, :default_country_code
 
       def initialize
         @enabled = false
@@ -16,6 +16,7 @@ module CmAdmin
         @reply_to_address = nil
         @webhook_base_url = nil
         @messaging_service_sid = nil
+        @conversations_service_sid = nil
         @default_country_code = "+1"
       end
 

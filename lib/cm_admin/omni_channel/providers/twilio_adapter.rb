@@ -3,22 +3,11 @@ module CmAdmin
     module Providers
       class TwilioAdapter < Base
         def send_message(message)
-          to = Array(message.to_identifiers).reject(&:blank?)
-          raise ArgumentError, "Twilio message requires a recipient" if to.empty?
-
-          params = {to: to, body: sms_body(message)}
-          if messaging_service_sid.present?
-            params[:messaging_service_sid] = messaging_service_sid
+          if message.conversation.is_group?
+            send_group_message(message)
           else
-            params[:from] = message.from_identifier
+            send_direct_message(message)
           end
-          params[:status_callback] = status_callback_url if status_callback_url.present?
-          media_urls = outbound_media_urls(message)
-          params[:media_url] = media_urls if media_urls.present?
-
-          twilio_message = client.messages.create(**params)
-          message.update!(provider_message_id: twilio_message.sid)
-          message.apply_status!(:sent) if params[:status_callback].blank?
         end
 
         def normalize_inbound(payload)
@@ -35,7 +24,7 @@ module CmAdmin
           )
         end
 
-        def webhook_authentic?(request)
+        def webhook_authentic?(request, webhook_path: "twilio")
           auth_token = Rails.application.credentials.dig(:twilio, :auth_token)
           return false if auth_token.blank?
 
@@ -48,7 +37,7 @@ module CmAdmin
           base = CmAdmin.config.omni_channel.webhook_base_url
           return false if base.blank?
 
-          validator.validate("#{base.delete_suffix('/')}/cm_admin/webhooks/twilio", request.POST, signature)
+          validator.validate("#{base.delete_suffix("/")}/cm_admin/webhooks/#{webhook_path}", request.POST, signature)
         end
 
         def download_media(url)
@@ -64,6 +53,76 @@ module CmAdmin
         end
 
         private
+
+        def send_direct_message(message)
+          to = Array(message.to_identifiers).map { |identifier| identifier.to_s.strip }.reject(&:blank?).first
+          raise ArgumentError, "Twilio message requires a recipient" if to.blank?
+
+          params = {to: to, body: sms_body(message)}
+          if messaging_service_sid.present?
+            params[:messaging_service_sid] = messaging_service_sid
+          else
+            params[:from] = message.from_identifier
+          end
+          params[:status_callback] = status_callback_url if status_callback_url.present?
+          media_urls = outbound_media_urls(message)
+          params[:media_url] = media_urls if media_urls.present?
+
+          twilio_message = client.messages.create(**params)
+          message.update!(provider_message_id: twilio_message.sid)
+          message.apply_status!(:sent) if params[:status_callback].blank?
+        end
+
+        # Group threads go through Twilio Conversations: every member receives
+        # an individual SMS from the business number, and each member's reply is
+        # delivered to all participants, so members see each other's messages.
+        def send_group_message(message)
+          conversation = message.conversation
+          twilio_conversation = ensure_twilio_conversation(conversation, proxy_address: message.from_identifier)
+
+          params = {body: sms_body(message)}
+          params[:author] = message.from_identifier if message.from_identifier.present?
+          media_urls = outbound_media_urls(message)
+          params[:media_url] = media_urls if media_urls.present?
+
+          twilio_message = twilio_conversation.messages.create(**params)
+          message.update!(provider_message_id: twilio_message.sid)
+          message.apply_status!(:sent)
+        end
+
+        def ensure_twilio_conversation(conversation, proxy_address: nil)
+          if conversation.provider_conversation_sid.present?
+            return twilio_conversation(conversation.provider_conversation_sid)
+          end
+
+          twilio_conversation = conversations.create(friendly_name: conversation.display_label[0, 34])
+          members = Array(conversation.participants).map { |identifier| identifier.to_s.strip }.reject(&:blank?)
+          members.each do |number|
+            binding_params = {messaging_binding_address: number}
+            binding_params[:messaging_binding_proxy_address] = proxy_address if proxy_address.present?
+            twilio_conversation.participants.create(**binding_params)
+          end
+          conversation.update!(provider_conversation_sid: twilio_conversation.sid)
+          twilio_conversation
+        end
+
+        def twilio_conversation(conversation_sid)
+          service_sid = CmAdmin.config.omni_channel.conversations_service_sid.presence
+          if service_sid.present?
+            client.conversations.v1.services(service_sid).conversations(conversation_sid).fetch
+          else
+            client.conversations.v1.conversations(conversation_sid).fetch
+          end
+        end
+
+        def conversations
+          service_sid = CmAdmin.config.omni_channel.conversations_service_sid.presence
+          if service_sid.present?
+            client.conversations.v1.services(service_sid).conversations
+          else
+            client.conversations.v1.conversations
+          end
+        end
 
         def sms_body(message)
           message.body_text.presence ||
