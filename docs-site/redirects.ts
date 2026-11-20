@@ -42,7 +42,10 @@ export const redirects: { from: string; to: string }[] = [
   { from: "/docs/Features/CmAdminEmail", to: "/docs/features/email" },
   { from: "/docs/Features/CmAdminWebhooks", to: "/docs/features/webhooks" },
   { from: "/docs/Features/CmDateFormat", to: "/docs/fields/date-format" },
-  { from: "/docs/Features/CmSelectIntegration", to: "/docs/fields/cm-select" },
+  {
+    from: "/docs/Features/CmSelectIntegration",
+    to: "/docs/fields/select-options"
+  },
   {
     from: "/docs/Features/CommentsAndMentions",
     to: "/docs/features/comments-mentions"
