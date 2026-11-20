@@ -170,7 +170,6 @@ module CmAdmin
       CmAdmin::Engine.routes.find_script_name({})
     end
 
-    # RFC 8414/9728 discovery for a path-based issuer happens at the host root.
     initializer "cm_admin.mcp_oauth_discovery_routes" do |app|
       app.routes.prepend do
         if CmAdmin::Mcp::Oauth.enabled?
