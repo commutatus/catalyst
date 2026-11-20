@@ -4,16 +4,31 @@ module CmAdmin
       LIST_LIMIT = 50
 
       class << self
-        def rows(channel: nil, q: nil)
-          scope = CmConversation.recent
+        def rows(channel: nil, q: nil, user: nil)
+          scope = CtConversation.recent
           scope = scope.where(channel: channel) if channel.present?
           scope = scope.search_across(q) if q.present?
-          conversations = scope.limit(LIST_LIMIT).to_a
-          latest = CmConversation.latest_messages_by_conversation(conversations)
-          group(conversations, latest)
+          conversations = scope.limit(LIST_LIMIT).includes(:ct_conversation_participants).to_a
+          latest = CtConversation.latest_messages_by_conversation(conversations)
+          unread = unread_counts_for(user, conversations.map(&:id))
+          group(conversations, latest, unread)
         end
 
-        def group(conversations, latest_messages)
+        def unread_counts_for(user, conversation_ids)
+          return {} if user.blank? || conversation_ids.empty?
+
+          reads = CtConversationRead.where(user_id: user.id, conversation_id: conversation_ids)
+            .index_by(&:conversation_id)
+          counts = Hash.new(0)
+          CtMessage.where(conversation_id: conversation_ids, direction: :inbound)
+            .pluck(:conversation_id, :created_at).each do |conversation_id, created_at|
+            read = reads[conversation_id]
+            counts[conversation_id] += 1 if read.blank? || created_at > read.last_read_at
+          end
+          counts
+        end
+
+        def group(conversations, latest_messages, unread_counts = {})
           conversations.group_by { |conversation| conversation.contact_id ? "#{conversation.contact_type}##{conversation.contact_id}" : conversation.identifier }
             .map do |key, threads|
             latest_thread = threads.max_by { |thread| thread.last_message_at || thread.created_at }
@@ -21,7 +36,7 @@ module CmAdmin
               key: key,
               conversation: latest_thread,
               channels: threads.map(&:channel).uniq,
-              unread_count: threads.sum(&:unread_count),
+              unread_count: threads.sum { |thread| unread_counts[thread.id].to_i },
               latest_message: latest_messages[latest_thread.id]
             }
           end.sort_by { |row| row[:conversation].last_message_at || row[:conversation].created_at }.reverse

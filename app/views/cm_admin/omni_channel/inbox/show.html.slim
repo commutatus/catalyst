@@ -6,7 +6,7 @@ div class="cm-omni-inbox"
   .cm-omni-inbox__body
     .cm-omni-inbox__list-pane data-controller="omni-inbox-list"
       = render 'cm_admin/omni_channel/inbox/list_signal'
-      = turbo_frame_tag 'cm_conversation_list', src: cm_admin.omni_channel_conversations_list_path, loading: 'lazy' do
+      = turbo_frame_tag 'ct_conversation_list', src: cm_admin.omni_channel_conversations_list_path, loading: 'lazy' do
         .cm-omni-inbox__loading Loading…
     .cm-omni-inbox__thread-pane
       = turbo_frame_tag 'cm_thread' do

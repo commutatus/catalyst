@@ -21,7 +21,7 @@ module CmAdmin
             in_reply_to: metadata["in_reply_to"],
             references: metadata["references"],
             attachments: attachment_params(message) + inline_attachments,
-            cm_message_id: message.id
+            ct_message_id: message.id
           )
         end
 
@@ -65,7 +65,7 @@ module CmAdmin
         end
 
         def attachment_params(message)
-          message.cm_message_attachments.filter_map do |attachment|
+          message.ct_message_attachments.filter_map do |attachment|
             next unless attachment.downloaded?
 
             {filename: attachment.filename, file_content: Base64.strict_encode64(attachment.attachment.download)}

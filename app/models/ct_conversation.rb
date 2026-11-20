@@ -1,11 +1,13 @@
 require "digest"
 
-class CmConversation < ApplicationRecord
+class CtConversation < ApplicationRecord
   enum :channel, {email: 0, whatsapp: 1, sms: 2}
   enum :status, {open: 0, closed: 1, archived: 2}
 
-  has_many :cm_messages, foreign_key: :conversation_id, dependent: :destroy
-  has_many :cm_message_drafts, foreign_key: :conversation_id, dependent: :destroy
+  has_many :ct_messages, foreign_key: :conversation_id, dependent: :destroy
+  has_many :ct_message_drafts, foreign_key: :conversation_id, dependent: :destroy
+  has_many :ct_conversation_participants, foreign_key: :conversation_id, dependent: :destroy
+  has_many :ct_conversation_reads, foreign_key: :conversation_id, dependent: :destroy
   belongs_to :contact, polymorphic: true, optional: true
 
   validates :identifier, presence: true
@@ -15,49 +17,54 @@ class CmConversation < ApplicationRecord
   scope :linked_to, ->(contact) { where(contact_type: contact.class.name, contact_id: contact.id) }
   scope :search_across, lambda { |query|
     pattern = "%#{sanitize_sql_like(query)}%"
-    where("identifier ILIKE :q OR subject ILIKE :q OR participants::text ILIKE :q", q: pattern)
-      .or(where(id: CmMessage.where("subject ILIKE :q OR body_text ILIKE :q", q: pattern).select(:conversation_id)))
+    where("identifier ILIKE :q OR subject ILIKE :q", q: pattern)
+      .or(where(id: CtMessage.where("subject ILIKE :q OR body_text ILIKE :q", q: pattern).select(:conversation_id)))
+      .or(where(id: CtConversationParticipant.where("identifier ILIKE :q", q: pattern).select(:conversation_id)))
   }
 
-  # Stable identity for a group thread: the same set of members always maps
-  # to the same key, so a repeated group send reuses the existing thread
+  # Stable identity for a group thread: the same sender and member set always
+  # maps to the same key, so a repeated group send reuses the existing thread
   # instead of colliding with a member's 1:1 conversation.
-  def self.group_key_for(channel, identifiers)
-    members = Array(identifiers).map { |identifier| identifier.to_s.strip }.reject(&:blank?).sort
+  def self.group_key_for(channel, sender_identifier, identifiers)
+    members = ([sender_identifier] + Array(identifiers)).map { |identifier| identifier.to_s.strip }.reject(&:blank?).sort
     "#{channel}-#{Digest::SHA256.hexdigest(members.join("|"))[0, 24]}"
   end
 
   def self.latest_messages_by_conversation(conversations)
     return {} if conversations.empty?
 
-    CmMessage.where(conversation_id: conversations.map(&:id), kind: :message)
+    CtMessage.where(conversation_id: conversations.map(&:id), kind: :message)
       .select("DISTINCT ON (conversation_id) conversation_id, id, direction, kind, subject, body_text, body_html, created_at")
       .order("conversation_id, created_at DESC, id DESC")
       .index_by(&:conversation_id)
   end
 
   def post_system_event!(label, action)
-    cm_messages.create!(direction: :outbound, kind: :system_event, channel: channel,
+    ct_messages.create!(direction: :outbound, kind: :system_event, channel: channel,
       provider: CmAdmin.config.omni_channel.provider_for(channel), status: :received,
       body_text: "#{label} was #{(action == :added) ? "added to" : "removed from"} this thread",
       metadata: {"member_action" => action.to_s, "member_identifier" => label})
   end
 
+  def participant_identifiers
+    ct_conversation_participants.map(&:identifier)
+  end
+
   def display_name
     return subject if is_group? && subject.present?
-    return participants.compact.join(", ") if is_group?
+    return participant_identifiers.join(", ") if is_group?
     return identifier if contact.blank?
 
     CmAdmin::OmniChannel::ContactLinker.display_name_for(contact, identifier)
   end
 
   def thread_messages(channel)
-    cm_messages.message.where(channel: channel).order(:created_at, :id).to_a
+    ct_messages.message.where(channel: channel).order(:created_at, :id).to_a
   end
 
   def register_inbound_message!(at: Time.current)
     with_lock do
-      updates = {unread_count: unread_count + 1, last_message_at: at, last_inbound_at: at}
+      updates = {last_message_at: at, last_inbound_at: at}
       updates[:status] = "open" if closed?
       update!(updates)
     end
@@ -67,12 +74,15 @@ class CmConversation < ApplicationRecord
     update!(last_message_at: at)
   end
 
-  def mark_read!
-    update!(unread_count: 0) unless unread_count.zero?
+  def mark_read_for!(user, at: Time.current)
+    return unless user
+
+    read = ct_conversation_reads.find_or_initialize_by(user_id: user.id)
+    read.update!(last_read_at: at)
   end
 
   def display_label
-    return subject.presence || participants.compact.join(", ") if is_group?
+    return subject.presence || participant_identifiers.join(", ") if is_group?
 
     subject.presence || identifier
   end

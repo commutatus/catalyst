@@ -1,6 +1,12 @@
 module CmAdmin
   module OmniChannel
     module InboxHelper
+      CHANNEL_LABELS = { 'sms' => 'SMS' }.freeze
+
+      def channel_label(channel)
+        CHANNEL_LABELS.fetch(channel.to_s) { channel.to_s.titleize }
+      end
+
       def relative_date(date)
         return "" if date.blank?
         return "Today" if date.to_date == Date.current
@@ -19,7 +25,7 @@ module CmAdmin
       end
 
       def attachment_chips(message)
-        chips = message.cm_message_attachments.reject(&:inline?).select(&:downloaded?).map do |attachment|
+        chips = message.ct_message_attachments.reject(&:inline?).select(&:downloaded?).map do |attachment|
           link_to Rails.application.routes.url_helpers.rails_blob_path(attachment.attachment, disposition: "attachment"),
             class: "cm-omni-inbox__attachment" do
             safe_join [content_tag(:i, "", class: "fa-solid fa-paperclip"), content_tag(:span, attachment.filename)]
@@ -32,13 +38,16 @@ module CmAdmin
         channels = CmAdmin.config.omni_channel.channels.map(&:to_s)
         other_channels = channels - [conversation.channel.to_s]
         siblings = if conversation.contact.present?
-          CmConversation.linked_to(conversation.contact).where(channel: other_channels).recent.index_by(&:channel)
+          CtConversation.linked_to(conversation.contact).where(channel: other_channels).recent.index_by(&:channel)
         else
-          CmConversation.for_identifier(other_channels, conversation.identifier).recent.index_by(&:channel)
+          CtConversation.for_identifier(other_channels, conversation.identifier)
+            .where(sender_identifier: conversation.sender_identifier).recent.index_by(&:channel)
         end
+        unread = CmAdmin::OmniChannel::ConversationList.unread_counts_for(Current.user,
+          siblings.values.compact.map(&:id) + [conversation.id])
         channels.map do |channel|
           sibling = (channel == conversation.channel) ? conversation : siblings[channel]
-          {channel: channel, conversation: sibling, unread: sibling&.unread_count.to_i}
+          {channel: channel, conversation: sibling, unread: unread[sibling&.id].to_i}
         end
       end
 

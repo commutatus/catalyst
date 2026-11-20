@@ -20,7 +20,7 @@ export default class extends Controller {
   refresh() {
     clearTimeout(this.timer)
     this.timer = setTimeout(() => {
-      const frame = document.querySelector("turbo-frame#cm_conversation_list")
+      const frame = document.querySelector("turbo-frame#ct_conversation_list")
       if (!frame) return
       const base = frame.getAttribute("src").split("?")[0]
       const params = new URLSearchParams()

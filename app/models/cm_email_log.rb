@@ -193,7 +193,7 @@ class CmEmailLog < ApplicationRecord
   end
 
   def sync_omni_message_status
-    CmMessage.where(cm_email_log_id: id).find_each do |message|
+    CtMessage.where(cm_email_log_id: id).find_each do |message|
       CmAdmin::OmniChannel::SyncEmailStatus.sync!(message, self)
     end
   end

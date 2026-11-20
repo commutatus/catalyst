@@ -2,18 +2,18 @@ module CmAdmin
   module OmniChannel
     class MembersController < BaseController
       def create
-        conversation = CmConversation.find(params[:conversation_id])
+        conversation = CtConversation.find(params[:conversation_id])
         identifiers = Array(params[:identifiers]).map(&:strip).reject(&:blank?)
-        added = identifiers.reject { |identifier| conversation.participants.include?(identifier) }
-        conversation.update!(participants: conversation.participants + added)
+        added = identifiers.reject { |identifier| conversation.participant_identifiers.include?(identifier) }
+        added.each { |identifier| conversation.ct_conversation_participants.create_or_find_by!(identifier: identifier) }
         added.each { |identifier| conversation.post_system_event!(member_label(conversation, identifier), :added) }
         render_thread(conversation)
       end
 
       def destroy
-        conversation = CmConversation.find(params[:conversation_id])
+        conversation = CtConversation.find(params[:conversation_id])
         identifier = params[:identifier].to_s
-        conversation.update!(participants: conversation.participants - [identifier])
+        conversation.ct_conversation_participants.where(identifier: identifier).destroy_all
         conversation.post_system_event!(member_label(conversation, identifier), :removed)
         render_thread(conversation)
       end

@@ -11,18 +11,22 @@ module CmAdmin
             .map { |value| value.to_s.delete("<>").strip }.reject(&:blank?).uniq
           return if message_ids.empty?
 
-          message = CmMessage.where(provider: :postmark, provider_message_id: message_ids)
-            .or(CmMessage.where("metadata->>'message_id_header' IN (?)", message_ids))
+          message = CtMessage.where(provider: :postmark, provider_message_id: message_ids)
+            .or(CtMessage.where("metadata->>'message_id_header' IN (?)", message_ids))
             .order(:created_at).last
           message&.conversation
         end
 
-        # SMS threading contract: one thread per (channel, identifier) pair,
-        # enforced by a unique index. Twilio delivers From in E.164.
+        # SMS threading contract: one thread per (sender, endpoint) pair,
+        # enforced by a unique index. Twilio delivers From in E.164 and To as
+        # the receiving business number.
         def resolve_sms(inbound_message)
           return if inbound_message.from.blank?
 
-          CmConversation.for_identifier(:sms, inbound_message.from).recent.first
+          scope = CtConversation.for_identifier(:sms, inbound_message.from)
+          sender = Array(inbound_message.to).first.presence
+          scope = scope.where(sender_identifier: sender) if sender.present?
+          scope.recent.first
         end
       end
     end

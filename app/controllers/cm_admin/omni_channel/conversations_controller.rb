@@ -2,15 +2,15 @@ module CmAdmin
   module OmniChannel
     class ConversationsController < BaseController
       def index
-        rows = ConversationList.rows(channel: params[:channel].presence, q: params[:q].presence)
+        rows = ConversationList.rows(channel: params[:channel].presence, q: params[:q].presence, user: Current.user)
         render partial: "cm_admin/omni_channel/inbox/conversation_list", locals: {rows: rows}
       end
 
       def show
-        conversation = CmConversation.find(params[:id])
-        conversation.mark_read!
+        conversation = CtConversation.find(params[:id])
+        conversation.mark_read_for!(Current.user)
         channel = params[:channel] || conversation.channel
-        draft = CmMessageDraft.find_by(user: Current.user, channel: channel, conversation: conversation)
+        draft = CtMessageDraft.find_by(user: Current.user, channel: channel, conversation: conversation)
         render partial: "cm_admin/omni_channel/inbox/thread",
           locals: thread_locals(conversation, draft: draft, channel: channel)
       end
@@ -26,8 +26,10 @@ module CmAdmin
       private
 
       def message_params
-        params.permit(:channel, :subject, :body, :body_text, :from_identifier, :to, :cc, :bcc,
-          to: [], cc: [], bcc: [], attachments: [], attachment_signed_ids: [])
+        permitted = params.permit(:channel, :subject, :body, :body_text, :from_identifier, :to, :cc, :bcc,
+          :to_input, to: [], cc: [], bcc: [], attachments: [], attachment_signed_ids: [])
+        permitted[:to] = (Array(permitted[:to]) + [permitted[:to_input]]).compact_blank
+        permitted.except(:to_input)
       end
     end
   end

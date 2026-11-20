@@ -22,7 +22,7 @@ module CmAdmin
           @conversation.register_outbound_message!
         end
         CmAdmin::OmniChannel::SendMessageJob.perform_later(message.id)
-        CmMessageDraft.find_by(user: @user, channel: channel, conversation: @conversation)&.destroy
+        CtMessageDraft.find_by(user: @user, channel: channel, conversation: @conversation)&.destroy
         Broadcasts.thread_updated(@conversation, channel)
         Broadcasts.list_updated
         Result.new(success?: true, conversation: @conversation, message: message)
@@ -42,20 +42,30 @@ module CmAdmin
       end
 
       def find_or_create_direct_conversation(channel, recipients)
-        CmConversation.find_or_create_by!(channel: channel.to_sym, identifier: recipients.first) do |conversation|
-          conversation.subject = @attributes[:subject]
-          conversation.participants = recipients
-          conversation.contact = ContactLinker.link_for(channel, recipients.first)
+        conversation = CtConversation.find_or_create_by!(channel: channel.to_sym,
+          sender_identifier: @attributes[:from_identifier], identifier: recipients.first) do |new_conversation|
+          new_conversation.subject = @attributes[:subject]
+          new_conversation.contact = ContactLinker.link_for(channel, recipients.first)
         end
+        add_participants(conversation, recipients)
+        conversation
       end
 
       def find_or_create_group_conversation(recipients)
-        group_key = CmConversation.group_key_for(:sms, recipients)
-        CmConversation.find_or_create_by!(channel: :sms, group_key: group_key) do |conversation|
-          conversation.identifier = group_key
-          conversation.is_group = true
-          conversation.subject = @attributes[:subject]
-          conversation.participants = recipients
+        group_key = CtConversation.group_key_for(:sms, @attributes[:from_identifier], recipients)
+        conversation = CtConversation.find_or_create_by!(channel: :sms, group_key: group_key) do |new_conversation|
+          new_conversation.identifier = group_key
+          new_conversation.sender_identifier = @attributes[:from_identifier]
+          new_conversation.is_group = true
+          new_conversation.subject = @attributes[:subject]
+        end
+        add_participants(conversation, recipients)
+        conversation
+      end
+
+      def add_participants(conversation, recipients)
+        recipients.each do |identifier|
+          conversation.ct_conversation_participants.create_or_find_by!(identifier: identifier)
         end
       end
 
@@ -70,7 +80,7 @@ module CmAdmin
       def create_message(channel)
         metadata = {cc: CmAdmin::Utils.normalize_identifiers(@attributes[:cc]).presence,
                     bcc: CmAdmin::Utils.normalize_identifiers(@attributes[:bcc]).presence}.compact
-        message = @conversation.cm_messages.create!(
+        message = @conversation.ct_messages.create!(
           direction: :outbound,
           channel: channel,
           provider: CmAdmin.config.omni_channel.provider_for(channel),
@@ -89,8 +99,8 @@ module CmAdmin
 
       def attach_files(message)
         attachment_sources.each do |source|
-          attachment = message.cm_message_attachments.create!(
-            media_type: CmMessageAttachment.media_type_for(source[:content_type]),
+          attachment = message.ct_message_attachments.create!(
+            media_type: CtMessageAttachment.media_type_for(source[:content_type]),
             disposition: :attachment,
             filename: source[:filename],
             content_type: source[:content_type],

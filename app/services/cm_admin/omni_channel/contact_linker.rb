@@ -5,6 +5,10 @@ module CmAdmin
         def link!(conversation)
           contact = link_for(conversation.channel, conversation.identifier)
           conversation.update!(contact: contact) if contact && conversation.contact.blank?
+          if contact
+            participant = conversation.ct_conversation_participants.find_by(identifier: conversation.identifier)
+            participant&.update!(contact: contact)
+          end
           contact
         end
 

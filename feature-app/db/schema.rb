@@ -78,7 +78,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_143220) do
     t.index ["commenter_type", "commenter_id"], name: "index_cm_comments_on_commenter"
   end
 
-  create_table "cm_conversations", force: :cascade do |t|
+  create_table "ct_conversations", force: :cascade do |t|
     t.integer "channel", default: 0, null: false
     t.bigint "contact_id"
     t.string "contact_type"
@@ -92,13 +92,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_143220) do
     t.string "subject"
     t.integer "unread_count", default: 0, null: false
     t.datetime "updated_at", null: false
-    t.index ["channel", "identifier"], name: "index_cm_conversations_on_channel_identifier_wa_sms", unique: true, where: "(channel = ANY (ARRAY[1, 2]))"
-    t.index ["channel"], name: "index_cm_conversations_on_channel"
-    t.index ["contact_type", "contact_id"], name: "index_cm_conversations_on_contact"
-    t.index ["contact_type", "contact_id"], name: "index_cm_conversations_on_contact_type_and_contact_id"
-    t.index ["identifier"], name: "index_cm_conversations_on_identifier"
-    t.index ["last_message_at"], name: "index_cm_conversations_on_last_message_at"
-    t.index ["status"], name: "index_cm_conversations_on_status"
+    t.index ["channel", "identifier"], name: "index_ct_conversations_on_channel_identifier_wa_sms", unique: true, where: "(channel = ANY (ARRAY[1, 2]))"
+    t.index ["channel"], name: "index_ct_conversations_on_channel"
+    t.index ["contact_type", "contact_id"], name: "index_ct_conversations_on_contact"
+    t.index ["contact_type", "contact_id"], name: "index_ct_conversations_on_contact_type_and_contact_id"
+    t.index ["identifier"], name: "index_ct_conversations_on_identifier"
+    t.index ["last_message_at"], name: "index_ct_conversations_on_last_message_at"
+    t.index ["status"], name: "index_ct_conversations_on_status"
   end
 
   create_table "cm_cron_job_logs", force: :cascade do |t|
@@ -195,7 +195,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_143220) do
     t.index ["triggered_by_id"], name: "index_cm_email_logs_on_triggered_by_id"
   end
 
-  create_table "cm_message_attachments", force: :cascade do |t|
+  create_table "ct_message_attachments", force: :cascade do |t|
     t.bigint "byte_size"
     t.string "content_id"
     t.string "content_type"
@@ -206,10 +206,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_143220) do
     t.bigint "message_id", null: false
     t.text "provider_url"
     t.datetime "updated_at", null: false
-    t.index ["message_id"], name: "index_cm_message_attachments_on_message_id"
+    t.index ["message_id"], name: "index_ct_message_attachments_on_message_id"
   end
 
-  create_table "cm_message_drafts", force: :cascade do |t|
+  create_table "ct_message_drafts", force: :cascade do |t|
     t.jsonb "attachment_data"
     t.jsonb "bcc"
     t.text "body"
@@ -221,13 +221,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_143220) do
     t.jsonb "to_identifiers"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
-    t.index ["conversation_id"], name: "index_cm_message_drafts_on_conversation_id"
-    t.index ["user_id", "channel", "conversation_id"], name: "index_cm_message_drafts_on_user_channel_conversation", unique: true, where: "(conversation_id IS NOT NULL)"
-    t.index ["user_id", "channel"], name: "index_cm_message_drafts_on_user_channel_null_conversation", unique: true, where: "(conversation_id IS NULL)"
-    t.index ["user_id"], name: "index_cm_message_drafts_on_user_id"
+    t.index ["conversation_id"], name: "index_ct_message_drafts_on_conversation_id"
+    t.index ["user_id", "channel", "conversation_id"], name: "index_ct_message_drafts_on_user_channel_conversation", unique: true, where: "(conversation_id IS NOT NULL)"
+    t.index ["user_id", "channel"], name: "index_ct_message_drafts_on_user_channel_null_conversation", unique: true, where: "(conversation_id IS NULL)"
+    t.index ["user_id"], name: "index_ct_message_drafts_on_user_id"
   end
 
-  create_table "cm_messages", force: :cascade do |t|
+  create_table "ct_messages", force: :cascade do |t|
     t.text "body_html"
     t.text "body_text"
     t.integer "channel", null: false
@@ -250,13 +250,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_143220) do
     t.string "subject"
     t.jsonb "to_identifiers"
     t.datetime "updated_at", null: false
-    t.index ["channel"], name: "index_cm_messages_on_channel"
-    t.index ["cm_email_log_id"], name: "index_cm_messages_on_cm_email_log_id"
-    t.index ["conversation_id", "created_at"], name: "index_cm_messages_on_conversation_id_and_created_at"
-    t.index ["conversation_id"], name: "index_cm_messages_on_conversation_id"
-    t.index ["provider", "provider_message_id"], name: "index_cm_messages_on_provider_and_provider_message_id", unique: true
-    t.index ["sent_by_id"], name: "index_cm_messages_on_sent_by_id"
-    t.index ["status"], name: "index_cm_messages_on_status"
+    t.index ["channel"], name: "index_ct_messages_on_channel"
+    t.index ["cm_email_log_id"], name: "index_ct_messages_on_cm_email_log_id"
+    t.index ["conversation_id", "created_at"], name: "index_ct_messages_on_conversation_id_and_created_at"
+    t.index ["conversation_id"], name: "index_ct_messages_on_conversation_id"
+    t.index ["provider", "provider_message_id"], name: "index_ct_messages_on_provider_and_provider_message_id", unique: true
+    t.index ["sent_by_id"], name: "index_ct_messages_on_sent_by_id"
+    t.index ["status"], name: "index_ct_messages_on_status"
   end
 
   create_table "cm_notifiables", force: :cascade do |t|
@@ -554,11 +554,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_143220) do
   add_foreign_key "api_tokens", "users"
   add_foreign_key "cm_cron_job_logs", "cm_cron_jobs", column: "cron_job_id"
   add_foreign_key "cm_email_logs", "users", column: "triggered_by_id"
-  add_foreign_key "cm_message_attachments", "cm_messages", column: "message_id"
-  add_foreign_key "cm_message_drafts", "cm_conversations", column: "conversation_id"
-  add_foreign_key "cm_message_drafts", "users"
-  add_foreign_key "cm_messages", "cm_conversations", column: "conversation_id"
-  add_foreign_key "cm_messages", "users", column: "sent_by_id"
+  add_foreign_key "ct_message_attachments", "ct_messages", column: "message_id"
+  add_foreign_key "ct_message_drafts", "ct_conversations", column: "conversation_id"
+  add_foreign_key "ct_message_drafts", "users"
+  add_foreign_key "ct_messages", "ct_conversations", column: "conversation_id"
+  add_foreign_key "ct_messages", "users", column: "sent_by_id"
   add_foreign_key "cm_permissions", "cm_roles"
   add_foreign_key "cm_platform_settings", "constants", column: "category_id"
   add_foreign_key "cm_prompts", "users", column: "created_by_id"

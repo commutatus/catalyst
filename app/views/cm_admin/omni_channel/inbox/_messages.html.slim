@@ -1,4 +1,4 @@
-#cm_messages.cm-omni-inbox__messages data-omni-thread-target="messages"
+#ct_messages.cm-omni-inbox__messages data-omni-thread-target="messages"
   - messages.group_by { |message| message.created_at.to_date }.each do |date, day_messages|
     .cm-omni-inbox__date-divider
       span = relative_date(date)
@@ -9,14 +9,14 @@
         .cm-omni-inbox__message.cm-omni-inbox__message--inbound
           .cm-omni-inbox__card
             .cm-omni-inbox__card-body == renderable_body(message)
-            - if message.cm_message_attachments.any?
+            - if message.ct_message_attachments.any?
               .cm-omni-inbox__attachments == attachment_chips(message)
           .cm-omni-inbox__meta = message.created_at.strftime('%I:%M %p')
       - else
         .cm-omni-inbox__message.cm-omni-inbox__message--outbound
           .cm-omni-inbox__bubble
             .cm-omni-inbox__bubble-body == renderable_body(message)
-            - if message.cm_message_attachments.any?
+            - if message.ct_message_attachments.any?
               .cm-omni-inbox__attachments == attachment_chips(message)
           .cm-omni-inbox__meta
             = "#{message.status.titleize} • #{message.created_at.strftime('%I:%M %p')}"

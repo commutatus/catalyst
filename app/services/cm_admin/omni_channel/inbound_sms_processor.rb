@@ -10,7 +10,7 @@ module CmAdmin
       def process
         inbound = adapter.normalize_inbound(@payload)
         return if inbound.provider_message_id.blank?
-        return if CmMessage.find_by(provider: :twilio, provider_message_id: inbound.provider_message_id)
+        return if CtMessage.find_by(provider: :twilio, provider_message_id: inbound.provider_message_id)
 
         conversation = ConversationResolver.resolve_sms(inbound) || create_conversation(inbound)
         message = create_message(conversation, inbound)
@@ -25,16 +25,24 @@ module CmAdmin
       private
 
       def create_conversation(inbound)
-        CmConversation.create!(
+        conversation = CtConversation.create!(
           channel: :sms,
           identifier: inbound.from,
-          participants: ([inbound.from] + Array(inbound.to)).compact.uniq,
+          sender_identifier: Array(inbound.to).first,
           contact: ContactLinker.link_for(:sms, inbound.from)
         )
+        add_participants(conversation, [inbound.from] + Array(inbound.to))
+        conversation
+      end
+
+      def add_participants(conversation, identifiers)
+        identifiers.map { |identifier| identifier.to_s.strip }.reject(&:blank?).uniq.each do |identifier|
+          conversation.ct_conversation_participants.create_or_find_by!(identifier: identifier)
+        end
       end
 
       def create_message(conversation, inbound)
-        message = conversation.cm_messages.create!(
+        message = conversation.ct_messages.create!(
           direction: :inbound,
           channel: :sms,
           provider: :twilio,
@@ -53,8 +61,8 @@ module CmAdmin
           content = adapter.download_media(attachment[:url])
           next if content.blank? || content.bytesize > MAX_MEDIA_BYTES
 
-          row = message.cm_message_attachments.create!(
-            media_type: CmMessageAttachment.media_type_for(attachment[:content_type]),
+          row = message.ct_message_attachments.create!(
+            media_type: CtMessageAttachment.media_type_for(attachment[:content_type]),
             disposition: :attachment,
             filename: attachment[:filename] || "media-#{index + 1}#{extension_for(attachment[:content_type])}",
             content_type: attachment[:content_type],

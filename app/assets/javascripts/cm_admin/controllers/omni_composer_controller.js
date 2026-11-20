@@ -1,11 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 import { DirectUpload } from "@rails/activestorage"
+import intlTelInput from "intl-tel-input"
 import { FileSizeValidator } from "cm_admin/utils/file_size_validator"
 
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
 
 export default class extends Controller {
-  static targets = ["form", "chips", "toInput", "toField", "ccRow", "bccRow", "subject", "body", "attachments", "attachmentList", "segmentCounter"]
+  static targets = ["form", "chips", "toInput", "toField", "ccRow", "bccRow", "subject", "body", "attachments", "attachmentList", "segmentCounter", "smsTo"]
   static values = { channel: String, conversationId: Number, draftUrl: String }
 
   connect() {
@@ -15,6 +16,31 @@ export default class extends Controller {
     this.uploadedFiles = []
     this.autosaveTimer = null
     this.countSegments()
+    this.initPhonePicker()
+  }
+
+  initPhonePicker() {
+    if (!this.hasSmsToTarget || this.smsToTarget.itiInstance) return
+
+    const input = this.smsToTarget
+    const iti = intlTelInput(input, {
+      dropdownContainer: document.body,
+      formatAsYouType: true,
+      formatOnDisplay: true,
+      strictMode: true,
+      nationalMode: true,
+      geoIpLookup: (callback) => {
+        fetch("https://ipapi.co/json")
+          .then((res) => res.json())
+          .then((data) => callback(data.country_code))
+          .catch(() => callback("us"))
+      },
+      loadUtils: () => import("intl-tel-input-utils"),
+      initialCountry: "auto",
+    })
+    input.itiInstance = iti
+
+    if (input.value?.startsWith?.("+")) iti.setNumber(input.value)
   }
 
   countSegments() {
@@ -144,6 +170,15 @@ export default class extends Controller {
   }
 
   submit(event) {
+    if (this.hasToInputTarget && this.toInputTarget.value.trim()) {
+      this.chips.push(this.toInputTarget.value.trim())
+      this.renderChips()
+      this.toInputTarget.value = ""
+    }
+    if (this.hasSmsToTarget && this.smsToTarget.itiInstance) {
+      const number = this.smsToTarget.itiInstance.getNumber()
+      if (number) this.smsToTarget.value = number
+    }
     if (this.bodyTarget && !this.bodyTarget.value.trim() && this.uploadedFiles.length === 0) event.preventDefault()
   }
 }

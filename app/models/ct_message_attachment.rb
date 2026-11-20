@@ -1,8 +1,8 @@
-class CmMessageAttachment < ApplicationRecord
+class CtMessageAttachment < ApplicationRecord
   enum :media_type, {image: 0, video: 1, audio: 2, document: 3}
   enum :disposition, {inline: 0, attachment: 1}
 
-  belongs_to :message, class_name: "CmMessage", inverse_of: :cm_message_attachments
+  belongs_to :message, class_name: "CtMessage", inverse_of: :ct_message_attachments
   has_one_attached :attachment
 
   def self.media_type_for(content_type)

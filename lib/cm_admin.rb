@@ -212,7 +212,7 @@ module CmAdmin
       full_width: false,
       record: nil,
       notify_on_failure: true,
-      cm_message_id: nil
+      ct_message_id: nil
     )
       record_attributes = if record
         {
@@ -258,7 +258,7 @@ module CmAdmin
         logo_url: logo_url,
         full_width: full_width,
         notify_on_failure: notify_on_failure,
-        cm_message_id: cm_message_id,
+        ct_message_id: ct_message_id,
         **record_attributes,
         **triggered_by_attributes
       )

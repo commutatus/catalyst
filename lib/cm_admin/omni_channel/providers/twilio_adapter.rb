@@ -100,7 +100,7 @@ module CmAdmin
           end
 
           twilio_conversation = conversations.create(friendly_name: conversation.display_label[0, 34])
-          members = Array(conversation.participants).map { |identifier| identifier.to_s.strip }.reject(&:blank?)
+          members = conversation.participant_identifiers.map { |identifier| identifier.to_s.strip }.reject(&:blank?)
           members.each do |number|
             binding_params = {messaging_binding_address: number}
             binding_params[:messaging_binding_proxy_address] = proxy_address if proxy_address.present?
@@ -135,7 +135,7 @@ module CmAdmin
 
         def outbound_media_urls(message)
           base = CmAdmin.config.omni_channel.webhook_base_url
-          attachments = message.cm_message_attachments.select(&:downloaded?)
+          attachments = message.ct_message_attachments.select(&:downloaded?)
           if attachments.present? && base.blank?
             raise ArgumentError,
               "omni_channel.webhook_base_url must be configured to send SMS/MMS media — the message would otherwise go out without its attachments"

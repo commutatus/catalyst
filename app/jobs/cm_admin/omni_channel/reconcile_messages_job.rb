@@ -20,8 +20,8 @@ module CmAdmin
       private
 
       def reconcile_uncertain_sends
-        CmMessage.outbound.where(status: :sending)
-          .where("updated_at < ?", STALE_AFTER.ago).find_each do |message|
+        CtMessage.outbound.where(status: :sending)
+          .where("COALESCE(sending_started_at, updated_at) < ?", STALE_AFTER.ago).find_each do |message|
           if message.provider == "twilio" && message.provider_message_id.present?
             reconcile_with_twilio(message)
           else
@@ -48,7 +48,7 @@ module CmAdmin
       end
 
       def requeue_stuck_queued
-        CmMessage.outbound.where(status: :queued)
+        CtMessage.outbound.where(status: :queued)
           .where("created_at < ?", STALE_AFTER.ago).find_each do |message|
           SendMessageJob.perform_later(message.id)
         end

@@ -7,8 +7,8 @@ module CmAdmin
         return unless enabled?
 
         Turbo::StreamsChannel.broadcast_replace_to(
-          "cm_conversation_#{conversation.id}",
-          target: "cm_messages",
+          "ct_conversation_#{conversation.id}",
+          target: "ct_messages",
           content: BaseController.render(
             partial: "cm_admin/omni_channel/inbox/messages",
             locals: {conversation: conversation,

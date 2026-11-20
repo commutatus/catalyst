@@ -1,6 +1,6 @@
 module CmAdmin
   module OmniChannel
-    # Single authority for cm_message status writes. Provider events can arrive
+    # Single authority for ct_message status writes. Provider events can arrive
     # late, duplicated or out of order; outbound transitions are monotonic and
     # older events never overwrite newer confirmed states.
     class StatusTransitionGuard
@@ -59,6 +59,7 @@ module CmAdmin
           timestamp = occurred_at || Time.current
           updates = {status: new_status}
           case new_status
+          when "sent" then updates[:sent_at] = timestamp
           when "delivered" then updates[:delivered_at] = timestamp
           when "read" then updates[:read_at] = timestamp
           when "failed"

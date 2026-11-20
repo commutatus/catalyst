@@ -1,4 +1,4 @@
-= turbo_stream_from "cm_conversation_#{conversation.id}"
+= turbo_stream_from "ct_conversation_#{conversation.id}"
 = turbo_frame_tag 'cm_thread' do
   .cm-omni-inbox__thread data-controller="omni-thread"
     .cm-omni-inbox__thread-header
@@ -12,19 +12,19 @@
     .cm-omni-inbox__channel-tabs
       - channel_tabs(conversation).each do |tab|
         - if tab[:conversation]
-          = link_to tab[:channel].titleize, cm_admin.omni_channel_conversation_path(tab[:conversation], channel: tab[:channel]),
+          = link_to channel_label(tab[:channel]), cm_admin.omni_channel_conversation_path(tab[:conversation], channel: tab[:channel]),
               data: { turbo_frame: 'cm_thread' },
               class: "cm-omni-inbox__channel-tab #{'cm-omni-inbox__channel-tab--active' if tab[:channel].to_s == channel.to_s}"
           - if tab[:unread].positive?
             span.cm-omni-inbox__tab-badge = tab[:unread]
         - else
-          span.cm-omni-inbox__channel-tab.cm-omni-inbox__channel-tab--disabled = tab[:channel].titleize
+          span.cm-omni-inbox__channel-tab.cm-omni-inbox__channel-tab--disabled = channel_label(tab[:channel])
 
     .cm-omni-inbox__members-panel data-omni-thread-target="membersPanel" hidden=true
-      - conversation.participants.each do |identifier|
+      - conversation.ct_conversation_participants.each do |participant|
         .cm-omni-inbox__member
-          span = identifier
-          = link_to 'Remove', cm_admin.omni_channel_conversation_member_path(conversation, identifier: identifier),
+          span = participant.identifier
+          = link_to 'Remove', cm_admin.omni_channel_conversation_member_path(conversation, identifier: participant.identifier),
               data: { turbo_method: :delete, turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__member-remove'
       = form_with url: cm_admin.omni_channel_conversation_members_path(conversation), method: :post,
           data: { turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__member-add' do |form|

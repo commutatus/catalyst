@@ -46,7 +46,7 @@
         = form.select :from_identifier, sender_identities_for(channel), {}, class: 'cm-omni-inbox__select'
       .cm-omni-inbox__composer-row
         label To
-        = form.text_field :to, value: conversation&.identifier, placeholder: 'Recipient phone number'
+        = form.telephone_field :to, value: conversation&.identifier, placeholder: 'Recipient phone number', data: { omni_composer_target: 'smsTo' }
     - else
       .cm-omni-inbox__composer-row
         label From

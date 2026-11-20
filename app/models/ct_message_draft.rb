@@ -1,7 +1,7 @@
-class CmMessageDraft < ApplicationRecord
+class CtMessageDraft < ApplicationRecord
   enum :channel, {email: 0, whatsapp: 1, sms: 2}
 
-  belongs_to :conversation, class_name: "CmConversation", optional: true, inverse_of: :cm_message_drafts
+  belongs_to :conversation, class_name: "CtConversation", optional: true, inverse_of: :ct_message_drafts
   belongs_to :user, class_name: CmAdmin.config.user_class.to_s, foreign_key: :user_id
 
   validates :channel, presence: true

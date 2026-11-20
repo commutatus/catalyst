@@ -2,14 +2,14 @@ module CmAdmin
   module OmniChannel
     class DraftsController < BaseController
       def show
-        conversation = params[:conversation_id] ? CmConversation.find(params[:conversation_id]) : nil
+        conversation = params[:conversation_id] ? CtConversation.find(params[:conversation_id]) : nil
         channel = params[:channel].presence || conversation&.channel || :email
-        draft = CmMessageDraft.find_by(user: Current.user, channel: channel, conversation: conversation)
+        draft = CtMessageDraft.find_by(user: Current.user, channel: channel, conversation: conversation)
         render json: {draft: draft&.slice(:subject, :body, :to_identifiers, :cc, :bcc, :attachment_data)}
       end
 
       def upsert
-        draft = CmMessageDraft.upsert_for!(user: Current.user, channel: params[:channel],
+        draft = CtMessageDraft.upsert_for!(user: Current.user, channel: params[:channel],
           conversation: conversation, attributes: draft_params)
         render json: {id: draft.id}
       rescue ActiveRecord::RecordNotUnique
@@ -22,7 +22,7 @@ module CmAdmin
       private
 
       def conversation
-        @conversation ||= params[:conversation_id] ? CmConversation.find(params[:conversation_id]) : nil
+        @conversation ||= params[:conversation_id] ? CtConversation.find(params[:conversation_id]) : nil
       end
 
       def draft_params

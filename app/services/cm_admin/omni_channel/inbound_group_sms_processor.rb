@@ -8,17 +8,17 @@ module CmAdmin
       end
 
       def process
-        conversation = CmConversation.find_by(provider_conversation_sid: @payload["ConversationSid"])
+        conversation = CtConversation.find_by(provider_conversation_sid: @payload["ConversationSid"])
         return if conversation.blank?
 
         provider_message_id = @payload["MessageSid"].presence
         return if provider_message_id.blank?
-        return if CmMessage.exists?(provider: :twilio, provider_message_id: provider_message_id)
+        return if CtMessage.exists?(provider: :twilio, provider_message_id: provider_message_id)
 
         author = @payload["Author"].presence
         return if author.blank? || echo_from_business?(conversation, author)
 
-        message = conversation.cm_messages.create!(
+        message = conversation.ct_messages.create!(
           direction: :inbound,
           channel: :sms,
           provider: :twilio,
@@ -48,7 +48,7 @@ module CmAdmin
       def echo_from_business?(conversation, author)
         return true if CmAdmin.config.omni_channel.identity_allowed?(:sms, author)
 
-        conversation.cm_messages.outbound.exists?(from_identifier: author)
+        conversation.ct_messages.outbound.exists?(from_identifier: author)
       end
 
       def create_attachments(message)
@@ -56,8 +56,8 @@ module CmAdmin
           content = adapter.download_media(attachment[:url])
           next if content.blank? || content.bytesize > MAX_MEDIA_BYTES
 
-          row = message.cm_message_attachments.create!(
-            media_type: CmMessageAttachment.media_type_for(attachment[:content_type]),
+          row = message.ct_message_attachments.create!(
+            media_type: CtMessageAttachment.media_type_for(attachment[:content_type]),
             disposition: :attachment,
             filename: attachment[:filename] || "media-#{index + 1}#{extension_for(attachment[:content_type])}",
             content_type: attachment[:content_type],

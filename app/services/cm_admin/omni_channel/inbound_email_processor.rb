@@ -10,7 +10,7 @@ module CmAdmin
       def process
         inbound = adapter.normalize_inbound(@payload)
         return if inbound.provider_message_id.blank?
-        return if CmMessage.find_by(provider: :postmark, provider_message_id: inbound.provider_message_id)
+        return if CtMessage.find_by(provider: :postmark, provider_message_id: inbound.provider_message_id)
 
         conversation = ConversationResolver.resolve_email(inbound) || create_conversation(inbound)
         message = create_message(conversation, inbound)
@@ -25,19 +25,27 @@ module CmAdmin
       private
 
       def create_conversation(inbound)
-        CmConversation.create!(
+        conversation = CtConversation.create!(
           channel: :email,
           identifier: inbound.from,
+          sender_identifier: Array(inbound.to).first,
           subject: inbound.subject,
-          participants: ([inbound.from] + Array(inbound.to)).compact.uniq,
           contact: ContactLinker.link_for(:email, inbound.from)
         )
+        add_participants(conversation, [inbound.from] + Array(inbound.to))
+        conversation
+      end
+
+      def add_participants(conversation, identifiers)
+        identifiers.map { |identifier| identifier.to_s.strip }.reject(&:blank?).uniq.each do |identifier|
+          conversation.ct_conversation_participants.create_or_find_by!(identifier: identifier)
+        end
       end
 
       def create_message(conversation, inbound)
         extracted = ReplyExtractor.extract(inbound.body_text, inbound.body_html)
         inline_images = InlineImageHandler.new(inbound)
-        message = conversation.cm_messages.create!(
+        message = conversation.ct_messages.create!(
           direction: :inbound,
           channel: :email,
           provider: :postmark,
@@ -64,12 +72,14 @@ module CmAdmin
       end
 
       def create_attachments(message, inbound, inline_images)
+        seen_checksums = Set.new
         inbound.attachments.each do |attachment|
           content = decoded_content(attachment)
           next if content.blank?
+          next unless seen_checksums.add?(Digest::MD5.base64digest(content))
 
-          row = message.cm_message_attachments.create!(
-            media_type: CmMessageAttachment.media_type_for(attachment[:content_type]),
+          row = message.ct_message_attachments.create!(
+            media_type: CtMessageAttachment.media_type_for(attachment[:content_type]),
             disposition: inline_images.inline?(attachment[:content_id]) ? :inline : :attachment,
             filename: attachment[:filename],
             content_type: attachment[:content_type],

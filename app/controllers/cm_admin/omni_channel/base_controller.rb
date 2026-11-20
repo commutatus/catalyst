@@ -44,7 +44,7 @@ module CmAdmin
 
       def omni_conversation
         identifier = params[:conversation_id] || params[:id]
-        @omni_conversation ||= identifier ? CmConversation.find_by(id: identifier) : nil
+        @omni_conversation ||= identifier ? CtConversation.find_by(id: identifier) : nil
       end
 
       def required_permission_action
@@ -67,15 +67,15 @@ module CmAdmin
           render turbo_stream: [
             turbo_stream.replace("cm_thread", partial: "cm_admin/omni_channel/inbox/thread",
               locals: thread_locals(conversation)),
-            turbo_stream.replace("cm_conversation_rows",
+            turbo_stream.replace("ct_conversation_rows",
               partial: "cm_admin/omni_channel/inbox/conversation_rows",
-              locals: {rows: ConversationList.rows})
+              locals: {rows: ConversationList.rows(user: Current.user)})
           ]
         else
           render turbo_stream: turbo_stream.update("cm_thread",
             partial: "cm_admin/omni_channel/inbox/composer",
             locals: {conversation: conversation, draft: retry_draft,
-                     channel: conversation&.channel || params[:channel] || :email, error: result.error}),
+                     channel: conversation&.channel || params[:channel] || 'email', error: result.error}),
             status: :unprocessable_entity
         end
       end
@@ -88,7 +88,7 @@ module CmAdmin
       end
 
       def retry_draft
-        CmMessageDraft.new(to_identifiers: Array(params[:to]), subject: params[:subject], body: params[:body])
+        CtMessageDraft.new(to_identifiers: Array(params[:to]), subject: params[:subject], body: params[:body])
       end
     end
   end
