@@ -8,27 +8,44 @@ module CmAdmin
       RESULT_DUPLICATE = :duplicate
       RESULT_IGNORED = :ignored
 
-      OUTBOUND_RANKING = {"queued" => 0, "sent" => 1, "delivered" => 2, "read" => 3}.freeze
+      OUTBOUND_RANKING = {"queued" => 0, "sending" => 1, "sent" => 2, "delivered" => 3, "read" => 4}.freeze
       TERMINAL_STATUSES = %w[failed].freeze
-      PRE_DELIVERY_STATUSES = %w[queued sent].freeze
+      PRE_DELIVERY_STATUSES = %w[queued sending].freeze
 
       class << self
         def apply!(message, new_status, occurred_at: nil, error_code: nil, failure_reason: nil)
           new_status = new_status.to_s
-          current = message.status
+          result = nil
 
-          return RESULT_DUPLICATE if current == new_status
-          return RESULT_IGNORED if message.inbound?
-          return RESULT_IGNORED if TERMINAL_STATUSES.include?(current)
-          return RESULT_IGNORED if new_status == "received"
-          return RESULT_IGNORED if new_status == "failed" && PRE_DELIVERY_STATUSES.exclude?(current)
-          return RESULT_IGNORED if regresses?(current, new_status)
+          # Row lock + reload inside the transaction: concurrent webhook and
+          # job events read the committed status, so an older event can never
+          # overwrite a newer confirmed state.
+          message.with_lock do
+            current = message.status
 
-          message.update!(updates_for(new_status, occurred_at, error_code, failure_reason))
-          RESULT_APPLIED
+            if current == new_status
+              result = RESULT_DUPLICATE
+            elsif transition_ignored?(message, current, new_status)
+              result = RESULT_IGNORED
+            else
+              message.update!(updates_for(new_status, occurred_at, error_code, failure_reason))
+              result = RESULT_APPLIED
+            end
+          end
+          result
         end
 
         private
+
+        def transition_ignored?(message, current, new_status)
+          return true if message.inbound?
+          return true if TERMINAL_STATUSES.include?(current)
+          return true if new_status == "received"
+          return true if new_status == "failed" && PRE_DELIVERY_STATUSES.exclude?(current)
+          return true if regresses?(current, new_status)
+
+          false
+        end
 
         def regresses?(current, new_status)
           current_rank = OUTBOUND_RANKING[current]

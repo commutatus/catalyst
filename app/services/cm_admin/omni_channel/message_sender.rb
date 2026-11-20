@@ -12,6 +12,7 @@ module CmAdmin
       def call
         channel = (@conversation&.channel || @attributes[:channel]).to_s
         return invalid("Channel is required") if channel.blank?
+        return invalid("Channel is not enabled") unless enabled_channel?(channel)
         return invalid("Invalid from address") unless identity_allowed?(channel)
 
         message = nil
@@ -76,7 +77,7 @@ module CmAdmin
           status: :queued,
           subject: @attributes[:subject],
           body_text: @attributes[:body_text],
-          body_html: normalize_editor_attachments(@attributes[:body]),
+          body_html: sanitize_outbound_html(normalize_editor_attachments(@attributes[:body])),
           from_identifier: @attributes[:from_identifier],
           to_identifiers: recipients_for(channel),
           sent_by: @user,
@@ -123,6 +124,16 @@ module CmAdmin
         return false if identifier.blank?
 
         CmAdmin.config.omni_channel.identity_allowed?(channel.to_sym, identifier)
+      end
+
+      def enabled_channel?(channel)
+        CmAdmin.config.omni_channel.channels.map(&:to_sym).include?(channel.to_sym)
+      end
+
+      def sanitize_outbound_html(html)
+        return if html.blank?
+
+        Rails::HTML4::Sanitizer.safe_list_sanitizer.new.sanitize(html, attributes: %w[style href src alt])
       end
 
       def normalize_editor_attachments(html)

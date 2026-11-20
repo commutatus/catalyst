@@ -52,6 +52,10 @@ module CmAdmin
           response.body if response.is_a?(Net::HTTPSuccess)
         end
 
+        def fetch_message_status(provider_message_id)
+          client.messages(provider_message_id).fetch.status
+        end
+
         private
 
         def send_direct_message(message)
@@ -130,15 +134,18 @@ module CmAdmin
         end
 
         def outbound_media_urls(message)
-          return if CmAdmin.config.omni_channel.webhook_base_url.blank?
+          base = CmAdmin.config.omni_channel.webhook_base_url
+          attachments = message.cm_message_attachments.select(&:downloaded?)
+          if attachments.present? && base.blank?
+            raise ArgumentError,
+              "omni_channel.webhook_base_url must be configured to send SMS/MMS media — the message would otherwise go out without its attachments"
+          end
+          return if base.blank?
 
-          message.cm_message_attachments.filter_map do |attachment|
-            next unless attachment.downloaded?
-
+          attachments.filter_map do |attachment|
             blob = attachment.attachment.blob
             Rails.application.routes.url_helpers.rails_service_blob_proxy_url(blob.signed_id,
-              twilio_safe_filename(blob), host: CmAdmin.config.omni_channel.webhook_base_url,
-              disposition: "inline")
+              twilio_safe_filename(blob), host: base, disposition: "inline")
           end
         end
 

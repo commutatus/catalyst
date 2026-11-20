@@ -2,6 +2,8 @@ module CmAdmin
   module OmniChannel
     # Keeps cm_message.status in sync with Twilio's message status callbacks.
     class SyncSmsStatus
+      class MessageNotFoundError < StandardError; end
+
       TWILIO_TO_MESSAGE_STATUS = {
         "queued" => "queued",
         "accepted" => "queued",
@@ -26,7 +28,10 @@ module CmAdmin
 
         def apply_payload!(payload)
           message = CmMessage.find_by(provider: :twilio, provider_message_id: payload["MessageSid"])
-          return unless message
+          # A status callback can arrive before the send job has saved the
+          # provider SID. Raise so the webhook event retries (or the provider
+          # re-delivers) instead of silently dropping the transition.
+          raise MessageNotFoundError, "No omni message for Twilio SID #{payload["MessageSid"]}" if message.blank?
 
           status = TWILIO_TO_MESSAGE_STATUS[status_from_payload(payload)]
           return unless status

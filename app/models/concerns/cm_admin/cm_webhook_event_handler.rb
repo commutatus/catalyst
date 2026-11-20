@@ -9,6 +9,9 @@ module CmAdmin
       update!(status: :processed, processed_at: Time.current, error_message: processing_note)
     rescue => e
       update!(status: :failed, error_message: e.message, processed_at: Time.current)
+      # Re-raise so ProcessWebhookEventJob retries transient failures instead
+      # of dropping the event; the row stays failed if all attempts exhaust.
+      raise
     end
 
     def perform_processing

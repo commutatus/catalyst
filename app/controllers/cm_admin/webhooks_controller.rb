@@ -33,6 +33,14 @@ module CmAdmin
 
       @webhook_event.update!(status: :received)
       @should_process_webhook = true
+    rescue ActiveRecord::RecordNotUnique
+      # Two concurrent deliveries of the same event can both pass the
+      # find-then-create; the dedupe unique index makes the loser re-read.
+      @webhook_event = find_existing_webhook_event
+      return unless @webhook_event
+
+      attach_webhook_payload unless @webhook_event.raw_payload.attached?
+      @should_process_webhook = !@webhook_event.received? && !@webhook_event.processed?
     end
 
     # Override in subclass to customise how the webhook is processed.

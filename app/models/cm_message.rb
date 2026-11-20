@@ -3,7 +3,7 @@ class CmMessage < ApplicationRecord
   enum :kind, {message: 0, system_event: 1, note: 2}
   enum :channel, {email: 0, whatsapp: 1, sms: 2}
   enum :provider, {postmark: 0, gupshup: 1, doubletick: 2, twilio: 3, sns: 4}
-  enum :status, {queued: 0, sent: 1, delivered: 2, read: 3, failed: 4, received: 5}
+  enum :status, {queued: 0, sent: 1, delivered: 2, read: 3, failed: 4, received: 5, sending: 6}
 
   belongs_to :conversation, class_name: "CmConversation", inverse_of: :cm_messages
   belongs_to :cm_email_log, optional: true
