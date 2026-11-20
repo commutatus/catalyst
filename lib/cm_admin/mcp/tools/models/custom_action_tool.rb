@@ -46,7 +46,7 @@ module CmAdmin
             def collection_records(args)
               (Array(cm_model.default_scopes) + Array(cm_action.scopes)).compact.uniq
                 .reduce(action_scope) { |records, scope| records.send(scope) }
-                .then { |records| Filters.apply(records, cm_model, args["filters"]) }
+                .then { |records| Filters.apply(records, cm_model, args["filters"], strict: true) }
             end
 
             def response_for(result, record)

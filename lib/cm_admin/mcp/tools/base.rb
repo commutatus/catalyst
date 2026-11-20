@@ -15,6 +15,8 @@ module CmAdmin
         open_world_hint: false
       }.freeze
 
+      DESTRUCTIVE_ANNOTATIONS = WRITE_ONLY_ANNOTATIONS.merge(destructive_hint: true).freeze
+
       class Base < ::MCP::Tool
         MAX_TOOL_NAME_LENGTH = 64
 

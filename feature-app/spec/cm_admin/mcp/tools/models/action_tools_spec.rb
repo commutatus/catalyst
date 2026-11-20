@@ -311,6 +311,33 @@ RSpec.describe "MCP custom and bulk action tools" do
       expect(data).to include("success" => false, "success_count" => 0, "error_message" => "No records matched the selection")
     end
 
+    it "rejects unknown filters without running the action" do
+      expect(CmAdmin::BulkActionProcessor).not_to receive(:new)
+
+      response, data = call_tool("demo_form_bulk_approve", "filters" => {"stauts" => ["draft"]})
+
+      expect(response.error?).to be(true)
+      expect(data).to include("error" => "ArgumentError")
+      expect(data["message"]).to include("Unknown filters for DemoForm: stauts", "Allowed: name, status")
+      expect(records.map { |r| r.reload.status }).to all(eq("draft"))
+    end
+
+    it "rejects filters with empty values without running the action" do
+      expect(CmAdmin::BulkActionProcessor).not_to receive(:new)
+
+      response, data = call_tool("demo_form_bulk_approve", "filters" => {"status" => []})
+
+      expect(response.error?).to be(true)
+      expect(data["message"]).to eq("Filter values must not be empty: status")
+    end
+
+    it "rejects filters that are not an object" do
+      response, data = call_tool("demo_form_bulk_approve", "filters" => "status=draft")
+
+      expect(response.error?).to be(true)
+      expect(data["message"]).to eq("filters must be an object")
+    end
+
     it "narrows record_ids with filters when both are given" do
       published = FactoryBot.create(:demo_form, :published, user:)
 

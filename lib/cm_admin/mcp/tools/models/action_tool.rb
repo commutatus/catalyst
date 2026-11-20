@@ -15,7 +15,7 @@ module CmAdmin
                 tool.action_suffix cm_action.name
                 tool.tool_name tool.name_for(model)
                 tool.title cm_action.formatted_name
-                tool.annotations WRITE_ONLY_ANNOTATIONS
+                tool.annotations DESTRUCTIVE_ANNOTATIONS
                 tool.form_input = FormInput.for_action_fields(cm_model, cm_action.name)
                 configure(tool)
                 const_name = "#{model.name.gsub("::", "")}#{cm_action.name.camelize}"

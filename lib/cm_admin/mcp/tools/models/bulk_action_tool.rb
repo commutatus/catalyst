@@ -39,7 +39,7 @@ module CmAdmin
               return [ids, failures] unless filters
 
               scope = scope.where(id: ids) if record_ids.any?
-              filtered = Filters.apply(scope, cm_model, filters).pluck(:id).uniq
+              filtered = Filters.apply(scope, cm_model, filters, strict: true).pluck(:id).uniq
               failures += (ids - filtered).map { |id| failure_entry(id, nil, "Record does not match the given filters") }
               [filtered, failures]
             end
