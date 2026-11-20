@@ -1,8 +1,5 @@
 module CmAdmin
   module Oauth
-    # Validates an OAuth authorization request (RFC 6749 section 4.1.1 with PKCE
-    # and RFC 8707 resource indicators). Errors about the client or redirect URI
-    # are shown to the user; any other error is sent back to the redirect URI.
     class AuthorizationRequest
       PARAMS = %i[client_id redirect_uri response_type state code_challenge code_challenge_method resource scope].freeze
 
@@ -16,7 +13,6 @@ module CmAdmin
 
       def valid? = error.nil?
 
-      # True when the error can safely be reported by redirecting to the client.
       def redirectable_error?
         error.present? && client.present? && redirect_uri_allowed?
       end

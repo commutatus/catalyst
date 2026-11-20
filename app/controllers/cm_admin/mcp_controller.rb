@@ -59,8 +59,6 @@ module CmAdmin
       params.dig("auth", "token")
     end
 
-    # The WWW-Authenticate header is how OAuth clients such as Claude find the
-    # authorization server (MCP authorization spec, RFC 9728 section 5.1).
     def unauthorized(message, invalid_token: false)
       if CmAdmin::Mcp::Oauth.enabled?
         challenge = %(Bearer resource_metadata="#{CmAdmin::Mcp::Oauth.protected_resource_metadata_url(request.base_url)}")

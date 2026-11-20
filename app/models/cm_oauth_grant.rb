@@ -23,8 +23,6 @@ class CmOauthGrant < ApplicationRecord
     expires_at <= Time.current
   end
 
-  # Returns false when another request already redeemed the code, so a code is
-  # exchanged at most once even under concurrent token requests.
   def redeem!
     self.class.where(id:, used_at: nil).update_all(used_at: Time.current, updated_at: Time.current) == 1
   end

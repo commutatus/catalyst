@@ -1,8 +1,5 @@
 module CmAdmin
   module Oauth
-    # Handles the token endpoint grants (RFC 6749 sections 4.1.3 and 6). Refresh
-    # tokens rotate on every use; replaying a rotated one revokes every token
-    # issued from the same authorization, as OAuth 2.1 recommends for public clients.
     class TokenExchange
       Result = Data.define(:token, :error, :error_description) do
         def success? = error.nil?

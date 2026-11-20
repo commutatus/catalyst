@@ -170,9 +170,7 @@ module CmAdmin
       CmAdmin::Engine.routes.find_script_name({})
     end
 
-    # Discovery for an issuer with a path (RFC 8414 section 3.1) and the
-    # fallback probe for protected resource metadata (RFC 9728 section 3.1)
-    # look at the host root, outside the engine's mount path.
+    # RFC 8414/9728 discovery for a path-based issuer happens at the host root.
     initializer "cm_admin.mcp_oauth_discovery_routes" do |app|
       app.routes.prepend do
         if CmAdmin::Mcp::Oauth.enabled?

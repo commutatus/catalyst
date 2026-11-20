@@ -1,8 +1,5 @@
 module CmAdmin
   module Mcp
-    # URLs and discovery documents for the MCP OAuth 2.1 authorization server
-    # (MCP authorization spec 2025-11-25). cm-admin is both the authorization
-    # server and the protected resource; its issuer is the engine mount URL.
     module Oauth
       SCOPE = "mcp".freeze
 
@@ -51,7 +48,6 @@ module CmAdmin
         }
       end
 
-      # Clients send `resource` per RFC 8707; a trailing slash is tolerated.
       def resource_matches?(resource, base_url)
         resource.to_s.chomp("/") == resource_url(base_url)
       end

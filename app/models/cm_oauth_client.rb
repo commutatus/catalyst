@@ -12,8 +12,7 @@ class CmOauthClient < ApplicationRecord
 
   before_validation :generate_client_id, on: :create
 
-  # Loopback redirects (RFC 8252 section 7.3) are matched with the port ignored,
-  # because native clients such as Claude Code listen on an ephemeral port.
+  # Loopback ports are ignored (RFC 8252): Claude Code listens on an ephemeral port.
   def redirect_uri_allowed?(candidate)
     candidate_uri = self.class.parse_uri(candidate)
     return false unless candidate_uri

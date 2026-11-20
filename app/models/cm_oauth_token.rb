@@ -50,8 +50,6 @@ class CmOauthToken < ApplicationRecord
     revoked_at.present?
   end
 
-  # Returns false when the token was already revoked, which for a refresh
-  # token means it was replayed after rotation.
   def revoke!
     self.class.where(id:, revoked_at: nil).update_all(revoked_at: Time.current, updated_at: Time.current) == 1
   end

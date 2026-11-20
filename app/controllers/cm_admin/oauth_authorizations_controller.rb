@@ -3,8 +3,7 @@ module CmAdmin
     layout "cm_session"
     helper CmAdmin::ViewHelpers
 
-    # A forged approval would hand an authorization code to whichever client the
-    # attacker registered, so never rely on the host app's forgery settings here.
+    # A forged approval would leak a code to an attacker's client, so don't rely on host settings.
     protect_from_forgery with: :exception
 
     before_action :require_signed_in_user

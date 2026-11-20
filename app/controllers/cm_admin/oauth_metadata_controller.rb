@@ -10,10 +10,6 @@ module CmAdmin
       render json: CmAdmin::Mcp::Oauth.authorization_server_metadata(request.base_url)
     end
 
-    # RFC 8414 and RFC 9728 put the issuer's or resource's path after the
-    # well-known segment at the host root, e.g.
-    # /.well-known/oauth-authorization-server/cm_admin, so these are drawn on
-    # the host app's routes and only answer for cm-admin's own paths.
     def root_protected_resource = protected_resource
 
     def root_authorization_server = authorization_server

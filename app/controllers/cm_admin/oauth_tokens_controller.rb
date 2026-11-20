@@ -17,7 +17,6 @@ module CmAdmin
       end
     end
 
-    # RFC 7009: unknown tokens still get a 200 so the response reveals nothing.
     def revoke
       CmOauthToken.find_by_any_token(params[:token])&.revoke!
       head :ok

@@ -1,6 +1,4 @@
 module CmAdmin
-  # Dynamic Client Registration (RFC 7591). Every client is registered as a
-  # public client that authenticates with PKCE instead of a secret.
   class OauthClientsController < ::ActionController::API
     wrap_parameters false
 
