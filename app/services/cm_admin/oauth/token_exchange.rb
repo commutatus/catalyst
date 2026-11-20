@@ -33,6 +33,7 @@ module CmAdmin
         return invalid_grant("Authorization code has expired.") if grant.expired?
         return invalid_grant("code_verifier does not match the code_challenge.") unless grant.pkce_verified?(params[:code_verifier])
         return invalid_target unless resource_allowed?(grant.resource)
+        return revoke_for_inactive_user(grant) unless CmAdmin::Mcp::Oauth.user_can_sign_in?(grant.user)
 
         unless grant.redeem!
           grant.revoke_tokens!
@@ -48,6 +49,7 @@ module CmAdmin
         return failure(:invalid_client, "client_id does not match the refresh token.") unless token.cm_oauth_client.client_id == params[:client_id]
         return invalid_target unless resource_allowed?(token.resource)
         return invalid_grant("Refresh token has expired.") if token.refresh_expired?
+        return revoke_for_inactive_user(token.cm_oauth_grant) unless CmAdmin::Mcp::Oauth.user_can_sign_in?(token.user)
 
         unless token.revoke!
           token.cm_oauth_grant.revoke_tokens!
@@ -55,6 +57,12 @@ module CmAdmin
         end
 
         success(CmOauthToken.issue!(token.cm_oauth_grant))
+      end
+
+      def revoke_for_inactive_user(grant)
+        grant.redeem!
+        grant.revoke_tokens!
+        invalid_grant("The user can no longer sign in.")
       end
 
       def resource_allowed?(granted_resource)

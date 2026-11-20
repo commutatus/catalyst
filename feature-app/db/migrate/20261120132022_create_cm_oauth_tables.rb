@@ -10,7 +10,7 @@ class CreateCmOauthTables < ActiveRecord::Migration[8.1]
 
     create_table :cm_oauth_grants do |t|
       t.references :cm_oauth_client, null: false, foreign_key: true
-      t.references :user, null: false, foreign_key: true
+      t.references :user, null: false, foreign_key: {on_delete: :cascade}
       t.string :code_digest, null: false, index: {unique: true}
       t.string :redirect_uri, null: false
       t.string :code_challenge, null: false
@@ -24,8 +24,8 @@ class CreateCmOauthTables < ActiveRecord::Migration[8.1]
 
     create_table :cm_oauth_tokens do |t|
       t.references :cm_oauth_client, null: false, foreign_key: true
-      t.references :cm_oauth_grant, null: false, foreign_key: true
-      t.references :user, null: false, foreign_key: true
+      t.references :cm_oauth_grant, null: false, foreign_key: {on_delete: :cascade}
+      t.references :user, null: false, foreign_key: {on_delete: :cascade}
       t.string :access_token_digest, null: false, index: {unique: true}
       t.string :refresh_token_digest, null: false, index: {unique: true}
       t.string :resource, null: false

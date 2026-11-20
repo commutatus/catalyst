@@ -49,7 +49,9 @@ module CmAdmin
       return unless CmAdmin::Mcp::Oauth.enabled?
 
       oauth_token = ::CmOauthToken.find_live_access_token(token)
-      oauth_token if oauth_token && CmAdmin::Mcp::Oauth.resource_matches?(oauth_token.resource, request.base_url)
+      return unless oauth_token && CmAdmin::Mcp::Oauth.resource_matches?(oauth_token.resource, request.base_url)
+
+      oauth_token if CmAdmin::Mcp::Oauth.user_can_sign_in?(oauth_token.user)
     end
 
     def extract_token

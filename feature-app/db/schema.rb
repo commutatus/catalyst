@@ -1060,10 +1060,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_132022) do
   add_foreign_key "cm_email_logs", "users", column: "triggered_by_id"
   add_foreign_key "cm_notifications", "users"
   add_foreign_key "cm_oauth_grants", "cm_oauth_clients"
-  add_foreign_key "cm_oauth_grants", "users"
+  add_foreign_key "cm_oauth_grants", "users", on_delete: :cascade
   add_foreign_key "cm_oauth_tokens", "cm_oauth_clients"
-  add_foreign_key "cm_oauth_tokens", "cm_oauth_grants"
-  add_foreign_key "cm_oauth_tokens", "users"
+  add_foreign_key "cm_oauth_tokens", "cm_oauth_grants", on_delete: :cascade
+  add_foreign_key "cm_oauth_tokens", "users", on_delete: :cascade
   add_foreign_key "cm_permissions", "cm_roles"
   add_foreign_key "cm_platform_settings", "constants", column: "category_id"
   add_foreign_key "cm_roles", "users", column: "created_by_id"
