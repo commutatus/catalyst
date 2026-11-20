@@ -1,4 +1,4 @@
-require "cm_admin/testing/config_verifier"
+require "cm_admin/testing/dsl_verifier"
 
 module CmAdmin
   module Testing
@@ -13,7 +13,7 @@ module CmAdmin
       end
 
       def verify(cm_model, **)
-        ConfigVerifier.new(cm_model, **).issues
+        DslVerifier.new(cm_model, **).issues
       end
 
       def verify_all(**)

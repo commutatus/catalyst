@@ -1,13 +1,13 @@
 ---
 title: Testing Your App
 sidebar_label: 🧪 Testing Your App
-description: Check every cm-admin model's config and render every admin page from one spec.
+description: Check every cm-admin model definition and render every admin page from one spec.
 sidebar_position: 4
 ---
 
 # Testing Your App
 
-One spec checks every `cm_admin` block in your app and opens every admin page. cm-admin's own suite already tests the engine, so you only test your config and the code your app owns.
+One spec checks every `cm_admin` block in your app and opens every admin page. cm-admin's own suite already tests the engine, so you only test your model definitions and the code your app owns.
 
 ## 1. Add the spec
 
@@ -17,12 +17,12 @@ require "rails_helper"
 require "cm_admin/testing/rspec"
 
 RSpec.describe "cm-admin", type: :request do
-  it_behaves_like "a valid cm_admin configuration"
+  it_behaves_like "valid cm_admin model definitions"
   it_behaves_like "cm_admin pages render"
 end
 ```
 
-- **`a valid cm_admin configuration`** checks that every attribute, association, helper, partial and scope a `cm_admin` block names exists, and calls each `filter_with` scope to check its arguments.
+- **`valid cm_admin model definitions`** checks that every attribute, association, helper, partial and scope a `cm_admin` block names exists, and calls each `filter_with` scope to check its arguments.
 - **`cm_admin pages render`** signs in a full-access user and opens every index, new, show, edit and tab page. It also fails on fields that show **ERR: Contact Support**, which still return 200.
 
 It needs `rspec-rails`, `factory_bot_rails`, and a `user` and `cm_role` factory.
@@ -33,13 +33,13 @@ Name each factory after its model, and make `FactoryBot.create(:invoice)` work w
 
 ## 3. Run it in CI
 
-`bundle exec rspec` runs both checks. `bin/rails cm_admin:verify` checks the config alone, without factories.
+`bundle exec rspec` runs both checks. `bin/rails cm_admin:verify` checks the model definitions alone, without factories.
 
 ## Options
 
 | Option                          | Example                                                                           |
 | ------------------------------- | --------------------------------------------------------------------------------- |
-| Accept a config problem         | `ignore: [/\AInvoice action :index/]`                                             |
+| Accept a reported problem       | `ignore: [/\AInvoice action :index/]`                                             |
 | Don't call filter scopes        | `probe: false`                                                                    |
 | Don't open some models or pages | `skip: ["Invoice", "Payment#edit"]`                                               |
 | Change the user or record       | Define `cm_admin_user` or `cm_admin_record_for(cm_model)` above `it_behaves_like` |

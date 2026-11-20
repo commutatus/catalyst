@@ -1,6 +1,6 @@
 module CmAdmin
   module Testing
-    class ConfigVerifier
+    class DslVerifier
       Issue = Struct.new(:model, :location, :message) do
         def to_s = "#{model} #{location}: #{message}"
       end

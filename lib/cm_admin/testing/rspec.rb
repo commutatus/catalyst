@@ -52,7 +52,7 @@ module CmAdmin
   end
 end
 
-RSpec.shared_examples "a valid cm_admin configuration" do |ignore: [], probe: true|
+RSpec.shared_examples "valid cm_admin model definitions" do |ignore: [], probe: true|
   CmAdmin::Testing.models.each do |cm_model|
     it "#{cm_model.name} only references things that exist" do
       issues = CmAdmin::Testing.verify(cm_model, ignore:, probe:)

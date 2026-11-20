@@ -1,7 +1,7 @@
 require "rails_helper"
 require "cm_admin/testing"
 
-RSpec.describe CmAdmin::Testing::ConfigVerifier do
+RSpec.describe CmAdmin::Testing::DslVerifier do
   let(:ar_model) do
     Class.new(BlogPost) do
       scope :published_between, ->(from, to) { where(published_at: from..to) }
@@ -17,7 +17,7 @@ RSpec.describe CmAdmin::Testing::ConfigVerifier do
     CmAdmin::Testing.verify(CmAdmin::Model.new(ar_model, &block), **).map(&:to_s)
   end
 
-  it "reports nothing for a configuration that only names things that exist" do
+  it "reports nothing for a definition that only names things that exist" do
     issues = issues_for do
       actions only: %i[index show]
       cm_index do
