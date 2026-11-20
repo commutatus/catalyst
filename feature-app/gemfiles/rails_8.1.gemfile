@@ -30,13 +30,16 @@ gem "slim"
 gem "sprockets-rails"
 gem "stimulus-rails"
 gem "turbo-rails"
-gem "tzinfo-data", platforms: [:mingw, :mswin, :x64_mingw, :jruby]
+gem "tzinfo-data", platforms: [:windows, :jruby]
+gem "fabrication", "~> 3.0", groups: [:development, :test]
+gem "lookbook", groups: [:development, :review]
 
 group :development, :test do
   gem "byebug"
   gem "standard", require: false
   gem "factory_bot_rails"
   gem "faker"
+  gem "json_schemer"
   gem "rails-controller-testing"
   gem "rspec-rails"
 end

@@ -4,6 +4,8 @@ require_relative "models/importer"
 require_relative "models/custom_action"
 require_relative "models/bulk_action"
 require_relative "models/nested_field"
+require_relative "models/utils/field_dsl"
+require_relative "models/utils/assign_options"
 require_relative "models/field"
 require_relative "models/form_field"
 require_relative "models/blocks"
@@ -16,6 +18,7 @@ require_relative "models/row"
 require_relative "models/tab"
 require_relative "models/dsl_method"
 require_relative "models/alert"
+require_relative "models/widget_data_source"
 require_relative "models/chart"
 require_relative "models/metric_card"
 require_relative "models/table"
@@ -36,7 +39,8 @@ module CmAdmin
     include Models::DslMethod
     include CmAdmin::Engine.routes.url_helpers
 
-    MCP_ALL_ACTIONS = %i[list get aggregate].freeze
+    MCP_ALL_ACTIONS = %i[list get aggregate create update].freeze
+    MCP_DEFAULT_ACTIONS = %i[list get aggregate].freeze
     CONFIG_OPTION_NOT_SET = Object.new.freeze
 
     attr_accessor :available_actions, :actions_set, :available_fields, :current_action, :params, :filters,
@@ -71,7 +75,7 @@ module CmAdmin
       instance_eval(&) if block_given?
       actions unless @actions_set
       define_controller
-      define_pundit_policy(@ar_model) unless @override_policy
+      CmAdmin::Authorization.define_policies(@ar_model, @available_actions) unless @override_policy
     end
 
     class << self
@@ -159,6 +163,7 @@ module CmAdmin
       acts = CmAdmin::DEFAULT_ACTIONS.keys
       acts &= ([] << only).flatten if only.present?
       acts -= ([] << except).flatten if except.present?
+      acts = drop_history_without_paper_trail(acts, explicitly_requested: Array(only).include?(:history))
 
       acts.each do |act|
         action_defaults = CmAdmin::DEFAULT_ACTIONS[act]
@@ -175,16 +180,19 @@ module CmAdmin
       @actions_set = true
     end
 
+    def paper_trail_enabled?
+      @ar_model.method_defined?(:versions)
+    end
+
     def mcp_actions(only: [], except: [])
       @mcp_enabled = true
-      acts = MCP_ALL_ACTIONS.dup
-      acts &= Array(only).map(&:to_sym) if only.present?
+      acts = only.present? ? MCP_ALL_ACTIONS & Array(only).map(&:to_sym) : MCP_DEFAULT_ACTIONS.dup
       acts -= Array(except).map(&:to_sym) if except.present?
       @available_mcp_actions = acts
     end
 
     def available_mcp_actions
-      @available_mcp_actions ||= MCP_ALL_ACTIONS
+      @available_mcp_actions ||= MCP_DEFAULT_ACTIONS
     end
 
     def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {},
@@ -228,8 +236,8 @@ module CmAdmin
       return unless current_action
 
       @current_action = current_action
-      records_source = ScopedRecordLookup.records_source(@ar_model, @name, current_action.name)
-      @ar_object = ScopedRecordLookup.fetch_ar_object(records_source, params[:id])
+      records_source = CmAdmin::Authorization.policy_scope(@name, current_action.name, @ar_model)
+      @ar_object = CmAdmin::Authorization.find_record(records_source, params[:id])
       if @current_action.child_records
         child_records = @ar_object.send(@current_action.child_records)
         @associated_model = CmAdmin::Model.find_by(name: @ar_model.reflect_on_association(@current_action.child_records).klass.name)
@@ -391,58 +399,27 @@ module CmAdmin
       replace_constant(CmAdmin, "#{@name}Controller", klass)
     end
 
-    def define_pundit_policy(ar_model)
-      available_actions = @available_actions
-      if available_actions.present?
-        klass = Class.new(ApplicationPolicy) do
-          include CmAdmin::PermissionHelper
-
-          available_actions.each do |action|
-            define_method :"#{action.name}?" do
-              return false unless Current.user.respond_to?(:cm_role_id)
-              return false if Current.user.cm_role.nil?
-              return false if CmCurrent.user_permissions.empty?
-
-              has_access_to?(ar_model, action)
-            end
-          end
-        end
-      end
-      policy = replace_constant(CmAdmin, "#{ar_model.name}Policy", klass)
-
-      available_actions.each do |action|
-        next if %w[custom_action_modal custom_action].include?(action.name)
-
-        klass = Class.new(policy) do
-          def initialize(user, scope)
-            @user = user
-            @scope = scope
-          end
-
-          define_method :resolve do
-            # action_name = Current.request_params.dig("action")
-            permission = find_permission_by(ar_model, action)
-            if permission.present? && permission.scope_name.present?
-              scope.send(permission.scope_name)
-            else
-              scope.all
-            end
-          end
-
-          private
-
-          attr_reader :user, :scope
-        end
-        replace_constant(CmAdmin, "#{ar_model.name}Policy#{action.name.classify}Scope", klass)
-        replace_constant(policy, "#{action.name.classify}Scope", klass)
-      end
-    end
-
     private
 
     def replace_constant(namespace, name, value)
       namespace.send(:remove_const, name) if namespace.const_defined?(name, false)
       namespace.const_set(name, value)
+    end
+
+    def drop_history_without_paper_trail(acts, explicitly_requested:)
+      return acts if paper_trail_enabled? || acts.exclude?(:history)
+
+      report_history_without_paper_trail if explicitly_requested
+      acts - [:history]
+    end
+
+    # Outside development and test, a warning keeps an existing misconfiguration from taking the app down on deploy.
+    def report_history_without_paper_trail
+      message = "#{@ar_model.name} lists :history in `actions only:` but does not declare `has_paper_trail`. " \
+        "Add `has_paper_trail` to the model or remove :history from `actions only:`."
+      raise CmAdmin::Error, message if Rails.env.local?
+
+      Rails.logger.warn("[cm-admin] #{message} The history action has been skipped.")
     end
   end
 end

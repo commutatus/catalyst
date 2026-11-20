@@ -1,5 +1,5 @@
-- bulk_actions = actions_filter(@associated_model, @associated_ar_object, :bulk_action)
-p.table-total-count.mb-7 = "#{humanized_ar_collection_count(@associated_ar_object.pagy.count, @action.child_records.to_s, estimated: @associated_ar_object.pagy.vars[:estimated_count])}"
+- bulk_actions = actions_filter(@associated_model, @ar_object, :bulk_action, missing: :allow)
+p.table-total-count.mb-7 = table_records_count(@associated_ar_object.pagy, @action.child_records.to_s)
 - if bulk_actions.present?
   .bulk-action-bar.hidden data-section="cm-bulk-action"
     - bulk_actions.each do |action|

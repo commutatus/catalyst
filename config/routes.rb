@@ -31,6 +31,7 @@ CmAdmin::Engine.routes.draw do
     resources :ct_bot_messages, path: "messages", only: :create
     resources :ct_bot_artifacts, path: "artifacts", only: [] do
       post :answer, on: :member
+      post :confirm, on: :member
     end
   end
   resources :ct_bot_transcriptions, path: "bot_transcriptions", only: :create

@@ -1,5 +1,6 @@
-- default_columns = @available_fields.map(&:field_name).to_json
-dialog.dialog.dialog-scrollable.form-modal.manage-column-modal#columnActionModal data-controller="index-preference" data-storage-key=index_view_state_key data-default-columns=default_columns data-has-current-view=@current_ct_page_view.present?.to_s data-default-per-page=CtPageView::VIEW_STATE_DEFAULTS[:records_per_page]
+- default_columns = @available_fields.select(&:viewable).map(&:field_name).to_json
+- default_hidden_columns = @available_fields.reject(&:viewable).map(&:field_name).to_json
+dialog.dialog.dialog-scrollable.form-modal.manage-column-modal#columnActionModal data-controller="index-preference" data-storage-key=index_view_state_key data-default-columns=default_columns data-default-hidden-columns=default_hidden_columns data-has-current-view=@current_ct_page_view.present?.to_s data-default-per-page=CtPageView::VIEW_STATE_DEFAULTS[:records_per_page]
   .dialog-header
     h5.dialog-title.fw-medium data-section="cm-index-preference-manage-title" Manage Columns
     button.btn-close type="button" data-bs-dismiss="dialog" aria-label="Close"
@@ -15,7 +16,7 @@ dialog.dialog.dialog-scrollable.form-modal.manage-column-modal#columnActionModal
           .list-heading Shown
           .visible-columns-list
             - @selected_columns.each_with_index do |column, index|
-              - next unless column.display_if.call(Current.user) && column.viewable
+              - next unless column.display_if.call(Current.user)
               = render 'cm_admin/main/manage_columns_item', column: column, index: index, visible: true
         .hidden-columns-wrapper.columns-list-wrapper class=('hidden' if @hidden_columns.empty?)
           .list-heading Hidden
@@ -25,5 +26,5 @@ dialog.dialog.dialog-scrollable.form-modal.manage-column-modal#columnActionModal
               = render 'cm_admin/main/manage_columns_item', column: column, index: index, visible: false
     .dialog-footer
       .me-auto.hidden
-        button.btn-secondary type="button" data-behaviour="reset-index-preference" Reset to default
-      button.btn-cta type="button" data-behaviour="apply-index-preference" Apply
+        = render CmAdmin::UI::Button::Component.new(label: "Reset to default", variant: :secondary, data: { behaviour: "reset-index-preference" })
+      = render CmAdmin::UI::Button::Component.new(label: "Apply", variant: :cta, data: { behaviour: "apply-index-preference" })

@@ -1,18 +1,7 @@
 - view_type = local_assigns[:view_type] || nested_table_field.display_type
 
 - if view_type == :table_with_grid
-  tr.nested-fields data-section='draggable' data-controller="fields"
-    = f.hidden_field :id if f.object.persisted?
-    - if nested_table_field.is_positionable.call(f.object)
-      td data-behaviour='action-icons' class='drag-handle'
-        = nested_form_positionable_drag_handle
-        = f.hidden_field :position, class: 'hidden-position' if f.object.respond_to?(:position)
-    - if nested_table_field.is_deletable.call(f.object)
-      td.item-delete-cell data-behaviour='action-icons'
-        = nested_form_remove_link(f)
-    - if nested_table_field.is_clonable.call(f.object)
-      td data-behaviour='action-icons' data-section='clone-row-item' data-display-type='table' data-table-name="#{table_name}"
-        = nested_form_clone_link(display_type: 'table', table_name: table_name)
+  = render nested_form_row(f, nested_table_field, table_name, layout: :grid) do
     - nested_table_field.fields.each do |field|
       - serial_class = field.field_name == 'cm_serial_no' ? 'sm:col-1' : ''
       - grid_class = nested_table_field.allowed_grid_fields.include?(field.field_name) ? "order-#{nested_table_field.allowed_grid_fields.index(field.field_name) + 1}" : 'grid-hidden'
@@ -43,21 +32,7 @@
           = input_field_for_column(f, field)
 
 - elsif view_type == :table
-  tr.nested-fields data-section='draggable' data-controller="fields"
-    = f.hidden_field :id if f.object.persisted?
-    - if nested_table_field.is_positionable.call(f.object)
-      td data-behaviour='action-icons' class='drag-handle'
-        = nested_form_positionable_drag_handle
-        = f.hidden_field :position, class: 'hidden-position' if f.object.respond_to?(:position)
-    - if nested_table_field.is_deletable.call(f.object)
-      td.item-delete-cell data-behaviour='action-icons'
-        = nested_form_remove_link(f)
-    - if nested_table_field.is_clonable.call(f.object)
-      td data-behaviour='action-icons' data-section='clone-row-item' data-display-type='table' data-table-name="#{table_name}"
-        = nested_form_clone_link(display_type: 'table', table_name: table_name)
-    - if nested_table_field.show_serial_numbers.call(f.object)
-      td data-cm-header="cm_serial_no" data-field-type="custom_string"
-        input type="text" name="cm_serial_no" id="cm_serial_no" class="field-control " disabled="disabled" placeholder="Sl No." data-cm-id="cm_serial_no" data-cm-required="false"
+  = render nested_form_row(f, nested_table_field, table_name) do
     - floating_label_types = %i[string integer decimal date date_time text_area]
     - tom_select_types = %i[single_select multi_select]
     - nested_table_field.fields.each do |field|

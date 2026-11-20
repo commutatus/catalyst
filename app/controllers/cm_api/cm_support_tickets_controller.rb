@@ -4,29 +4,17 @@ module CmApi
 
     # To update ticket status from bridge to application
     def update_ticket
-      cm_support_ticket = CmSupportTicket.find_by(id: params[:id])
-      return render_error("Invalid params", status: :bad_request) if params[:platform_status].blank?
+      result = ::CmApi::CmSupportTickets::UpdateTicket.call(id: params[:id], platform_status: params[:platform_status])
+      return render_error(result[:error], status: result[:http_status]) unless result[:success]
 
-      if cm_support_ticket.present?
-        cm_support_ticket.update(platform_status: params[:platform_status], skip_bridge_sync: true)
-        render_success(::Blueprints::CmApi::CmSupportTicketBlueprint.render_as_hash(cm_support_ticket))
-      else
-        render_error("Not found", status: :not_found)
-      end
+      render_success(::Blueprints::CmApi::CmSupportTicketBlueprint.render_as_hash(result[:record]))
     end
 
     def sync_comment
-      comment_contract = ::Contracts::CmApi::CmComments::CreateContract.new
-      result = comment_contract.call(params.as_json)
-      return render_error(format_contract_errors(result.errors.to_h), status: :unprocessable_entity) if result.failure?
+      result = ::CmApi::CmSupportTickets::SyncComment.call(params)
+      return render_error(result[:error], status: result[:http_status]) unless result[:success]
 
-      comment = ::CmComments::Create.call(result.to_h)
-
-      if comment.errors.empty?
-        render_success(::Blueprints::CmApi::CmCommentBlueprint.render_as_hash(comment, view: :extended))
-      else
-        render_error(comment.errors.full_messages.join(", "))
-      end
+      render_success(::Blueprints::CmApi::CmCommentBlueprint.render_as_hash(result[:record], view: :extended))
     end
   end
 end

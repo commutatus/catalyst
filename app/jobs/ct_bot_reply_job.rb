@@ -1,8 +1,13 @@
 class CtBotReplyJob < ApplicationJob
-  queue_as { PLATFORM_SETTINGS["ct-bot-queue"].presence || "default" }
+  RUN_WAIT = 15.seconds
 
-  def perform(reply_id)
-    reply = CtBotMessage.find_by(id: reply_id)
-    CmAdmin::CtBotReplyService.call(reply) if reply
+  queue_as { CmAdmin::PlatformSettings.fetch("ct-bot-queue", "default") }
+
+  def perform(conversation_id)
+    conversation = CtBotConversation.find_by(id: conversation_id)
+    return if conversation.nil?
+    return retry_job(wait: RUN_WAIT) if conversation.running?
+
+    CmAdmin::CtBotReplyService.call(conversation)
   end
 end

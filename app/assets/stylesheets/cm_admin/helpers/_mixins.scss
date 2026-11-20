@@ -2,15 +2,15 @@
 
 // Bootstrap 5's shade-color() was removed in Bootstrap 6.
 @function shade-color($color, $weight) {
+  // stylelint-disable-next-line scss/no-global-function-names -- global functions kept for sassc compatibility
   @return mix(#000, $color, $weight);
 }
 
 @mixin flex($direction: row, $justify: normal, $align: normal, $wrap: nowrap) {
   display: flex;
-  flex-direction: $direction;
+  flex-flow: $direction $wrap;
   justify-content: $justify;
   align-items: $align;
-  flex-wrap: $wrap;
 }
 
 @mixin font($size: $t3-text, $color: $primary-text-clr, $weight: normal) {
@@ -41,15 +41,15 @@
 
 @mixin cm-table-frozen-shadows {
   .index-table {
-    thead th:nth-child(1):after,
-    tbody td:nth-child(1):after {
+    thead th:nth-child(1)::after,
+    tbody td:nth-child(1)::after {
       @include fixed-column-shadow-after;
     }
   }
 
   &.is-scrolled-x .index-table {
-    thead th:nth-child(1):after,
-    tbody td:nth-child(1):after {
+    thead th:nth-child(1)::after,
+    tbody td:nth-child(1)::after {
       box-shadow: $fixed-column-shadow-after;
     }
   }

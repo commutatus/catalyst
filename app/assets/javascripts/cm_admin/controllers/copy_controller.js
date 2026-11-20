@@ -1,13 +1,13 @@
 import { Controller } from "@hotwired/stimulus";
 import TurndownService from "turndown";
-import { gfm } from "turndown-plugin-gfm";
+import { gfm } from "@joplin/turndown-plugin-gfm";
 
 const turndown = new TurndownService({
   headingStyle: "atx",
   hr: "---",
   codeBlockStyle: "fenced",
   bulletListMarker: "-",
-  emDelimiter: "_"
+  emDelimiter: "_",
 }).use(gfm);
 
 export default class extends Controller {
@@ -31,7 +31,10 @@ export default class extends Controller {
 
   copyableText() {
     if (this.hasSourceTarget) {
-      return { text: turndown.turndown(this.sourceTarget.innerHTML), html: this.sourceTarget.innerHTML.trim() };
+      return {
+        text: turndown.turndown(this.sourceTarget.innerHTML),
+        html: this.sourceTarget.innerHTML.trim(),
+      };
     }
 
     const wrapper = this.element.closest(".cell-content-wrapper");
@@ -44,7 +47,10 @@ export default class extends Controller {
       if (anchor) {
         const linkText = anchor.textContent.replace(/\s+/g, " ").trim();
         const linkHref = anchor.href;
-        return { text: linkText, html: `<a href="${linkHref}">${linkText}</a>` };
+        return {
+          text: linkText,
+          html: `<a href="${linkHref}">${linkText}</a>`,
+        };
       }
     }
 
@@ -73,11 +79,13 @@ export default class extends Controller {
   async writeToClipboard(text, html) {
     try {
       const clipboardItemData = {
-        "text/plain": new Blob([text], { type: "text/plain" })
+        "text/plain": new Blob([text], { type: "text/plain" }),
       };
 
       if (html && html !== text) {
-        clipboardItemData["text/html"] = new Blob([html], { type: "text/html" });
+        clipboardItemData["text/html"] = new Blob([html], {
+          type: "text/html",
+        });
       }
 
       const clipboardItem = new ClipboardItem(clipboardItemData);

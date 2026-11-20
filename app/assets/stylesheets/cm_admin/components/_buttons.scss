@@ -1,7 +1,9 @@
-@import "../helpers/index.scss";
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
+@import "../helpers/index";
 
 .btn-icon-spacing {
   @extend .d-inline-flex, .align-items-center, .justify-content-center;
+
   gap: 4px;
 }
 
@@ -38,6 +40,7 @@
 .cm-admin .btn-cta,
 .custom-modal-body .btn-cta {
   @extend .btn-solid, .theme-primary, .btn-sm, .btn-icon-spacing;
+
   &:active {
     background-color: #{shade-color($primary, 10%)} !important;
     border-color: var(--primary-bg) !important;
@@ -114,8 +117,10 @@
 .cm-admin .btn-transparent,
 .custom-modal-body .btn-transparent {
   @extend .btn;
+
   background-color: transparent;
   border-color: transparent;
+
   &:active {
     border-color: transparent !important;
   }
@@ -129,12 +134,14 @@
 .cm-admin .btn-link,
 .custom-modal-body .btn-link {
   @extend .btn-link, .btn-sm, .btn-icon-spacing;
+
   text-decoration: underline;
 }
 
 .cm-admin .btn-loading,
 .custom-modal-body .btn-loading {
   @extend .btn-solid, .theme-primary, .btn-sm, .btn-icon-spacing, .disabled;
+
   &:disabled {
     background-color: #{shade-color($primary, 10%)} !important;
     border-color: var(--primary-bg) !important;
@@ -150,5 +157,5 @@
 // button mixin - We can use if needed
 // @include button-variant($background: #6554e0, $border: #6554e0);
 
-//Outline button mixin - We can use if needed
+// Outline button mixin - We can use if needed
 // @include button-outline-variant($color: #6554e0);

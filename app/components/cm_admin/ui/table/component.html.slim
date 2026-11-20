@@ -1,0 +1,18 @@
+div *wrapper_attrs
+  table *table_attrs
+    thead
+      tr
+        - leading_headers.each do |header|
+          = header
+        - columns.each do |column|
+          th *column.header_attrs = header_content(column)
+        - if placeholder?
+          th = @placeholder
+        - trailing_headers.each do |header|
+          = header
+    tbody *body_attrs
+      - if empty_row?
+        tr
+          td.text-center colspan=colspan = @empty_message
+      - else
+        = content

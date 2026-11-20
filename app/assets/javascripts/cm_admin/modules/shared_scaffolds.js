@@ -225,7 +225,7 @@ onBootstrapEvent("hide.bs.dialog", ".dialog", function () {
     '[data-behaviour="modal-error-container"], [data-behaviour="modal-success-container"]',
   );
   if (alertContainers.length) {
-    alertContainers.addClass("hidden").html("");
+    alertContainers.html("");
   }
 });
 

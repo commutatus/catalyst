@@ -15,8 +15,8 @@ module CmAdmin
           page_title "Prompts"
 
           filter %i[name slug], :search, placeholder: "Search"
-          filter :category_ids, :multi_select, helper_method: :select_options_for_cm_prompt_category,
-            active_by_default: true
+          filter :category_ids, :multi_select, display_name: "Category", placeholder: "Select/search category",
+            helper_method: :select_options_for_cm_prompt_category, filter_with: :category_filter, active_by_default: true
 
           sort column: "updated_at", display_name: "Updated At", default: true, default_direction: "desc"
 
