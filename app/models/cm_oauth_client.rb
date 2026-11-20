@@ -12,6 +12,29 @@ class CmOauthClient < ApplicationRecord
 
   before_validation :generate_client_id, on: :create
 
+  def self.find_or_refresh_from_metadata(url)
+    client = find_by(client_id: url)
+    return [client, nil] if client&.metadata_fresh?
+
+    result = CmAdmin::Oauth::ClientMetadataFetcher.call(url)
+    return [nil, result.error] unless result.success?
+
+    client ||= new(client_id: url)
+    client.assign_attributes(**result.metadata, metadata_fetched_at: Time.current,
+      metadata_expires_at: result.expires_in.from_now)
+    return [nil, "The client metadata document is not valid: #{client.errors.full_messages.to_sentence}."] unless client.save
+
+    [client, nil]
+  rescue ActiveRecord::RecordNotUnique
+    retry
+  end
+
+  def metadata_document? = metadata_fetched_at.present?
+
+  def metadata_fresh? = metadata_expires_at.present? && metadata_expires_at.future?
+
+  def metadata_host = (URI.parse(client_id).host if metadata_document?)
+
   # Loopback ports are ignored (RFC 8252): Claude Code listens on an ephemeral port.
   def redirect_uri_allowed?(candidate)
     candidate_uri = self.class.parse_uri(candidate)

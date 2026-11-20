@@ -9,6 +9,10 @@ module CmAdmin
         CmAdmin.config.mcp_enabled && CmAdmin.config.mcp_oauth_enabled
       end
 
+      def client_metadata_documents_enabled?
+        CmAdmin.config.mcp_oauth_client_metadata_documents
+      end
+
       def issuer(base_url)
         "#{base_url}#{CmAdmin::Engine.mount_path}"
       end
@@ -44,8 +48,9 @@ module CmAdmin
           grant_types_supported: %w[authorization_code refresh_token],
           code_challenge_methods_supported: ["S256"],
           token_endpoint_auth_methods_supported: ["none"],
-          revocation_endpoint_auth_methods_supported: ["none"]
-        }
+          revocation_endpoint_auth_methods_supported: ["none"],
+          client_id_metadata_document_supported: client_metadata_documents_enabled? || nil
+        }.compact
       end
 
       def resource_matches?(resource, base_url)

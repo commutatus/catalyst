@@ -4,6 +4,8 @@ class CreateCmOauthTables < ActiveRecord::Migration[8.1]
       t.string :client_id, null: false, index: {unique: true}
       t.string :client_name
       t.jsonb :redirect_uris, null: false, default: []
+      t.datetime :metadata_fetched_at
+      t.datetime :metadata_expires_at
 
       t.timestamps
     end

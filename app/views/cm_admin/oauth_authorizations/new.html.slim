@@ -12,6 +12,8 @@
         h1.heading Allow access?
         h5.sub-heading
           strong = client_name
+          - if authorization.client.metadata_host
+            |  (#{authorization.client.metadata_host})
           |  wants to access #{project_name} as 
           strong = current_user.email
           | .
