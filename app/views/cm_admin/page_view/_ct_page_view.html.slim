@@ -45,13 +45,8 @@ div data-controller="ct-page-view" data-storage-key=index_view_state_key data-cu
           .d-flex.justify-content-between.align-items-center
             h5.dialog-title New Saved View
             button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"
-          .alert.theme-info.mt-5.mb-0
-            .alert-banner-body
-              .alert-banner-icon
-                i class="fa fa-info-circle fs-lg"
-              .alert-banner-content
-                .alert-banner-text
-                  | Save your current view configuration to return to this setup later quickly. This includes Search, Filters, Sort, Columns, and Page Count.
+          = render CmAdmin::UI::Alert::Component.new(header: nil, type: :info, icon: "fa fa-info-circle", class: "mt-5",
+            body: "Save your current view configuration to return to this setup later quickly. This includes Search, Filters, Sort, Columns, and Page Count.")
       .dialog-body
         = f.hidden_field :ar_model_name, value: ar_model_name
         = f.hidden_field :associated_ar_model_name, value: associated_ar_model_name

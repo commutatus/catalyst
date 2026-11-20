@@ -51,15 +51,15 @@ $ink-light-clr: #3b4352;
 $ink-lighter-clr: #6b7586;
 $ink-lightest-clr: #9ca7ae;
 $ink-secondary-clr: #6c757d;
-$floating-label-color: rgba(33, 37, 41, 0.65);
+$floating-label-color: rgb(33 37 41 / 65%);
 
 /* Text Colors */
 $primary-text-clr: #212529;
 $subdued-text-clr: #d9dee3;
 
 /* Common Colors */
-$white: #ffffff;
-$black: #000000;
+$white: #fff;
+$black: #000;
 
 /* Bootstrap 5 colors still used by CM Admin styles. Bootstrap 6's Sass variables are
    private to its module, so the values CM Admin relied on are kept here. */
@@ -90,13 +90,12 @@ $scrollbar-thumb-hover-clr: #a8a8a8;
 $gradient-one: linear-gradient(
   270deg,
   $grey-lighter-clr 81.75%,
-  rgba(243, 244, 246, 0) 100%
+  rgb(243 244 246 / 0%) 100%
 );
-$cta-hover-gradient:
-  linear-gradient(0deg, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.24)), $brand-color;
+$cta-hover-gradient: linear-gradient(0deg, rgb(0 0 0 / 24%), rgb(0 0 0 / 24%)), $brand-color;
 
 /* fixed column shadow after */
-$fixed-column-shadow-after: inset 12px 0 8px -8px rgba(5, 5, 5, 0.06);
+$fixed-column-shadow-after: inset 12px 0 8px -8px rgb(5 5 5 / 6%);
 
 /* Typography */
 $primary-font: "Open Sans", sans-serif;

@@ -10,51 +10,51 @@
 # [warning]             — optional warning text for breaking changes or migrations
 # [migration_commands]  — optional newline-separated rake/migration commands to run
 
-require 'net/http'
-require 'uri'
-require 'json'
+require "net/http"
+require "uri"
+require "json"
 
 def escape_md(text)
-  text.to_s.gsub('\\', '\\\\\\\\')
+  text.to_s.gsub("\\", "\\\\\\\\")
 end
 
 def bulletize(text)
   text.to_s.lines.map(&:strip).reject(&:empty?)
-      .map { |l| l.sub(/\A[•\-*‣·▪◦]\s*/, '') }
-      .map { |l| "• #{l}" }.join("\n")
+    .map { |l| l.sub(/\A[•\-*‣·▪◦]\s*/, "") }
+    .map { |l| "• #{l}" }.join("\n")
 end
 
 def ordinal_day(day)
   suffix = if [11, 12, 13].include?(day % 100)
-             'th'
-           else
-             case day % 10
-             when 1 then 'st'
-             when 2 then 'nd'
-             when 3 then 'rd'
-             else 'th'
-             end
-           end
+    "th"
+  else
+    case day % 10
+    when 1 then "st"
+    when 2 then "nd"
+    when 3 then "rd"
+    else "th"
+    end
+  end
   "#{day}#{suffix}"
 end
 
 version = ARGV[0]
 repository = ARGV[1]
 webhook_url = ARGV[2]
-highlights = ARGV[3] || ''
-details = ARGV[4] || ''
-docs_url = ARGV[5] || ''
-warning = ARGV[6] || ''
-migration_commands = ARGV[7] || ''
+highlights = ARGV[3] || ""
+details = ARGV[4] || ""
+docs_url = ARGV[5] || ""
+warning = ARGV[6] || ""
+migration_commands = ARGV[7] || ""
 
 if !version || !repository || !webhook_url
-  warn 'Usage: ruby notify_slack_release.rb <version> <repository> <webhook_url> <highlights> <details> [docs_url] [warning] [migration_commands]'
+  warn "Usage: ruby notify_slack_release.rb <version> <repository> <webhook_url> <highlights> <details> [docs_url] [warning] [migration_commands]"
   exit 1
 end
 
 release_url = "https://github.com/#{repository}/releases/tag/#{version}"
 now = Time.now
-date_text = "#{ordinal_day(now.day)} #{now.strftime('%B %Y')}"
+date_text = "#{ordinal_day(now.day)} #{now.strftime("%B %Y")}"
 
 highlight_text = escape_md(bulletize(highlights))
 details_text = escape_md(bulletize(details))
@@ -73,74 +73,74 @@ end
 
 buttons = [
   {
-    type: 'button',
-    text: { type: 'plain_text', text: '🏷️ View Release', emoji: true },
-    style: 'primary',
+    type: "button",
+    text: {type: "plain_text", text: "🏷️ View Release", emoji: true},
+    style: "primary",
     url: release_url
   }
 ]
 
 if docs_url.to_s.strip.size.positive?
   buttons << {
-    type: 'button',
-    text: { type: 'plain_text', text: '📖 Changelog Docs', emoji: true },
+    type: "button",
+    text: {type: "plain_text", text: "📖 Release Notes", emoji: true},
     url: docs_url
   }
 end
 
 blocks = [
   {
-    type: 'header',
-    text: { type: 'plain_text', text: "🚀 Catalyst #{version} released", emoji: true }
+    type: "header",
+    text: {type: "plain_text", text: "🚀 Catalyst #{version} released", emoji: true}
   }
 ]
 
 if highlight_text.strip.size.positive?
   blocks << {
-    type: 'section',
-    text: { type: 'mrkdwn', text: "✨ *Highlights*\n\n#{highlight_text}" }
+    type: "section",
+    text: {type: "mrkdwn", text: "✨ *Highlights*\n\n#{highlight_text}"}
   }
 end
 
-blocks << { type: 'divider' }
+blocks << {type: "divider"}
 blocks << {
-  type: 'section',
-  text: { type: 'mrkdwn', text: "⚠️ *Breaking Changes*\n\n#{breaking_text}" }
+  type: "section",
+  text: {type: "mrkdwn", text: "⚠️ *Breaking Changes*\n\n#{breaking_text}"}
 }
 
 if details_text.strip.size.positive?
-  blocks << { type: 'divider' }
+  blocks << {type: "divider"}
   blocks << {
-    type: 'section',
-    text: { type: 'mrkdwn', text: "📋 *Details*\n\n#{details_text}" }
+    type: "section",
+    text: {type: "mrkdwn", text: "📋 *Details*\n\n#{details_text}"}
   }
 end
 
-blocks << { type: 'divider' }
+blocks << {type: "divider"}
 blocks << {
-  type: 'actions',
+  type: "actions",
   elements: buttons
 }
 blocks << {
-  type: 'context',
+  type: "context",
   elements: [
-    { type: 'mrkdwn', text: "Released on *#{date_text}*" }
+    {type: "mrkdwn", text: "Released on *#{date_text}*"}
   ]
 }
 
-payload = { blocks: blocks }
+payload = {blocks: blocks}
 
 uri = URI(webhook_url)
 http = Net::HTTP.new(uri.host, uri.port)
-http.use_ssl = uri.scheme == 'https'
+http.use_ssl = uri.scheme == "https"
 request = Net::HTTP::Post.new(uri)
-request['Content-Type'] = 'application/json'
+request["Content-Type"] = "application/json"
 request.body = JSON.generate(payload)
 
 response = http.request(request)
 
 if response.is_a?(Net::HTTPSuccess)
-  puts '✅ Slack notification sent successfully!'
+  puts "✅ Slack notification sent successfully!"
 else
   warn "❌ Failed to send Slack notification: #{response.code} #{response.message}"
   exit 1

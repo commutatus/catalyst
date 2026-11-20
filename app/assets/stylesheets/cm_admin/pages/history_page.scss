@@ -3,9 +3,11 @@
   list-style: none;
   padding: 0;
   font-size: $t4-text;
+
   .history-item {
     position: relative;
     padding: 0 0 40px 8px;
+
     &::after {
       content: "";
       position: absolute;
@@ -17,6 +19,7 @@
       background-color: var(--fg-3);
       border-radius: $circle;
     }
+
     &::before {
       content: "";
       position: absolute;
@@ -25,19 +28,23 @@
       height: 100%;
       border-left: 1px solid var(--border-color);
     }
+
     &:last-child {
       padding-bottom: 0;
+
       &::before {
         border: none;
       }
     }
+
     .history-details {
-      @media screen and (max-width: 991px) {
+      @media screen and (width <= 991px) {
         overflow-x: auto;
       }
+
       table {
         td {
-          word-break: break-word;
+          overflow-wrap: break-word;
         }
       }
     }

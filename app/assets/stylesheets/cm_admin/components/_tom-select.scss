@@ -1,29 +1,36 @@
-//TomSelect style override
+// TomSelect style override
 .ts-wrapper {
   font-size: $t4-text;
+
   .ts-control {
     min-width: 200px;
     color: $primary-text-clr;
+
     &.is-invalid {
       border: 1px solid var(--danger-border);
     }
   }
+
   .items-placeholder {
     color: $primary-text-clr;
+
     &::placeholder {
       color: $input-placeholder-color;
     }
   }
+
   .clear-button {
     top: $t4-text !important;
     font-size: $t3-text;
     color: $error-clr;
   }
+
   .remove {
     padding-bottom: 2px !important;
   }
 }
 
+// stylelint-disable-next-line selector-class-pattern -- BEM-style class
 .ts-wrapper.tom-select--ellipsis {
   .ts-control {
     flex-wrap: nowrap;
@@ -48,10 +55,12 @@
     color: $primary-text-clr;
     padding: 6px 12px;
   }
+
   .selected {
     background-color: $blue !important;
     color: $white !important;
   }
+
   .active {
     color: $primary-text-clr;
     background-color: $gray-200;
@@ -107,6 +116,7 @@
       display: block;
     }
 
+    // stylelint-disable-next-line selector-class-pattern -- BEM-style class
     .nested-tom-floating__label {
       top: 8px;
       font-size: 11px;
@@ -114,6 +124,7 @@
       color: $floating-label-color;
     }
   }
+
   .clear-button {
     top: 24px !important;
   }

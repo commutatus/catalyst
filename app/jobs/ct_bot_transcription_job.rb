@@ -1,7 +1,7 @@
 class CtBotTranscriptionJob < ApplicationJob
   ERROR_MESSAGE = "Couldn't transcribe the recording. Please try again.".freeze
 
-  queue_as { PLATFORM_SETTINGS["ct-bot-queue"].presence || "default" }
+  queue_as { CmAdmin::PlatformSettings.fetch("ct-bot-queue", "default") }
 
   def perform(transcription_id)
     transcription = CtBotTranscription.find_by(id: transcription_id)
@@ -9,7 +9,7 @@ class CtBotTranscriptionJob < ApplicationJob
 
     CmAdmin::CtBotTranscriptionService.call(transcription)
   rescue => e
-    Airbrake.notify(e) if defined?(Airbrake)
+    CmAdmin.report_error(e)
     Rails.logger.error("CtBotTranscriptionJob failed: #{e.class} - #{e.message}")
     transcription&.update(status: :failed, error_message: e.message.truncate(255))
   ensure

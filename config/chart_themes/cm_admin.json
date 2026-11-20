@@ -1,0 +1,177 @@
+{
+  "color": [
+    "#6554e0",
+    "#30c39e",
+    "#ffc845",
+    "#2f80ed",
+    "#f83636",
+    "#0dcaf0",
+    "#fd7e14",
+    "#d63384",
+    "#6b7586",
+    "#a370f7"
+  ],
+  "backgroundColor": "transparent",
+  "textStyle": {
+    "fontFamily": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "color": "var(--fg-body, #212529)"
+  },
+  "title": {
+    "textStyle": {
+      "color": "var(--fg-body, #212529)",
+      "fontWeight": 600
+    },
+    "subtextStyle": {
+      "color": "var(--fg-3, #6b7586)"
+    }
+  },
+  "legend": {
+    "textStyle": {
+      "color": "var(--fg-1, #3b4352)"
+    },
+    "itemWidth": 12,
+    "itemHeight": 12,
+    "itemGap": 16,
+    "icon": "roundRect"
+  },
+  "tooltip": {
+    "backgroundColor": "var(--bg-body, #ffffff)",
+    "borderColor": "var(--border-body, #dee2e6)",
+    "borderWidth": 1,
+    "padding": [8, 12],
+    "textStyle": {
+      "color": "var(--fg-body, #212529)",
+      "fontSize": 13
+    },
+    "extraCssText": "border-radius: 8px; box-shadow: 0 4px 12px rgb(33 37 41 / 12%);",
+    "axisPointer": {
+      "lineStyle": {
+        "color": "var(--border-emphasized, #c7ced5)"
+      },
+      "crossStyle": {
+        "color": "var(--border-emphasized, #c7ced5)"
+      },
+      "shadowStyle": {
+        "color": "rgb(101 84 224 / 8%)"
+      }
+    }
+  },
+  "toolbox": {
+    "iconStyle": {
+      "borderColor": "var(--fg-4, #9ca7ae)"
+    },
+    "emphasis": {
+      "iconStyle": {
+        "borderColor": "#6554e0"
+      }
+    }
+  },
+  "categoryAxis": {
+    "axisLine": {
+      "show": true,
+      "lineStyle": {
+        "color": "var(--border-body, #dee2e6)"
+      }
+    },
+    "axisTick": {
+      "show": false
+    },
+    "axisLabel": {
+      "color": "var(--fg-3, #6b7586)"
+    },
+    "nameTextStyle": {
+      "color": "var(--fg-1, #3b4352)",
+      "fontWeight": 600
+    },
+    "splitLine": {
+      "show": false
+    }
+  },
+  "valueAxis": {
+    "axisLine": {
+      "show": false
+    },
+    "axisTick": {
+      "show": false
+    },
+    "axisLabel": {
+      "color": "var(--fg-3, #6b7586)"
+    },
+    "nameTextStyle": {
+      "color": "var(--fg-1, #3b4352)",
+      "fontWeight": 600
+    },
+    "splitLine": {
+      "show": true,
+      "lineStyle": {
+        "color": "var(--border-muted, #e9ecef)",
+        "type": "dashed"
+      }
+    }
+  },
+  "timeAxis": {
+    "axisLine": {
+      "show": true,
+      "lineStyle": {
+        "color": "var(--border-body, #dee2e6)"
+      }
+    },
+    "axisTick": {
+      "show": false
+    },
+    "axisLabel": {
+      "color": "var(--fg-3, #6b7586)"
+    },
+    "splitLine": {
+      "show": false
+    }
+  },
+  "line": {
+    "smooth": true,
+    "showSymbol": false,
+    "symbol": "circle",
+    "symbolSize": 7,
+    "lineStyle": {
+      "width": 2.5
+    },
+    "itemStyle": {
+      "borderWidth": 2,
+      "borderColor": "var(--bg-body, #ffffff)"
+    }
+  },
+  "bar": {
+    "barMaxWidth": 36,
+    "itemStyle": {
+      "borderRadius": 6
+    },
+    "label": {
+      "color": "var(--fg-body, #212529)"
+    }
+  },
+  "pie": {
+    "itemStyle": {
+      "borderColor": "var(--bg-body, #ffffff)",
+      "borderWidth": 2
+    },
+    "label": {
+      "color": "var(--fg-1, #3b4352)"
+    },
+    "labelLine": {
+      "lineStyle": {
+        "color": "var(--border-emphasized, #c7ced5)"
+      }
+    }
+  },
+  "gauge": {
+    "axisLabel": {
+      "color": "var(--fg-3, #6b7586)"
+    },
+    "title": {
+      "color": "var(--fg-1, #3b4352)"
+    },
+    "detail": {
+      "color": "var(--fg-body, #212529)",
+      "fontWeight": 600
+    }
+  }
+}

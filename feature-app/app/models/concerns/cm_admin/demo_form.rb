@@ -7,7 +7,7 @@ module CmAdmin
     included do
       cm_admin do
         actions only: []
-        mcp_actions
+        mcp_actions only: %i[list get aggregate create update]
         icon_name "fa fa-database"
         description "Demo forms for testing all cm-admin field types and features."
 
@@ -38,7 +38,10 @@ module CmAdmin
               field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
               field :age, field_type: :integer
               field :price, field_type: :decimal, display_if: lambda(&:is_active?)
+              field :budget, field_type: :money
               field :currency_name
+              field :short_code, field_type: :association, association_name: "currency", association_type: "belongs_to",
+                label: "Currency Code"
               field :tag_names
               field :category_names
               field :birth_date, field_type: :date, format: "%d-%m-%Y"
@@ -190,6 +193,7 @@ module CmAdmin
             cm_section "Constants" do
               nested_form_field :constant_maps, submit_text: "+ Add constant" do
                 form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_constant
+                form_field :file, input_type: :single_file_upload
               end
             end
           end

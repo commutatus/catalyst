@@ -19,11 +19,11 @@ module CmAdmin
     include PageInfoHelper
     include WidgetHelper
     include EnvironmentHelper
-    include AuthorizationHelper
     include UserGroupHelper
     include NestedFormHelper
     include SharedHelper
     include SortHelper
+    include TableHelper
 
     # Included Rails view helper
     include ActionView::Helpers::AssetTagHelper
@@ -185,12 +185,8 @@ module CmAdmin
     }.freeze
 
     def cm_auth_layout_class
-      auth_layout = PLATFORM_SETTINGS["login-layout"] || "background_image"
-      login_image_url = if PLATFORM_SETTINGS["login-image"].respond_to?(:call)
-        PLATFORM_SETTINGS["login-image"].call
-      else
-        PLATFORM_SETTINGS["login-image"]
-      end
+      auth_layout = CmAdmin::PlatformSettings.fetch("login-layout", "background_image")
+      login_image_url = CmAdmin::PlatformSettings.fetch("login-image", nil)
       classes = (auth_layout == "split_screen") ? "split-screen-layout" : "background-image-layout"
       classes += " no-image" if auth_layout == "background_image" && login_image_url.blank?
       classes
@@ -205,23 +201,12 @@ module CmAdmin
         </ul>
         <p><strong>Note:</strong> If both filters and record selections are used, only the selected records from the current page will be exported.</p>
       HTML
-      alert = CmAdmin::Models::Alert.new(
-        header: "Export Scope",
-        body: body_content,
-        type: :info,
-        html_attrs: {class: "mb-5"}
-      )
-      icon_class = "fa fa-circle-info"
-      render partial: "cm_admin/main/alert_banner", locals: {alert: alert, icon_class: icon_class}
+      render CmAdmin::UI::Alert::Component.new(header: "Export Scope", body: body_content, type: :info, class: "mb-5")
     end
 
     def cm_auth_style_for(required_layout)
-      auth_layout = PLATFORM_SETTINGS["login-layout"] || "background_image"
-      login_image_url = if PLATFORM_SETTINGS["login-image"].respond_to?(:call)
-        PLATFORM_SETTINGS["login-image"].call
-      else
-        PLATFORM_SETTINGS["login-image"]
-      end
+      auth_layout = CmAdmin::PlatformSettings.fetch("login-layout", "background_image")
+      login_image_url = CmAdmin::PlatformSettings.fetch("login-image", nil)
 
       return unless auth_layout == required_layout
       return unless login_image_url.present?

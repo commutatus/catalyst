@@ -1,6 +1,8 @@
 module CmAdmin
   module Models
     class Row
+      include Utils::FieldDsl
+
       # Description
       # A row is like a container which holds a list of form_field or section.
       # These list of fields or section are iterated and displayed on new/edit page.
@@ -20,21 +22,21 @@ module CmAdmin
       end
 
       def form_field(field_name, options = {}, _arg = nil)
-        options[:ar_model] = @cm_model&.ar_model unless options.key?(:ar_model)
+        field = build_form_field(field_name, options)
         if @current_action.is_nested_field
           @nested_table_fields[@current_action.nested_table_name] ||= []
-          @nested_table_fields[@current_action.nested_table_name] << CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
+          @nested_table_fields[@current_action.nested_table_name] << field
         else
-          @row_fields << CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
+          @row_fields << field
         end
       end
 
       def field(field_name, options = {})
-        options[:ar_model] = @cm_model&.ar_model unless options.key?(:ar_model)
+        field = build_field(field_name, options)
         if @current_nested_field
-          @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options)
+          @current_nested_field.fields << field
         else
-          @row_fields << CmAdmin::Models::Field.new(field_name, options)
+          @row_fields << field
         end
       end
 
@@ -42,8 +44,8 @@ module CmAdmin
         @widgets << CmAdmin::Models::Alert.new(options)
       end
 
-      def chart(field_name, options = {})
-        @widgets << CmAdmin::Models::Chart.new(field_name, options)
+      def chart(field_name, options = {}, &)
+        @widgets << CmAdmin::Models::Chart.new(field_name, options, &)
       end
 
       def metric_card(field_name, options = {}, &)

@@ -1,3 +1,4 @@
+/* stylelint-disable selector-class-pattern -- class names come from the Lexxy editor markup */
 // Lexxy editor toolbar
 .lexxy-editor__toolbar-dropdown-content {
   max-inline-size: max-content !important;
@@ -18,6 +19,7 @@ lexxy-editor {
   lexxy-toolbar {
     .lexxy-editor__toolbar-button {
       block-size: 22px;
+
       svg {
         block-size: 14px;
       }
@@ -29,6 +31,7 @@ lexxy-editor {
   lexxy-toolbar {
     .lexxy-editor__toolbar-button {
       block-size: 20px;
+
       svg {
         block-size: 12px;
       }
@@ -40,6 +43,7 @@ lexxy-editor {
 .lexxy-editor__content {
   max-height: 400px;
   overflow-y: auto;
+
   h1,
   h2,
   h3,
@@ -49,6 +53,7 @@ lexxy-editor {
   p {
     margin: 0;
   }
+
   img {
     width: 100%;
   }
@@ -59,20 +64,24 @@ lexxy-editor {
 .lexxy-editor__content ul {
   margin-inline-start: 1.5rem;
   padding: 0;
-  padding-left: 0;
 }
+
 .lexxy-editor__content ul {
   list-style-type: disc;
 }
+
 .lexxy-editor__content ul ul {
   list-style-type: circle;
 }
+
 .lexxy-editor__content ol {
   list-style-type: decimal;
 }
+
 .lexxy-editor__content li.lexxy-nested-listitem {
   list-style-type: none;
 }
+
 .lexxy-editor__content li.lexxy-nested-listitem ol,
 .lexxy-editor__content li.lexxy-nested-listitem ul {
   margin-block-end: 0;

@@ -1,12 +1,13 @@
 - if @alerts.present?
   == create_alerts(@alerts, @ar_object, alert_class: alert_class).html_safe    
 
-- if flash[:custom_action_error].present?
-  .alert.theme-danger class=alert_class role="alert"
-    = flash[:custom_action_error].html_safe
-- if flash[:custom_action_success].present?
-  .alert.theme-success class=alert_class role="alert"
-    = flash[:custom_action_success].html_safe
+div data-behaviour="action-alerts-container"
+  - if flash[:custom_action_error].present?
+    .alert.theme-danger class=alert_class role="alert"
+      = flash[:custom_action_error].html_safe
+  - if flash[:custom_action_success].present?
+    .alert.theme-success class=alert_class role="alert"
+      = flash[:custom_action_success].html_safe
 
 - if @ar_object.respond_to?(:errors) && @ar_object.errors.present? && !@current_action&.progressive?
   == render partial: 'cm_admin/main/form_errors', locals: { alert_class: alert_class }

@@ -45,10 +45,12 @@ select[readonly] + .select2-container {
     box-shadow: none;
   }
 
+  // stylelint-disable selector-class-pattern -- class names come from select2
   .select2-selection__arrow,
   .select2-selection__clear {
     display: none;
   }
+  // stylelint-enable selector-class-pattern
 }
 
 .check.readonly,
@@ -102,6 +104,7 @@ select[readonly] + .select2-container {
 
 // Icons styled as ghost buttons (drag handles, sort row actions) would take Bootstrap 6's
 // button min-height, which stretches the icon's SVG.
+// stylelint-disable-next-line selector-class-pattern -- class name comes from Font Awesome
 .svg-inline--fa.btn-ghost,
 i.btn-ghost {
   --btn-min-height: 0;

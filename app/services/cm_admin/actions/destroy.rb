@@ -2,38 +2,36 @@ module CmAdmin
   module Actions
     class Destroy < Base
       def call
+        set_audit_context(action_name: "destroy")
         ar_object = fetch_ar_object(scoped_records_source, params[:id])
         redirect_url = destroy_redirect_url
         prepare_resource(ar_object)
-        success = ar_object.destroy
-        error_message = if success
-          nil
-        elsif ar_object.errors.full_messages.any?
-          ar_object.errors.full_messages.join(", ")
+        return respond(html: {redirect_to: redirect_url, flash: {success: "#{model.formatted_name} was deleted"}}) if ar_object.destroy
+
+        error_message = ar_object.errors.full_messages.any? ? ar_object.errors.full_messages.join(", ") : "#{model.formatted_name} could not be deleted"
+        html = if params[:from_action] == "show"
+          {
+            redirect_to: ct_path(:show, model, ar_object.id),
+            banners: {custom_action_error: {header: "#{model.formatted_name} Deletion Failed", body: error_message, icon: "fa fa-exclamation-triangle"}}
+          }
         else
-          "#{controller.instance_variable_get(:@model).formatted_name} could not be deleted"
+          {redirect_to: redirect_url, alert: error_message}
         end
-        Result.new(ar_object:, redirect_url:, success:, error_message:)
+        respond(html:)
       end
 
       private
 
       def destroy_redirect_url
-        referrer_query = if controller.request.referrer.present?
-          Rack::Utils.parse_nested_query(URI.parse(controller.request.referrer).query)
-        else
-          {}
-        end
-        bc_chain = controller.send(:normalize_cm_bc, referrer_query["cm_bc"])
+        bc_chain = normalize_cm_bc(cm_bc_from_url(request.referrer))
         last_entry = bc_chain.last || {}
-        model = controller.instance_variable_get(:@model)
 
         if params[:from_action] == "show" && last_entry["model"].present? && last_entry["id"].present? && last_entry["associated"].present?
           ct_path(last_entry["associated"].pluralize, last_entry["model"], last_entry["id"])
         elsif params[:from_action] == "show"
           ct_path(:index, model)
         else
-          controller.request.referrer || ct_path(:index, model)
+          request.referrer || ct_path(:index, model)
         end
       end
     end

@@ -142,6 +142,40 @@ RSpec.describe ApiToken, type: :model do
     end
   end
 
+  describe ".find_live_pat" do
+    it "returns the token record for a valid PAT" do
+      api_token = FactoryBot.create(:api_token, user: user)
+
+      expect(described_class.find_live_pat(api_token.token)).to eq(api_token)
+    end
+
+    it "accepts PATs without an expiry" do
+      api_token = FactoryBot.create(:api_token, user: user)
+      api_token.update_column(:expires_at, nil)
+
+      expect(described_class.find_live_pat(api_token.token)).to eq(api_token)
+    end
+
+    it "returns nil for blank and unknown tokens" do
+      expect(described_class.find_live_pat(nil)).to be_nil
+      expect(described_class.find_live_pat("")).to be_nil
+      expect(described_class.find_live_pat("missing-token")).to be_nil
+    end
+
+    it "returns nil for expired PATs" do
+      api_token = FactoryBot.create(:api_token, user: user, expires_at: 1.day.ago)
+
+      expect(described_class.find_live_pat(api_token.token)).to be_nil
+    end
+
+    it "ignores non-PAT tokens" do
+      api_token = FactoryBot.create(:api_token, user: user)
+      api_token.update_column(:token_type, ApiToken.token_types[:access])
+
+      expect(described_class.find_live_pat(api_token.token)).to be_nil
+    end
+  end
+
   describe "versioning" do
     it "is paper trail enabled" do
       expect(ApiToken.new).to respond_to(:versions)

@@ -82,8 +82,8 @@ RSpec.describe "Estimated pagination count" do
     end
   end
 
-  describe CmAdmin::Actions::Filtering do
-    let(:service) { Class.new { include CmAdmin::Actions::Filtering }.new }
+  describe CmAdmin::Actions::Helpers::Filtering do
+    let(:service) { Class.new { include CmAdmin::Actions::Helpers::Filtering }.new }
     let(:records) { double("records") }
 
     before { allow(CmAdmin.config).to receive(:count_threshold).and_return(50_000) }
