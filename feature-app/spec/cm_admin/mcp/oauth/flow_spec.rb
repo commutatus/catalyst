@@ -280,6 +280,51 @@ RSpec.describe "MCP OAuth", type: :request do
     expect(response).to have_http_status(:unauthorized)
   end
 
+  context "when the user can no longer sign in" do
+    def lock_user
+      allow_any_instance_of(User).to receive(:active_for_authentication?).and_return(false)
+    end
+
+    it "rejects their access token with an invalid_token challenge" do
+      exchange_code(authorize_and_get_code)
+      access_token = response.parsed_body["access_token"]
+      lock_user
+
+      mcp_request(access_token)
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.headers["WWW-Authenticate"]).to include('error="invalid_token"')
+    end
+
+    it "refuses to refresh and revokes the sign-in" do
+      exchange_code(authorize_and_get_code)
+      refresh_token = response.parsed_body["refresh_token"]
+      lock_user
+
+      post "/cm_admin/oauth/token",
+        params: {grant_type: "refresh_token", refresh_token:, client_id: client.client_id}
+
+      expect(response.parsed_body["error"]).to eq("invalid_grant")
+      expect(CmOauthToken.live).to be_empty
+    end
+
+    it "refuses to exchange an authorization code" do
+      code = authorize_and_get_code
+      lock_user
+
+      exchange_code(code)
+
+      expect(response.parsed_body["error"]).to eq("invalid_grant")
+      expect(CmOauthToken.count).to eq(0)
+    end
+  end
+
+  it "deletes the user's grants and tokens when the user is destroyed" do
+    exchange_code(authorize_and_get_code)
+
+    expect { user.destroy! }.to change(CmOauthGrant, :count).by(-1).and change(CmOauthToken, :count).by(-1)
+  end
+
   it "keeps accepting personal access tokens" do
     mcp_request(ApiToken.create!(user:, name: "PAT", token_type: :pat).token)
 

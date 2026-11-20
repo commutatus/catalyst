@@ -53,6 +53,11 @@ module CmAdmin
         }.compact
       end
 
+      # Honours Devise :lockable, :confirmable and host overrides of active_for_authentication?.
+      def user_can_sign_in?(user)
+        !user.respond_to?(:active_for_authentication?) || user.active_for_authentication?
+      end
+
       def resource_matches?(resource, base_url)
         resource.to_s.chomp("/") == resource_url(base_url)
       end
