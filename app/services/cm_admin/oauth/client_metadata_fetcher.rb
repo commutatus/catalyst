@@ -84,7 +84,6 @@ module CmAdmin
         false
       end
 
-      # Hosts often lack IPv6 egress even when DNS lists an IPv6 address first, so fall through to the next one.
       def fetch(uri, addresses)
         deadline = now + TOTAL_TIMEOUT
         addresses.each_with_index do |ip, index|
@@ -100,7 +99,6 @@ module CmAdmin
         fail!("could not be fetched")
       end
 
-      # Connecting to the address we checked (no proxy) stops DNS rebinding between the check and the request.
       def fetch_from(uri, ip, deadline)
         open_timeout = [OPEN_TIMEOUT, deadline - now].min
         Net::HTTP.start(uri.host, 443, nil, ipaddr: ip, use_ssl: true, verify_mode: OpenSSL::SSL::VERIFY_PEER,
