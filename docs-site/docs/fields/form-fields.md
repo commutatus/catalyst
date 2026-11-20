@@ -38,7 +38,7 @@ form_field(field_name, input_type = :string, attributes = {})
 | `display_if`            | `Proc`                     | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                                                                                                                                                                    |
 | `html_attrs`            | `Hash`                     | HTML attributes for the input element. Default: `{}`.                                                                                                                                                                                                                                                                                                                                                         |
 | `col_size`              | `Integer`                  | Column size in grid layout.                                                                                                                                                                                                                                                                                                                                                                                   |
-| `options_url`           | `String`                   | URL for fetching options asynchronously (for custom select fields).                                                                                                                                                                                                                                                                                                                                           |
+| `fetch_config`          | `Hash`, `Proc`             | Fetch `:single_select`/`:multi_select` options remotely from a model scope as the user types. See [Remote options](./select-options.md#remote-options).                                                                                                                                                                                                                                                       |
 | `helper_text`           | `String`                   | Helper text displayed below the input field.                                                                                                                                                                                                                                                                                                                                                                  |
 | `image_preview`         | `Boolean`                  | Show image preview for file upload fields. Default: `false`.                                                                                                                                                                                                                                                                                                                                                  |
 | `can_create_new_entity` | `Boolean`                  | Allow creating a new entity from select fields via a drawer form. Default: `false`.                                                                                                                                                                                                                                                                                                                           |
@@ -137,12 +137,13 @@ cm_section "Duration" do
 end
 ```
 
-### Async select options
+### Remote options
 
-`options_url` fetches the options of a select over AJAX instead of rendering them in the page — see [Select options](./select-options.md):
+`fetch_config` queries a model scope for options instead of rendering them in the page — see [Select options](./select-options.md#remote-options):
 
 ```ruby
-form_field :city_id, input_type: :single_select, options_url: "/cm_admin/cities/fetch_options"
+form_field :city_id, input_type: :single_select,
+                     fetch_config: { model: "City", scope_name: "cm_admin_search" }
 ```
 
 ### Date constraints via HTML attributes
@@ -191,6 +192,6 @@ form_field :resume, input_type: :single_file_upload,
 
 ## Related
 
-- [Selects: cmSelect](./cm-select.md) and [Select options](./select-options.md)
+- [Select options](./select-options.md)
 - [Show/hide fields conditionally](./conditional-fields.md)
 - [Nested form fields](../views/nested-form-fields.md)

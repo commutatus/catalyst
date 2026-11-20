@@ -86,7 +86,7 @@ The `display_type` option controls how the action is presented:
 - **`:form_page`** — A full-page form. Requires a `form` block and an `on_submit` block.
 - **`:link`** — Renders a link to an external/related URL via `redirect_to`.
 - **`:icon_only`** — Renders only the icon with no label.
-- **`:route`** — No UI: exposes the block as an endpoint, for example to serve [select options](../fields/select-options.md).
+- **`:route`** — No UI: exposes the block as an endpoint; a Hash or Array return is rendered as JSON.
 
 ## Recipes
 

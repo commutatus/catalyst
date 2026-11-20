@@ -28,14 +28,14 @@ form_field :admin_notes, input_type: :text, display_if: ->(record) { Current.use
 
 Stimulus attributes, passed through `html_attrs`:
 
-| Attribute                      | On                 | Description                                                                                   |
-| ------------------------------ | ------------------ | --------------------------------------------------------------------------------------------- |
-| `data-action`                  | trigger field      | `input->fields#hide` or `change->fields#show` (any event, `fields` controller, `hide` / `show` action). |
-| `data-cm-hidden-id`            | trigger (hide)     | Space-separated field names to hide.                                                          |
-| `data-cm-visible-id`           | trigger (show)     | Space-separated field names to show.                                                          |
-| `data-cm-toggle-value`         | trigger            | Single value that toggles every target.                                                       |
-| `data-cm-toggle-values`        | trigger            | JSON object mapping each target field to the value that toggles it.                          |
-| `data-fields-target`           | target field       | `cmHidden` (for `hide`) or `cmVisible` (for `show`).                                          |
+| Attribute               | On             | Description                                                                                             |
+| ----------------------- | -------------- | ------------------------------------------------------------------------------------------------------- |
+| `data-action`           | trigger field  | `input->fields#hide` or `change->fields#show` (any event, `fields` controller, `hide` / `show` action). |
+| `data-cm-hidden-id`     | trigger (hide) | Space-separated field names to hide.                                                                    |
+| `data-cm-visible-id`    | trigger (show) | Space-separated field names to show.                                                                    |
+| `data-cm-toggle-value`  | trigger        | Single value that toggles every target.                                                                 |
+| `data-cm-toggle-values` | trigger        | JSON object mapping each target field to the value that toggles it.                                     |
+| `data-fields-target`    | target field   | `cmHidden` (for `hide`) or `cmVisible` (for `show`).                                                    |
 
 ## Recipes
 
@@ -83,13 +83,20 @@ end
 ```
 
 ```javascript title="app/assets/javascripts/cm_admin/custom.js"
-$(document).on("change", 'select[data-behaviour="transport_type-select"]', function (event) {
-  $('div[data-behaviour="private_van-section"]').toggleClass("hidden", $(event.target).val() !== "private_van");
-});
+$(document).on(
+  "change",
+  'select[data-behaviour="transport_type-select"]',
+  function (event) {
+    $('div[data-behaviour="private_van-section"]').toggleClass(
+      "hidden",
+      $(event.target).val() !== "private_van"
+    );
+  }
+);
 ```
 
 ## Related
 
-- [Select options](./select-options.md): `toggle_visibility` from a linked field
+- [Select options](./select-options.md): reload a field's options when another field changes
 - [Sections and nested sections](../views/sections.md)
 - [Progressive forms](../actions/progressive-form.md)
