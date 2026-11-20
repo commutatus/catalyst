@@ -21,7 +21,7 @@ module CmAdmin
     # attributes derived from the source (for example `hidden: true`).
     def self.wrap(source, **overrides)
       case source
-      when TableColumn then source
+      when TableColumn then source.with(**overrides)
       when Hash then from_hash(source, **overrides)
       when CmAdmin::Models::FormField then from_form_field(source, **overrides)
       else from_model(source, **overrides)
@@ -88,6 +88,26 @@ module CmAdmin
 
     def field_type
       (@field_type || :string).to_s
+    end
+
+    # Returns a copy with the given attributes replaced, so .wrap can apply
+    # overrides to a column that is already a TableColumn.
+    def with(**overrides)
+      return self if overrides.empty?
+
+      self.class.new(
+        name:,
+        label:,
+        field_type: @field_type,
+        source:,
+        renderable:,
+        hidden: hidden?,
+        no_wrap: @no_wrap,
+        css_class:,
+        html_attrs:,
+        display_if: @display_if,
+        **overrides
+      )
     end
 
     def hidden?

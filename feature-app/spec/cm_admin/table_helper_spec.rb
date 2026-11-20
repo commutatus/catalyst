@@ -13,8 +13,10 @@ RSpec.describe CmAdmin::ViewHelpers::TableHelper do
 
   let(:record) { Struct.new(:id).new(7) }
 
+  # RecordsTable passes column.source (the raw model column, symbol field_type)
+  # to the link lambdas, so exercise that path rather than a TableColumn.
   def column_for(field_type)
-    CmAdmin::TableColumn.new(name: "attachment", field_type:)
+    CmAdmin::Models::Column.new("attachment", field_type:)
   end
 
   describe "#index_record_link" do

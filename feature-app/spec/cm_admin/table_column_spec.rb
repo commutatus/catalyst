@@ -42,6 +42,18 @@ RSpec.describe CmAdmin::TableColumn do
       expect(column).to be_hidden
       expect(column.label).to eq("Override")
     end
+
+    it "applies overrides on top of a TableColumn source" do
+      column = described_class.new(name: "title", label: "Title")
+
+      wrapped = described_class.wrap(column, hidden: true, html_attrs: {"data-column-name" => "title"})
+
+      expect(wrapped).not_to equal(column)
+      expect(wrapped).to be_hidden
+      expect(wrapped.name).to eq("title")
+      expect(wrapped.label).to eq("Title")
+      expect(wrapped.header_attrs).to include(:class => "d-none", "data-column-name" => "title")
+    end
   end
 
   it "adds d-none to the header and cell attributes when hidden" do
