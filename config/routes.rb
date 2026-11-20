@@ -26,6 +26,21 @@ CmAdmin::Engine.routes.draw do
 
   match "/mcp", to: "mcp#handle", via: %i[get post delete], as: :mcp if CmAdmin.config.mcp_enabled
 
+  if CmAdmin::Mcp::Oauth.enabled?
+    get "/.well-known/oauth-protected-resource(/mcp)", to: "oauth_metadata#protected_resource",
+      as: :oauth_protected_resource, format: false
+    get "/.well-known/oauth-authorization-server", to: "oauth_metadata#authorization_server",
+      as: :oauth_authorization_server, format: false
+
+    scope :oauth, as: :oauth do
+      get "authorize", to: "oauth_authorizations#new", as: :authorize
+      post "authorize", to: "oauth_authorizations#create"
+      post "token", to: "oauth_tokens#create", as: :token
+      post "revoke", to: "oauth_tokens#revoke", as: :revoke
+      post "register", to: "oauth_clients#create", as: :register
+    end
+  end
+
   resources :ct_bot_conversations, path: "bot_conversations", only: %i[index new show create] do
     patch :mark_read, on: :member, path: "read"
     resources :ct_bot_messages, path: "messages", only: :create

@@ -170,6 +170,17 @@ module CmAdmin
       CmAdmin::Engine.routes.find_script_name({})
     end
 
+    initializer "cm_admin.mcp_oauth_discovery_routes" do |app|
+      app.routes.prepend do
+        if CmAdmin::Mcp::Oauth.enabled?
+          get "/.well-known/oauth-authorization-server/*path", to: "cm_admin/oauth_metadata#root_authorization_server",
+            format: false
+          get "/.well-known/oauth-protected-resource/*path", to: "cm_admin/oauth_metadata#root_protected_resource",
+            format: false
+        end
+      end
+    end
+
     initializer "cm_admin.sidekiq" do |_app|
       Sidekiq.configure_server do |config|
         config.capsule("cm_admin") do |cap|

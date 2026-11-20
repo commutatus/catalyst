@@ -7,7 +7,7 @@ sidebar_position: 11
 
 # MCP Server
 
-cm-admin includes a [Model Context Protocol](https://modelcontextprotocol.io) server that exposes MCP-enabled models to AI clients (Claude Desktop, Cursor, Windsurf, Copilot Chat) over JSON-RPC. Clients authenticate with Personal Access Tokens, and every tool call goes through the same Pundit scopes as the web UI.
+cm-admin includes a [Model Context Protocol](https://modelcontextprotocol.io) server that exposes MCP-enabled models to AI clients (Claude Desktop, Cursor, Windsurf, Copilot Chat) over JSON-RPC. Clients authenticate with Personal Access Tokens or, when enabled, by signing in through OAuth (the "Connect" flow in Claude). Every tool call goes through the same Pundit scopes as the web UI.
 
 ## Quick example
 
@@ -169,6 +169,95 @@ config.included_models = [..., ApiToken]
 
 Now there's an "API Tokens" sidebar entry where users can create PATs.
 
+### 6. (Optional) Let clients sign in with OAuth
+
+Claude (claude.ai, Desktop, mobile and Claude Code) and other MCP clients that follow the
+[MCP authorization spec](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)
+can connect without a PAT: the user adds the server URL, signs in to cm-admin in the browser and
+approves access on a consent screen. cm-admin acts as the OAuth 2.1 authorization server, so no
+external identity provider is needed.
+
+```bash
+rails generate cm_admin:add_mcp_oauth
+rails db:migrate
+```
+
+```ruby
+# config/initializers/cm_admin.rb
+CmAdmin.configure do |config|
+  config.mcp_enabled = true
+  config.mcp_oauth_enabled = true
+end
+```
+
+Users then add `https://<host>/<mount_path>/mcp` as a custom connector in Claude and leave the
+OAuth client ID and secret empty; Claude identifies itself, as described below.
+
+| Endpoint                                               | Purpose                                                                      |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `<mount_path>/.well-known/oauth-protected-resource`    | Protected resource metadata (RFC 9728), linked from the `401` on `/mcp`      |
+| `/.well-known/oauth-authorization-server/<mount_path>` | Authorization server metadata (RFC 8414), drawn on the host app's routes     |
+| `<mount_path>/oauth/register`                          | Dynamic Client Registration (RFC 7591); clients are public and must use PKCE |
+| `<mount_path>/oauth/authorize`                         | Sign-in (your normal cm-admin login) and consent screen                      |
+| `<mount_path>/oauth/token`                             | `authorization_code` and `refresh_token` grants                              |
+| `<mount_path>/oauth/revoke`                            | Token revocation (RFC 7009)                                                  |
+
+Clients identify themselves in one of two ways:
+
+- **Client ID Metadata Document (CIMD)**: the client's `client_id` is an `https` URL serving a JSON
+  document that names the client and lists its redirect URIs. Claude uses this whenever cm-admin
+  advertises it, so no registration call is made; Claude Code, for example, uses
+  `https://claude.ai/oauth/claude-code-client-metadata`. cm-admin keeps one `cm_oauth_clients` row
+  per document URL and fetches the document again once its cache period ends.
+- **Dynamic Client Registration (DCR)**: the fallback for clients without CIMD. Each fresh
+  connection registers a new client at `<mount_path>/oauth/register`, so a busy server builds up
+  many `cm_oauth_clients` rows.
+
+When cm-admin fetches a metadata document, it:
+
+- only fetches `https` URLs on the default port, without credentials, fragments or `.`/`..` path
+  segments
+- refuses hosts that resolve to private, loopback, link-local or other reserved addresses, and
+  connects straight to the addresses it checked (bypassing any `HTTPS_PROXY`) so DNS rebinding
+  can't swap them. If an address can't be reached (for example an IPv6 address on a server without
+  IPv6), it tries the next one. In development, private and loopback addresses are allowed so you
+  can test against local servers
+- doesn't follow redirects, gives up after a few seconds and reads at most 5 KB
+- requires a JSON content type, a `client_id` equal to the URL and `token_endpoint_auth_method`
+  set to `none`; documents with a client secret are rejected
+- caches the document for its `Cache-Control` `max-age`, kept between 5 minutes and 24 hours
+  (1 hour when no `max-age` is sent); failed fetches are never cached, and a stale document is
+  not used when fetching it again fails
+
+A document that can't be fetched or isn't valid shows an error page instead of redirecting back to
+the client. Fetches only happen on the authorize page, after the user has signed in.
+
+Client names are chosen by the client, so the consent screen doesn't rely on them alone. A CIMD
+client gets a **Verified domain: claude.ai** badge showing the host that serves its document. A
+client registered through DCR gets an **Unverified app** badge, even if its name claims a domain.
+
+If your servers can't make outbound `https` requests directly (for example, they can only reach the
+internet through a proxy), set `config.mcp_oauth_client_metadata_documents = false`. cm-admin then
+stops advertising CIMD, and clients fall back to DCR.
+
+How it behaves:
+
+- An unauthenticated or invalid request to `/mcp` gets a `401` with
+  `WWW-Authenticate: Bearer resource_metadata="…"`, which is how the client finds the sign-in flow.
+- Access tokens last 1 hour and refresh tokens 30 days. Refresh tokens rotate on every use; replaying
+  an old one revokes every token from that sign-in.
+- Redirect URIs must be `https`, or `http` on `localhost`/`127.0.0.1`, matched with the port
+  ignored so Claude Code's ephemeral callback port works.
+- Tokens act as the user who approved access, with that user's role permissions. PATs keep working
+  alongside OAuth.
+- Tokens are stored as SHA-256 digests in `cm_oauth_tokens`; set `revoked_at` on a row to cut off a
+  connection.
+
+The sign-in step uses your app's Devise login. After signing in, the user must land back on the
+authorize URL: the built-in OTP and password sessions do this through `stored_location_for`; a
+custom sessions controller must do the same. If your app sets a `form-action` Content Security
+Policy, allow the client's callback (e.g. `https://claude.ai`), or the redirect after **Allow** is blocked.
+
 ## Tools
 
 | Tool                | Description                                                                                                     |
@@ -190,7 +279,8 @@ while preserving the action suffix.
 
 ### Client config
 
-The exact JSON shape varies by client; the universal fields are `serverUrl`
+With OAuth enabled, clients that support it (such as Claude) only need the server URL. Otherwise
+the exact JSON shape varies by client; the universal fields are `serverUrl`
 (or `url`) and an `Authorization: Bearer <pat>` header.
 
 ```json
