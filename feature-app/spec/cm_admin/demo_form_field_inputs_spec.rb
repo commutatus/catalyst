@@ -324,9 +324,9 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
         navigate_to_progressive_field("birth_date")
 
-        find("#demo_form_birth_date").find(:xpath, "..").find(".datepicker-clear-btn").click
+        find("#demo_form_birth_date").ancestor(".datepicker-wrapper").find(".datepicker-clear-btn").click
 
-        expect(find("#demo_form_birth_date").value).to eq("")
+        expect(page).to have_field("demo_form_birth_date", with: "")
         expect(find("input[name='demo_form[birth_date]']", visible: false).value).to eq("")
       end
 
@@ -364,13 +364,62 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         datetime_field = find("#demo_form_last_login_at")
         expect(datetime_field["data-behaviour"]).to eq("date-time")
+        expect(datetime_field["data-datetime-format"]).to be_nil
+        expect(datetime_field["data-timezone"]).to be_nil
 
-        expect(find("#demo_form_last_login_at_time").value).to eq("14:30")
+        expect(datetime_field.value).to eq(
+          demo_form.last_login_at.in_time_zone(browser_timezone).strftime("%b %-d, %Y, %-l:%M %p")
+        )
 
         set_date("demo_form_last_login_at", "2023-05-01 12:45")
-        expect(datetime_field.value).to eq("May 01, 2023")
-        expect(find("#demo_form_last_login_at_time").value).to eq("12:45")
-        expect(find("input[name='demo_form[last_login_at]']", visible: false).value).to eq("2023-05-01T12:45")
+        expect(datetime_field.value).to eq("May 1, 2023, 12:45 PM")
+        expect(find("input[name='demo_form[last_login_at]']", visible: false).value).to eq(utc_submitted(2023, 5, 1, 12, 45))
+      end
+
+      it "picks the time in the calendar's time panel" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        navigate_to_progressive_field("last_login_at")
+        datetime_field = find("#demo_form_last_login_at")
+        datetime_field.click
+
+        calendar = find("[data-vc='calendar'] [data-vc='time']").ancestor("[data-vc='calendar']")
+        hour = calendar.find("[data-vc-time-input='hour'] input")
+        expect(hour.value).to eq(demo_form.last_login_at.in_time_zone(browser_timezone).strftime("%I"))
+
+        calendar.find("[data-vc-time-range='hour'] input").set(16)
+
+        local = demo_form.last_login_at.in_time_zone(browser_timezone)
+        picked = Time.find_zone(browser_timezone).local(local.year, local.month, local.day, 16, local.min)
+
+        expect(datetime_field.value).to eq(picked.strftime("%b %-d, %Y, %-l:%M %p"))
+        expect(find("input[name='demo_form[last_login_at]']", visible: false).value).to eq(
+          picked.utc.strftime("%Y-%m-%dT%H:%M:00Z")
+        )
+        expect(calendar).to be_visible
+      end
+
+      it "shows the field's datetime_format, with a 24-hour clock for H" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        navigate_to_progressive_field("last_login_at")
+        # Same markup as `form_field :last_login_at, datetime_format: "%d/%m/%Y %H:%M"`; reconnect to pick it up.
+        page.execute_script(<<~JS)
+          const wrapper = document.getElementById("demo_form_last_login_at").closest(".datepicker-wrapper");
+          const controller = window.Stimulus.getControllerForElementAndIdentifier(wrapper, "datepicker");
+          controller.teardown();
+          document.getElementById("demo_form_last_login_at").dataset.datetimeFormat = "%d/%m/%Y %H:%M";
+          controller.connect();
+        JS
+        expect(page).to have_field("demo_form_last_login_at",
+          with: demo_form.last_login_at.in_time_zone(browser_timezone).strftime("%d/%m/%Y %H:%M"))
+
+        find("#demo_form_last_login_at").click
+        calendar = find("[data-vc='calendar'] [data-vc='time']").ancestor("[data-vc='calendar']")
+        expect(calendar.find("[data-vc-time-input='hour'] input").value).to eq(
+          demo_form.last_login_at.in_time_zone(browser_timezone).strftime("%H")
+        )
+        expect(calendar).to have_no_css("[data-vc-time='keeping']")
       end
     end
   end

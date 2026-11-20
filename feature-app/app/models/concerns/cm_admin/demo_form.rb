@@ -45,7 +45,7 @@ module CmAdmin
               field :tag_names
               field :category_names
               field :birth_date, field_type: :date, format: "%d-%m-%Y"
-              field :last_login_at, field_type: :datetime, format: "%d-%m-%Y %H:%M:%S,%Z"
+              field :last_login_at, field_type: :datetime
               field :description, field_type: :text
               field :is_featured
               field :full_name, field_type: :association, association_type: "belongs_to", association_name: "user"
@@ -261,6 +261,22 @@ module CmAdmin
           on_submit do
             @demo_form = ::DemoForm.find(params[:id])
             @demo_form.update!(user_id: params.dig(:demo_form, :user_id))
+            @demo_form
+          end
+        end
+
+        custom_action name: "reschedule_login", display_name: "Reschedule Login", verb: "post", route_type: "member",
+          icon_name: "fa-regular fa-calendar", display_type: :form_modal,
+          path: ":id/reschedule_login",
+          modal_configuration: {title: "Reschedule Login", confirmation_text: "Reschedule"} do
+          form do
+            cm_section "" do
+              form_field :last_login_at, input_type: :date_time, label: "Last login at"
+            end
+          end
+          on_submit do
+            @demo_form = ::DemoForm.find(params[:id])
+            @demo_form.update!(last_login_at: params.dig(:demo_form, :last_login_at))
             @demo_form
           end
         end

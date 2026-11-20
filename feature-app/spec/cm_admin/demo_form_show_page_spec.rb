@@ -139,6 +139,12 @@ RSpec.describe "DemoForm Show Page Displays", type: :system do
         expect(page).to have_content("15-05-1990")
       end
     end
+
+    context "DateTime field" do
+      it "renders last login as a browser-localized time" do
+        expect(page).to have_css("time[data-local='time']")
+      end
+    end
   end
 
   describe "Text and Rich Content Displays" do

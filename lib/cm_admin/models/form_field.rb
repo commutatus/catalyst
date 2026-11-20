@@ -10,7 +10,7 @@ module CmAdmin
       attr_accessor :field_name, :label, :header, :input_type, :collection, :disabled, :helper_method,
         :placeholder, :display_if, :html_attrs, :target, :col_size, :options_url, :helper_text,
         :image_preview, :can_create_new_entity, :header_html_attrs, :is_required, :default_value,
-        :timezone, :label_link
+        :timezone, :label_link, :datetime_format
 
       VALID_INPUT_TYPES = %i[
         integer decimal string single_select multi_select date date_time text phone switch custom_single_select

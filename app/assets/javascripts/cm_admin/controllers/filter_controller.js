@@ -4,6 +4,7 @@ import {
   decodeFilterParams,
   encodeFilterParams,
 } from "cm_admin/utils/filter_params";
+import { toLocalDate } from "cm_admin/utils/date_values";
 import { markViewChanged } from "cm_admin/utils/view_state";
 
 const FILTER_INPUT_SELECTOR = '[data-filter-target="filterInput"]';
@@ -252,8 +253,7 @@ export default class extends Controller {
         if (dates.length !== 2) return;
         displayValue = dates
           .map((dateString) => {
-            const [year, month, day] = dateString.split("-").map(Number);
-            const date = new Date(year, month - 1, day);
+            const date = toLocalDate(dateString);
             return Number.isNaN(date.valueOf())
               ? dateString
               : date.toLocaleDateString("en-US", {

@@ -75,7 +75,7 @@ RSpec.describe "DemoForms", type: :system do
     expect(page).to have_content("100.5")
     expect(page).to have_content(currency.name)
     expect(page).to have_content("01-01-1990")
-    expect(page).to have_css('time[datetime="2023-05-01T12:45:00Z"]')
+    expect(page).to have_css("time[datetime='#{utc_submitted(2023, 5, 1, 12, 45)}']")
 
     expect(page).to have_content(user.full_name)
     expect(page).to have_content("View Form")

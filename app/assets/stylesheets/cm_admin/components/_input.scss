@@ -291,26 +291,6 @@ input.cm-radio[type="radio"] {
     top: 10px;
     background: $white;
   }
-
-  // Datetime fields: date input, then a native time input.
-  &:has(.datepicker-time) {
-    display: flex;
-    gap: 8px;
-
-    > input:not(.datepicker-time) {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .datepicker-clear-btn {
-      right: 136px;
-    }
-  }
-
-  .datepicker-time {
-    flex: 0 0 120px;
-    padding-right: 8px;
-  }
 }
 
 .form-floating {

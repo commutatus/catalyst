@@ -1,24 +1,35 @@
 module DatepickerHelpers
-  # Picks a date through Bootstrap's Datepicker API, like a date click would.
-  # `value` is YYYY-MM-DD, "YYYY-MM-DD HH:MM" for datetime fields, or
-  # "YYYY-MM-DD to YYYY-MM-DD" for date range filters.
+  def browser_timezone
+    page.evaluate_script("Intl.DateTimeFormat().resolvedOptions().timeZone")
+  end
+
+  # The UTC value a date-time field submits for a time picked in the browser's timezone.
+  def utc_submitted(year, month, day, hour, minute)
+    Time.find_zone(browser_timezone).local(year, month, day, hour, minute).utc.strftime("%Y-%m-%dT%H:%M:00Z")
+  end
+
+  # Picks "YYYY-MM-DD", "YYYY-MM-DD HH:MM" or "YYYY-MM-DD to YYYY-MM-DD" as a user would.
   def set_date(field_id, value)
-    date, time = value.split(" ", 2)
-    dates = value.include?(" to ") ? [value.sub(" to ", ":")] : [date]
-    time = nil if value.include?(" to ")
+    if value.include?(" to ")
+      dates = [value.sub(" to ", ":")]
+    else
+      date, time = value.split(" ", 2)
+      dates = [date]
+    end
 
     page.execute_script(<<~JS, field_id, dates, time)
       const [fieldId, dates, time] = arguments;
       const field = document.getElementById(fieldId);
       if (!field) throw new Error(`Date field #${fieldId} not found`);
 
-      // The calendar is built on first open, as when a user clicks the field.
       field.click();
       const picker = bootstrap.Datepicker.getOrCreateInstance(field);
       picker.setSelectedDates(dates);
-      const event = new Event("change.bs.datepicker", { bubbles: true });
-      if (time) event.time = time;
-      field.dispatchEvent(event);
+      field.dispatchEvent(new Event("change.bs.datepicker", { bubbles: true }));
+      if (time) {
+        const host = field.closest("[data-controller~='datepicker']");
+        window.Stimulus.getControllerForElementAndIdentifier(host, "datepicker").setTime(time);
+      }
       picker.hide();
     JS
   end

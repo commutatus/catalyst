@@ -25,8 +25,8 @@ module CmAdmin
         footer_content: nil
       }.with_indifferent_access
       @auth_method = :otp
-      @display_date_format = "M d, Y"
-      @display_datetime_format = "M d, Y, h:i K"
+      @display_date_format = "%b %-d, %Y"
+      @display_datetime_format = "%b %-d, %Y, %-l:%M %p"
       @global_search_models = []
       @mcp_enabled = false
       @mcp_system_prompt = nil

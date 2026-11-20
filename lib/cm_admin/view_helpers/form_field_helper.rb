@@ -148,38 +148,35 @@ module CmAdmin
       end
 
       def cm_date_time_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
-        data = {behaviour: "date-time"}
-        if cm_field.timezone.present?
-          timezone_value = resolve_field_value(form_obj, cm_field, :timezone)
-          data[:converted_time] = true
-          if timezone_value.to_s == "user_timezone"
-            data[:user_timezone] = true
-          else
-            data[:timezone] = timezone_value
-          end
-          iso_value = format_date_value(value, "%Y-%m-%dT%H:%M:00Z", timezone: "UTC")
-        else
-          iso_value = format_date_value(value, "%Y-%m-%dT%H:%M")
-        end
+        # Submitted as UTC and shown in the field's timezone, or the browser's when it has none.
+        timezone = resolve_field_value(form_obj, cm_field, :timezone).presence
+        timezone = nil if timezone.to_s == "user_timezone"
+        data = {behaviour: "date-time", datetime_format: cm_field.datetime_format, timezone:}.compact
+        value = format_date_value(value, "%Y-%m-%dT%H:%M:00Z", timezone: "UTC")
 
-        datepicker_field(form_obj, cm_field, additional_class, mode: :datetime, value: iso_value, data:)
+        datepicker_field(form_obj, cm_field, additional_class, mode: :datetime, value:, data:)
       end
 
+      # A visible input showing the formatted value and a hidden one submitting it as ISO.
       def datepicker_field(form_obj, cm_field, additional_class, mode:, value:, data:, name: nil)
-        field_id = "#{form_obj.object_name}_#{cm_field.field_name}"
         options = build_field_attributes(form_obj, cm_field, "field-control #{additional_class}",
-          {id: field_id, autocomplete: "off"}, data.merge(datepicker_target: "input"), value:)
+          {id: "#{form_obj.object_name}_#{cm_field.field_name}", autocomplete: "off"},
+          data.merge(datepicker_target: "input"), value:)
         name = options.delete(:name) || name
-        hidden_options = {id: nil, disabled: options[:disabled], data: {datepicker_target: "value"}}
+        value_options = {id: nil, value:, disabled: options[:disabled], data: {datepicker_target: "value"}}
 
         content_tag(:div, class: "datepicker-wrapper", data: {controller: "datepicker", datepicker_mode_value: mode}) do
           concat text_field_tag(nil, value, options)
-          concat(name ? hidden_field_tag(name, value, hidden_options) : form_obj.hidden_field(cm_field.field_name, hidden_options.merge(value:)))
-          concat content_tag(:button, content_tag(:i, "", class: "fa-regular fa-xmark"),
-            type: "button",
-            class: "datepicker-clear-btn #{"hidden" if value.blank?}",
-            data: {datepicker_target: "clearBtn", action: "datepicker#clear"})
+          concat(name ? hidden_field_tag(name, value, value_options) : form_obj.hidden_field(cm_field.field_name, value_options))
+          concat datepicker_clear_button(hidden: value.blank?)
         end
+      end
+
+      def datepicker_clear_button(hidden:)
+        content_tag(:button, content_tag(:i, "", class: "fa-regular fa-xmark"),
+          type: "button",
+          class: ["datepicker-clear-btn", ("hidden" if hidden)],
+          data: {datepicker_target: "clearBtn", action: "datepicker#clear"})
       end
 
       def cm_text_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)

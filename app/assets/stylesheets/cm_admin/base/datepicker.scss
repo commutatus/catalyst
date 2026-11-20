@@ -1,5 +1,4 @@
-// Brand theme for Bootstrap 6's datepicker (Vanilla Calendar Pro). Bootstrap styles the
-// calendar but not its time controls, which datetime fields turn on, so those are styled here.
+// Brand colours for Bootstrap's datepicker, and styles for the time controls it doesn't style.
 [data-vc="calendar"] {
   --datepicker-day-selected-bg: #{$brand-color};
   --datepicker-day-selected-color: #{$white};
@@ -58,6 +57,21 @@
       right: -5px;
       content: ":";
       transform: translateY(-50%);
+    }
+  }
+
+  [data-vc-time="keeping"] {
+    padding: 0 4px;
+    margin-left: 2px;
+    font-size: 11px;
+    color: var(--datepicker-color);
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+
+    &:hover {
+      background-color: var(--datepicker-day-hover-bg);
     }
   }
 

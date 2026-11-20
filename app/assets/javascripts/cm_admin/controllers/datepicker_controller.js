@@ -1,98 +1,42 @@
 import { Controller } from "@hotwired/stimulus";
 import * as bootstrap from "bootstrap";
-import { formatDate } from "cm_admin/utils/date_format";
+import {
+  formatDate,
+  is24HourClock,
+  parseDate,
+} from "cm_admin/utils/date_format";
+import {
+  fromCalendarTime,
+  instantFor,
+  isoDate,
+  pad,
+  parseIsoDate,
+  toCalendarTime,
+  toLocalDate,
+  wallTimeIn,
+} from "cm_admin/utils/date_values";
+import "cm_admin/utils/datepicker_time_extension";
 
-// Wraps Bootstrap 6's Datepicker for date, datetime and date range inputs.
-//
-// The visible input (the `input` target, or the controller element itself) shows the formatted
-// date and holds the picker. The submitted value lives in a hidden input (the `value` target,
-// created from the visible input's `name` when absent) in ISO form:
-//   date      YYYY-MM-DD
-//   datetime  YYYY-MM-DDTHH:MM, or a UTC timestamp (YYYY-MM-DDTHH:MM:00Z) for fields with
-//             `data-converted-time` (form fields with a `timezone:` option)
-//   range     "YYYY-MM-DD to YYYY-MM-DD", the format the date filters send
-//
-// Datetime fields pair the picker with a native time input (the `time` target, created when
-// absent): the Datepicker bundled with Bootstrap 6 ships without Vanilla Calendar Pro's time
-// extension and doesn't allow adding it.
-//
-// The mode comes from `data-datepicker-mode-value`, else from the visible input's
-// `data-behaviour` (date-only / date-time) or a date filter's `data-filter-type`.
-// The visible input also reads `data-min-date` / `data-max-date` (YYYY-MM-DD or "today"),
-// `data-default-year-selector`, `data-timezone` and `data-user-timezone`.
+// Bootstrap 6 Datepicker for date, datetime and date range inputs. The visible input (the `input`
+// target, or the element itself) shows the formatted value; the hidden `value` target submits
+// YYYY-MM-DD, a UTC YYYY-MM-DDTHH:MM:00Z, or "YYYY-MM-DD to YYYY-MM-DD".
+// Visible input options: data-min-date / data-max-date (YYYY-MM-DD or "today"),
+// data-default-year-selector, data-datetime-format and data-timezone.
 
 const RANGE_SEPARATOR = " to ";
+const DEFAULT_DATE_FORMAT = "%b %-d, %Y";
+const DEFAULT_DATETIME_FORMAT = "%b %-d, %Y, %-l:%M %p";
 const YEAR_SPAN = 50;
-// Without a ±50 year limit, still keep the year grid to a usable span.
-const UNBOUNDED_MIN = "1900-01-01";
-const UNBOUNDED_MAX = "2199-12-31";
 const CALENDAR_GAP = 4;
-
-const DEFAULT_DATE_FORMAT = "M d, Y";
-
-const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})/;
-const DMY_DATE = /^(\d{2})-(\d{2})-(\d{4})/;
 const TIME = /[T ](\d{1,2}):(\d{2})/;
 const HAS_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/i;
+const EMPTY = { dates: [], time: null };
 
-const pad = (number) => String(number).padStart(2, "0");
-const isoDate = (date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-const browserTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-function toLocalDate(dateString, time = "00:00") {
-  const [year, month, day] = dateString.split("-").map(Number);
-  const [hours, minutes] = time.split(":").map(Number);
-  return new Date(year, month - 1, day, hours, minutes);
-}
-
-// Accepts YYYY-MM-DD and the DD-MM-YYYY values flatpickr used to submit.
-function parseDatePart(value) {
-  const iso = ISO_DATE.exec(value);
-  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
-  const dmy = DMY_DATE.exec(value);
-  if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
-  return null;
-}
-
-// The wall-clock date and time of `instant` in `timezone`.
-function wallTimeIn(instant, timezone) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(instant);
-  const get = (type) => parts.find((part) => part.type === type).value;
-  return {
-    date: `${get("year")}-${get("month")}-${get("day")}`,
-    time: `${get("hour")}:${get("minute")}`,
-  };
-}
-
-// The instant whose wall-clock time in `timezone` is `date` `time`.
-function instantFor(date, time, timezone) {
-  const [year, month, day] = date.split("-").map(Number);
-  const [hours, minutes] = time.split(":").map(Number);
-  const wanted = Date.UTC(year, month - 1, day, hours, minutes);
-  const wall = wallTimeIn(new Date(wanted), timezone);
-  const [gotYear, gotMonth, gotDay] = wall.date.split("-").map(Number);
-  const [gotHours, gotMinutes] = wall.time.split(":").map(Number);
-  const got = Date.UTC(gotYear, gotMonth - 1, gotDay, gotHours, gotMinutes);
-  return new Date(wanted - (got - wanted));
-}
-
-function resolveLimit(value) {
-  if (!value) return null;
-  if (value === "today") return isoDate(new Date());
-  return parseDatePart(value);
-}
+const resolveLimit = (value) =>
+  value === "today" ? isoDate(new Date()) : parseIsoDate(value);
 
 export default class extends Controller {
-  static targets = ["input", "value", "time", "clearBtn"];
+  static targets = ["input", "value", "clearBtn"];
   static values = { mode: String, format: String };
 
   connect() {
@@ -101,13 +45,11 @@ export default class extends Controller {
 
     this.mode = this.modeValue || this.modeFromField();
     this.hidden = this.ensureValueInput();
-    this.timeInput = this.mode === "datetime" ? this.ensureTimeInput() : null;
     ({ dates: this.dates, time: this.time } = this.parse(this.hidden.value));
 
-    // Bootstrap parses the input's own value with `new Date()` on init, which would shift UTC
-    // timestamps to the browser's day. Start it empty and pass the parsed dates instead.
+    // Bootstrap reads the input's value with `new Date()`, shifting UTC values to the browser's day.
     this.field.value = "";
-    this.picker = new bootstrap.Datepicker(this.field, this.pickerOptions());
+    this.createPicker();
     this.bindEvents();
     this.render();
   }
@@ -116,7 +58,6 @@ export default class extends Controller {
     this.teardown();
   }
 
-  // Sets the value from a submitted-format string (see the top of this file).
   setValue(value) {
     ({ dates: this.dates, time: this.time } = this.parse(value));
     this.syncPicker();
@@ -130,308 +71,300 @@ export default class extends Controller {
     this.render({ notify: true });
   }
 
-  // Disposes the picker and puts the markup back the way the server rendered it, so a Turbo
-  // cache snapshot or a reconnect (e.g. after a nested form row is dragged) starts cleanly.
+  // Sets the time ("HH:MM") as the calendar's time panel does; without a date, picks today.
+  setTime(time) {
+    if (time === this.time && this.dates.length) return;
+
+    this.time = time;
+    if (!this.dates.length) {
+      this.dates = [isoDate(new Date())];
+      this.picker.setSelectedDates(this.pickerDates());
+    }
+    this.render({ notify: true });
+  }
+
+  // Restores the server-rendered markup for Turbo's cache and reconnects.
   teardown() {
     if (!this.picker) return;
 
     this.unbindEvents();
     this.picker.dispose();
     this.picker = null;
+    // Vanilla Calendar Pro's destroy() replaces the input with a copy.
+    if (this.hasInputTarget) this.field = this.inputTarget;
     this.field.value = this.hidden.value;
     if (this.createdHidden) {
       this.field.name = this.hidden.name;
       this.hidden.remove();
       this.createdHidden = false;
     }
-    if (this.createdTimeInput) {
-      this.timeInput.remove();
-      this.createdTimeInput = false;
-    }
   }
 
   modeFromField() {
     const { behaviour, filterType } = this.field.dataset;
     if (behaviour === "date-time") return "datetime";
-    if (filterType === "date") return "range";
-    return "date";
+    return filterType === "date" ? "range" : "date";
   }
 
+  // Bare inputs (e.g. `data-behaviour="date-only"` in host views) get a hidden input to submit.
   ensureValueInput() {
     if (this.hasValueTarget) return this.valueTarget;
 
-    const hidden = document.createElement("input");
-    hidden.type = "hidden";
-    hidden.name = this.field.name;
-    hidden.value = this.field.value;
-    hidden.disabled = this.field.disabled;
-    this.field.removeAttribute("name");
+    const name = this.field.getAttribute("name");
+    const hidden = Object.assign(document.createElement("input"), {
+      type: "hidden",
+      name: name || "",
+      value: this.field.value,
+      disabled: this.field.disabled,
+    });
+    if (name) this.field.removeAttribute("name");
     this.field.after(hidden);
     this.createdHidden = true;
     return hidden;
   }
 
-  ensureTimeInput() {
-    if (this.hasTimeTarget) return this.timeTarget;
-
-    const input = document.createElement("input");
-    input.type = "time";
-    input.step = 60;
-    input.className = "field-control datepicker-time";
-    if (this.field.id) input.id = `${this.field.id}_time`;
-    input.setAttribute("aria-label", "Time");
-    input.disabled = this.field.disabled;
-    input.readOnly = this.field.readOnly;
-    this.field.after(input);
-    this.createdTimeInput = true;
-    return input;
-  }
-
-  get convertedTime() {
-    return this.field.dataset.convertedTime === "true";
-  }
-
-  get timezone() {
-    if (this.field.dataset.userTimezone === "true") return browserTimezone();
-    return this.field.dataset.timezone || browserTimezone();
-  }
-
-  get displayFormat() {
+  get dateFormat() {
     if (this.hasFormatValue) return this.formatValue;
     return window.cmAdminConfig?.displayDateFormat || DEFAULT_DATE_FORMAT;
   }
 
-  // Reads a submitted value into { dates: [YYYY-MM-DD...], time: "HH:MM" | null }.
+  get displayFormat() {
+    if (this.mode !== "datetime") return this.dateFormat;
+    return (
+      this.field.dataset.datetimeFormat ||
+      window.cmAdminConfig?.displayDateTimeFormat ||
+      DEFAULT_DATETIME_FORMAT
+    );
+  }
+
+  get clock() {
+    return is24HourClock(this.displayFormat) ? 24 : 12;
+  }
+
+  get timezone() {
+    return (
+      this.field.dataset.timezone ||
+      Intl.DateTimeFormat().resolvedOptions().timeZone
+    );
+  }
+
+  // Reads a submitted value into { dates: [YYYY-MM-DD, ...], time: "HH:MM" | null }.
   parse(value) {
     const raw = (value || "").trim();
-    if (!raw) return { dates: [], time: null };
+    if (!raw) return EMPTY;
 
     if (this.mode === "range") {
-      const dates = raw.split(RANGE_SEPARATOR).map(parseDatePart);
-      return { dates: dates.every(Boolean) ? dates : [], time: null };
+      const dates = raw.split(RANGE_SEPARATOR).map(parseIsoDate);
+      return dates.every(Boolean) ? { dates, time: null } : EMPTY;
     }
-
     if (this.mode === "datetime" && HAS_OFFSET.test(raw)) {
       const instant = new Date(raw);
-      if (Number.isNaN(instant.getTime())) return { dates: [], time: null };
-      const wall = wallTimeIn(instant, this.timezone);
-      return { dates: [wall.date], time: wall.time };
+      if (Number.isNaN(instant.getTime())) return EMPTY;
+      const { date, time } = wallTimeIn(instant, this.timezone);
+      return { dates: [date], time };
     }
 
-    const date = parseDatePart(raw);
-    if (!date) return { dates: [], time: null };
+    const date = parseIsoDate(raw);
     const time = TIME.exec(raw);
-    return {
-      dates: [date],
-      time: time ? `${pad(time[1])}:${time[2]}` : null,
-    };
+    if (!date) return EMPTY;
+    return { dates: [date], time: time ? `${pad(time[1])}:${time[2]}` : null };
+  }
+
+  // Reads typed text as a submitted value or in the display format. A date typed into a datetime
+  // field without a time keeps the current time.
+  parseTyped(text) {
+    const parsed = this.parse(text);
+    if (parsed.dates.length) return parsed;
+
+    if (this.mode === "range") {
+      const dates = text
+        .split(RANGE_SEPARATOR)
+        .map((part) => parseDate(part, this.displayFormat)?.date);
+      return dates.every(Boolean) ? { dates, time: null } : null;
+    }
+
+    const typed = parseDate(text, this.displayFormat);
+    if (typed) return { dates: [typed.date], time: typed.time };
+    const dateOnly =
+      this.mode === "datetime" && parseDate(text, this.dateFormat);
+    return dateOnly ? { dates: [dateOnly.date], time: this.time } : null;
   }
 
   serialize() {
     const [first] = this.dates;
+    const last = this.dates.at(-1);
     if (!first) return "";
-
+    if (this.mode === "date") return first;
     if (this.mode === "range") {
-      const last = this.dates[this.dates.length - 1];
       return first === last ? first : `${first}${RANGE_SEPARATOR}${last}`;
     }
-    if (this.mode === "date") return first;
 
-    const time = this.time || "00:00";
-    if (!this.convertedTime) return `${first}T${time}`;
-    const instant = instantFor(first, time, this.timezone);
+    const instant = instantFor(first, this.time || "00:00", this.timezone);
     return `${instant.toISOString().slice(0, 16)}:00Z`;
   }
 
   display() {
-    if (!this.dates.length) return "";
+    const [first] = this.dates;
+    const last = this.dates.at(-1);
+    if (!first) return "";
 
-    if (this.mode === "range") {
-      const first = this.dates[0];
-      const last = this.dates[this.dates.length - 1];
-      const format = (date) =>
-        formatDate(toLocalDate(date), this.displayFormat);
-      return first === last
-        ? format(first)
-        : `${format(first)}${RANGE_SEPARATOR}${format(last)}`;
-    }
+    const format = (date, time) =>
+      formatDate(toLocalDate(date, time), this.displayFormat);
+    if (this.mode !== "range") return format(first, this.time || "00:00");
+    return first === last
+      ? format(first)
+      : `${format(first)}${RANGE_SEPARATOR}${format(last)}`;
+  }
 
-    return formatDate(toLocalDate(this.dates[0]), this.displayFormat);
+  createPicker() {
+    this.picker = new bootstrap.Datepicker(this.field, this.pickerOptions());
   }
 
   pickerOptions() {
     const { minDate, maxDate, defaultYearSelector } = this.field.dataset;
-    const thisYear = new Date().getFullYear();
-    const unbounded = defaultYearSelector === "true";
-    const vcpOptions = {
-      // Re-clicking the selected day shouldn't clear a single date; the clear button does that.
-      enableDateToggle: this.mode === "range",
-    };
+    const year = new Date().getFullYear();
+    const wide = defaultYearSelector === "true";
 
     return {
       selectionMode: this.mode === "range" ? "multiple-ranged" : "single",
       selectedDates: this.pickerDates(),
       dateMin:
         resolveLimit(minDate) ||
-        (unbounded ? UNBOUNDED_MIN : `${thisYear - YEAR_SPAN}-01-01`),
+        (wide ? "1900-01-01" : `${year - YEAR_SPAN}-01-01`),
       dateMax:
         resolveLimit(maxDate) ||
-        (unbounded ? UNBOUNDED_MAX : `${thisYear + YEAR_SPAN}-12-31`),
+        (wide ? "2199-12-31" : `${year + YEAR_SPAN}-12-31`),
       dateFormat: (date) => formatDate(date, this.displayFormat),
-      vcpOptions,
+      vcpOptions: {
+        // Re-clicking the selected day shouldn't clear it; the clear button does that.
+        enableDateToggle: this.mode === "range",
+        ...(this.mode === "datetime" && {
+          selectionTimeMode: this.clock,
+          selectedTime: this.calendarTime,
+          onChangeTime: (calendar) =>
+            this.setTime(fromCalendarTime(calendar.context)),
+        }),
+      },
     };
   }
 
-  // Vanilla Calendar Pro builds an input-mode calendar on first open, and `setSelectedDates()`
-  // throws until then, so an unopened picker is rebuilt with the new dates instead.
-  syncPicker() {
-    if (!this.picker) return;
-    if (Array.isArray(this.picker._calendar?.context?.selectedDates)) {
-      this.picker.setSelectedDates(this.pickerDates());
-      return;
-    }
-    this.picker.dispose();
-    this.picker = new bootstrap.Datepicker(this.field, this.pickerOptions());
+  get calendarTime() {
+    return toCalendarTime(this.time || "00:00", this.clock);
   }
 
   pickerDates() {
     if (this.mode !== "range" || this.dates.length < 2) return [...this.dates];
-    return [`${this.dates[0]}:${this.dates[this.dates.length - 1]}`];
+    return [`${this.dates[0]}:${this.dates.at(-1)}`];
+  }
+
+  // Vanilla Calendar Pro builds the calendar on first open, `setSelectedDates()` throws until
+  // then, and Bootstrap can't set the time, so those cases rebuild the picker.
+  syncPicker() {
+    if (!this.picker) return;
+
+    const context = this.picker._calendar?.context;
+    const timeChanged =
+      this.mode === "datetime" && context?.selectedTime !== this.calendarTime;
+    if (Array.isArray(context?.selectedDates) && !timeChanged) {
+      this.picker.setSelectedDates(this.pickerDates());
+    } else {
+      this.picker.dispose();
+      // dispose() replaces the input with a copy, so re-resolve it (as teardown does).
+      if (this.hasInputTarget) this.field = this.inputTarget;
+      this.createPicker();
+    }
   }
 
   bindEvents() {
-    this.onPickerChange = (event) => this.datesChanged(event);
-    this.onTimeChange = () => this.timeChanged(this.timeInput.value || null);
-    this.onTyped = (event) => this.typed(event);
-    this.onShow = () => setTimeout(() => this.calendarShown());
-    this.onBeforeCache = () => this.teardown();
-
-    this.field.addEventListener("change.bs.datepicker", this.onPickerChange);
-    this.timeInput?.addEventListener("change", this.onTimeChange);
-    this.field.addEventListener("change", this.onTyped, { capture: true });
-    this.field.addEventListener("click", this.onShow);
-    this.field.addEventListener("focusin", this.onShow);
-    document.addEventListener("turbo:before-cache", this.onBeforeCache);
+    this.listeners = [
+      [this.field, "change.bs.datepicker", () => this.datesPicked()],
+      [this.field, "change", (event) => this.typed(event), { capture: true }],
+      [this.field, "click", () => this.afterShow()],
+      [this.field, "focusin", () => this.afterShow()],
+      [document, "turbo:before-cache", () => this.teardown()],
+    ];
+    this.listeners.forEach(([target, ...args]) =>
+      target.addEventListener(...args),
+    );
   }
 
   unbindEvents() {
-    this.field.removeEventListener("change.bs.datepicker", this.onPickerChange);
-    this.timeInput?.removeEventListener("change", this.onTimeChange);
-    this.field.removeEventListener("change", this.onTyped, { capture: true });
-    this.field.removeEventListener("click", this.onShow);
-    this.field.removeEventListener("focusin", this.onShow);
-    document.removeEventListener("turbo:before-cache", this.onBeforeCache);
+    this.listeners.forEach(([target, ...args]) =>
+      target.removeEventListener(...args),
+    );
   }
 
-  // Fired by Bootstrap on a date click. A `change.bs.datepicker` event dispatched by other code
-  // after `setSelectedDates()` works too, with an optional `time` ("HH:MM") property.
-  datesChanged(event) {
+  datesPicked() {
     this.dates = this.picker.getSelectedDates().sort();
-    if (event.time) this.time = event.time;
     this.render({ notify: true });
   }
 
-  timeChanged(time) {
-    this.time = time;
-    // Picking a time before a day means today, as flatpickr did.
-    if (time && !this.dates.length) {
-      this.dates = [isoDate(new Date())];
-      this.syncPicker();
-    }
-    this.render({ notify: true });
-  }
-
-  // Handles a date typed into the visible input. Text that can't be read as a date reverts to
-  // the previous value.
+  // Applies typed text; text that can't be read reverts to the last value.
   typed(event) {
     if (this.notifying) return;
     event.stopImmediatePropagation();
 
     const text = this.field.value.trim();
-    if (!text) {
-      this.clear();
-      return;
-    }
+    if (!text) return this.clear();
 
     const parsed = this.parseTyped(text);
-    if (!parsed) {
-      this.render();
-      return;
-    }
+    if (!parsed) return this.render();
 
     this.dates = parsed.dates;
+    if (this.mode === "datetime") this.time = parsed.time;
     this.syncPicker();
     this.render({ notify: true });
   }
 
-  // Accepts ISO / DD-MM-YYYY input, or text in the display format that Date can read
-  // (e.g. "Nov 19, 2026").
-  parseTyped(text) {
-    const parsed = this.parse(text);
-    if (parsed.dates.length) return parsed;
-    if (this.mode === "range") return null;
-
-    const date = new Date(text);
-    if (Number.isNaN(date.getTime())) return null;
-    return { dates: [isoDate(date)], time: null };
-  }
-
   render({ notify = false } = {}) {
+    const hasValue = this.dates.length > 0;
     this.field.value = this.display();
     this.hidden.value = this.serialize();
-    if (this.timeInput)
-      this.timeInput.value = this.dates.length ? this.time || "00:00" : "";
-
-    const hasValue = this.dates.length > 0;
     this.clearBtnTargets.forEach((button) =>
       button.classList.toggle("hidden", !hasValue),
     );
     this.field.closest(".form-floating")?.classList.toggle("active", hasValue);
-
     if (!notify) return;
-    // Let form listeners (unsaved changes, filters, display_if) see the new value.
+
+    // Lets form listeners (unsaved changes, filters, display_if) see the new value.
     this.notifying = true;
     this.field.dispatchEvent(new Event("change", { bubbles: true }));
     this.hidden.dispatchEvent(new Event("change", { bubbles: true }));
     this.notifying = false;
   }
 
-  calendarShown() {
-    // Bootstrap doesn't expose the calendar element, so reach into Vanilla Calendar Pro's context.
-    const calendar = this.picker?._calendar?.context?.mainElement;
-    if (!calendar) return;
+  // Bootstrap appends the calendar to <body>, outside the input's menu or dialog.
+  afterShow() {
+    setTimeout(() => {
+      const calendar = this.picker?._calendar?.context?.mainElement;
+      if (!calendar) return;
 
-    if (!calendar.dataset.cmDatepicker) {
-      calendar.dataset.cmDatepicker = "";
-      // The calendar is appended to <body>, so a click in it would close a Bootstrap menu
-      // (e.g. the advanced filters) with auto-close="outside" that holds the input.
-      ["click", "keyup"].forEach((type) =>
-        calendar.addEventListener(type, (event) => event.stopPropagation()),
-      );
-    }
-    this.placeInDialog(calendar);
+      if (!calendar.dataset.cmDatepicker) {
+        calendar.dataset.cmDatepicker = "";
+        // Keeps a calendar click from closing an auto-close="outside" menu (advanced filters).
+        ["click", "keyup"].forEach((type) =>
+          calendar.addEventListener(type, (event) => event.stopPropagation()),
+        );
+      }
+      this.placeInDialog(calendar);
+    });
   }
 
-  // Bootstrap 6 dialogs are native <dialog> elements in the browser's top layer, so a calendar
-  // appended to <body> renders underneath them. Move it into the dialog and position it in the
-  // dialog's coordinates (a top-layer dialog is the containing block), below the input or above
-  // it when there is no room below.
+  // A native <dialog> sits in the top layer above the calendar, so move the calendar into it and
+  // position it below the input, or above when there's no room.
   placeInDialog(calendar) {
     const dialog = this.field.closest("dialog");
     if (!dialog) return;
 
     if (calendar.parentElement !== dialog) dialog.appendChild(calendar);
-    const inputRect = this.field.getBoundingClientRect();
-    const dialogRect = dialog.getBoundingClientRect();
-    const height = calendar.offsetHeight;
-    const showAbove =
-      window.innerHeight - inputRect.bottom < height + CALENDAR_GAP &&
-      inputRect.top > height + CALENDAR_GAP;
-    const top = showAbove
-      ? inputRect.top - height - CALENDAR_GAP
-      : inputRect.bottom + CALENDAR_GAP;
+    const input = this.field.getBoundingClientRect();
+    const box = dialog.getBoundingClientRect();
+    const height = calendar.offsetHeight + CALENDAR_GAP;
+    const above =
+      window.innerHeight - input.bottom < height && input.top > height;
+    const top = above ? input.top - height : input.bottom + CALENDAR_GAP;
 
-    calendar.style.top = `${top - dialogRect.top - dialog.clientTop + dialog.scrollTop}px`;
-    calendar.style.left = `${inputRect.left - dialogRect.left - dialog.clientLeft + dialog.scrollLeft}px`;
+    calendar.style.top = `${top - box.top - dialog.clientTop + dialog.scrollTop}px`;
+    calendar.style.left = `${input.left - box.left - dialog.clientLeft + dialog.scrollLeft}px`;
   }
 }
