@@ -24,6 +24,18 @@ class CmPrompt < ApplicationRecord
       .distinct
   }
 
+  scope :category_filter, lambda { |constant_ids, condition = nil|
+    categorised = ConstantMap.where(mappable_type: polymorphic_name).select(:mappable_id)
+    in_categories = categorised.where(constant_id: constant_ids)
+
+    case condition.to_s
+    when "is_not" then where.not(id: in_categories)
+    when "is_empty" then where.not(id: categorised)
+    when "is_not_empty" then where(id: categorised)
+    else where(id: in_categories)
+    end
+  }
+
   # Handle dynamic scope methods for cm_prompt_category filtering (e.g., estimation_only)
   def self.method_missing(method_name, *args, &)
     if method_name.to_s.end_with?("_only")
