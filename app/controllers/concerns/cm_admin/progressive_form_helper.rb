@@ -3,10 +3,7 @@ module CmAdmin
     extend ActiveSupport::Concern
 
     def clear_progressive_form
-      return head(:ok) if params[:form_id].blank?
-
-      CtFormDraft.find_by(form_id: params[:form_id], owner: Current.user)&.destroy
-      head :ok
+      run_action(CmAdmin::Actions::ProgressiveForms::Clear, params)
     end
   end
 end

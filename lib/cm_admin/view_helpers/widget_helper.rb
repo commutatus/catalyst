@@ -3,38 +3,29 @@ module CmAdmin
     module WidgetHelper
       include Pagy::Backend
 
-      def render_chart(ar_object, field_name, title, description, chart_type, chart_attrs)
+      def render_chart(ar_object, source, title, description, chart_type, chart_attrs)
         content_tag(:div, class: "cm-chart") do
-          scoped_ar_object = apply_permission_scope(ar_object)
-          scoped_filters = scope_filters_to_dashboard(CmAdmin::Utils.decode_filter_params(params[:filters]) || {})
-          data_source = ar_object.send(field_name, scoped_ar_object, scoped_filters)
+          data_source = widget_data(ar_object, source)
           concat(content_tag(:h5, title, class: "chart-heading"))
           concat(content_tag(:p, description, class: "card-description")) if description.present?
           if data_source.is_a?(String)
-            concat(content_tag(:div, data_source, class: "alert theme-warning"))
+            concat(chart_alert(data_source, :warning))
           elsif data_source.nil? || (data_source.respond_to?(:empty?) && data_source.empty?)
-            concat(content_tag(:div, "No data available", class: "alert theme-info"))
+            concat(chart_alert("No data available", :info))
           else
-            data_source = transform_chart_data(data_source, chart_type)
-            chart_attrs = apply_universal_chart_defaults(chart_type, chart_attrs)
-            concat(render_chart_by_type(chart_type, data_source, chart_attrs))
+            concat(chart_component(chart_type, data_source, chart_attrs))
           end
         end
       rescue => e
-        content_tag(:div, class: "cm-chart") do
-          content_tag(:div, "Error rendering chart: #{e.message}", class: "alert theme-danger")
-        end
+        content_tag(:div, chart_alert("Error rendering chart: #{e.message}", :danger), class: "cm-chart")
       end
 
-      def render_metric(ar_object, field_name, title, description)
-        scoped_ar_object = apply_permission_scope(ar_object)
-        scoped_filters = scope_filters_to_dashboard(CmAdmin::Utils.decode_filter_params(params[:filters]) || {})
-        data_source = ar_object.send(field_name, scoped_ar_object, scoped_filters)
-        content_tag(:div, class: "stats-card") do
-          concat(content_tag(:h2, data_source.to_s, class: "stats-count"))
-          concat(content_tag(:h6, title, class: "stats-heading")) if title.present?
-          concat(content_tag(:p, description, class: "card-description")) if description.present?
-        end
+      def render_metric(ar_object, source, title, description, align: nil)
+        data_source = widget_data(ar_object, source)
+        # A metric is a number, or {value:, previous:} / {value:, change:} to show a trend.
+        figures = data_source.is_a?(Hash) ? data_source.symbolize_keys.slice(:value, :previous, :change, :period) : {value: data_source}
+        figures = {value: data_source} unless figures.key?(:value)
+        render CmAdmin::UI::MetricCard::Component.new(title:, description:, align:, **figures)
       end
 
       def render_table(ar_object, table_widget)
@@ -100,37 +91,49 @@ module CmAdmin
 
       private
 
-      def transform_chart_data(data_source, chart_type)
-        return data_source unless data_source.is_a?(Hash) && %i[pie pie_chart].include?(chart_type)
-
-        data_source.map do |name, value|
-          {
-            name:,
-            value:,
-            label: {show: value != 0},
-            labelLine: {show: value != 0},
-            emphasis: {
-              label: {show: value != 0}
-            }
-          }
+      # Dashboards pass the permitted scope and filters (a method gets as many as it accepts);
+      # show pages pass the record.
+      def widget_data(ar_object, source)
+        if ar_object.is_a?(ActiveRecord::Base)
+          return source.is_a?(Proc) ? source.call(ar_object) : ar_object.public_send(source)
         end
+
+        arguments = [apply_permission_scope(ar_object), scope_filters_to_dashboard(CmAdmin::Utils.decode_filter_params(params[:filters]) || {})]
+        return source.call(*arguments) if source.is_a?(Proc)
+
+        ar_object.send(source, *accepted_arguments(ar_object, source, arguments))
       end
 
-      def render_chart_by_type(chart_type, data_source, chart_attrs)
-        case chart_type
-        when :line, :line_chart
-          line_chart(data_source, chart_attrs)
-        when :pie, :pie_chart
-          pie_chart(data_source, chart_attrs)
-        when :scatter, :scatter_chart
-          scatter_chart(data_source, chart_attrs)
-        when :bar, :bar_chart
-          bar_chart(data_source, chart_attrs)
-        when :stacked_bar, :stacked_bar_chart
-          stacked_bar_chart(data_source, chart_attrs)
-        else
-          content_tag(:div, "Unsupported chart type: #{chart_type}", class: "alert theme-warning")
-        end
+      def accepted_arguments(owner, name, arguments)
+        parameters = (owner.respond_to?(:klass) ? owner.klass : owner).method(name).parameters
+        return arguments if parameters.any? { |type, _name| type == :rest }
+
+        arguments.first(parameters.count { |type, _name| %i[req opt].include?(type) })
+      rescue NameError
+        arguments
+      end
+
+      # The alert component prints its header as HTML, so the message is escaped here.
+      def chart_alert(message, type)
+        render CmAdmin::UI::Alert::Component.new(header: ERB::Util.html_escape(message), type:, class: "mb-0")
+      end
+
+      def chart_component(chart_type, data_source, chart_attrs)
+        return chart_alert("Unsupported chart type: #{chart_type}", :warning) unless CmAdmin::Charts::OptionBuilder.supported?(chart_type)
+
+        attrs = (chart_attrs || {}).deep_symbolize_keys
+        options = attrs[:options] || {}
+        theme = CmAdmin::Charts::Theme.name_for(attrs[:theme])
+        option = CmAdmin::Charts::OptionBuilder.new(
+          type: chart_type,
+          data: data_source,
+          vertical: options[:vertical] || attrs[:vertical],
+          label: options[:label] || attrs[:label],
+          options: options.except(:vertical, :label),
+          theme: attrs[:theme],
+          **attrs.slice(:min, :max, :grades, :x_label, :y_label, :unit, :decimals, :colors, :date_format, :highlight, :animation)
+        ).build
+        render CmAdmin::UI::Chart::Component.new(option:, theme: theme || false, **attrs.slice(:height, :width, :unit))
       end
 
       def scoped_sort_params(table_widget)
@@ -216,50 +219,6 @@ module CmAdmin
         total_pages = (total_count.to_f / per_page).ceil
         page = 1 if page > total_pages && total_pages.positive?
         page
-      end
-
-      def apply_universal_chart_defaults(chart_type, chart_attrs)
-        chart_attrs ||= {}
-        vertical = chart_attrs[:options]&.dig(:vertical) || chart_attrs[:vertical]
-        legend = chart_attrs[:options]&.dig(:legend)
-        label = chart_attrs[:options]&.dig(:label) || chart_attrs[:label]
-        default_options = case chart_type
-        when :stacked_bar, :stacked_bar_chart
-          build_chart_defaults(
-            stacked: true,
-            legend: legend || {bottom: "0"},
-            formatter: RailsCharts.js("function (params) { if (params.value != 0) { return params.value; } else { return ''; }}"),
-            vertical:
-          )
-        when :bar, :bar_chart
-          build_chart_defaults(
-            legend: legend || {bottom: "0"},
-            label: label || {show: true},
-            vertical:
-          )
-        when :pie, :pie_chart
-          build_chart_defaults(
-            legend: legend || {orient: "vertical", right: true},
-            label: label || {show: true},
-            formatter: RailsCharts.js(
-              "function (params) { return params.name + ': ' + params.value + ' (' + params.percent + '%)'; }"
-            ),
-            vertical:
-          )
-        else
-          {}
-        end
-        default_options.deep_merge(chart_attrs)
-      end
-
-      def build_chart_defaults(stacked: false, legend: nil, label: nil, formatter: nil, vertical: false)
-        config = {options: {series: {label: {show: true}}}}
-        config[:stacked] = true if stacked
-        config[:options][:legend] = legend if legend
-        config[:options][:series][:label] = label if label
-        config[:options][:series][:label][:formatter] = formatter if formatter
-        config[:vertical] = vertical
-        config
       end
 
       def apply_permission_scope(ar_object)

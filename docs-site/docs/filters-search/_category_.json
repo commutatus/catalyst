@@ -1,0 +1,9 @@
+{
+  "label": "🔎 Filters & Search",
+  "position": 4,
+  "link": {
+    "type": "generated-index",
+    "description": "Filter, search, sort and save views of your records.",
+    "slug": "/filters-search"
+  }
+}

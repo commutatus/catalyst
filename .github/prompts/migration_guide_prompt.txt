@@ -43,7 +43,7 @@ following the style of the reference guide below:
     or changed APIs, and give exact, copy-pasteable commands and Ruby/JS/YAML
     snippets with the real file paths (e.g. `config/initializers/zcm_admin.rb`).
   - Link generators to the Generators page using the headings provided, e.g.
-    `[Add Bot Transcriptions generator](../Generators.md#24-add-bot-transcriptions-generator)`.
+    `[Add Bot Transcriptions generator](../reference/generators.md#add-bot-transcriptions-generator)`.
   - Use `:::warning` for risks (data loss, foreign keys, ordering) and `:::note`
     for clarifications. Explain how to find affected code where possible
     (e.g. a `grep` command for a removed method).

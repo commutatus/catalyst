@@ -73,7 +73,7 @@ jobs:
         run: |
           git checkout -B main origin/main
           ruby /tmp/release-tools/lib/update_upgrade_guide.rb "$VERSION" /tmp/migration-guide.json
-          if [ -n "$(git status --porcelain -- "docs-site/docs/5. Upgrade Guide/")" ]; then
+          if [ -n "$(git status --porcelain -- docs-site/docs/upgrading/)" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -95,7 +95,7 @@ jobs:
         run: |
           git config --global user.email "marvin-bot@users.noreply.github.com"
           git config --global user.name "marvin-bot"
-          git add "docs-site/docs/5. Upgrade Guide/" docs-site/static/releases.json
+          git add docs-site/docs/upgrading/ docs-site/static/releases.json
           if git diff --cached --quiet; then
             echo "No migration guide changes to commit"
             exit 0

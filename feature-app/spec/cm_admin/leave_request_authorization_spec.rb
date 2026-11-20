@@ -4,6 +4,7 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
   include Devise::Test::ControllerHelpers
 
   let(:default_params) { {use_route: "cm_admin/leave_requests"} }
+  let(:monday) { Date.current.next_occurring(:monday) }
 
   let!(:admin_role) { CmRole.find_or_create_by(name: "Test Leave Admin") }
   let!(:employee_role) { CmRole.find_or_create_by(name: "Test Leave Employee") }
@@ -14,13 +15,33 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
   let!(:other_user) { FactoryBot.create(:user, cm_role: no_access_role) }
   let!(:no_access_user) { FactoryBot.create(:user, cm_role: no_access_role) }
 
+  let!(:calendar_years) do
+    [Date.current.year, Date.current.year + 1].map do |year|
+      FactoryBot.create(:constant, :calendar_year, name: year.to_s)
+    end
+  end
+
   let!(:leave_type) { FactoryBot.create(:leave_type) }
-  let!(:own_balance) { FactoryBot.create(:employee_leave_balance, user: employee, leave_type:, total_credited: 20) }
-  let!(:other_balance) { FactoryBot.create(:employee_leave_balance, user: other_user, leave_type:, total_credited: 20) }
+  # Leave balances are per calendar year, and the monday-anchored request dates below can land in the next year
+  let(:calendar_years) do
+    [Date.current.year, Date.current.year + 1].map do |year|
+      Constant.find_or_create_by!(name: year.to_s, constant_type: :calendar_year)
+    end
+  end
+  let!(:own_balance) do
+    calendar_years.map do |calendar_year|
+      FactoryBot.create(:employee_leave_balance, user: employee, leave_type:, calendar_year:, total_credited: 20)
+    end
+  end
+  let!(:other_balance) do
+    calendar_years.map do |calendar_year|
+      FactoryBot.create(:employee_leave_balance, user: other_user, leave_type:, calendar_year:, total_credited: 20)
+    end
+  end
   let!(:own_request) { FactoryBot.create(:leave_request, user: employee, leave_type:) }
   let!(:other_request) do
     FactoryBot.create(:leave_request, user: other_user, leave_type:,
-      start_date: 3.weeks.from_now.to_date, end_date: 3.weeks.from_now.to_date)
+      start_date: monday + 3.weeks, end_date: monday + 3.weeks)
   end
 
   before do
@@ -113,7 +134,7 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
     it "does not create a record for another user" do
       leave_params = FactoryBot.attributes_for(:leave_request).merge(
         user_id: other_user.id, leave_type_id: leave_type.id,
-        start_date: 5.weeks.from_now.to_date, end_date: 5.weeks.from_now.to_date
+        start_date: monday + 5.weeks, end_date: monday + 5.weeks
       )
 
       expect {
@@ -142,11 +163,13 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
     let!(:scoped_role) { CmRole.find_or_create_by(name: "Test Leave Complex Scope") }
     let!(:scoped_user) { FactoryBot.create(:user, cm_role: scoped_role) }
     let!(:scoped_balance) do
-      FactoryBot.create(:employee_leave_balance, user: scoped_user, leave_type:, total_credited: 20)
+      calendar_years.map do |calendar_year|
+        FactoryBot.create(:employee_leave_balance, user: scoped_user, leave_type:, calendar_year:, total_credited: 20)
+      end
     end
     let!(:scoped_request) do
       FactoryBot.create(:leave_request, user: scoped_user, leave_type:, status: :approved,
-        start_date: 6.weeks.from_now.to_date, end_date: 6.weeks.from_now.to_date)
+        start_date: monday + 6.weeks, end_date: monday + 6.weeks)
     end
 
     before do
@@ -159,19 +182,31 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
       end
     end
 
-    it "denies updates it cannot verify stay in scope" do
+    it "allows an update that keeps the request in scope" do
+      patch :update, params: default_params.merge(
+        id: scoped_request.id,
+        leave_request: {reason: "Updated while approved"}
+      )
+
+      expect(scoped_request.reload.reason).to eq("Updated while approved")
+    end
+
+    it "allows a status change that stays in scope" do
+      patch :update, params: default_params.merge(id: scoped_request.id, leave_request: {status: "availed"})
+
+      expect(scoped_request.reload.status).to eq("availed")
+    end
+
+    it "rejects a status change that moves the request out of scope" do
       expect {
-        patch :update, params: default_params.merge(
-          id: scoped_request.id,
-          leave_request: {reason: "Mutated beyond verifiable scope"}
-        )
-      }.not_to change { scoped_request.reload.reason }
+        patch :update, params: default_params.merge(id: scoped_request.id, leave_request: {status: "pending"})
+      }.not_to change { scoped_request.reload.status }
     end
 
     it "denies creates it cannot verify stay in scope" do
       leave_params = FactoryBot.attributes_for(:leave_request).merge(
         user_id: scoped_user.id, leave_type_id: leave_type.id,
-        start_date: 8.weeks.from_now.to_date, end_date: 8.weeks.from_now.to_date
+        start_date: monday + 8.weeks, end_date: monday + 8.weeks
       )
 
       expect {

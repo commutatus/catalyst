@@ -99,7 +99,7 @@ module CmAdmin
       # regular create/update, but keeps progressive semantics: the draft is
       # cleared on success and failures re-render the current step.
       def progressive_save_resource
-        return respond(**progressive_save_failure_formats) unless ar_object.save
+        return respond(**progressive_save_failure_formats) unless CmAdmin::Authorization.save_within_scope(ar_object, scoped_records_source)
 
         clear_progressive_state
         redirect_url = append_cm_bc_to_redirect_url(save_redirect_url)

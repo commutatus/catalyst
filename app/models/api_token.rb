@@ -40,6 +40,12 @@ class ApiToken < ApplicationRecord
     live? ? "live" : "expired"
   end
 
+  def self.find_live_pat(token)
+    where(token_type: :pat)
+      .where("expires_at IS NULL OR expires_at > ?", Time.current)
+      .find_by(token:)
+  end
+
   def self.verify!(token, token_type: "access")
     secret_token = Rails.application.credentials.dig(:auth, :"#{token_type}_token_secret")
     data = JWT.decode(token, secret_token).first.with_indifferent_access
