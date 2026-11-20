@@ -16,11 +16,11 @@ export default class extends Controller {
     this.skeletonHtml = this.listTarget.innerHTML;
 
     this.showHandler = this.onShow.bind(this);
-    this.element.addEventListener("show.bs.dropdown", this.showHandler);
+    this.element.addEventListener("show.bs.menu", this.showHandler);
   }
 
   disconnect() {
-    this.element.removeEventListener("show.bs.dropdown", this.showHandler);
+    this.element.removeEventListener("show.bs.menu", this.showHandler);
     this.abortController?.abort();
   }
 
@@ -55,7 +55,7 @@ export default class extends Controller {
     } catch (e) {
       if (e.name === "AbortError") return;
       listArea.innerHTML =
-        '<li><div class="text-center p-2 text-danger">Failed to load actions</div></li>';
+        '<li><div class="text-center p-3 fg-danger">Failed to load actions</div></li>';
     }
   }
 }

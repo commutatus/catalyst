@@ -2,11 +2,16 @@ class CmRole < ApplicationRecord
   include CmAdmin::CmRole
   include Trackable
 
+  CATALYST_AI_MODELS = %w[CtBotConversation CtBotMessage].freeze
+
   has_many :cm_permissions, dependent: :destroy
   has_many :users, dependent: :nullify, class_name: CmAdmin.config.user_class.to_s
+  has_and_belongs_to_many :ct_user_groups
 
   validates :name, uniqueness: true, presence: true
   validate :valid_default_redirect_path
+
+  after_save :remove_catalyst_ai_permissions, if: :catalyst_ai_just_disabled?
 
   has_paper_trail
 
@@ -23,7 +28,7 @@ class CmRole < ApplicationRecord
     deleted = {}
     permission_params.each do |model_name, action_arr|
       action_arr.each do |action_name, selected_option|
-        permission_selected = selected_option.has_key?("is_checked")
+        permission_selected = selected_option.key?("is_checked")
         scope_name = selected_option["scope_name"]
 
         next if saved[model_name].nil? && !permission_selected
@@ -55,7 +60,19 @@ class CmRole < ApplicationRecord
     CmPermission.upsert_all(changes, unique_by: :index_cm_permissions_on_model_action_role, record_timestamps: true) if changes.present?
   end
 
+  def catalyst_ai_enabled?
+    is_catalyst_ai_enabled
+  end
+
   private
+
+  def catalyst_ai_just_disabled?
+    saved_change_to_is_catalyst_ai_enabled? && !is_catalyst_ai_enabled
+  end
+
+  def remove_catalyst_ai_permissions
+    cm_permissions.where(ar_model_name: CATALYST_AI_MODELS).delete_all
+  end
 
   def valid_default_redirect_path
     return if default_redirect_path.blank?

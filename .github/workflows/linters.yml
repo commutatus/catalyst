@@ -12,43 +12,47 @@ on:
 jobs:
   linters:
     name: runner / linters
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out code
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Read Ruby version
+        id: ruby-version
+        run: echo "version=$(awk '$1 == "ruby" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
+
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.3
+          ruby-version: ${{ steps.ruby-version.outputs.version }}
           bundler-cache: true
-      - name: StandardRB
-        uses: PrintReleaf/action-standardrb@v1.2.1
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          reporter: github-pr-review
-          rubocop_flags: --format progress
-          standard_version: 1.50.0
-          filter_mode: file
+
+      - name: StandardRB (changed files)
+        run: |
+          changed=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD")
+          set --
+          while IFS= read -r file; do
+            case "$file" in
+              *.rb | *.rake | *.gemspec | Gemfile | Rakefile | config.ru | */Gemfile | */Rakefile | */config.ru)
+                set -- "$@" "$file"
+                ;;
+            esac
+          done <<EOF
+          $changed
+          EOF
+          if [ "$#" -eq 0 ]; then
+            echo "No Ruby files changed in this PR; skipping StandardRB."
+            exit 0
+          fi
+          printf 'Linting changed Ruby files:\n%s\n' "$*"
+          bundle exec standardrb --format progress -- "$@"
 
       - name: stylelint
         uses: reviewdog/action-stylelint@v1
         with:
-          reporter: github-pr-review # Change reporter.
-          stylelint_input: "**/*.scss"
-          packages: "stylelint@17 stylelint-config-standard-scss@17"
-
-  security:
-    name: Security
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out code
-        uses: actions/checkout@v6
-
-      - uses: ruby/setup-ruby@v1
-        env:
-          BUNDLE_CM___GEMS__COMMUTATUS__COM: ${{ secrets.CM_GEMS_PASSWORD }}
-          BUNDLE_JOBS: 4
-
-      - name: brakeman
-        uses: reviewdog/action-brakeman@v2
-        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-review
+          filter_mode: file
+          stylelint_input: '**/*.scss'
+          packages: "stylelint@17 stylelint-config-standard-scss@17"

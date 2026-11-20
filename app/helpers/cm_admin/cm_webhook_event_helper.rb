@@ -1,5 +1,7 @@
 module CmAdmin
   module CmWebhookEventHelper
+    include RouteHelper
+
     def cm_webhook_event_service_options
       cm_services = ::CmWebhookEvent.cm_services.keys.map { |k| [k.to_s.titleize, k.to_s] }
       host_services = if ::CmWebhookEvent.defined_enums.key?("host_service")
@@ -32,12 +34,9 @@ module CmAdmin
       return "#{eventable.class.name.titleize} - #{eventable.id}" if linkable.nil?
 
       display_text = display_name(linkable)
-      model_name = linkable.class.name.underscore
-      path = "cm_show_#{model_name}_path"
-
-      link_to display_text, cm_admin.send(path, linkable.id), data: {turbo_frame: "_top"}
+      link_to display_text, ct_path(:show, linkable, linkable.id), data: {turbo_frame: "_top"}
     rescue NameError => e
-      Airbrake.notify(e, context: {message: "CmWebhookEventHelper#format_eventable failed"}) if defined?(Airbrake)
+      CmAdmin.report_error(e, message: "CmWebhookEventHelper#format_eventable failed")
       record.eventable_type&.presence || "-"
     end
 
@@ -51,10 +50,10 @@ module CmAdmin
       linkable = find_linkable_record(recipient)
       return email if linkable.nil?
 
-      link_to(email, cm_admin.send(:"cm_show_#{linkable.class.name.underscore}_path", linkable.id),
+      link_to(email, ct_path(:show, linkable, linkable.id),
         data: {turbo_frame: "_top"})
     rescue NameError => e
-      Airbrake.notify(e, context: {message: "CmWebhookEventHelper#format_event_recipient failed"}) if defined?(Airbrake)
+      CmAdmin.report_error(e, message: "CmWebhookEventHelper#format_event_recipient failed")
       email
     end
 

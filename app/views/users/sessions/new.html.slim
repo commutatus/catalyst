@@ -19,7 +19,7 @@
       .auth-card__form-body
         .success-alert
           = render '/layouts/shared/error_messages'
-        = form_with url: validate_email_path, method: :post, data: { turbo: false, controller: 'auth-sessions', action: 'submit->auth-sessions#submit' } do |f|
+        = form_with url: validate_email_path, method: :post, data: { turbo: false, controller: 'auth-sessions submit-loading', action: 'submit->auth-sessions#submit submit->submit-loading#start' } do |f|
           - if is_phone_or_email
             / Phone field — shown by default (phone is prioritized)
             .form-field-wrapper data-auth-mode="phone"
@@ -31,7 +31,7 @@
             .form-field-wrapper.hidden data-auth-mode="email"
               .d-flex
                 = f.label :identifier, 'Email', class: 'form-label', for: 'auth-identifier-email'
-                .ms-auto.d-flex.gap-2
+                .ms-auto.d-flex.gap-3
                   - if is_password_based
                     - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path : '#'
                     = link_to 'Forgot Password?', reset_password_path, class: 'forgot-password-btn', id: 'forgot-password-btn', data: { turbo: false }
@@ -52,4 +52,5 @@
             = hidden_field_tag identifier_field_type, '', data: { auth_mirror: identifier_field_type }
             = hidden_field_tag "user[#{identifier_field_type == 'phone' ? 'phone_number' : 'email'}]", '', data: { auth_mirror: identifier_field_type }
           .form-actions
-            = f.submit 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta'
+            = f.submit 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta', data: { submit_loading_target: 'submit' }
+            = render CmAdmin::UI::Loading::Component.new(class: 'btn-loading auth-btn-cta visually-hidden', data: { submit_loading_target: 'loading' })

@@ -11,4 +11,12 @@ Rails.application.configure do
 
   # Uploads go to the app's Tigris bucket (see the workflow) so they survive redeploys.
   config.active_storage.service = :tigris
+
+  # Lookbook is served at /lookbook (see routes.rb); ViewComponent only enables previews in development and test by default.
+  config.view_component.previews.enabled = true
+
+  # Review apps run on a single machine, so an in-process store is enough for fragment
+  # caching and the controller rate limits (staging's default file store would also work,
+  # but this avoids tmp/cache disk I/O on every request).
+  config.cache_store = :memory_store, {size: 64.megabytes}
 end

@@ -5,21 +5,18 @@ module CmAdmin
     private
 
     def authenticate_webhook
-      username = Rails.application.credentials.dig(:postmark, :webhook_username)
-      password = Rails.application.credentials.dig(:postmark, :webhook_password)
-      if username.blank? || password.blank?
+      unless postmark.credentials_configured?
         head :not_found
         return
       end
 
       authenticate_or_request_with_http_basic do |u, p|
-        ActiveSupport::SecurityUtils.secure_compare(u.to_s, username.to_s) &&
-          ActiveSupport::SecurityUtils.secure_compare(p.to_s, password.to_s)
+        postmark.authenticated?(u, p)
       end
     end
 
     def validate_payload
-      return if params[:RecordType].present?
+      return if postmark.valid_payload?
 
       head :bad_request
     end
@@ -33,64 +30,39 @@ module CmAdmin
     end
 
     def webhook_event_id
-      params[:MessageID]
+      postmark.event_id
     end
 
     def webhook_event_type
-      params[:RecordType]
+      postmark.event_type
     end
 
     def webhook_eventable
-      @webhook_eventable ||= ::CmEmailLog.find_by(message_id: params[:MessageID])
+      postmark.eventable
     end
 
     def webhook_recipient
-      log = webhook_eventable
-      return if log.blank?
-
-      ::CmWebhookEvent.resolve_recipient(log, params)
+      postmark.recipient(webhook_eventable)
     end
 
     def webhook_payload
-      params.permit(:MessageID, :RecordType, :Recipient, :Email, :DeliveredAt, :ReceivedAt, :OpenedAt,
-        :BouncedAt, :Type, :ServerID, :MessageStream, :Tag, :Details, :FirstOpen,
-        :OriginalLink, :ClickLocation, :UserAgent, :Platform,
-        Metadata: {}, Client: {}, OS: {}, Geo: {}).to_h
+      postmark.payload
     end
 
-    # Postmark sends separate webhooks per recipient for the same MessageID,
-    # so events are not deduped by MessageID alone. Identical redeliveries
-    # (same message, type, recipient and event timestamp) resolve to the
-    # original event so replayed webhooks don't double-count opens and clicks.
     def find_existing_webhook_event
-      log = webhook_eventable
-      return if log.blank?
-
-      email = ::CmWebhookEvent.recipient_email_from(params)
-      timestamp = webhook_event_timestamp
-      return if email.blank? || timestamp.blank?
-
-      events = log.cm_webhook_events.where(event_type: webhook_event_type)
-      events = events.where(event_id: webhook_event_id) if webhook_event_id.present?
-      events.find do |event|
-        event.recipient_email == email && webhook_event_timestamp(event.payload) == timestamp
-      end
+      postmark.find_existing_event(eventable: webhook_eventable)
     end
 
     def webhook_event_timestamp(payload = params)
-      payload["ReceivedAt"] || payload["DeliveredAt"] || payload["BouncedAt"] || payload["OpenedAt"]
+      postmark.event_timestamp(payload)
     end
 
     def create_webhook_event
-      ::CmWebhookEvent.create!(
-        cm_service: :postmark,
-        event_type: webhook_event_type,
-        event_id: webhook_event_id,
-        eventable: webhook_eventable,
-        recipient: webhook_recipient,
-        original_link: params[:OriginalLink].presence,
-        status: :created
-      )
+      postmark.create_event(eventable: webhook_eventable, recipient: webhook_recipient)
+    end
+
+    def postmark
+      @postmark ||= CmAdmin::Webhooks::Postmark.new(params)
     end
   end
 end

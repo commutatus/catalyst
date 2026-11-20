@@ -36,6 +36,16 @@ module CmAdminHelpers
     end
   end
 
+  # Wipes tables and everything that references them via foreign keys.
+  # delete_all fails on seeded rows (e.g. users <- blog_posts, leave_requests,
+  # cm_roles) because plain deletes respect FK constraints; TRUNCATE ... CASCADE
+  # does not.
+  def truncate_tables!(*table_names)
+    connection = ActiveRecord::Base.connection
+    quoted = table_names.map { |name| connection.quote_table_name(name) }.join(", ")
+    connection.execute("TRUNCATE #{quoted} CASCADE")
+  end
+
   # Retries the block until its expectations pass, for checks Capybara can't wait on
   # by itself (e.g. a record updated by a form submission). Use instead of `sleep`.
   # (Capybara's `synchronize` can't do this: RSpec failures aren't StandardErrors.)
@@ -54,5 +64,116 @@ module CmAdminHelpers
   def row_positions(*names)
     row_texts = all("tbody tr").map(&:text)
     names.map { |name| row_texts.index { |t| t.include?(name) } }
+  end
+
+  # Seeds the client-side index view state in sessionStorage. The index
+  # page must already be loaded once so the storage key can be read off the
+  # rendered modal; revisit the page afterwards for the state to take effect.
+  def seed_index_view_state(visible: nil, hidden: nil, per_page: nil)
+    storage_key = page.find("#columnActionModal", visible: :all)["data-storage-key"]
+    state = {}
+    state["columns"] = {"visible" => Array(visible), "hidden" => Array(hidden)} if visible || hidden
+    state["perPage"] = per_page.to_s if per_page
+    page.execute_script(
+      "sessionStorage.setItem('cm_admin:view_state:' + arguments[0], JSON.stringify(arguments[1]))",
+      storage_key, state
+    )
+  end
+
+  def index_view_state
+    storage_key = page.find("#columnActionModal", visible: :all)["data-storage-key"]
+    page.evaluate_script(
+      "JSON.parse(sessionStorage.getItem('cm_admin:view_state:' + arguments[0]) || '{}')",
+      storage_key
+    )
+  end
+
+  # Reads the step in one script call. Polling through a Capybara element
+  # instead races the Turbo Stream that replaces <body> on each step: once the
+  # handle goes stale, its visibility check retries for default_max_wait_time.
+  PROGRESSIVE_STEP_JS = <<~JS.freeze
+    (() => {
+      const form = document.querySelector("#new_demo_form") || document.querySelector(".cm-progressive-form");
+      return form ? form.getAttribute("data-progressive-form-step-value") : null;
+    })()
+  JS
+
+  def progressive_step_value
+    page.evaluate_script(PROGRESSIVE_STEP_JS)
+  end
+
+  def click_progressive_next
+    fill_progressive_step_requirements
+    before_url = page.current_url
+    step_before = progressive_step_value
+    find('button[name="wizard_action_next"]', visible: :all).click
+    # Poll on a deadline rather than Timeout.timeout — hard-interrupting a
+    # WebDriver request mid-flight desyncs the driver connection and poisons
+    # every command that follows in the session.
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
+    loop do
+      break if page.has_css?(".is-invalid", wait: 0.1) ||
+        (step_before && progressive_step_value != step_before) ||
+        (step_before.nil? && page.current_url != before_url) ||
+        Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
+      sleep 0.1
+    end
+  end
+
+  def progressive_field_selector(field_name)
+    [
+      "input[name*='demo_form[#{field_name}]']",
+      "select[name*='demo_form[#{field_name}]']",
+      "textarea[name*='demo_form[#{field_name}]']",
+      "[name*='demo_form[#{field_name}]']"
+    ].join(", ")
+  end
+
+  def navigate_to_progressive_field(field_name)
+    10.times do
+      break if page.has_css?(progressive_field_selector(field_name), wait: 0.3, visible: :all)
+
+      click_progressive_next
+    end
+    page.first(progressive_field_selector(field_name), wait: 0.3, visible: :all)
+  end
+
+  def navigate_to_progressive_step(step_index)
+    current = progressive_step_value.to_i
+    (step_index - current).times { click_progressive_next }
+  end
+
+  def fill_progressive_step0_required
+    within "#new_demo_form" do
+      fill_in "demo_form_name", with: "Test Form"
+      fill_in "demo_form_age", with: 30
+    end
+  end
+
+  def fill_progressive_step_requirements
+    # The current step is already rendered when this runs, and most steps have
+    # no user_id radios. Without `wait: false`, `all` waits the full
+    # default_max_wait_time for a match on every one of those steps.
+    radios = page.all("input[name*='demo_form[user_id]']", visible: :all, wait: false)
+    return if radios.empty? || radios.any?(&:checked?)
+
+    radio = radios.first
+    if page.has_selector?("label[for='#{radio[:id]}']", wait: 0)
+      page.find("label[for='#{radio[:id]}']").click
+    else
+      # Bootstrap 6 toggle buttons nest the input inside the label (no `for`).
+      radio.find(:xpath, "ancestor::label[1]").click
+    end
+  end
+
+  def complete_progressive_form
+    10.times do
+      break if page.current_url.to_s.match?(%r{/cm_admin/demo_forms/\d+\z})
+
+      break unless page.has_css?('button[name="wizard_action_next"]', wait: 0.3, visible: :all)
+
+      click_progressive_next
+    end
   end
 end

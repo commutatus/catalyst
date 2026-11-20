@@ -33,6 +33,7 @@ CmAdmin::Engine.routes.draw do
     post "cm_support_tickets/:id/sync_comment", to: "/cm_api/cm_support_tickets#sync_comment"
     post "cm_support_tickets/sync_ticket", to: "/cm_api/cm_support_tickets#sync_ticket"
     post "cm_support_tickets/:id/update_ticket", to: "/cm_api/cm_support_tickets#update_ticket"
+    delete "clear_progressive_form", to: "resource#clear_progressive_form", as: :clear_progressive_form
   end
 
   controller "global_search" do
@@ -40,6 +41,16 @@ CmAdmin::Engine.routes.draw do
   end
 
   match "/mcp", to: "mcp#handle", via: %i[get post delete], as: :mcp if CmAdmin.config.mcp_enabled
+
+  resources :ct_bot_conversations, path: "bot_conversations", only: %i[index new show create] do
+    patch :mark_read, on: :member, path: "read"
+    resources :ct_bot_messages, path: "messages", only: :create
+    resources :ct_bot_artifacts, path: "artifacts", only: [] do
+      post :answer, on: :member
+      post :confirm, on: :member
+    end
+  end
+  resources :ct_bot_transcriptions, path: "bot_transcriptions", only: :create
 
   # Custom routes for specific controllers
   scope "requests" do

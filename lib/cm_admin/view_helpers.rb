@@ -4,7 +4,9 @@ module CmAdmin
     require_relative "../../app/helpers/environment_helper"
     require_relative "../../app/helpers/cm_admin/cm_email_log_helper"
     require_relative "../../app/helpers/cm_admin/cm_webhook_event_helper"
+    require_relative "../../app/helpers/cm_admin/user_group_helper"
 
+    include CmAdmin::RouteHelper
     include ActionDropdownHelper
     include AdvancedFilterHelper
     include CmEmailLogHelper
@@ -17,7 +19,7 @@ module CmAdmin
     include PageInfoHelper
     include WidgetHelper
     include EnvironmentHelper
-    include AuthorizationHelper
+    include UserGroupHelper
     include NestedFormHelper
     include SharedHelper
     include SortHelper
@@ -30,14 +32,12 @@ module CmAdmin
 
     def export_modal(klass, action_name: :index, associated_klass: nil, required_filters: nil, columns: nil, modal_id: nil, table_source_method: nil)
       has_default_email = Rails.configuration.x.project_settings.default_from_email.present?
-      tag.div class: "modal fade form-modal", id: modal_id, role: "dialog", data: {behaviour: "export-modal"}, aria: {labelledby: modal_id} do
-        tag.div class: "modal-dialog modal-dialog-centered modal-dialog-scrollable", role: "document" do
-          tag.div class: (has_default_email ? "export-modal-content" : "modal-content").to_s, data: {behaviour: "export-modal-content"} do
-            if has_default_email
-              modal_content(klass, action_name, associated_klass, required_filters, columns, modal_id, table_source_method)
-            else
-              modal_content_with_error(modal_id)
-            end
+      tag.dialog class: "dialog dialog-scrollable form-modal", id: modal_id, data: {behaviour: "export-modal"}, aria: {labelledby: modal_id} do
+        tag.div class: (has_default_email ? "export-modal-content" : "cm-dialog-content").to_s, data: {behaviour: "export-modal-content"} do
+          if has_default_email
+            modal_content(klass, action_name, associated_klass, required_filters, columns, modal_id, table_source_method)
+          else
+            modal_content_with_error(modal_id)
           end
         end
       end
@@ -51,23 +51,23 @@ module CmAdmin
     end
 
     def modal_header(modal_id = "exportModalLabel")
-      tag.div class: "modal-header" do
-        concat tag.h5 "Export Data", class: "modal-title", id: modal_id, data: {behaviour: "export-modal-title"}
-        concat tag.button type: "button", class: "btn-close", data: {bs_dismiss: "modal"}, aria: {label: "Close"}
+      tag.div class: "dialog-header" do
+        concat tag.h5 "Export Data", class: "dialog-title", id: modal_id, data: {behaviour: "export-modal-title"}
+        concat tag.button type: "button", class: "btn-close", data: {bs_dismiss: "dialog"}, aria: {label: "Close"}
       end
     end
 
     def modal_body(klass, action_name, associated_klass, columns = nil, table_source_method = nil)
       form_id = "export-to-file-form-#{action_name.to_s.gsub(/[^a-zA-Z0-9]/, "")}"
-      tag.div class: "modal-body", data: {behaviour: "export-modal-body-form"} do
-        form_tag cm_admin.send(:send_export_email_path), id: form_id, style: "width: 100%;", class: "cm-admin-csv-export-form",
+      tag.div class: "dialog-body", data: {behaviour: "export-modal-body-form"} do
+        form_tag cm_admin.send_export_email_path, id: form_id, style: "width: 100%;", class: "cm-admin-csv-export-form",
           data: {turbo: false, behaviour: "export-form-submit"} do
           concat export_scope_alert
           concat tag.p "You'll receive the exported file in your email soon.", class: "hidden", data: {behaviour: "export-processing"}
           concat(content_tag(:div, class: "export-form-container", data: {behaviour: "export-form-container"}) do
-            concat tag.label "Select columns to export", class: "required-label mb-2"
+            concat tag.label "Select columns to export", class: "required-label mb-3"
             concat(content_tag(:div, class: "column export-select-container") do
-              concat check_box_tag("select_all", "1", false, class: "form-check-input", data: {behaviour: "export-select-all"})
+              concat check_box_tag("select_all", "1", false, class: "check check-sm", data: {behaviour: "export-select-all"})
               concat "All"
             end)
             concat hidden_field_tag "class_name", klass.name.to_s
@@ -87,18 +87,18 @@ module CmAdmin
     end
 
     def modal_footer
-      tag.div class: "modal-footer", data: {behaviour: "export-modal-footer"} do
-        concat tag.button "Close", type: "button", class: "btn-secondary", data: {bs_dismiss: "modal"}
+      tag.div class: "dialog-footer", data: {behaviour: "export-modal-footer"} do
+        concat tag.button "Close", type: "button", class: "btn-secondary", data: {bs_dismiss: "dialog"}
         concat tag.button "Export", type: "submit", class: "btn btn-primary", data: {behaviour: "export-submit"}
       end
     end
 
     def modal_content_with_error(modal_id = "exportModalLabel")
-      concat(content_tag(:div, class: "modal-header") do
-        concat tag.h5 "Export Data", class: "modal-title", id: modal_id, data: {behaviour: "export-modal-title"}
-        concat tag.button type: "button", class: "btn-close", data: {bs_dismiss: "modal"}, aria: {label: "Close"}
+      concat(content_tag(:div, class: "dialog-header") do
+        concat tag.h5 "Export Data", class: "dialog-title", id: modal_id, data: {behaviour: "export-modal-title"}
+        concat tag.button type: "button", class: "btn-close", data: {bs_dismiss: "dialog"}, aria: {label: "Close"}
       end)
-      concat(content_tag(:div, class: "modal-body") do
+      concat(content_tag(:div, class: "dialog-body") do
         p "Your application does not have a default sender, so we can't send out any emails, please contact a developer."
       end)
     end
@@ -138,7 +138,7 @@ module CmAdmin
 
     def create_checkbox(column)
       tag.div do
-        concat check_box_tag("columns[]", column.field_name, false, id: column.field_name.to_s.tr("/", "-"), class: "form-check-input",
+        concat check_box_tag("columns[]", column.field_name, false, id: column.field_name.to_s.tr("/", "-"), class: "check check-sm",
           data: {behaviour: "export-checkbox"})
         concat " #{column.header.to_s.tr("/", "_")}"
       end
@@ -146,24 +146,24 @@ module CmAdmin
 
     def create_custom_checkbox(field_name, label)
       tag.div do
-        concat check_box_tag("columns[]", field_name, false, id: field_name.to_s.tr("/", "-"), class: "form-check-input",
+        concat check_box_tag("columns[]", field_name, false, id: field_name.to_s.tr("/", "-"), class: "check check-sm",
           data: {behaviour: "export-checkbox"})
         concat " #{label.to_s.tr("/", "_")}"
       end
     end
 
-    def humanized_ar_collection_count(count, model_name)
+    def humanized_ar_collection_count(count, model_name, estimated: false)
       table_name = (count == 1) ? model_name.singularize : model_name.pluralize
-      "#{number_with_delimiter(count.to_i)} #{table_name.humanize.downcase} found"
+      "#{number_with_delimiter(count.to_i)}#{"+" if estimated} #{table_name.humanize.downcase} found"
     end
 
     def toast_message(message, toast_type)
-      toast_color = {"success" => "text-white bg-success", "alert" => "text-white bg-danger"}.fetch(toast_type, "")
+      toast_color = {"success" => "toast-success", "alert" => "toast-danger"}.fetch(toast_type, "")
       tag.div class: "cm-toast-container" do
         tag.div class: "toast #{toast_color}", role: "alert", "aria-live": "assertive", "aria-atomic": "true", data: {behaviour: "toast"} do
           tag.div class: "d-flex" do
             concat tag.div message.html_safe, class: "toast-body"
-            concat tag.button "", type: "button", class: "btn-close me-2 m-auto #{"btn-close-white" if toast_type == "alert"}",
+            concat tag.button "", type: "button", class: "btn-close me-3 m-auto",
               data: {"bs-dismiss": "toast"}, "aria-label": "Close"
           end
         end
@@ -184,12 +184,8 @@ module CmAdmin
     }.freeze
 
     def cm_auth_layout_class
-      auth_layout = PLATFORM_SETTINGS["login-layout"] || "background_image"
-      login_image_url = if PLATFORM_SETTINGS["login-image"].respond_to?(:call)
-        PLATFORM_SETTINGS["login-image"].call
-      else
-        PLATFORM_SETTINGS["login-image"]
-      end
+      auth_layout = CmAdmin::PlatformSettings.fetch("login-layout", "background_image")
+      login_image_url = CmAdmin::PlatformSettings.fetch("login-image", nil)
       classes = (auth_layout == "split_screen") ? "split-screen-layout" : "background-image-layout"
       classes += " no-image" if auth_layout == "background_image" && login_image_url.blank?
       classes
@@ -204,23 +200,12 @@ module CmAdmin
         </ul>
         <p><strong>Note:</strong> If both filters and record selections are used, only the selected records from the current page will be exported.</p>
       HTML
-      alert = CmAdmin::Models::Alert.new(
-        header: "Export Scope",
-        body: body_content,
-        type: :info,
-        html_attrs: {class: "mb-3"}
-      )
-      icon_class = "fa fa-circle-info"
-      render partial: "cm_admin/main/alert_banner", locals: {alert: alert, icon_class: icon_class}
+      render CmAdmin::UI::Alert::Component.new(header: "Export Scope", body: body_content, type: :info, class: "mb-5")
     end
 
     def cm_auth_style_for(required_layout)
-      auth_layout = PLATFORM_SETTINGS["login-layout"] || "background_image"
-      login_image_url = if PLATFORM_SETTINGS["login-image"].respond_to?(:call)
-        PLATFORM_SETTINGS["login-image"].call
-      else
-        PLATFORM_SETTINGS["login-image"]
-      end
+      auth_layout = CmAdmin::PlatformSettings.fetch("login-layout", "background_image")
+      login_image_url = CmAdmin::PlatformSettings.fetch("login-image", nil)
 
       return unless auth_layout == required_layout
       return unless login_image_url.present?

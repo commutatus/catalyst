@@ -8,34 +8,43 @@ module CmAdmin
       include FormFieldHelper
 
       REJECTABLE = %w[id created_at updated_at].freeze
+      STEPPER_COLLAPSE_THRESHOLD = 4
       attr_accessor :is_drawer_form
 
       def generate_form(resource, cm_model, is_drawer_form: false, submit_button_text: "Submit")
-        @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{cm_model.current_action.name}_update")&.verb&.to_sym == :post
+        @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{@current_action.name}_update")&.verb&.to_sym == :post
         unless @has_post_custom_action
           @has_get_custom_action = CmAdmin::Models::CustomAction.find_by(@model,
-            name: cm_model.current_action.parent.to_s)&.verb&.to_sym == :get
+            name: @current_action.parent.to_s)&.verb&.to_sym == :get
         end
-        if cm_model.current_action.name == "import"
+        if @current_action.name == "import"
           action = :import
           method = :post
         elsif resource.new_record?
           action = :new
           method = :post
         elsif @has_get_custom_action || @has_post_custom_action
-          action = @has_post_custom_action ? cm_model.current_action.name.to_sym : cm_model.current_action.parent.to_sym
-          cm_model.current_action = CmAdmin::Models::CustomAction.find_by(@model, name: action.to_s)
+          action = @has_post_custom_action ? @current_action.name.to_sym : @current_action.parent.to_sym
+          @current_action = cm_model.current_action = CmAdmin::Models::CustomAction.find_by(@model, name: action.to_s)
           method = :post
-          resource = cm_model.ar_model.new if cm_model.current_action.route_type == "collection"
+          resource = cm_model.ar_model.new if @current_action.route_type == "collection"
         else
           action = :edit
           method = :patch
         end
         @is_drawer_form = is_drawer_form
         @submit_button_text = submit_button_text
+        @progressive_form = @current_action.progressive?
+        if @progressive_form
+          @current_step_index = progressive_current_step_index
+          @current_step = @current_action.steps[@current_step_index]
+          @is_last_progressive_step = (@current_step_index + 1) >= @current_action.steps.size
+          return form_with_mentioned_fields(resource, @current_step.entities, method, @current_action, progressive: true)
+        end
+
         return form_with_all_fields(resource, method) if cm_model.available_fields[action].empty?
 
-        form_with_mentioned_fields(resource, cm_model.available_fields[action], method, cm_model.current_action)
+        form_with_mentioned_fields(resource, cm_model.available_fields[action], method, @current_action)
       end
 
       def form_with_all_fields(resource, method)
@@ -43,12 +52,123 @@ module CmAdmin
         table_name = resource.model_name.collection
         columns.reject! { |i| REJECTABLE.include?(i.name) }
         url = CmAdmin::Engine.mount_path + "/#{table_name}/#{resource.id}"
-        set_form_for_fields(resource, columns, url, method)
+        section = CmAdmin::Models::Section.new(nil, @current_action, @model, nil, nil, nil)
+        columns.each do |column|
+          form_field_obj = CmAdmin::Models::FormField.new(column.name.to_sym, nil, ar_model: resource.class)
+          section.section_fields << {type: :field, object: form_field_obj}
+        end
+        set_form_with_sections(resource, [section], url, method)
       end
 
-      def form_with_mentioned_fields(resource, entities, method, action = nil)
+      def progressive_stepper(action)
+        has_errors = @ar_object&.errors&.any?
+        visible_indexes = visible_progressive_step_indexes(action.steps.size, @current_step_index)
+        content_tag(:div, class: "cm-form-stepper-wrapper") do
+          concat(content_tag(:ol, class: "cm-form-stepper #{"has-errors" if has_errors}") do
+            previous_index = nil
+            action.steps.each_with_index do |step, index|
+              next unless visible_indexes.include?(index)
+
+              first_visible = previous_index.nil?
+              concat(progressive_stepper_ellipsis) if previous_index && index > previous_index + 1
+              previous_index = index
+              status = if index == @current_step_index
+                has_errors ? "active error" : "active"
+              elsif progressive_step_has_errors?(action, index)
+                "error"
+              else
+                ((index < @current_step_index) ? "completed" : "upcoming")
+              end
+              item_class = "cm-form-stepper-item #{status}"
+              item_class += " leading-line" if first_visible && index.positive?
+              concat(content_tag(:li, class: item_class) do
+                indicator_content = if status == "completed"
+                  content_tag(:i, "", class: "fa fa-check")
+                elsif status.include?("error")
+                  content_tag(:i, "", class: "fa fa-exclamation")
+                else
+                  (index + 1).to_s
+                end
+                concat content_tag(:span, indicator_content, class: "cm-form-stepper-indicator")
+                if show_progressive_step_label?(action, index)
+                  label_content = if index != @current_step_index && progressive_step_has_errors?(action, index)
+                    link_to step.name, "#", class: "cm-form-stepper-label cm-form-stepper-label-link", title: step.name,
+                      data: progressive_jump_step_data(index)
+                  else
+                    content_tag(:span, step.name, class: "cm-form-stepper-label", title: step.name)
+                  end
+                  concat label_content
+                end
+              end)
+            end
+          end)
+          concat(render(partial: "cm_admin/main/form_errors", locals: {alert_class: "cm-form-stepper-errors"})) if has_errors
+        end
+      end
+
+      def show_progressive_step_label?(action, index)
+        last_index = action.steps.size - 1
+        return true unless index == last_index
+
+        index == @current_step_index
+      end
+
+      def progressive_draft_for
+        return unless @model && @current_action&.progressive?
+
+        @progressive_draft_for ||= CtFormDraft.where(
+          owner: Current.user,
+          ar_model_name: @model.name,
+          ar_action_name: @current_action.name,
+          record_id: (params[:id].presence || "new").to_s
+        ).order(:created_at).last
+      end
+
+      def progressive_current_step_index
+        @current_action.clamp_step_index(progressive_draft_for&.step_index)
+      end
+
+      def progressive_attachment_destroy_ids
+        return [] unless @current_action&.progressive?
+
+        Array(progressive_draft_for&.data_hash&.[](CmAdmin::Actions::ProgressiveFormHelpers::ATTACHMENT_DESTROY_IDS_KEY)).map(&:to_s)
+      end
+
+      def progressive_step_has_errors?(action, index)
+        return false unless @ar_object&.errors&.any?
+
+        step = action.steps[index]
+        @ar_object.errors.any? { |error| step.field_for_error?(error.attribute) }
+      end
+
+      def progressive_jump_step_data(step_index)
+        {
+          controller: "jump-to-step",
+          action: "click->jump-to-step#go",
+          "jump-to-step-index-value": step_index
+        }
+      end
+
+      def progressive_stepper_ellipsis
+        content_tag(:li, class: "cm-form-stepper-item ellipsis", aria: {hidden: true}) do
+          content_tag(:span, safe_join(Array.new(3) { content_tag(:span, "", class: "cm-form-stepper-dot") }), class: "cm-form-stepper-ellipsis")
+        end
+      end
+
+      def visible_progressive_step_indexes(total, current)
+        return (0...total).to_a if total <= STEPPER_COLLAPSE_THRESHOLD
+
+        return ((total - 3)...total).to_a if current == total - 1
+
+        start = (current < 3) ? 0 : (current - 1).clamp(0, total - 4)
+        indexes = (start...(start + 3)).to_a
+        indexes << (total - 1) unless indexes.include?(total - 1)
+        indexes.sort
+      end
+
+      def form_with_mentioned_fields(resource, entities, method, action = nil, progressive: false)
         table_name = resource.model_name.collection
-        if @model.current_action.name == "import"
+        if @current_action.name == "import"
           model_table_name = @model.name.underscore.pluralize
           url = if action.route_type == :member && resource.associated_model_id.present?
             CmAdmin::Engine.mount_path + "/#{model_table_name}/#{resource.associated_model_id}/import"
@@ -61,7 +181,7 @@ module CmAdmin
         else
           url = CmAdmin::Engine.mount_path + "/#{table_name}/#{resource.id}"
         end
-        set_form_with_sections(resource, entities, url, method)
+        set_form_with_sections(resource, entities, url, method, progressive:, action:)
       end
 
       def split_form_into_section(resource, form_obj, entities, is_modal_form: false)
@@ -161,7 +281,7 @@ module CmAdmin
         return unless call_display_if(field.display_if, form_obj.object, params)
         return create_alerts([field], form_obj.object) if field.is_a?(CmAdmin::Models::Alert)
 
-        is_required = is_field_presence_validated?(form_obj, field)
+        is_required = field.required_for?(form_obj.object.class)
 
         content_tag(:div, class: field.col_size ? "col-#{field.col_size}" : "col") do
           if field.input_type.eql?(:hidden)
@@ -170,7 +290,7 @@ module CmAdmin
             concat(content_tag(:div, class: "form-field #{"disabled" if field.disabled.call(form_obj.object)}") do
               concat set_form_label(field, form_obj, is_required)
               concat input_field_for_column(form_obj, field, is_required:)
-              concat tag.small field.helper_text, class: "form-text text-muted" if field.helper_text.present?
+              concat tag.small field.helper_text, class: "form-text fg-3" if field.helper_text.present?
               error_message = field_error_messages(resource, field.field_name).first
               concat(tag.div("#{field.label} #{error_message}".html_safe, class: "invalid-feedback")) if error_message
             end)
@@ -219,7 +339,7 @@ module CmAdmin
       def set_drawer_form_button(field, form_obj)
         model_name = find_model_name(form_obj, field)
         ar_object = model_name.constantize.new if model_name.present?
-        return unless %w[single_select multi_select].include?(field.input_type.to_s) && model_name.present? && has_valid_policy(ar_object, "new")
+        return unless %w[single_select multi_select].include?(field.input_type.to_s) && model_name.present? && CmAdmin::Authorization.allowed?(model_name, ar_object, "new")
 
         entity_formatted_name = drawer_entity_name(field, model_name)
         drawer_fetch_url = build_drawer_fetch_url(form_obj, field, model_name)
@@ -241,12 +361,12 @@ module CmAdmin
         content_tag(:div) do
           section.nested_table_fields.each do |nested_table_field|
             assoc_name = nested_table_field.field_name
-            concat(nested_fields_for(form: form_obj, association: assoc_name, nested_table_field: nested_table_field, uniq_no: Random.rand(10_000)))
+            concat(nested_fields_for(form: form_obj, association: assoc_name, nested_table_field:, uniq_no: Random.rand(10_000)))
           end
         end
       end
 
-      def set_form_with_sections(resource, entities, url, method)
+      def set_form_with_sections(resource, entities, url, method, progressive: false, action: nil)
         url_with_query_params = extract_query_params(url)
 
         controller_name = "fields"
@@ -254,8 +374,17 @@ module CmAdmin
           controller_name = "#{controller_name} support-ticket"
         end
 
-        form_for(resource, url: url_with_query_params || url, method:, html: {class: "cm_#{resource.class.name.downcase}_form"},
-          data: {is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation"}) do |form_obj|
+        html_class = ["cm_#{resource.class.name.downcase}_form", ("cm-progressive-form" if progressive)].compact.join(" ")
+        form_data = {is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation"}
+        form_data[:turbo] = false if @is_drawer_form
+        html_attrs = {class: html_class}
+        if progressive
+          form_data[:ct_progressive_form] = true
+          form_data[:progressive_form_step_value] = @current_step_index
+          html_attrs[:autocomplete] = "off"
+        end
+        form_for(resource, url: url_with_query_params || url, method:, html: html_attrs,
+          data: form_data) do |form_obj|
           concat form_obj.text_field "referrer", class: "normal-input", hidden: true, value: params[:referrer], name: "referrer" if params[:referrer]
           if params[:polymorphic_name].present?
             concat form_obj.text_field "#{params[:polymorphic_name]}_type", class: "normal-input", hidden: true,
@@ -266,42 +395,24 @@ module CmAdmin
             concat form_obj.text_field field_name, class: "normal-input", hidden: true, value: params[:associated_id]
           end
 
+          concat hidden_field_tag(:form_id, progressive_draft_for&.form_id) if progressive
+          concat progressive_stepper(action) if progressive
           concat split_form_into_section(resource, form_obj, entities)
-          concat(content_tag(:div, class: "form-submit-button-container") do
-            # Hidden field to store the commit action
-            concat form_obj.hidden_field :commit_action, value: "submit", id: "commit_action_field", name: "commit_action"
-            show_dropdown = @model&.current_action&.name != "import"
-
-            concat(content_tag(:div, class: "btn-group dropup") do
-              concat form_obj.submit @submit_button_text, class: "btn-cta",
-                data: {behaviour: "form_submit", form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: "submit"}
-              if show_dropdown
-                concat(content_tag(:button, class: "btn btn-cta dropdown-toggle dropdown-toggle-split", type: "button",
-                  data: {bs_toggle: "dropdown"}, aria: {expanded: "false"}) do
-                    content_tag(:span, "Toggle Dropdown", class: "visually-hidden")
-                  end)
-                concat(content_tag(:ul, class: "dropdown-menu table-action-dropdown") do
-                  if form_obj.object.persisted?
-                    concat(content_tag(:li) do
-                      concat form_obj.submit "Submit and continue", type: "button", class: "btn-transparent popup-option",
-                        data: {behaviour: "form_submit", form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: "save_and_continue"}
-                    end)
-                  end
-                  if form_obj.object.new_record?
-                    concat(content_tag(:li) do
-                      concat form_obj.submit "Submit and add another", type: "button", class: "btn-transparent popup-option",
-                        data: {behaviour: "form_submit", form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: "submit_and_add_another"}
-                    end)
-                  end
-                end)
-              end
-            end)
-            concat(button_tag(type: "button", class: "btn-loading visually-hidden", data: {behaviour: "form_submit_spinner"}, disabled: true) do
-              concat content_tag(:span, "", class: "spinner-border spinner-border-sm", role: "status")
-              concat " Submitting..." unless @is_drawer_form
-            end)
-            concat button_tag "Discard", class: "btn-secondary discard-form", data: {behaviour: "discard_form"} unless @is_drawer_form
-          end)
+          button_label = nil
+          if progressive
+            button_label = @is_last_progressive_step ? @submit_button_text : "Next"
+          end
+          concat render("/cm_admin/main/form_submit_buttons",
+            form_obj:,
+            progressive:,
+            current_step_index: @current_step_index,
+            button_label:,
+            is_last_progressive_step: @is_last_progressive_step,
+            submit_button_text: @submit_button_text,
+            show_dropdown: @current_action&.name != "import",
+            form_class: "cm_#{form_obj.object.class.name.downcase}_form",
+            is_drawer_form: @is_drawer_form,
+            form_id: (progressive_draft_for&.form_id if progressive))
         end
       end
 
@@ -309,7 +420,7 @@ module CmAdmin
         query_params = {}
         has_polymorphic_name = params[:polymorphic_name].present?
         has_association = params[:associated_id].present? && params[:associated_class].present?
-        return unless has_polymorphic_name || has_association
+        return if !has_polymorphic_name && !has_association
 
         query_params[:polymorphic_name] = params[:polymorphic_name]
         query_params[:associated_id] = params[:associated_id]
@@ -318,13 +429,6 @@ module CmAdmin
         query_params[:cm_bc] = normalize_cm_bc(params[:cm_bc]) if params[:cm_bc].present?
 
         "#{url}?#{query_params.to_query}" unless query_params.empty?
-      end
-
-      def is_field_presence_validated?(form_obj, field)
-        associated_field = form_obj.object.class.reflect_on_all_associations(:belongs_to).reject do |association|
-          association.options[:optional] || "#{association.name}_id" != field.field_name.to_s
-        end
-        form_obj.object._validators[field.field_name].map(&:kind).include?(:presence) || associated_field.present? || field.is_required
       end
 
       def nested_field_presence_validated?(assoc_name, field)
@@ -337,11 +441,12 @@ module CmAdmin
         has_presence_validator || field.is_required
       end
 
-      def find_model_name(form_obj, field)
+      def find_model_name(form_obj, field, record = nil)
         return unless field.can_create_new_entity.presence
         return field.can_create_new_entity[:model] if field.can_create_new_entity.is_a?(Hash) && field.can_create_new_entity[:model].present?
 
-        associated_field = form_obj.object.class.reflect_on_all_associations(:belongs_to).find do |association|
+        record_class = (record || form_obj.object).class
+        associated_field = record_class.reflect_on_all_associations(:belongs_to).find do |association|
           "#{association.name}_id" == field.field_name.to_s
         end
         associated_field&.klass&.name

@@ -11,16 +11,16 @@ module CmAdmin
 
       def index_toolbar_export_info
         if @associated_model.present?
-          {can_export: has_valid_policy(@ar_object, "export_#{@action.name}"), modal_id: "exportModalAssociated"}
+          {can_export: CmAdmin::Authorization.allowed?(@model.name, @ar_object, "export_#{@action.name}"), modal_id: "exportModalAssociated"}
         else
-          {can_export: has_valid_policy(@ar_object, :export), modal_id: "exportModalIndex"}
+          {can_export: CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, :export), modal_id: "exportModalIndex"}
         end
       end
 
       def can_display_new_associated_action?
         return false unless @associated_model.present?
         return false unless @associated_model.available_actions&.map(&:name)&.include?("new")
-        return false unless has_valid_policy(@ar_object, "new_#{@action.name}")
+        return false unless CmAdmin::Authorization.allowed?(@model.name, @ar_object, "new_#{@action.name}")
         return false unless @current_action&.allow_create_action&.call
 
         true
@@ -47,7 +47,7 @@ module CmAdmin
         }.compact_blank
 
         association_query[:view_type] = params[:view_type] if params[:view_type].present?
-        association_query[:cm_bc] = params[:cm_bc] if params[:cm_bc].present?
+        association_query[:cm_bc] = normalize_cm_bc(params[:cm_bc]) if params[:cm_bc].present?
 
         "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/new?#{association_query.to_query}"
       end
@@ -76,7 +76,8 @@ module CmAdmin
         defaults = CtPageView::VIEW_STATE_DEFAULTS.merge(
           filter_params: @model.default_filters(filter_list: index_toolbar_filters),
           sort_params: CmAdmin::Models::Sort.default_sort_params(sort_entity: index_toolbar_sort_entity).transform_values(&:compact),
-          visible_columns: default_visible_columns
+          visible_columns: default_visible_columns,
+          hidden_columns: default_hidden_columns
         )
         defaults.to_h do |attribute, default|
           value = default.is_a?(Enumerable) ? default.to_json : default.to_s
@@ -88,6 +89,10 @@ module CmAdmin
 
       def default_visible_columns
         Array(@available_fields).select { |field| field.display_if.call(Current.user) && field.viewable }.map(&:field_name)
+      end
+
+      def default_hidden_columns
+        Array(@available_fields).select { |field| field.display_if.call(Current.user) && !field.viewable }.map(&:field_name)
       end
 
       def polymorphic_association?(association)

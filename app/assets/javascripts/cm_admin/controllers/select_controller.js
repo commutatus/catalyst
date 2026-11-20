@@ -96,7 +96,7 @@ export default class extends Controller {
 
     if (!errorElement) {
       errorElement = document.createElement("div");
-      errorElement.className = "cm-select-error text-danger small mt-1";
+      errorElement.className = "cm-select-error fg-danger small mt-1";
       this.element.parentNode.appendChild(errorElement);
     }
 

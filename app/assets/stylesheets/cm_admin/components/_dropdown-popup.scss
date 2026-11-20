@@ -1,7 +1,15 @@
-@import "../helpers/index.scss";
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
+@import "../helpers/index";
 
 .dropdown-popup {
+  // .popup-inner draws the card, so drop Bootstrap 6's own menu surface around it.
+  --menu-padding-x: 0;
+  --menu-padding-y: 0;
+  --menu-bg: transparent;
+  --menu-box-shadow: none;
+
   border: none !important;
+  border-radius: 0;
 
   .popup-inner {
     position: relative;
@@ -9,13 +17,20 @@
     margin: 0 auto;
     background-color: $white;
     border: 1px solid $dropdown-border-clr;
-    box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.16);
-    border-radius: $radius-4;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 16%);
 
+    // Same corners as Bootstrap 6 menus (sort, more actions); clip the list hover and footer.
+    border-radius: var(--menu-border-radius, var(--radius-7));
+    overflow: hidden;
+
+    // The search box is a regular bordered field, so it gets the same focus ring as every
+    // other field (the borderless input's ring was clipped by the popup edges).
     .search-area {
+      padding: 8px;
+
       input {
         @extend .form-control;
-        border: none;
+
         &::placeholder {
           font-size: $t4-text;
         }
@@ -24,6 +39,7 @@
 
     .chips-area {
       @include flex($wrap: wrap);
+
       &.active {
         padding: 8px 16px;
         border-bottom: 1px solid $dropdown-border-clr;
@@ -31,18 +47,29 @@
         max-height: 240px;
         overflow-y: auto;
       }
+
+      // Nothing selected yet: no empty bordered strip above the search box.
+      &:not(:has(.chip)) {
+        display: none;
+      }
+
       .chip {
         @extend .d-inline-flex, .align-items-center;
+
         margin: 2px;
         padding: 0 4px;
         background: $grey-lighter-clr;
         border-radius: $radius-4;
+
         span:nth-child(1) {
           @include font($size: $t4-text, $color: $primary-text-clr);
+
           line-height: 22px;
         }
+
         span:nth-child(2) {
           @include font($size: 10px, $color: $ink-lightest-clr);
+
           margin: 4px 0 0 4px;
           cursor: pointer;
         }
@@ -53,60 +80,86 @@
       max-height: 240px;
       overflow-y: auto;
       border-top: 1px solid $dropdown-border-clr;
+
       .list-item {
         @include flex($align: center);
+
         padding: 9px 16px;
+
         @include font($size: $t4-text, $color: $primary-text-clr);
+
         line-height: 22px;
+
         label {
           margin: 0 0 0 8px;
         }
+
         &:hover {
           background: $grey-lighter-clr;
-          &:nth-last-child(1) {
-            border-radius: 0 0 4px 4px;
-          }
         }
       }
+
       .selected {
         color: $blue-regular-clr;
+      }
+    }
+
+    .input-container {
+      padding: 8px;
+
+      input {
+        &::placeholder {
+          font-size: $t4-text;
+        }
       }
     }
 
     .range-container {
       display: flex;
       padding: 8px;
-      @media screen and (max-width: 991px) {
+
+      @media screen and (width <= 991px) {
         flex-direction: column;
       }
+
       .range-item {
         width: 200px;
-        @media screen and (max-width: 991px) {
+
+        @media screen and (width <= 991px) {
           width: auto;
         }
+
         @extend .form-control;
+
         &:nth-child(1) {
           margin-right: 4px;
-          @media screen and (max-width: 991px) {
+
+          @media screen and (width <= 991px) {
             margin-right: 0;
             margin-bottom: 4px;
           }
         }
+
         &:nth-child(2) {
           margin-left: 4px;
-          @media screen and (max-width: 991px) {
+
+          @media screen and (width <= 991px) {
             margin-left: 0;
           }
         }
       }
     }
 
+    // Same bottom panel as the sort menu: grey strip, equal-width buttons.
     .popup-footer {
-      display: grid;
-      grid-template-columns: 50px 1fr;
-      grid-gap: 8px;
+      display: flex;
+      gap: 8px;
       padding: 8px 16px;
-      background-color: $grey-lightest-clr;
+      background-color: var(--bg-1);
+
+      button {
+        flex: 1;
+      }
     }
   }
 }

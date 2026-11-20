@@ -1,9 +1,10 @@
 class ApiToken < ApplicationRecord
+  has_paper_trail
+
   include CmAdmin::ApiToken
 
   belongs_to :user
 
-  enum :status, %i[live expired]
   enum :token_type, %i[access refresh pat]
 
   validates :token, presence: true
@@ -15,8 +16,35 @@ class ApiToken < ApplicationRecord
 
   delegate :full_name, to: :user, prefix: true
 
+  scope :user_only, -> { where(user_id: Current.user&.id) }
+  scope :live, -> { where(expires_at: [nil, Time.current..]) }
+  scope :expired, -> { where(expires_at: ...Time.current) }
+
   def token_type_display
     pat? ? "PAT" : token_type.to_s.titleize
+  end
+
+  def cm_display_name
+    "[#{id}] #{name}"
+  end
+
+  def self.find_live_pat(token)
+    where(token_type: :pat)
+      .where("expires_at IS NULL OR expires_at > ?", Time.current)
+      .find_by(token:)
+  end
+
+  # Expiry is derived solely from expires_at; there is no stored status column.
+  def live?
+    expires_at.nil? || expires_at.future?
+  end
+
+  def expired?
+    !live?
+  end
+
+  def status
+    live? ? "live" : "expired"
   end
 
   private

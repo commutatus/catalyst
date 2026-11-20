@@ -2,22 +2,22 @@
 - if custom_action.display_type == :link && custom_action.redirect_to.present?
   - base_path = custom_action.redirect_to.call(ar_object)
 - else
-  - base_path = cm_admin.send("cm_index_#{cm_model.name.underscore}_path") + '/' + custom_action.path.gsub(':id', ar_object.id.to_s)
+  - base_path = ct_path(:index, cm_model) + '/' + custom_action.path.gsub(':id', ar_object.id.to_s)
 - case variant
 - when :dropdown_item
   li
     - case custom_action.display_type
     - when :button
-      = button_to base_path, method: custom_action.verb, class: 'dropdown-item', data: { turbo_frame: "_top" } do
-        i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
+      = button_to base_path, method: custom_action.verb, class: 'menu-item', data: { turbo_frame: "_top" } do
+        i class="#{custom_action.icon_name} me-3" style="#{custom_action.icon_style};"
         = custom_action_title(custom_action)
     - when :modal, :form_modal
-      .dropdown-item data-controller="fetch-modal" data-action="click->fetch-modal#open" data-fetch-modal-model-name-value="#{cm_model.name.underscore.pluralize}" data-fetch-modal-action-name-value="#{custom_action.name}" data-fetch-modal-record-id-value="#{ar_object.id}"
-        i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
+      .menu-item data-controller="fetch-modal" data-action="click->fetch-modal#open" data-fetch-modal-model-name-value="#{cm_model.name.underscore.pluralize}" data-fetch-modal-action-name-value="#{custom_action.name}" data-fetch-modal-record-id-value="#{ar_object.id}"
+        i class="#{custom_action.icon_name} me-3" style="#{custom_action.icon_style};"
         = custom_action_title(custom_action)
     - when :link
-      = link_to base_path, class: 'dropdown-item', data: { turbo_frame: "_top" } do
-        i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
+      = link_to base_path, class: 'menu-item', data: { turbo_frame: "_top" } do
+        i class="#{custom_action.icon_name} me-3" style="#{custom_action.icon_style};"
         = custom_action_title(custom_action)
 - when :popup_option
   - case custom_action.display_type

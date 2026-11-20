@@ -1,5 +1,7 @@
 module CmApi
   class ApiController < ::ActionController::Base
+    rate_limit to: 300, within: 1.minute
+
     layout "cm_admin"
 
     def render_success(data, status: :ok)
@@ -13,14 +15,7 @@ module CmApi
     protected
 
     def format_contract_errors(errors_hash)
-      lines = []
-      errors_hash.each do |key, value|
-        Array(value).each do |message|
-          lines << "#{key}: #{message}"
-        end
-      end
-
-      (["Invalid params"] + lines).join("\n")
+      ::CmApi::ContractErrorFormatter.format_contract_errors(errors_hash)
     end
   end
 end

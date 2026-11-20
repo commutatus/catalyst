@@ -1,0 +1,6 @@
+= render CmAdmin::UI::Modal::Component.new(id: "previewModal", title:, size:, scrollable:, open: true, class: "position-static") do |modal|
+  - modal.with_body do
+    p.mb-0 Are you sure you want to delete this record? This cannot be undone.
+  - modal.with_footer do
+    = render CmAdmin::UI::Button::Component.new(label: "Cancel", variant: :secondary, data: { bs_dismiss: "modal" })
+    = render CmAdmin::UI::Button::Component.new(label: "Delete", variant: :danger, icon: "fa fa-trash")

@@ -2,7 +2,10 @@ module CmAdmin
   module Actions
     class Create < Base
       def call
-        Result.new(ar_object: prepare_resource(ar_model.new(resource_params)))
+        set_audit_context(action_name: "create")
+        ar_object = ar_model.new(resource_params)
+        prepare_resource(ar_object)
+        save_resource
       end
     end
   end

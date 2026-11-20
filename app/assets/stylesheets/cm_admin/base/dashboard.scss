@@ -1,3 +1,4 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
 .cm-dashboard-page {
   display: flex;
   flex-direction: column;
@@ -6,9 +7,11 @@
 
   .sticky-container {
     flex-shrink: 0;
+
     .cm-filters-v2 {
       padding: 16px 24px;
-      @media screen and (max-width: 991px) {
+
+      @media screen and (width <= 991px) {
         padding-right: 0;
       }
     }
@@ -16,8 +19,10 @@
 
   &__filters {
     background-color: $grey-lightest-clr;
+
     @include flex(row, space-between, center);
-    @media screen and (max-width: 991px) {
+
+    @media screen and (width <= 991px) {
       flex-wrap: wrap;
     }
   }
@@ -30,7 +35,8 @@
     overflow: auto;
 
     .row {
-      --bs-gutter-x: 0;
+      --gutter-x: 0 !important;
+
       gap: 16px;
     }
 
@@ -38,17 +44,40 @@
       display: flex;
     }
 
+    // Sized columns add up to the full width, so with the row gap they would wrap.
+    // Letting them shrink keeps them on one line in their proportions.
+    .row > [class*="col-"] {
+      display: flex;
+      flex-shrink: 1;
+      min-width: 0;
+
+      @media screen and (width <= 991px) {
+        width: 100%;
+      }
+    }
+
+    @media screen and (width >= 992px) {
+      .row {
+        flex-wrap: nowrap;
+      }
+    }
+
     .section {
       width: 100%;
       margin-bottom: 24px;
+
       .section-heading {
         @extend .h6, .fw-semibold;
+
         color: $primary-text-clr;
         margin-bottom: 12px;
       }
     }
 
     .card {
+      border-color: $gray-200;
+      border-radius: 12px;
+      box-shadow: none;
       height: 100%;
     }
   }
@@ -66,17 +95,21 @@
     padding: 0 24px 0 0;
     background-color: transparent;
     flex-shrink: 0;
+
     &__header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
+
     &__total-count {
       @include font($size: $t4-text, $color: $ink-lighter-clr);
+
       line-height: 22px;
       margin: 0;
     }
+
     &__column-action {
       display: inline-flex;
       gap: 8px;
@@ -96,7 +129,8 @@
     border: 1px solid $grey-lighter-clr;
     overflow: auto;
     max-height: 500px;
-    @media screen and (max-width: 991px) {
+
+    @media screen and (width <= 991px) {
       min-width: auto;
     }
 
@@ -105,21 +139,25 @@
     .index-table,
     .dashboard-table {
       @extend .table, .table-hover;
+
       position: relative;
       width: max-content;
       min-width: 720px;
       margin: 0;
+
       thead {
         position: sticky;
         top: 0;
         z-index: 4;
         background-color: $white;
+
         th {
           text-transform: uppercase;
           font-size: 12px;
           min-width: 120px;
           max-width: 500px;
         }
+
         th:nth-child(1) {
           position: sticky;
           left: 0;
@@ -135,8 +173,10 @@
 
       tbody {
         background-color: $white;
+
         tr {
-          border-bottom: 1px solid var(--bs-border-color);
+          border-bottom: 1px solid var(--border-color);
+
           &:hover {
             .row-action-tool {
               display: inline;
@@ -149,6 +189,7 @@
           min-width: 120px;
           max-width: 500px;
         }
+
         td:nth-child(1) {
           position: sticky;
           left: 0;
@@ -162,7 +203,8 @@
         display: inline-block;
         max-width: 100%;
         padding-right: 16px;
-        @media screen and (max-width: 991px) {
+
+        @media screen and (width <= 991px) {
           padding-right: 0;
         }
 
@@ -187,10 +229,11 @@
           transition: opacity 0.15s ease;
 
           &:hover {
-            color: var(--bs-tertiary-color);
+            color: var(--fg-4);
             background: $gray-200;
           }
-          @media screen and (max-width: 991px) {
+
+          @media screen and (width <= 991px) {
             display: none;
           }
         }
@@ -216,6 +259,7 @@
         padding: 2px 4px;
         z-index: 3 !important;
         background: transparent;
+
         .row-action-tool {
           display: none;
           position: relative;
@@ -231,6 +275,7 @@
           z-index: 2;
           background-color: $white;
         }
+
         th:nth-child(2) {
           position: sticky;
           left: 32px;
@@ -238,6 +283,7 @@
           background-color: $white;
         }
       }
+
       tbody {
         td:nth-child(1) {
           position: sticky;
@@ -245,6 +291,7 @@
           z-index: 2;
           background-color: $white;
         }
+
         td:nth-child(2) {
           position: sticky;
           left: 32px;
@@ -256,54 +303,59 @@
   }
 
   .pagination-bar {
-    @extend .d-flex,
-      .justify-content-between,
-      .align-items-center,
-      .w-100,
-      .p-2,
-      .bg-white !optional;
+    @extend .d-flex, .justify-content-between, .align-items-center, .w-100, .p-3, .bg-white !optional;
+
     bottom: 0;
     left: 0;
     border: 1px solid $grey-lighter-clr;
-    box-shadow: 0px 1px 0px 0px rgba(148, 151, 155, 0.3) inset;
+    box-shadow: 0 1px 0 0 rgb(148 151 155 / 30%) inset;
     z-index: 2;
-    @media screen and (max-width: 991px) {
+
+    @media screen and (width <= 991px) {
       flex-direction: column;
       gap: 8px;
     }
+
     .pagination-content {
       @extend .d-flex, .align-items-center;
+
       gap: 8px;
+
       .count-text {
         @include font($size: $t4-text, $color: $ink-secondary-clr);
+
         line-height: 22px;
         white-space: nowrap;
       }
     }
+
     [data-section="per-page-dropdown"] {
       border: 1px solid $gray-300 !important;
     }
+
     .pagination-actions {
       @extend .pagination;
+
       gap: 4px;
+
       span {
         @extend .d-inline-flex;
       }
     }
   }
 
-  .stats-card {
-    text-align: center;
-  }
   .card-description {
     color: $text-muted;
   }
+
   .stats-heading {
     margin-bottom: 4px;
   }
+
   .cm-chart {
     .chart-heading {
       @extend .h6, .fw-semibold;
+
       color: $primary-text-clr;
       margin-bottom: 12px;
     }
@@ -311,6 +363,7 @@
 
   .table-heading {
     @extend .h6, .fw-semibold;
+
     color: $primary-text-clr;
     margin-bottom: 12px;
   }
@@ -319,7 +372,8 @@
     color: $text-muted;
     margin-bottom: 12px;
     max-width: 75%;
-    @media screen and (max-width: 991px) {
+
+    @media screen and (width <= 991px) {
       max-width: 100%;
     }
   }
@@ -345,10 +399,12 @@
     &:nth-child(1) {
       width: 60%;
     }
+
     &:nth-child(2) {
       width: 100%;
       height: 48px;
     }
+
     &:nth-child(3) {
       width: 40%;
     }
@@ -360,6 +416,7 @@
   100% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.5;
   }
@@ -368,32 +425,39 @@
 .table-action-dropdown {
   width: max-content;
   min-width: 160px;
+
   .popup-option {
     display: grid;
     grid-template-columns: 14px 1fr;
-    grid-gap: 8px;
+    gap: 8px;
     align-items: center;
     width: 100%;
     padding: 8px 16px;
+
     @include font($size: $t4-text, $color: $primary-text-clr);
+
     text-align: left;
     line-height: 22px;
     transition: all 0.2s linear;
     cursor: pointer;
+
     &:hover {
       background-color: $grey-lighter-clr;
     }
+
     span {
       svg {
         width: 14px;
       }
     }
   }
+
   button {
     width: 100%;
     padding: 0;
     border: none;
     background: transparent;
+
     &:hover {
       background: $grey-lighter-clr;
     }

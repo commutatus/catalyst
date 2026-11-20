@@ -1,3 +1,4 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
 .cm-index-page {
   display: flex;
   flex-direction: column;
@@ -12,9 +13,11 @@
 
   .sticky-container {
     flex-shrink: 0;
+
     .cm-filters-v2 {
       padding: 16px 24px;
-      @media screen and (max-width: 991px) {
+
+      @media screen and (width <= 991px) {
         padding-right: 0;
       }
     }
@@ -22,8 +25,10 @@
 
   &__filters {
     background-color: $grey-lightest-clr;
+
     @include flex(row, space-between, center);
-    @media screen and (max-width: 991px) {
+
+    @media screen and (width <= 991px) {
       flex-wrap: wrap;
     }
   }
@@ -34,6 +39,7 @@
     flex: 1;
     padding-left: 24px;
     overflow: auto;
+
     turbo-frame {
       display: flex;
       flex-direction: column;
@@ -49,33 +55,39 @@
     height: 64px;
     padding: 21px 24px 21px 0;
     background-color: $grey-lightest-clr;
+
     &.index-page-table-top {
       justify-content: flex-end;
       flex-shrink: 0;
     }
+
     &__column-action {
       display: inline-flex;
       align-items: center;
       gap: 8px;
+
       .view-modes-group {
         .btn-ghost {
           height: 31px;
         }
       }
     }
+
     .actions-section {
       display: flex;
       gap: 8px;
-      @media screen and (max-width: 991px) {
+
+      @media screen and (width <= 991px) {
         button {
           min-height: 31px;
         }
       }
     }
+
     // Remove sort-column-label and action-label on mobile
     .sort-column-label,
     .action-label {
-      @media screen and (max-width: 991px) {
+      @media screen and (width <= 991px) {
         display: none;
       }
     }
@@ -86,10 +98,12 @@
     margin-top: -40px;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 8px;
     z-index: 5;
+    min-height: 31px;
+
     &.with-bulk-actions {
-      @media screen and (max-width: 991px) {
+      @media screen and (width <= 991px) {
         margin-top: -50px;
         align-items: flex-start;
         flex-direction: column;
@@ -98,12 +112,32 @@
     }
   }
 
+  .table-info-separator {
+    color: $ink-lightest-clr;
+    flex-shrink: 0;
+
+    &::before {
+      content: "\2022";
+    }
+  }
+
+  .table-selected-count {
+    @include font($size: $t4-text, $color: $ink-light-clr, $weight: 500);
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 22px;
+    margin: 0;
+  }
+
   .bulk-action-bar {
     font-size: $t4-text;
   }
 
   .table-total-count {
     @include font($size: $t4-text, $color: $ink-lighter-clr);
+
     line-height: 22px;
     margin: 0;
   }
@@ -115,9 +149,11 @@
     flex: 1;
     border: 1px solid $grey-lighter-clr;
     overflow: auto;
-    @media screen and (max-width: 991px) {
+
+    @media screen and (width <= 991px) {
       min-width: auto;
     }
+
     &.scroll-disabled {
       overflow: hidden;
     }
@@ -126,6 +162,7 @@
 
     .index-table {
       @extend .table, .table-hover;
+
       position: relative;
       width: max-content;
       min-width: 720px;
@@ -136,16 +173,22 @@
         top: 0;
         z-index: 4;
         background-color: $white;
+
         th {
+          // Bootstrap 6 bottom-aligns header cells, which left the select-all checkbox
+          // above the column headings.
+          vertical-align: middle;
           text-transform: uppercase;
           font-size: $t6-text;
           min-width: 120px;
           max-width: 500px;
-          @media screen and (max-width: 991px) {
+
+          @media screen and (width <= 991px) {
             min-width: 120px;
             max-width: 144px;
           }
         }
+
         th:nth-child(1) {
           position: sticky;
           left: 0;
@@ -161,29 +204,34 @@
 
       tbody {
         background-color: $white;
+
         tr {
-          border-bottom: 1px solid var(--bs-border-color);
+          border-bottom: 1px solid var(--border-color);
         }
 
         td {
           font-size: $t4-text;
           min-width: 120px;
           max-width: 500px;
-          @media screen and (max-width: 991px) {
+
+          @media screen and (width <= 991px) {
             min-width: 120px;
             max-width: 144px;
           }
         }
+
         td:nth-child(1) {
           position: sticky;
           left: 0;
           z-index: 2;
           background-color: $white;
         }
+
         // Note: Without padding, the <a> tag is very hard to click—we have to click exactly on the text.
         // Now, we have removed the outer padding and added padding of 8px to make it easier to click.
         td:has(a):not(.row-action-cell) {
           padding: 0;
+
           a {
             display: block;
             padding: 8px;
@@ -199,7 +247,8 @@
         display: inline-block;
         max-width: 100%;
         padding-right: 16px;
-        @media screen and (max-width: 991px) {
+
+        @media screen and (width <= 991px) {
           padding-right: 0;
         }
 
@@ -224,10 +273,11 @@
           transition: opacity 0.15s ease;
 
           &:hover {
-            color: var(--bs-tertiary-color);
+            color: var(--fg-4);
             background: $gray-200;
           }
-          @media screen and (max-width: 991px) {
+
+          @media screen and (width <= 991px) {
             display: none;
           }
         }
@@ -244,7 +294,10 @@
         max-width: 32px;
         font-size: $t4-text;
         cursor: pointer;
+
         input[type="checkbox"] {
+          margin: 0;
+          vertical-align: middle;
           cursor: pointer;
         }
       }
@@ -257,17 +310,21 @@
         padding: 2px 4px;
         z-index: 2;
         background: transparent;
-        @media screen and (max-width: 991px) {
-          background-color: rgba(255, 255, 255, 0.7);
+
+        @media screen and (width <= 991px) {
+          background-color: rgb(255 255 255 / 70%);
           right: -8px;
         }
+
         &.dropdown-open {
           z-index: 6;
         }
+
         .row-action-tool {
           display: none;
           position: relative;
-          @media screen and (max-width: 991px) {
+
+          @media screen and (width <= 991px) {
             display: block !important;
           }
         }
@@ -283,17 +340,20 @@
           background-color: $white;
           z-index: 3;
         }
+
         th:nth-child(2) {
           position: sticky;
           left: 32px;
           top: 0;
           background-color: $white;
           z-index: 3;
-          &:after {
+
+          &::after {
             @include fixed-column-shadow-after;
           }
         }
       }
+
       tbody {
         td:nth-child(1) {
           position: sticky;
@@ -301,12 +361,14 @@
           background-color: $white;
           z-index: 3;
         }
+
         td:nth-child(2) {
           position: sticky;
           left: 32px;
           background-color: $white;
           z-index: 3;
-          &:after {
+
+          &::after {
             @include fixed-column-shadow-after;
           }
         }
@@ -317,24 +379,28 @@
       .index-table {
         &[data-bulk-actions="present"] {
           thead {
-            th:nth-child(1):after {
+            th:nth-child(1)::after {
               content: none !important;
             }
-            th:nth-child(2):after {
+
+            th:nth-child(2)::after {
               box-shadow: $fixed-column-shadow-after;
             }
           }
+
           tbody {
-            td:nth-child(1):after {
+            td:nth-child(1)::after {
               content: none !important;
             }
-            td:nth-child(2):after {
+
+            td:nth-child(2)::after {
               box-shadow: $fixed-column-shadow-after;
             }
           }
         }
       }
     }
+
     .lexxy-content {
       img {
         width: 120px;
@@ -351,35 +417,52 @@
       .justify-content-between,
       .align-items-center,
       .w-100,
-      .p-2,
+      .p-3,
       .bg-white !optional;
+
     bottom: 0;
     left: 0;
     border: 1px solid $grey-lighter-clr;
-    box-shadow: 0px 1px 0px 0px rgba(148, 151, 155, 0.3) inset;
+    box-shadow: 0 1px 0 0 rgb(148 151 155 / 30%) inset;
     z-index: 3;
-    @media screen and (max-width: 991px) {
+
+    @media screen and (width <= 991px) {
       flex-direction: column;
       gap: 8px;
     }
+
     .pagination-content {
       @extend .d-flex, .align-items-center;
+
       gap: 8px;
+
+      // Bootstrap 6 buttons don't wrap their label, so let the row wrap on narrow screens.
+      @media screen and (width <= 991px) {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
       .count-text {
         @include font($size: $t4-text, $color: $ink-secondary-clr);
+
         line-height: 22px;
         white-space: nowrap;
       }
-      .dropdown-item {
+
+      .menu-item {
         font-size: $t4-text;
       }
     }
+
     [data-section="per-page-dropdown"] {
       border: 1px solid $gray-300 !important;
     }
+
     .pagination-actions {
       @extend .pagination;
+
       gap: 4px;
+
       span {
         @extend .d-inline-flex;
       }
@@ -394,17 +477,23 @@
 [data-field-type="money"] {
   text-align: right;
 }
+
 [data-field-type="hidden"] {
   display: none;
 }
 
-//Nested show table styles
+// Nested show table styles
 .nested-table-wrapper {
   overflow-y: auto;
+
   .nested-table {
-    @extend .table, .table-light, .table-hover, .table-bordered;
+    @extend .table, .table-hover, .table-bordered;
+    @include cm-light-table;
+    @include cm-rounded-table;
+
     width: max-content;
   }
+
   th,
   td {
     min-width: 120px;
@@ -438,7 +527,7 @@
       transition: opacity 0.15s ease;
 
       &:hover {
-        color: var(--bs-tertiary-color);
+        color: var(--fg-4);
         background: $gray-200;
       }
     }
@@ -451,34 +540,46 @@
   }
 }
 
-//Nested form parent styles
+// Nested form parent styles
 .nested-field-wrapper {
   max-width: 100%;
-  @media screen and (max-width: 1024px) {
+
+  @media screen and (width <= 1024px) {
     width: 100%;
     overflow-y: auto;
   }
+
   label {
     font-size: $t4-text;
     margin-bottom: 16px;
   }
+
+  // Switch/checkbox labels sit beside the control in a centred flex row; a bottom margin
+  // would lift them above it.
+  .cm-check > label {
+    margin-bottom: 0;
+  }
+
   .nested-fields {
     margin-bottom: 16px;
+
     td {
       vertical-align: middle;
     }
+
     .cm-file-upload-label {
       width: 100%;
       min-height: 58px;
     }
   }
+
   .view-toggle-btns {
     display: flex;
     justify-content: flex-end;
   }
 }
 
-//Nested form table styles
+// Nested form table styles
 .nested-table-wrapper {
   [data-behaviour="action-icons"] {
     min-width: 48px;
@@ -488,27 +589,56 @@
   }
 }
 
+// The nested form table and its "Add" footer form one box with the same rounded corners as
+// fields: the wrapper draws the outer border, so the table drops its own outer edges.
 .nested-form-table-wrapper {
   overflow-y: auto;
-  border-right: 1px solid var(--bs-border-color);
-  border-left: 1px solid var(--bs-border-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-5);
+
+  &:has(+ .nested-table-footer) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
   .nested-form-table {
-    @extend .table, .table-light, .table-hover, .table-bordered, .m-0;
+    @extend .table, .table-hover, .table-bordered, .m-0;
+
     width: 100%;
     font-size: $t4-text;
+
+    > :not(caption):first-child > tr:first-child {
+      border-top-width: 0;
+    }
+
+    > :not(caption):last-child > tr:last-child {
+      border-bottom-width: 0;
+    }
+
+    > :not(caption) > tr > :first-child {
+      border-left-width: 0;
+    }
+
+    > :not(caption) > tr > :last-child {
+      border-right-width: 0;
+    }
   }
+
   [data-behaviour="action-icons"] {
     min-width: 48px !important;
     max-width: 48px !important;
     text-align: center;
   }
+
   [data-section="action-icon-header"] {
     min-width: 48px !important;
     max-width: 48px !important;
   }
+
   [data-action-title-pad="3"] {
     padding-left: 101px !important;
   }
+
   th,
   td {
     vertical-align: middle;
@@ -519,39 +649,51 @@
 
 .nested-table-footer {
   padding: 8px;
-  border: 1px solid var(--bs-border-color);
+  border: 1px solid var(--border-color);
   border-top: 0;
+  border-radius: 0 0 var(--radius-5) var(--radius-5);
 }
 
 .table-action-dropdown {
   width: max-content;
   min-width: 160px;
+
   .popup-option {
     display: grid;
     grid-template-columns: 14px 1fr;
-    grid-gap: 8px;
+    gap: 8px;
     align-items: center;
     width: 100%;
     padding: 8px 16px;
+
     @include font($size: $t4-text, $color: $primary-text-clr);
+
     text-align: left;
     line-height: 22px;
     transition: all 0.2s linear;
     cursor: pointer;
+
+    // Rounded like Bootstrap 6 menu items, so the hover sits inside the menu's rounded corners.
+    border-radius: var(--menu-item-border-radius);
+
     &:hover {
       background-color: $grey-lighter-clr;
     }
+
     span {
       svg {
         width: 14px;
       }
     }
   }
+
   button {
     width: 100%;
     padding: 0;
     border: none;
+    border-radius: var(--menu-item-border-radius);
     background: transparent;
+
     &:hover {
       background: $grey-lighter-clr;
     }
@@ -567,7 +709,12 @@
   .lazy-row-actions-loading-bar {
     height: 22px;
     border-radius: $radius-4;
-    background: linear-gradient(90deg, $grey-lighter-clr 25%, $grey-light-clr 50%, $grey-lighter-clr 75%);
+    background: linear-gradient(
+      90deg,
+      $grey-lighter-clr 25%,
+      $grey-light-clr 50%,
+      $grey-lighter-clr 75%
+    );
     background-size: 200% 100%;
     animation: lazy-row-actions-shimmer 1.2s ease-in-out infinite;
   }
@@ -577,6 +724,7 @@
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
   }
@@ -590,7 +738,7 @@
   position: fixed;
   inset: 0;
   z-index: 1055;
-  background-color: rgba(0, 0, 0, 0.3);
+  background-color: rgb(0 0 0 / 30%);
   display: flex;
   align-items: center;
   justify-content: center;

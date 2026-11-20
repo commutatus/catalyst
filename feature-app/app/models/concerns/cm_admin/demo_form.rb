@@ -7,7 +7,7 @@ module CmAdmin
     included do
       cm_admin do
         actions only: []
-        mcp_actions
+        mcp_actions only: %i[list get aggregate create update]
         icon_name "fa fa-database"
         description "Demo forms for testing all cm-admin field types and features."
 
@@ -18,6 +18,7 @@ module CmAdmin
           filter %i[name], :search, placeholder: "Search"
           filter :status, :multi_select, helper_method: :select_options_for_demo_form_status
           filter :user_id, :single_select, helper_method: :select_options_for_user
+          filter :email, :string, placeholder: "Search email"
           filter :age, :range, placeholder: "Form Age"
           filter :created_at, :date, placeholder: "Created at"
           filter :updated_at, :date, placeholder: "Updated at"
@@ -36,8 +37,11 @@ module CmAdmin
               field :name
               field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
               field :age, field_type: :integer
-              field :price, field_type: :decimal, display_if: ->(demo_form) { demo_form.is_active? }
+              field :price, field_type: :decimal, display_if: lambda(&:is_active?)
+              field :budget, field_type: :money
               field :currency_name
+              field :short_code, field_type: :association, association_name: "currency", association_type: "belongs_to",
+                label: "Currency Code"
               field :tag_names
               field :category_names
               field :birth_date, field_type: :date, format: "%d-%m-%Y"
@@ -55,78 +59,175 @@ module CmAdmin
               field :theme_color
             end
 
-            cm_section "Active Section", display_if: ->(demo_form) { demo_form.is_active? } do
+            cm_section "Constants" do
+              nested_form_field :constant_maps do
+                field :name, field_type: :association, association_name: "constant", association_type: "belongs_to"
+              end
+            end
+
+            cm_section "Active Section", display_if: lambda(&:is_active?) do
               field :is_active
             end
           end
 
-          tab :constant_maps, "constant_maps", display_if: ->(demo_form) { demo_form.is_active? } do
-          end
+          tab :constant_maps, "constant_maps", display_if: lambda(&:is_active?)
         end
 
         cm_new page_title: "Add Demo Form", page_description: "Enter all details to add Demo Form" do
-          cm_section "Details" do
-            form_field :name, input_type: :string, placeholder: "Enter form name", helper_text: "The name should be unique", is_required: true
-            form_field :age, input_type: :integer, placeholder: "Enter age", helper_text: "Must be a positive number", is_required: true
-            form_field :price, input_type: :decimal, placeholder: "Enter price", helper_text: "Price in USD"
-            form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: "Select currency"
-            form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: "Select tags"
-            form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
-            form_field :birth_date, input_type: :date, placeholder: "Select birth date"
-            form_field :last_login_at, input_type: :date_time, placeholder: "Select date and time"
-            form_field :description, input_type: :text, placeholder: "Enter description", helper_text: "Provide detailed description"
-            form_field :is_active, input_type: :switch, default_value: true
-            form_field :is_featured, input_type: :check_box
-            form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
-            form_field :content, input_type: :rich_text, placeholder: "Enter rich content"
-            form_field :image, input_type: :single_file_upload, image_preview: true
-            form_field :documents, input_type: :multi_file_upload
-            form_field :form_url, placeholder: "https://example.com", helper_text: "Must be a valid URL"
-            form_field :email, input_type: :email, placeholder: "user@example.com", helper_text: "Enter a valid email address"
-            form_field :phone, input_type: :phone, placeholder: "+1 234 567 8900", helper_text: "Include country code"
-            form_field :theme_color, input_type: :color_picker, placeholder: "#000000", helper_text: "Pick a theme color"
-            form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
-            form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status, default_value: "draft"
+          step "Details" do
+            cm_section "Details" do
+              form_field :name, input_type: :string, placeholder: "Enter form name", helper_text: "The name should be unique", is_required: true
+              form_field :age, input_type: :integer, placeholder: "Enter age", helper_text: "Must be a positive number", is_required: true
+              form_field :price, input_type: :decimal, placeholder: "Enter price", helper_text: "Price in USD"
+              form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: "Select currency"
+            end
+          end
+
+          step "Attributes" do
+            cm_section "Attributes" do
+              form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: "Select tags"
+              form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
+            end
+          end
+
+          step "Timeline" do
+            cm_section "Timeline" do
+              form_field :birth_date, input_type: :date, placeholder: "Select birth date"
+              form_field :last_login_at, input_type: :date_time, placeholder: "Select date and time"
+            end
+          end
+
+          step "Content" do
+            cm_section "Content" do
+              form_field :description, input_type: :text, placeholder: "Enter description", helper_text: "Provide detailed description"
+              form_field :content, input_type: :rich_text, placeholder: "Enter rich content"
+            end
+          end
+
+          step "Media" do
+            cm_section "Media" do
+              form_field :image, input_type: :single_file_upload, image_preview: true
+              form_field :documents, input_type: :multi_file_upload
+            end
+          end
+
+          step "Settings" do
+            cm_section "Settings" do
+              form_field :is_active, input_type: :switch, default_value: ->(record) { record.age < 18 }
+              form_field :is_featured, input_type: :check_box
+              form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
+              form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
+              form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status, default_value: "draft"
+            end
+          end
+
+          step "Constants" do
+            cm_section "Constants" do
+              nested_form_field :constant_maps, submit_text: "+ Add constant" do
+                form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_constant
+              end
+            end
+          end
+
+          step "Contact" do
+            cm_section "Contact" do
+              form_field :form_url, placeholder: "https://example.com", helper_text: "Must be a valid URL"
+              form_field :email, input_type: :email, placeholder: "user@example.com", helper_text: "Enter a valid email address"
+              form_field :phone, input_type: :phone, placeholder: "+1 234 567 8900", helper_text: "Include country code"
+              form_field :theme_color, input_type: :color_picker, placeholder: "#000000", helper_text: "Pick a theme color"
+            end
+          end
+
+          cm_section "Constant Maps" do
+            nested_form_field :constant_maps, submit_text: "+ Add Constant Map", display_type: :card do
+              form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_tag, label: "Constant"
+              form_field :file, input_type: :single_file_upload
+            end
           end
         end
 
         cm_edit page_title: "Edit Demo Form", page_description: "Enter all details to edit Demo Form" do
-          cm_section "Details" do
-            form_field :name, input_type: :string, placeholder: "Enter form name", helper_text: "The name should be unique", is_required: true
-            form_field :age, input_type: :integer, placeholder: "Enter age", helper_text: "Must be a positive number", is_required: true
-            form_field :price, input_type: :decimal, placeholder: "Enter price", helper_text: "Price in USD"
-            form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: "Select currency"
-            form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: "Select tags"
-            form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
-            form_field :birth_date, input_type: :date, placeholder: "Select birth date"
-            form_field :last_login_at, input_type: :date_time, placeholder: "Select date and time"
-            form_field :is_active, input_type: :switch
-            form_field :is_featured, input_type: :check_box
-            form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
-            form_field :content, input_type: :rich_text, placeholder: "Enter rich content"
-            form_field :image, input_type: :single_file_upload, image_preview: true
-            form_field :documents, input_type: :multi_file_upload
-            form_field :form_url, placeholder: "https://example.com", helper_text: "Must be a valid URL"
-            form_field :email, input_type: :email, placeholder: "user@example.com", helper_text: "Enter a valid email address"
-            form_field :phone, input_type: :phone, placeholder: "+1 234 567 8900", helper_text: "Include country code"
-            form_field :theme_color, input_type: :color_picker, placeholder: "#000000", helper_text: "Pick a theme color"
-            form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
-            form_field :description, input_type: :text, display_if: ->(demo_form) { demo_form.is_active? }
-            form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status
+          step "Details" do
+            cm_section "Details" do
+              form_field :name, input_type: :string, placeholder: "Enter form name", helper_text: "The name should be unique", is_required: true
+              form_field :age, input_type: :integer, placeholder: "Enter age", helper_text: "Must be a positive number", is_required: true
+              form_field :price, input_type: :decimal, placeholder: "Enter price", helper_text: "Price in USD"
+              form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: "Select currency"
+            end
           end
 
-          cm_section "Field Parameter Examples" do
-            form_field :status, input_type: :single_select,
-              collection: [%w[Draft draft], %w[Published published], %w[Rejected rejected], %w[Archived archived]],
-              label: "Status (via collection)"
-            form_field :name, input_type: :string, disabled: lambda(&:is_featured?),
-              html_attrs: {"data-custom-attr" => "test-value"}, col_size: 6,
-              label: "Name (disabled when featured)"
-            form_field :preference, input_type: :radio_button_group,
-              collection: [["Option A", "option_a"], ["Option B", "option_b"]],
-              header_html_attrs: {class: "btn btn-outline-primary btn-sm"}
-            form_field :renewal_date, input_type: :date, label: "Renewal date (default year selector)",
-              html_attrs: {data: {default_year_selector: true}}
+          step "Attributes" do
+            cm_section "Attributes" do
+              form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: "Select tags"
+              form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
+            end
+          end
+
+          step "Timeline" do
+            cm_section "Timeline" do
+              form_field :birth_date, input_type: :date, placeholder: "Select birth date"
+              form_field :last_login_at, input_type: :date_time, placeholder: "Select date and time"
+            end
+          end
+
+          step "Content & Media" do
+            cm_section "Content & Media" do
+              form_field :description, input_type: :text, display_if: lambda(&:is_active?)
+              form_field :content, input_type: :rich_text, placeholder: "Enter rich content"
+              form_field :image, input_type: :single_file_upload, image_preview: true
+              form_field :documents, input_type: :multi_file_upload
+            end
+          end
+
+          step "Settings" do
+            cm_section "Settings" do
+              form_field :is_active, input_type: :switch
+              form_field :is_featured, input_type: :check_box
+              form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
+              form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
+              form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status
+            end
+          end
+
+          step "Constants" do
+            cm_section "Constants" do
+              nested_form_field :constant_maps, submit_text: "+ Add constant" do
+                form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_constant
+                form_field :file, input_type: :single_file_upload
+              end
+            end
+          end
+
+          step "Contact" do
+            cm_section "Contact" do
+              form_field :form_url, placeholder: "https://example.com", helper_text: "Must be a valid URL"
+              form_field :email, input_type: :email, placeholder: "user@example.com", helper_text: "Enter a valid email address"
+              form_field :phone, input_type: :phone, placeholder: "+1 234 567 8900", helper_text: "Include country code"
+              form_field :theme_color, input_type: :color_picker, placeholder: "#000000", helper_text: "Pick a theme color"
+            end
+          end
+
+          step "Field Parameter Examples" do
+            cm_section "Field Parameter Examples" do
+              form_field :status, input_type: :single_select,
+                collection: [%w[Draft draft], %w[Published published], %w[Rejected rejected], %w[Archived archived]],
+                label: "Status (via collection)"
+              form_field :name, input_type: :string, disabled: lambda(&:is_featured?),
+                html_attrs: {"data-custom-attr" => "test-value"}, col_size: 6,
+                label: "Name (disabled when featured)"
+              form_field :preference, input_type: :radio_button_group,
+                collection: [["Option A", "option_a"], ["Option B", "option_b"]],
+                header_html_attrs: {class: "btn btn-outline-primary btn-sm"}
+              form_field :renewal_date, input_type: :date, label: "Renewal date (default year selector)",
+                html_attrs: {data: {default_year_selector: true}}
+            end
+          end
+
+          cm_section "Constant Maps" do
+            nested_form_field :constant_maps, submit_text: "+ Add Constant Map", display_type: :card do
+              form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_tag, label: "Constant"
+              form_field :file, input_type: :single_file_upload
+            end
           end
         end
 
@@ -292,7 +393,12 @@ module CmAdmin
 
         bulk_action name: "bulk_status_update", display_name: "Update Status",
           icon_name: "fa-light fa-arrow-progress", display_type: :form_modal,
-          execution_mode: :bulk,
+          success_message: lambda { |records|
+            {body: "#{records.size} demo form(s) were updated with the selected status."}
+          },
+          error_message: lambda { |records|
+            {body: "#{records.size} demo form(s) failed to update with the selected status."}
+          },
           modal_configuration: {title: "Select Status", confirmation_text: "Submit"} do
           form do
             cm_section "" do

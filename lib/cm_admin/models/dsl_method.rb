@@ -31,6 +31,9 @@ module CmAdmin
       # @param page_title [String] the title of page
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
+      # @param show_on_index [Boolean] adds a button linking to this dashboard to the index page's top bar,
+      #   labelled with +display_name+ and drawn with +icon_name+, with the other index actions.
+      #   Shown only to users allowed to open the dashboard.
       #
       # @example Single dashboard page
       #  cm_dashboard do
@@ -68,7 +71,14 @@ module CmAdmin
       #  cm_dashboard :dashboard_admin, display_name: 'Admin Dashboard' do
       #    # ... dashboard configuration
       #  end
-      def cm_dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil)
+      #
+      # @example A dashboard button on the index page
+      #  cm_dashboard :dashboard_user, display_name: 'Dashboard', icon_name: 'fa-solid fa-chart-line', show_on_index: true do
+      #    # ... dashboard configuration
+      #  end
+      def cm_dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil,
+        show_on_index: false)
+        show_on_index = valid_show_on_index(show_on_index)
         @current_action = CmAdmin::Models::Action.find_by(self, name: name.to_s)
 
         unless @current_action
@@ -84,6 +94,7 @@ module CmAdmin
 
         page_title ||= display_name || "#{ar_model.model_name.plural.titleize} Dashboard"
         @current_action.set_values(display_name, page_title, page_description, partial)
+        @current_action.show_on_index = show_on_index
         yield
       end
 
@@ -292,8 +303,13 @@ module CmAdmin
       #    end
       #  end
       def row(display_if: nil, html_attrs: nil, &)
-        @available_fields[@current_action.name.to_sym] ||= []
-        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Row.new(@current_action, self, display_if, html_attrs, &)
+        row = CmAdmin::Models::Row.new(@current_action, self, display_if, html_attrs, &)
+        if @current_step
+          @current_step.entities << row
+        else
+          @available_fields[@current_action.name.to_sym] ||= []
+          @available_fields[@current_action.name.to_sym] << row
+        end
       end
 
       # Create a new section on page or form.
@@ -307,9 +323,28 @@ module CmAdmin
       #    field :title, input_type: :string
       #  end
       def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &)
-        @available_fields[@current_action.name.to_sym] ||= []
-        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, self, display_if, html_attrs,
+        section = CmAdmin::Models::Section.new(section_name, @current_action, self, display_if, html_attrs,
           col_size, partial, dynamic_fields, &)
+        if @current_step
+          @current_step.entities << section
+        else
+          @available_fields[@current_action.name.to_sym] ||= []
+          @available_fields[@current_action.name.to_sym] << section
+        end
+      end
+
+      def step(name, &)
+        raise ArgumentError, "Step blocks can be used only with new or edit actions" unless %w[new edit].include?(@current_action&.name)
+
+        current_step = CmAdmin::Models::Step.new(name, current_action: @current_action, cm_model: self)
+        @current_action.steps << current_step
+        previous_step = @current_step
+        @current_step = current_step
+        begin
+          instance_eval(&)
+        ensure
+          @current_step = previous_step
+        end
       end
 
       # @deprecated Use {#cm_section} instead of this method
@@ -353,9 +388,7 @@ module CmAdmin
 
         if duplicate_columns.size.positive?
           duplicate_columns.each do |column|
-            if options[:field_type].to_s != "association"
-              terminate = true
-            elsif options[:field_type].to_s == "association" && column.association_name.to_s == options[:association_name].to_s
+            if options[:field_type].to_s != "association" || column.association_name.to_s == options[:association_name].to_s
               terminate = true
             end
           end
@@ -470,6 +503,8 @@ module CmAdmin
           success_message:, error_message:, &
         )
 
+        @action.group_name = group_name if group_name.present?
+
         if @current_group
           @action.group_name = @current_group[:name]
           @action.group_icon_name = @current_group[:icon_name]
@@ -552,7 +587,7 @@ module CmAdmin
 
       # Create a new filter for model
       # @param db_column_name [String] the name of column
-      # @param filter_type [String] the type of filter, +:date+, +:multi_select+, +:range+, +:search+, +:single_select+
+      # @param filter_type [String] the type of filter, +:date+, +:multi_select+, +:range+, +:search+, +:single_select+, +:string+
       # @param placeholder [String] the placeholder of filter
       # @param helper_method [String] the helper method for filter, should be defined in custom_helper.rb file
       # @param filter_with [Symbol] filter with scope name on model
@@ -566,6 +601,7 @@ module CmAdmin
       #  filter('status', :single_select, collection: ['draft', 'published'])
       #  filter('status', :multi_select,  helper_method: 'status_collection')
       #  filter('age', :range)
+      #  filter('email', :string)
       # @example Creating a filter with default value lambda
       #  filter('status', :single_select, collection: ['draft', 'published'], default_value: -> { 'draft' })
       #  filter('category', :multi_select, collection: ['A', 'B', 'C'], default_value: -> { ['A', 'B'] })
@@ -675,6 +711,12 @@ module CmAdmin
       end
 
       private
+
+      def valid_show_on_index(value)
+        return value if [nil, true, false].include?(value)
+
+        raise ArgumentError, "show_on_index must be true or false, got #{value.inspect}"
+      end
 
       def generate_update_action(name, path, verb, redirect_to, route_type, success_message, error_message, &)
         return unless block_given?

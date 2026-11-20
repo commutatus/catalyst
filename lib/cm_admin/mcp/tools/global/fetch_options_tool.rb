@@ -2,37 +2,74 @@ module CmAdmin
   module Mcp
     module Tools
       module Global
-        module FetchOptionsTool
-          module_function
-
-          def build
-            ::MCP::Tool.define(
-              name: "fetch_options",
-              description: "Fetch options for a select field or filter given its helper method name.",
-              input_schema: {
-                "type" => "object",
-                "properties" => {
-                  "helper_method" => {"type" => "string", "description" => "The helper method name (e.g., select_options_for_currency)"},
-                  "model_name" => {"type" => "string", "description" => "Optional: model name (e.g., User, DemoForm)"},
-                  "context" => {"type" => "object", "description" => "Optional: record-like context for parent-dependent helpers"}
-                },
-                "required" => ["helper_method"]
-              },
-              annotations: {read_only_hint: true, idempotent_hint: true}
-            ) do |server_context: nil, **args|
-              _ = server_context
-              args = args.transform_keys(&:to_s)
-              options = ModelResolver.lookup_options(args["helper_method"], args["model_name"], args["context"])
-              payload = {
-                helper_method: args["helper_method"],
-                options: options.map { |k, v| {"label" => k, "value" => v} }
+        class FetchOptionsTool < Base
+          tool_name "fetch_options"
+          description "Fetch options for a select field or filter given its helper method name."
+          input_schema({
+            type: "object",
+            properties: {
+              helper_method: {type: "string", description: "The helper method name (e.g., select_options_for_currency)"},
+              context: {type: "object", description: "Optional: record-like context for parent-dependent helpers"}
+            },
+            required: ["helper_method"]
+          })
+          output_schema({
+            "type" => "object",
+            "properties" => {
+              "helper_method" => {"type" => "string"},
+              "options" => {
+                "type" => "array",
+                "items" => {
+                  "type" => "object",
+                  "properties" => {"label" => {"type" => "string"}, "value" => {"type" => "string"}},
+                  "required" => %w[label value]
+                }
               }
-              ::MCP::Tool::Response.new([{type: "text", text: payload.to_json}], structured_content: payload)
+            },
+            "required" => %w[helper_method options]
+          })
+          annotations read_only_hint: true, idempotent_hint: true
+
+          class << self
+            def perform(args, _server_context)
+              options = lookup_options(args["helper_method"], args["context"])
+              {
+                helper_method: args["helper_method"],
+                options: options.map { |option| option_pair(option) }
+              }
+            end
+
+            private
+
+            def option_pair(option)
+              label, value = option.is_a?(Array) ? option : [option, option]
+              {"label" => label.to_s, "value" => value.to_s}
+            end
+
+            def lookup_options(helper_method, context = nil)
+              return [] unless ::Current.user.try(:cm_role)
+
+              sym = helper_method.to_sym
+              return [] unless ::CmAdmin::CustomHelper.method_defined?(sym)
+
+              record = build_context_record(context)
+              helper = build_helper_context
+              record ? helper.send(sym, record) : helper.send(sym)
             rescue => e
-              ::MCP::Tool::Response.new(
-                [{type: "text", text: {error: e.class.to_s, message: e.message}.to_json}],
-                error: true
-              )
+              Rails.logger.error "[mcp] lookup_options error for #{helper_method}: #{e.message}"
+              []
+            end
+
+            def build_context_record(context)
+              return nil if context.blank?
+
+              OpenStruct.new(context.is_a?(Hash) ? context : context.to_h)
+            end
+
+            def build_helper_context
+              helper = Object.new.extend(::CmAdmin::CustomHelper)
+              helper.define_singleton_method(:params) { ActionController::Parameters.new }
+              helper
             end
           end
         end

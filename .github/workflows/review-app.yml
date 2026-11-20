@@ -6,7 +6,7 @@ name: Review app
 # The Fly app is cm-admin-pr-<number> (also on its fly.dev URL); the custom domain reaches it through the
 # cm-admin-review-router app over Flycast (see feature-app/review-router), which must already be set up.
 #
-# Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, and variables FLY_ORG and NEON_PROJECT_ID.
+# Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, CATALYST_AI_OPENROUTER_API_KEY and variables FLY_ORG and NEON_PROJECT_ID.
 # Reviewers are the users in feature-app/db/seeds/review.rb; they sign in with an emailed OTP.
 # PRs from forks and from Dependabot get no Actions secrets, so they are skipped.
 
@@ -75,10 +75,12 @@ jobs:
           # Direct (unpooled) URL: PgBouncer's transaction mode breaks prepared statements and migration locks.
           DATABASE_URL: ${{ steps.neon.outputs.db_url }}
           POSTMARK_API_TOKEN: ${{ secrets.POSTMARK_API_TOKEN }}
+          CATALYST_AI_OPENROUTER_API_KEY: ${{ secrets.CATALYST_AI_OPENROUTER_API_KEY }}
         run: |
           {
             echo "DATABASE_URL=$DATABASE_URL"
             echo "POSTMARK_API_TOKEN=$POSTMARK_API_TOKEN"
+            echo "CATALYST_AI_OPENROUTER_API_KEY=$CATALYST_AI_OPENROUTER_API_KEY"
             echo "APP_HOST=$APP_DOMAIN"
             # Generated once per app so sessions survive redeploys.
             if ! flyctl secrets list --app "$FLY_APP" --json | jq -e 'any(.[]; .name == "SECRET_KEY_BASE")' > /dev/null; then
@@ -86,10 +88,44 @@ jobs:
             fi
           } | flyctl secrets import --stage --app "$FLY_APP"
 
+      # Retried: the remote builder's push to Fly's internal registry occasionally flakes
+      # ("dial tcp [fdaa::3]:5000: connect: connection refused") and a rerun lands on a healthy path.
       - name: Deploy
         run: |
-          flyctl deploy . --config feature-app/fly.review.toml --app "$FLY_APP" \
-            --remote-only --ha=false --wait-timeout 10m
+          for attempt in 1 2 3; do
+            flyctl deploy . --config feature-app/fly.review.toml --app "$FLY_APP" \
+              --remote-only --ha=false --wait-timeout 10m && break
+            [ "$attempt" -lt 3 ] || exit 1
+            echo "Deploy attempt $attempt failed; retrying in 30s"
+            sleep 30
+          done
+
+      - name: Set up CORS for direct uploads to the Tigris bucket
+        shell: bash
+        run: |
+          machine=$(flyctl machine list --app "$FLY_APP" --json | jq -r '.[0].id')
+          for _ in {1..12}; do
+            flyctl machine start "$machine" --app "$FLY_APP" && break
+            sleep 10
+          done
+          flyctl machine wait "$machine" --app "$FLY_APP" --state started --wait-timeout 2m
+
+          bucket_env=$(flyctl ssh console --app "$FLY_APP" --machine "$machine" --quiet \
+            -C "printenv AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_ENDPOINT_URL_S3 BUCKET_NAME" | tr -d '\r')
+          { read -r access_key; read -r secret_key; read -r endpoint; read -r bucket; } <<< "$bucket_env"
+          echo "::add-mask::$access_key"
+          echo "::add-mask::$secret_key"
+
+          cors=$(jq -n --arg app "https://$APP_DOMAIN" --arg fly "https://$FLY_APP.fly.dev" '{CORSRules: [{
+            AllowedOrigins: [$app, $fly],
+            AllowedMethods: ["GET", "HEAD", "PUT", "POST"],
+            AllowedHeaders: ["*"],
+            ExposeHeaders: ["ETag"],
+            MaxAgeSeconds: 3600
+          }]}')
+          AWS_ACCESS_KEY_ID="$access_key" AWS_SECRET_ACCESS_KEY="$secret_key" \
+            aws s3api put-bucket-cors --endpoint-url "$endpoint" --region auto \
+            --bucket "$bucket" --cors-configuration "$cors"
 
       # After the deploy: on an app with no IPs yet, the first deploy only adds public ones.
       - name: Allocate Flycast address for the router
@@ -107,6 +143,7 @@ jobs:
             const body = [
               marker,
               `**Review app:** ${url}`,
+              `**Component previews (Lookbook):** ${url}/lookbook`,
               '',
               `Deployed \`${context.payload.pull_request.head.sha.slice(0, 7)}\`. Sign in with your email (it must be listed in \`feature-app/db/seeds/review.rb\`); a one-time code is emailed to you.`,
               'The app sleeps when idle, so the first request after a while can take a few seconds. Emails from this app are really sent.',

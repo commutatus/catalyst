@@ -1,5 +1,6 @@
 - turbo_frame = local_assigns[:turbo_frame].presence || 'index_records'
-- link = pagy_link_proc(pagy, link_extra: "data-turbo-frame='#{turbo_frame}' data-turbo-action='advance'")
+- turbo_action = " data-turbo-action='advance'" unless turbo_frame.to_s.start_with?('dashboard_widget_')
+- link = pagy_link_proc(pagy, link_extra: "data-turbo-frame='#{turbo_frame}'#{turbo_action}")
 
 nav.pagination-actions role="navigation" aria-label="pager"
 

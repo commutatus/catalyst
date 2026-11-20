@@ -1,17 +1,20 @@
 CmAdmin.configure do |config|
   # Sets the default layout to be used for admin
   config.layout = "admin"
-  config.included_models = [Constant, User, CmRole, DemoForm, CmPlatformSetting, CmSupportTicket, CmCronJob, CmCronJobLog, ApiToken, CmPrompt,
-    CtFileExport, CtFileImport]
+  config.included_models = [Constant, User, CmRole, DemoForm, LeaveRequest, LeaveType, Holiday,
+    EmployeeLeaveBalance, CompensatoryLeaveCredit, BlogPost, BlogCategory, CmPlatformSetting, CmSupportTicket, CmCronJob,
+    CmCronJobLog, ApiToken, CmPrompt, CtFileExport, CtFileImport, Job, JobApplication]
   config.project_name = Rails.configuration.x.project_settings.name
   config.auth_method = :otp
   config.use_catalyst_otp = true
   config.mcp_enabled = true
+  config.count_threshold = Rails.env.test? ? nil : 5
   config.mcp_system_prompt = <<~PROMPT
     You are reading records from the cm-admin feature test platform via MCP tools.
 
     Project structure:
-    - User — platform users. `cm_role_id` references the user's current role.
+    - User — platform users. `cm_role_id` references the user's current role;
+      users with the Employee role own leave requests, balances, and credits.
     - CmRole — roles that gate permissions across the admin UI and MCP tools.
     - CmSupportTicket — support requests raised by users.
     - CmCronJob / CmCronJobLog — scheduled jobs and their execution logs.
@@ -20,6 +23,13 @@ CmAdmin.configure do |config|
     - CmPlatformSetting — global platform configuration; usually a single row.
     - CmPrompt — prompt templates. The `content` field may be large; request
       only the fields you need when listing.
+    - LeaveRequest, LeaveType, EmployeeLeaveBalance, and CompensatoryLeaveCredit —
+      leave-management records used to exercise admin workflows.
+    - BlogPost / BlogCategory — blog records with draft/published/archived
+      lifecycle actions used to exercise custom actions and filters.
+    - Holiday — holiday dates excluded from leave duration calculations.
+    - Job / JobApplication — job listings with questions, and applications
+      submitted by users with an answer to each job question.
     - DemoForm / Constant — demo/test models, not production data.
 
     Best practices:

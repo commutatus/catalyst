@@ -17,31 +17,78 @@ export const truncateUploadFileName = (fileName) => {
     : fileName;
 };
 
-export const isPreviewableImage = (fileName) => {
-  const allowExtention = ".jpg,.bmp,.gif,.png";
-  const extention = fileName
-    .substring(fileName.lastIndexOf(".") + 1)
-    .toLowerCase();
-  return allowExtention.indexOf(extention) > -1;
+const PREVIEWABLE_EXTENSIONS = new Set([
+  "jpg", "jpeg", "png", "gif", "bmp", "webp", "svg", "avif", "tif", "tiff", "ico",
+]);
+
+const FILE_TYPE_ICONS = {
+  pdf: "fa-file-pdf",
+  doc: "fa-file-word", docx: "fa-file-word", rtf: "fa-file-word", odt: "fa-file-word",
+  xls: "fa-file-excel", xlsx: "fa-file-excel", csv: "fa-file-csv", ods: "fa-file-excel",
+  ppt: "fa-file-powerpoint", pptx: "fa-file-powerpoint",
+  zip: "fa-file-zipper", rar: "fa-file-zipper", "7z": "fa-file-zipper", tar: "fa-file-zipper", gz: "fa-file-zipper",
+  mp4: "fa-file-video", mov: "fa-file-video", avi: "fa-file-video", mkv: "fa-file-video", webm: "fa-file-video",
+  mp3: "fa-file-audio", wav: "fa-file-audio", ogg: "fa-file-audio", flac: "fa-file-audio",
+  txt: "fa-file-lines", md: "fa-file-lines", log: "fa-file-lines",
 };
 
-export const buildPreviewImageElement = (file) => {
-  const img = document.createElement("img");
-  img.setAttribute("height", "50");
-  img.setAttribute("width", "50");
-  img.className = "rounded";
+export const fileExtension = (fileName) =>
+  fileName.substring(fileName.lastIndexOf(".") + 1).toLowerCase();
 
+export const fileTypeIconClass = (fileName) =>
+  `fa-regular ${FILE_TYPE_ICONS[fileExtension(fileName)] || "fa-file"}`;
+
+export const isPreviewableImage = (fileName) =>
+  PREVIEWABLE_EXTENSIONS.has(fileExtension(fileName));
+
+export const buildFilePreviewElement = (file) => {
   if (isPreviewableImage(file.name)) {
+    const img = document.createElement("img");
+    img.setAttribute("height", "50");
+    img.setAttribute("width", "50");
+    img.className = "rounded";
+
     try {
       img.src = URL.createObjectURL(file);
     } catch (_e) {
       img.src = DEFAULT_PREVIEW_IMAGE_SRC;
     }
-  } else {
-    img.src = DEFAULT_PREVIEW_IMAGE_SRC;
+    return img;
   }
 
-  return img;
+  const icon = document.createElement("i");
+  icon.className = `cm-upload-file-icon ${fileTypeIconClass(file.name)}`;
+  return icon;
+};
+
+export const formatFileSize = (bytes) => {
+  if (!bytes && bytes !== 0) return "";
+  const units = ["B", "KB", "MB", "GB"];
+  let size = bytes;
+  let unitIndex = 0;
+  while (size >= 1024 && unitIndex < units.length - 1) {
+    size /= 1024;
+    unitIndex += 1;
+  }
+  const display = size < 10 && unitIndex > 0 ? size.toFixed(1) : Math.round(size);
+  return `${display} ${units[unitIndex]}`;
+};
+
+export const buildUploadFileInfoElement = (file) => {
+  const info = document.createElement("div");
+  info.className = "cm-upload-file-info";
+
+  const fileNameSpan = document.createElement("span");
+  fileNameSpan.className = "btn-link";
+  fileNameSpan.textContent = truncateUploadFileName(file.name);
+  info.appendChild(fileNameSpan);
+
+  const fileSizeSpan = document.createElement("span");
+  fileSizeSpan.className = "cm-upload-file-size";
+  fileSizeSpan.textContent = formatFileSize(file.size);
+  info.appendChild(fileSizeSpan);
+
+  return info;
 };
 
 export const buildRemoveButtonElement = ({ action, iconClass }) => {
@@ -69,6 +116,90 @@ export const buildDestroyAttachmentWrapper = ({
   if (attachmentName) destroyWrapper.dataset.attachmentName = attachmentName;
   if (arId) destroyWrapper.dataset.arId = String(arId);
   return destroyWrapper;
+};
+
+export const buildDestroyAttachmentInput = (arId) => {
+  const hiddenInput = document.createElement("input");
+  hiddenInput.type = "hidden";
+  hiddenInput.name = ATTACHMENT_DESTROY_IDS_INPUT_NAME;
+  hiddenInput.value = arId;
+  return hiddenInput;
+};
+
+export const buildUploadProgressElement = () => {
+  const progress = document.createElement("div");
+  progress.className = "cm-upload-progress";
+
+  const bar = document.createElement("div");
+  bar.className = "cm-upload-progress-bar";
+
+  const fill = document.createElement("div");
+  fill.className = "cm-upload-progress-fill";
+  bar.appendChild(fill);
+  progress.appendChild(bar);
+
+  const status = document.createElement("div");
+  status.className = "cm-upload-progress-status";
+
+  const icon = document.createElement("i");
+  icon.className = "cm-upload-progress-icon";
+  status.appendChild(icon);
+
+  const label = document.createElement("span");
+  label.className = "cm-upload-progress-label";
+  label.textContent = "0%";
+  status.appendChild(label);
+
+  progress.appendChild(status);
+
+  return progress;
+};
+
+export const updateUploadProgress = (progressEl, fraction) => {
+  const percent = Math.round(fraction * 100);
+  const fill = progressEl.querySelector(".cm-upload-progress-fill");
+  if (fill) fill.style.width = `${percent}%`;
+  const label = progressEl.querySelector(".cm-upload-progress-label");
+  if (label) label.textContent = `${percent}%`;
+};
+
+export const markUploadProgressComplete = (progressEl) => {
+  updateUploadProgress(progressEl, 1);
+  progressEl.classList.add("complete");
+  const label = progressEl.querySelector(".cm-upload-progress-label");
+  if (label) label.textContent = "Complete";
+  progressEl
+    .querySelector(".cm-upload-progress-icon")
+    ?.classList.add("fa-regular", "fa-circle-check");
+};
+
+export const markUploadProgressFailed = (progressEl, retryAction) => {
+  progressEl.classList.add("failed");
+  progressEl.title = "Direct upload failed - the file will be sent with the form instead";
+  progressEl.closest(DESTROY_ATTACHMENT_SELECTOR)?.classList.add("upload-failed");
+
+  const label = progressEl.querySelector(".cm-upload-progress-label");
+  if (label) label.textContent = "Failed";
+
+  progressEl
+    .querySelector(".cm-upload-progress-icon")
+    ?.classList.add("fa-solid", "fa-circle-exclamation");
+
+  if (retryAction) {
+    const retryButton = document.createElement("button");
+    retryButton.type = "button";
+    retryButton.className = "cm-upload-progress-retry";
+    retryButton.dataset.action = retryAction;
+    retryButton.title = "Try again";
+
+    const retryIcon = document.createElement("i");
+    retryIcon.className = "fa-solid fa-arrow-rotate-right";
+    retryButton.appendChild(retryIcon);
+
+    progressEl
+      .querySelector(".cm-upload-progress-status")
+      ?.appendChild(retryButton);
+  }
 };
 
 export const handleUploadDragOver = ({ event, labelTarget }) => {

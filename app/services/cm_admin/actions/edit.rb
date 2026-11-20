@@ -2,8 +2,8 @@ module CmAdmin
   module Actions
     class Edit < Base
       def call
-        ar_object = fetch_ar_object(ar_model, params[:id])
-        Result.new(ar_object: prepare_resource(ar_object))
+        prepare_resource(fetch_ar_object(scoped_records_source, params[:id]))
+        render_page { {html: {render: "/cm_admin/main/#{controller.action_name}"}} }
       end
     end
   end

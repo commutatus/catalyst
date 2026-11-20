@@ -4,14 +4,14 @@ tbody
       tr.body-row id="row-#{ar_object.id}"
         - if local_assigns[:bulk_actions].present? || local_assigns[:show_checkboxes]
           td.check-box-space
-            input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
+            input.check.check-sm type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
         - columns.each_with_index do |column, index|
           - if column.display_if.call(Current.user) && column.viewable
             td
               span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.no_wrap ? '' : 'text-ellipsis'}"
                 - if index == 0 && local_assigns[:show_links] && is_show_action_available(local_assigns[:model], ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
-                  - link_field_text = safe_first_column_field_text(ar_object, column) || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
-                  = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object), data: { turbo_frame: "_top" }
+                  - link_field_text = safe_first_column_field_text(ar_object, column) || ct_path(:show, ar_object, ar_object)
+                  = link_to link_field_text, ct_path(:show, ar_object, ar_object), data: { turbo_frame: "_top" }
                 - else
                   = show_field_value(ar_object, column)
                   - if column.field_type == :drawer

@@ -1,0 +1,62 @@
+You are writing the upgrade guide for Catalyst (the cm-admin Rails engine / gem)
+version {VERSION}, released on {DATE}. The previous stable release is {PREV_VERSION}.
+The readers are Rails developers, system admins and AI coding agents. Each of them
+must be able to follow the guide on its own and upgrade a host app without
+reading the gem source.
+
+First decide whether a guide is needed. Set `required` to true ONLY if upgrading
+from {PREV_VERSION} to {VERSION} needs the host app to do something, for example:
+  - a new or changed generator / database migration / rake task to run
+  - breaking changes to the DSL, public Ruby APIs, helpers, routes, controllers,
+    JS controllers, CSS classes, config options or initializers
+  - deprecated or removed APIs, options, generators, field types or settings
+  - structural shifts: renamed or moved tables, models, files, namespaces;
+    changed defaults; new required gems, Ruby/Rails/Node version bumps
+  - new required configuration, credentials, ENV vars, platform settings,
+    `config.included_models` entries, Sidekiq/cron jobs or restarts
+Pure bug fixes, internal refactors, specs, docs and opt-in features that need no
+action are NOT a reason to write a guide. When `required` is false, set
+`guide_markdown` to null.
+
+Set `manual_intervention` to true when a step cannot be applied mechanically
+and needs a human decision: data migrations or backfills, destructive schema
+changes (dropping/renaming columns or tables), changes that depend on the app's
+own code (e.g. custom scopes, overridden views, user table name), a major version
+bump, or anything that risks data loss or downtime. Put a one or two sentence
+plain-text explanation in `manual_intervention_reason`, otherwise null. The
+wrapper script adds the manual intervention admonition itself, do not add one.
+
+`summary` is a one-line plain-text description of what the upgrade requires
+(or why no guide is needed).
+
+When `required` is true, write `guide_markdown` as a Docusaurus Markdown page,
+following the style of the reference guide below:
+  - Start with `# {VERSION}` followed by a short narrative paragraph describing
+    what changed in this release and why it matters for an upgrade.
+  - Then only the sections that apply, in this order:
+    `## Breaking Changes`, `## Required Migration`, `## Deprecations`,
+    `## Configuration Changes`, `## New Features` (only features that need
+    setup), `## Checklist`.
+  - One `###` sub-heading per change. For each change explain what changed, who
+    is affected, and how to upgrade, as numbered, instructional steps
+    (`#### Migration Steps`). Use before/after tables or code blocks for renamed
+    or changed APIs, and give exact, copy-pasteable commands and Ruby/JS/YAML
+    snippets with the real file paths (e.g. `config/initializers/zcm_admin.rb`).
+  - Link generators to the Generators page using the headings provided, e.g.
+    `[Add Bot Transcriptions generator](../reference/generators.md#add-bot-transcriptions-generator)`.
+  - Use `:::warning` for risks (data loss, foreign keys, ordering) and `:::note`
+    for clarifications. Explain how to find affected code where possible
+    (e.g. a `grep` command for a removed method).
+  - End with `## Checklist`: a short numbered list of every action, in order.
+  - The page is compiled as MDX: wrap identifiers, hashes, generics and HTML
+    tags in backticks or code blocks, and never write a bare `{`, `}` or `<`
+    in prose. Only link to documents and headings that appear in the inputs
+    below (the Generators headings, existing upgrade guides, docs diff);
+    broken links fail the docs build.
+  - Only describe changes supported by the inputs below. Never invent generator
+    names, options, commands or file paths; if something is unclear, say what
+    the reader should verify instead of guessing.
+  - Do not add PR links, contributor credits or emojis, and do not wrap the
+    output in code fences.
+
+{SECTIONS}
