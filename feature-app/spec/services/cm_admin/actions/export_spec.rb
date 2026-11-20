@@ -1,0 +1,51 @@
+require "rails_helper"
+
+RSpec.describe CmAdmin::Actions::Export do
+  let(:controller) { CmAdmin::ExportsController.new }
+  let(:user) { FactoryBot.create(:user) }
+  let(:params) { ActionController::Parameters.new(class_name: "DemoForm", url: "/cm_admin/demo_forms") }
+
+  def request_with_referer(referer)
+    ActionDispatch::TestRequest.create.tap do |request|
+      request.env["HTTP_REFERER"] = referer if referer
+    end
+  end
+
+  before do
+    Current.user = user
+    allow(controller).to receive(:request).and_return(request_with_referer("/cm_admin/demo_forms"))
+  end
+
+  after { Current.reset }
+
+  def call
+    described_class.new(action: nil, ar_model: nil, params:, controller:).call
+  end
+
+  it "creates the export and returns a success banner with a redirect" do
+    result = call
+    html = result.formats[:html].call
+
+    expect(html[:redirect_to]).to eq("/cm_admin/demo_forms")
+    banner = html[:banners][:custom_action_success]
+    expect(banner[:header]).to eq("Export Queued")
+    expect(banner[:body]).to include("View the File Export record")
+    expect(CtFileExport.last.exported_by).to eq(user)
+  end
+
+  it "falls back to the file exports index without a referrer" do
+    allow(controller).to receive(:request).and_return(request_with_referer(nil))
+
+    expect(call.formats[:html].call[:redirect_to]).to eq("#{CmAdmin::Engine.mount_path}/ct_file_exports")
+  end
+
+  it "returns an error banner when export creation fails" do
+    allow(CtFileExport).to receive(:create!).and_raise(StandardError, "boom")
+    allow(CmAdmin).to receive(:report_error)
+
+    html = call.formats[:html].call
+
+    expect(html[:banners].keys).to eq([:custom_action_error])
+    expect(html[:banners][:custom_action_error][:header]).to eq("Export Failed")
+  end
+end

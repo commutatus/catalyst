@@ -22,7 +22,7 @@ module CmAdmin
 
           path = "#{CmAdmin::Engine.mount_path}/#{model.name.underscore.pluralize}"
 
-          if policy([:cm_admin, model.name.classify.constantize]).index?
+          if CmAdmin::Authorization.allowed?(model.name, model.ar_model, :index)
             if navigation_type == "sidebar"
               translated_name = translate_name(model.formatted_name.pluralize)
               icon_class = extract_icon_class(model.icon_name)

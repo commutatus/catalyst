@@ -29,7 +29,7 @@ gem "slim"
 gem "sprockets-rails"
 gem "stimulus-rails"
 gem "turbo-rails"
-gem "tzinfo-data", platforms: %i[mingw mswin x64_mingw jruby]
+gem "tzinfo-data", platforms: %i[windows jruby]
 
 group :development, :test do
   gem "byebug"
@@ -37,6 +37,7 @@ group :development, :test do
 
   gem "factory_bot_rails"
   gem "faker"
+  gem "json_schemer"
   gem "rails-controller-testing"
   gem "rspec-rails"
 end

@@ -83,7 +83,7 @@ buttons = [
 if docs_url.to_s.strip.size.positive?
   buttons << {
     type: 'button',
-    text: { type: 'plain_text', text: '📖 Changelog Docs', emoji: true },
+    text: { type: 'plain_text', text: '📖 Release Notes', emoji: true },
     url: docs_url
   }
 end

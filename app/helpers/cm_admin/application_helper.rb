@@ -27,7 +27,7 @@ module CmAdmin
       model_name = recognized_path[:controller].split("/").last.singularize.classify
       action_name = action(recognized_path[:action])
       @policy_model = CmAdmin::Model.find_by(name: model_name)
-      policy([:cm_admin, @policy_model&.name&.constantize]).send(:"#{action_name}?")
+      CmAdmin::Authorization.allowed?(@policy_model&.name, @policy_model&.ar_model, action_name)
     end
 
     def action(action_name)
@@ -125,16 +125,17 @@ module CmAdmin
     end
 
     def is_show_action_available(model, ar_object)
-      return has_valid_policy(ar_object, "show") if ar_object.is_a?(OpenStruct)
-
       cm_action = model && CmAdmin::Models::Action.find_by(model, name: "show")
-      display_action?(action: cm_action, record: ar_object, model: model)
+      model_name = model&.name.presence || @associated_model&.name.presence || @model.name
+      CmAdmin::Authorization.display_action?(model_name, cm_action, ar_object)
     rescue
       false
     end
 
-    def actions_filter(model, ar_object, action_type)
-      model.available_actions.select { |action| action.action_type == action_type && has_valid_policy(ar_object, action.name) }
+    def actions_filter(model, record, action_type, missing: :deny)
+      model.available_actions.select do |action|
+        action.action_type == action_type && CmAdmin::Authorization.allowed?(model.name, record, action.name, missing:)
+      end
     end
 
     def cm_breadcrumb(model, params, ar_object)
@@ -250,18 +251,8 @@ module CmAdmin
     def comment_content_with_downloads(content)
       return content if content.blank?
 
-      html = content.to_s
-
-      html = html.gsub(%r{<action-text-attachment([^>]*)>(.*?)</action-text-attachment>}m) do |attachment_tag|
-        attachment_attrs = ::Regexp.last_match(1)
-        attachment_content = ::Regexp.last_match(2)
-
-        sgid_match = attachment_tag.match(/sgid="([^"]+)"/)
-        next attachment_tag unless sgid_match
-
-        sgid = sgid_match[1]
-        blob = extract_blob_from_sgid(sgid)
-        next attachment_tag unless blob
+      transform_rich_text_attachments(content) do |blob, attachment_tag, attachment_content|
+        next render_video_player(blob) if blob.video?
 
         filename_match = attachment_tag.match(/filename="([^"]+)"/)
         filesize_match = attachment_tag.match(/filesize="(\d+)"/)
@@ -271,8 +262,8 @@ module CmAdmin
 
         download_url = blob.url(disposition: :attachment)
 
-        modified_content = attachment_content.gsub(%r{<figcaption[^>]*>.*?</figcaption>}m) do |_figcaption_tag|
-          new_caption = content_tag(:figcaption, class: "attachment__caption") do
+        attachment_content.gsub(%r{<figcaption[^>]*>.*?</figcaption>}m) do |_figcaption_tag|
+          content_tag(:figcaption, class: "attachment__caption") do
             content_tag(:div, class: "attachment__info") do
               concat(
                 link_to(download_url, class: "attachment__name", title: "Download #{filename}") do
@@ -287,16 +278,36 @@ module CmAdmin
               concat(content_tag(:span, number_to_human_size(filesize), class: "attachment__size"))
             end
           end
-          new_caption
         end
-
-        "<action-text-attachment#{attachment_attrs}>#{modified_content}</action-text-attachment>"
       end
+    end
 
-      html.html_safe
+    def rich_text_content_with_video_player(content)
+      return content if content.blank?
+
+      transform_rich_text_attachments(content) do |blob, _attachment_tag, attachment_content|
+        blob.video? ? render_video_player(blob) : attachment_content
+      end
+    end
+
+    def render_video_player(blob)
+      render CmAdmin::UI::VideoPlayer::Component.new(blob:)
     end
 
     private
+
+    def transform_rich_text_attachments(content)
+      content.to_s.gsub(%r{<action-text-attachment([^>]*)>(.*?)</action-text-attachment>}m) do |attachment_tag|
+        attachment_attrs = ::Regexp.last_match(1)
+        attachment_content = ::Regexp.last_match(2)
+
+        sgid = attachment_tag[/sgid="([^"]+)"/, 1]
+        blob = sgid && extract_blob_from_sgid(sgid)
+        next attachment_tag unless blob
+
+        "<action-text-attachment#{attachment_attrs}>#{yield(blob, attachment_tag, attachment_content)}</action-text-attachment>"
+      end.html_safe
+    end
 
     def extract_blob_from_sgid(sgid)
       attachable = ActionText::Attachable.from_attachable_sgid(sgid)

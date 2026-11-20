@@ -42,8 +42,8 @@ module CmAdmin
         @widgets << CmAdmin::Models::Alert.new(options)
       end
 
-      def chart(field_name, options = {})
-        @widgets << CmAdmin::Models::Chart.new(field_name, options)
+      def chart(field_name, options = {}, &)
+        @widgets << CmAdmin::Models::Chart.new(field_name, options, &)
       end
 
       def metric_card(field_name, options = {}, &)

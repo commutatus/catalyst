@@ -17,9 +17,9 @@ else
   : > "$CONTEXT_DIR/code_diff"
 fi
 
-grep '^### ' docs-site/docs/Generators.md > "$CONTEXT_DIR/generators" || true
+grep '^### ' docs-site/docs/reference/generators.md > "$CONTEXT_DIR/generators" || true
 
-LATEST_GUIDE=$(ls docs-site/docs/5.\ Upgrade\ Guide/v*.md 2>/dev/null | sort -V | tail -n 1 || true)
+LATEST_GUIDE=$(ls docs-site/docs/upgrading/v*.md 2>/dev/null | sort -V | tail -n 1 || true)
 if [ -n "$LATEST_GUIDE" ]; then
   cp "$LATEST_GUIDE" "$CONTEXT_DIR/reference_guide"
 else

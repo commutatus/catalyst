@@ -4,7 +4,7 @@ require "ar_lazy_preload"
 require "view_component"
 require "cm_admin/version"
 require "cm_admin/engine"
-require "cm_admin/scoped_record_lookup"
+require "cm_admin/authorization"
 require "cm_admin/model"
 require "cm_admin/route_helper"
 require "cm_admin/view_helpers"
@@ -19,7 +19,6 @@ require "cm_admin/filter_conditions"
 require "cm_admin/record_relation"
 require "cm_admin/delivery_providers/email"
 require "cm_admin/delivery_providers/gupshup"
-require "rails_charts"
 
 ActiveSupport.on_load(:active_record) do
   ActiveRecord::Relation.include CmAdmin::RecordRelation
@@ -148,11 +147,15 @@ module CmAdmin
     end
 
     def initialize_pending_model(entity)
+      return if CmAdmin::Engine.excluded_process_running?
+
       block = pending_models.delete(entity)
       initialize_model(entity, &block) if block
     end
 
     def initialize_pending_models
+      return if CmAdmin::Engine.excluded_process_running?
+
       initialize_pending_model(pending_models.each_key.first) until pending_models.empty?
     end
 

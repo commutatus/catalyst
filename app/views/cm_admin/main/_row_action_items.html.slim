@@ -1,9 +1,9 @@
 - edit_action = available_actions(cm_model, ar_object, 'edit')
 - destroy_action = available_actions(cm_model, ar_object, 'destroy')
 - custom_actions = available_actions(cm_model, ar_object, 'custom_actions')
-- show_edit = edit_action.present? && display_action?(action: edit_action.first, record: ar_object, model: cm_model)
-- show_destroy = destroy_action.present? && display_action?(action: destroy_action.first, record: ar_object, model: cm_model)
-- grouped_custom_actions = custom_actions.filter { |act| display_action?(action: act, record: ar_object, model: cm_model) }.group_by(&:group_name)
+- show_edit = edit_action.present? && CmAdmin::Authorization.display_action?(cm_model.name, edit_action.first, ar_object)
+- show_destroy = destroy_action.present? && CmAdmin::Authorization.display_action?(cm_model.name, destroy_action.first, ar_object)
+- grouped_custom_actions = custom_actions.filter { |act| CmAdmin::Authorization.display_action?(cm_model.name, act, ar_object) }.group_by(&:group_name)
 - if show_edit
   - if is_kanban_view
     - drawer_fetch_url = "#{CmAdmin::Engine.mount_path}/#{cm_model.name.tableize}/fetch_drawer?ar_object_id=#{ar_object.id}&action_name=edit"

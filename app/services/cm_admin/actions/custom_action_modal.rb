@@ -17,8 +17,7 @@ module CmAdmin
       private
 
       def scoped_model(modal_action)
-        scope_class = "CmAdmin::#{model.name}Policy#{modal_action.name.classify}Scope".safe_constantize
-        scope_class&.new(Current.user, model.name.constantize)&.resolve || model.name.constantize
+        CmAdmin::Authorization.policy_scope(model.name, modal_action.name)
       end
     end
   end

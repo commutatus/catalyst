@@ -84,7 +84,7 @@ jobs:
         run: |
           git config --global user.email "marvin-bot@users.noreply.github.com"
           git config --global user.name "marvin-bot"
-          git add docs-site/docs/Changelog/ docs-site/static/
+          git add docs-site/docs/release-notes/ docs-site/static/
           # Docs-only commit; [skip-tests] stops the Tests workflow re-running the full matrix for it
           git commit -m "docs: update changelog for ${{ inputs.version }} [skip-tests]" || echo "No changes to commit"
           # main may have advanced since checkout; rebase and retry the push to avoid non-fast-forward rejections
@@ -110,7 +110,7 @@ jobs:
           WARNING: ${{ steps.notes.outputs.warning }}
           MIGRATION_COMMANDS: ${{ steps.notes.outputs.migration_commands }}
         run: |
-          DOCS_URL="https://docs.cm-admin.commutatus.com/docs/Changelog/$(date +%Y-%m)"
+          DOCS_URL="https://docs.cm-admin.commutatus.com/docs/release-notes/$(date +%Y-%m)"
           ruby .github/lib/notify_slack_release.rb \
             "$VERSION" \
             "${{ github.repository }}" \

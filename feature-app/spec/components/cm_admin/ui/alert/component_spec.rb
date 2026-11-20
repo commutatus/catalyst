@@ -4,9 +4,9 @@ RSpec.describe CmAdmin::UI::Alert::Component do
   it "renders the banner inside a Bootstrap alert of the given type" do
     render_inline(described_class.new(header: "Saved", body: "All good", type: :success))
 
-    expect(page).to have_css(".alert.theme-success .alert-banner-header", text: "Saved")
-    expect(page).to have_css(".alert-banner-text p", text: "All good")
-    expect(page).to have_css(".alert-banner-icon i.fa-circle-check")
+    expect(page).to have_css(".alert.theme-success > .alert-banner-icon i.fa-circle-check")
+    expect(page).to have_css(".alert.theme-success > .alert-banner-content p.alert-heading", text: "Saved")
+    expect(page).to have_css(".alert-banner-content .alert-banner-text", text: "All good")
   end
 
   it "falls back to the info icon for types without their own icon" do
@@ -34,11 +34,18 @@ RSpec.describe CmAdmin::UI::Alert::Component do
     expect(page).to have_css("div#export-alert.alert.theme-info.mb-3")
   end
 
-  it "renders only the banner body without the wrapper" do
+  it "renders only the alert's icon and content without the wrapper" do
     render_inline(described_class.new(header: "Flash", wrapper: false))
 
     expect(page).to have_no_css(".alert")
-    expect(page).to have_css(".alert-banner-body")
+    expect(page).to have_css(".alert-banner-icon + .alert-banner-content .alert-heading", text: "Flash")
+  end
+
+  it "omits the heading when there is no header" do
+    render_inline(described_class.new(header: nil, body: "Body only"))
+
+    expect(page).to have_no_css(".alert-heading")
+    expect(page).to have_css(".alert .alert-banner-text", text: "Body only")
   end
 
   it "maps Bootstrap 5 light and dark alerts to Bootstrap 6 themes" do

@@ -2,7 +2,8 @@ module CmAdmin
   module CtBotMessage
     extend ActiveSupport::Concern
 
-    ROLE_TAG_COLOR = {user: "cm-badge-blue", assistant: "cm-badge-purple"}.freeze
+    ROLE_TAG_COLOR = {user: "cm-badge-blue", assistant: "cm-badge-purple", system: "cm-badge-gray",
+                      tool: "cm-badge-cyan"}.freeze
     STATUS_TAG_COLOR = {pending: "cm-badge-yellow", success: "cm-badge-green", failed: "cm-badge-red"}.freeze
 
     included do
@@ -16,7 +17,7 @@ module CmAdmin
         cm_index do
           page_title "Catalyst AI Messages"
 
-          eager_load_associations [:rich_text_content, {files_attachments: :blob}]
+          eager_load_associations [:rich_text_content, {attachments_attachments: :blob}]
 
           column :id
           column :title, field_type: :association, association_name: "ct_bot_conversation",
@@ -39,7 +40,7 @@ module CmAdmin
               field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
               field :read, field_type: :boolean
               field :content, field_type: :rich_text
-              field :files, field_type: :attachment
+              field :attachments, field_type: :attachment
               field :total_cost, label: "Total Cost (USD)"
             end
             cm_section "Log Details" do
@@ -49,26 +50,26 @@ module CmAdmin
             end
           end
 
-          tab :cost_trackings, "cost_trackings", associated_model: "cost_trackings",
-            layout_type: "cm_association_index",
-            associated_model_name: "CtCostTracking" do
-            column :id
-            column :provider
-            column :model
-            column :input_tokens, field_type: :integer
-            column :output_tokens, field_type: :integer
-            column :cache_read_tokens, field_type: :integer
-            column :thinking_tokens, field_type: :integer
-            column :total_cost, header: "Total Cost"
-            column :created_at, field_type: :datetime
-          end
-
           tab :transcriptions, "ct_bot_transcriptions", associated_model: "ct_bot_transcriptions",
             layout_type: "cm_association_index" do
             column :id
             column :status, field_type: :badge, badge_class: CmAdmin::CtBotTranscription::STATUS_TAG_COLOR
             column :text
             column :total_cost, field_type: :money, header: "Total Cost"
+            column :created_at, field_type: :datetime
+          end
+
+          tab :cost_trackings, "cost_trackings", associated_model: "ruby_llm_usages",
+            layout_type: "cm_association_index" do
+            column :id
+            column :operation
+            column :provider
+            column :model
+            column :status, field_type: :badge, badge_class: CmAdmin::RubyLlmUsage::STATUS_TAG_COLOR
+            column :input_tokens, field_type: :integer
+            column :output_tokens, field_type: :integer
+            column :thinking_tokens, field_type: :integer
+            column :total_cost, field_type: :decimal, precision: 6, header: "Total Cost (USD)"
             column :created_at, field_type: :datetime
           end
         end

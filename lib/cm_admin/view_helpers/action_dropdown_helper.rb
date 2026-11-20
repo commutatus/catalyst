@@ -7,9 +7,9 @@ module CmAdmin
             act.route_type&.to_sym.eql?(:member) &&
               act.show_on_index &&
               %i[link button modal form_modal].include?(act.display_type) &&
-              has_valid_policy(ar_object, act.name)
+              CmAdmin::Authorization.allowed?(ar_object.class.name, ar_object, act.name)
           end
-        elsif has_valid_policy(ar_object, action_type)
+        elsif CmAdmin::Authorization.allowed?(ar_object.class.name, ar_object, action_type)
           cm_model.available_actions.select do |act|
             act if act.action_type&.to_sym.eql?(:default) &&
               act.name.eql?(action_type)

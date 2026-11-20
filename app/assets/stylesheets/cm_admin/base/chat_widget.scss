@@ -120,23 +120,7 @@
   }
 
   &__back {
-    @include transition-linear;
-    @include flex($justify: center, $align: center);
-
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: 0;
-    border-radius: $radius-4;
-    background-color: $grey-lighter-clr;
-    color: $ink-regular-clr;
-    font-size: $t4-text;
-    text-decoration: none;
-    cursor: pointer;
-
-    &:hover {
-      background-color: $grey-light-clr;
-    }
+    @extend .btn-icon, .btn-subtle, .theme-secondary, .btn-sm;
   }
 
   &__history-list {
@@ -246,23 +230,7 @@
   }
 
   &__empty-action {
-    @include transition-linear;
-    @include flex($align: center, $justify: center);
-
-    gap: 6px;
-    padding: 8px 14px;
-    border: 0;
-    border-radius: $radius-4;
-    background-color: $blue;
-    color: $white;
-    font-size: $t5-text;
-    text-decoration: none;
-    cursor: pointer;
-
-    &:hover {
-      background-color: $blue-regular-clr;
-      color: $white;
-    }
+    @extend .btn-solid, .theme-primary, .btn-sm;
   }
 
   &__actions {
@@ -273,33 +241,16 @@
   }
 
   &__action {
-    @include transition-linear;
-    @include flex($justify: center, $align: center);
-
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border-radius: $radius-4;
-    font-size: $t6-text;
-    text-decoration: none;
-    cursor: pointer;
-
     &--secondary {
-      @extend .btn, .btn-outline, .theme-inverse, .btn-sm;
+      @extend .btn-icon, .btn-outline, .theme-inverse, .btn-sm;
     }
 
     &--primary {
-      @extend .btn, .btn-outline, .theme-primary, .btn-sm;
+      @extend .btn-icon, .btn-outline, .theme-primary, .btn-sm;
     }
 
     &--plain-no-border {
-      border: 1px solid transparent;
-      background: transparent;
-      color: $ink-regular-clr;
-
-      &:hover {
-        background-color: $grey-lighter-clr;
-      }
+      @extend .btn-icon, .btn-text, .theme-secondary, .btn-sm;
     }
 
     &--close {
@@ -468,6 +419,88 @@
     background-color: $grey-lightest-clr;
   }
 
+  &__question-progress {
+    @include flex($align: center);
+
+    gap: 4px;
+  }
+
+  &__question-dot {
+    @include transition-linear;
+
+    flex: 1;
+    height: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: $radius-4;
+    background-color: $grey-light-clr;
+    cursor: pointer;
+
+    &.is-answered {
+      background-color: $blue-light-clr;
+    }
+
+    &[aria-current="step"] {
+      background-color: $blue-regular-clr;
+    }
+  }
+
+  &__question-counter {
+    @include font($size: 10px, $color: $ink-lighter-clr);
+
+    margin-left: 8px;
+    white-space: nowrap;
+  }
+
+  &__question-step {
+    @include flex($direction: column, $align: stretch);
+
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  &__question-title {
+    @include font($size: $t5-text, $color: $ink-regular-clr, $weight: 500);
+
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__question-optional {
+    @include font($size: 10px, $color: $ink-lighter-clr, $weight: 400);
+
+    margin: 0;
+  }
+
+  &__question-error {
+    @include font($size: 10px, $color: $error-clr);
+
+    margin: 0;
+  }
+
+  &__question-actions {
+    @include flex($justify: flex-end);
+
+    gap: 8px;
+
+    [hidden] {
+      display: none;
+    }
+  }
+
+  &__question-back {
+    margin-right: auto;
+  }
+
   &__options {
     @include flex($direction: column, $align: stretch);
 
@@ -529,21 +562,51 @@
     cursor: pointer;
   }
 
-  &__option-submit {
-    @include transition-linear;
-
-    align-self: flex-end;
-    padding: 6px 12px;
-    border: 0;
-    border-radius: $radius-4;
-    background-color: $blue;
-    color: $white;
+  &__answer-input {
     font-size: $t5-text;
-    cursor: pointer;
+  }
 
-    &:hover {
-      background-color: $blue-regular-clr;
+  &__option-submit {
+    @extend .btn-solid, .theme-primary, .btn-sm;
+  }
+
+  &__option-cancel {
+    @extend .btn-outline, .theme-inverse, .btn-sm;
+  }
+
+  &__confirmation-call {
+    @include flex($direction: column, $align: stretch);
+
+    gap: 6px;
+    padding: 10px 12px;
+    border: 1px solid $grey-light-clr;
+    border-radius: $radius-4;
+    background-color: $white;
+  }
+
+  &__confirmation-fields {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 12px;
+    margin: 0;
+    font-size: $t5-text;
+
+    dt {
+      color: $ink-lighter-clr;
+      font-weight: 400;
     }
+
+    dd {
+      margin: 0;
+      color: $ink-regular-clr;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__confirmation-actions {
+    @include flex($justify: flex-end);
+
+    gap: 8px;
   }
 
   &__composer {
@@ -562,10 +625,10 @@
 
     width: 100%;
     padding: 0;
-    border: 0;
+    border: 0 !important;
     outline: none;
     resize: none;
-    background: transparent;
+    background: transparent !important;
 
     lexxy-toolbar
       > :not(
@@ -576,6 +639,14 @@
         [name="ordered-list"]
       ) {
       display: none !important;
+    }
+
+    lexxy-toolbar > [name="ordered-list"] {
+      margin-inline-end: 0 !important;
+
+      &::after {
+        display: none !important;
+      }
     }
   }
 
@@ -747,26 +818,7 @@
   }
 
   &__send {
-    @include flex($justify: center, $align: center);
-
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: 0;
-    border-radius: $radius-4;
-    background-color: $blue;
-    color: $white;
-    font-size: $t6-text;
-    cursor: pointer;
-
-    &:hover {
-      background-color: $blue-regular-clr;
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    @extend .btn-icon, .btn-solid, .theme-primary, .btn-sm;
   }
 
   @media screen and (width <= 767px) {

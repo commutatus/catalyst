@@ -19,14 +19,7 @@ module CmAdmin
       private
 
       def policy_scope
-        "CmAdmin::#{model.name}PolicyMentionScope".constantize.new(Current.user, model.name.constantize).resolve
-      end
-
-      def authorize_resource
-        policy_class = "CmAdmin::#{controller.controller_name.classify}Policy".safe_constantize
-        return unless policy_class
-
-        controller.send(:authorize, ar_object, policy_class:)
+        CmAdmin::Authorization.policy_scope(model.name, :mentions)
       end
     end
   end
