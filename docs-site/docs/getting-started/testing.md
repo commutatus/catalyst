@@ -23,7 +23,15 @@ end
 ```
 
 - **`valid cm_admin model definitions`** checks that every attribute, association, helper, partial and scope a `cm_admin` block names exists, and calls each `filter_with` scope to check its arguments.
-- **`cm_admin pages render`** signs in a full-access user and opens every index, new, show, edit and tab page. It also fails on fields that show **ERR: Contact Support**, which still return 200.
+- **`cm_admin pages render`** signs in a full-access user and opens every page a model declares (see the table below). It also fails on fields that show **ERR: Contact Support**, which still return 200.
+
+| Declared in the `cm_admin` block                          | What is opened                            | Example id                           |
+| --------------------------------------------------------- | ----------------------------------------- | ------------------------------------ |
+| Default actions and tabs                                  | index, new, show, edit, history, each tab | `Invoice#show`                       |
+| `custom_action` with `display_type: :page`/`:form_page`   | The page (`GET` actions only)             | `Invoice#preview`                    |
+| `custom_action` with `display_type: :modal`/`:form_modal` | The modal content, without submitting it  | `Invoice#approve`                    |
+| `cm_dashboard`                                            | The dashboard and each widget             | `Invoice#dashboard/revenue_1a2b3c4d` |
+| `importable`                                              | The import form                           | `Invoice#import`                     |
 
 It needs `rspec-rails`, `factory_bot_rails`, and a `user` and `cm_role` factory.
 
@@ -41,14 +49,67 @@ Name each factory after its model, and make `FactoryBot.create(:invoice)` work w
 | ------------------------------- | --------------------------------------------------------------------------------- |
 | Accept a reported problem       | `ignore: [/\AInvoice action :index/]`                                             |
 | Don't call filter scopes        | `probe: false`                                                                    |
-| Don't open some models or pages | `skip: ["Invoice", "Payment#edit"]`                                               |
+| Don't open some models or pages | `skip: ["Invoice", "Payment#edit", /dashboard/]`                                  |
+| Open only some models or pages  | `only: ["Invoice", "Payment#show"]`                                               |
 | Change the user or record       | Define `cm_admin_user` or `cm_admin_record_for(cm_model)` above `it_behaves_like` |
+
+`skip` and `only` take model names, page ids and regular expressions. Naming a dashboard also covers its widgets.
+
+## Spec helpers (experimental)
+
+:::caution Experimental
+The helpers below are new and may change in a minor release.
+:::
+
+Tag an example group with `cm_admin: true` to write your own request specs against the admin panel. You pass names from the `cm_admin` block; the helpers work out paths and permissions.
+
+```ruby
+require "rails_helper"
+require "cm_admin/testing/rspec"
+
+RSpec.describe "Invoice admin", :cm_admin, type: :request do
+  let(:invoice) { create(:invoice) }
+
+  it "lets an accountant view but not edit" do
+    cm_admin_sign_in(role: cm_admin_role(Invoice => %i[index show]))
+
+    get cm_admin_path(Invoice, :show, invoice)
+    expect(response).to have_http_status(:ok)
+
+    get cm_admin_path(Invoice, :edit, invoice)
+    expect(response).to redirect_to("/cm_admin/access-denied")
+  end
+end
+```
+
+| Helper                                      | What it does                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `cm_admin_sign_in`                          | Signs in a new user who can do everything. Returns the user.                                     |
+| `cm_admin_sign_in(role: role)`              | Signs in a new user with that role.                                                              |
+| `cm_admin_sign_in(user)`                    | Signs in a user you built. Add `role:` to change their role first.                               |
+| `cm_admin_role(Invoice => %i[index show])`  | Builds a `CmRole` with those actions. `:new` also grants create, and `:edit` also grants update. |
+| `cm_admin_role(Invoice => {index: :own})`   | Grants an action within a `policy_scopes` scope.                                                 |
+| `cm_admin_role(Invoice => :all)`            | Grants every action of the model. `cm_admin_role` alone builds a role with no permissions.       |
+| `cm_admin_path(Invoice, :approve, invoice)` | The path of an action. Member actions need the record.                                           |
+
+The `cm_admin: true` tag also:
+
+- signs the user out after each example;
+- fails the example if cm-admin rescued and reported an error while it ran, such as a column that shows **ERR: Contact Support**.
+
+**The helpers are strict.** An action or policy scope the model does not declare raises an `ArgumentError` that lists the declared names, so a typo cannot make a spec pass by testing nothing:
+
+```
+LeaveRequest has no cm_admin action :aprove. Declared: :approve, :cancel, :index, ...
+```
+
+New users are built with your `user` factory. Records are yours to build: the helpers never create them.
 
 ## What to test by hand
 
 - **Filter scopes:** call them as cm-admin does, `Invoice.issued_between("2026-03-01 to 2026-03-31")`.
 - **Custom actions:** keep the block to a service call and test the service.
-- **Roles:** only where roles see different things. Call `cm_role.cm_permissions.reset` after `update_permissions`, or the request still sees the old permissions.
+- **Roles:** only where roles see different things. Build them with `cm_admin_role`.
 - Models, jobs, mailers and GraphQL get ordinary specs. Don't test cm-admin's own UI.
 
 ## Related

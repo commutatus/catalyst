@@ -20,6 +20,33 @@ module CmAdmin
         models.flat_map { |cm_model| verify(cm_model, **) }
       end
 
+      def create_role(name: nil)
+        name ||= "Test role #{SecureRandom.hex(4)}"
+        return FactoryBot.create(:cm_role, name:) if factory?(:cm_role)
+
+        ::CmRole.create!(name:)
+      end
+
+      def full_access_role = grant_full_access(create_role)
+
+      # The user model belongs to the host app, so only its factory knows how to build a valid one.
+      def create_user(**attributes)
+        factory = CmAdmin.config.user_class.model_name.singular.to_sym
+        unless factory?(factory)
+          raise ArgumentError, "No :#{factory} factory to build a user with: define one, or pass a user to cm_admin_sign_in"
+        end
+
+        FactoryBot.create(factory, **attributes)
+      end
+
+      def warden_scope(user)
+        defined?(Devise) ? Devise::Mapping.find_scope!(user) : :user
+      end
+
+      def factory?(name)
+        defined?(FactoryBot) && FactoryBot.factories.registered?(name)
+      end
+
       def grant_full_access(cm_role)
         permissions = models.each_with_object({}) do |cm_model, params|
           actions = cm_model.available_actions.map(&:name) - %w[create update]

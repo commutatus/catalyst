@@ -1,0 +1,43 @@
+module CmAdmin
+  module Testing
+    # Looks names up in a model's cm_admin block. An unknown name raises with the declared ones,
+    # so a typo fails the spec instead of testing nothing.
+    module Dsl
+      module_function
+
+      def model(target)
+        return target if target.is_a?(CmAdmin::Model)
+
+        klass = target.is_a?(ActiveRecord::Base) ? target.class : target
+        names = klass.is_a?(Class) ? klass.ancestors.grep(Class).map(&:name) : [klass.to_s]
+        find_model(names) || (CmAdmin::Testing.models && find_model(names)) ||
+          raise(ArgumentError, "#{names.first} has no cm_admin block")
+      end
+
+      def action(cm_model, name)
+        find(cm_model.available_actions, name, &:name) ||
+          raise(ArgumentError, unknown(cm_model, "action", name, cm_model.available_actions.map(&:name)))
+      end
+
+      def policy_scope(cm_model, name)
+        declared = cm_model.policy_scopes.map { |scope| scope[:scope_name].to_s }
+        return name.to_s if declared.include?(name.to_s)
+
+        raise ArgumentError, unknown(cm_model, "policy scope", name, declared)
+      end
+
+      def find(collection, name)
+        collection.find { |item| yield(item).to_s == name.to_s }
+      end
+
+      def unknown(cm_model, kind, name, declared)
+        list = declared.map(&:to_s).uniq.sort.map { |item| ":#{item}" }.join(", ")
+        "#{cm_model.name} has no cm_admin #{kind} :#{name}. Declared: #{list.presence || "none"}"
+      end
+
+      def find_model(names)
+        names.lazy.filter_map { |name| CmAdmin::Model.find_by(name:) }.first
+      end
+    end
+  end
+end

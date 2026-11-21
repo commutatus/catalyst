@@ -1,0 +1,30 @@
+require "cm_admin/testing/dsl"
+require "cm_admin/testing/paths"
+require "cm_admin/testing/roles"
+
+module CmAdmin
+  module Testing
+    # Plain methods with no RSpec dependency, so the same module can back other test frameworks.
+    module Helpers
+      include Warden::Test::Helpers
+
+      # No keyword arguments here: Ruby would read `Invoice => %i[index]` as keywords.
+      def cm_admin_role(permissions = {})
+        Roles.build(permissions)
+      end
+
+      # Signs in the given user, or a new one. Without a role the new user can do everything.
+      def cm_admin_sign_in(user = nil, role: nil)
+        user ||= CmAdmin::Testing.create_user(cm_role: role || CmAdmin::Testing.full_access_role)
+        user.update!(cm_role: role) if role && user.cm_role != role
+        login_as(user, scope: CmAdmin::Testing.warden_scope(user))
+        user
+      end
+
+      def cm_admin_path(model, action_name, record = nil)
+        cm_model = Dsl.model(model)
+        Paths.action(cm_model, Dsl.action(cm_model, action_name), record)
+      end
+    end
+  end
+end
