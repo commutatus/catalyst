@@ -112,6 +112,17 @@ RSpec.describe CmAdmin::Testing::Helpers, :cm_admin, type: :request do
       expect(response).to redirect_to("/cm_admin/access-denied")
     end
 
+    it "keeps helper requests signed in after a request that ended in an exception" do
+      leave_request = FactoryBot.create(:leave_request)
+      cm_admin_sign_in(role: cm_admin_role(LeaveRequest => {index: :all, show: :user_only}))
+
+      cm_admin_request(:get, cm_admin_path(LeaveRequest, :show, leave_request))
+      expect(response).to have_http_status(:not_found)
+
+      cm_admin_request(:get, cm_admin_path(LeaveRequest, :index))
+      expect(response).to have_http_status(:ok)
+    end
+
     it "gives the given user the given role" do
       user = FactoryBot.create(:user, cm_role: cm_admin_role)
       role = cm_admin_role(DemoForm => %i[index])

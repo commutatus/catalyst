@@ -21,8 +21,17 @@ module CmAdmin
           # Only the role changes here, so the host app's other validations (a password still in memory, say) must not get in the way.
           user.save!(validate: false)
         end
+        @cm_admin_signed_in_user = user
         login_as(user, scope: CmAdmin::Testing.warden_scope(user))
         user
+      end
+
+      # Every request a helper makes goes through here. A request that ends in an exception (a record
+      # outside the policy scope is a 404) never stores the session, so the next one would arrive signed out.
+      def cm_admin_request(verb, path, **options)
+        user = @cm_admin_signed_in_user
+        login_as(user, scope: CmAdmin::Testing.warden_scope(user)) if user
+        public_send(verb, path, **options)
       end
 
       def cm_admin_path(model, action_name, record = nil)

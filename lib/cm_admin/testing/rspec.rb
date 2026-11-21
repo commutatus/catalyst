@@ -57,7 +57,7 @@ RSpec.shared_examples "cm_admin pages render" do |skip: [], only: nil|
 
         path = page.path(record)
         errors = CmAdmin::Testing::Smoke.capture_errors do
-          get path, headers: page.turbo_stream? ? {"Accept" => "text/vnd.turbo-stream.html"} : {}
+          cm_admin_request(:get, path, headers: page.turbo_stream? ? {"Accept" => "text/vnd.turbo-stream.html"} : {})
           # An index with default filters redirects to itself with the filters in the URL.
           2.times { follow_redirect! if response.redirect? }
         end

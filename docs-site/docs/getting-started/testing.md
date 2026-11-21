@@ -103,6 +103,8 @@ The `cm_admin: true` tag also:
 LeaveRequest has no cm_admin action :aprove. Declared: :approve, :cancel, :index, ...
 ```
 
+A request that raises, such as a record outside the user's policy scope (a 404), signs the user out of the test session. The helpers sign in again before each request they make; after such a request, call `cm_admin_sign_in(user)` again before a plain `get` or `post` of your own.
+
 New users are built with your `user` factory. Records are yours to build: the helpers never create them.
 
 ## What to test by hand
