@@ -4,6 +4,51 @@ module CmAdmin
 
     STATUS_TAG_COLOR = {draft: "cm-badge-yellow", published: "cm-badge-green", rejected: "cm-badge-red", archived: "cm-badge-gray"}.freeze
 
+    BASIC_STEPS = proc do
+      step "Details" do
+        cm_section "Details" do
+          form_field :name, input_type: :string, placeholder: "Enter form name", helper_text: "The name should be unique", is_required: true
+          form_field :age, input_type: :integer, placeholder: "Enter age", helper_text: "Must be a positive number", is_required: true
+          form_field :price, input_type: :decimal, placeholder: "Enter price", helper_text: "Price in USD"
+          form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: "Select currency"
+        end
+      end
+
+      step "Attributes" do
+        cm_section "Attributes" do
+          form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: "Select tags"
+          form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
+        end
+      end
+
+      step "Timeline" do
+        cm_section "Timeline" do
+          form_field :birth_date, input_type: :date, placeholder: "Select birth date"
+          form_field :last_login_at, input_type: :date_time, placeholder: "Select date and time"
+        end
+      end
+    end
+
+    CONTACT_STEP = proc do
+      step "Contact" do
+        cm_section "Contact" do
+          form_field :form_url, placeholder: "https://example.com", helper_text: "Must be a valid URL"
+          form_field :email, input_type: :email, placeholder: "user@example.com", helper_text: "Enter a valid email address"
+          form_field :phone, input_type: :phone, placeholder: "+1 234 567 8900", helper_text: "Include country code"
+          form_field :theme_color, input_type: :color_picker, placeholder: "#000000", helper_text: "Pick a theme color"
+        end
+      end
+    end
+
+    CONSTANT_MAPS_SECTION = proc do
+      cm_section "Constant Maps" do
+        nested_form_field :constant_maps, submit_text: "+ Add Constant Map", display_type: :card do
+          form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_tag, label: "Constant"
+          form_field :file, input_type: :single_file_upload
+        end
+      end
+    end
+
     included do
       cm_admin do
         actions only: []
@@ -74,28 +119,8 @@ module CmAdmin
         end
 
         cm_new page_title: "Add Demo Form", page_description: "Enter all details to add Demo Form" do
-          step "Details" do
-            cm_section "Details" do
-              form_field :name, input_type: :string, placeholder: "Enter form name", helper_text: "The name should be unique", is_required: true
-              form_field :age, input_type: :integer, placeholder: "Enter age", helper_text: "Must be a positive number", is_required: true
-              form_field :price, input_type: :decimal, placeholder: "Enter price", helper_text: "Price in USD"
-              form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: "Select currency"
-            end
-          end
+          use_block BASIC_STEPS
 
-          step "Attributes" do
-            cm_section "Attributes" do
-              form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: "Select tags"
-              form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
-            end
-          end
-
-          step "Timeline" do
-            cm_section "Timeline" do
-              form_field :birth_date, input_type: :date, placeholder: "Select birth date"
-              form_field :last_login_at, input_type: :date_time, placeholder: "Select date and time"
-            end
-          end
 
           step "Content" do
             cm_section "Content" do
@@ -129,46 +154,14 @@ module CmAdmin
             end
           end
 
-          step "Contact" do
-            cm_section "Contact" do
-              form_field :form_url, placeholder: "https://example.com", helper_text: "Must be a valid URL"
-              form_field :email, input_type: :email, placeholder: "user@example.com", helper_text: "Enter a valid email address"
-              form_field :phone, input_type: :phone, placeholder: "+1 234 567 8900", helper_text: "Include country code"
-              form_field :theme_color, input_type: :color_picker, placeholder: "#000000", helper_text: "Pick a theme color"
-            end
-          end
+          use_block CONTACT_STEP
 
-          cm_section "Constant Maps" do
-            nested_form_field :constant_maps, submit_text: "+ Add Constant Map", display_type: :card do
-              form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_tag, label: "Constant"
-              form_field :file, input_type: :single_file_upload
-            end
-          end
+          use_block CONSTANT_MAPS_SECTION
         end
 
         cm_edit page_title: "Edit Demo Form", page_description: "Enter all details to edit Demo Form" do
-          step "Details" do
-            cm_section "Details" do
-              form_field :name, input_type: :string, placeholder: "Enter form name", helper_text: "The name should be unique", is_required: true
-              form_field :age, input_type: :integer, placeholder: "Enter age", helper_text: "Must be a positive number", is_required: true
-              form_field :price, input_type: :decimal, placeholder: "Enter price", helper_text: "Price in USD"
-              form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: "Select currency"
-            end
-          end
+          use_block BASIC_STEPS
 
-          step "Attributes" do
-            cm_section "Attributes" do
-              form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: "Select tags"
-              form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
-            end
-          end
-
-          step "Timeline" do
-            cm_section "Timeline" do
-              form_field :birth_date, input_type: :date, placeholder: "Select birth date"
-              form_field :last_login_at, input_type: :date_time, placeholder: "Select date and time"
-            end
-          end
 
           step "Content & Media" do
             cm_section "Content & Media" do
@@ -198,14 +191,7 @@ module CmAdmin
             end
           end
 
-          step "Contact" do
-            cm_section "Contact" do
-              form_field :form_url, placeholder: "https://example.com", helper_text: "Must be a valid URL"
-              form_field :email, input_type: :email, placeholder: "user@example.com", helper_text: "Enter a valid email address"
-              form_field :phone, input_type: :phone, placeholder: "+1 234 567 8900", helper_text: "Include country code"
-              form_field :theme_color, input_type: :color_picker, placeholder: "#000000", helper_text: "Pick a theme color"
-            end
-          end
+          use_block CONTACT_STEP
 
           step "Field Parameter Examples" do
             cm_section "Field Parameter Examples" do
@@ -223,12 +209,7 @@ module CmAdmin
             end
           end
 
-          cm_section "Constant Maps" do
-            nested_form_field :constant_maps, submit_text: "+ Add Constant Map", display_type: :card do
-              form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_tag, label: "Constant"
-              form_field :file, input_type: :single_file_upload
-            end
-          end
+          use_block CONSTANT_MAPS_SECTION
         end
 
         custom_action name: "approve", display_name: "Approve", route_type: "member", verb: "patch",

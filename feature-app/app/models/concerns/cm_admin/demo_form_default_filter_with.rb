@@ -7,26 +7,13 @@ module CmAdmin
         actions only: []
         icon_name "fa fa-database"
 
-        cm_index do
-          page_title "Demo Form Default Filter With"
-
-          filter %i[name], :search, placeholder: "Search", filter_with: :custom_search, active_by_default: true, default_value: -> { "Alpha" }
-          filter :status, :multi_select, helper_method: :select_options_for_demo_form_default_filter_with_status, filter_with: :custom_status_filter, active_by_default: true, default_value: lambda {
-            ["published"]
+        use_block CmAdmin::Blocks::DefaultFiltersIndex::INDEX,
+          title: "Demo Form Default Filter With",
+          status_helper: :select_options_for_demo_form_default_filter_with_status,
+          filter_with: {
+            name: :custom_search, status: :custom_status_filter, is_active: :custom_is_active_filter,
+            age: :custom_age_range, created_at: :custom_created_at_range
           }
-          filter :is_active, :single_select, helper_method: :select_options_for_is_active, filter_with: :custom_is_active_filter, active_by_default: true, default_value: lambda {
-            "true"
-          }
-          filter :age, :range, placeholder: "Form Age", filter_with: :custom_age_range, active_by_default: true, default_value: -> { "18 to 30" }
-          filter :created_at, :date, placeholder: "Created at", filter_with: :custom_created_at_range, active_by_default: true, default_value: lambda {
-            "#{7.days.ago.to_date} to #{Date.today}"
-          }
-
-          column :id
-          column :name
-          column :status
-          column :user_id
-        end
       end
     end
   end
