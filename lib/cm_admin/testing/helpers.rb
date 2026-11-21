@@ -7,6 +7,7 @@ require "cm_admin/testing/action_request"
 require "cm_admin/testing/action_result"
 require "cm_admin/testing/action_modal"
 require "cm_admin/testing/offered_actions"
+require "cm_admin/testing/access_probe"
 
 module CmAdmin
   module Testing
@@ -86,6 +87,21 @@ module CmAdmin
         OfferedActions.new(cm_model, record, bodies).names
       rescue ActiveRecord::RecordNotFound
         []
+      end
+
+      # Makes the action's request as the signed-in user, or as the user given in as:, and returns :allowed,
+      # :denied (sent to the access-denied page), :not_found (outside the user's policy scope) or
+      # :unauthenticated (nobody is signed in).
+      def cm_admin_access(target, action_name, record = nil, as: nil)
+        cm_admin_sign_in(as) if as
+        probe = AccessProbe.new(target, action_name, record)
+        cm_admin_request(probe.verb, probe.path, params: probe.params, headers: probe.headers)
+        return :denied if response.redirect? && response.location.to_s.include?(Paths.access_denied)
+        return :unauthenticated if CmAdmin::Testing.sign_in_redirect?(response)
+
+        response.not_found? ? :not_found : :allowed
+      rescue ActiveRecord::RecordNotFound
+        :not_found
       end
 
       def cm_admin_path(model, action_name, record = nil)

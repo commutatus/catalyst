@@ -234,11 +234,61 @@ Things to know:
 - `offer_action` covers edit, destroy and member custom actions.
 - A param that is not a `form_field` of the action raises an `ArgumentError`, as do params for an action without a form.
 
+### Access
+
+`"cm_admin access"` states what a role may do with a model. It makes one request for every action the model declares and expects the listed ones to go through and **every other one to be denied**, so an action added later is covered without touching the spec.
+
+```ruby
+RSpec.describe "Invoice access", type: :request do
+  context "as an accountant" do
+    it_behaves_like "cm_admin access", Invoice, allowed: %i[index show approve]
+  end
+
+  context "as a role from your seeds" do
+    it_behaves_like "cm_admin access", Invoice, allowed: %i[index show], role: -> { CmRole.find_by!(name: "Auditor") }
+  end
+end
+```
+
+| Option     | Example                                | Notes                                                                       |
+| ---------- | -------------------------------------- | --------------------------------------------------------------------------- |
+| `allowed:` | `%i[index show]`, `:all`, `[]`         | `:new` covers create and `:edit` covers update, as on the permissions page. |
+| `role:`    | `-> { create(:cm_role, :accountant) }` | The role under test. Without it the role is built from `allowed:`.          |
+| `skip:`    | `skip: %i[sync_with_bank]`             | Actions to leave out, for example one that calls an external service.       |
+
+It needs a factory for the model (or `cm_admin_record_for`, as for the page checks) and builds the user with your `user` factory.
+
+For single checks, and for policy scopes, use the matchers:
+
+```ruby
+it "lets an employee see only their own requests" do
+  employee = create(:user, cm_role: cm_admin_role(LeaveRequest => {index: :user_only, show: :user_only}))
+  own = create(:leave_request, user: employee)
+  other = create(:leave_request)
+
+  expect(cm_admin_index(LeaveRequest, as: employee)).to list_records(own)
+  expect(employee).to be_allowed_to(:show, own)
+  expect(employee).not_to be_allowed_to(:show, other)
+end
+```
+
+| Matcher / helper                                | What it tells you                                                                                  |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `expect(user).to be_allowed_to(:edit, invoice)` | The action's request went through for that user. Pass the model for a collection action.           |
+| `expect(result).to be_denied`                   | A helper result or a `response` was sent to the access-denied page.                                |
+| `cm_admin_access(invoice, :edit)`               | `:allowed`, `:denied`, `:not_found` (outside the policy scope) or `:unauthenticated`. Takes `as:`. |
+
+Things to know:
+
+- **An allowed request really runs.** Checking `:destroy` deletes the record, and an allowed custom action runs its block (with no form input). A denied request never reaches the action.
+- Built-in endpoints (export, mentions) are not checked.
+- An undeclared action in `allowed:` or `skip:` raises an `ArgumentError`.
+
 ## What to test by hand
 
 - **Filter scopes:** `"cm_admin filters"` checks they run; assert what they return with `cm_admin_index` or by calling the scope as cm-admin does, `Invoice.issued_between("2026-03-01 to 2026-03-31")`.
 - **Custom actions:** keep the block to a service call and test the service; use `cm_admin_run` for the wiring and the outcome.
-- **Roles:** only where roles see different things. Build them with `cm_admin_role`.
+- **Roles:** only where roles see different things. Declare them with `"cm_admin access"`.
 - Models, jobs, mailers and GraphQL get ordinary specs. Don't test cm-admin's own UI.
 
 ## Related

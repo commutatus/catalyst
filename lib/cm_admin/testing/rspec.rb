@@ -20,14 +20,8 @@ RSpec.shared_examples "valid cm_admin model definitions" do |ignore: [], probe: 
 end
 
 # Overrides of cm_admin_user or cm_admin_record_for must come before the it_behaves_like line.
-RSpec.shared_context "cm_admin full access" do
+RSpec.shared_context "cm_admin records" do
   include CmAdmin::Testing::Helpers
-
-  unless method_defined?(:cm_admin_user)
-    define_method(:cm_admin_user) { CmAdmin::Testing.create_user(cm_role: CmAdmin::Testing.full_access_role) }
-  end
-
-  before { cm_admin_sign_in(cm_admin_user) }
 
   after { Warden.test_reset! }
 
@@ -37,6 +31,16 @@ RSpec.shared_context "cm_admin full access" do
       FactoryBot.create(factory) if FactoryBot.factories.registered?(factory)
     end
   end
+end
+
+RSpec.shared_context "cm_admin full access" do
+  include_context "cm_admin records"
+
+  unless method_defined?(:cm_admin_user)
+    define_method(:cm_admin_user) { CmAdmin::Testing.create_user(cm_role: CmAdmin::Testing.full_access_role) }
+  end
+
+  before { cm_admin_sign_in(cm_admin_user) }
 end
 
 RSpec.shared_examples "cm_admin pages render" do |skip: [], only: nil|
@@ -88,6 +92,37 @@ RSpec.shared_examples "cm_admin filters" do |model|
       expect(response).to have_http_status(:ok), "filtering #{cm_model.name} by #{name} returned #{response.status}"
       expect(errors).to be_empty, errors.map { |error| "#{error.class}: #{error.message}" }.join("\n")
       expect(response.body).not_to include(CmAdmin::Testing::SWALLOWED_ERROR_MARKER)
+    end
+  end
+end
+
+# allowed: lists the actions the role may use (:new covers create, :edit covers update); every other
+# action of the model must be denied. role: is a block building the role under test; without it the
+# role is built from allowed:, which checks that cm-admin enforces exactly what was granted.
+RSpec.shared_examples "cm_admin access" do |model, allowed:, role: nil, skip: []|
+  include_context "cm_admin records"
+
+  cm_model = CmAdmin::Testing::Dsl.model(model)
+  allowed_names = CmAdmin::Testing::AccessProbe.allowed_names(cm_model, allowed)
+  skipped = Array(skip).map { |name| CmAdmin::Testing::Dsl.action(cm_model, name).name }
+
+  CmAdmin::Testing::AccessProbe.actions(cm_model).each do |action|
+    next if skipped.include?(action.name)
+
+    expected_allowed = allowed_names.include?(action.name)
+
+    it "#{expected_allowed ? "allows" : "denies"} #{cm_model.name}##{action.name}" do
+      record = cm_admin_record_for(cm_model)
+      skip "no record for #{cm_model.name}: add a factory or define cm_admin_record_for" if record.nil?
+      cm_admin_sign_in(role: role ? instance_exec(&role) : cm_admin_role(model => allowed))
+
+      outcome = cm_admin_access(record, action.name)
+
+      if expected_allowed
+        expect(outcome).to eq(:allowed), "expected #{cm_model.name}##{action.name} to be allowed to this role, but it was #{outcome}"
+      else
+        expect(outcome).not_to eq(:allowed), "expected #{cm_model.name}##{action.name} to be denied to this role, but it was allowed"
+      end
     end
   end
 end

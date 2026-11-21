@@ -1,4 +1,5 @@
 require "nokogiri"
+require "cm_admin/testing/paths"
 
 module CmAdmin
   module Testing
@@ -48,6 +49,8 @@ module CmAdmin
       end
 
       def summary = "#{response.status} response listing #{record_ids.size} record(s): #{record_ids.join(", ").presence || "none"}"
+
+      def denied? = response.redirect? && response.location.to_s.include?(Paths.access_denied)
 
       def record_id(record) = (record.respond_to?(:id) ? record.id : record).to_s
 

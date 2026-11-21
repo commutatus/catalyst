@@ -1,6 +1,20 @@
 require "rails_helper"
 
 RSpec.describe "LeaveRequest authorization", type: :request do
+  context "when the role has no permissions" do
+    it_behaves_like "cm_admin access", LeaveRequest, allowed: []
+  end
+
+  context "when the role manages leave requests but cannot approve them" do
+    it_behaves_like "cm_admin access", LeaveRequest, allowed: %i[index show new edit destroy cancel]
+  end
+
+  context "when the role has every permission" do
+    it_behaves_like "cm_admin access", LeaveRequest, allowed: :all
+  end
+end
+
+RSpec.describe "LeaveRequest policy scopes", type: :request do
   let(:monday) { Date.current.next_occurring(:monday) }
 
   let(:managed_actions) { %i[index show new edit destroy cancel] }
@@ -11,7 +25,6 @@ RSpec.describe "LeaveRequest authorization", type: :request do
   let!(:admin_user) { FactoryBot.create(:user, cm_role: admin_role) }
   let!(:employee) { FactoryBot.create(:user, cm_role: employee_role) }
   let!(:other_user) { FactoryBot.create(:user, cm_role: no_access_role) }
-  let!(:no_access_user) { FactoryBot.create(:user, cm_role: no_access_role) }
 
   let!(:calendar_years) do
     [Date.current.year, Date.current.year + 1].map do |year|
@@ -46,29 +59,22 @@ RSpec.describe "LeaveRequest authorization", type: :request do
     before { cm_admin_sign_in(employee) }
 
     it "lists only the employee's own leave requests on index" do
-      get cm_admin_path(LeaveRequest, :index)
-
-      records = assigns(:ar_object).data
-      expect(records).to include(own_request)
-      expect(records).not_to include(other_request)
+      expect(cm_admin_index(LeaveRequest)).to list_records(own_request)
     end
 
-    it "allows show on own record" do
-      get cm_admin_path(LeaveRequest, :show, own_request)
-
-      expect(response).to have_http_status(:ok)
+    it "allows show and edit on the employee's own record" do
+      expect(employee).to be_allowed_to(:show, own_request)
+      expect(employee).to be_allowed_to(:edit, own_request)
     end
 
-    it "does not expose another user's record on show" do
-      get cm_admin_path(LeaveRequest, :show, other_request)
-
-      expect(response).to have_http_status(:not_found)
+    it "does not expose another user's record on show or edit" do
+      expect(cm_admin_access(other_request, :show)).to eq(:not_found)
+      expect(cm_admin_access(other_request, :edit)).to eq(:not_found)
     end
 
-    it "does not expose another user's record on edit" do
-      get cm_admin_path(LeaveRequest, :edit, other_request)
-
-      expect(response).to have_http_status(:not_found)
+    it "does not offer actions on another user's record" do
+      expect(own_request).to offer_action(:edit)
+      expect(other_request).not_to offer_action(:edit)
     end
 
     it "does not update another user's record" do
@@ -100,10 +106,10 @@ RSpec.describe "LeaveRequest authorization", type: :request do
     end
 
     it "does not run member custom actions on another user's record" do
-      patch cm_admin_path(LeaveRequest, :cancel, other_request)
+      result = cm_admin_run(other_request, :cancel)
 
+      expect(result).not_to succeed
       expect(response).to have_http_status(:not_found)
-
       expect(other_request.reload.status).to eq("pending")
     end
 
@@ -126,8 +132,7 @@ RSpec.describe "LeaveRequest authorization", type: :request do
     end
 
     it "allows the employee to run custom actions on their own record" do
-      patch cm_admin_path(LeaveRequest, :cancel, own_request)
-
+      expect(cm_admin_run(own_request, :cancel)).to succeed
       expect(own_request.reload.status).to eq("cancelled")
     end
   end
@@ -188,8 +193,7 @@ RSpec.describe "LeaveRequest authorization", type: :request do
     end
 
     it "runs member custom actions on another user's record" do
-      patch cm_admin_path(LeaveRequest, :cancel, other_request)
-
+      expect(cm_admin_run(other_request, :cancel)).to succeed
       expect(other_request.reload.status).to eq("cancelled")
     end
 
@@ -197,16 +201,6 @@ RSpec.describe "LeaveRequest authorization", type: :request do
       expect {
         delete cm_admin_path(LeaveRequest, :destroy, other_request)
       }.to change(LeaveRequest, :count).by(-1)
-    end
-  end
-
-  describe "no permission" do
-    before { cm_admin_sign_in(no_access_user) }
-
-    it "redirects to access denied on index" do
-      get cm_admin_path(LeaveRequest, :index)
-
-      expect(response).to redirect_to("/cm_admin/access-denied")
     end
   end
 end
