@@ -66,9 +66,9 @@ module CmAdmin
       def cm_admin_open(target, action_name)
         action_request = ActionRequest.custom(target, action_name)
         if action_request.form_page?
-          get Paths.action(action_request.cm_model, action_request.action, action_request.record)
+          cm_admin_request(:get, Paths.action(action_request.cm_model, action_request.action, action_request.record))
         else
-          get action_request.modal_path, headers: TURBO_STREAM_HEADERS
+          cm_admin_request(:get, action_request.modal_path, headers: TURBO_STREAM_HEADERS)
         end
         ActionModal.new(action_request.cm_model, action_request.action, response)
       end
@@ -77,10 +77,10 @@ module CmAdmin
       def cm_admin_offered_actions(record, as: nil)
         cm_admin_sign_in(as) if as
         cm_model = Dsl.model(record)
-        get Paths.row_actions(cm_model, record), headers: TURBO_STREAM_HEADERS
+        cm_admin_request(:get, Paths.row_actions(cm_model, record), headers: TURBO_STREAM_HEADERS)
         bodies = [response.successful? ? response.body : ""]
         if (show = cm_model.find_action("show"))
-          get Paths.action(cm_model, show, record)
+          cm_admin_request(:get, Paths.action(cm_model, show, record))
           bodies << (response.successful? ? response.body : "")
         end
         OfferedActions.new(cm_model, record, bodies).names
@@ -98,7 +98,7 @@ module CmAdmin
       def cm_admin_submit(action_request)
         events = []
         subscriber = ActiveSupport::Notifications.subscribe(CmAdmin::ACTION_NOTIFICATION) { |*, payload| events << payload }
-        public_send(action_request.verb, action_request.path, params: action_request.params, headers: action_request.headers)
+        cm_admin_request(action_request.verb, action_request.path, params: action_request.params, headers: action_request.headers)
         ActionResult.new(action_request.cm_model, action_request.action, events.last, response)
       ensure
         ActiveSupport::Notifications.unsubscribe(subscriber)

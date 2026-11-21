@@ -261,6 +261,16 @@ RSpec.describe "cm-admin action helpers", :cm_admin, type: :request do
       expect(leave_request).not_to offer_action(:edit).to(outsider)
     end
 
+    it "keeps checking as the same user after a record that was not found" do
+      leave_request = FactoryBot.create(:leave_request)
+      employee = FactoryBot.create(:user, cm_role: cm_admin_role(LeaveRequest => %i[index show edit].index_with(:user_only)))
+      own_request = FactoryBot.create(:leave_request, user: employee, start_date: leave_request.start_date + 3.weeks,
+        end_date: leave_request.end_date + 3.weeks)
+
+      expect(leave_request).not_to offer_action(:edit).to(employee)
+      expect(own_request).to offer_action(:edit)
+    end
+
     it "fails with the actions that are offered" do
       message = failure_message { expect(rejected_form).to offer_action(:approve) }
 
