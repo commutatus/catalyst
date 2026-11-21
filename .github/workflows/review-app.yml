@@ -27,8 +27,7 @@ env:
   APP_DOMAIN: pr-${{ github.event.pull_request.number }}.catalyst.platforms.commutatus.com
 
 jobs:
-  # The event payload is from when the Tests run started, and deploy waits for its test jobs, so the PR may have
-  # been merged or closed (and torn down) since. Read its live state so a late deploy doesn't recreate resources.
+  # The event payload predates the test jobs, so the PR may have closed (and been torn down) since.
   pr-state:
     if: >-
       github.event.action != 'closed' &&
