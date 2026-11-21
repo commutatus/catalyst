@@ -1,13 +1,9 @@
-# spec/system/demo_form_show_page_spec.rb
 require "rails_helper"
+require "cm_admin/testing/rspec"
 
-RSpec.describe "DemoForm Show Page Displays", type: :system do
-  include Warden::Test::Helpers
-
+RSpec.describe "DemoForm show page", :cm_admin, type: :request do
   let(:currency) { FactoryBot.create(:constant, :currency, name: "USD") }
-  let!(:admin_user) { FactoryBot.create(:admin_user, first_name: "Admin", last_name: "User") }
   let!(:user) { FactoryBot.create(:user, first_name: "Test", last_name: "User") }
-  let!(:other_user) { FactoryBot.create(:user, first_name: "Other", last_name: "User") }
   let!(:tag1) { FactoryBot.create(:constant, :tag, name: "Important") }
   let!(:tag2) { FactoryBot.create(:constant, :tag, name: "Urgent") }
   let!(:category1) { FactoryBot.create(:constant, :category, name: "Category A") }
@@ -32,282 +28,129 @@ RSpec.describe "DemoForm Show Page Displays", type: :system do
       form_url: "https://example.com/test-form")
   end
 
-  before do
-    login_as(admin_user)
-  end
+  let(:show) { cm_admin_show(demo_form) }
 
-  describe "Basic Field Displays" do
-    before do
-      visit "/cm_admin/demo_forms/#{demo_form.id}"
+  def field_node(name) = show.document.at_css("[data-field-name='#{name}']")
+
+  before { cm_admin_sign_in }
+
+  describe "basic fields" do
+    it "shows the id, string, integer and decimal fields" do
+      expect(show).to have_field(:id).with_value(demo_form.id.to_s)
+      expect(show).to have_field(:name).with_value("Display Test Form")
+      expect(show).to have_field(:age).with_value("30")
+      expect(show).to have_field(:price).with_value("199.99")
     end
 
-    context "ID field" do
-      it "displays ID field with correct value" do
-        expect(page).to have_content("ID")
-        expect(page).to have_content(demo_form.id.to_s)
-      end
+    it "labels each field" do
+      expect(field_node(:name).at_css(".card-info__label").text).to eq("Name")
+      expect(field_node(:form_url).at_css(".card-info__label").text.squish).to eq("Form URL")
     end
 
-    context "String field" do
-      it "displays name field with correct value" do
-        expect(page).to have_content("Name")
-        expect(page).to have_content("Display Test Form")
-      end
+    it "shows the text and preference fields" do
+      expect(show).to have_field(:description).with_value("This is a test description for the show page")
+      expect(show).to have_field(:preference).with_value("option_2")
     end
 
-    context "Integer field" do
-      it "displays age field with correct integer value" do
-        expect(page).to have_content("Age")
-        expect(page).to have_content("30")
-      end
-    end
-
-    context "Decimal field" do
-      it "displays price field with correct decimal value" do
-        expect(page).to have_content("Price")
-        expect(page).to have_content("199.99")
-      end
+    it "shows a boolean as Yes" do
+      expect(show).to have_field(:is_active).with_value("Yes")
     end
   end
 
-  describe "Status and Tag Displays" do
-    before do
-      visit "/cm_admin/demo_forms/#{demo_form.id}"
-    end
+  describe "status badge" do
+    {published: "cm-badge-green", draft: "cm-badge-yellow", rejected: "cm-badge-red", archived: "cm-badge-gray"}.each do |status, badge|
+      it "shows #{status} with the #{badge} badge" do
+        demo_form.update_column(:status, DemoForm.statuses.fetch(status.to_s))
 
-    context "Status field with tag styling" do
-      it "displays status as a styled tag" do
-        expect(page).to have_content("Status")
-        expect(page).to have_css(".cm-badge-green", text: "PUBLISHED")
-      end
-
-      it "applies correct tag colors for different statuses" do
-        demo_form.update!(status: :draft)
-        visit "/cm_admin/demo_forms/#{demo_form.id}"
-        expect(page).to have_css(".cm-badge-yellow", text: "DRAFT")
-
-        demo_form.update!(status: :rejected)
-        visit "/cm_admin/demo_forms/#{demo_form.id}"
-        expect(page).to have_css(".cm-badge-red", text: "REJECTED")
-
-        demo_form.update!(status: :archived)
-        visit "/cm_admin/demo_forms/#{demo_form.id}"
-        expect(page).to have_css(".cm-badge-gray", text: "ARCHIVED")
+        expect(show).to have_field(:status).with_value(status.to_s.upcase)
+        expect(field_node(:status).at_css(".#{badge}")).to be_present
       end
     end
   end
 
-  describe "Association and Relationship Displays" do
-    before do
-      visit "/cm_admin/demo_forms/#{demo_form.id}"
+  describe "associations and arrays" do
+    it "shows values read through a belongs_to association" do
+      expect(show).to have_field(:currency_name).with_value("USD")
+      expect(show).to have_field(:full_name).with_value(user.full_name)
     end
 
-    context "Belongs-to association display" do
-      it "displays currency name through association" do
-        expect(page).to have_content("Currency Name")
-        expect(page).to have_content("USD")
-      end
-
-      it "displays user full name through association" do
-        expect(page).to have_content("Full Name")
-        expect(page).to have_content(user.full_name)
-      end
-    end
-
-    context "Array field displays" do
-      it "displays tag names as comma-separated values" do
-        expect(page).to have_content("Tag Names")
-        expect(page).to have_content("Important, Urgent")
-      end
-
-      it "displays category names as comma-separated values" do
-        expect(page).to have_content("Category Names")
-        expect(page).to have_content("Category A, Category B")
-      end
+    it "shows array values as comma-separated names" do
+      expect(show).to have_field(:tag_names).with_value("Important, Urgent")
+      expect(show).to have_field(:category_names).with_value("Category A, Category B")
     end
   end
 
-  describe "Date and Time Field Displays" do
-    before do
-      visit "/cm_admin/demo_forms/#{demo_form.id}"
-    end
-
-    context "Date field with custom format" do
-      it "displays birth date in specified format" do
-        expect(page).to have_content("Birth Date")
-        # Format specified as '%d-%m-%Y'
-        expect(page).to have_content("15-05-1990")
-      end
+  describe "dates" do
+    it "shows a date in the declared format" do
+      expect(show).to have_field(:birth_date).with_value("15-05-1990")
     end
   end
 
-  describe "Text and Rich Content Displays" do
+  describe "rich text" do
     before do
       demo_form.content.body = "<p>This is <strong>rich text</strong> content</p>"
       demo_form.save!
-      visit "/cm_admin/demo_forms/#{demo_form.id}"
     end
 
-    context "Text field" do
-      it "displays description text field" do
-        expect(page).to have_content("Description")
-        expect(page).to have_content("This is a test description for the show page")
-      end
-    end
-
-    context "Rich text field" do
-      it "displays rich text content with HTML formatting" do
-        expect(page).to have_content("Content")
-        expect(page).to have_content("This is rich text content")
-        # Check if HTML formatting is rendered
-        expect(page.html).to include("<strong>rich text</strong>")
-      end
+    it "renders the formatted content" do
+      expect(show).to have_field(:content).with_value(/This is rich text content/)
+      expect(field_node(:content).to_html).to include("<strong>rich text</strong>")
     end
   end
 
-  describe "Boolean Field Displays" do
-    before do
-      visit "/cm_admin/demo_forms/#{demo_form.id}"
+  describe "link field" do
+    it "shows the URL as a link with the declared text" do
+      link = field_node(:form_url).at_css("a")
+
+      expect(link.text.squish).to eq("View Form")
+      expect(link["href"]).to eq("https://example.com/test-form")
     end
 
-    context "Boolean fields" do
-      it "displays is_active boolean value correctly" do
-        # Check Active Section display (conditional)
-        expect(page).to have_content("Active Section")
-        expect(page).to have_content("Is Active")
-        expect(page).to have_content("Yes")
-      end
-    end
-  end
+    it "shows no link for an empty URL" do
+      demo_form.update!(form_url: nil)
 
-  describe "Link Field Displays" do
-    before do
-      visit "/cm_admin/demo_forms/#{demo_form.id}"
-    end
-
-    context "Link field type" do
-      it "displays form URL as a clickable link" do
-        expect(page).to have_content("Form URL")
-        expect(page).to have_link("View Form", href: "https://example.com/test-form")
-      end
-
-      it "handles empty URL gracefully" do
-        demo_form.update!(form_url: nil)
-        visit "/cm_admin/demo_forms/#{demo_form.id}"
-
-        expect(page).to have_content("Form URL")
-        expect(page).not_to have_link("View Form")
-      end
+      expect(show).to have_field(:form_url)
+      expect(field_node(:form_url).at_css("a")).to be_nil
     end
   end
 
-  describe "Attachment and File Displays" do
-    context "Image field" do
-      it "displays image field section" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}"
-        expect(page).to have_content("Image")
-      end
-
-      it "shows image when attached" do
-        # Attach an image
-        if File.exist?(Rails.root.join("spec", "fixtures", "test_image.jpg"))
-          demo_form.image.attach(
-            io: File.open(Rails.root.join("spec", "fixtures", "test_image.jpg")),
-            filename: "test_image.jpg",
-            content_type: "image/jpeg"
-          )
-        end
-
-        visit "/cm_admin/demo_forms/#{demo_form.id}"
-
-        expect(page).to have_css("img") if demo_form.image.attached?
-      end
+  describe "attachments" do
+    it "shows the image and documents fields" do
+      expect(show).to have_field(:image).and have_field(:documents)
     end
 
-    context "Documents field" do
-      it "displays documents field section" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}"
-        expect(page).to have_content("Documents")
-      end
+    it "shows the image when one is attached" do
+      demo_form.image.attach(io: Rails.root.join("spec/support/fixtures/Image3.png").open, filename: "Image3.png", content_type: "image/png")
+
+      expect(field_node(:image).at_css("img")).to be_present
     end
   end
 
-  describe "Preference Field Display" do
-    before do
-      visit "/cm_admin/demo_forms/#{demo_form.id}"
-    end
-
-    it "displays preference field value" do
-      expect(page).to have_content("Preference")
-      expect(page).to have_content("option_2")
-    end
-  end
-
-  describe "Conditional Display (display_if)" do
+  describe "conditional display (display_if)" do
     context "when is_active is true" do
-      before do
-        demo_form.update!(is_active: true)
-        visit "/cm_admin/demo_forms/#{demo_form.id}"
-      end
-
-      it "shows price field when condition is met" do
-        expect(page).to have_content("Price")
-        expect(page).to have_content("199.99")
-      end
-
-      it "shows Active Section when condition is met" do
-        expect(page).to have_content("Active Section")
-        expect(page).to have_content("Is Active")
-      end
-
-      it "shows Constant Maps tab when condition is met" do
-        expect(page).to have_content("Constant Maps")
+      it "shows the price field, the Active Section and the Constant Maps tab" do
+        expect(show).to have_field(:price).and have_field(:is_active).and have_tab(:constant_maps)
+        expect(show.document.css(".section-heading").map(&:text)).to include("Active Section")
       end
     end
 
     context "when is_active is false" do
-      before do
-        demo_form.update!(is_active: false, price: 99.99)
-        visit "/cm_admin/demo_forms/#{demo_form.id}"
-      end
+      before { demo_form.update!(is_active: false, price: 99.99) }
 
-      it "hides price field when condition is not met" do
-        expect(page).not_to have_content("Price")
-        expect(page).not_to have_content("99.99")
-      end
-
-      it "hides Active Section when condition is not met" do
-        expect(page).not_to have_content("Active Section")
-      end
-
-      it "hides Constant Maps tab when condition is not met" do
-        expect(page).not_to have_content("Constant Maps")
+      it "hides the price field, the Active Section and the Constant Maps tab" do
+        expect(show).not_to have_field(:price)
+        expect(show).not_to have_field(:is_active)
+        expect(show).not_to have_tab(:constant_maps)
+        expect(show.document.css(".section-heading").map(&:text)).not_to include("Active Section")
       end
     end
   end
 
-  describe "Tab Navigation" do
-    before do
-      visit "/cm_admin/demo_forms/#{demo_form.id}"
-    end
-
-    it "displays profile tab by default" do
-      expect(page).to have_css(".nav-item")
-      expect(page).to have_css(".nav-link.active")
-
-      # Profile tab content should be visible
-      expect(page).to have_content("Demo Form details")
-    end
-
-    it "shows conditional tabs based on display_if" do
-      # With is_active = true, constant_maps tab should be visible
-      expect(page).to have_css(".nav-link", text: "Constant Maps")
-
-      # Update to inactive and check tab disappears
-      demo_form.update!(is_active: false)
-      visit "/cm_admin/demo_forms/#{demo_form.id}"
-
-      expect(page).not_to have_css(".nav-link", text: "constant_maps")
+  describe "tabs" do
+    it "opens the profile tab by default" do
+      expect(show).to have_tab(:show)
+      expect(show.document.at_css("ul.tabs .nav-link.active").text.squish).to eq("Profile")
+      expect(show.document.css(".section-heading").map(&:text)).to include("Demo Form details")
     end
   end
 end

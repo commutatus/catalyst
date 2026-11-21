@@ -25,7 +25,7 @@ module CmAdmin
         chain(:in_order) { @in_order = true }
 
         failure_message do |page|
-          lines = ["expected the #{page.cm_model.name} list to show exactly #{ids(@expected_ids)}#{" in that order" if @in_order}",
+          lines = ["expected the #{page.listed_model.name} list to show exactly #{ids(@expected_ids)}#{" in that order" if @in_order}",
             "         but it showed #{ids(@actual_ids)}"]
           missing = @expected_ids - @actual_ids
           extra = @actual_ids - @expected_ids
@@ -35,7 +35,7 @@ module CmAdmin
         end
 
         failure_message_when_negated do |page|
-          "expected the #{page.cm_model.name} list not to show #{ids(@expected_ids)}, but it showed #{ids(@actual_ids & @expected_ids)}"
+          "expected the #{page.listed_model.name} list not to show #{ids(@expected_ids)}, but it showed #{ids(@actual_ids & @expected_ids)}"
         end
 
         description { "list exactly #{expected.size} record(s)#{" in order" if @in_order}" }
@@ -55,7 +55,7 @@ module CmAdmin
         chain(:in_order) { @in_order = true }
 
         failure_message do |page|
-          lines = ["expected the #{page.cm_model.name} list to include #{ids(@expected_ids)}#{" in that order" if @in_order}",
+          lines = ["expected the #{page.listed_model.name} list to include #{ids(@expected_ids)}#{" in that order" if @in_order}",
             "          but it showed #{ids(@actual_ids)}"]
           missing = @expected_ids - @actual_ids
           lines << "missing: #{ids(missing)}" if missing.any?
@@ -63,7 +63,7 @@ module CmAdmin
         end
 
         failure_message_when_negated do |page|
-          "expected the #{page.cm_model.name} list not to include all of #{ids(@expected_ids)}, but it showed #{ids(@actual_ids)}. " \
+          "expected the #{page.listed_model.name} list not to include all of #{ids(@expected_ids)}, but it showed #{ids(@actual_ids)}. " \
             "To assert that none of them is listed, use `not_to list_records`."
         end
 
@@ -75,9 +75,9 @@ module CmAdmin
       matcher :list_count do |expected|
         match { |page| (@counted = page.total_count) == expected }
 
-        failure_message { |page| "expected the #{page.cm_model.name} list to count #{expected} record(s), but it counted #{@counted}" }
+        failure_message { |page| "expected the #{page.listed_model.name} list to count #{expected} record(s), but it counted #{@counted}" }
 
-        failure_message_when_negated { |page| "expected the #{page.cm_model.name} list not to count #{expected} record(s)" }
+        failure_message_when_negated { |page| "expected the #{page.listed_model.name} list not to count #{expected} record(s)" }
       end
 
       matcher :have_column do |name|
@@ -101,14 +101,14 @@ module CmAdmin
 
         failure_message do |page|
           kind = @hidden ? "hidden column" : "column"
-          next "expected the #{page.cm_model.name} list to have #{kind} :#{name}, but it has #{@shown.map { |column| ":#{column}" }.join(", ").presence || "none"}" unless @shown.include?(name.to_s)
+          next "expected the #{page.listed_model.name} list to have #{kind} :#{name}, but it has #{@shown.map { |column| ":#{column}" }.join(", ").presence || "none"}" unless @shown.include?(name.to_s)
           next "expected #{kind} :#{name} to show #{@text.inspect} for record #{page.record_id(@record)}, but that record is not listed" if @actual_text.nil?
 
           "expected #{kind} :#{name} to show #{@text.inspect} for record #{page.record_id(@record)}, but it shows #{@actual_text.inspect}"
         end
 
         failure_message_when_negated do |page|
-          "expected the #{page.cm_model.name} list not to have #{@hidden ? "hidden column" : "column"} :#{name}#{" showing #{@text.inspect}" if @with_value}"
+          "expected the #{page.listed_model.name} list not to have #{@hidden ? "hidden column" : "column"} :#{name}#{" showing #{@text.inspect}" if @with_value}"
         end
       end
     end
