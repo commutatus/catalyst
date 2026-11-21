@@ -1,8 +1,6 @@
 require "rails_helper"
 
 RSpec.describe "CmPrompt category filter", type: :request do
-  include Warden::Test::Helpers
-
   let(:estimation) { FactoryBot.create(:constant, constant_type: "cm_prompt_category", name: "Estimation") }
   let(:proposal) { FactoryBot.create(:constant, constant_type: "cm_prompt_category", name: "Proposal") }
   let!(:estimation_prompt) { CmPrompt.create!(name: "Estimate a feature", category_ids: [estimation.id]) }
@@ -23,25 +21,16 @@ RSpec.describe "CmPrompt category filter", type: :request do
   end
 
   describe "GET /cm_admin/cm_prompts" do
-    before do
-      cm_role = FactoryBot.create(:cm_role)
-      cm_role.update_permissions("CmPrompt" => {"index" => {"is_checked" => "1", "scope_name" => "all"}})
-      cm_role.cm_permissions.reset
-      login_as(FactoryBot.create(:user, cm_role:), scope: :user)
-    end
+    before { cm_admin_sign_in(role: cm_admin_role(CmPrompt => %i[index])) }
 
     it "lists only the prompts in the selected category" do
-      filters = CmAdmin::Utils.encode_filter_params({multi_select: {category_ids: [estimation.id.to_s]}})
+      index = cm_admin_index(CmPrompt, filters: {category_ids: [estimation]})
 
-      get "/cm_admin/cm_prompts", params: {filters:}
-
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Estimate a feature")
-      expect(response.body).not_to include("Draft a proposal", "Summarise a call")
+      expect(index).to list_records(estimation_prompt)
     end
 
     it "labels the category filter Category" do
-      get "/cm_admin/cm_prompts"
+      get cm_admin_path(CmPrompt, :index)
 
       expect(response.body).to include("Select/search category")
       expect(response.body).not_to include("Category Ids", "category ids")

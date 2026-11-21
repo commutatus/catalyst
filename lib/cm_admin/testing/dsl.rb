@@ -26,6 +26,24 @@ module CmAdmin
         raise ArgumentError, unknown(cm_model, "policy scope", name, declared)
       end
 
+      def filters(action) = Array(action.filters).compact
+
+      def filter(cm_model, action, name)
+        named = filters(action).reject { |filter| filter.filter_type == :search }
+        find(named, name, &:db_column_name) ||
+          raise(ArgumentError, unknown(cm_model, "#{action.name} filter", name, named.map(&:db_column_name)))
+      end
+
+      def search_filter(cm_model, action)
+        filters(action).find { |filter| filter.filter_type == :search } ||
+          raise(ArgumentError, "#{cm_model.name} declares no search filter on #{action.name}, so search: would be ignored")
+      end
+
+      def sort(cm_model, column)
+        find(cm_model.sort_columns, column, &:column) ||
+          raise(ArgumentError, unknown(cm_model, "sort column", column, cm_model.sort_columns.map(&:column)))
+      end
+
       def find(collection, name)
         collection.find { |item| yield(item).to_s == name.to_s }
       end

@@ -1,6 +1,8 @@
 require "cm_admin/testing/dsl"
 require "cm_admin/testing/paths"
 require "cm_admin/testing/roles"
+require "cm_admin/testing/index_request"
+require "cm_admin/testing/index_page"
 
 module CmAdmin
   module Testing
@@ -33,6 +35,16 @@ module CmAdmin
         user = @cm_admin_signed_in_user
         login_as(user, scope: CmAdmin::Testing.warden_scope(user)) if user
         public_send(verb, path, **options)
+      end
+
+      # Opens the index as the signed-in user, or as the user given in as:, and returns what it lists.
+      def cm_admin_index(model, as: nil, **options)
+        cm_admin_sign_in(as) if as
+        index = IndexRequest.new(model, **options)
+        cm_admin_request(:get, index.path, params: index.params)
+        # An index with default filters redirects to itself with the filters in the URL.
+        2.times { follow_redirect! if response.redirect? && response.location.exclude?(Paths.access_denied) }
+        IndexPage.new(Dsl.model(model), response)
       end
 
       def cm_admin_path(model, action_name, record = nil)

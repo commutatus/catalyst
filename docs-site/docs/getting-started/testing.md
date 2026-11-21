@@ -134,9 +134,65 @@ A request that raises, such as a record outside the user's policy scope (a 404),
 
 New users are built with your `user` factory. Records are yours to build: the helpers never create them.
 
+### Index pages
+
+`cm_admin_index` opens a model's index as the signed-in user and returns what the table lists. Name filters and sort columns as the `cm_admin` block declares them; the helper encodes each value for its filter type.
+
+```ruby
+it "lists the paid invoices of March, largest first" do
+  cm_admin_sign_in
+  small = create(:invoice, status: :paid, total: 100, issued_on: Date.new(2026, 3, 5))
+  large = create(:invoice, status: :paid, total: 900, issued_on: Date.new(2026, 3, 9))
+  create(:invoice, status: :draft, issued_on: Date.new(2026, 3, 7))
+
+  index = cm_admin_index(Invoice,
+    filters: {status: "paid", issued_on: Date.new(2026, 3, 1)..Date.new(2026, 3, 31)},
+    sort: {total: :desc})
+
+  expect(index).to list_records(large, small).in_order
+  expect(index).to have_column(:total).with_value(large, "₹900.00")
+end
+```
+
+| Option               | Example                                              | Notes                                                                                 |
+| -------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `search:`            | `search: "acme"`                                     | Needs a `:search` filter on the index.                                                |
+| `filters:`           | `filters: {status: "paid", customer_id: customer}`   | Select filters take a value, a record or an array; `:date` and `:range` take a range. |
+| `advanced:`          | `advanced: [{filter: :email, condition: :is_empty}]` | Conditions of the advanced filter. Optional `value:` and `operator: :or`.             |
+| `sort:`              | `sort: {total: :desc}`                               | A column declared with `sort column:`, plus `created_at` and `updated_at`.            |
+| `page:`, `per_page:` | `page: 2, per_page: 10`                              | `per_page` must be one of the sizes the page offers.                                  |
+| `default_filters:`   | `default_filters: false`                             | Skips the filters' `default_value`. They apply otherwise, as they do for a user.      |
+| `as:`                | `as: accountant`                                     | Signs that user in first, to check what their policy scope lets them see.             |
+
+| Matcher                                          | Passes when                                                                       |
+| ------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `list_records(a, b)`                             | The page lists exactly these records. Add `.in_order` to check the order.         |
+| `not_to list_records(a, b)`                      | None of these records is listed.                                                  |
+| `include_records(a, b)`                          | These records are among the listed ones. `.in_order` checks their relative order. |
+| `list_count(3)`                                  | The page reports 3 records in total, across all pages.                            |
+| `have_column(:total)`                            | The column is shown.                                                              |
+| `have_column(:total).with_value(invoice, "900")` | The column shows that text for the record. A regular expression works too.        |
+| `have_column(:notes).hidden`                     | The column is in the table but hidden by default (`viewable: false`).             |
+
+Things to know:
+
+- **Only the first page is seen.** `list_records` compares against the rows of one page (20 by default). Filter down to the records under test, or pass `page:`.
+- **Build the expected order with a query**, such as `Invoice.order(total: :desc).to_a`, when rows can tie.
+- **Date filters take dates.** The page sends whole dates, so a `Time` raises. For a datetime column the end date means midnight at the start of that day, exactly as in the browser.
+- An undeclared filter, sort column or column name raises an `ArgumentError` listing the declared ones.
+- Table view only: card and kanban views are not read.
+
+`"cm_admin filters"` runs every filter an index declares once, with a sample value, and fails on an error. It catches a `filter_with` scope that raises:
+
+```ruby
+RSpec.describe "Invoice filters", type: :request do
+  it_behaves_like "cm_admin filters", Invoice
+end
+```
+
 ## What to test by hand
 
-- **Filter scopes:** call them as cm-admin does, `Invoice.issued_between("2026-03-01 to 2026-03-31")`.
+- **Filter scopes:** `"cm_admin filters"` checks they run; assert what they return with `cm_admin_index` or by calling the scope as cm-admin does, `Invoice.issued_between("2026-03-01 to 2026-03-31")`.
 - **Custom actions:** keep the block to a service call and test the service.
 - **Roles:** only where roles see different things. Build them with `cm_admin_role`.
 - Models, jobs, mailers and GraphQL get ordinary specs. Don't test cm-admin's own UI.

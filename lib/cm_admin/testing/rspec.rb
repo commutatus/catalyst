@@ -20,7 +20,7 @@ RSpec.shared_examples "valid cm_admin model definitions" do |ignore: [], probe: 
 end
 
 # Overrides of cm_admin_user or cm_admin_record_for must come before the it_behaves_like line.
-RSpec.shared_examples "cm_admin pages render" do |skip: [], only: nil|
+RSpec.shared_context "cm_admin full access" do
   include CmAdmin::Testing::Helpers
 
   unless method_defined?(:cm_admin_user)
@@ -37,6 +37,10 @@ RSpec.shared_examples "cm_admin pages render" do |skip: [], only: nil|
       FactoryBot.create(factory) if FactoryBot.factories.registered?(factory)
     end
   end
+end
+
+RSpec.shared_examples "cm_admin pages render" do |skip: [], only: nil|
+  include_context "cm_admin full access"
 
   CmAdmin::Testing.models.each do |cm_model|
     CmAdmin::Testing::Smoke.pages_for(cm_model).each do |page|
@@ -59,6 +63,31 @@ RSpec.shared_examples "cm_admin pages render" do |skip: [], only: nil|
         expect(errors).to be_empty, errors.map { |error| "#{error.class}: #{error.message}" }.join("\n")
         expect(response.body).not_to include(CmAdmin::Testing::SWALLOWED_ERROR_MARKER)
       end
+    end
+  end
+end
+
+RSpec.shared_examples "cm_admin filters" do |model|
+  include_context "cm_admin full access"
+
+  cm_model = CmAdmin::Testing::Dsl.model(model)
+  filters = CmAdmin::Testing::Dsl.filters(CmAdmin::Testing::Dsl.action(cm_model, :index))
+
+  filters.each do |filter|
+    sample = CmAdmin::Testing::DslVerifier::SAMPLE_FILTER_VALUES.fetch(filter.filter_type)
+    options = (filter.filter_type == :search) ? {search: sample} : {filters: {filter.db_column_name => sample}}
+    name = (filter.filter_type == :search) ? "search" : filter.db_column_name
+
+    it "filters #{cm_model.name} by #{name}" do
+      # A record makes the filter run against a table that renders rows when the sample happens to match.
+      cm_admin_record_for(cm_model)
+
+      errors = CmAdmin::Testing::Smoke.capture_errors { cm_admin_index(model, default_filters: false, **options) }
+
+      expect(request.path).not_to end_with("/access-denied"), "#{cm_model.name}#index was denied to the signed-in user"
+      expect(response).to have_http_status(:ok), "filtering #{cm_model.name} by #{name} returned #{response.status}"
+      expect(errors).to be_empty, errors.map { |error| "#{error.class}: #{error.message}" }.join("\n")
+      expect(response.body).not_to include(CmAdmin::Testing::SWALLOWED_ERROR_MARKER)
     end
   end
 end
