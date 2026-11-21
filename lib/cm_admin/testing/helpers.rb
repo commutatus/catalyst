@@ -16,7 +16,11 @@ module CmAdmin
       # Signs in the given user, or a new one. Without a role the new user can do everything.
       def cm_admin_sign_in(user = nil, role: nil)
         user ||= CmAdmin::Testing.create_user(cm_role: role || CmAdmin::Testing.full_access_role)
-        user.update!(cm_role: role) if role && user.cm_role != role
+        if role && user.cm_role != role
+          user.cm_role = role
+          # Only the role changes here, so the host app's other validations (a password still in memory, say) must not get in the way.
+          user.save!(validate: false)
+        end
         login_as(user, scope: CmAdmin::Testing.warden_scope(user))
         user
       end
