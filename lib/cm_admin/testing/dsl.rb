@@ -15,7 +15,7 @@ module CmAdmin
       end
 
       def action(cm_model, name)
-        find(cm_model.available_actions, name, &:name) ||
+        cm_model.find_action(name) ||
           raise(ArgumentError, unknown(cm_model, "action", name, cm_model.available_actions.map(&:name)))
       end
 
@@ -30,12 +30,12 @@ module CmAdmin
 
       def filter(cm_model, action, name)
         named = filters(action).reject { |filter| filter.filter_type == :search }
-        find(named, name, &:db_column_name) ||
-          raise(ArgumentError, unknown(cm_model, "#{action.name} filter", name, named.map(&:db_column_name)))
+        filter = cm_model.find_filter(name, action: action.name) unless name.to_s == "search"
+        filter || raise(ArgumentError, unknown(cm_model, "#{action.name} filter", name, named.map(&:db_column_name)))
       end
 
       def search_filter(cm_model, action)
-        filters(action).find { |filter| filter.filter_type == :search } ||
+        cm_model.find_filter(:search, action: action.name) ||
           raise(ArgumentError, "#{cm_model.name} declares no search filter on #{action.name}, so search: would be ignored")
       end
 

@@ -392,10 +392,10 @@ module CmAdmin
           redirection_url: "/cm_admin/demo_forms", icon_name: "fa-regular fa-circle-check",
           verb: :patch, display_type: :modal,
           modal_configuration: {title: "Approve Demo Forms", description: "Are you sure you want to approve these demo forms?", confirmation_text: "Approve"},
-          execution_mode: :individual do
-          demo_forms = ::DemoForm.where(id: params[:ids])
-          demo_forms.each { |df| df.update!(status: :published) }
-          demo_forms
+          execution_mode: :individual do |id|
+          demo_form = ::DemoForm.find(id)
+          demo_form.update!(status: :published)
+          demo_form
         end
 
         bulk_action name: "bulk_status_update", display_name: "Update Status",
@@ -424,10 +424,8 @@ module CmAdmin
         bulk_action name: "bulk_delete", display_name: "Delete",
           icon_name: "fa-regular fa-trash", verb: :delete,
           display_type: :button, execution_mode: :individual,
-          modal_configuration: {title: "Delete Demo Forms", description: "Are you sure you want to delete these demo forms?", confirmation_text: "Delete"} do
-          demo_forms = ::DemoForm.where(id: params[:ids])
-          demo_forms.each(&:destroy)
-          demo_forms
+          modal_configuration: {title: "Delete Demo Forms", description: "Are you sure you want to delete these demo forms?", confirmation_text: "Delete"} do |id|
+          ::DemoForm.find(id).destroy!
         end
       end
     end

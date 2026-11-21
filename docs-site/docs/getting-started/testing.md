@@ -190,10 +190,54 @@ RSpec.describe "Invoice filters", type: :request do
 end
 ```
 
+### Custom and bulk actions
+
+`cm_admin_run` submits a custom action for a record and tells you how it went. A failing action still redirects with the error in a flash or a modal, so the helpers read the outcome from cm-admin itself, not from the response.
+
+```ruby
+it "approves a pending invoice" do
+  cm_admin_sign_in
+  invoice = create(:invoice, status: :pending)
+
+  expect(invoice).to offer_action(:approve)
+  expect(cm_admin_run(invoice, :approve)).to succeed
+  expect(invoice.reload).to be_approved
+end
+
+it "refuses to approve without a reviewer" do
+  cm_admin_sign_in
+  invoice = create(:invoice, status: :pending, reviewer: nil)
+
+  expect(cm_admin_run(invoice, :approve)).to fail_with("Reviewer can't be blank")
+end
+```
+
+| Helper                                                          | What it does                                                                                             |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `cm_admin_run(invoice, :approve)`                               | Submits the action with its declared verb and path. Pass the model for a collection action.              |
+| `cm_admin_run(invoice, :reject, params: {reason: "Duplicate"})` | Sends the fields of a `:form_modal` or `:form_page` action, nested under the model's param key.          |
+| `cm_admin_run_bulk(Invoice, :approve_all, [a, b])`              | Submits a bulk action for those records. Takes `params:` for a form modal.                               |
+| `cm_admin_open(invoice, :reject)`                               | Opens the action's modal or form page without submitting. Returns its `title`, `text` and `field_names`. |
+
+| Matcher                                              | Passes when                                                                                           |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `succeed`                                            | The action ran and no record failed.                                                                  |
+| `fail_with("message")`                               | The action failed with that message. Part of the message or a regular expression works.               |
+| `fail_for(record)`                                   | A bulk action failed for that record. Add `.with_message("...")` to check its message.                |
+| `expect(invoice).to offer_action(:approve)`          | The index row or the show page offers the action: permission, policy scope and `display_if` combined. |
+| `expect(invoice).to offer_action(:approve).to(user)` | The same, as that user. This signs them in for the rest of the example.                               |
+
+Things to know:
+
+- **`cm_admin_run` does not check `display_if`.** It submits the request as a crafted request would. Use `offer_action` to assert when an action is shown.
+- **Failure messages** are the exception's message, or the returned record's `errors.full_messages`. A bulk action raising `ActiveRecord::RecordInvalid` reports `"Validation failed: ..."`.
+- `offer_action` covers edit, destroy and member custom actions.
+- A param that is not a `form_field` of the action raises an `ArgumentError`, as do params for an action without a form.
+
 ## What to test by hand
 
 - **Filter scopes:** `"cm_admin filters"` checks they run; assert what they return with `cm_admin_index` or by calling the scope as cm-admin does, `Invoice.issued_between("2026-03-01 to 2026-03-31")`.
-- **Custom actions:** keep the block to a service call and test the service.
+- **Custom actions:** keep the block to a service call and test the service; use `cm_admin_run` for the wiring and the outcome.
 - **Roles:** only where roles see different things. Build them with `cm_admin_role`.
 - Models, jobs, mailers and GraphQL get ordinary specs. Don't test cm-admin's own UI.
 
