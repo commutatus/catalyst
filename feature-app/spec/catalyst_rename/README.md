@@ -125,9 +125,7 @@ and any prompts that name tools need updating.
    route name.
 5. **Stored class names** (polymorphic `*_type`, `ar_model_name`): keep writing the old names until a
    backfill task has run, then switch.
-6. **`users.cm_role_id`:** never renamed physically; `ct_role_id` (or `catalyst_role_id`) is a Ruby
-   alias.
-
+6. **`users.cm_role_id`:** never renamed physically; `catalyst_role_id` is a Ruby alias.
 7. **MCP tool names:** drop the `Catalyst::` prefix (`Catalyst::Role` → `role_list`), and flatten any
    other namespace with underscores (`Billing::Invoice` → `billing_invoice_list`). Breaking existing
    connectors is accepted. Nothing checks tool names for duplicates today, and a host model `Role`
@@ -135,12 +133,42 @@ and any prompts that name tools need updating.
    name, and the engine's tool falls back to `catalyst_role_list` with a logged warning. The same check
    covers names truncated to the 64-character limit.
 
+8. **Model naming:** namespaced, `Catalyst::Role`, `Catalyst::Permission`, `Catalyst::Comment` and so
+   on. Details:
+   - `ApiToken`, `OtpRequest` and `Translation` stay top-level. They have no prefix today, and two of them would
+     clash with engine concerns of the same name (`CmAdmin::ApiToken`, which host models include, and
+     `CmAdmin::Translation`).
+   - Tables keep short names through an explicit `self.table_name`, rather than the `catalyst_` prefix
+     `isolate_namespace` would add (`Catalyst::Role` → `ct_roles` when renamed, `cm_roles` until then).
+   - Foreign keys are named explicitly (`foreign_key: :cm_role_id`), since inside the namespace Rails
+     would infer `role_id`.
+   - Code inside `module Catalyst` refers to host models with a leading `::` (`::User`, `::Comment`),
+     so it can never pick up an engine model of the same short name.
+   - Host admin concerns move to `Catalyst::Admin::<Model>` (directory `app/models/concerns/catalyst/admin/`),
+     and the engine's own per-model concerns (`CmAdmin::CmRole`) move there too. The old location
+     keeps working until 11.0, except for host models that collide with an engine model's short name,
+     which must move when upgrading.
+   - At boot the engine checks for, and explains how to fix: a host file shadowing an engine model, a
+     host concern colliding with an engine model, and duplicate MCP tool names.
+
+### Order of work
+
+Namespaced models need groundwork in the engine before any model is renamed:
+
+1. **Namespaced-model support:** derive controller and policy constants, routes, route helper
+   names, view paths, permissions and MCP tool names from one per-model name helper, instead of the
+   ~90 places that interpolate `model.name`. Proved by a namespaced host model in `feature-app`
+   (such as `Billing::Invoice`). Useful to client apps in its own right.
+2. **Admin concern namespace:** support `Catalyst::Admin::<Model>` alongside `CmAdmin::<Model>`, with
+   the boot-time collision checks.
+3. **Module rename:** `CmAdmin` → `Catalyst`, with the compatibility aliases.
+4. **Model rename:** `CmRole` → `Catalyst::Role` and the rest, with constant aliases and old URLs
+   and polymorphic names kept.
+5. **Database rename:** the opt-in table rename generator with compatibility views, and the stored
+   class name backfill.
+
 ### Open
 
-8. **Model naming:** `CtRole` (drop-in, no prerequisites) or `Catalyst::Role` (needs namespaced-model
-   support in the engine, and the host concern convention moved to its own namespace, such as
-   `Catalyst::Admin::BlogPost`). With `Catalyst::Role`, tables can still be `ct_roles` through
-   `self.table_name`; `isolate_namespace` would otherwise prefix them `catalyst_`.
 9. **Bridge release:** deferred until the decisions above are settled.
 10. **Front-end names, host override paths and the deprecation window:** as proposed above, to be
-   confirmed in Phase 1.
+    confirmed in Phase 1.
