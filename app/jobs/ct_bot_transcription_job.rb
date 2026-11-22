@@ -9,7 +9,7 @@ class CtBotTranscriptionJob < ApplicationJob
 
     CmAdmin::CtBotTranscriptionService.call(transcription)
   rescue => e
-    Airbrake.notify(e) if defined?(Airbrake)
+    CmAdmin.report_error(e)
     Rails.logger.error("CtBotTranscriptionJob failed: #{e.class} - #{e.message}")
     transcription&.update(status: :failed, error_message: e.message.truncate(255))
   ensure

@@ -1,8 +1,11 @@
 module CmAdmin
   class McpController < ::ActionController::API
     wrap_parameters false
+    include ActiveStorage::SetCurrent
 
     before_action :authenticate!
+
+    rate_limit to: 300, within: 1.minute
 
     TRANSPORT_MUTEX = Mutex.new
     private_constant :TRANSPORT_MUTEX
@@ -32,13 +35,23 @@ module CmAdmin
       token = extract_token
       return unauthorized("Authorization token required") if token.blank?
 
-      api_token = ::ApiToken.where(token_type: :pat)
-        .where("expires_at IS NULL OR expires_at > ?", Time.current)
-        .find_by(token: token)
-      return unauthorized("Invalid or expired token") unless api_token
+      if (api_token = ::ApiToken.find_live_pat(token))
+        ::Current.user = api_token.user
+        ::Current.api_token = api_token
+      elsif (oauth_token = oauth_access_token(token))
+        ::Current.user = oauth_token.user
+      else
+        unauthorized("Invalid or expired token", invalid_token: true)
+      end
+    end
 
-      ::Current.user = api_token.user
-      ::Current.api_token = api_token
+    def oauth_access_token(token)
+      return unless CmAdmin::Mcp::Oauth.enabled?
+
+      oauth_token = ::CmOauthToken.find_live_access_token(token)
+      return unless oauth_token && CmAdmin::Mcp::Oauth.resource_matches?(oauth_token.resource, request.base_url)
+
+      oauth_token if CmAdmin::Mcp::Oauth.user_can_sign_in?(oauth_token.user)
     end
 
     def extract_token
@@ -48,7 +61,13 @@ module CmAdmin
       params.dig("auth", "token")
     end
 
-    def unauthorized(message)
+    def unauthorized(message, invalid_token: false)
+      if CmAdmin::Mcp::Oauth.enabled?
+        challenge = %(Bearer resource_metadata="#{CmAdmin::Mcp::Oauth.protected_resource_metadata_url(request.base_url)}")
+        challenge += %(, scope="#{CmAdmin::Mcp::Oauth::SCOPE}")
+        challenge += %(, error="invalid_token") if invalid_token
+        response.headers["WWW-Authenticate"] = challenge
+      end
       render json: {error: message}, status: :unauthorized
     end
   end

@@ -90,11 +90,13 @@ RSpec.describe CtBotTranscription, type: :model do
   end
 
   describe "#refresh_total_cost!" do
-    it "sums the cost trackings and refreshes the conversation total" do
+    it "sums the usage ledger and refreshes the conversation total" do
       conversation = FactoryBot.create(:ct_bot_conversation, user:)
       transcription = FactoryBot.create(:ct_bot_transcription, user:, ct_bot_conversation: conversation)
-      CtCostTracking.create!(trackable: transcription, provider: "openrouter", model: "test", total_cost_cents: 150)
-      CtCostTracking.create!(trackable: transcription, provider: "openrouter", model: "test", total_cost_cents: 50)
+      RubyLlmUsage.create!(owner: transcription, operation: "transcription", provider: "openrouter",
+        model: "test", status: "succeeded", total_cost: 1.5)
+      RubyLlmUsage.create!(owner: transcription, operation: "transcription", provider: "openrouter",
+        model: "test", status: "succeeded", total_cost: 0.5)
 
       expect(transcription.reload.total_cost_cents).to eq(200)
       expect(conversation.reload.total_cost_cents).to eq(200)
@@ -102,7 +104,8 @@ RSpec.describe CtBotTranscription, type: :model do
 
     it "does not fail without a conversation" do
       transcription = FactoryBot.create(:ct_bot_transcription, user:)
-      CtCostTracking.create!(trackable: transcription, provider: "openrouter", model: "test", total_cost_cents: 150)
+      RubyLlmUsage.create!(owner: transcription, operation: "transcription", provider: "openrouter",
+        model: "test", status: "succeeded", total_cost: 1.5)
 
       expect(transcription.reload.total_cost_cents).to eq(150)
     end

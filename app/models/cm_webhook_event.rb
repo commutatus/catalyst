@@ -51,7 +51,7 @@ class CmWebhookEvent < ApplicationRecord
 
     CmAdmin.config.user_class.to_s.constantize.find_by(email: email)
   rescue => e
-    Airbrake.notify(e, context: {message: "CmWebhookEvent.resolve_recipient failed"}) if defined?(Airbrake)
+    CmAdmin.report_error(e, message: "CmWebhookEvent.resolve_recipient failed")
     nil
   end
 

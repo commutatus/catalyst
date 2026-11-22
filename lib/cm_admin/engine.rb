@@ -10,6 +10,7 @@ require "rswag/ui"
 require "ruby_llm"
 require_relative "cm_mcp"
 require_relative "webhook_router"
+require_relative "components_inflector"
 
 module Contracts
 end
@@ -21,14 +22,29 @@ module CmAdmin
   class Engine < Rails::Engine
     isolate_namespace CmAdmin
 
-    # Rake tasks (by prefix) that boot the app without loading platform settings from the database,
-    # e.g. so assets:precompile can run in an image build with no database.
+    # Rake tasks (by prefix) that boot the app without serving admin requests,
+    # e.g. so db:migrate can run before the database exists or assets:precompile
+    # can run in an image build with no database. `db:seed` is excluded because
+    # seeds legitimately need the admin models and routes.
     EXCLUDED_PROCESSES = %w[db: assets:].freeze
 
+    # True for processes that never serve a request: db:/assets: rake tasks and
+    # `rails generate` / `rails destroy`. In these processes cm-admin must not
+    # build CmAdmin::Model wrappers or otherwise touch the database.
     def self.excluded_process_running?
+      rake_task_excluded? || generator_running?
+    end
+
+    def self.rake_task_excluded?
       return false unless defined?(Rake) && Rake.respond_to?(:application)
 
-      Rake.application.top_level_tasks.any? { |task| task.start_with?(*EXCLUDED_PROCESSES) }
+      Rake.application.top_level_tasks.any? do |task|
+        task != "db:seed" && task.start_with?(*EXCLUDED_PROCESSES)
+      end
+    end
+
+    def self.generator_running?
+      !defined?(::Rails::Generators).nil?
     end
 
     paths.add "app/contracts", eager_load: true
@@ -42,9 +58,14 @@ module CmAdmin
 
     # Apply the host's CmAdmin.configure blocks once every app initializer has run.
     # Must stay above the OTP to_prepare below, which reads the configured flags.
+    # Skipped for db:/assets: rake tasks so migrations and asset builds never load
+    # app models; generator processes still apply it so generators see the
+    # configured flags, while pending model initialization stays skipped there.
     config.to_prepare do
-      CmAdmin.apply_deferred_configuration!
-      CmAdmin::Mcp::Server.build_tools! if CmAdmin.config.mcp_enabled
+      CmAdmin.apply_deferred_configuration! unless CmAdmin::Engine.rake_task_excluded?
+      if CmAdmin.config.mcp_enabled && !CmAdmin::Engine.excluded_process_running?
+        CmAdmin::Mcp::Server.build_tools!
+      end
     end
 
     # Evaluate each model's cm_admin block once its file has finished loading,
@@ -62,6 +83,12 @@ module CmAdmin
     # but before eager_load!. The autoload lets the User model reference the module
     # before registration; a host's own Devise.add_module overrides it. Host apps that
     # haven't opted in keep using their own Devise strategy/model — the gem doesn't interfere.
+    # RubyLLM's railtie writes one-shot usage rows (transcription, embedding, ...) through
+    # RubyLLM::ActiveRecord::Usage, which skips RubyLlmUsage's callbacks that roll costs up to the owner.
+    config.to_prepare do
+      RubyLLM::Accounting::Usage.ledger = ::RubyLlmUsage
+    end
+
     initializer "cm_admin.otp_auth" do
       Devise::Models.autoload(:CmAdminAuthenticatable, "devise/models/cm_admin_authenticatable")
     end
@@ -98,6 +125,11 @@ module CmAdmin
       end
     end
 
+    initializer "cm_admin.components_inflector", before: :set_autoload_paths do
+      loader = Rails.autoloaders.main
+      loader.inflector = CmAdmin::ComponentsInflector.new(loader.inflector) unless loader.inflector.is_a?(CmAdmin::ComponentsInflector)
+    end
+
     initializer "cm_admin.zeitwerk_cm_api", before: :set_autoload_paths do |app|
       contracts_path = root.join("app/contracts")
       blueprints_path = root.join("app/blueprints")
@@ -105,8 +137,10 @@ module CmAdmin
       Rails.autoloaders.main.push_dir(contracts_path, namespace: ::Contracts)
       Rails.autoloaders.main.push_dir(blueprints_path, namespace: ::Blueprints)
 
-      app.config.eager_load_paths << contracts_path
-      app.config.eager_load_paths << blueprints_path
+      eager_load_paths = app.config.eager_load_paths.map(&:to_s)
+      [contracts_path, blueprints_path].each do |path|
+        app.config.eager_load_paths << path.to_s unless eager_load_paths.include?(path.to_s)
+      end
     end
 
     initializer "cm_admin.dry_validation_macros" do
@@ -134,6 +168,17 @@ module CmAdmin
 
     def mount_path
       CmAdmin::Engine.routes.find_script_name({})
+    end
+
+    initializer "cm_admin.mcp_oauth_discovery_routes" do |app|
+      app.routes.prepend do
+        if CmAdmin::Mcp::Oauth.enabled?
+          get "/.well-known/oauth-authorization-server/*path", to: "cm_admin/oauth_metadata#root_authorization_server",
+            format: false
+          get "/.well-known/oauth-protected-resource/*path", to: "cm_admin/oauth_metadata#root_protected_resource",
+            format: false
+        end
+      end
     end
 
     initializer "cm_admin.sidekiq" do |_app|
@@ -174,12 +219,13 @@ module CmAdmin
       app.config.assets.paths << root.join("app/assets/builds")
       app.config.assets.paths << root.join("vendor/javascript")
       app.config.assets.paths << Lexxy::Engine.root.join("app/assets/stylesheets")
-      app.config.assets.precompile += %w[cm_admin_manifest lexxy.js]
+      app.config.assets.precompile += %w[cm_admin_manifest lexxy.js local-time.es2017-esm.js]
     end
 
     rake_tasks do
       load CmAdmin::Engine.root.join("lib/tasks/cm_admin_css.rake")
       load CmAdmin::Engine.root.join("lib/tasks/cm_admin_deploy_config.rake")
+      load CmAdmin::Engine.root.join("lib/tasks/cm_admin_verify.rake")
     end
 
     initializer "cm_admin.deprecator" do |app|
@@ -199,6 +245,7 @@ module CmAdmin
       CmAdmin::MigrationChecker.check_pending_migrations!
       CmAdmin::ConfigDeploySync.check_config_deploy_sync!
       CmAdmin.disallow_deprecations_in_development
+      CmAdmin::AirbrakeErrorSubscriber.register_if_airbrake_loaded!
     end
   end
 end

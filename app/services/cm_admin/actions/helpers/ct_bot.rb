@@ -16,7 +16,7 @@ module CmAdmin
 
         def ct_bot_message_params
           @ct_bot_message_params ||= params.require(:ct_bot_message)
-            .permit(:content, files: [], ct_bot_transcription_ids: [])
+            .permit(:content, attachments: [], ct_bot_transcription_ids: [])
         end
 
         def ct_bot_message_attributes

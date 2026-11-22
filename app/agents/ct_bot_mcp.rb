@@ -19,4 +19,5 @@ class CtBotMcp < RubyLLM::MCP
   end
 
   transport { Transport.new }
+  requires_approval if: ->(tool) { !tool.read_only? }
 end

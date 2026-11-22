@@ -1,0 +1,20 @@
+doctype html
+html data-bs-theme="light"
+  head
+    title cm-admin components
+    meta[name="viewport" content="width=device-width,initial-scale=1"]
+    = csrf_meta_tags
+    = javascript_importmap_tags
+    = javascript_import_module_tag "cm_admin/application"
+    = stylesheet_link_tag "cm_admin/cm_admin", media: "all"
+    = stylesheet_link_tag "cm_admin/custom", media: "all"
+    script src="https://kit.fontawesome.com/9c93dde7a7.js" data-mutate-approach="sync"
+    script
+      | window.cmAdminConfig = {
+      |   displayDateFormat: "#{j CmAdmin.config.display_date_format}",
+      |   displayDateTimeFormat: "#{j CmAdmin.config.display_datetime_format}",
+      |   mountPath: "#{j CmAdmin::Engine.mount_path}"
+      | };
+  body
+    .cm-admin.p-4
+      = yield

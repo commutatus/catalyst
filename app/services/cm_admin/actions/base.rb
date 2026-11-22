@@ -37,6 +37,28 @@ module CmAdmin
         assign_instance_variable(:@alerts, current_action.alerts)
         respond(**yield)
       end
+
+      def modal_alerts_format(alerts)
+        alerts = alerts.map do |alert|
+          status = (alert[:type] == :success) ? "successful" : "unsuccessful"
+          alert.merge(header: alert[:header].presence || "#{action.formatted_name} was #{status}")
+        end
+
+        modal_form = action.display_type.in?(%i[modal form_modal]) && action.partial.blank?
+        target = modal_form ? "[data-modal-alerts-for='#{action.name}']" : "[data-behaviour='action-alerts-container']"
+        status = (alerts.any? { |alert| alert[:type] == :error }) ? :unprocessable_entity : :ok
+        format = {
+          stream: {
+            action: :update_all,
+            target:,
+            partial: "/cm_admin/main/modal_alerts",
+            locals: {alerts:}
+          },
+          status:
+        }
+        format[:flash_alerts] = alerts unless modal_form
+        format
+      end
     end
   end
 end

@@ -5,10 +5,10 @@ module CmAdmin
 
     attr_accessor :layout, :included_models, :enable_tracking, :enable_email_logging, :enable_webhook_processing, :project_name, :sidebar,
       :email_template_settings, :display_date_format, :display_datetime_format,
-      :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_system_prompt, :layout_css_files,
+      :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_oauth_enabled, :mcp_oauth_client_metadata_documents, :mcp_system_prompt, :layout_css_files,
       :stylesheet_import_paths, :use_catalyst_otp, :user_lookup, :count_threshold
     attr_reader :auth_method, :otp_delivery_provider, :otp_delivery_channel
-    attr_writer :user_class, :cm_admin_models
+    attr_writer :cm_admin_models
 
     def initialize
       @layout = "admin"
@@ -29,6 +29,8 @@ module CmAdmin
       @display_datetime_format = "M d, Y, h:i K"
       @global_search_models = []
       @mcp_enabled = false
+      @mcp_oauth_enabled = false
+      @mcp_oauth_client_metadata_documents = true
       @mcp_system_prompt = nil
       @layout_css_files = []
       @stylesheet_import_paths = []
@@ -74,10 +76,12 @@ module CmAdmin
       @otp_delivery_provider = provider
     end
 
-    def user_class
-      @user_class = @user_class.constantize if @user_class.is_a?(String)
+    def user_class=(klass)
+      @user_class = klass.to_s
+    end
 
-      @user_class
+    def user_class
+      @user_class.constantize
     end
 
     private

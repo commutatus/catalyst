@@ -109,6 +109,31 @@ and Node from `.tool-versions` (via mise) and the gems, starts PostgreSQL and Re
 `config/database.yml`, prepares the test database, builds assets if missing and exports
 `RAILS_TEST_VERSION`, `BUNDLE_PATH` and the toolchain for later commands.
 
+## AI rules and skills
+
+Coding conventions come from [ai-workflow-config](https://github.com/commutatus/ai-workflow-config), synced
+by [cm-tools](https://github.com/commutatus/cm-tools). The team uses both Devin and Claude Code, so the
+project keeps one copy per tool:
+
+| Tool        | Rules           | Docs           |
+| ----------- | --------------- | -------------- |
+| Devin       | `.devin/rules`  | `.devin/docs`  |
+| Claude Code | `.claude/rules` | `.claude/docs` |
+
+Both are generated: don't edit them by hand. Change the rule in ai-workflow-config, then sync **both**
+providers so the two copies stay identical, and commit the result:
+
+```bash
+cm-tools ai-config-sync --platform rails --provider devin
+cm-tools ai-config-sync --platform rails --provider claude
+```
+
+Add `--verify` to check whether a sync is needed. Claude Code loads `.claude/rules/commit-message.md` in every
+session and the other rules when it reads a matching file (their `paths` front matter).
+
+Skills (`/do-task`, `/review-and-fix`, …) are linked into each developer's home directory by the same commands
+(`~/.config/devin/skills`, `~/.claude/skills`), so Claude Code cloud sessions don't have them.
+
 ## Running tests
 
 From `feature-app/`, with `RAILS_TEST_VERSION` and `BUNDLE_PATH` still exported:
@@ -131,57 +156,61 @@ bundle exec rspec spec/cm_admin/display_if_spec.rb:42
 1. Make the change; add or update specs under `feature-app/spec/`.
 2. Run the affected specs from `feature-app/` (see [Running tests](#running-tests)).
 3. Lint changed files (see [Lint](#lint)).
-4. Commit (Conventional Commits, see `.devin/rules/commit-message.md`) and push the branch.
-5. Run `bin/ci` from the repo root to lint and sign off the pushed commit
-   (see [Local lint and GitHub signoff](#local-lint-and-github-signoff)). Rerun it after every push.
+4. Commit (Conventional Commits, see `commit-message.md` in [AI rules](#ai-rules-and-skills)) and push the branch.
+5. Watch the PR checks: the `linters` workflow lints the changed files and the `Tests` workflow runs
+   the suite; fix any failures and push again.
 
 ## Lint
 
 ```bash
 (cd feature-app && bundle exec standardrb <changed .rb files>) # config in root .standard.yml
 npx prettier --write <changed .js/.css/.scss/.json files>
-npx stylelint <changed .scss files>                             # needs Stylelint installed, see below
+npx stylelint <changed .scss files>
 ```
 
-`bin/ci` runs StandardRB and Stylelint for the required signoff (see below). CI also runs Brakeman
-(`.github/workflows/security.yml`). A lefthook pre-commit hook (`lefthook.yml`) runs
-`standardrb --fix` on staged Ruby files. In Claude Code, `.claude/hooks/format.sh` runs StandardRB
-or Prettier on each file as it is edited.
+Stylelint is not in `package.json`; install it for local runs with
+`npm install --no-save stylelint stylelint-config-standard-scss`.
 
-## Local lint and GitHub signoff
+CI lints every PR (`.github/workflows/linters.yml`): StandardRB runs on the Ruby files changed in the
+PR (`.rb`, `.rake`, `.gemspec`, `Gemfile`, `Rakefile`, `config.ru`) and fails the job on offenses;
+Stylelint posts reviewdog comments on issues in changed `.scss` files (config in `.stylelintrc.json`)
+but its job always passes. CI also runs Brakeman (`.github/workflows/security.yml`). A lefthook
+pre-commit hook (`lefthook.yml`) runs `standardrb --fix` on staged Ruby files. In Claude Code,
+`.claude/hooks/format.sh` runs StandardRB or Prettier on each file as it is edited.
 
-Linting runs **locally only** — there is no hosted linters workflow in GitHub Actions (only the
-`Tests` and `security`/Brakeman workflows run there). Instead, every PR needs the `signoff/ linting`
-commit status, a required merge check: a branch cannot merge without it. It is the only required
-signoff (plain `gh signoff` is not needed).
+## View components
 
-After committing **and pushing** your changes, run from the repo root:
+New UI is built with [ViewComponent](https://viewcomponent.org) under `app/components/cm_admin/`. Each component
+gets its own folder holding `component.rb` and its Slim template, `component.html.slim`, so the class is
+`CmAdmin::UI::<Name>::Component`:
 
-```bash
-bin/ci
+```
+app/components/cm_admin/ui/
+├── button/
+│   ├── component.rb             # CmAdmin::UI::Button::Component
+│   └── component.html.slim
+└── modal/
+    ├── component.rb             # CmAdmin::UI::Modal::Component
+    └── component.html.slim
 ```
 
-`bin/ci` lints the files changed since `origin/main` (override with `BASE_BRANCH`) and stops on the
-first failure:
+This is a layout ViewComponent supports natively; don't add custom template lookup to support other ones.
+Put a component's other files (a Stimulus controller or styles) in its folder too, and share markup by making
+it a component rather than a partial. Specs and previews mirror the same paths
+(`spec/components/cm_admin/ui/button/component_spec.rb`, `spec/components/previews/cm_admin/ui/button/component_preview.rb`).
 
-- **StandardRB** on changed Ruby files (`.rb`, `.rake`, `.gemspec`, `Gemfile`, `Rakefile`, `config.ru`).
-- **Stylelint** on changed `.scss` files (config in `.stylelintrc.json`).
-- If both pass, `gh signoff " linting"` sets the `signoff/ linting` status on the branch's HEAD commit.
+- `CmAdmin::ApplicationComponent` is the base class. Use `validate_inclusion!` for enum-like options so a typo
+  raises instead of rendering the wrong markup.
+- `CmAdmin::UI::*` holds Bootstrap-backed primitives (button, modal, alert, badge, info tooltip).
+- Components only get data through their constructor: don't read `@model`, `params` or `Current` inside them.
+- When moving a helper or partial to a component, keep the old helper method or partial as a thin wrapper that
+  renders the component, as host apps may call or override it.
+- Each component needs a preview in `feature-app/spec/components/previews/` and a spec in
+  `feature-app/spec/components/` (`render_inline`, or `render_preview` to reuse a preview).
 
-Requirements:
-
-- `gh` authenticated with push access, plus the [gh-signoff](https://github.com/basecamp/gh-signoff)
-  extension: `gh extension install basecamp/gh-signoff`.
-- Root gems installed: `bin/ci` runs `bundle exec standardrb` against the root `Gemfile`, so run
-  `bundle install` in the repo root too (step 3 only installs `feature-app/`'s gems).
-- Stylelint, for SCSS changes. It is not in `package.json`, so `npm ci` does not install it and
-  `bin/ci` (which uses `npx --no-install`) fails without it. Install it first:
-  `npm install --no-save stylelint stylelint-config-standard-scss`.
-- HEAD pushed, and a clean working tree: `gh signoff` refuses to run with uncommitted or untracked files.
-  Run it from a clean checkout (e.g. a `git worktree` of the PR branch) if needed.
-
-The signoff is tied to one commit: **rerun `bin/ci` after every push.** If the PR branch predates
-`bin/ci`, run `origin/main`'s copy against it.
+Browse previews with [Lookbook](https://lookbook.build) at `/lookbook` when running the feature app in development
+(`cd feature-app && bin/rails s`). PR review apps serve it too, at `https://pr-<number>.catalyst.platforms.commutatus.com/lookbook`,
+for signed-in reviewers only.
 
 ## Docs site
 
@@ -190,6 +219,19 @@ cd docs-site
 npm ci
 npm run build    # or `npm start` for a dev server
 ```
+
+`docs-site/docs/` is organised by product area (`getting-started/`, `views/`, `fields/`,
+`filters-search/`, `actions/`, `access-control/`, `features/`, `customization/`, `graphql/`,
+`reference/`, `upgrading/`), plus `release-notes/` (generated) and `contributing/` (gem
+maintainers; its own navbar sidebar). Conventions:
+
+- Kebab-case file names; ordering comes from `sidebar_position` front matter and each folder's
+  `_category_.json`, never numbered folder names. Pages get `title` and `description` front matter.
+- Page template: purpose sentence, quick example, options table, recipes, related links.
+- Moving a page? Add a mapping in `docs-site/redirects.ts` so old URLs keep working, and update
+  `sidebar_position` where needed.
+- Release tooling writes into `release-notes/` and `upgrading/` — don't rename those folders
+  without updating `.github/scripts` and `.github/lib`.
 
 ## Gotchas
 
@@ -209,4 +251,5 @@ npm run build    # or `npm start` for a dev server
   commits unless the change is intended:
   `git checkout -- feature-app/Gemfile.lock feature-app/gemfiles`.
 - There is no root `spec/` directory; write specs under `feature-app/spec/`.
-- See `.devin/rules/` for coding conventions (commit messages, comments, StandardRB, Prettier, DSL usage).
+- See [AI rules and skills](#ai-rules-and-skills) for coding conventions (commit messages, comments, StandardRB,
+  Prettier, DSL usage).

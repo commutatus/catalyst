@@ -58,11 +58,7 @@
         content: "";
         position: absolute;
         inset: 0;
-        background: linear-gradient(
-          135deg,
-          rgb(0 0 0 / 30%),
-          rgb(0 0 0 / 10%)
-        );
+        background: linear-gradient(135deg, rgb(0 0 0 / 30%), rgb(0 0 0 / 10%));
       }
 
       @media screen and (width <= 768px) {
@@ -121,16 +117,6 @@
     }
 
     &__form-body {
-      .success-alert {
-        .notice {
-          @extend .theme-success;
-        }
-      }
-
-      .alert {
-        margin-bottom: 24px;
-      }
-
       .form-field-wrapper {
         .field-control {
           @extend .form-control;
@@ -186,6 +172,12 @@
         margin-top: 24px;
       }
 
+      // Loading stand-in shown in place of the submit button while a
+      // sign-in request is in flight; keeps the button's footprint.
+      .cm-loading.auth-btn-cta {
+        color: $white;
+      }
+
       .resend-otp-container {
         @include flex($justify: center, $align: center);
 
@@ -225,10 +217,9 @@
 #error_explanation {
   margin-bottom: 24px;
 
-  .alert.theme-danger,
-  .alert.theme-warning {
-    font-size: $t4-text !important;
-    margin-bottom: 0;
+  // Auth pages use the smaller form text size for their flash alerts.
+  .alert {
+    font-size: $t4-text;
   }
 }
 

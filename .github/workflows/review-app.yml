@@ -6,7 +6,7 @@ name: Review app
 # The Fly app is cm-admin-pr-<number> (also on its fly.dev URL); the custom domain reaches it through the
 # cm-admin-review-router app over Flycast (see feature-app/review-router), which must already be set up.
 #
-# Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, and variables FLY_ORG and NEON_PROJECT_ID.
+# Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, CATALYST_AI_OPENROUTER_API_KEY and variables FLY_ORG and NEON_PROJECT_ID.
 # Reviewers are the users in feature-app/db/seeds/review.rb; they sign in with an emailed OTP.
 # PRs from forks and from Dependabot get no Actions secrets, so they are skipped.
 
@@ -27,12 +27,33 @@ env:
   APP_DOMAIN: pr-${{ github.event.pull_request.number }}.catalyst.platforms.commutatus.com
 
 jobs:
-  deploy:
+  # The event payload predates the test jobs, so the PR may have closed (and been torn down) since.
+  pr-state:
     if: >-
       github.event.action != 'closed' &&
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      open: ${{ steps.state.outputs.open }}
+    steps:
+      - name: Check the PR is still open
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .state)
+          echo "PR #$PR_NUMBER is $state"
+          echo "open=$([ "$state" = open ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: pr-state
+    if: needs.pr-state.outputs.open == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -40,7 +61,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up flyctl
         uses: superfly/flyctl-actions/setup-flyctl@master
@@ -75,10 +96,12 @@ jobs:
           # Direct (unpooled) URL: PgBouncer's transaction mode breaks prepared statements and migration locks.
           DATABASE_URL: ${{ steps.neon.outputs.db_url }}
           POSTMARK_API_TOKEN: ${{ secrets.POSTMARK_API_TOKEN }}
+          CATALYST_AI_OPENROUTER_API_KEY: ${{ secrets.CATALYST_AI_OPENROUTER_API_KEY }}
         run: |
           {
             echo "DATABASE_URL=$DATABASE_URL"
             echo "POSTMARK_API_TOKEN=$POSTMARK_API_TOKEN"
+            echo "CATALYST_AI_OPENROUTER_API_KEY=$CATALYST_AI_OPENROUTER_API_KEY"
             echo "APP_HOST=$APP_DOMAIN"
             # Generated once per app so sessions survive redeploys.
             if ! flyctl secrets list --app "$FLY_APP" --json | jq -e 'any(.[]; .name == "SECRET_KEY_BASE")' > /dev/null; then
@@ -86,10 +109,17 @@ jobs:
             fi
           } | flyctl secrets import --stage --app "$FLY_APP"
 
+      # Retried: the remote builder's push to Fly's internal registry occasionally flakes
+      # ("dial tcp [fdaa::3]:5000: connect: connection refused") and a rerun lands on a healthy path.
       - name: Deploy
         run: |
-          flyctl deploy . --config feature-app/fly.review.toml --app "$FLY_APP" \
-            --remote-only --ha=false --wait-timeout 10m
+          for attempt in 1 2 3; do
+            flyctl deploy . --config feature-app/fly.review.toml --app "$FLY_APP" \
+              --remote-only --ha=false --wait-timeout 10m && break
+            [ "$attempt" -lt 3 ] || exit 1
+            echo "Deploy attempt $attempt failed; retrying in 30s"
+            sleep 30
+          done
 
       - name: Set up CORS for direct uploads to the Tigris bucket
         shell: bash
@@ -134,6 +164,7 @@ jobs:
             const body = [
               marker,
               `**Review app:** ${url}`,
+              `**Component previews (Lookbook):** ${url}/lookbook`,
               '',
               `Deployed \`${context.payload.pull_request.head.sha.slice(0, 7)}\`. Sign in with your email (it must be listed in \`feature-app/db/seeds/review.rb\`); a one-time code is emailed to you.`,
               'The app sleeps when idle, so the first request after a while can take a few seconds. Emails from this app are really sent.',

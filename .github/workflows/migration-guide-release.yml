@@ -1,0 +1,117 @@
+name: Generate Migration Guide
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+    secrets:
+      OPENROUTER_API_KEY:
+        required: true
+      MARVIN_GH_PAT:
+        required: true
+  # Manual trigger to (re)generate the guide for an already released version
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Released version tag, e.g. v8.5.3"
+        required: true
+        type: string
+
+jobs:
+  migration_guide:
+    name: Generate Migration Guide & Update Upgrade Guide
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.MARVIN_GH_PAT }}
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+
+      # The OpenRouter service uses HTTParty; .github scripts run outside Bundler
+      - name: Install httparty
+        run: gem install httparty -v '~> 0.24' --no-document
+
+      - name: Resolve version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: echo "VERSION=v${INPUT_VERSION#v}" >> "$GITHUB_ENV"
+
+      # Diff against the released tag (not the triggering commit) so the context matches exactly what shipped.
+      # The scripts are copied first because older tags may predate them.
+      - name: Check out release tag
+        run: |
+          cp -R .github /tmp/release-tools
+          if git rev-parse -q --verify "refs/tags/$VERSION" > /dev/null; then
+            git checkout --detach "$VERSION"
+          else
+            echo "::warning::Tag $VERSION not found; using $(git rev-parse --short HEAD)"
+          fi
+
+      - name: Collect context
+        env:
+          GH_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
+        run: |
+          bash /tmp/release-tools/scripts/collect_context.sh "${{ github.repository }}" "$VERSION"
+          bash /tmp/release-tools/scripts/collect_migration_context.sh
+
+      - name: Generate migration guide via OpenRouter
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+        run: ruby /tmp/release-tools/lib/generate_migration_guide.rb "$VERSION" /tmp/release-context > /tmp/migration-guide.json
+
+      - name: Update Upgrade Guide docs
+        id: update
+        run: |
+          git checkout -B main origin/main
+          ruby /tmp/release-tools/lib/update_upgrade_guide.rb "$VERSION" /tmp/migration-guide.json
+          if [ -n "$(git status --porcelain -- docs-site/docs/upgrading/)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The guide is AI-written and pushed straight to main; a broken MDX page or link would fail every later docs deploy
+      - name: Set up Node.js
+        if: steps.update.outputs.changed == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: "25"
+
+      - name: Verify docs build
+        if: steps.update.outputs.changed == 'true'
+        working-directory: docs-site
+        run: |
+          npm ci
+          npm run build
+
+      - name: Commit and push
+        run: |
+          git config --global user.email "marvin-bot@users.noreply.github.com"
+          git config --global user.name "marvin-bot"
+          git add docs-site/docs/upgrading/ docs-site/static/releases.json
+          if git diff --cached --quiet; then
+            echo "No migration guide changes to commit"
+            exit 0
+          fi
+          # Docs-only commit; [skip-tests] stops the Tests workflow re-running the full matrix for it
+          git commit -m "docs: add migration guide for $VERSION [skip-tests]"
+          # main may have advanced since checkout; rebase and retry the push to avoid non-fast-forward rejections
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin main; then
+              if git push origin main; then
+                echo "Pushed successfully on attempt $attempt"
+                exit 0
+              fi
+            fi
+            echo "Sync/push failed on attempt $attempt, retrying after re-sync..."
+            sleep 5
+          done
+          echo "Failed to sync and push migration guide after 5 attempts" >&2
+          exit 1

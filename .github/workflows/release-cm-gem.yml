@@ -26,7 +26,7 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           token: ${{ secrets.MARVIN_GH_PAT }}
@@ -81,7 +81,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           token: ${{ secrets.MARVIN_GH_PAT }}
@@ -126,4 +126,16 @@ jobs:
     secrets:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      MARVIN_GH_PAT: ${{ secrets.MARVIN_GH_PAT }}
+
+  migration_guide:
+    name: Generate Migration Guide
+    # After the changelog so the release tag and releases.json entry exist; still runs if only the changelog failed
+    needs: [release, changelog]
+    if: ${{ !cancelled() && needs.release.result == 'success' }}
+    uses: ./.github/workflows/migration-guide-release.yml
+    with:
+      version: v${{ needs.release.outputs.version }}
+    secrets:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       MARVIN_GH_PAT: ${{ secrets.MARVIN_GH_PAT }}

@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           token: ${{ secrets.MARVIN_GH_PAT }}
@@ -28,6 +28,10 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.4"
+
+      # The OpenRouter service uses HTTParty; .github scripts run outside Bundler
+      - name: Install httparty
+        run: gem install httparty -v '~> 0.24' --no-document
 
       - name: Collect context
         env:
@@ -57,7 +61,7 @@ jobs:
           ' >> $GITHUB_OUTPUT
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.version }}
           name: Release ${{ inputs.version }}
@@ -80,7 +84,7 @@ jobs:
         run: |
           git config --global user.email "marvin-bot@users.noreply.github.com"
           git config --global user.name "marvin-bot"
-          git add docs-site/docs/Changelog/ docs-site/static/
+          git add docs-site/docs/release-notes/ docs-site/static/
           # Docs-only commit; [skip-tests] stops the Tests workflow re-running the full matrix for it
           git commit -m "docs: update changelog for ${{ inputs.version }} [skip-tests]" || echo "No changes to commit"
           # main may have advanced since checkout; rebase and retry the push to avoid non-fast-forward rejections
@@ -106,7 +110,7 @@ jobs:
           WARNING: ${{ steps.notes.outputs.warning }}
           MIGRATION_COMMANDS: ${{ steps.notes.outputs.migration_commands }}
         run: |
-          DOCS_URL="https://docs.cm-admin.commutatus.com/docs/Changelog/$(date +%Y-%m)"
+          DOCS_URL="https://docs.cm-admin.commutatus.com/docs/release-notes/$(date +%Y-%m)"
           ruby .github/lib/notify_slack_release.rb \
             "$VERSION" \
             "${{ github.repository }}" \
