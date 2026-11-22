@@ -34,7 +34,7 @@ indexes are renamed with the table. Conditions:
 
 1. **Copy the column defaults onto the view.** A view column has no default, and Active Record writes
    every column on insert, so a `NOT NULL` column with a default (such as `is_catalyst_ai_enabled`)
-   fails without `ALTER VIEW … ALTER COLUMN … SET DEFAULT`. The rename generator must do this for
+   fails without `ALTER VIEW … ALTER COLUMN … SET DEFAULT`. The rename migration must do this for
    every column.
 2. **Old code that boots after the rename finds no primary key on the view.** A process that cached
    the schema before the rename keeps working. One that starts against the view (a restart or a new
@@ -65,7 +65,7 @@ indexes are renamed with the table. Conditions:
 
 ### Namespaced engine models (`Catalyst::Role`) need two prerequisites
 
-- **The engine has no namespaced-model support.** About 90 string interpolations across 29 files build
+- **The engine has no namespaced-model support.** 84 string interpolations across 26 files build
   controller and policy constants, routes and route helper names from `model.name`.
   `"Catalyst::Role".tableize` is `catalyst/roles`, the route helper would be
   `cm_index_catalyst/role`, and defining the generated controller raises
@@ -109,6 +109,23 @@ the table rename migration.
 **MCP tool names change** (`cm_role_list` becomes `role_list`, see decision 7). Existing connectors
 and any prompts that name tools need updating.
 
+### Re-checked after merging `main` (v9.5.1)
+
+The 27 spike examples still pass. Changes on `main` that the rename has to cover:
+
+- **New engine models:** `CmOauthClient`, `CmOauthGrant` and `CmOauthToken` (MCP OAuth) become
+  `Catalyst::OauthClient`, `Catalyst::OauthGrant` and `Catalyst::OauthToken`. `RubyLlmUsage` is new
+  and unprefixed; `CtCostTracking` is gone. There are now 29 `cm_`/`ct_` tables, and the engine-owned
+  columns to rename include `cm_oauth_client_id` (2 tables) and `cm_oauth_grant_id`.
+- **View components** (`CmAdmin::UI::*`, 19 files in `app/components/cm_admin/`) load through
+  `CmAdmin::ComponentsInflector`, which only maps `ui` to `UI` inside a folder named `cm_admin`. It
+  must also match `catalyst`, and keep matching `cm_admin` for host components and previews.
+- **Host-facing testing helpers:** host specs `require "cm_admin/testing/rspec"`, and CI can run
+  `rails cm_admin:verify`. Both need to keep working: a require shim at the old path and a rake
+  namespace alias, like the other `cm_admin:` tasks (`install_migrations`, `scss`, `deploy_config`).
+- **Engine migrations are installed by `rails cm_admin:install_migrations`** (`MigrationInstaller`)
+  rather than one generator per change, so the table rename migration ships the same way.
+
 ## Decisions
 
 ### Agreed
@@ -137,9 +154,11 @@ and any prompts that name tools need updating.
 
 8. **Model naming:** namespaced, `Catalyst::Role`, `Catalyst::Permission`, `Catalyst::Comment` and so
    on. Details:
-   - Every engine model is namespaced, including the three that are unprefixed today:
-     `Catalyst::ApiToken`, `Catalyst::OtpRequest` and `Catalyst::Translation`. Host apps can then have
-     their own `ApiToken`, `OtpRequest` or `Translation` (common with Mobility or Globalize). Spelled
+   - Every engine model is namespaced, including the four that are unprefixed today:
+     `Catalyst::ApiToken`, `Catalyst::OtpRequest`, `Catalyst::Translation` and
+     `Catalyst::RubyLlmUsage`. Host apps can then have their own `ApiToken`, `OtpRequest` or
+     `Translation` (common with Mobility or Globalize). `RubyLlmUsage` keeps the `ruby_llm_usages`
+     table, which follows RubyLLM's conventions rather than ours. Spelled
      `ApiToken`, not `APIToken`: the acronym would need an `API` inflection, which applies to the
      whole host app.
    - Tables keep short names through an explicit `self.table_name`, rather than the `catalyst_` prefix
@@ -161,14 +180,15 @@ Namespaced models need groundwork in the engine before any model is renamed:
 
 1. **Namespaced-model support:** derive controller and policy constants, routes, route helper
    names, view paths, permissions and MCP tool names from one per-model name helper, instead of the
-   ~90 places that interpolate `model.name`. Proved by a namespaced host model in `feature-app`
+   84 places that interpolate `model.name`. Proved by a namespaced host model in `feature-app`
    (such as `Billing::Invoice`). Useful to client apps in its own right.
 2. **Admin concern namespace:** support `Catalyst::Admin::<Model>` alongside `CmAdmin::<Model>`, with
    the boot-time collision checks.
 3. **Module rename:** `CmAdmin` → `Catalyst`, with the compatibility aliases.
 4. **Model rename:** `CmRole` → `Catalyst::Role` and the rest, with constant aliases and old URLs
    and polymorphic names kept.
-5. **Database rename:** the opt-in table rename generator with compatibility views, and the stored
+5. **Database rename:** the opt-in table rename migration with compatibility views, shipped through
+   `rails cm_admin:install_migrations` like other engine migrations, and the stored
    class name backfill.
 
 ### Open
