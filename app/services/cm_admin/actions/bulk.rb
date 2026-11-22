@@ -5,6 +5,7 @@ module CmAdmin
 
       def call
         CmAdmin::Authorization.authorize!(model.name, ar_model, action.name)
+        authorize_selected_records!
         set_audit_context(action_type: action.action_type.to_s, action_name: action.name)
         result = process
         successful_records = result.successful_records
@@ -50,6 +51,18 @@ module CmAdmin
       end
 
       private
+
+      # The block receives the posted ids as they are, so ids outside the permission's scope are refused before it runs.
+      # Models with override_policy and no scope class for the action have no scope to check against.
+      def authorize_selected_records!
+        return unless CmAdmin::Authorization.scope_class(model.name, action.name)
+
+        selected_ids = params[:selected_ids].to_s.split(",").uniq
+        scope = CmAdmin::Authorization.policy_scope(model.name, action.name, ar_model)
+        return if scope.where(id: selected_ids).count == selected_ids.size
+
+        raise ::Pundit::NotAuthorizedError, CmAdmin::Authorization::OUT_OF_SCOPE_MESSAGE
+      end
 
       def turbo_stream_response(success_attributes, error_attributes, redirect_url)
         return modal_alerts_format([success_attributes, error_attributes].compact) if error_attributes
