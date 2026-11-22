@@ -1,4 +1,5 @@
 require "cm_admin/testing"
+require "cm_admin/testing/unbuilt_stylesheets"
 
 module CmAdmin
   module Testing

@@ -27,6 +27,18 @@ end
 
 It needs `rspec-rails`, `factory_bot_rails`, and a `user` and `cm_role` factory.
 
+### Stylesheets
+
+Request specs need no CSS build, no Node and no change to `config/environments/test.rb`. When `app/assets/builds` has no cm-admin CSS, `cm_admin/testing/rspec` renders an HTML comment in place of the cm-admin stylesheet tags, so pages still return 200.
+
+System specs run a real browser, so they need the styles. Build them before the run, in CI too:
+
+```bash
+bin/rails cm_admin:scss:build   # or assets:precompile, which runs it
+```
+
+Once the CSS is built, the stylesheet tags render as usual. If other specs open admin pages, put `require "cm_admin/testing/rspec"` in `rails_helper.rb` so they get the same behaviour when run on their own.
+
 ## 2. Add a factory per model
 
 Name each factory after its model, and make `FactoryBot.create(:invoice)` work with no arguments. Put whatever a model needs to be created in its factory, not in the spec. A model with no factory shows as pending.
@@ -53,6 +65,7 @@ Name each factory after its model, and make `FactoryBot.create(:invoice)` work w
 
 ## Related
 
+- [CSS bundler](../customization/css-bundler.md)
 - [Roles](../access-control/roles.md)
 - [Custom actions](../actions/custom-actions.md)
 - [Filters](../filters-search/filters.md)
