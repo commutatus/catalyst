@@ -121,7 +121,6 @@ module CmAdmin
         cm_new page_title: "Add Demo Form", page_description: "Enter all details to add Demo Form" do
           use_block BASIC_STEPS
 
-
           step "Content" do
             cm_section "Content" do
               form_field :description, input_type: :text, placeholder: "Enter description", helper_text: "Provide detailed description"
@@ -161,7 +160,6 @@ module CmAdmin
 
         cm_edit page_title: "Edit Demo Form", page_description: "Enter all details to edit Demo Form" do
           use_block BASIC_STEPS
-
 
           step "Content & Media" do
             cm_section "Content & Media" do
