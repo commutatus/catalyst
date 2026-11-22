@@ -4,6 +4,7 @@ module CmAdmin
       Result = Struct.new(:successful_records, :failed_records, :redirect_url, :action_name, :execution_mode)
 
       def call
+        CmAdmin::Authorization.authorize!(model.name, ar_model, action.name)
         set_audit_context(action_type: action.action_type.to_s, action_name: action.name)
         result = process
         successful_records = result.successful_records
