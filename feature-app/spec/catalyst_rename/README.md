@@ -81,12 +81,14 @@ Measured on `feature-app`, which uses the engine the way a client app does.
 
 **Required when upgrading (only in apps that do these things; the engine can detect each at boot):**
 
-- **Overriding an engine model with a file of the same name** (`feature-app/app/models/api_token.rb`).
+- **Overriding an engine model with a file of the same name** (`feature-app/app/models/api_token.rb`
+  and `otp_request.rb`).
   A host file only shadows the engine's while both are at the same path, so the override has to move
   to `app/models/catalyst/`, or be done by reopening the class instead.
 - **Including an engine concern whose name becomes a model** (`include CmAdmin::ApiToken`).
-  `CmAdmin::ApiToken` would be the model class itself. Avoided entirely if the engine models that are
-  unprefixed today (`ApiToken`, `OtpRequest`, `Translation`) stay top-level.
+  `CmAdmin::ApiToken` becomes the model class itself, which Ruby refuses to include, and no alias can
+  fix that. The line changes to `include Catalyst::Admin::ApiToken`. In practice it comes with the
+  previous item: apps include the engine concern because they override the engine model.
 - **A host model whose name matches an engine model's new short name** (`Role`, `Permission`,
   `Comment`, `Prompt`, `CronJob`, `EmailLog`, `SupportTicket`, `UserGroup`, `PageView`, …) and has an
   admin concern. The concern must move to the new namespace. `feature-app` has none.
@@ -135,9 +137,11 @@ and any prompts that name tools need updating.
 
 8. **Model naming:** namespaced, `Catalyst::Role`, `Catalyst::Permission`, `Catalyst::Comment` and so
    on. Details:
-   - `ApiToken`, `OtpRequest` and `Translation` stay top-level. They have no prefix today, and two of them would
-     clash with engine concerns of the same name (`CmAdmin::ApiToken`, which host models include, and
-     `CmAdmin::Translation`).
+   - Every engine model is namespaced, including the three that are unprefixed today:
+     `Catalyst::ApiToken`, `Catalyst::OtpRequest` and `Catalyst::Translation`. Host apps can then have
+     their own `ApiToken`, `OtpRequest` or `Translation` (common with Mobility or Globalize). Spelled
+     `ApiToken`, not `APIToken`: the acronym would need an `API` inflection, which applies to the
+     whole host app.
    - Tables keep short names through an explicit `self.table_name`, rather than the `catalyst_` prefix
      `isolate_namespace` would add (`Catalyst::Role` → `ct_roles` when renamed, `cm_roles` until then).
    - Foreign keys are named explicitly (`foreign_key: :cm_role_id`), since inside the namespace Rails
