@@ -1,9 +1,8 @@
 require "rails_helper"
-require "cm_admin/testing/rspec"
 
 # What submitting the DemoForm form saves and rejects. Walking through the wizard's steps in the browser
 # is covered by demo_forms_spec.rb.
-RSpec.describe "DemoForm form submission", :cm_admin, type: :request do
+RSpec.describe "DemoForm form submission", type: :request do
   let!(:user) { cm_admin_sign_in }
   let(:currency) { FactoryBot.create(:constant, :currency, name: "USD") }
   let(:valid_attributes) { {name: "Test Form", age: 30, currency_id: currency.id, user_id: user.id} }

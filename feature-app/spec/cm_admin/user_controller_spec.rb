@@ -1,7 +1,6 @@
 require "rails_helper"
-require "cm_admin/testing/rspec"
 
-RSpec.describe "User pages", :cm_admin, type: :request do
+RSpec.describe "User pages", type: :request do
   let!(:users) { FactoryBot.create_list(:admin_user, 5) }
   let(:user) { users.first }
 

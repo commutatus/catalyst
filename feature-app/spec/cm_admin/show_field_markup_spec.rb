@@ -1,7 +1,6 @@
 require "rails_helper"
-require "cm_admin/testing/rspec"
 
-RSpec.describe "Show page field markup", :cm_admin, type: :request do
+RSpec.describe "Show page field markup", type: :request do
   let(:leave_type) { FactoryBot.create(:leave_type, name: "Casual") }
 
   def fields(body) = Nokogiri::HTML5(body).css(".card-info[data-field-name]")
@@ -24,7 +23,7 @@ RSpec.describe "Show page field markup", :cm_admin, type: :request do
     )
   end
 
-  it "marks a field whose value raised, which shows the error marker" do
+  it "marks a field whose value raised, which shows the error marker", cm_admin_errors: :allow do
     allow_any_instance_of(LeaveType).to receive(:apply_before_days).and_raise("boom")
 
     errors = CmAdmin::Testing::Smoke.capture_errors { get cm_admin_path(LeaveType, :show, leave_type) }
@@ -32,7 +31,5 @@ RSpec.describe "Show page field markup", :cm_admin, type: :request do
     field = fields(response.body).find { |candidate| candidate["data-field-name"] == "apply_before_days" }
     expect(field.text).to include(CmAdmin::Testing::SWALLOWED_ERROR_MARKER)
     expect(errors.map(&:message)).to eq(["boom"])
-    # The error is the point of this example, so it must not fail the example through the cm_admin tag.
-    @cm_admin_error_collector.errors.clear
   end
 end

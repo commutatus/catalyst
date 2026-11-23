@@ -1,7 +1,6 @@
 require "rails_helper"
-require "cm_admin/testing/rspec"
 
-RSpec.describe "cm_admin_show", :cm_admin, type: :request do
+RSpec.describe "cm_admin_show", type: :request do
   let!(:user) { cm_admin_sign_in }
   let(:leave_type) { FactoryBot.create(:leave_type, name: "Casual", annual_quota: 12) }
 

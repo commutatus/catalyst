@@ -1,7 +1,6 @@
 require "rails_helper"
-require "cm_admin/testing/rspec"
 
-RSpec.describe "DemoForm pages", :cm_admin, type: :request do
+RSpec.describe "DemoForm pages", type: :request do
   let!(:user) { cm_admin_sign_in }
   let!(:demo_forms) do
     %w[Alpha Bravo Charlie Delta Echo].map { |prefix| FactoryBot.create(:demo_form, name: "#{prefix} Record") }

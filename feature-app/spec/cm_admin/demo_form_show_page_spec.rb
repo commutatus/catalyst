@@ -1,7 +1,6 @@
 require "rails_helper"
-require "cm_admin/testing/rspec"
 
-RSpec.describe "DemoForm show page", :cm_admin, type: :request do
+RSpec.describe "DemoForm show page", type: :request do
   let(:currency) { FactoryBot.create(:constant, :currency, name: "USD") }
   let!(:user) { FactoryBot.create(:user, first_name: "Test", last_name: "User") }
   let!(:tag1) { FactoryBot.create(:constant, :tag, name: "Important") }
