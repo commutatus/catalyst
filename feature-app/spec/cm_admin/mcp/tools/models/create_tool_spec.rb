@@ -3,7 +3,11 @@ require "rails_helper"
 RSpec.describe CmAdmin::Mcp::Tools::Models::CreateTool do
   let(:cm_model) { CmAdmin::Model.find_by(name: "DemoForm") }
   let(:tool) { CmAdmin::Mcp::Tools::Base.build_for(cm_model).find { |t| t.tool_name == "demo_form_create" } }
-  let(:role) { CmRole.find_or_create_by(name: "MCP Create Role") }
+  let(:role) do
+    CmRole.find_or_create_by(name: "MCP Create Role").tap do |r|
+      r.update!(is_catalyst_ai_enabled: true)
+    end
+  end
   let(:user) { FactoryBot.create(:user, cm_role: role) }
   let(:permitted_actions) { %w[index show new create] }
 

@@ -495,7 +495,7 @@ module CmAdmin
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
           layout_type:, partial:, path:,
-          parent: current_action.name, display_type:, display_if:,
+          parent: @current_action.name, display_type:, display_if:,
           redirect_to:, action_type: :custom, route_type:,
           icon_name:, icon_style:, modal_configuration:,
           model_name: self.name, url_params:, alert_type:,

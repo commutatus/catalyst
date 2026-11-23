@@ -10,7 +10,8 @@ RSpec.describe "MCP global tools" do
       models = call_global_tool(described_class)["models"]
 
       expect(models.pluck("name")).to match_array(CmAdmin::Mcp::Registry.mcp_models.map(&:name))
-      expect(models).to include(a_hash_including("name" => "DemoForm", "slug" => "demo_form", "actions" => %w[list get aggregate create update]))
+      expect(models).to include(a_hash_including("name" => "DemoForm", "slug" => "demo_form",
+        "actions" => %w[list get aggregate create update approve activate assign_user export_all filtered_count quick_edit bulk_approve bulk_status_update bulk_delete]))
     end
   end
 
