@@ -126,7 +126,7 @@ module CmAdmin
           name: cm_field.html_attrs[:name] || cm_field.field_name)
       end
 
-      def cm_date_time_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
+      def cm_datetime_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         timezone = resolve_field_value(form_obj, cm_field, :timezone).presence
         data = timezone ? {timezone:} : {}
         value = timezone ? format_date_value(value, "%Y-%m-%dT%H:%M:00Z", timezone: "UTC") : format_date_value(value, "%Y-%m-%dT%H:%M")

@@ -94,7 +94,7 @@ module CmAdmin
           step "Timeline" do
             cm_section "Timeline" do
               form_field :birth_date, input_type: :date, placeholder: "Select birth date"
-              form_field :last_login_at, input_type: :date_time, placeholder: "Select date and time"
+              form_field :last_login_at, input_type: :datetime, placeholder: "Select date and time"
             end
           end
 
@@ -178,7 +178,7 @@ module CmAdmin
           step "Timeline" do
             cm_section "Timeline" do
               form_field :birth_date, input_type: :date, placeholder: "Select birth date"
-              form_field :last_login_at, input_type: :date_time, placeholder: "Select date and time"
+              form_field :last_login_at, input_type: :datetime, placeholder: "Select date and time"
             end
           end
 
