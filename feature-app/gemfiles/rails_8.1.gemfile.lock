@@ -1,7 +1,7 @@
 PATH
   remote: ../..
   specs:
-    cm-admin (9.2.4)
+    cm-admin (9.5.1)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
@@ -731,4 +731,4 @@ DEPENDENCIES
   web-console
 
 BUNDLED WITH
-   2.6.5
+   4.1.0
