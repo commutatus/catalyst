@@ -19,6 +19,10 @@ module CmAdmin
         end
       end
 
+      def ct_field_attributes(field, type: field.field_type)
+        {"data-ct-field-name" => field.field_name.to_s, "data-ct-field-type" => (type || :string).to_s}
+      end
+
       def show_field_value(ar_object, field, for_export: false, for_card_index: false, for_show_page: false)
         field_type = field.field_type || :string
         case field_type
