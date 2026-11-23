@@ -1,5 +1,5 @@
 class Catalyst::Notifiable < ApplicationRecord
-  self.table_name = "cm_notifiables"
+  self.table_name = "ct_notifiables"
 
   belongs_to :notifiable, polymorphic: true
 

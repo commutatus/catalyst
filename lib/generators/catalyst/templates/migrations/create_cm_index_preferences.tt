@@ -1,6 +1,6 @@
 class CreateCmIndexPreferences < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
   def change
-    create_table :cm_index_preferences do |t|
+    create_table :ct_index_preferences do |t|
       t.integer :user_id, null: false, index: true
       t.string :ar_model_name, null: false, index: true
       t.string :associated_ar_model_name, index: true

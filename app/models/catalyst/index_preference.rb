@@ -1,3 +1,3 @@
 class Catalyst::IndexPreference < ApplicationRecord
-  self.table_name = "cm_index_preferences"
+  self.table_name = "ct_index_preferences"
 end

@@ -1,8 +1,8 @@
 class AddUniqueIndexToCmPermissions < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
   def change
-    add_index :cm_permissions,
-              [:ar_model_name, :action_name, :cm_role_id],
+    add_index :ct_permissions,
+              [:ar_model_name, :action_name, :ct_role_id],
               unique: true,
-              name: :index_cm_permissions_on_model_action_role
+              name: :index_ct_permissions_on_model_action_role
   end
 end

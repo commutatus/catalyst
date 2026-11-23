@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Catalyst::CronJobLog < ApplicationRecord
-  self.table_name = "cm_cron_job_logs"
+  self.table_name = "ct_cron_job_logs"
 
   include Catalyst::Admin::CronJobLog
 

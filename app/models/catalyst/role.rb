@@ -1,15 +1,15 @@
 class Catalyst::Role < ApplicationRecord
-  self.table_name = "cm_roles"
+  self.table_name = "ct_roles"
 
   include Catalyst::Admin::Role
   include Trackable
 
   CATALYST_AI_MODELS = %w[Catalyst::BotConversation Catalyst::BotMessage].freeze
 
-  has_many :cm_permissions, dependent: :destroy, class_name: "Catalyst::Permission", foreign_key: :cm_role_id
+  has_many :cm_permissions, dependent: :destroy, class_name: "Catalyst::Permission", foreign_key: :ct_role_id
   has_many :users, dependent: :nullify, class_name: Catalyst.config.user_class.to_s, foreign_key: :cm_role_id
-  has_and_belongs_to_many :ct_user_groups, class_name: "Catalyst::UserGroup", join_table: "cm_roles_ct_user_groups",
-    foreign_key: :cm_role_id, association_foreign_key: :ct_user_group_id
+  has_and_belongs_to_many :ct_user_groups, class_name: "Catalyst::UserGroup", join_table: "ct_roles_user_groups",
+    foreign_key: :ct_role_id, association_foreign_key: :ct_user_group_id
 
   validates :name, uniqueness: true, presence: true
   validate :valid_default_redirect_path
@@ -38,11 +38,11 @@ class Catalyst::Role < ApplicationRecord
 
         # new model introduced or previously unselected permission or scope change and the permission is selected
         if (saved[model_name].nil? || saved[model_name][action_name].nil? || saved[model_name][action_name] != scope_name) && permission_selected
-          changes << {cm_role_id: id, ar_model_name: model_name, action_name:, scope_name:}
+          changes << {ct_role_id: id, ar_model_name: model_name, action_name:, scope_name:}
           if action_name == "new"
-            changes << {cm_role_id: id, ar_model_name: model_name, action_name: "create", scope_name:}
+            changes << {ct_role_id: id, ar_model_name: model_name, action_name: "create", scope_name:}
           elsif action_name == "edit"
-            changes << {cm_role_id: id, ar_model_name: model_name, action_name: "update", scope_name:}
+            changes << {ct_role_id: id, ar_model_name: model_name, action_name: "update", scope_name:}
           end
         elsif !permission_selected # unselected permission, delete regardless
           deleted[model_name] ||= []
@@ -60,7 +60,7 @@ class Catalyst::Role < ApplicationRecord
       cm_permissions.where(ar_model_name: model_name, action_name: action_arr).delete_all
     end
 
-    Catalyst::Permission.upsert_all(changes, unique_by: :index_cm_permissions_on_model_action_role, record_timestamps: true) if changes.present?
+    Catalyst::Permission.upsert_all(changes, unique_by: :index_ct_permissions_on_model_action_role, record_timestamps: true) if changes.present?
   end
 
   def catalyst_ai_enabled?

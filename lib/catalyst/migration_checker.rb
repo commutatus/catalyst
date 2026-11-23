@@ -1,4 +1,5 @@
 require "tsort"
+require_relative "upgrade/names"
 
 module Catalyst
   class MigrationChecker
@@ -13,6 +14,14 @@ module Catalyst
       "create_ct_file_imports" => "rename_file_import_and_export_tables",
       "migrate_file_exports" => "rename_file_import_and_export_tables"
     }.freeze
+
+    # Templates name engine tables and columns by their Catalyst names. Until RenameCmTablesToCatalyst
+    # has run they still have their cm-admin names, which count as the same table or column.
+    LEGACY_TABLES = Upgrade::Names::TABLES.invert.freeze
+    LEGACY_COLUMNS = Upgrade::Names::COLUMNS.invert.freeze
+
+    # Runs before every other pending engine migration, which name tables by their Catalyst names.
+    RENAME_TEMPLATE = "rename_cm_tables_to_catalyst"
 
     # Output tables of each superseder — their presence means it already ran,
     # so the superseded template stays excluded even without a migration file.
@@ -59,10 +68,11 @@ module Catalyst
           [name, foreign_key_tables(source).filter_map { |table| creators[table] }.uniq - [name]]
         end
 
-        TSort.tsort(
+        ordered = TSort.tsort(
           ->(&block) { template_names.each(&block) },
           ->(name, &block) { dependencies.fetch(name, []).each(&block) }
         )
+        ordered.partition { |name| name == RENAME_TEMPLATE }.flatten
       end
 
       def template_path(template_name)
@@ -156,7 +166,7 @@ module Catalyst
       CHECK_RULES = {
         create_table: ->(op) { !table_exists?(op[:table]) },
         create_join_table: ->(op) { !table_exists?(join_table_name(op[:table_1], op[:table_2])) },
-        rename_table: ->(op) { table_exists?(op[:old_table]) && !table_exists?(op[:new_table]) },
+        rename_table: ->(op) { raw_table_exists?(op[:old_table]) && !raw_table_exists?(op[:new_table]) },
         add_column: ->(op) { table_exists?(op[:table]) && !column_exists?(op[:table], op[:column]) },
         add_index_with_name: ->(op) { table_exists?(op[:table]) && !index_exists_by_name?(op[:table], op[:index_name]) },
         rename_column: ->(op) { table_exists?(op[:table]) && column_exists?(op[:table], op[:old_column]) && !column_exists?(op[:table], op[:new_column]) },
@@ -179,7 +189,18 @@ module Catalyst
       end
 
       def table_exists?(table_name)
+        !existing_table(table_name).nil?
+      end
+
+      def raw_table_exists?(table_name)
         ActiveRecord::Base.connection.table_exists?(table_name)
+      end
+
+      def existing_table(table_name)
+        legacy = LEGACY_TABLES[table_name.to_s]
+        return table_name if raw_table_exists?(table_name)
+
+        legacy if legacy && raw_table_exists?(legacy)
       end
 
       # Same naming as Rails' create_join_table: sorted names, shared prefix kept once.
@@ -188,16 +209,25 @@ module Catalyst
       end
 
       def column_exists?(table_name, column_name)
-        ActiveRecord::Base.connection.column_exists?(table_name, column_name)
+        table = existing_table(table_name) || table_name
+        legacy = LEGACY_COLUMNS[column_name.to_s]
+        connection = ActiveRecord::Base.connection
+        connection.column_exists?(table, column_name) || (!legacy.nil? && connection.column_exists?(table, legacy))
       end
 
       def index_exists_by_name?(table_name, index_name)
-        indexes = ActiveRecord::Base.connection.indexes(table_name)
-        indexes.any? { |idx| idx.name == index_name.to_s }
+        names = ActiveRecord::Base.connection.indexes(existing_table(table_name) || table_name).map(&:name)
+        names.include?(index_name.to_s) || names.include?(legacy_index_name(index_name.to_s))
+      end
+
+      def legacy_index_name(index_name)
+        LEGACY_TABLES.merge(LEGACY_COLUMNS).sort_by { |new, _| -new.length }.reduce(index_name) do |name, (new, legacy)|
+          name.gsub(/(?<![a-z])#{new}(?![a-z])/, legacy)
+        end
       end
 
       def display_pending_migrations_warning(pending_migrations)
-        puts "\n\e[31m⚠️  The following cm-admin migrations may not be applied:\e[0m\n\n"
+        puts "\n\e[31m⚠️  The following Catalyst migrations may not be applied:\e[0m\n\n"
         pending_migrations.each { |migration_name| puts "  - #{migration_name}" }
         puts "\nRun `rails catalyst:install_migrations` to copy them into db/migrate.\n\n"
         puts "-" * 80

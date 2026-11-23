@@ -25,8 +25,9 @@ module Catalyst
     # Rake tasks (by prefix) that boot the app without serving admin requests,
     # e.g. so db:migrate can run before the database exists or assets:precompile
     # can run in an image build with no database. `db:seed` is excluded because
-    # seeds legitimately need the admin models and routes.
-    EXCLUDED_PROCESSES = %w[db: assets:].freeze
+    # seeds legitimately need the admin models and routes. catalyst:install_migrations
+    # installs the migration that renames the engine's tables, so it runs before they exist.
+    EXCLUDED_PROCESSES = %w[db: assets: catalyst:install_migrations].freeze
     GENERATOR_COMMANDS = %w[Rails::Command::GenerateCommand Rails::Command::DestroyCommand].freeze
 
     # True for processes that never serve a request: db:/assets: rake tasks and

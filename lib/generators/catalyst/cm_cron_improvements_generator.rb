@@ -12,7 +12,7 @@ module Catalyst
 
         puts "\n"
         puts "Cron job improvements added successfully!"
-        puts "The notification_emails field has been added to cm_cron_jobs table."
+        puts "The notification_emails field has been added to ct_cron_jobs table."
       end
     end
   end

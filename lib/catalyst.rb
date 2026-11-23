@@ -4,6 +4,7 @@ require "ar_lazy_preload"
 require "view_component"
 require "catalyst/version"
 require "catalyst/legacy_names"
+require "catalyst/class_name_backfill"
 require "catalyst/engine"
 require "catalyst/authorization"
 require "catalyst/model"
@@ -85,7 +86,9 @@ ActiveSupport.on_load(:active_record) do
 
     def self.db_task_running?
       defined?(Rake) && Rake.methods.include?(:application) &&
-        Rake.application&.top_level_tasks&.any? { |task| task.include?("db:") && task != "db:seed" }
+        Rake.application&.top_level_tasks&.any? do |task|
+          (task.include?("db:") && task != "db:seed") || task == "catalyst:install_migrations"
+        end
     end
 
     def self.assets_task_running?

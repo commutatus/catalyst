@@ -1,5 +1,5 @@
 class Catalyst::Comment < ApplicationRecord
-  self.table_name = "cm_comments"
+  self.table_name = "ct_comments"
 
   include BridgeSync
 
