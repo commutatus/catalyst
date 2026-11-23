@@ -174,6 +174,23 @@ The 27 spike examples still pass. Changes on `main` that the rename has to cover
    - At boot the engine checks for, and explains how to fix: a host file shadowing an engine model, a
      host concern colliding with an engine model, and duplicate MCP tool names.
 
+9. **Front-end names** (implemented ahead of the rename, so new and existing apps can use either name):
+   - **CSS classes** keep the `cm-` prefix. Host stylesheets restyle them, and renaming 56 classes
+     would break that silently.
+   - **Host custom files** are looked up in `app/assets/{stylesheets,javascripts}/catalyst/custom.*`
+     first and `cm_admin/` second (`CmAdmin::ClientAssets`). The install generator now writes them to
+     `catalyst/`.
+   - **Import name:** the host script is pinned as both `catalyst/custom` and `cm_admin/custom`, so
+     either import works; the engine imports `catalyst/custom`.
+   - **Layout:** `layout "catalyst"` renders the same layout as `layout "cm_admin"`. The engine's own
+     controllers keep `cm_admin` until the module rename, so a host override of that layout still
+     applies. The generated host controller uses `catalyst`.
+   - **Translation keys:** engine views look up `catalyst.<key>`, then `cm_admin.<key>`, then the
+     default (`catalyst_t`). The `i18n-active_record` scope is host configuration and stays as it is;
+     database rows under `cm_admin.*` are still found through the fallback.
+   - **Browser storage keys** (`cm_sidebar_scroll`, `cm_admin:view_state:`) are renamed with the
+     module rename; users' remembered scroll position and view state reset once.
+
 ### Order of work
 
 Namespaced models need groundwork in the engine before any model is renamed:
@@ -193,6 +210,5 @@ Namespaced models need groundwork in the engine before any model is renamed:
 
 ### Open
 
-9. **Bridge release:** deferred until the decisions above are settled.
-10. **Front-end names, host override paths and the deprecation window:** as proposed above, to be
-    confirmed in Phase 1.
+10. **Bridge release:** deferred until the decisions above are settled.
+11. **Host override paths and the deprecation window:** as proposed above, to be confirmed in Phase 1.
