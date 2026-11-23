@@ -21,11 +21,19 @@ module CmAdmin
       end
 
       def policy_class(model_name)
-        "CmAdmin::#{model_name}Policy".safe_constantize
+        policy_class_name(model_name).safe_constantize
       end
 
       def scope_class(model_name, action_name)
-        "CmAdmin::#{model_name}Policy#{action_name.to_s.classify}Scope".safe_constantize
+        scope_class_name(model_name, action_name).safe_constantize
+      end
+
+      def policy_class_name(model_name)
+        "CmAdmin::#{CmAdmin::Model.constant_name_for(model_name)}Policy"
+      end
+
+      def scope_class_name(model_name, action_name)
+        "#{policy_class_name(model_name)}#{action_name.to_s.classify}Scope"
       end
 
       def policy(model_name, record)
@@ -60,7 +68,7 @@ module CmAdmin
         return relation.none if missing == :none && ::Current.user.try(:cm_role).nil?
         return klass.new(::Current.user, relation).resolve if klass
 
-        raise NameError, "uninitialized constant CmAdmin::#{model_name}Policy#{action_name.to_s.classify}Scope"
+        raise NameError, "uninitialized constant #{scope_class_name(model_name, action_name)}"
       end
 
       def authorize!(model_name, record, action_name, missing: :allow)
@@ -95,6 +103,7 @@ module CmAdmin
       end
 
       def define_policies(ar_model, available_actions)
+        policy_name = "#{CmAdmin::Model.constant_name_for(ar_model.name)}Policy"
         if available_actions.present?
           klass = Class.new(ApplicationPolicy) do
             include CmAdmin::PermissionHelper
@@ -110,7 +119,7 @@ module CmAdmin
             end
           end
         end
-        policy = replace_constant(CmAdmin, "#{ar_model.name}Policy", klass)
+        policy = replace_constant(CmAdmin, policy_name, klass)
 
         available_actions.each do |action|
           next if %w[custom_action_modal custom_action].include?(action.name)
@@ -135,7 +144,7 @@ module CmAdmin
 
             attr_reader :user, :scope
           end
-          replace_constant(CmAdmin, "#{ar_model.name}Policy#{action.name.classify}Scope", klass)
+          replace_constant(CmAdmin, "#{policy_name}#{action.name.classify}Scope", klass)
           replace_constant(policy, "#{action.name.classify}Scope", klass)
         end
       end

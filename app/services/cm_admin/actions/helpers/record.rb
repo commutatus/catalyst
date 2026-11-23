@@ -29,7 +29,7 @@ module CmAdmin
           end
           permittable_fields += nested_fields
           model.ar_model.columns.map { |col| permittable_fields << col.name.split("_cents") if col.name.include?("_cents") }
-          form_params.require(model.name.underscore.to_sym).permit(*permittable_fields)
+          form_params.require(model.ar_model.model_name.param_key.to_sym).permit(*permittable_fields)
         end
 
         def get_nested_table_fields(fields)

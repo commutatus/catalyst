@@ -20,7 +20,7 @@ module CmAdmin
         CmAdmin.config.cm_admin_models.map do |model|
           next unless model.visible_on_sidebar
 
-          path = "#{CmAdmin::Engine.mount_path}/#{model.name.underscore.pluralize}"
+          path = "#{CmAdmin::Engine.mount_path}/#{model.route_key}"
 
           if CmAdmin::Authorization.allowed?(model.name, model.ar_model, :index)
             if navigation_type == "sidebar"

@@ -32,7 +32,7 @@ class CmComment < ApplicationRecord
   end
 
   def cm_link
-    commentable_type = commentable.class.name.underscore.pluralize
+    commentable_type = CmAdmin::Model.route_key_for(commentable.class.name)
     "#{Rails.application.credentials[:be_url]}/#{CmAdmin::Engine.mount_path}/#{commentable_type}/#{commentable_id}/comments#comment-#{id}"
   end
 

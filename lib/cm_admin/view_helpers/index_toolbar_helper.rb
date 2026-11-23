@@ -29,9 +29,9 @@ module CmAdmin
       def new_associated_record_url
         association = @ar_object.class.reflect_on_all_associations.find do |assoc|
           if assoc.polymorphic?
-            assoc.foreign_type == "#{@associated_model.name.underscore}_type"
+            assoc.foreign_type == "#{@associated_model.route_name}_type"
           else
-            assoc.table_name == @associated_model.name.tableize && assoc.name.to_s == @action&.child_records.to_s
+            assoc.table_name == @associated_model.ar_model.table_name && assoc.name.to_s == @action&.child_records.to_s
           end
         end
 
@@ -49,7 +49,7 @@ module CmAdmin
         association_query[:view_type] = params[:view_type] if params[:view_type].present?
         association_query[:cm_bc] = normalize_cm_bc(params[:cm_bc]) if params[:cm_bc].present?
 
-        "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/new?#{association_query.to_query}"
+        "#{CmAdmin::Engine.mount_path}/#{@associated_model.route_key}/new?#{association_query.to_query}"
       end
 
       def index_toolbar_view_type

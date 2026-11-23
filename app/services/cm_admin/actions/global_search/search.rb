@@ -105,7 +105,7 @@ module CmAdmin
         end
 
         def record_path(model, record)
-          "#{CmAdmin::Engine.mount_path}/#{model.name.tableize}/#{record.id}"
+          "#{CmAdmin::Engine.mount_path}/#{model.route_key}/#{record.id}"
         end
 
         def display_column?(column, available_fields)
@@ -125,7 +125,7 @@ module CmAdmin
             next unless model_name.downcase.include?(query.downcase)
             next unless CmAdmin::Authorization.allowed?(model.name, model.ar_model.new, :index)
 
-            url = "#{CmAdmin::Engine.mount_path}/#{model.name.tableize}"
+            url = "#{CmAdmin::Engine.mount_path}/#{model.route_key}"
             sidebar_links_by_url[url] || {model_name:, url:, icon: model.icon_name}
           end
           matching_sidebar_links = sidebar_links.select { |link| link[:model_name].downcase.include?(query.downcase) }

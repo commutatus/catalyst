@@ -1,6 +1,6 @@
 .entity-header
   .entity-header__info
-    - if cm_admin.method_defined?("cm_index_#{@model.name.underscore}_path") && %w[show history].include?(@current_action.name) || @current_action.layout_type.present?
+    - if cm_admin.method_defined?("cm_index_#{@model.route_name}_path") && %w[show history].include?(@current_action.name) || @current_action.layout_type.present?
       .breadcrumb
         - cm_breadcrumb(@model, params, @ar_object).each do |link|
           = link_to link[:text], link[:path], class: 'fg-reset'
@@ -109,7 +109,7 @@
               i.fa.fa-edit
             | #{I18n.t(edit_action.display_name, default: edit_action.display_name)}
         - if destroy_action && CmAdmin::Authorization.display_action?(@model.name, destroy_action, @ar_object)
-          = link_to '', data: { bs_toggle: 'dialog', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'btn-danger ms-3' do
+          = link_to '', data: { bs_toggle: 'dialog', bs_target: "##{@model.constant_name}DestroyModal-#{@ar_object.id.to_s}" }, class: 'btn-danger ms-3' do
             span
               i.fa-regular.fa-trash-can
             | #{I18n.t(destroy_action&.formatted_name, default: destroy_action&.formatted_name)}
@@ -129,7 +129,7 @@
           - destroy_action = available_actions(@model, @ar_object, 'destroy')&.first
           - if destroy_action.present? && CmAdmin::Authorization.display_action?(@model.name, destroy_action, @ar_object)
             li
-              = link_to '', data: { bs_toggle: 'dialog', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'menu-item fg-danger' do
+              = link_to '', data: { bs_toggle: 'dialog', bs_target: "##{@model.constant_name}DestroyModal-#{@ar_object.id.to_s}" }, class: 'menu-item fg-danger' do
                 i.fa-regular.fa-trash-can.me-3
                 | #{I18n.t(destroy_action&.formatted_name, default: destroy_action&.formatted_name)}
           - available_member_actions = @model.available_actions.filter{ |act| act.route_type&.to_sym == :member && CmAdmin::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name)

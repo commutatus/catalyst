@@ -22,7 +22,7 @@
         span = I18n.t('cm_admin.edit', default: 'Edit')
 
     - if destroy_action.present? && CmAdmin::Authorization.display_action?(@associated_model.name, destroy_action.first, @associated_ar_object)
-      div data-controller="fetch-modal" data-action="click->fetch-modal#open" data-fetch-modal-model-name-value="#{@associated_model.name.underscore.pluralize}" data-fetch-modal-action-name-value="destroy" data-fetch-modal-record-id-value="#{@associated_ar_object.id}"
+      div data-controller="fetch-modal" data-action="click->fetch-modal#open" data-fetch-modal-model-name-value="#{@associated_model.route_key}" data-fetch-modal-action-name-value="destroy" data-fetch-modal-record-id-value="#{@associated_ar_object.id}"
         button.btn-danger type="button"
           i.fa.fa-trash
           span = I18n.t(destroy_action.first&.formatted_name, default: destroy_action.first&.formatted_name)

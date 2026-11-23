@@ -89,7 +89,7 @@ module CmAdmin
         def polymorphic_field_name(field, associated_record)
           return nil unless field.field_name.is_a?(Array)
 
-          association_name = associated_record.class.to_s.underscore
+          association_name = CmAdmin::Model.route_name_for(associated_record.class.name)
           field.field_name.each do |hash|
             return hash[association_name.to_sym] if hash.is_a?(Hash) && hash.key?(association_name.to_sym)
           end

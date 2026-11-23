@@ -76,7 +76,7 @@ module CmAdmin
       end
 
       def dashboard_widget_path_base
-        "#{CmAdmin::Engine.mount_path}/#{@model.name.tableize}/#{@current_action.name}"
+        "#{CmAdmin::Engine.mount_path}/#{@model.route_key}/#{@current_action.name}"
       end
 
       def dashboard_widgets

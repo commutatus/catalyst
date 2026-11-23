@@ -168,8 +168,18 @@ module CmAdmin
       return unless entity.is_a?(Class)
 
       CmAdmin::Model.delete_entity(entity.name) if CmAdmin::Model.find_by({name: entity.name})
+      ensure_unique_route_name!(entity)
 
       config.cm_admin_models << CmAdmin::Model.new(entity, &)
+    end
+
+    def ensure_unique_route_name!(entity)
+      route_name = CmAdmin::Model.route_name_for(entity.name)
+      clash = CmAdmin::Model.find_by_route_name(route_name)
+      return unless clash
+
+      raise CmAdmin::Error, "#{entity.name} and #{clash.name} both map to the admin name #{route_name}, " \
+        "so they would share routes, a controller and MCP tools. Rename one of them."
     end
 
     # Sends an email using the CmAdmin email system
@@ -297,7 +307,7 @@ module CmAdmin
       return unless be_url
 
       mount_path = CmAdmin::Engine.mount_path.to_s.delete_prefix("/")
-      "#{be_url}/#{mount_path}/#{record.class.name.underscore.pluralize}/#{record.id}"
+      "#{be_url}/#{mount_path}/#{CmAdmin::Model.route_key_for(record.class.name)}/#{record.id}"
     end
 
     def bridge_platform?

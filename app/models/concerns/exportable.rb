@@ -51,7 +51,7 @@ module Exportable
     selected_columns = get_selected_columns(class_name: params[:class_name], action_name: params[:action_name],
       columns: params[:columns], table_source_method: params[:table_source_method],
       current_action:)
-    file_path = "#{Rails.root}/tmp/#{model.name}_data_#{DateTime.now.strftime("%Y-%m-%d_%H-%M-%S")}.xlsx"
+    file_path = "#{Rails.root}/tmp/#{model.constant_name}_data_#{DateTime.now.strftime("%Y-%m-%d_%H-%M-%S")}.xlsx"
     file_path if create_workbook(model, filtered_data, file_path, selected_columns, action_name)
   end
 

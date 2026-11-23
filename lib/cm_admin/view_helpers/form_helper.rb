@@ -169,7 +169,7 @@ module CmAdmin
       def form_with_mentioned_fields(resource, entities, method, action = nil, progressive: false)
         table_name = resource.model_name.collection
         if @current_action.name == "import"
-          model_table_name = @model.name.underscore.pluralize
+          model_table_name = @model.route_key
           url = if action.route_type == :member && resource.associated_model_id.present?
             CmAdmin::Engine.mount_path + "/#{model_table_name}/#{resource.associated_model_id}/import"
           else
@@ -375,7 +375,7 @@ module CmAdmin
           controller_name = "#{controller_name} support-ticket"
         end
 
-        html_class = ["cm_#{resource.class.name.downcase}_form", ("cm-progressive-form" if progressive)].compact.join(" ")
+        html_class = ["cm_#{CmAdmin::Model.constant_name_for(resource.class.name).downcase}_form", ("cm-progressive-form" if progressive)].compact.join(" ")
         form_data = {is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation"}
         form_data[:turbo] = false if @is_drawer_form
         html_attrs = {class: html_class}
@@ -411,7 +411,7 @@ module CmAdmin
             is_last_progressive_step: @is_last_progressive_step,
             submit_button_text: @submit_button_text,
             show_dropdown: @current_action&.name != "import",
-            form_class: "cm_#{form_obj.object.class.name.downcase}_form",
+            form_class: "cm_#{CmAdmin::Model.constant_name_for(form_obj.object.class.name).downcase}_form",
             is_drawer_form: @is_drawer_form,
             form_id: (progressive_draft_for&.form_id if progressive))
         end
@@ -465,7 +465,7 @@ module CmAdmin
 
       def build_drawer_fetch_url(form_obj, field, model_name)
         field_id = form_obj.field_id(field.field_name.to_sym)
-        "#{CmAdmin::Engine.mount_path}/#{model_name.tableize}/fetch_drawer?from_field_id=#{field_id}&field_name=#{field.field_name}"
+        "#{CmAdmin::Engine.mount_path}/#{CmAdmin::Model.route_key_for(model_name)}/fetch_drawer?from_field_id=#{field_id}&field_name=#{field.field_name}"
       end
     end
   end
