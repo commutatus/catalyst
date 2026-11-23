@@ -191,6 +191,10 @@ The 27 spike examples still pass. Changes on `main` that the rename has to cover
    - **Browser storage keys** (`cm_sidebar_scroll`, `cm_admin:view_state:`) are renamed with the
      module rename; users' remembered scroll position and view state reset once.
 
+10. **Host view overrides:** no fallback. The rename ships as a major release, so host overrides in
+    `app/views/cm_admin/**` must move to `app/views/catalyst/**` when upgrading; the upgrade codemod
+    moves them.
+
 ### Order of work
 
 Namespaced models need groundwork in the engine before any model is renamed:
@@ -210,5 +214,5 @@ Namespaced models need groundwork in the engine before any model is renamed:
 
 ### Open
 
-10. **Bridge release:** deferred until the decisions above are settled.
-11. **Host override paths and the deprecation window:** as proposed above, to be confirmed in Phase 1.
+12. **Bridge release:** deferred until the decisions above are settled.
+11. **Deprecation window:** open, see below.
