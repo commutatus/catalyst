@@ -19,6 +19,10 @@ bundle exec rspec spec/catalyst_rename
 
 ### Namespace alias works with Zeitwerk
 
+No longer planned: the rename is a clean break (decision 11), so there is no `CmAdmin = Catalyst`
+alias. The spec stays as a record, and its collision example still explains why host admin concerns
+get their own namespace.
+
 With `Catalyst` defined in `lib/` and `CmAdmin = Catalyst`, host files under `cm_admin/` and engine
 files under `catalyst/` autoload, reload and eager load into the one module. A host file still
 shadows the engine file of the same name, as the host's `CmAdmin::ApplicationController` does today.
@@ -75,39 +79,38 @@ indexes are renamed with the table. Conditions:
   `Prompt` or `Setting` gets a concern with the same constant as the engine model, and the host file
   silently replaces the engine model (see `zeitwerk_namespace_alias_spec.rb`).
 
-### Client app work if engine models become `Catalyst::Role`
+### Upgrading a client app to the major release
 
-Measured on `feature-app`, which uses the engine the way a client app does.
+The rename is a clean break: old names in host code stop working, and upgrading means running the
+upgrade codemod. Sizes are measured on `feature-app`, which uses the engine the way a client app does.
 
-**Required when upgrading (only in apps that do these things; the engine can detect each at boot):**
-
-- **Overriding an engine model with a file of the same name** (`feature-app/app/models/api_token.rb`
-  and `otp_request.rb`).
-  A host file only shadows the engine's while both are at the same path, so the override has to move
-  to `app/models/catalyst/`, or be done by reopening the class instead.
-- **Including an engine concern whose name becomes a model** (`include CmAdmin::ApiToken`).
-  `CmAdmin::ApiToken` becomes the model class itself, which Ruby refuses to include, and no alias can
-  fix that. The line changes to `include Catalyst::Admin::ApiToken`. In practice it comes with the
-  previous item: apps include the engine concern because they override the engine model.
-- **A host model whose name matches an engine model's new short name** (`Role`, `Permission`,
-  `Comment`, `Prompt`, `CronJob`, `EmailLog`, `SupportTicket`, `UserGroup`, `PageView`, …) and has an
-  admin concern. The concern must move to the new namespace. `feature-app` has none.
-
-**Mechanical, done by a codemod before 11.0** (old names keep working through aliases until then):
-
-- Admin concerns moved to their own namespace (such as `Catalyst::Admin::BlogPost`): 15 files and
-  15 `include` lines. Required by 11.0, because every new engine model could otherwise collide with a
-  host model of the same name.
-- `cm_admin do` and the 8 prefixed DSL methods: about 150 lines in 15 files.
-- References to engine models (`CmRole` → `Catalyst::Role`): 9 in `app/`, 19 in `config/`, 3 in
-  seeds, 152 in specs.
-- `CmAdmin.configure`, the `CmAdmin` policy, controller and helper modules, and the Gemfile entry.
-
-**Run once per app:** the stored class name backfill (before the aliases are removed) and, if wanted,
-the table rename migration.
-
-**MCP tool names change** (`cm_role_list` becomes `role_list`, see decision 7). Existing connectors
-and any prompts that name tools need updating.
+1. **Switch the Gemfile** to `gem "catalyst"` in a `source "…" do` block for the private server, and
+   `bundle install`.
+2. **Run `rails catalyst:upgrade`**, the codemod. It rewrites:
+   - `CmAdmin` → `Catalyst` everywhere, including `CmAdmin.configure` and the host's policy,
+     controller, helper and component modules, with their folders moved from `cm_admin/` to
+     `catalyst/`.
+   - Admin concerns to `Catalyst::Admin::<Model>` in `app/models/concerns/catalyst/admin/`: 15 files and
+     15 `include` lines.
+   - `cm_admin do` and the 8 prefixed DSL methods: about 150 lines in 15 files.
+   - References to engine models (`CmRole` → `Catalyst::Role`): 9 in `app/`, 19 in `config/`, 3 in
+     seeds, 152 in specs, including string forms such as `ar_model_name: "CmRole"`.
+   - Host overrides of engine models (`feature-app/app/models/api_token.rb` and `otp_request.rb`):
+     replacing an engine model by putting a file at the same path stops working once engine models
+     move to `catalyst/`, so these become reopenings of `Catalyst::ApiToken` and
+     `Catalyst::OtpRequest`, with `include CmAdmin::ApiToken` becoming
+     `include Catalyst::Admin::ApiToken`.
+   - View overrides from `app/views/cm_admin/` to `app/views/catalyst/`, custom files from
+     `app/assets/*/cm_admin/custom.*` to `catalyst/`, `cm_admin/custom` imports, `layout "cm_admin"`,
+     `cm_admin.*` keys in locale files, and `require "cm_admin/testing/rspec"`.
+   - Anything it cannot rewrite safely, such as `rails cm_admin:verify` in CI configuration, is
+     listed for a person to change.
+3. **Install and run the engine migrations** (`rails catalyst:install_migrations`). The table rename
+   is opt-in.
+4. **Deploy, then run the stored class name backfill.** It is idempotent, so it can run again after
+   any rows written by old servers during the deploy.
+5. **Update MCP connectors and prompts** that name tools (`cm_role_list` becomes `role_list`, see
+   decision 7).
 
 ### Re-checked after merging `main` (v9.5.1)
 
@@ -119,10 +122,10 @@ The 27 spike examples still pass. Changes on `main` that the rename has to cover
   columns to rename include `cm_oauth_client_id` (2 tables) and `cm_oauth_grant_id`.
 - **View components** (`CmAdmin::UI::*`, 19 files in `app/components/cm_admin/`) load through
   `CmAdmin::ComponentsInflector`, which only maps `ui` to `UI` inside a folder named `cm_admin`. It
-  must also match `catalyst`, and keep matching `cm_admin` for host components and previews.
-- **Host-facing testing helpers:** host specs `require "cm_admin/testing/rspec"`, and CI can run
-  `rails cm_admin:verify`. Both need to keep working: a require shim at the old path and a rake
-  namespace alias, like the other `cm_admin:` tasks (`install_migrations`, `scss`, `deploy_config`).
+  switches to `catalyst`, and the codemod moves host components and previews.
+- **Host-facing testing helpers:** `require "cm_admin/testing/rspec"` and `rails cm_admin:verify`
+  become `catalyst/testing/rspec` and `catalyst:verify`, like the other `cm_admin:` tasks
+  (`install_migrations`, `scss`, `deploy_config`).
 - **Engine migrations are installed by `rails cm_admin:install_migrations`** (`MigrationInstaller`)
   rather than one generator per change, so the table rename migration ships the same way.
 
@@ -133,13 +136,13 @@ The 27 spike examples still pass. Changes on `main` that the rename has to cover
 1. **Gem name:** `catalyst`. `catalyst` is also an unrelated 2011 gem on rubygems.org, so host
    Gemfiles must take it from the private server in a `source "…" do` block, and the gemspec should
    set `allowed_push_host` so it cannot be pushed to rubygems.org by mistake.
-2. **Top-level module:** `Catalyst`, with `CmAdmin = Catalyst` kept as an alias.
+2. **Top-level module:** `Catalyst`. No `CmAdmin` alias (decision 11).
 3. **DSL:** `catalyst do`, with the prefix dropped from the 8 host-facing methods: `cm_index`,
    `cm_show`, `cm_new`, `cm_edit`, `cm_destroy`, `cm_dashboard`, `cm_section` and `cm_show_section`
    become `index`, `show`, `new`, `edit`, `destroy`, `dashboard`, `section` and `show_section`. None of
    them clashes with an existing method on `CmAdmin::Model`, and the DSL already uses unprefixed
-   `tab`, `row`, `column`, `filter` and `form`. The old names stay as aliases. The `cm_*_field` and
-   `cm_*_filter` methods are internal view helpers, not DSL, and can be renamed freely.
+   `tab`, `row`, `column`, `filter` and `form`. The `cm_*_field` and `cm_*_filter` methods are internal
+   view helpers, not DSL, and can be renamed freely.
 4. **URLs and route helper names:** keep the current paths (`/cm_admin/cm_roles`) through a per-model
    route name.
 5. **Stored class names** (polymorphic `*_type`, `ar_model_name`): keep writing the old names until a
@@ -151,69 +154,71 @@ The 27 spike examples still pass. Changes on `main` that the rename has to cover
    would also produce `role_list`, so the engine must check at boot: the host model keeps the plain
    name, and the engine's tool falls back to `catalyst_role_list` with a logged warning. The same check
    covers names truncated to the 64-character limit.
-
 8. **Model naming:** namespaced, `Catalyst::Role`, `Catalyst::Permission`, `Catalyst::Comment` and so
    on. Details:
    - Every engine model is namespaced, including the four that are unprefixed today:
      `Catalyst::ApiToken`, `Catalyst::OtpRequest`, `Catalyst::Translation` and
      `Catalyst::RubyLlmUsage`. Host apps can then have their own `ApiToken`, `OtpRequest` or
      `Translation` (common with Mobility or Globalize). `RubyLlmUsage` keeps the `ruby_llm_usages`
-     table, which follows RubyLLM's conventions rather than ours. Spelled
-     `ApiToken`, not `APIToken`: the acronym would need an `API` inflection, which applies to the
-     whole host app.
+     table, which follows RubyLLM's conventions rather than ours. Spelled `ApiToken`, not
+     `APIToken`: the acronym would need an `API` inflection, which applies to the whole host app.
    - Tables keep short names through an explicit `self.table_name`, rather than the `catalyst_` prefix
      `isolate_namespace` would add (`Catalyst::Role` → `ct_roles` when renamed, `cm_roles` until then).
    - Foreign keys are named explicitly (`foreign_key: :cm_role_id`), since inside the namespace Rails
      would infer `role_id`.
    - Code inside `module Catalyst` refers to host models with a leading `::` (`::User`, `::Comment`),
      so it can never pick up an engine model of the same short name.
-   - Host admin concerns move to `Catalyst::Admin::<Model>` (directory `app/models/concerns/catalyst/admin/`),
-     and the engine's own per-model concerns (`CmAdmin::CmRole`) move there too. The old location
-     keeps working until 11.0, except for host models that collide with an engine model's short name,
-     which must move when upgrading.
-   - At boot the engine checks for, and explains how to fix: a host file shadowing an engine model, a
-     host concern colliding with an engine model, and duplicate MCP tool names.
-
-9. **Front-end names** (implemented ahead of the rename, so new and existing apps can use either name):
+   - Host admin concerns move to `Catalyst::Admin::<Model>` (directory
+     `app/models/concerns/catalyst/admin/`), and the engine's own per-model concerns (`CmAdmin::CmRole`)
+     move there too, so a host model can share a short name with an engine model.
+9. **Front-end names**, switched in the major release with no fallback; the codemod moves host files:
    - **CSS classes** keep the `cm-` prefix. Host stylesheets restyle them, and renaming 56 classes
      would break that silently.
-   - **Host custom files** are looked up in `app/assets/{stylesheets,javascripts}/catalyst/custom.*`
-     first and `cm_admin/` second (`CmAdmin::ClientAssets`). The install generator now writes them to
-     `catalyst/`.
-   - **Import name:** the host script is pinned as both `catalyst/custom` and `cm_admin/custom`, so
-     either import works; the engine imports `catalyst/custom`.
-   - **Layout:** `layout "catalyst"` renders the same layout as `layout "cm_admin"`. The engine's own
-     controllers keep `cm_admin` until the module rename, so a host override of that layout still
-     applies. The generated host controller uses `catalyst`.
+   - **Host custom files** move to `app/assets/{stylesheets,javascripts}/catalyst/custom.*`, imported
+     as `catalyst/custom`. The install generator writes them there.
+   - **Layout:** `cm_admin` becomes `catalyst`, for engine and host controllers alike.
    - **Translation keys:** engine views look up `catalyst.<key>`, then `cm_admin.<key>`, then the
-     default (`catalyst_t`). The `i18n-active_record` scope is host configuration and stays as it is;
-     database rows under `cm_admin.*` are still found through the fallback.
-   - **Browser storage keys** (`cm_sidebar_scroll`, `cm_admin:view_state:`) are renamed with the
-     module rename; users' remembered scroll position and view state reset once.
+     default (`catalyst_t`, already implemented). This is the one fallback kept,
+     because host apps' editable database translations are stored under `cm_admin.*` keys and the
+     codemod cannot rewrite data.
+   - **Browser storage keys** (`cm_sidebar_scroll`, `cm_admin:view_state:`) are renamed; users'
+     remembered scroll position and view state reset once.
+10. **Host view overrides:** no fallback; they move from `app/views/cm_admin/**` to
+    `app/views/catalyst/**` with the codemod.
+11. **Compatibility layer: a clean break for names in host code.** The rename ships as a major
+    release, and upgrading means running `rails catalyst:upgrade`. There are no aliases for the
+    module, the DSL, engine model constants, rake tasks, generators, require paths or front-end names,
+    so code the codemod missed fails loudly instead of working by accident. What is kept is limited to
+    things recorded as data, which the codemod cannot rewrite:
+    - **Stored class names** in polymorphic `*_type` columns, paper_trail `item_type`, Active Storage
+      and Action Text `record_type`, `ar_model_name`: a legacy-name map on read
+      (`polymorphic_class_for`), plus the backfill task.
+    - **Queued jobs and GlobalIDs** enqueued before the deploy: legacy names mapped through a lookup
+      table, not constants, so host code referencing an old constant still fails. Draining the queues
+      before deploying avoids the need.
+    - **Compatibility database views** for apps that run the table rename, during the rolling deploy.
+    - **Translation keys** in host databases (decision 9).
+    - **URLs** (decision 4), which live in bookmarks, emails and stored redirect paths.
 
-10. **Host view overrides:** no fallback. The rename ships as a major release, so host overrides in
-    `app/views/cm_admin/**` must move to `app/views/catalyst/**` when upgrading; the upgrade codemod
-    moves them.
+    The data-level map and the views are removed in the following major release, once every app has
+    run the backfill.
 
 ### Order of work
 
-Namespaced models need groundwork in the engine before any model is renamed:
-
-1. **Namespaced-model support:** derive controller and policy constants, routes, route helper
-   names, view paths, permissions and MCP tool names from one per-model name helper, instead of the
-   84 places that interpolate `model.name`. Proved by a namespaced host model in `feature-app`
-   (such as `Billing::Invoice`). Useful to client apps in its own right.
-2. **Admin concern namespace:** support `Catalyst::Admin::<Model>` alongside `CmAdmin::<Model>`, with
-   the boot-time collision checks.
-3. **Module rename:** `CmAdmin` → `Catalyst`, with the compatibility aliases.
-4. **Model rename:** `CmRole` → `Catalyst::Role` and the rest, with constant aliases and old URLs
-   and polymorphic names kept.
-5. **Database rename:** the opt-in table rename migration with compatibility views, shipped through
-   `rails cm_admin:install_migrations` like other engine migrations, and the stored
-   class name backfill.
+1. **Namespaced-model support** (ships in 9.x, renames nothing): derive controller and policy
+   constants, routes, route helper names, view paths, permissions and MCP tool names from one
+   per-model name helper, instead of the 84 places that interpolate `model.name`, with the duplicate
+   MCP tool name check. Proved by a namespaced host model in `feature-app` (such as
+   `Billing::Invoice`). Useful to client apps in its own right.
+2. **Upgrade codemod** (`rails catalyst:upgrade`), built against a copy of `feature-app` and run on it
+   for real in step 3.
+3. **The rename, as the major release:** module, models, admin concern namespace, front-end names,
+   rake, generator and require names, and the data-level legacy-name handling. `feature-app` is
+   migrated by the codemod, which proves it.
+4. **Database rename** (in the same major, opt-in per app): the table rename migration with
+   compatibility views, shipped through `rails catalyst:install_migrations`, and the stored class name
+   backfill.
 
 ### Open
 
-11. **Compatibility layer:** with the rename shipping as a major release, which old names keep working
-    after the upgrade (if any), and for how long.
 12. **Bridge release:** deferred until the decisions above are settled.
