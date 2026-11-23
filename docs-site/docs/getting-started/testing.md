@@ -228,6 +228,20 @@ Things to know:
 - `offer_action` covers edit, destroy and member custom actions.
 - A param that is not a `form_field` of the action raises an `ArgumentError`, as do params for an action without a form.
 
+## Markup for your own selectors
+
+The helpers read these attributes, and your own specs or scripts can use them too:
+
+| Attribute            | Where                                     | Value                                                  |
+| -------------------- | ----------------------------------------- | ------------------------------------------------------ |
+| `data-ct-entity-id`  | Each row of an index or association table | The record's id                                        |
+| `data-ct-field-name` | Each header and cell of those tables      | The column's name, as declared in the `cm_admin` block |
+| `data-ct-field-type` | The same elements                         | The column's `field_type` (`string` when not given)    |
+
+```ruby
+expect(page).to have_css("tr[data-ct-entity-id='#{invoice.id}'] td[data-ct-field-name='status']", text: "Paid")
+```
+
 ## Related
 
 - [Roles](../access-control/roles.md)
