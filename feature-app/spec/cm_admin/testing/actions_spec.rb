@@ -72,12 +72,12 @@ RSpec.describe "cm-admin action helpers", type: :request do
 
     describe "strictness" do
       it "raises on an undeclared action" do
-        expect { catalyst_run(draft_form, :publish) }.to raise_error(ArgumentError, /DemoForm has no cm_admin action :publish\. Declared: /)
+        expect { catalyst_run(draft_form, :publish) }.to raise_error(ArgumentError, /DemoForm has no catalyst action :publish\. Declared: /)
       end
 
       it "raises on a param that is not a form field of the action" do
         expect { catalyst_run(draft_form, :quick_edit, params: {age: 3}) }.to raise_error(
-          ArgumentError, "DemoForm has no cm_admin form field on :quick_edit :age. Declared: :description, :name, :status"
+          ArgumentError, "DemoForm has no catalyst form field on :quick_edit :age. Declared: :description, :name, :status"
         )
       end
 
@@ -137,7 +137,7 @@ RSpec.describe "cm-admin action helpers", type: :request do
 
     it "raises on a param that is not a form field of the action" do
       expect { catalyst_run_bulk(DemoForm, :bulk_status_update, [draft_form], params: {name: "x"}) }.to raise_error(
-        ArgumentError, "DemoForm has no cm_admin form field on :bulk_status_update :name. Declared: :status"
+        ArgumentError, "DemoForm has no catalyst form field on :bulk_status_update :name. Declared: :status"
       )
     end
   end
@@ -166,7 +166,7 @@ RSpec.describe "cm-admin action helpers", type: :request do
     end
 
     it "raises on an undeclared action" do
-      expect { catalyst_open(draft_form, :publish) }.to raise_error(ArgumentError, /DemoForm has no cm_admin action :publish/)
+      expect { catalyst_open(draft_form, :publish) }.to raise_error(ArgumentError, /DemoForm has no catalyst action :publish/)
     end
   end
 
@@ -283,7 +283,7 @@ RSpec.describe "cm-admin action helpers", type: :request do
     end
 
     it "raises on an undeclared action" do
-      expect { expect(draft_form).to offer_action(:publish) }.to raise_error(ArgumentError, /DemoForm has no cm_admin action :publish/)
+      expect { expect(draft_form).to offer_action(:publish) }.to raise_error(ArgumentError, /DemoForm has no catalyst action :publish/)
     end
 
     it "raises on an action it cannot see on a record" do

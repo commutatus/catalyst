@@ -26,12 +26,12 @@ RSpec.describe Catalyst::RouteHelper do
   end
 
   describe "#ct_path" do
-    it "uses the cm_admin route proxy when one is available" do
+    it "uses the catalyst route proxy when one is available" do
       routes = double(cm_show_blog_post_path: "/proxied/blog_posts/42")
       helper = Class.new {
         include Catalyst::RouteHelper
 
-        define_method(:cm_admin) { routes }
+        define_method(:catalyst) { routes }
       }.new
 
       expect(helper.ct_path(:show, blog_post, 42)).to eq("/proxied/blog_posts/42")

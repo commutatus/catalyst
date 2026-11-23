@@ -25,7 +25,7 @@ RSpec.describe "History action and PaperTrail", type: :request do
     end
 
     it "sees has_paper_trail declared after the cm_admin concern is included" do
-      model_source = Catalyst::Engine.root.join("app/models/cm_role.rb").read
+      model_source = Catalyst::Engine.root.join("app/models/catalyst/role.rb").read
       expect(model_source.index("include Catalyst::Admin::Role")).to be < model_source.index("has_paper_trail")
 
       expect(history_action?("Catalyst::Role")).to be(true)

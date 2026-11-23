@@ -1,9 +1,9 @@
 require "rails_helper"
-require "cm_admin/upgrade"
+require "catalyst/upgrade"
 require "rake"
 
 RSpec.describe "catalyst:upgrade codemod" do
-  describe CmAdmin::Upgrade::Rewriter do
+  describe Catalyst::Upgrade::Rewriter do
     subject(:rewriter) { described_class.new(host_concerns: %w[CmAdmin::BlogPost CmAdmin::Billing CmAdmin::Billing::Invoice]) }
 
     def rewrite(content, path: "app/models/thing.rb", admin_concern: false)
@@ -332,7 +332,7 @@ end
     end
   end
 
-  describe CmAdmin::Upgrade::Runner do
+  describe Catalyst::Upgrade::Runner do
     around do |example|
       Dir.mktmpdir do |dir|
         @root = Pathname(dir)
@@ -403,6 +403,7 @@ end
     end
 
     it "upgrades a copy of the feature app into code that still parses" do
+      @root.children.each(&:rmtree)
       FileUtils.cp_r(%w[app config lib db].map { |dir| Rails.root.join(dir) }, @root)
       FileUtils.rm_rf(@root.join("app/assets/builds"))
 
@@ -444,8 +445,10 @@ end
       expect(@root.join("config/initializers/cm_admin.rb")).to exist
     end
 
-    it "refuses to apply before the Catalyst engine is installed" do
-      expect { run_task("APPLY" => "1") }.to raise_error(SystemExit).and output(/not installed yet/).to_stderr
+    it "refuses to apply with uncommitted changes" do
+      system("git", "-C", @root.to_s, "init", "-q", exception: true)
+
+      expect { run_task("APPLY" => "1") }.to raise_error(SystemExit).and output(/Commit or stash/).to_stderr
       expect(@root.join("config/initializers/cm_admin.rb")).to exist
     end
   end

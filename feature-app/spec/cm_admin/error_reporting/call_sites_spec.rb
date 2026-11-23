@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "cm-admin error reporting" do
   def single_cm_admin_report(reports)
-    cm_admin_reports = reports.select { |report| report.source == "cm_admin" }
+    cm_admin_reports = reports.select { |report| report.source == "catalyst" }
     expect(cm_admin_reports.size).to eq(1)
     expect(cm_admin_reports.first.handled).to be(true)
     cm_admin_reports.first
@@ -23,7 +23,7 @@ RSpec.describe "cm-admin error reporting" do
   end
 
   describe "Catalyst.report_error" do
-    it "reports a handled error with the cm_admin source and the given context" do
+    it "reports a handled error with the catalyst source and the given context" do
       error = StandardError.new("boom")
 
       reports = capture_error_reports { Catalyst.report_error(error, model: "User", record_id: 1) }
@@ -37,7 +37,7 @@ RSpec.describe "cm-admin error reporting" do
   it "reports errors only through Catalyst.report_error" do
     engine_root = Catalyst::Engine.root
     offenders = Dir[engine_root.join("{app,lib}/**/*.{rb,erb,slim}")]
-      .reject { |path| path == engine_root.join("lib/cm_admin.rb").to_s }
+      .reject { |path| path == engine_root.join("lib/catalyst.rb").to_s }
       .select { |path| File.read(path).include?("Rails.error.report") }
 
     expect(offenders).to be_empty

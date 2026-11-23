@@ -34,18 +34,18 @@ RSpec.describe Catalyst::Testing::Helpers, type: :request do
 
     it "raises on an action the model does not declare, listing the declared ones" do
       expect { catalyst_role(LeaveRequest => %i[aprove]) }.to raise_error(
-        ArgumentError, /LeaveRequest has no cm_admin action :aprove\. Declared: .*:approve.*:cancel.*:index/
+        ArgumentError, /LeaveRequest has no catalyst action :aprove\. Declared: .*:approve.*:cancel.*:index/
       )
     end
 
     it "raises on a policy scope the model does not declare, listing the declared ones" do
       expect { catalyst_role(LeaveRequest => {index: :own_team}) }.to raise_error(
-        ArgumentError, /LeaveRequest has no cm_admin policy scope :own_team\. Declared: :all, .*:user_only/
+        ArgumentError, /LeaveRequest has no catalyst policy scope :own_team\. Declared: :all, .*:user_only/
       )
     end
 
     it "raises on a class without a cm_admin block" do
-      expect { catalyst_role(Catalyst::Permission => %i[index]) }.to raise_error(ArgumentError, "Catalyst::Permission has no cm_admin block")
+      expect { catalyst_role(Catalyst::Permission => %i[index]) }.to raise_error(ArgumentError, "Catalyst::Permission has no catalyst block")
     end
   end
 
@@ -74,7 +74,7 @@ RSpec.describe Catalyst::Testing::Helpers, type: :request do
 
     it "raises on an undeclared action" do
       expect { catalyst_path(DemoForm, :publish, demo_form) }.to raise_error(
-        ArgumentError, /DemoForm has no cm_admin action :publish\. Declared: /
+        ArgumentError, /DemoForm has no catalyst action :publish\. Declared: /
       )
     end
   end

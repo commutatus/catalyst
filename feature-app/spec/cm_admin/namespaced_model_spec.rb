@@ -27,7 +27,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     it "leaves the names of models without a namespace unchanged" do
       cm_role_model = Catalyst::Model.find_by(name: "Catalyst::Role")
 
-      expect(cm_role_model).to have_attributes(singular_route_key: "cm_role", route_key: "cm_roles", constant_name: "Catalyst::Role")
+      expect(cm_role_model).to have_attributes(singular_route_key: "cm_role", route_key: "cm_roles", constant_name: "CmRole")
       expect(Catalyst::Engine.routes.url_helpers.cm_index_cm_role_path).to eq("/cm_admin/cm_roles")
       expect(Catalyst::CmRolePolicy).to be < ApplicationPolicy
     end

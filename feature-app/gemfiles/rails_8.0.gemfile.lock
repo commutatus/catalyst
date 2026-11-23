@@ -1,7 +1,7 @@
 PATH
   remote: ../..
   specs:
-    cm-admin (9.5.1)
+    catalyst (9.5.1)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
@@ -671,7 +671,7 @@ DEPENDENCIES
   bootsnap
   byebug
   capybara
-  cm-admin!
+  catalyst!
   devise
   fabrication (~> 3.0)
   factory_bot_rails

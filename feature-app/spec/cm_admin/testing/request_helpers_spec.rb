@@ -41,7 +41,7 @@ RSpec.describe Catalyst::Testing::RequestHelpers do
 
       expect(result.status).to eq(:failed)
       expect(result.exception.message).to include(
-        "cm-admin rescued and reported an error", "StandardError: column blew up", "catalyst_errors: :allow"
+        "Catalyst rescued and reported an error", "StandardError: column blew up", "catalyst_errors: :allow"
       )
     end
 
@@ -130,7 +130,7 @@ RSpec.describe Catalyst::Testing::RequestHelpers do
       late_group = sandboxed_group(type: :request) {}
 
       expect { described_class.warn_if_required_late([late_group]) }.to output(
-        /cm_admin\/testing\/rspec was required after request specs were already defined.*spec\/rails_helper\.rb/
+        /catalyst\/testing\/rspec was required after request specs were already defined.*spec\/rails_helper\.rb/
       ).to_stderr
     end
 

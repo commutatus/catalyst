@@ -70,7 +70,7 @@ RSpec.describe Catalyst::Testing::Smoke do
   end
 end
 
-RSpec.describe "cm_admin pages render options", type: :request do
+RSpec.describe "catalyst pages render options", type: :request do
   include SandboxedExampleGroups
 
   def example_ids(**options)

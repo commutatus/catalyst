@@ -43,7 +43,7 @@ RSpec.describe "catalyst_show", type: :request do
 
   it "raises on a tab the model does not declare" do
     expect { catalyst_show(user, tab: :payments) }.to raise_error(
-      ArgumentError, "User has no cm_admin tab :payments. Declared: :employee_leave_balances, :show, :user_tokens"
+      ArgumentError, "User has no catalyst tab :payments. Declared: :employee_leave_balances, :show, :user_tokens"
     )
   end
 
@@ -81,7 +81,7 @@ RSpec.describe "catalyst_show", type: :request do
 
     it "raises on a field the show page does not declare" do
       expect { expect(show).to have_field(:total) }.to raise_error(
-        ArgumentError, /LeaveType has no cm_admin show field :total\. Declared: .*:name.*:status/
+        ArgumentError, /LeaveType has no catalyst show field :total\. Declared: .*:name.*:status/
       )
     end
   end
@@ -112,7 +112,7 @@ RSpec.describe "catalyst_show", type: :request do
     end
 
     it "raises on an undeclared tab" do
-      expect { expect(catalyst_show(user)).to have_tab(:payments) }.to raise_error(ArgumentError, /User has no cm_admin tab :payments/)
+      expect { expect(catalyst_show(user)).to have_tab(:payments) }.to raise_error(ArgumentError, /User has no catalyst tab :payments/)
     end
   end
 
@@ -141,7 +141,7 @@ RSpec.describe "catalyst_show", type: :request do
 
     it "raises on a column the tab does not declare" do
       expect { expect(tab).to have_column(:secret) }.to raise_error(
-        ArgumentError, /User has no cm_admin employee_leave_balances column :secret\. Declared: /
+        ArgumentError, /User has no catalyst employee_leave_balances column :secret\. Declared: /
       )
     end
   end
