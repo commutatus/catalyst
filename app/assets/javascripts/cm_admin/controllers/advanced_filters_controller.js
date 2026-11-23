@@ -1,14 +1,15 @@
 import { Controller } from "@hotwired/stimulus";
 import * as bootstrap from "bootstrap";
+
 import {
   getParamsAsObject,
   serializeParams,
 } from "cm_admin/controllers/filter_controller";
-import { markViewChanged } from "cm_admin/utils/view_state";
 import {
   selectComboboxValues,
   setComboboxOptions,
 } from "cm_admin/controllers/select_controller";
+import { markViewChanged } from "cm_admin/utils/view_state";
 
 const CONDITION_SELECTOR = '[data-advanced-filters-target="condition"]';
 const CONNECTOR_SELECTOR = ":scope > .advanced-filters__connector";
@@ -129,12 +130,12 @@ export default class extends Controller {
 
     const fallback =
       configs.find((config) => config.default)?.key ?? configs[0]?.key;
-    const chosen =
-      preserve && configs.some((config) => String(config.key) === previous)
-        ? previous
-        : fallback !== null && fallback !== undefined
-          ? String(fallback)
-          : null;
+    let chosen = null;
+    if (preserve && configs.some((config) => String(config.key) === previous)) {
+      chosen = previous;
+    } else if (fallback !== null && fallback !== undefined) {
+      chosen = String(fallback);
+    }
     selectComboboxValues(select, chosen ? [chosen] : []);
     this.syncOperatorValueControl(condition);
   }
@@ -287,7 +288,7 @@ export default class extends Controller {
       element &&
       this.application.getControllerForElementAndIdentifier(
         element,
-        "datepicker"
+        "datepicker",
       )
     );
   }

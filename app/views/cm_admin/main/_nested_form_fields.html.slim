@@ -16,7 +16,7 @@
     - nested_table_field.fields.each do |field|
       - serial_class = field.field_name == 'cm_serial_no' ? 'sm:col-1' : ''
       - grid_class = nested_table_field.allowed_grid_fields.include?(field.field_name) ? "order-#{nested_table_field.allowed_grid_fields.index(field.field_name) + 1}" : 'grid-hidden'
-      - floating_label_types = %i[string integer decimal date date_time color_picker text_area single_select multi_select custom_single_select]
+      - floating_label_types = %i[string integer decimal date datetime color_picker text_area single_select multi_select custom_single_select]
       - use_floating = nested_table_field.enable_floating_label && floating_label_types.include?(field.input_type.to_sym)
       - use_phone_floating = nested_table_field.enable_floating_label && field.input_type.to_sym == :phone
       td data-field-type="#{field.input_type}" *ct_field_attributes(field, type: field.input_type) *field.header_html_attrs class="#{serial_class} #{grid_class}"
@@ -51,7 +51,7 @@
     - if nested_table_field.show_serial_numbers.call(f.object)
       td data-cm-header="cm_serial_no" data-field-type="custom_string"
         input type="text" name="cm_serial_no" id="cm_serial_no" class="field-control " disabled="disabled" placeholder="Sl No." data-cm-id="cm_serial_no" data-cm-required="false"
-    - floating_label_types = %i[string integer decimal date date_time text_area single_select multi_select custom_single_select]
+    - floating_label_types = %i[string integer decimal date datetime text_area single_select multi_select custom_single_select]
     - nested_table_field.fields.each do |field|
       - use_floating = nested_table_field.enable_floating_label && floating_label_types.include?(field.input_type.to_sym)
       - use_phone_floating = nested_table_field.enable_floating_label && field.input_type.to_sym == :phone
