@@ -1,26 +1,26 @@
 ---
 title: Dashboards
 sidebar_label: 📈 Dashboards
-description: Build dashboard pages with metric cards, charts and tables using cm_dashboard.
+description: Build dashboard pages with metric cards, charts and tables using dashboard.
 sidebar_position: 13
 ---
 
 # Dashboards
 
-`cm_dashboard` adds a dashboard page to a model, built from rows of metric cards, charts and tables. Each widget gets its data from a helper method or block that receives permission-scoped records and the applied filters.
+`dashboard` adds a dashboard page to a model, built from rows of metric cards, charts and tables. Each widget gets its data from a helper method or block that receives permission-scoped records and the applied filters.
 
 ## Quick example
 
 ```ruby
-cm_admin do
-  cm_dashboard :user_dashboard, display_name: "User Dashboard" do
+catalyst do
+  dashboard :user_dashboard, display_name: "User Dashboard" do
     filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role
 
     row do
-      cm_section "" do
+      section "" do
         metric_card :total_users_metric, title: "Total Users"
       end
-      cm_section "" do
+      section "" do
         chart :users_by_role_chart_data, title: "Users by Role", chart_type: :pie
       end
     end
@@ -28,8 +28,8 @@ cm_admin do
 end
 ```
 
-```ruby title="app/helpers/cm_admin/dashboard_helper.rb"
-module CmAdmin
+```ruby title="app/helpers/catalyst/dashboard_helper.rb"
+module Catalyst
   module DashboardHelper
     def total_users_metric(scoped_ar_object, _scoped_filters = {})
       scoped_ar_object.count
@@ -47,7 +47,7 @@ The dashboard is served at `/admin/<models>/<name>` (here `/admin/users/user_das
 ## Options
 
 ```ruby
-cm_dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil)
+dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil)
 ```
 
 | Name               | Type     | Default                                   | Description                                                               |
@@ -59,7 +59,7 @@ cm_dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_desc
 | `page_description` | `String` | `nil`                                     | Text below the title.                                                     |
 | `partial`          | `String` | `nil`                                     | Render this partial instead.                                              |
 
-Inside the block, use [`filter`](../filters-search/filters.md), [`sort`](../filters-search/sorting.md), `row` and `cm_section`, and these widgets inside sections:
+Inside the block, use [`filter`](../filters-search/filters.md), [`sort`](../filters-search/sorting.md), `row` and `section`, and these widgets inside sections:
 
 | Widget        | Signature                                    | Options                                                                                                                                                                                                                                           |
 | ------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,7 +67,7 @@ Inside the block, use [`filter`](../filters-search/filters.md), [`sort`](../filt
 | `chart`       | `chart(helper_method, options = {})`         | `title`, `description`, `chart_type` (default `:line`), `x_label`, `y_label`, `unit`, `decimals`, `colors`, `highlight`, `animation`, `date_format`, `col_size` (default `12`), `chart_attrs`, `display_if`, `html_attrs` — see [Charts](#charts) |
 | `table`       | `table(source_method, options = {}) { ... }` | `title`, `description`, `associated_model_name`, `per_page` (default `20`), `eager_load_associations`, `display_if`. Declare `column` and `sort` inside the block — see [Tables](#tables)                                                         |
 
-Helper methods live in `CmAdmin::DashboardHelper` and receive `(scoped_ar_object, scoped_filters)`.
+Helper methods live in `Catalyst::DashboardHelper` and receive `(scoped_ar_object, scoped_filters)`.
 
 ## Widget Types
 
@@ -105,7 +105,7 @@ Numbers are shown with thousands separators.
 
 ### Charts
 
-Charts are drawn with [Apache ECharts](https://echarts.apache.org). CmAdmin builds the ECharts option on the server and a Stimulus controller draws it, so ECharts is only downloaded on pages that show a chart.
+Charts are drawn with [Apache ECharts](https://echarts.apache.org). Catalyst builds the ECharts option on the server and a Stimulus controller draws it, so ECharts is only downloaded on pages that show a chart.
 
 ```ruby
 chart :users_by_role_chart_data, chart_type: :pie, title: "Users by Role"
@@ -322,11 +322,11 @@ chart :signups_by_role,
 
 `options` is sent to the browser as JSON, so it cannot contain JavaScript functions directly. Use ECharts' [string templates](https://echarts.apache.org/en/option.html#series-bar.label.formatter) for formatters, for example `label: {formatter: "{b}: {c}"}`.
 
-When a string template is not enough — a colour lookup or conditional formatting — register a named JavaScript callback in the app's `cm_admin/custom.js` and reference it with `CmAdmin::Charts.js(:name)`:
+When a string template is not enough — a colour lookup or conditional formatting — register a named JavaScript callback in the app's `catalyst/custom.js` and reference it with `Catalyst::Charts.js(:name)`:
 
 ```js
-// app/assets/javascripts/cm_admin/custom.js
-import { registerChartFormatter } from "cm_admin/modules/chart_formatters";
+// app/assets/javascripts/catalyst/custom.js
+import { registerChartFormatter } from "catalyst/modules/chart_formatters";
 
 registerChartFormatter(
   "statusColors",
@@ -341,20 +341,20 @@ registerChartFormatter(
 
 ```ruby
 chart :cases_by_status, chart_type: :bar, chart_attrs: {
-  options: {series: {itemStyle: {color: CmAdmin::Charts.js(:status_colors)}}}
+  options: {series: {itemStyle: {color: Catalyst::Charts.js(:status_colors)}}}
 }
 ```
 
-The chart controller swaps each `"@name"` string for the registered function before the option reaches ECharts — no eval, and an unregistered name logs a warning and stays a literal string. Sentinels work anywhere in `options`: `label.formatter`, `tooltip.formatter`, `itemStyle.color`, and so on. Host scripts that are not ES modules can call `window.CmAdmin.registerChartFormatter` instead.
+The chart controller swaps each `"@name"` string for the registered function before the option reaches ECharts — no eval, and an unregistered name logs a warning and stays a literal string. Sentinels work anywhere in `options`: `label.formatter`, `tooltip.formatter`, `itemStyle.color`, and so on. Host scripts that are not ES modules can call `window.Catalyst.registerChartFormatter` instead.
 
 #### Charts on a show page
 
-`chart` and `metric_card` also work inside a `cm_show_section`. There the method is called on the record itself, with no arguments, and returns the same data shapes:
+`chart` and `metric_card` also work inside a `show_section`. There the method is called on the record itself, with no arguments, and returns the same data shapes:
 
 ```ruby
-cm_show page_title: :full_name do
+show page_title: :full_name do
   tab :profile, "" do
-    cm_show_section "Insights" do
+    show_section "Insights" do
       chart :leave_usage, chart_type: :stacked_horizontal_bar, title: "Leave usage"
     end
   end
@@ -374,14 +374,14 @@ end
 
 #### Themes
 
-A chart theme is an [ECharts theme](https://echarts.apache.org/en/theme-builder.html) saved as a JSON file. CmAdmin ships with one:
+A chart theme is an [ECharts theme](https://echarts.apache.org/en/theme-builder.html) saved as a JSON file. Catalyst ships with one:
 
 - `cm_admin`, used by every chart that names no theme: the admin's brand purple with its positive, warning, informative and error colours, Bootstrap's greys for axes and grid lines, and the admin font.
 
 To add your own:
 
 1. Build a theme in the ECharts theme builder and download the **JSON** version.
-2. Save it in the host app as `config/cm_admin/chart_themes/<name>.json`.
+2. Save it in the host app as `config/catalyst/chart_themes/<name>.json`.
 
 Name the theme on the chart:
 
@@ -395,13 +395,13 @@ A colour in a theme may be written as `var(--token, fallback)` to take its value
 
 #### Upgrading from `rails_charts`
 
-CmAdmin no longer depends on the `rails_charts` gem. Dashboards defined with `chart` need no changes. If your host app used the gem directly, check for:
+Catalyst no longer depends on the `rails_charts` gem. Dashboards defined with `chart` need no changes. If your host app used the gem directly, check for:
 
-- `line_chart`, `pie_chart` and the other `rails_charts` view helpers in your own views: add `rails_charts` to your own Gemfile, or render `CmAdmin::UI::Chart::Component` with an option from `CmAdmin::Charts::OptionBuilder`.
+- `line_chart`, `pie_chart` and the other `rails_charts` view helpers in your own views: add `rails_charts` to your own Gemfile, or render `Catalyst::UI::Chart::Component` with an option from `Catalyst::Charts::OptionBuilder`.
 - `RailsCharts.js(...)` formatters in `chart_attrs`: these now raise an error naming the option. Replace them with `unit:`, `decimals:` and `colors:`, or with string templates.
 - `x_label` and `y_label` used to be ignored and are now drawn as axis names.
 - `window.RailsCharts.charts` and the `chart:rendered` event: these no longer exist.
-- `import "echarts"` in your own JavaScript: it still resolves, but CmAdmin no longer loads it on every page.
+- `import "echarts"` in your own JavaScript: it still resolves, but Catalyst no longer loads it on every page.
 
 ### Tables
 
@@ -409,7 +409,7 @@ Display tabular data. The first argument is the name of the method that returns 
 
 ```ruby
 row do
-  cm_section "Tables" do
+  section "Tables" do
     table :recent_users, title: "Recent Users", associated_model_name: "User" do
       column :full_name
       column :email
@@ -427,10 +427,10 @@ def self.recent_users(records, _filters = {}, _sort = {})
 end
 ```
 
-Table widgets use the same records table as the index page (`CmAdmin::UI::RecordsTable::Component`), so they share its look and behaviour:
+Table widgets use the same records table as the index page (`Catalyst::UI::RecordsTable::Component`), so they share its look and behaviour:
 
 - **Sticky header and first column** with frozen-column shadows; the widget scrolls inside a fixed-height wrapper
-- **Columns accept the same options as `cm_index` columns** — `field_type`, `badge_class`, `format`, `header`, `viewable`, and friends
+- **Columns accept the same options as `index` columns** — `field_type`, `badge_class`, `format`, `header`, `viewable`, and friends
 - **`viewable: false` columns stay hidden** (rendered with `d-none`, exactly like hidden-by-default columns on the index page), so they never appear on the widget
 - **Pagination** renders only when the widget has more than one page; pager links inside a dashboard widget frame reload the widget in place without adding a history entry
 - **Export** is available from the widget toolbar when the model's export permission is granted
@@ -439,10 +439,10 @@ Table widgets use the same records table as the index page (`CmAdmin::UI::Record
 
 ### Helper signature
 
-Create custom dashboard helper methods in `/app/helpers/cm_admin/dashboard_helper.rb`:
+Create custom dashboard helper methods in `/app/helpers/catalyst/dashboard_helper.rb`:
 
 ```ruby
-module CmAdmin
+module Catalyst
   module DashboardHelper
     # Dashboard helper methods receive (scoped_ar_object, scoped_filters)
     # scoped_ar_object is already permission-scoped based on user permissions
@@ -484,7 +484,7 @@ end
 Dashboard helpers automatically receive permission-scoped data:
 
 1. **Dashboard-specific permissions**: Uses `scope_name` from permissions with matching `action_name` and `ar_model_name`
-2. **Policy scope fallback**: Falls back to `CmAdmin::{Model}PolicyIndexScope` if no dashboard-specific scope
+2. **Policy scope fallback**: Falls back to `Catalyst::{Model}PolicyIndexScope` if no dashboard-specific scope
 3. **Filter integration**: Dashboard filters are automatically scoped and passed to helper methods
 
 ## Filters, permissions and errors
@@ -554,17 +554,17 @@ end
 ### Dashboard with filters, metrics and charts
 
 ```ruby
-# app/models/concerns/cm_admin/student.rb
+# app/models/concerns/catalyst/admin/student.rb
 
-module CmAdmin
-  module Student
+module Catalyst
+  module Admin::Student
     extend ActiveSupport::Concern
     included do
-      cm_admin do
+      catalyst do
         actions only: []
         icon_name 'fa fa-graduation-cap'
 
-        cm_dashboard :dashboard_student_type,
+        dashboard :dashboard_student_type,
                      display_name: 'Dashboard',
                      page_title: 'Dashboard',
                      page_description: 'Student Dashboard' do
@@ -598,17 +598,17 @@ module CmAdmin
 
           # Row 1 – 3 metric cards (Total Leads | Total Prospects | Total Applications)
           row do
-            cm_section '' do
+            section '' do
               metric_card :total_leads_metric,
                           title: 'Total Leads'
             end
 
-            cm_section '' do
+            section '' do
               metric_card :total_prospects_metric,
                           title: 'Total Prospects'
             end
 
-            cm_section '' do
+            section '' do
               metric_card :total_applications_metric,
                           title: 'Total Applications'
             end
@@ -616,7 +616,7 @@ module CmAdmin
 
           # Row 2 – Leads by Status | Prospects by Status
           row do
-            cm_section '' do
+            section '' do
               chart :leads_by_status_chart_data,
                     title: 'Leads by Status',
                     chart_type: :pie
@@ -624,7 +624,7 @@ module CmAdmin
           end
 
           row do
-            cm_section '' do
+            section '' do
               chart :prospects_by_status_chart_data,
                     title: 'Prospects by Status',
                     chart_type: :pie
@@ -633,7 +633,7 @@ module CmAdmin
 
           # Row 3 – Applications by Status (single column)
           row do
-            cm_section '' do
+            section '' do
               chart :applications_by_status_chart_data,
                     title: 'Applications by Status',
                     chart_type: :pie
@@ -641,7 +641,7 @@ module CmAdmin
           end
         end
 
-        cm_index do
+        index do
           page_title 'Students'
 
           # These same filters will be used for dashboard filtering
@@ -665,10 +665,10 @@ end
 
 ### Helpers for that dashboard
 
-Create the dashboard helper methods in `/app/helpers/cm_admin/dashboard_helper.rb`:
+Create the dashboard helper methods in `/app/helpers/catalyst/dashboard_helper.rb`:
 
 ```ruby
-module CmAdmin
+module Catalyst
   module DashboardHelper
     # Metric card methods - receive permission-scoped data and filters
     def total_leads_metric(scoped_ar_object, scoped_filters = {})

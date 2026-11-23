@@ -18,7 +18,7 @@ end
 ```
 
 ```bash
-rails g cm_admin:add_trackable_columns
+rails g catalyst:add_trackable_columns
 rails db:migrate
 ```
 
@@ -37,7 +37,7 @@ end
 The generator scans all models that include `Trackable` and creates a single migration for any that are missing the required columns:
 
 ```bash
-rails g cm_admin:add_trackable_columns
+rails g catalyst:add_trackable_columns
 rails db:migrate
 ```
 
@@ -71,19 +71,19 @@ order.updated_by_email      # => "john@example.com"
 
 ## Recipes
 
-### Show tracking info in cm-admin
+### Show tracking info in Catalyst
 
 You can surface `created_by` and `updated_by` on index and show pages like any other column:
 
 ```ruby
-cm_admin do
-  cm_index do
+catalyst do
+  index do
     column :created_by_full_name, header: "Created By"
     column :updated_by_full_name, header: "Last Updated By"
   end
 
-  cm_show do
-    cm_section do
+  show do
+    section do
       cm_row do
         field :created_by_full_name, label: "Created By"
         field :updated_by_full_name, label: "Last Updated By"

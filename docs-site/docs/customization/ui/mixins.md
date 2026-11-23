@@ -1,14 +1,14 @@
 ---
 title: "Mixins"
 sidebar_label: 🌀 Mixins
-description: "SCSS mixins and utility classes cm-admin provides for layout, truncation and typography."
+description: "SCSS mixins and utility classes Catalyst provides for layout, truncation and typography."
 sidebar_position: 2
 doc_type: helper
 ---
 
 # Mixins
 
-SCSS mixins and utility classes cm-admin provides for layout, typography and truncation. They live in `helpers/_mixins.scss` and `helpers/_typography.scss` — import both with:
+SCSS mixins and utility classes Catalyst provides for layout, typography and truncation. They live in `helpers/_mixins.scss` and `helpers/_typography.scss` — import both with:
 
 ```scss
 @import "../helpers/index.scss";
@@ -146,7 +146,7 @@ When adding new components, follow this pattern:
   // 3. Extend Bootstrap classes
   @extend .d-flex, .align-items-center;
 
-  // 4. Use cm-admin variables
+  // 4. Use Catalyst variables
   background: $grey-lightest-clr;
   border-radius: $radius-4;
 

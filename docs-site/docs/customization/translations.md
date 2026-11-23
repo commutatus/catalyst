@@ -1,13 +1,13 @@
 ---
 title: Translations
 sidebar_label: 🌐 Translations
-description: Translate cm-admin labels at runtime with the i18n-active_record backend and the Translations page.
+description: Translate Catalyst labels at runtime with the i18n-active_record backend and the Translations page.
 sidebar_position: 4
 ---
 
 # Translations
 
-cm-admin uses `i18n-active_record` so admins can override labels in any language at runtime, without editing locale files.
+Catalyst uses `i18n-active_record` so admins can override labels in any language at runtime, without editing locale files.
 
 ## Setup
 
@@ -45,7 +45,7 @@ end
 
 ### 4. Switch the locale per request
 
-In your cm-admin application controller:
+In your Catalyst application controller:
 
 ```ruby
 around_action :switch_locale

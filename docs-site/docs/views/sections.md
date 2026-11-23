@@ -69,7 +69,7 @@ cm_section "Preview", partial: "/cm_admin/blog_post/preview"
 ```ruby
 cm_edit page_title: "Edit Setting" do
   cm_section "Setting Details", dynamic_fields: ->(record, _assoc) {
-    setting = CmPlatformSetting::DEFAULT_SETTINGS.find { |s| s[:name] == record.name }
+    setting = Catalyst::PlatformSetting::DEFAULT_SETTINGS.find { |s| s[:name] == record.name }
     input_type = setting&.dig(:input_type) || :text
 
     form_field :description, input_type: :text

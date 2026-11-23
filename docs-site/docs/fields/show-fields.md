@@ -126,7 +126,7 @@ field :price, prefix: '$', suffix: 'USD'
 field :preview, field_type: :custom, helper_method: :blog_post_preview_link, label: "Preview"
 ```
 
-```ruby title="app/helpers/cm_admin/custom_helper.rb"
+```ruby title="app/helpers/catalyst/custom_helper.rb"
 def blog_post_preview_link(record, _field_name)
   link_to "Preview", "/blog/#{record.slug}", target: "_blank", data: { turbo_frame: "_top" }
 end

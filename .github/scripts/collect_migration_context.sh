@@ -7,7 +7,7 @@ CONTEXT_DIR=/tmp/release-context
 PREV_TAG=$(cat "$CONTEXT_DIR/prev_tag" 2>/dev/null || echo "")
 
 # Engine code only: specs, the feature app, docs and compiled assets don't affect host apps
-CODE_PATHS=(app lib config db vendor cm_admin.gemspec package.json ':(exclude)app/assets/builds' ':(exclude)*.min.js' ':(exclude)*.map')
+CODE_PATHS=(app lib config db vendor catalyst.gemspec package.json ':(exclude)app/assets/builds' ':(exclude)*.min.js' ':(exclude)*.map')
 
 if [ -n "$PREV_TAG" ]; then
   git diff --stat=200 "$PREV_TAG..HEAD" -- "${CODE_PATHS[@]}" > "$CONTEXT_DIR/code_diff_stat"

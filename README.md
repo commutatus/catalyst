@@ -1,13 +1,15 @@
-# CmAdmin
+# Catalyst
 
 An admin gem for Ruby on Rails application. Get your admin panel setup running quickly.
 
 ## Installation
 
-Add this line to your application's Gemfile:
+Add these lines to your application's Gemfile:
 
 ```ruby
-gem 'cm-admin'
+source "https://cm-gems.commutatus.com" do
+  gem "catalyst"
+end
 ```
 
 And then execute:
@@ -16,13 +18,13 @@ And then execute:
 
 Or install it yourself as:
 
-    $ gem install cm-admin
+    $ gem install catalyst --source https://cm-gems.commutatus.com
 
 ## Usage
 
 Install the gem
 
-    $ rails g cm_admin:install
+    $ rails g catalyst:install
 
 ## Documentation
 

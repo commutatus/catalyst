@@ -8,16 +8,16 @@ doc_type: feature
 
 # Rich Text Templates
 
-Admins save reusable rich text templates (`CmPrompt`), grouped by category, and insert them into any rich text field by typing `/`.
+Admins save reusable rich text templates (`Catalyst::Prompt`), grouped by category, and insert them into any rich text field by typing `/`.
 
 ## Quick example
 
 ```bash
-rails generate cm_admin:add_prompts_with_constants
+rails generate catalyst:add_prompts_with_constants
 rails db:migrate
 ```
 
-Add `CmPrompt` to `config.included_models`, create a template under **Cm Prompts**, then type `/` in any rich text field:
+Add `Catalyst::Prompt` to `config.included_models`, create a template under **Cm Prompts**, then type `/` in any rich text field:
 
 ```ruby
 form_field :body, input_type: :rich_text
@@ -28,17 +28,17 @@ form_field :body, input_type: :rich_text
 ### 1. Run the generator and migrate
 
 ```bash
-rails generate cm_admin:add_prompts_with_constants
+rails generate catalyst:add_prompts_with_constants
 rails db:migrate
 ```
 
 Creates two migrations: `create_cm_prompts` (the templates table) and `create_constant_maps` (the polymorphic category association).
 
-### 2. Add CmPrompt to included models
+### 2. Add Catalyst::Prompt to included models
 
-```ruby title="config/initializers/cm_admin.rb"
-CmAdmin.configure do |config|
-  config.included_models = [User, CmRole, CmPlatformSetting, CmPrompt]
+```ruby title="config/initializers/catalyst.rb"
+Catalyst.configure do |config|
+  config.included_models = [User, Catalyst::Role, Catalyst::PlatformSetting, Catalyst::Prompt]
   # ... other configuration
 end
 ```
@@ -62,11 +62,11 @@ Type `/` in any rich text editor and pick a template from the dropdown. The cont
 ### Filter templates by category
 
 ```ruby
-CmPrompt.with_category('Estimation')
+Catalyst::Prompt.with_category('Estimation')
 
 # dynamic scope, auto-generated from each category name
-CmPrompt.estimation_only
-CmPrompt.documentation_only
+Catalyst::Prompt.estimation_only
+Catalyst::Prompt.documentation_only
 ```
 
 The `_only` suffix is added to category names to create scope methods.
@@ -85,14 +85,14 @@ class CmPromptPolicy < ApplicationPolicy
 end
 ```
 
-The scope class must be named `CmAdmin::{ModelName}PolicyRichTextTemplateScope`.
+The scope class must be named `Catalyst::{ModelName}PolicyRichTextTemplateScope`.
 
 ## How it works
 
-### CmPrompt model
+### Catalyst::Prompt model
 
 ```ruby
-class CmPrompt < ApplicationRecord
+class Catalyst::Prompt < ApplicationRecord
   has_rich_text :prompt
   has_many :categories, as: :mappable, dependent: :destroy, class_name: 'ConstantMap'
   has_many :constants, through: :categories
@@ -117,7 +117,7 @@ Rich text fields render a `<lexxy-prompt trigger="/">` element populated by `bui
 
 ### Dynamic scope methods
 
-`CmPrompt.method_missing` turns any `*_only` call into `with_category(name.titleize)`, so `CmPrompt.estimation_only` means `CmPrompt.with_category('Estimation')`.
+`Catalyst::Prompt.method_missing` turns any `*_only` call into `with_category(name.titleize)`, so `Catalyst::Prompt.estimation_only` means `Catalyst::Prompt.with_category('Estimation')`.
 
 ### Category assignment
 
@@ -153,7 +153,7 @@ add_index :constant_maps, %i[constant_id mappable_id mappable_type], unique: tru
 ### Create a template with categories
 
 ```ruby
-CmPrompt.create!(
+Catalyst::Prompt.create!(
   name: 'Project Estimation Template',
   prompt: '<h1>Project Estimation</h1><p>Enter your estimation details...</p>',
   category_ids: [1, 2] # IDs of cm_prompt_category constants
@@ -163,15 +163,15 @@ CmPrompt.create!(
 ### Filter templates by category
 
 ```ruby
-CmPrompt.estimation_only
-CmPrompt.with_category('Documentation')
-CmPrompt.estimation_only.order(created_at: :desc).limit(10)
+Catalyst::Prompt.estimation_only
+Catalyst::Prompt.with_category('Documentation')
+Catalyst::Prompt.estimation_only.order(created_at: :desc).limit(10)
 ```
 
 ### Read a template's categories
 
 ```ruby
-template = CmPrompt.first
+template = Catalyst::Prompt.first
 template.category_names # => "Estimation, Documentation"
 template.category_ids   # => [1, 2]
 ```
