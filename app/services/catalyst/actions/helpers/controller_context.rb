@@ -26,7 +26,7 @@ module Catalyst
 
         def flash = controller.flash
 
-        def cm_admin = controller.send(:catalyst)
+        def catalyst = controller.send(:catalyst)
 
         def turbo_frame_request? = controller.send(:turbo_frame_request?)
 

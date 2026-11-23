@@ -1,23 +1,23 @@
-require_relative "lib/cm_admin/version"
+require_relative "lib/catalyst/version"
 
 Gem::Specification.new do |spec|
-  spec.name = "cm-admin"
-  spec.version = CmAdmin::VERSION
+  spec.name = "catalyst"
+  spec.version = Catalyst::VERSION
   spec.authors = %w[Michael Anbazhagan Barath Pranav Mahaveer Austin Kishore Venkatesh Brijesh]
   spec.email = ["mkv@commutatus.com", "anbu@commutatus.com", "barath@commutatus.com", "pranav@commutatus.com",
     "mahaveer@commutatus.com", "austin@commutatus.com", "kishore@commutatus.com",
     "pothem@commutatus.com", "brijesh@commutatus.com"]
 
-  spec.summary = "CmAdmin is a robust gem designed to assist in creating admin panels for Rails applications"
-  spec.description = "CmAdmin providing a streamlined and efficient solution for building customized admin panels within the context of Rails applications. " \
+  spec.summary = "Catalyst is a robust gem designed to assist in creating admin panels for Rails applications"
+  spec.description = "Catalyst provides a streamlined and efficient solution for building customized admin panels within the context of Rails applications. " \
                      "Its robust features empower developers to effortlessly generate and manage administrative interfaces with precision and ease."
   spec.homepage = "https://github.com/commutatus/cm-admin"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.3.0"
 
-  # spec.metadata["allowed_push_host"] = "TODO: Set to 'http://mygemserver.com'"
-
   spec.metadata = {
+    # Another gem named catalyst is on rubygems.org, so this one must never be pushed there.
+    "allowed_push_host" => "https://cm-gems.commutatus.com",
     "homepage_uri" => spec.homepage,
     "source_code_uri" => "https://github.com/commutatus/cm-admin",
     "github_repo" => "ssh://github.com/commutatus/cm-admin",

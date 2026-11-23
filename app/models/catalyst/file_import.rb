@@ -1,4 +1,7 @@
 class Catalyst::FileImport < ApplicationRecord
+  self.table_name = "ct_file_imports"
+  attribute :associated_model_name, Catalyst::LegacyNames::Type.new
+
   include Catalyst::Admin::FileImport
 
   belongs_to :added_by, polymorphic: true

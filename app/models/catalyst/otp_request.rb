@@ -1,4 +1,6 @@
 class Catalyst::OtpRequest < ApplicationRecord
+  self.table_name = "otp_requests"
+
   belongs_to :user, class_name: Catalyst.config.user_class.to_s, optional: true
   OTP_EXPIRY_IN_MINUTES = 15
 

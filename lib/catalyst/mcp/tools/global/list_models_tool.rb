@@ -33,7 +33,7 @@ module Catalyst
                 models: Registry.mcp_models.map do |model|
                   {
                     name: model.name,
-                    slug: model.singular_route_key,
+                    slug: model.mcp_name,
                     actions: model.available_mcp_actions,
                     description: model.description
                   }

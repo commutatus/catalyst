@@ -1,4 +1,8 @@
 class Catalyst::PageView < ApplicationRecord
+  self.table_name = "ct_page_views"
+  attribute :ar_model_name, Catalyst::LegacyNames::Type.new
+  attribute :associated_ar_model_name, Catalyst::LegacyNames::Type.new
+
   has_paper_trail
 
   CLEARED_PARAM = "clear_ct_page_view".freeze

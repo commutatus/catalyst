@@ -1,4 +1,6 @@
 class Catalyst::SupportTicketEmployee < ApplicationRecord
+  self.table_name = "cm_support_ticket_employees"
+
   belongs_to :cm_support_ticket, class_name: "Catalyst::SupportTicket"
   belongs_to :employee, class_name: "Employee", foreign_key: "employee_id"
 

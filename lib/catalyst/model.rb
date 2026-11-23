@@ -89,6 +89,8 @@ module Catalyst
         Catalyst.config.cm_admin_models.delete_if { |x| x.name == entity_name }
       end
 
+      # Renamed engine models keep their cm-admin names here (Catalyst::Role => cm_role), so URLs and route
+      # helpers don't change.
       def singular_route_key_for(class_name)
         name_for(class_name).singular
       end
@@ -100,7 +102,25 @@ module Catalyst
       end
 
       def constant_name_for(class_name)
-        class_name.to_s.delete(":")
+        stored_name_for(class_name).delete(":")
+      end
+
+      # Accepts a class name (Catalyst::Role), its underscored path (catalyst/role) or a route name.
+      def stored_name_for(class_name)
+        name = class_name.to_s
+        name = name.camelize if name.match?(/\A[a-z]/)
+        Catalyst::LegacyNames.stored_name(name).to_s
+      end
+
+      # MCP tools drop the Catalyst:: prefix (role_list) unless a host model already uses that name,
+      # in which case the engine's tools become catalyst_role_list.
+      def mcp_name_for(class_name)
+        class_name = class_name.to_s
+        return singular_route_key_for(class_name) unless class_name.start_with?("Catalyst::")
+
+        base = class_name.delete_prefix("Catalyst::").underscore.tr("/", "_")
+        host_names = Catalyst.config.cm_admin_models.reject { |model| model.name.start_with?("Catalyst::") }.map(&:singular_route_key)
+        host_names.include?(base) ? "catalyst_#{base}" : base
       end
 
       private
@@ -108,7 +128,7 @@ module Catalyst
       # Rails' naming rules (Billing::Invoice => billing_invoice), from the class name rather than its
       # model_name, which hosts override, for example so STI subclasses share their parent's routes.
       def name_for(class_name)
-        ActiveModel::Name.new(nil, nil, class_name.to_s)
+        ActiveModel::Name.new(nil, nil, stored_name_for(class_name))
       end
     end
 
@@ -122,6 +142,10 @@ module Catalyst
 
     def constant_name
       self.class.constant_name_for(name)
+    end
+
+    def mcp_name
+      self.class.mcp_name_for(name)
     end
 
     def icon_name(value = CONFIG_OPTION_NOT_SET)
@@ -280,7 +304,7 @@ module Catalyst
         @import_form_provided = true
       end
       unless @import_form_provided
-        cm_section "Import Data" do
+        section "Import Data" do
           form_field :import_file, input_type: :single_file_upload, label: false, is_required: true
           form_field :associated_model_id, input_type: :hidden if route_type == :member
           alert_box partial: "catalyst/main/default_import_notes"

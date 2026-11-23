@@ -1,4 +1,6 @@
 class Catalyst::BotTranscription < ApplicationRecord
+  self.table_name = "ct_bot_transcriptions"
+
   enum :status, {pending: 0, success: 1, failed: 2}
 
   include Catalyst::Admin::BotTranscription

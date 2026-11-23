@@ -1,4 +1,6 @@
 class Catalyst::BotConversation < ApplicationRecord
+  self.table_name = "ct_bot_conversations"
+
   include Catalyst::Admin::BotConversation
 
   acts_as_chat messages: :ct_bot_messages, message_class: "Catalyst::BotMessage",
@@ -15,7 +17,8 @@ class Catalyst::BotConversation < ApplicationRecord
   belongs_to :user, class_name: Catalyst.config.user_class.to_s
 
   has_many :ct_bot_artifacts, through: :ct_bot_messages
-  has_many :ct_bot_transcriptions, dependent: :nullify, class_name: "Catalyst::BotTranscription"
+  has_many :ct_bot_transcriptions, dependent: :nullify, class_name: "Catalyst::BotTranscription",
+    foreign_key: :ct_bot_conversation_id
 
   scope :only_current_user, -> { where(user: Current.user) }
 

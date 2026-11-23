@@ -50,14 +50,14 @@ module Catalyst
         @widgets << Catalyst::Models::MetricCard.new(field_name, options, &)
       end
 
-      def cm_section(section_name, col_size: nil, display_if: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &block)
+      def section(section_name, col_size: nil, display_if: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &block)
         @sections << Catalyst::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs, col_size, partial,
           dynamic_fields, &block)
       end
 
-      # This method is deprecated. Use cm_section instead.
-      def cm_show_section(section_name, col_size: nil, display_if: nil, html_attrs: nil, partial: nil, &)
-        cm_section(section_name, col_size: col_size, display_if: display_if, html_attrs: html_attrs, partial: partial, &)
+      # This method is deprecated. Use section instead.
+      def show_section(section_name, col_size: nil, display_if: nil, html_attrs: nil, partial: nil, &)
+        section(section_name, col_size: col_size, display_if: display_if, html_attrs: html_attrs, partial: partial, &)
       end
 
       def nested_form_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &)

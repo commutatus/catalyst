@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Catalyst::CronJob < ApplicationRecord
+  self.table_name = "cm_cron_jobs"
+
   has_paper_trail
   include Catalyst::Admin::CronJob
 

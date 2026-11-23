@@ -1,4 +1,6 @@
 class Catalyst::Notifiable < ApplicationRecord
+  self.table_name = "cm_notifiables"
+
   belongs_to :notifiable, polymorphic: true
 
   enum :notification_type, %i[email slack_webhook]

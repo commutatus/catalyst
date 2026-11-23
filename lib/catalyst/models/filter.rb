@@ -169,7 +169,7 @@ module Catalyst
           end
 
           if filter.db_column_name.map { |x| x.is_a?(Hash) }.include?(true)
-            associations_hash = filter.db_column_name.rfind { |x| x.is_a?(Hash) }
+            associations_hash = filter.db_column_name.grep(Hash).last
             records = records.left_joins(associations_hash.keys).distinct
           end
 

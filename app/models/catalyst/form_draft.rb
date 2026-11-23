@@ -1,4 +1,7 @@
 class Catalyst::FormDraft < ApplicationRecord
+  self.table_name = "ct_form_drafts"
+  attribute :ar_model_name, Catalyst::LegacyNames::Type.new
+
   belongs_to :owner, polymorphic: true
   has_many_attached :files, dependent: :destroy
 

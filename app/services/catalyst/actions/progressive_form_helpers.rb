@@ -73,7 +73,7 @@ module Catalyst
       end
 
       def progressive_form_view
-        (current_action.name == "new") ? "/cm_admin/main/new" : "/cm_admin/main/edit"
+        (current_action.name == "new") ? "/catalyst/main/new" : "/catalyst/main/edit"
       end
 
       def clear_progressive_state

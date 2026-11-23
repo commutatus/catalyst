@@ -11,14 +11,14 @@ module Catalyst
       # @param partial [String] the partial path of page
       # @param view_type [Symbol] view type of page +:table+, +:card+ or +:kanban+
       # @example Index page
-      #  cm_index do
+      #  index do
       #    page_title 'Post'
       #    column :title
       #    column :created_at, field_type: :date, format: '%d %b, %Y'
       #    column :updated_at, field_type: :date, format: '%d %b, %Y', header: 'Last Updated At'
       #  end
       # rdoc-image:/public/examples/cm_index.png
-      def cm_index(display_name: nil, page_title: nil, page_description: nil, partial: nil, view_type: :table)
+      def index(display_name: nil, page_title: nil, page_description: nil, partial: nil, view_type: :table)
         @current_action = Catalyst::Models::Action.find_by(self, name: "index")
         @current_action.set_values(display_name, page_title, page_description, partial, nil, view_type)
         yield
@@ -36,7 +36,7 @@ module Catalyst
       #   Shown only to users allowed to open the dashboard.
       #
       # @example Single dashboard page
-      #  cm_dashboard do
+      #  dashboard do
       #    page_title 'User Dashboard'
       #    filter %i[email first_name last_name], :search, placeholder: 'Search'
       #    filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role
@@ -45,16 +45,16 @@ module Catalyst
       #    sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
       #
       #    row do
-      #      cm_section 'Charts' do
+      #      section 'Charts' do
       #        chart :chart_data, chart_type: :pie_chart
       #      end
-      #      cm_section 'Metrics' do
+      #      section 'Metrics' do
       #        metric_card :summary_data, title: 'Summary'
       #      end
       #    end
       #
       #    row do
-      #      cm_section 'Tables' do
+      #      section 'Tables' do
       #        table 'Recent Activity', associated_model_name: 'User' do
       #          column :full_name
       #          column :email
@@ -64,19 +64,19 @@ module Catalyst
       #  end
       #
       # @example Multiple named dashboards
-      #  cm_dashboard :dashboard_user, display_name: 'User Dashboard' do
+      #  dashboard :dashboard_user, display_name: 'User Dashboard' do
       #    # ... dashboard configuration
       #  end
       #
-      #  cm_dashboard :dashboard_admin, display_name: 'Admin Dashboard' do
+      #  dashboard :dashboard_admin, display_name: 'Admin Dashboard' do
       #    # ... dashboard configuration
       #  end
       #
       # @example A dashboard button on the index page
-      #  cm_dashboard :dashboard_user, display_name: 'Dashboard', icon_name: 'fa-solid fa-chart-line', show_on_index: true do
+      #  dashboard :dashboard_user, display_name: 'Dashboard', icon_name: 'fa-solid fa-chart-line', show_on_index: true do
       #    # ... dashboard configuration
       #  end
-      def cm_dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil,
+      def dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil,
         show_on_index: false)
         show_on_index = valid_show_on_index(show_on_index)
         @current_action = Catalyst::Models::Action.find_by(self, name: name.to_s)
@@ -106,9 +106,9 @@ module Catalyst
       # @param partial [String] the partial path of page
       #
       # @example Showing page
-      #   cm_show page_title: :title do
+      #   show page_title: :title do
       #     tab :profile, '' do
-      #       cm_section 'Post Details' do
+      #       section 'Post Details' do
       #         field :title
       #         field :body, field_type: :rich_text
       #         field :is_featured
@@ -116,7 +116,7 @@ module Catalyst
       #       end
       #     end
       #   end
-      def cm_show(display_name: nil, page_title: nil, page_description: nil, partial: nil)
+      def show(display_name: nil, page_title: nil, page_description: nil, partial: nil)
         @current_action = Catalyst::Models::Action.find_by(self, name: "show")
         @current_action.set_values(display_name, page_title, page_description, partial)
         yield
@@ -131,8 +131,8 @@ module Catalyst
       # @param redirect_to [Proc, nil] A lambda that takes the current object and redirect to path after update
       #
       # @example Editing page with a redirect
-      #   cm_edit(display_name: 'Edit Post', page_title: "Edit Post", page_description: 'Enter all details to edit Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
-      #     cm_section 'Details' do
+      #   edit(display_name: 'Edit Post', page_title: "Edit Post", page_description: 'Enter all details to edit Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
+      #     section 'Details' do
       #       form_field :title, input_type: :string
       #       form_field :body, input_type: :rich_text
       #     end
@@ -143,7 +143,7 @@ module Catalyst
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_edit(display_name: "Edit", page_title: nil, page_description: nil, partial: nil, redirect_to: nil, display_if: ->(_arg) { true })
+      def edit(display_name: "Edit", page_title: nil, page_description: nil, partial: nil, redirect_to: nil, display_if: ->(_arg) { true })
         @current_action = Catalyst::Models::Action.find_by(self, name: "edit")
         page_title ||= "Edit #{formatted_name.pluralize}"
         @current_action.set_values(display_name, page_title, page_description, partial, redirect_to, :table, display_if:)
@@ -160,8 +160,8 @@ module Catalyst
       # @param allow_create_action [Proc] A lambda that determines if the Add button (create/new action) should be shown
       #
       # @example Creating a new page with a redirect
-      #   cm_new(display_name: 'Add Post', page_title: "Add Post", page_description: 'Enter all details to add Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
-      #     cm_section 'Details' do
+      #   new(display_name: 'Add Post', page_title: "Add Post", page_description: 'Enter all details to add Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
+      #     section 'Details' do
       #       form_field :title, input_type: :string
       #       form_field :body, input_type: :rich_text
       #     end
@@ -172,7 +172,7 @@ module Catalyst
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_new(display_name: "Add", page_title: nil, page_description: nil, partial: nil, redirect_to: nil, allow_create_action: -> { true })
+      def new(display_name: "Add", page_title: nil, page_description: nil, partial: nil, redirect_to: nil, allow_create_action: -> { true })
         @current_action = Catalyst::Models::Action.find_by(self, name: "new")
         @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
         @current_action.allow_create_action = allow_create_action
@@ -187,8 +187,8 @@ module Catalyst
       # @param partial [String] the partial path of page
       # @param display_if [Proc] A lambda that takes the current object and return true or false
       # @example Configure destroy action
-      #   cm_destroy page_title: 'Delete Request', page_description: 'Delete a request', confirmation_text: 'Destroy'
-      def cm_destroy(display_name: "Delete", page_title: nil, page_description: nil, confirmation_text: "Delete", partial: nil,
+      #   destroy page_title: 'Delete Request', page_description: 'Delete a request', confirmation_text: 'Destroy'
+      def destroy(display_name: "Delete", page_title: nil, page_description: nil, confirmation_text: "Delete", partial: nil,
         display_if: ->(_arg) { true })
         @current_action = Catalyst::Models::Action.find_by(self, name: "destroy")
         @current_action.set_values(display_name, page_title, page_description, partial, nil, :table, confirmation_text:, display_if:)
@@ -298,7 +298,7 @@ module Catalyst
       # @param html_attrs [Hash] A hash that contains html attributes
       # @example Creating a row
       #  row(display_if: ->(current_object) { current_object.name == 'John' }, html_attrs: { class: 'row-class' }) do
-      #    cm_section 'Details' do
+      #    section 'Details' do
       #      form_field :title, input_type: :string
       #    end
       #  end
@@ -319,10 +319,10 @@ module Catalyst
       # @param html_attrs [Hash] A hash that contains html attributes
 
       # @example Creating a section
-      #  cm_section('Basic Information', display_if: ->(current_object) { current_object.name == 'John' }, col_size: 6, html_attrs: { class: 'section-class' }) do
+      #  section('Basic Information', display_if: ->(current_object) { current_object.name == 'John' }, col_size: 6, html_attrs: { class: 'section-class' }) do
       #    field :title, input_type: :string
       #  end
-      def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &)
+      def section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &)
         section = Catalyst::Models::Section.new(section_name, @current_action, self, display_if, html_attrs,
           col_size, partial, dynamic_fields, &)
         if @current_step
@@ -347,9 +347,9 @@ module Catalyst
         end
       end
 
-      # @deprecated Use {#cm_section} instead of this method
-      def cm_show_section(section_name, display_if: nil, html_attrs: nil, partial: nil, &)
-        cm_section(section_name, display_if:, html_attrs:, partial:, &)
+      # @deprecated Use {#section} instead of this method
+      def show_section(section_name, display_if: nil, html_attrs: nil, partial: nil, &)
+        section(section_name, display_if:, html_attrs:, partial:, &)
       end
 
       # Create a new column on index layout.
@@ -470,7 +470,7 @@ module Catalyst
       # page_title: 'Change Password',
       # path: ':id/change_password', display_type: :form_modal do
       #     form do
-      #       cm_section 'Password Details' do
+      #       section 'Password Details' do
       #         form_field :username
       #         form_field :age_group_id, input_type: :single_select, helper_method: :age_group_type_collection
       #         form_field :cultural_background_ids, input_type: :multi_select, helper_method: :cultural_background_type_collection
@@ -552,7 +552,7 @@ module Catalyst
       # @example Creating a bulk action with form modal
       #   bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? }, redirection_url: '/posts', icon_name: 'fa-regular fa-circle-check', verb: :patch, display_type: :form_modal, modal_configuration: { title: 'Approve Post', confirmation_text: 'Approve' }, execution_mode: :individual do
       #    form do
-      #      cm_section 'Comment' do
+      #      section 'Comment' do
       #        form_field :comment
       #      end
       #    end
@@ -655,7 +655,7 @@ module Catalyst
       #   )
       #
       # @note Alerts cannot be placed inside nested sections. If added within a nested section,
-      #   the alert will appear on the wrapped cm_show_section.
+      #   the alert will appear on the wrapped show_section.
       # @note Only the specified types (info, success, danger, warning) are supported.
       #   Any other type will default to a standard div.
       #

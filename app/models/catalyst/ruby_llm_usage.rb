@@ -1,4 +1,6 @@
 class Catalyst::RubyLlmUsage < RubyLLM::ActiveRecord::Usage
+  self.table_name = "ruby_llm_usages"
+
   include Catalyst::Admin::RubyLlmUsage
 
   has_one_attached :request_payload

@@ -1,5 +1,5 @@
 module Blueprints
-  module Catalyst::Api
+  module CmApi
     class CmCommentBlueprint < Blueprinter::Base
       fields :id, :created_by_name, :created_by_email
       field :content do |comment|

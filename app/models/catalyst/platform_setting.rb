@@ -1,4 +1,6 @@
 class Catalyst::PlatformSetting < ApplicationRecord
+  self.table_name = "cm_platform_settings"
+
   has_paper_trail
 
   UPLOAD_FILE_TYPES = %i[single_file_upload multi_file_upload].freeze

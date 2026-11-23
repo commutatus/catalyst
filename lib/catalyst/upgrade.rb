@@ -4,7 +4,7 @@ require_relative "upgrade/names"
 require_relative "upgrade/rewriter"
 require_relative "upgrade/runner"
 
-module CmAdmin
+module Catalyst
   module Upgrade
     def self.ready?
       defined?(::Catalyst::Engine) ? true : false

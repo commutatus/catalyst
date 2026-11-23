@@ -1,4 +1,4 @@
-require_relative "../cm_admin_css_bundler"
+require_relative "../catalyst/css_bundler"
 
 namespace :catalyst do
   namespace :scss do

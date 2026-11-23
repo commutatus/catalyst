@@ -1,4 +1,6 @@
 class Catalyst::Comment < ApplicationRecord
+  self.table_name = "cm_comments"
+
   include BridgeSync
 
   has_paper_trail

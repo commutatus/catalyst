@@ -1,4 +1,4 @@
-module CmAdmin
+module Catalyst
   module Upgrade
     # The Catalyst name for every cm-admin name a host app can reference. The rename must use exactly
     # these names, since this table is what the codemod rewrites host code to.

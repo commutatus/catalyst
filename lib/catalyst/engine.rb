@@ -57,7 +57,7 @@ module Catalyst
     paths.add "app/contracts", eager_load: true
     paths.add "app/blueprints", eager_load: true
 
-    initializer "cm_admin.beta_version_check" do
+    initializer "catalyst.beta_version_check" do
       if Rails.env.production? && Catalyst::VERSION.include?("beta")
         raise "Catalyst: beta version (#{Catalyst::VERSION}) is not allowed in #{Rails.env} environment."
       end
@@ -77,7 +77,7 @@ module Catalyst
 
     # Evaluate each model's cm_admin block once its file has finished loading,
     # after any enums declared below the Catalyst concern (see Catalyst.defer_model_initialization).
-    initializer "cm_admin.deferred_model_initialization" do
+    initializer "catalyst.deferred_model_initialization" do
       Rails.autoloaders.each do |loader|
         loader.on_load { |_cpath, value, _abspath| Catalyst.initialize_pending_model(value) }
       end
@@ -98,7 +98,7 @@ module Catalyst
       RubyLLM::Accounting::Usage.ledger = ::Catalyst::RubyLlmUsage
     end
 
-    initializer "cm_admin.otp_auth" do
+    initializer "catalyst.otp_auth" do
       Devise::Models.autoload(:CmAdminAuthenticatable, "devise/models/cm_admin_authenticatable")
     end
 
@@ -120,7 +120,7 @@ module Catalyst
       })
     end
 
-    initializer "cm_admin.api_docs_routes" do |app|
+    initializer "catalyst.api_docs_routes" do |app|
       app.routes.prepend do
         get "/api-docs/v1/swagger.yaml", to: "cm_api/api_docs#swagger_v1"
 
@@ -128,18 +128,18 @@ module Catalyst
       end
     end
 
-    initializer "cm_admin.rswag_ui" do
+    initializer "catalyst.rswag_ui" do
       Rswag::Ui.configure do |c|
         c.openapi_endpoint "/api-docs/v1/swagger.yaml", "API V1 Docs"
       end
     end
 
-    initializer "cm_admin.components_inflector", before: :set_autoload_paths do
+    initializer "catalyst.components_inflector", before: :set_autoload_paths do
       loader = Rails.autoloaders.main
       loader.inflector = Catalyst::ComponentsInflector.new(loader.inflector) unless loader.inflector.is_a?(Catalyst::ComponentsInflector)
     end
 
-    initializer "cm_admin.zeitwerk_cm_api", before: :set_autoload_paths do |app|
+    initializer "catalyst.zeitwerk_api", before: :set_autoload_paths do |app|
       contracts_path = root.join("app/contracts")
       blueprints_path = root.join("app/blueprints")
 
@@ -152,20 +152,20 @@ module Catalyst
       end
     end
 
-    initializer "cm_admin.dry_validation_macros" do
+    initializer "catalyst.dry_validation_macros" do
       require "dry/validation"
 
-      Dir[root.join("app/contracts/catalyst/api/macros/**/*.rb")].each do |macro_file|
+      Dir[root.join("app/contracts/cm_api/macros/**/*.rb")].each do |macro_file|
         require macro_file
       end
     end
 
     initializer "RailsAdmin precompile hook", group: :all do |app|
       app.config.assets.precompile += %w[
-        cm_admin/cm_admin.css
-        cm_admin/cm_session.css
-        cm_admin/custom.js
-        cm_admin/custom.css
+        catalyst/cm_admin.css
+        catalyst/cm_session.css
+        catalyst/custom.js
+        catalyst/custom.css
       ]
     end
 
@@ -179,7 +179,7 @@ module Catalyst
       Catalyst::Engine.routes.find_script_name({})
     end
 
-    initializer "cm_admin.mcp_oauth_discovery_routes" do |app|
+    initializer "catalyst.mcp_oauth_discovery_routes" do |app|
       app.routes.prepend do
         if Catalyst::Mcp::Oauth.enabled?
           get "/.well-known/oauth-authorization-server/*path", to: "catalyst/oauth_metadata#root_authorization_server",
@@ -190,7 +190,7 @@ module Catalyst
       end
     end
 
-    initializer "cm_admin.sidekiq" do |_app|
+    initializer "catalyst.sidekiq" do |_app|
       Sidekiq.configure_server do |config|
         config.capsule("cm_admin") do |cap|
           cap.concurrency = 1
@@ -212,7 +212,7 @@ module Catalyst
       Sidekiq::Cron.configure { |config| config.default_namespace = "cm_cron" }
     end
 
-    initializer "cm_admin.importmap", before: "importmap" do |app|
+    initializer "catalyst.importmap", before: "importmap" do |app|
       # NOTE: this will add pins from this engine to the main app
       # https://github.com/rails/importmap-rails#composing-import-maps
       app.config.importmap.paths << root.join("config/importmap.rb")
@@ -224,7 +224,7 @@ module Catalyst
     end
 
     # NOTE: add engine manifest to precompile assets in production
-    initializer "cm_admin.assets" do |app|
+    initializer "catalyst.assets" do |app|
       app.config.assets.paths << root.join("app/assets/builds")
       app.config.assets.paths << root.join("vendor/javascript")
       app.config.assets.paths << Lexxy::Engine.root.join("app/assets/stylesheets")
@@ -232,17 +232,17 @@ module Catalyst
     end
 
     rake_tasks do
-      load Catalyst::Engine.root.join("lib/tasks/cm_admin_css.rake")
-      load Catalyst::Engine.root.join("lib/tasks/cm_admin_deploy_config.rake")
-      load Catalyst::Engine.root.join("lib/tasks/cm_admin_verify.rake")
+      load Catalyst::Engine.root.join("lib/tasks/catalyst_css.rake")
+      load Catalyst::Engine.root.join("lib/tasks/catalyst_deploy_config.rake")
+      load Catalyst::Engine.root.join("lib/tasks/catalyst_verify.rake")
       load Catalyst::Engine.root.join("lib/tasks/catalyst_upgrade.rake")
     end
 
-    initializer "cm_admin.deprecator" do |app|
+    initializer "catalyst.deprecator" do |app|
       app.deprecators[:cm_admin] = Catalyst.deprecator
     end
 
-    initializer "cm_admin.action_text" do
+    initializer "catalyst.action_text" do
       ActiveSupport.on_load(:action_text_content) do
         default_allowed_attributes = Class.new.include(ActionText::ContentHelper).new.sanitizer_allowed_attributes
         extra_allowed_attributes = %w[target controls poster data-language style data-mentioned-id]

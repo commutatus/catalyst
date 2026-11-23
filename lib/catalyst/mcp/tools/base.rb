@@ -61,7 +61,7 @@ module Catalyst
           def configure(_tool) = nil
 
           def name_for(model)
-            base = Catalyst::Model.singular_route_key_for(model.name)
+            base = Catalyst::Model.mcp_name_for(model.name)
             name = "#{base}_#{action_suffix}"
             return name if name.length <= MAX_TOOL_NAME_LENGTH
 

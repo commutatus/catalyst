@@ -1,4 +1,6 @@
 class Catalyst::OauthToken < ApplicationRecord
+  self.table_name = "cm_oauth_tokens"
+
   ACCESS_TOKEN_TTL = 1.hour
   REFRESH_TOKEN_TTL = 30.days
 

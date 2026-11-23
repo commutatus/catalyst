@@ -24,7 +24,7 @@ export default class extends Controller {
 
     this.unreadSubscription = getConsumer().subscriptions.create(
       {
-        channel: "CmAdmin::CtBotUnreadChannel",
+        channel: "Catalyst::CtBotUnreadChannel",
         stream: this.element.dataset.unreadStream,
       },
       {
@@ -60,7 +60,7 @@ export default class extends Controller {
     if (!element.dataset.stream) return;
 
     element.subscription = getConsumer().subscriptions.create(
-      { channel: "CmAdmin::CtBotChannel", stream: element.dataset.stream },
+      { channel: "Catalyst::CtBotChannel", stream: element.dataset.stream },
       { received: (data) => this.renderMessage(element, data) },
     );
   }

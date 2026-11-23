@@ -4,7 +4,7 @@ module Catalyst
     # falling back to the bundled ones.
     class Theme
       BUNDLED_PATH = Catalyst::Engine.root.join("config/chart_themes")
-      HOST_DIRECTORY = "config/cm_admin/chart_themes".freeze
+      HOST_DIRECTORY = "config/catalyst/chart_themes".freeze
       DEFAULT = "cm_admin".freeze
 
       class << self
