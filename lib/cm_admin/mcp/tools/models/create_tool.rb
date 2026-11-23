@@ -21,7 +21,7 @@ module CmAdmin
             end
 
             def perform(args, _server_context)
-              ::CmCurrent.action_type = "default"
+              ::CmCurrent.action_type = "default#{Mcp::AUDIT_MARKER}"
               ::CmCurrent.action_name = "create"
 
               ensure_foreign_keys_visible!(args)

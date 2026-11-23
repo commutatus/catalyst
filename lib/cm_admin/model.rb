@@ -41,7 +41,7 @@ module CmAdmin
     MCP_DEFAULT_ACTIONS = %i[list get aggregate].freeze
     CONFIG_OPTION_NOT_SET = Object.new.freeze
 
-    attr_accessor :available_actions, :actions_set, :available_fields, :current_action, :params, :filters,
+    attr_accessor :available_actions, :actions_set, :available_fields, :filters,
       :available_tabs, :bulk_actions, :alerts, :sort_columns, :tables
     attr_writer :additional_permitted_fields, :icon_name, :display_name, :override_policy, :visible_on_sidebar,
       :global_search_fields, :mcp_enabled, :description
@@ -60,7 +60,6 @@ module CmAdmin
       @current_action = nil
       @available_tabs ||= []
       @available_fields ||= {index: [], show: [], edit: [], new: [], import: []}.with_indifferent_access
-      @params = nil
       @override_policy = false
       @filters ||= []
       @policy_scopes ||= [{display_name: "Full Access", scope_name: "all"}]
@@ -184,13 +183,24 @@ module CmAdmin
 
     def mcp_actions(only: [], except: [])
       @mcp_enabled = true
-      acts = only.present? ? MCP_ALL_ACTIONS & Array(only).map(&:to_sym) : MCP_DEFAULT_ACTIONS.dup
-      acts -= Array(except).map(&:to_sym) if except.present?
-      @available_mcp_actions = acts
+      @mcp_only = Array(only).map(&:to_sym).presence
+      @mcp_except = Array(except).map(&:to_sym)
     end
 
     def available_mcp_actions
-      @available_mcp_actions ||= MCP_DEFAULT_ACTIONS
+      standard = @mcp_only ? (MCP_ALL_ACTIONS & @mcp_only) : MCP_DEFAULT_ACTIONS.dup
+      standard |= mcp_exposable_action_names & @mcp_only.to_a
+      standard - @mcp_except.to_a
+    end
+
+    def mcp_exposable_actions
+      available_actions.select { |action| mcp_exposable_action?(action) }
+    end
+
+    def mcp_submit_action_for(action)
+      return if action.display_type != :form_page
+
+      CmAdmin::Models::Action.find_by(self, name: "#{action.name}_update")&.then { |a| a if a.code_block.present? }
     end
 
     def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {},
@@ -233,20 +243,20 @@ module CmAdmin
       current_action = CmAdmin::Models::Action.find_by(self, name: action_name.to_s)
       return unless current_action
 
-      @current_action = current_action
+      self.current_action = current_action
       records_source = CmAdmin::Authorization.policy_scope(@name, current_action.name, @ar_model)
-      @ar_object = CmAdmin::Authorization.find_record(records_source, params[:id])
-      if @current_action.child_records
-        child_records = @ar_object.send(@current_action.child_records)
-        @associated_model = CmAdmin::Model.find_by(name: @ar_model.reflect_on_association(@current_action.child_records).klass.name)
-        @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
+      ar_object = CmAdmin::Authorization.find_record(records_source, params[:id])
+      if current_action.child_records
+        child_records = ar_object.send(current_action.child_records)
+        associated_model = CmAdmin::Model.find_by(name: @ar_model.reflect_on_association(current_action.child_records).klass.name)
+        associated_ar_object = if child_records.is_a? ActiveRecord::Relation
           filter_by(params, child_records)
         else
           child_records
         end
-        return @ar_object, @associated_model, @associated_ar_object
+        return ar_object, associated_model, associated_ar_object
       end
-      @ar_object
+      ar_object
     end
 
     def mcp_enabled?
@@ -260,6 +270,18 @@ module CmAdmin
 
         @sort_columns << CmAdmin::Models::Sort.new(column:)
       end
+    end
+
+    def params = CmCurrent.model_params[name]
+
+    def params=(value)
+      CmCurrent.model_params[name] = value
+    end
+
+    def current_action = CmCurrent.model_actions[name]
+
+    def current_action=(action)
+      CmCurrent.model_actions[name] = action
     end
 
     def formatted_name
@@ -299,6 +321,24 @@ module CmAdmin
     end
 
     private
+
+    def mcp_exposable_action_names
+      mcp_exposable_actions.map { |action| action.name.to_sym }
+    end
+
+    def mcp_exposable_action?(action)
+      case action.action_type.to_s
+      when "bulk_action"
+        action.code_block.present? && action.display_type != :page
+      when "custom"
+        return false if action.display_type == :page
+        return false if action.display_type == :route && action.name.to_s.end_with?("_update")
+
+        action.code_block.present? || mcp_submit_action_for(action).present?
+      else
+        false
+      end
+    end
 
     def extract_permitted_filter_params(permitted_params, filter_list)
       return {} if permitted_params.blank?

@@ -88,6 +88,11 @@ back to the action name humanized), so it matches what users see on buttons and
 modals — no extra configuration needed. The action type label distinguishes
 whether the change was made through a custom action or a bulk action.
 
+Versions created through the [MCP server](./mcp-server.md) get a `-via-mcp`
+suffix on `action_type` (e.g. `custom-via-mcp`, `default-via-mcp`), while
+`action_name` stays the plain action name so it remains directly queryable. The
+history tab renders these with a **via MCP** tag.
+
 ## Values Reference
 
 | `action_type` | `action_name`   | When                                                                         |
@@ -97,6 +102,7 @@ whether the change was made through a custom action or a bulk action.
 | `default`     | `destroy`       | Record destroyed via cm-admin destroy                                        |
 | `custom`      | `<action name>` | A cm-admin `custom_action` mutated the record                                |
 | `bulk_action` | `<action name>` | A cm-admin `bulk_action` mutated the record                                  |
+| `*-via-mcp`   | `<action name>` | Same action run through the MCP server (e.g. `custom-via-mcp`, `default-via-mcp`) |
 | `nil`         | `nil`           | Change made outside a cm-admin request (e.g. background job, console, seeds) |
 
 ## Overriding / Extending

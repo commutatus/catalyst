@@ -103,7 +103,8 @@ module CmAdmin
     end
 
     def history_action_label(version)
-      return if version.action_type.blank? || version.action_type == "default"
+      action_type = version.action_type.to_s.delete_suffix(CmAdmin::Mcp::AUDIT_MARKER)
+      return if action_type.blank? || action_type == "default"
 
       cm_model = CmAdmin::Model.find_by(name: version.item_type)
       action_name = version.action_name&.humanize
@@ -112,7 +113,7 @@ module CmAdmin
         action_name = action.formatted_name if action&.display_name.present?
       end
 
-      {label: action_name, type_label: history_action_type_label(version.action_type)}
+      {label: action_name, type_label: history_action_type_label(action_type)}
     end
 
     def history_action_type_label(action_type)

@@ -9,6 +9,8 @@ module CmAdmin
           action_suffix "aggregate"
 
           class << self
+            def permission_action = "index"
+
             def configure(tool)
               tool.description tool_description(tool.cm_model)
               tool.input_schema input_schema_hash(tool.cm_model, tool.model)

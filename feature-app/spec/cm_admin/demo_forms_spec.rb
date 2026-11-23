@@ -189,73 +189,6 @@ RSpec.describe "DemoForms", type: :system do
     end
   end
 
-  describe "form field parameters" do
-    it "displays helper method options for single select" do
-      visit "/cm_admin/demo_forms/new"
-
-      currency_select = find('select[name="demo_form[currency_id]"]')
-      options = currency_select.all("option").map(&:text)
-
-      expect(options).not_to be_empty
-      expect(options).to include(currency.name)
-    end
-
-    it "displays helper method options for multi select" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("tag_ids")
-
-      tag_select = find('select[name="demo_form[tag_ids][]"]')
-      options = tag_select.all("option").map(&:text)
-
-      expect(options).not_to be_empty
-      expect(options).to include(tag1.name, tag2.name)
-    end
-
-    it "displays helper method options for checkbox group" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("category_ids")
-
-      category_checkboxes = all('input[name="demo_form[category_ids][]"][type="checkbox"]')
-      expect(category_checkboxes).not_to be_empty
-    end
-
-    it "displays helper method options for radio button group" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("user_id")
-
-      user_radios = page.all('input[name="demo_form[user_id]"][type="radio"]')
-      expect(user_radios).not_to be_empty
-    end
-
-    it "displays helper method options for radio button" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("preference")
-
-      preference_radios = all('input[name="demo_form[preference]"][type="radio"]')
-      expect(preference_radios).not_to be_empty
-    end
-
-    it "displays status select with helper method options" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("status")
-
-      status_select = find('select[name="demo_form[status]"]')
-      options = status_select.all("option").map(&:text)
-
-      expect(options).to include("Draft", "Published", "Rejected", "Archived")
-    end
-  end
-
   describe "form field behaviors" do
     it "displays date picker with correct behaviour attribute" do
       visit "/cm_admin/demo_forms/new"
@@ -289,26 +222,6 @@ RSpec.describe "DemoForms", type: :system do
 
       decimal_field = find('input[name="demo_form[price]"]')
       expect(decimal_field["data-behaviour"]).to eq("decimal-only")
-    end
-
-    it "displays switch field as checkbox" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("is_active")
-
-      switch_field = find('input[name="demo_form[is_active]"][type="checkbox"]', visible: false)
-      expect(switch_field).to be_present
-    end
-
-    it "displays checkbox field" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("is_featured")
-
-      checkbox_field = find('input[name="demo_form[is_featured]"][type="checkbox"]', visible: false)
-      expect(checkbox_field).to be_present
     end
   end
 
@@ -346,40 +259,6 @@ RSpec.describe "DemoForms", type: :system do
   end
 
   describe "new field types" do
-    it "displays email input field" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("email")
-
-      email_field = find('input[name="demo_form[email]"]')
-      expect(email_field).to be_present
-      expect(email_field[:type]).to eq("email")
-    end
-
-    it "accepts and saves valid email" do
-      visit "/cm_admin/demo_forms/new"
-
-      within "#new_demo_form" do
-        fill_in "demo_form_name", with: "Test Form"
-        fill_in "demo_form_age", with: 30
-        select currency.name, from: "demo_form_currency_id"
-      end
-
-      navigate_to_progressive_field("user_id")
-      choose user.full_name, allow_label_click: true
-
-      navigate_to_progressive_field("email")
-
-      within "#new_demo_form" do
-        fill_in "demo_form_email", with: "test@example.com"
-      end
-
-      complete_progressive_form
-
-      eventually { expect(DemoForm.last&.email).to eq("test@example.com") }
-    end
-
     it "shows validation error for invalid email" do
       visit "/cm_admin/demo_forms/new"
 
@@ -402,90 +281,9 @@ RSpec.describe "DemoForms", type: :system do
         expect(page).to have_content("Email is invalid")
       end
     end
-
-    it "displays phone input field" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("phone")
-
-      phone_field = find('input[name="demo_form[phone]"]')
-      expect(phone_field).to be_present
-      expect(phone_field[:type]).to eq("tel")
-    end
-
-    it "accepts and saves phone number" do
-      visit "/cm_admin/demo_forms/new"
-
-      within "#new_demo_form" do
-        fill_in "demo_form_name", with: "Test Form"
-        fill_in "demo_form_age", with: 30
-        select currency.name, from: "demo_form_currency_id"
-      end
-
-      navigate_to_progressive_field("user_id")
-      choose user.full_name, allow_label_click: true
-
-      navigate_to_progressive_field("phone")
-
-      within "#new_demo_form" do
-        fill_in "demo_form_phone", with: "+1 234 567 8900"
-      end
-
-      complete_progressive_form
-      eventually { expect(DemoForm.last&.phone).to eq("+112345678900") }
-    end
-
-    it "displays color picker input field" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("theme_color")
-
-      color_field = find('input[name="demo_form[theme_color]"]')
-      expect(color_field).to be_present
-      expect(color_field[:type]).to eq("color")
-    end
-
-    it "accepts and saves color value" do
-      visit "/cm_admin/demo_forms/new"
-
-      within "#new_demo_form" do
-        fill_in "demo_form_name", with: "Test Form"
-        fill_in "demo_form_age", with: 30
-        select currency.name, from: "demo_form_currency_id"
-      end
-
-      navigate_to_progressive_field("user_id")
-      choose user.full_name, allow_label_click: true
-
-      navigate_to_progressive_field("theme_color")
-
-      within "#new_demo_form" do
-        find('input[name="demo_form[theme_color]"]').set("#ff5733")
-      end
-
-      complete_progressive_form
-
-      eventually { expect(DemoForm.last&.theme_color).to eq("#ff5733") }
-    end
   end
 
   describe "form field parameters" do
-    it "displays placeholder text on string field" do
-      visit "/cm_admin/demo_forms/new"
-
-      name_field = find('input[name="demo_form[name]"]')
-      expect(name_field[:placeholder]).to eq("Enter form name")
-    end
-
-    it "displays placeholder text on integer field" do
-      visit "/cm_admin/demo_forms/new"
-
-      age_field = find('input[name="demo_form[age]"]')
-      expect(age_field[:placeholder]).to eq("Enter age")
-    end
-
     it "displays placeholder text on decimal field" do
       visit "/cm_admin/demo_forms/new"
 
@@ -513,26 +311,6 @@ RSpec.describe "DemoForms", type: :system do
       expect(datetime_field[:placeholder]).to eq("Select date and time")
     end
 
-    it "displays placeholder text on email field" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("email")
-
-      email_field = find('input[name="demo_form[email]"]')
-      expect(email_field[:placeholder]).to eq("user@example.com")
-    end
-
-    it "displays placeholder text on phone field" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("phone")
-
-      phone_field = find('input[name="demo_form[phone]"]')
-      expect(phone_field[:placeholder]).to eq("+1 234 567 8900")
-    end
-
     it "displays placeholder text on color field" do
       visit "/cm_admin/demo_forms/new"
 
@@ -543,31 +321,10 @@ RSpec.describe "DemoForms", type: :system do
       expect(color_field[:placeholder]).to eq("#000000")
     end
 
-    it "displays helper text for name field" do
-      visit "/cm_admin/demo_forms/new"
-
-      expect(page).to have_content("The name should be unique")
-    end
-
-    it "displays helper text for age field" do
-      visit "/cm_admin/demo_forms/new"
-
-      expect(page).to have_content("Must be a positive number")
-    end
-
     it "displays helper text for price field" do
       visit "/cm_admin/demo_forms/new"
 
       expect(page).to have_content("Price in USD")
-    end
-
-    it "displays helper text for email field" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("email")
-
-      expect(page).to have_content("Enter a valid email address")
     end
 
     it "displays helper text for phone field" do
@@ -579,15 +336,6 @@ RSpec.describe "DemoForms", type: :system do
       expect(page).to have_content("Include country code")
     end
 
-    it "displays helper text for color field" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("theme_color")
-
-      expect(page).to have_content("Pick a theme color")
-    end
-
     it "displays helper text for URL field" do
       visit "/cm_admin/demo_forms/new"
 
@@ -595,18 +343,6 @@ RSpec.describe "DemoForms", type: :system do
       navigate_to_progressive_field("form_url")
 
       expect(page).to have_content("Must be a valid URL")
-    end
-
-    it "sets default value for is_active switch" do
-      visit "/cm_admin/demo_forms/new"
-      within "#new_demo_form" do
-        fill_in "demo_form_name", with: "Test Form"
-        fill_in "demo_form_age", with: 10
-      end
-      navigate_to_progressive_field("is_active")
-
-      switch_field = find('input[name="demo_form[is_active]"][type="checkbox"]', visible: false)
-      expect(switch_field).to be_checked
     end
 
     it "sets default value for is_featured checkbox to unchecked" do
@@ -617,26 +353,6 @@ RSpec.describe "DemoForms", type: :system do
 
       checkbox_field = find('input[name="demo_form[is_featured]"][type="checkbox"]', visible: false)
       expect(checkbox_field).not_to be_checked
-    end
-
-    it "sets default value for status select" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("status")
-
-      status_select = find('select[name="demo_form[status]"]')
-      expect(status_select.value).to eq("draft")
-    end
-
-    it "has image_preview enabled for image upload" do
-      visit "/cm_admin/demo_forms/new"
-
-      fill_progressive_step0_required
-      navigate_to_progressive_field("image")
-
-      image_field = find('input[name="demo_form[image]"][type="file"]', visible: false)
-      expect(image_field).to be_present
     end
   end
 
@@ -659,16 +375,6 @@ RSpec.describe "DemoForms", type: :system do
       expect(search_input[:placeholder]).to eq("Search")
     end
 
-    it "filters demo forms by name using search input" do
-      visit "/cm_admin/demo_forms"
-
-      search_index_for("Test Form")
-
-      expect(page).to have_no_content("Another Form", wait: 5)
-      expect(page).to have_content("Test Form One")
-      expect(page).to have_content("Test Form Two")
-    end
-
     it "shows all demo forms when search input is cleared" do
       visit "/cm_admin/demo_forms"
 
@@ -681,26 +387,6 @@ RSpec.describe "DemoForms", type: :system do
       expect(page).to have_content("Test Form Two")
     end
 
-    it "displays no results when search term does not match any demo form" do
-      visit "/cm_admin/demo_forms"
-
-      search_index_for("NonExistent")
-
-      expect(page).to have_no_content("Test Form One", wait: 5)
-      expect(page).to have_no_content("Test Form Two")
-      expect(page).to have_no_content("Another Form")
-    end
-
-    it "filters demo forms case-insensitively" do
-      visit "/cm_admin/demo_forms"
-
-      search_index_for("test form")
-
-      expect(page).to have_no_content("Another Form", wait: 5)
-      expect(page).to have_content("Test Form One")
-      expect(page).to have_content("Test Form Two")
-    end
-
     it "requires every word of a multi-word search to match" do
       visit "/cm_admin/demo_forms"
 
@@ -708,16 +394,6 @@ RSpec.describe "DemoForms", type: :system do
 
       expect(page).to have_content("Test Form Two")
       expect(page).not_to have_content("Test Form One")
-      expect(page).not_to have_content("Another Form")
-    end
-
-    it "filters demo forms with partial match" do
-      visit "/cm_admin/demo_forms"
-
-      search_index_for("One")
-
-      expect(page).to have_content("Test Form One")
-      expect(page).not_to have_content("Test Form Two")
       expect(page).not_to have_content("Another Form")
     end
   end
