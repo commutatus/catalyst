@@ -14,7 +14,7 @@ Use it for long forms, conditional flows and setup wizards. For short forms (1â€
 ## Quick example
 
 ```bash
-rails generate cm_admin:form_draft
+rails generate catalyst:form_draft
 rails db:migrate
 ```
 
@@ -100,7 +100,7 @@ Each time a progressive form is rendered it gets a **unique `form_id`** (a UUID 
 
 ### Staged uploads
 
-Files uploaded in a step are uploaded to Active Storage right away and attached to the draft (`CtFormDraft#files`), with the blob ids recorded per field. On later steps they are re-attached to the record, so users don't have to pick them again; uploading a new file for the same field replaces the staged one. On the final step they are saved with the record. Discarding the form, or destroying the draft, purges the staged files. Drafts expire 30 days after they are created (`expiry_at`).
+Files uploaded in a step are uploaded to Active Storage right away and attached to the draft (`Catalyst::FormDraft#files`), with the blob ids recorded per field. On later steps they are re-attached to the record, so users don't have to pick them again; uploading a new file for the same field replaces the staged one. On the final step they are saved with the record. Discarding the form, or destroying the draft, purges the staged files. Drafts expire 30 days after they are created (`expiry_at`).
 
 ### Persistence
 
@@ -141,7 +141,7 @@ end
 Populate a step-2 dropdown based on a step-1 selection. `helper_method` receives the form object, so it can branch on prior values:
 
 ```ruby
-# app/helpers/cm_admin/custom_helper.rb
+# app/helpers/catalyst/custom_helper.rb
 def select_options_for_shipping_rates(demo_form)
   rates = ShippingRate.where(zone: demo_form.country) # country chosen in step 1
   rates.map { |r| [r.label, r.id] }

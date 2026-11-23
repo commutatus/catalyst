@@ -71,7 +71,7 @@ filter :user_id, :single_select, helper_method: :user_collection, default_value:
 filter :user_id, :single_select, helper_method: :select_options_for_user
 ```
 
-```ruby title="app/helpers/cm_admin/custom_helper.rb"
+```ruby title="app/helpers/catalyst/custom_helper.rb"
 def select_options_for_user
   User.order(:first_name).map { |user| [user.full_name, user.id] }
 end

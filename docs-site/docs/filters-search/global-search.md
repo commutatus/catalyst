@@ -12,14 +12,14 @@ Users press **⌘ + K** / **Ctrl + K** anywhere to search records across models.
 
 ## Quick example
 
-```ruby title="config/initializers/cm_admin.rb"
-CmAdmin.configure do |config|
+```ruby title="config/initializers/catalyst.rb"
+Catalyst.configure do |config|
   config.global_search_models = [User, Post, Order]
 end
 ```
 
 ```ruby
-cm_index do
+index do
   filter %i[email first_name last_name], :search
 end
 ```
@@ -28,10 +28,10 @@ end
 
 ### Step 1 — Register models for global search
 
-In your CmAdmin initializer (e.g., `config/initializers/cm_admin.rb`), add the models you want to be searchable:
+In your Catalyst initializer (e.g., `config/initializers/catalyst.rb`), add the models you want to be searchable:
 
 ```ruby
-CmAdmin.configure do |config|
+Catalyst.configure do |config|
   config.global_search_models = [User, Post, Order]
 end
 ```
@@ -40,11 +40,11 @@ end
 
 ### Step 2 — Ensure a search filter exists
 
-Each model must have a `:search` filter defined in its `cm_index` block. Global search uses this filter to query records.
+Each model must have a `:search` filter defined in its `index` block. Global search uses this filter to query records.
 
 ```ruby
-cm_admin do
-  cm_index do
+catalyst do
+  index do
     filter %i[email first_name last_name], :search, placeholder: 'Search by name or email'
     column :first_name
     column :last_name
@@ -80,10 +80,10 @@ end
 Each search result can display additional metadata below the title. By default, `global_search_fields` is set to `[:id, :created_at, :updated_at]`. You can override this per model by setting the `global_search_fields` attribute:
 
 ```ruby
-cm_admin do
+catalyst do
   global_search_fields %i[email status created_at]
 
-  cm_index do
+  index do
     filter %i[email first_name], :search
     column :email
     column :status, field_type: :badge
@@ -92,7 +92,7 @@ cm_admin do
 end
 ```
 
-> **Note:** The fields listed in `global_search_fields` must also be defined as columns in `cm_index`. Only columns that exist in the index view and pass their `display_if` condition will be shown.
+> **Note:** The fields listed in `global_search_fields` must also be defined as columns in `index`. Only columns that exist in the index view and pass their `display_if` condition will be shown.
 
 ## How It Works
 
@@ -109,7 +109,7 @@ end
 
 ## Options
 
-### `CmAdmin.config.global_search_models`
+### `Catalyst.config.global_search_models`
 
 | Property               | Type    | Default | Description                                                              |
 | ---------------------- | ------- | ------- | ------------------------------------------------------------------------ |
@@ -130,8 +130,8 @@ end
 ## Recipes
 
 ```ruby
-# config/initializers/cm_admin.rb
-CmAdmin.configure do |config|
+# config/initializers/catalyst.rb
+Catalyst.configure do |config|
   config.global_search_models = [User, Post, Comment]
 end
 ```
@@ -143,11 +143,11 @@ class User < ApplicationRecord
     "#{first_name} #{last_name}"
   end
 
-  cm_admin do
+  catalyst do
     icon_name 'fa fa-user'
     global_search_fields %i[email created_at]
 
-    cm_index do
+    index do
       filter %i[email first_name last_name], :search, placeholder: 'Search users'
       column :first_name
       column :last_name
@@ -165,11 +165,11 @@ class Post < ApplicationRecord
     title
   end
 
-  cm_admin do
+  catalyst do
     icon_name 'fa fa-file-text'
     global_search_fields %i[status created_at]
 
-    cm_index do
+    index do
       filter %i[title], :search, placeholder: 'Search posts'
       column :title
       column :status, field_type: :badge

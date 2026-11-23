@@ -7,18 +7,18 @@ sidebar_position: 2
 
 # Roles & Permissions
 
-Admins create roles (`CmRole`) and enable permissions per model and action from the **Roles** page. cm-admin turns them into Pundit policies at runtime, optionally limited to a permission scope. Each user gets one role.
+Admins create roles (`Catalyst::Role`) and enable permissions per model and action from the **Roles** page. Catalyst turns them into Pundit policies at runtime, optionally limited to a permission scope. Each user gets one role.
 
 ## Quick example
 
 ```bash
-rails g cm_admin:install_role
+rails g catalyst:install_role
 rails g migration AddCmRoleToUser cm_role:references
 rails db:migrate
 ```
 
 ```ruby
-cm_admin do
+catalyst do
   policy_scopes [{ scope_name: "test_supplier_filter", display_name: "By Test Supplier" }]
 end
 ```
@@ -28,7 +28,7 @@ end
 ### 1. Add the role and permission tables
 
 ```bash
-rails g cm_admin:install_role
+rails g catalyst:install_role
 ```
 
 Requires the `paper_trail` gem.
@@ -44,7 +44,7 @@ The column name must be `cm_role_id`, or the policy fails.
 ### 3. Add the unique index for bulk permission updates
 
 ```bash
-rails g cm_admin:add_unique_index_to_permissions
+rails g catalyst:add_unique_index_to_permissions
 ```
 
 Adds a unique index on `(ar_model_name, action_name, cm_role_id)` so bulk permission updates can use `upsert_all`.
@@ -52,7 +52,7 @@ Adds a unique index on `(ar_model_name, action_name, cm_role_id)` so bulk permis
 ### 4. Assign roles to users
 
 1. Add `request_params` as an attribute in `app/models/current.rb`.
-2. Set it on every request so cm-admin can identify the action in the Pundit policy:
+2. Set it on every request so Catalyst can identify the action in the Pundit policy:
 
 ```ruby title="app/controllers/concerns/authentication.rb"
 module Authentication
@@ -70,7 +70,7 @@ end
 ```
 
 3. Add `belongs_to :cm_role, optional: true` to the User model.
-4. Add `CmRole` to `config.included_models` in `config/initializers/cm_admin.rb`.
+4. Add `Catalyst::Role` to `config.included_models` in `config/initializers/catalyst.rb`.
 5. Set `cm_role_id` on a user and log in as that user.
 
 ## Permission scopes
@@ -78,19 +78,19 @@ end
 Every permission gets a `Full Access` scope by default. Declare extra scopes on the model:
 
 ```ruby
-cm_admin do
+catalyst do
   policy_scopes [{ scope_name: 'test_supplier_filter', display_name: 'By Test Supplier' }]
 end
 ```
 
 ## Using permission scopes in code
 
-`cm_permission_scoped_records` filters records by the current user's permission scope — useful in background jobs, custom controllers and helpers where you need the same scoping as the admin UI. It lives in `CmAdmin::PermissionHelper`:
+`cm_permission_scoped_records` filters records by the current user's permission scope — useful in background jobs, custom controllers and helpers where you need the same scoping as the admin UI. It lives in `Catalyst::PermissionHelper`:
 
 ```ruby
-module CmAdmin
+module Catalyst
   module CustomHelper
-    include CmAdmin::PermissionHelper
+    include Catalyst::Admin::PermissionHelper
 
     def select_options_for_users(_ = nil, _ = nil)
       cm_permission_scoped_records(::User).map { |user| [user.cm_display_name, user.id] }
@@ -147,13 +147,13 @@ Avoid role checks like `Current.user&.role?('admin')` or `Current.user.cm_role.n
 Policies are generated for every model by default. Set `override_policy` to supply your own:
 
 ```ruby
-cm_admin do
+catalyst do
   override_policy true
 end
 ```
 
-```ruby title="app/policies/cm_admin/user_policy.rb"
-class CmAdmin::UserPolicy < ApplicationPolicy
+```ruby title="app/policies/catalyst/user_policy.rb"
+class Catalyst::UserPolicy < ApplicationPolicy
   def index?
     true
   end
@@ -167,9 +167,9 @@ end
 ```ruby
 tab :details, '' do
   row do
-    cm_show_section 'Details' do
+    show_section 'Details' do
       field :status, field_type: :badge, badge_class: Item::STATUS_TAG_COLOR, display_if: ->(record) {
-        scoped_model = CmAdmin::ItemPolicyArchiveScope.new(Current.user, ::Item).resolve
+        scoped_model = Catalyst::ItemPolicyArchiveScope.new(Current.user, ::Item).resolve
         scoped_model.find_by(id: record.id).present?
       }
     end
@@ -182,11 +182,11 @@ end
 Set the root route and add a `default_redirect_path` column on `cm_roles` (added automatically in new apps):
 
 ```ruby title="config/routes.rb"
-root 'cm_admin/static#index'
+root 'catalyst/static#index'
 ```
 
 ```ruby
-add_column :cm_roles, :default_redirect_path, :string, default: "#{CmAdmin::Engine.mount_path}/users"
+add_column :cm_roles, :default_redirect_path, :string, default: "#{Catalyst::Engine.mount_path}/users"
 ```
 
 ## Related

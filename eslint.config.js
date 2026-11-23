@@ -32,7 +32,7 @@ export default defineConfig([
   globalIgnores([
     "node_modules/",
     "vendor/",
-    "app/assets/stylesheets/cm_admin/dependency/",
+    "app/assets/stylesheets/catalyst/dependency/",
     "docs-site/",
     "tmp/",
     "coverage/",
@@ -65,7 +65,7 @@ export default defineConfig([
       unicorn,
     },
     settings: {
-      "import/internal-regex": "^cm_admin/",
+      "import/internal-regex": "^catalyst/",
     },
     rules: {
       "no-unused-vars": [
@@ -124,7 +124,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["app/assets/javascripts/cm_admin/controllers/**/*.js"],
+    files: ["app/assets/javascripts/catalyst/controllers/**/*.js"],
     rules: {
       "no-restricted-imports": [
         "error",

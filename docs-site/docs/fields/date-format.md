@@ -1,7 +1,7 @@
 ---
 title: Date Format
 sidebar_label: 📅 Date Format
-description: Set how dates and date-times are shown in date pickers across cm-admin.
+description: Set how dates and date-times are shown in date pickers across Catalyst.
 sidebar_position: 7
 ---
 

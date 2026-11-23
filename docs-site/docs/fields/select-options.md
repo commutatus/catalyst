@@ -20,7 +20,7 @@ cm_section "Mode Of Transport" do
 end
 ```
 
-```ruby title="app/helpers/cm_admin/custom_helper.rb"
+```ruby title="app/helpers/catalyst/custom_helper.rb"
 def transport_type_options(_record, _field_name)
   Constant.where(type: "transport_type").map { |item| [item.full_name, item.id] }
 end

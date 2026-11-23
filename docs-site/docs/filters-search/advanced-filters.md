@@ -12,7 +12,7 @@ Advanced Filters let users build queries from conditions joined with **AND / OR*
 ## Quick example
 
 ```ruby
-cm_index do
+index do
   filter :title, :string
   filter :status, :single_select, helper_method: :status_options
   filter :age, :range
@@ -26,8 +26,8 @@ On the index page, open **Filters → Add advanced filter** to build `status is 
 Declare filters as usual:
 
 ```ruby
-cm_admin do
-  cm_index do
+catalyst do
+  index do
     filter %i[name email], :search, placeholder: 'Search'
     filter :title, :string, placeholder: 'Search title'
     filter :status, :single_select, helper_method: :status_options
@@ -131,9 +131,9 @@ Filters, both standard and advanced, are stored in the `filters` query param as 
 Use the helpers below whenever you read or build this param in Ruby. The legacy nested `filters[...]` hash is still accepted:
 
 ```ruby
-filters = CmAdmin::Utils.decode_filter_params(params[:filters]) || {}
+filters = Catalyst::Utils.decode_filter_params(params[:filters]) || {}
 
-cm_admin.cm_index_user_path(filters: CmAdmin::Utils.encode_filter_params(filters))
+cm_admin.cm_index_user_path(filters: Catalyst::Utils.encode_filter_params(filters))
 ```
 
 To save a set of advanced filters and reuse it later, see [Saved Views](./saved-views.md).

@@ -45,7 +45,7 @@ When no sort is marked as default, the first one is applied in descending order.
 
 ### Sort by an associated model's column
 
-Name the column `<association>_<column>`. cm-admin joins the association and orders by that table's column, which works for `belongs_to`, `has_one` and `has_many`. Delegating with a prefix gives you a matching method to display:
+Name the column `<association>_<column>`. Catalyst joins the association and orders by that table's column, which works for `belongs_to`, `has_one` and `has_many`. Delegating with a prefix gives you a matching method to display:
 
 ```ruby title="app/models/user.rb"
 belongs_to :organisation

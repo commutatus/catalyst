@@ -1,18 +1,18 @@
 ---
 title: Email
 sidebar_label: 📧 Email
-description: Send emails with CmAdmin.send_email, with templates, attachments and delivery logging.
+description: Send emails with Catalyst.send_email, with templates, attachments and delivery logging.
 sidebar_position: 5
 ---
 
 # Email
 
-`CmAdmin.send_email` sends an email using a partial or HTML body, with optional CC/BCC, a link button and attachments. Deliveries can be logged to `cm_email_logs`.
+`Catalyst.send_email` sends an email using a partial or HTML body, with optional CC/BCC, a link button and attachments. Deliveries can be logged to `cm_email_logs`.
 
 ## Quick example
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   to: ["anbu@commutatus.com"],
   subject: "[DMSv2] New Prospect Created!",
   partial_file_path: "/cm_admin/mailers/prospect_admin_notification",
@@ -24,16 +24,16 @@ CmAdmin.send_email(
 
 Email logging is disabled by default. To enable it:
 
-```ruby title="config/initializers/cm_admin.rb"
-CmAdmin.config.enable_email_logging = true
+```ruby title="config/initializers/catalyst.rb"
+Catalyst.config.enable_email_logging = true
 ```
 
 ```bash
-rails g cm_admin:add_email_logs
+rails g catalyst:add_email_logs
 rails db:migrate
 ```
 
-Every email sent through `CmAdmin.send_email` is then logged in `cm_email_logs` with delivery status, failure reasons and recipient tracking.
+Every email sent through `Catalyst.send_email` is then logged in `cm_email_logs` with delivery status, failure reasons and recipient tracking.
 
 ## Options
 
@@ -60,7 +60,7 @@ Every email sent through `CmAdmin.send_email` is then logged in `cm_email_logs` 
 ### Email with a partial template
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
   partial_file_path: '/cm_admin/mailers/prospect_admin_notification',
@@ -71,7 +71,7 @@ CmAdmin.send_email(
 ### CC, BCC and reply-to
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   to: 'user@example.com',
   cc: 'manager@example.com',
   bcc: ['admin@example.com', 'audit@example.com'],
@@ -84,7 +84,7 @@ CmAdmin.send_email(
 ### Custom from address
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   from: 'info@commutatus.com',
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
@@ -96,7 +96,7 @@ CmAdmin.send_email(
 ### Link button
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   to: ['info@commutatus.com'],
   subject: "New User Created!",
   partial_file_path: '/cm_admin/mailers/user_admin_notification',
@@ -109,7 +109,7 @@ CmAdmin.send_email(
 ### Plain HTML body
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
   body: '<p>Simple HTML content to be added here.</p>'
@@ -119,7 +119,7 @@ CmAdmin.send_email(
 ### Blank template
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
   template: :blank,
@@ -130,7 +130,7 @@ CmAdmin.send_email(
 ### Attachments
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
   body: '<p>Simple HTML content to be added here.</p>',
