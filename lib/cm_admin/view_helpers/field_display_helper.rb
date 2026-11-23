@@ -108,8 +108,8 @@ module CmAdmin
                 end.join("\n").html_safe
               end
             else
-              image_tag("https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png", height: field.height,
-                width: field.width)
+              image_tag(CmAdmin::FILE_NOT_AVAILABLE_IMAGE_PATH, height: field.height,
+                width: field.width, class: "cm-file-placeholder")
             end
           end
         when :association
@@ -230,7 +230,7 @@ module CmAdmin
       end
 
       def show_widgets(ar_object, widgets)
-        widgets.map do |widget|
+        widgets.filter_map do |widget|
           next unless widget.display_if.call(ar_object)
 
           content_tag(:div, class: widget.try(:col_size).present? ? "col-#{widget.col_size}" : "col") do
@@ -238,7 +238,7 @@ module CmAdmin
               show_widget(ar_object, widget)
             end
           end
-        end.compact.join.html_safe
+        end.join.html_safe
       end
 
       def show_rows(ar_object, rows, col_size: nil)
@@ -253,7 +253,7 @@ module CmAdmin
 
       def show_row_fields(ar_object, row, col_size: nil)
         content_tag(:div, class: "row mb-3 gap-3") do
-          row.row_fields.map do |field|
+          row.row_fields.filter_map do |field|
             next unless field.display_if.call(ar_object)
 
             content_tag(:div, class: col_size.present? ? "col-#{field.col_size}" : "col") do
@@ -262,13 +262,13 @@ module CmAdmin
                 concat value_with_prefix_and_suffix(ar_object, field)
               end
             end
-          end.compact.join.html_safe
+          end.join.html_safe
         end
       end
 
       def show_row_widgets(ar_object, row)
         content_tag(:div, class: "row mb-3") do
-          row.widgets.map do |widget|
+          row.widgets.filter_map do |widget|
             next unless widget.display_if.call(ar_object)
 
             content_tag(:div, class: widget.try(:col_size).present? ? "col-#{widget.col_size}" : "col") do
@@ -276,7 +276,7 @@ module CmAdmin
                 concat(show_widget(ar_object, widget))
               end
             end
-          end.compact.join.html_safe
+          end.join.html_safe
         end
       end
 
@@ -325,8 +325,8 @@ module CmAdmin
           image_tag(attachment.variant(resize_to_fill: [field.width, field.height]),
             height: field.height, width: field.width, class: "rounded #{custom_class}")
         else
-          image_tag("https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png",
-            height: field.height, width: field.width, class: "rounded #{custom_class}")
+          image_tag(CmAdmin::FILE_NOT_AVAILABLE_IMAGE_PATH,
+            height: field.height, width: field.width, class: "rounded cm-file-placeholder #{custom_class}")
         end
         if for_card_index
           image_content

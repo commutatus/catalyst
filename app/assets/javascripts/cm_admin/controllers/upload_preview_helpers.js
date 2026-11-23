@@ -1,4 +1,4 @@
-export const DEFAULT_PREVIEW_IMAGE_SRC = "/assets/preview_unavailable.png";
+export const DEFAULT_PREVIEW_IMAGE_SRC = "/assets/preview_unavailable.svg";
 
 export const DESTROY_ATTACHMENT_SECTION = "destroy-attachment";
 export const DESTROY_ATTACHMENT_SELECTOR = `[data-section="${DESTROY_ATTACHMENT_SECTION}"]`;
@@ -18,18 +18,48 @@ export const truncateUploadFileName = (fileName) => {
 };
 
 const PREVIEWABLE_EXTENSIONS = new Set([
-  "jpg", "jpeg", "png", "gif", "bmp", "webp", "svg", "avif", "tif", "tiff", "ico",
+  "jpg",
+  "jpeg",
+  "png",
+  "gif",
+  "bmp",
+  "webp",
+  "svg",
+  "avif",
+  "tif",
+  "tiff",
+  "ico",
 ]);
 
 const FILE_TYPE_ICONS = {
   pdf: "fa-file-pdf",
-  doc: "fa-file-word", docx: "fa-file-word", rtf: "fa-file-word", odt: "fa-file-word",
-  xls: "fa-file-excel", xlsx: "fa-file-excel", csv: "fa-file-csv", ods: "fa-file-excel",
-  ppt: "fa-file-powerpoint", pptx: "fa-file-powerpoint",
-  zip: "fa-file-zipper", rar: "fa-file-zipper", "7z": "fa-file-zipper", tar: "fa-file-zipper", gz: "fa-file-zipper",
-  mp4: "fa-file-video", mov: "fa-file-video", avi: "fa-file-video", mkv: "fa-file-video", webm: "fa-file-video",
-  mp3: "fa-file-audio", wav: "fa-file-audio", ogg: "fa-file-audio", flac: "fa-file-audio",
-  txt: "fa-file-lines", md: "fa-file-lines", log: "fa-file-lines",
+  doc: "fa-file-word",
+  docx: "fa-file-word",
+  rtf: "fa-file-word",
+  odt: "fa-file-word",
+  xls: "fa-file-excel",
+  xlsx: "fa-file-excel",
+  csv: "fa-file-csv",
+  ods: "fa-file-excel",
+  ppt: "fa-file-powerpoint",
+  pptx: "fa-file-powerpoint",
+  zip: "fa-file-zipper",
+  rar: "fa-file-zipper",
+  "7z": "fa-file-zipper",
+  tar: "fa-file-zipper",
+  gz: "fa-file-zipper",
+  mp4: "fa-file-video",
+  mov: "fa-file-video",
+  avi: "fa-file-video",
+  mkv: "fa-file-video",
+  webm: "fa-file-video",
+  mp3: "fa-file-audio",
+  wav: "fa-file-audio",
+  ogg: "fa-file-audio",
+  flac: "fa-file-audio",
+  txt: "fa-file-lines",
+  md: "fa-file-lines",
+  log: "fa-file-lines",
 };
 
 export const fileExtension = (fileName) =>
@@ -52,6 +82,7 @@ export const buildFilePreviewElement = (file) => {
       img.src = URL.createObjectURL(file);
     } catch (_e) {
       img.src = DEFAULT_PREVIEW_IMAGE_SRC;
+      img.classList.add("cm-file-placeholder");
     }
     return img;
   }
@@ -70,7 +101,8 @@ export const formatFileSize = (bytes) => {
     size /= 1024;
     unitIndex += 1;
   }
-  const display = size < 10 && unitIndex > 0 ? size.toFixed(1) : Math.round(size);
+  const display =
+    size < 10 && unitIndex > 0 ? size.toFixed(1) : Math.round(size);
   return `${display} ${units[unitIndex]}`;
 };
 
@@ -175,8 +207,11 @@ export const markUploadProgressComplete = (progressEl) => {
 
 export const markUploadProgressFailed = (progressEl, retryAction) => {
   progressEl.classList.add("failed");
-  progressEl.title = "Direct upload failed - the file will be sent with the form instead";
-  progressEl.closest(DESTROY_ATTACHMENT_SELECTOR)?.classList.add("upload-failed");
+  progressEl.title =
+    "Direct upload failed - the file will be sent with the form instead";
+  progressEl
+    .closest(DESTROY_ATTACHMENT_SELECTOR)
+    ?.classList.add("upload-failed");
 
   const label = progressEl.querySelector(".cm-upload-progress-label");
   if (label) label.textContent = "Failed";

@@ -153,6 +153,10 @@
   cursor: pointer;
 }
 
+.cm-file-placeholder {
+  object-fit: contain;
+}
+
 .error-text {
   font-size: $t4-text;
   color: $error-clr;
