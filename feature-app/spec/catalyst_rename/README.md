@@ -214,5 +214,6 @@ Namespaced models need groundwork in the engine before any model is renamed:
 
 ### Open
 
+11. **Compatibility layer:** with the rename shipping as a major release, which old names keep working
+    after the upgrade (if any), and for how long.
 12. **Bridge release:** deferred until the decisions above are settled.
-11. **Deprecation window:** open, see below.
