@@ -209,6 +209,7 @@ module CmAdmin
       # Sprockets directives (//= link_tree ../stylesheets/cm_admin) are not quoted, so they get their own rule.
       def rewrite_paths(content)
         content = content.gsub(%r{(["'`])cm_admin/}, '\1catalyst/')
+        content = content.gsub(%r{\b((?:render|partial|template|layout):?[ \t]*\(?[ \t]*(?:partial:[ \t]*)?)(["'])/cm_admin/}, '\1\2/catalyst/')
         content.gsub(%r{^(\s*(?://|\*)=\s*\w+\s+.*)$}) { $1.gsub(%r{(?<![\w-])cm_admin(?=/|\s|$)}, "catalyst") }
       end
     end
