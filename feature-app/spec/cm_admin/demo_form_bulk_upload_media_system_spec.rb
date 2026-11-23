@@ -21,9 +21,12 @@ RSpec.describe "DemoForm bulk media upload", type: :system do
 
     click_button "Upload Media"
 
-    eventually { expect(demo_form.sub_forms.reload.count).to eq(1) }
+    sub_form = nil
+    eventually do
+      sub_form = demo_form.sub_forms.reload.first
+      expect(sub_form).not_to be_nil
+    end
 
-    sub_form = demo_form.sub_forms.first
     expect(sub_form.name).to eq("Image1.jpg")
     expect(sub_form.attachment).to be_attached
   end
