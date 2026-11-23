@@ -19,6 +19,16 @@ RSpec.describe "cm_admin_show", type: :request do
     expect(show.field_names).to include("name", "status", "annual_quota")
   end
 
+  it "ignores form inputs that carry data-field-name, which linked fields in a modal form do" do
+    body = <<~HTML
+      <div class="card-info" data-field-name="name"><p class="card-info__description">Casual</p></div>
+      <select data-field-name="status" data-field-type="linked-field"></select>
+    HTML
+    show = CmAdmin::Testing::ShowPage.new(CmAdmin::Model.find_by(name: "LeaveType"), leave_type, Struct.new(:body).new(body))
+
+    expect(show.field_names).to eq(["name"])
+  end
+
   it "opens a tab" do
     cm_admin_show(user, tab: :user_tokens)
 
