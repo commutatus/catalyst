@@ -14,6 +14,15 @@
 #
 # See https://rubydoc.info/gems/rspec-core/RSpec/Core/Configuration
 RSpec.configure do |config|
+  # rubocop's CopHelper auto-integrates any loaded gem advertising a
+  # `default_lint_roller_plugin` gemspec key by requiring it by name —
+  # requiring "cm-admin" outside a booted Rails app crashes (ar_lazy_preload
+  # calls Module#delegate). The cop specs don't need plugin integration;
+  # skip it so the metadata scan never requires the engine.
+  config.before(:suite) do
+    CopHelper.integrated_plugins = true if defined?(CopHelper)
+  end
+
   # rspec-expectations config goes here. You can use an alternate
   # assertion/expectation library such as wrong or the stdlib/minitest
   # assertions if you prefer.

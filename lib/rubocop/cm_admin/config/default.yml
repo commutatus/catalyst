@@ -1,0 +1,82 @@
+---
+CmAdmin/FieldType:
+  Severity: error
+  Description: "Checks `field_type:` values and association options on `column`/`field` DSL calls."
+  Enabled: true
+  VersionAdded: "9.5"
+
+CmAdmin/InputType:
+  Severity: error
+  Description: "Checks `input_type:` values on `form_field` DSL calls."
+  Enabled: true
+  VersionAdded: "9.5"
+
+CmAdmin/BadgeClass:
+  Severity: error
+  Description: "Checks that `badge_class:` values use `cm-badge-*` classes."
+  Enabled: true
+  VersionAdded: "9.5"
+
+CmAdmin/FilterArgs:
+  Severity: error
+  Description: "Checks `filter` DSL calls: valid filter type, and array columns only for `:search`."
+  Enabled: true
+  VersionAdded: "9.5"
+
+CmAdmin/ActionOptions:
+  Description: "Checks option values (`display_type`, `route_type`, `verb`, `alert_type`, `execution_mode`) and required `name:` on `custom_action`/`bulk_action`."
+  Enabled: true
+  VersionAdded: "9.5"
+
+CmAdmin/BlockContext:
+  Description: "Checks `step`/`form` block placement and that form-type actions declare a `form` block."
+  Enabled: true
+  VersionAdded: "9.5"
+
+CmAdmin/ColumnConstraints:
+  Severity: error
+  Description: "Checks card-view column constraints: same-column `card_*` conflicts and per-table limits on `lockable`/`card_image`/`card_title`/`card_footer` inside `cm_index`."
+  Enabled: true
+  VersionAdded: "9.5"
+
+CmAdmin/NestedFieldOptions:
+  Severity: error
+  Description: "Checks `nested_form_field` options: `grid_column_count` 1-12 and `default_view_type` :table/:grid."
+  Enabled: true
+  VersionAdded: "9.5"
+
+CmAdmin/DeprecatedMethod:
+  Severity: warning
+  Description: "Flags deprecated DSL methods (`cm_show_section`)."
+  Enabled: true
+  Safe: true
+  SafeAutoCorrect: true
+  VersionAdded: "9.5"
+
+CmAdmin/DuplicateDeclaration:
+  Description: "Flags DSL calls re-declaring the same name inside one block (silently ignored or rendered twice)."
+  Enabled: true
+  Severity: warning
+  VersionAdded: "9.5"
+
+CmAdmin/SortOptions:
+  Description: "Validates `sort` calls: required `column:`, normalized direction/datatype values, silent redeclaration."
+  Enabled: true
+  VersionAdded: "9.5"
+
+CmAdmin/MissingArgument:
+  Severity: error
+  Description: "Flags DSL calls missing required positional arguments — raises ArgumentError at boot."
+  Enabled: true
+  VersionAdded: "9.5"
+
+CmAdmin/OptionKeys:
+  Description: "Flags unknown option keys on options-hash DSL calls — forwarded via `send(\"#{key}=\")`, a typo crashes at boot."
+  Enabled: true
+  VersionAdded: "9.5"
+
+CmAdmin/HistoryAction:
+  Severity: error
+  Description: "Flags `actions only:` including `:history` when the model lacks `has_paper_trail` — raises CmAdmin::Error on Rails.env.local?, dropped in production."
+  Enabled: true
+  VersionAdded: "9.5"

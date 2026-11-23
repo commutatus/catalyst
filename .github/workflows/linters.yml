@@ -48,6 +48,18 @@ jobs:
           printf 'Linting changed Ruby files:\n%s\n' "$*"
           bundle exec standardrb --format progress -- "$@"
 
+      - name: RuboCop cm-admin DSL cops
+        run: |
+          dsl_dirs=""
+          for d in app/models/concerns/cm_admin feature-app/app/models/concerns/cm_admin; do
+            [ -d "$d" ] && dsl_dirs="$dsl_dirs $d"
+          done
+          if [ -z "$dsl_dirs" ]; then
+            echo "No cm-admin DSL directories found; skipping."
+            exit 0
+          fi
+          bundle exec rubocop --require rubocop-cm_admin --force-default-config --only CmAdmin $dsl_dirs
+
       - name: stylelint
         uses: reviewdog/action-stylelint@v1
         with:

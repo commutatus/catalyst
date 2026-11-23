@@ -171,8 +171,41 @@ npx stylelint <changed .scss files>
 Stylelint is not in `package.json`; install it for local runs with
 `npm install --no-save stylelint stylelint-config-standard-scss`.
 
+The gem also ships custom `CmAdmin` RuboCop cops (`lib/rubocop/cop/cm_admin/`) that lint the model DSL —
+`field_type:`/`input_type:`/`filter`/`badge_class` whitelists, `step`/`form` block placement, action
+options and deprecated methods (`cm_show_section` → `cm_section`). They only fire inside
+`cm_admin do ... end` blocks, so host-app methods named `filter` or `sort` are ignored.
+`.standard.yml` loads them as a lint_roller plugin and `.rubocop.yml` requires them, so
+`bundle exec standardrb`, `bundle exec rubocop` and Ruby LSP diagnostics already include them; to run
+just these cops: `bundle exec rubocop --require rubocop-cm_admin --force-default-config --only CmAdmin <files>`.
+
+Host apps must NOT write `plugins: [cm-admin]` — RuboCop resolves a bare plugin
+name to `require "cm-admin"`, which loads the whole Rails engine and crashes
+outside a booted app. The working entry (already in `.standard.yml`) is:
+
+```yaml
+plugins:
+  - rubocop-cm_admin:
+      require_path: rubocop-cm_admin
+      plugin_class_name: "RuboCop::Cop::CmAdmin::Plugin"
+```
+
+or the older `require: rubocop-cm_admin` directive. When DSL validation
+changes (new `field_type`/`input_type`/filter options, new required keywords,
+new block-placement rules), update `CmAdmin::DslConstants` and the matching
+cop in the same commit — the cops are only trustworthy while they mirror the
+runtime.
+
+If a `CmAdmin` offense is a false positive, suppress it the standard RuboCop way — don't work around
+the cop by restructuring valid DSL code: add `# rubocop:disable CmAdmin/<CopName>` on the offending
+line, wrap a section in `# rubocop:disable/enable CmAdmin/<CopName>`, or `# rubocop:disable CmAdmin`
+for the whole cop set. For a cop that is systematically wrong, a host app can opt out per-cop
+(`CmAdmin/<CopName>: { Enabled: false }`) or per-file (`Exclude:`) in its own `.rubocop.yml` — then
+report it so the cop can be fixed upstream.
+
 CI lints every PR (`.github/workflows/linters.yml`): StandardRB runs on the Ruby files changed in the
 PR (`.rb`, `.rake`, `.gemspec`, `Gemfile`, `Rakefile`, `config.ru`) and fails the job on offenses;
+the `CmAdmin` DSL cops run over every `*/models/concerns/cm_admin/` directory and fail on offenses;
 Stylelint posts reviewdog comments on issues in changed `.scss` files (config in `.stylelintrc.json`)
 but its job always passes. CI also runs Brakeman (`.github/workflows/security.yml`). A lefthook
 pre-commit hook (`lefthook.yml`) runs `standardrb --fix` on staged Ruby files. In Claude Code,

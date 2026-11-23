@@ -1,3 +1,8 @@
+plugins:
+  - rubocop-cm_admin:
+      require_path: rubocop-cm_admin
+      plugin_class_name: "RuboCop::Cop::CmAdmin::Plugin"
+
 ignore:
   - feature-app/artifacts/**/*
   - feature-app/db/schema.rb

@@ -1,9 +1,11 @@
+require_relative "../dsl_constants"
+
 module CmAdmin
   module Models
     class Tab
       attr_accessor :nav_item_name, :action_name, :display_if, :show_count, :relationship_type
 
-      VALID_RELATIONSHIP_TYPES = %i[has_many has_one].freeze
+      VALID_RELATIONSHIP_TYPES = DslConstants::RELATIONSHIP_TYPES
 
       def initialize(nav_item_name, action_name, display_if, show_count, relationship_type: :has_many)
         @nav_item_name = nav_item_name

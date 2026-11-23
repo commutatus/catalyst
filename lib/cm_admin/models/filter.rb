@@ -1,4 +1,5 @@
 require_relative "utils/helpers"
+require_relative "../dsl_constants"
 
 module CmAdmin
   module Models
@@ -10,7 +11,7 @@ module CmAdmin
         :allow_select_all_option
 
       SELECT_ALL_VALUE = "cm_select_all".freeze
-      VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select, :string].freeze
+      VALID_FILTER_TYPES = Set.new(DslConstants::FILTER_TYPES).freeze
       DEFAULT_SEARCH_FILTER_COLUMNS = %i[formatted_id id email name].freeze
       FILTER_METHOD_TYPES = {
         date: "date_and_range",

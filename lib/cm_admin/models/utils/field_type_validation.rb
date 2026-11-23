@@ -1,34 +1,16 @@
+require_relative "../../dsl_constants"
+
 module CmAdmin
   module Models
     module Utils
       module FieldTypeValidation
         extend ActiveSupport::Concern
 
-        VALID_FIELD_TYPES = %i[association
-          attachment
-          badge
-          boolean
-          color_picker
-          custom
-          date
-          datetime
-          decimal
-          drawer
-          enum
-          image
-          integer
-          link
-          link_to_phone
-          link_to_email
-          money
-          money_with_symbol
-          rich_text
-          string
-          text].freeze
+        VALID_FIELD_TYPES = DslConstants::FIELD_TYPES
 
-        VALID_BADGE_COLORS = %w[blue yellow orange purple cyan green gray red].freeze
+        VALID_BADGE_COLORS = DslConstants::BADGE_COLORS
 
-        VALID_BADGE_CLASSES = VALID_BADGE_COLORS.map { |color| "cm-badge-#{color}" }.freeze
+        VALID_BADGE_CLASSES = DslConstants::BADGE_CLASSES
 
         def validate_field_type
           return if VALID_FIELD_TYPES.include?(field_type&.to_sym)
