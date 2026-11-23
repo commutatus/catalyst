@@ -99,6 +99,7 @@ Entries are plain paths — `assets/stylesheets`, not `--load-path=assets/styles
 | `cm_admin:scss:build` | Compiles `cm_admin.css.scss`, `cm_session.css.scss` and `application.scss` into `app/assets/builds/`. |
 | `cm_admin:scss:watch` | Recompiles automatically when source files change — use during development.                           |
 | `assets:precompile`   | Runs the CSS build automatically, so production deploys always have fresh CSS.                        |
+| `test:prepare`        | Runs the CSS build before tests; `bin/rails spec` and `bin/rails test` run it for you.                |
 
 ## File structure
 
