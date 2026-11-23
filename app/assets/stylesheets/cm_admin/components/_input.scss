@@ -259,7 +259,7 @@ input.cm-radio[type="radio"] {
   }
 }
 
-.flatpickr-wrapper {
+.datepicker-wrapper {
   position: relative;
   width: 100%;
 
@@ -267,7 +267,7 @@ input.cm-radio[type="radio"] {
     padding-right: 24px;
   }
 
-  .flatpickr-clear-btn {
+  .datepicker-clear-btn {
     position: absolute;
     top: 12px;
     right: 8px;
@@ -285,7 +285,7 @@ input.cm-radio[type="radio"] {
     }
   }
 
-  input.is-invalid ~ .flatpickr-clear-btn {
+  input.is-invalid ~ .datepicker-clear-btn {
     width: 16px;
     height: 16px;
     top: 10px;
@@ -319,7 +319,8 @@ input.cm-radio[type="radio"] {
     &.show > .combobox-toggle,
     &:has(.menu-item.selected:not([data-bs-value=""])) > .combobox-toggle {
       > .combobox-value {
-        padding-block: var(--form-floating-input-padding-t) var(--form-floating-input-padding-b);
+        padding-block: var(--form-floating-input-padding-t)
+          var(--form-floating-input-padding-b);
       }
 
       > .cm-combobox-pills {
@@ -341,17 +342,34 @@ input.cm-radio[type="radio"] {
     transform: var(--form-floating-label-transform);
   }
 
-  .flatpickr-wrapper {
+  .datepicker-wrapper {
     input.field-control {
       height: 56px;
       min-height: 56px;
       padding-top: 26px;
       padding-bottom: 10px;
+
+      &::placeholder {
+        color: transparent;
+      }
+
+      &:focus::placeholder {
+        color: var(--control-placeholder-color);
+      }
     }
 
-    .flatpickr-clear-btn {
+    .datepicker-clear-btn {
       top: 50%;
       transform: translateY(-50%);
+    }
+  }
+
+  // The datepicker input is wrapped in .datepicker-wrapper, out of the label's
+  // sibling reach — float the label on focus or when it has a value.
+  &:has(.datepicker-wrapper .field-control:focus),
+  &:has(.datepicker-wrapper .field-control:not(:placeholder-shown)) {
+    > label {
+      transform: var(--form-floating-label-transform);
     }
   }
 

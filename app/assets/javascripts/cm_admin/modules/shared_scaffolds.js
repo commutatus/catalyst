@@ -339,7 +339,7 @@ const replaceAccordionTitle = function (element) {
       $(this).find(".card-title").attr("data-bs-target", `#${accordion_id}`);
       $(this).find(".accordion-collapse").attr("id", accordion_id);
     });
-  initializeComponents(false);
+  initializeComponents();
 };
 
 $(document).on("turbo:load", () => {

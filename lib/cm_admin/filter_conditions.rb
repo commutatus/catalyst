@@ -55,9 +55,7 @@ module CmAdmin
 
     def ct_range_filter_condition(column:, value: nil, condition: nil, table: table_name)
       condition = condition.to_s
-      values = value&.split(" to ", -1)
-      from_value = values&.first&.presence
-      to_value = values&.last&.presence
+      from_value, to_value = ct_range_values(value)
       column_sql = "#{connection.quote_table_name(table)}.#{connection.quote_column_name(column)}"
 
       case condition
@@ -71,6 +69,19 @@ module CmAdmin
         where("#{column_sql} #{RANGE_FILTER_OPERATORS[condition]} ?", from_value)
       else
         where(table => {column => from_value..to_value})
+      end
+    end
+
+    private
+
+    def ct_range_values(value)
+      values = value&.split(" to ", -1).to_a.map(&:presence)
+      [values.first, values.last].map.with_index do |bound, index|
+        next bound unless bound&.match?(/\A\d{4}-\d{2}-\d{2}\z/)
+
+        Date.parse(bound).public_send(index.zero? ? :beginning_of_day : :end_of_day)
+      rescue Date::Error
+        bound
       end
     end
   end

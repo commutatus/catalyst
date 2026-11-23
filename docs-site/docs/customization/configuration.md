@@ -36,8 +36,8 @@ end
 | `otp_delivery_channel`                | `Symbol`                | `:email`                                        | How OTPs are delivered. Valid values: `:email`, `:phone`, `:phone_or_email`.                                                                             |
 | `otp_delivery_provider`               | `Symbol\|Object`        | `nil`                                           | Phone delivery provider. `:gupshup` or any object responding to `#deliver`. Required when channel is `:phone` or `:phone_or_email`.                      |
 | `display_role_on_sidebar`             | `Boolean`               | `true`                                          | Whether to show the current user's role on the sidebar.                                                                                                  |
-| `display_date_format`                 | `String`                | `'M d, Y'`                                      | Flatpickr/JS date format used when rendering date fields.                                                                                                |
-| `display_datetime_format`             | `String`                | `'M d, Y, h:i K'`                               | Flatpickr/JS datetime format used when rendering datetime fields.                                                                                        |
+| `display_date_format`                 | `String`                | `'%b %-d, %Y'`                                  | `strftime` format date pickers show values in. See [Date Format](../fields/date-format.md).                                                              |
+| `display_datetime_format`             | `String`                | `'%b %-d, %Y, %-I:%M %p'`                       | `strftime` format date-time pickers show values in. See [Date Format](../fields/date-format.md).                                                         |
 | `global_search_models`                | `Array<Class>`          | `[]`                                            | Models searchable from the global search bar.                                                                                                            |
 | `enable_tracking`                     | `Boolean`               | `false`                                         | Enables Google Tag Manager / tracking snippets in the layout.                                                                                            |
 | `enable_email_logging`                | `Boolean`               | `false`                                         | Logs every `CmAdmin.send_email` delivery to the `cm_email_logs` table.                                                                                   |
@@ -201,14 +201,14 @@ config.otp_delivery_provider = MySmsProvider.new
 
 ### `display_date_format` and `display_datetime_format`
 
-These are Flatpickr formatting strings passed to the JS date/datetime pickers used across index and form views.
+Ruby `strftime` format strings the date and date-time pickers use across index and form views. Date-time pickers use a 12-hour clock with an AM/PM toggle. See [Date Format](../fields/date-format.md) for every supported directive.
 
 ```ruby
-config.display_date_format = 'M d, Y'              # e.g. "Aug 6, 2026"
-config.display_datetime_format = 'M d, Y, H:i K'   # e.g. "Aug 6, 2026, 14:30 PM"
+config.display_date_format = "%d/%m/%Y"                # e.g. "06/08/2026"
+config.display_datetime_format = "%b %-d, %Y %I:%M %p"   # e.g. "Aug 6, 2026 02:30 PM"
 ```
 
-> These only affect the picker UI. Use the `format:` option on individual `column`/`field` declarations to override how stored values are rendered.
+> These only affect the picker UI; forms still submit ISO values. Use the `format:` option on individual `column`/`field` declarations to override how stored values are rendered on index and show pages.
 
 ## Email
 

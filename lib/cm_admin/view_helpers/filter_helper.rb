@@ -124,10 +124,7 @@ module CmAdmin
           text += " + #{value.size - 1}" if value.size > 1
           text
         when :date
-          dates = value.split(" to ")
-          start_date = Date.parse(dates[0])
-          end_date = dates[1].present? ? Date.parse(dates[1]) : nil
-          "#{start_date.strftime("%b %-d, %Y")} to #{end_date&.strftime("%b %-d, %Y")}"
+          value.split(" to ").map { |date| Date.parse(date).strftime("%b %-d, %Y") }.uniq.join(" to ")
         else
           value.to_s
         end

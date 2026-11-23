@@ -1,7 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
 import * as bootstrap from "bootstrap";
-import flatpickr from "flatpickr";
-
 import {
   getParamsAsObject,
   serializeParams,
@@ -21,7 +19,7 @@ const VALUE_SELECTOR = '[data-advanced-filters-target="value"]';
 const COMBOBOX_SELECTOR = ".combobox-toggle";
 const VALUE_INPUT_SELECTOR = `${COMBOBOX_SELECTOR}, [data-behaviour="value-input"]`;
 const RANGE_INPUT_SELECTOR = '[data-behaviour="range-input"]';
-const DATE_PICKER_SELECTOR = "[data-date-picker]";
+const DATE_PICKER_SELECTOR = '[data-controller~="datepicker"]';
 const OPERATOR_SELECTOR = ".advanced-filters__operator";
 const GROUP_SELECTOR = ":scope > .advanced-filters__group";
 const GROUP_CONDITIONS_SELECTOR =
@@ -50,19 +48,10 @@ export default class extends Controller {
   static values = { operators: Object };
 
   connect() {
-    this.element
-      .querySelectorAll(DATE_PICKER_SELECTOR)
-      .forEach((input) => this.initializeDateInput(input));
     this.conditionTargets.forEach((condition) =>
       this.syncConditionOperators(condition),
     );
     this.syncAllConnectors();
-  }
-
-  disconnect() {
-    this.element
-      .querySelectorAll(DATE_PICKER_SELECTOR)
-      .forEach((input) => input._flatpickr?.destroy());
   }
 
   addCondition(event) {
@@ -82,9 +71,7 @@ export default class extends Controller {
 
   remove(event) {
     event.preventDefault();
-    const condition = event.currentTarget.closest(CONDITION_SELECTOR);
-    this.cleanupValueControls(condition);
-    condition?.remove();
+    event.currentTarget.closest(CONDITION_SELECTOR)?.remove();
     this.syncAllConnectors();
   }
 
@@ -183,19 +170,19 @@ export default class extends Controller {
         disabled &&
         element instanceof HTMLInputElement &&
         !["hidden", "checkbox"].includes(element.type)
-      ) {
-        if (element._flatpickr) element._flatpickr.clear();
-        else element.value = "";
-      }
+      )
+        element.value = "";
     });
   }
 
   clearValueControl(control) {
     const combobox = control.querySelector(COMBOBOX_SELECTOR);
-    if (combobox) selectComboboxValues(combobox, []);
-    else {
+    if (combobox) {
+      selectComboboxValues(combobox, []);
+    } else {
       const input = control.querySelector(VALUE_INPUT_SELECTOR);
       if (input) input.value = "";
+      this.datepickerFor(control)?.refresh();
     }
   }
 
@@ -210,7 +197,6 @@ export default class extends Controller {
       (this.hasTextValueTemplateTarget ? this.textValueTemplateTarget : null);
     if (!template) return null;
 
-    this.teardownValueControl(valueControl);
     const newControl = template.content.firstElementChild.cloneNode(true);
     valueControl.replaceWith(newControl);
     return newControl;
@@ -290,39 +276,20 @@ export default class extends Controller {
     return !invalidInput;
   }
 
+  // Waits for Stimulus to connect the datepicker in a just-inserted value control.
   initializeValueControl(control) {
-    const dateInput = control.querySelector(DATE_PICKER_SELECTOR);
-    if (!dateInput) return;
-
-    this.initializeDateInput(dateInput);
-    dateInput._flatpickr?.open();
+    setTimeout(() => this.datepickerFor(control)?.open());
   }
 
-  initializeDateInput(input) {
-    if (input._flatpickr) return;
-
-    const fp = flatpickr(input, {
-      mode: "range",
-      allowInput: true,
-      altInput: true,
-      altInputClass: "form-control form-control-sm",
-      altFormat: "M j, Y",
-      dateFormat: "Y-m-d",
-    });
-    const ariaLabel = input.getAttribute("aria-label");
-    if (ariaLabel) fp.altInput.setAttribute("aria-label", ariaLabel);
-    fp.calendarContainer.addEventListener("click", (e) => e.stopPropagation());
-    fp.calendarContainer.addEventListener("keyup", (e) => e.stopPropagation());
-  }
-
-  teardownValueControl(control) {
-    control?.querySelector(DATE_PICKER_SELECTOR)?._flatpickr?.destroy();
-  }
-
-  cleanupValueControls(scope) {
-    scope
-      ?.querySelectorAll(VALUE_SELECTOR)
-      .forEach((control) => this.teardownValueControl(control));
+  datepickerFor(control) {
+    const element = control?.querySelector(DATE_PICKER_SELECTOR);
+    return (
+      element &&
+      this.application.getControllerForElementAndIdentifier(
+        element,
+        "datepicker"
+      )
+    );
   }
 
   connectorChanged(event) {
@@ -339,7 +306,6 @@ export default class extends Controller {
     event.preventDefault();
     if (!this.hasRootConditionsTarget) return;
 
-    this.cleanupValueControls(this.rootConditionsTarget);
     const condition =
       this.conditionTemplateTarget.content.firstElementChild.cloneNode(true);
     this.rootConditionsTarget.replaceChildren(condition);
@@ -360,7 +326,6 @@ export default class extends Controller {
     );
     if (!entries.length) return;
 
-    this.cleanupValueControls(this.rootConditionsTarget);
     this.rootConditionsTarget.replaceChildren();
     this.rootConditionsTarget.dataset.conjunction = "and";
 
@@ -373,9 +338,7 @@ export default class extends Controller {
       selectComboboxValues(field, [column]);
       this.syncOperatorOptions(condition, filterType);
 
-      const control = this.swapValueControl(condition, column);
-      const dateInput = control?.querySelector(DATE_PICKER_SELECTOR);
-      if (dateInput) this.initializeDateInput(dateInput);
+      this.swapValueControl(condition, column);
       this.setConditionValue(condition, filterType, value);
       this.syncOperatorValueControl(condition);
     });
@@ -403,10 +366,8 @@ export default class extends Controller {
     }
 
     if (filterType === "date") {
-      const input = control.querySelector(VALUE_INPUT_SELECTOR);
-      const dates = String(value).split(" to ").filter(Boolean);
-      if (input?._flatpickr) input._flatpickr.setDate(dates);
-      else if (input) input.value = value;
+      control.querySelector(VALUE_INPUT_SELECTOR).value = value ?? "";
+      this.datepickerFor(control)?.refresh();
       return;
     }
 

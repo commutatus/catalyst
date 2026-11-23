@@ -141,7 +141,10 @@ function getCurrentFilters() {
     function () {
       const $chip = $(this);
       const dbColumn = $chip.data("db-column");
-      const value = $chip.find("span:last").text().trim();
+      const value = $chip
+        .closest(".position-relative")
+        .find('[data-filter-target="filter"]')
+        .val();
       if (value) {
         if (!filters.date) filters.date = {};
         filters.date[dbColumn] = value;

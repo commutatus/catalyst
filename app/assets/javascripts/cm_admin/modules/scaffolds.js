@@ -7,7 +7,6 @@ import "lexxy";
 import LocalTime from "local-time";
 import "moment";
 
-import { yearSelectOptions } from "cm_admin/utils/flatpickr_year_select";
 import { markViewChanged } from "cm_admin/utils/view_state";
 
 window.jQuery = jQuery;
@@ -28,51 +27,6 @@ document.addEventListener("turbo:load", () => {
     formErrors[0].scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  document
-    .querySelectorAll(
-      "[data-behaviour='date-only']:not([data-flatpickr-managed])",
-    )
-    .forEach((el) => {
-      flatpickr(el, {
-        ...yearSelectOptions(el),
-        altInput: true,
-        altInputClass: "field-control",
-        dateFormat: "d-m-Y",
-        altFormat: window.cmAdminConfig.displayDateFormat,
-        allowInput: !el.hasAttribute("readonly"),
-        onClose(selectedDates, dateStr, instance) {
-          $(instance.altInput).prop("readonly", false);
-          $(instance.altInput).trigger("blur");
-        },
-      });
-    });
-  document
-    .querySelectorAll(
-      "[data-behaviour='date-time']:not([data-flatpickr-managed])",
-    )
-    .forEach((el) => {
-      flatpickr(el, {
-        ...yearSelectOptions(el),
-        enableTime: true,
-        altInput: true,
-        altInputClass: "field-control",
-        dateFormat: "d-m-Y H:i",
-        altFormat: window.cmAdminConfig.displayDateTimeFormat,
-        allowInput: !el.hasAttribute("readonly"),
-        onClose(selectedDates, dateStr, instance) {
-          $(instance.altInput).prop("readonly", false);
-          $(instance.altInput).trigger("blur");
-        },
-      });
-    });
-  document
-    .querySelectorAll("[data-filter-target='filter'][data-filter-type='date']")
-    .forEach((el) => {
-      flatpickr(el, {
-        mode: "range",
-        ...yearSelectOptions(el),
-      });
-    });
   LocalTime.start();
 
   const bsToast = $('[data-behaviour="toast"]')[0];
