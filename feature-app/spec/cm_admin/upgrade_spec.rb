@@ -232,6 +232,14 @@ end
         )
       end
 
+      it "moves view paths written with a leading slash, but not URLs" do
+        source = %(render "/cm_admin/main/new"\n{render: "/cm_admin/main/history", partial: '/cm_admin/main/table'}\nlink_to "Users", "/cm_admin/users"\n)
+
+        expect(rewrite(source)).to eq(
+          %(render "/catalyst/main/new"\n{render: "/catalyst/main/history", partial: '/catalyst/main/table'}\nlink_to "Users", "/cm_admin/users"\n)
+        )
+      end
+
       it "rewrites templates and assets" do
         expect(rewrite(%(= render "cm_admin/x"\n= CmRole.count\n), path: "app/views/a.html.slim"))
           .to eq(%(= render "catalyst/x"\n= Catalyst::Role.count\n))
