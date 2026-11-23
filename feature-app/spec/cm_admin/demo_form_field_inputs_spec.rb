@@ -505,6 +505,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         phone_field = find("input[name='demo_form[phone]']", visible: false)
         expect(phone_field).to be_present
+        expect(phone_field[:type]).to eq("tel")
       end
 
       it "accepts and saves phone input" do
@@ -697,6 +698,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
       status_select = first("select[name='demo_form[status]']")
       expect(status_select.value).to eq("draft")
+      expect(status_select.all("option").map(&:text)).to include("Draft", "Published", "Rejected", "Archived")
     end
   end
 
