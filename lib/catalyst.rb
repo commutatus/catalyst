@@ -3,6 +3,7 @@ require "slim"
 require "ar_lazy_preload"
 require "view_component"
 require "catalyst/version"
+require "catalyst/legacy_names"
 require "catalyst/engine"
 require "catalyst/authorization"
 require "catalyst/model"
@@ -20,8 +21,20 @@ require "catalyst/record_relation"
 require "catalyst/delivery_providers/email"
 require "catalyst/delivery_providers/gupshup"
 
+ActiveSupport.on_load(:active_job) do
+  ActiveJob::Base.singleton_class.prepend Catalyst::LegacyNames::ActiveJobDeserialize
+end
+
+ActiveSupport.on_load(:action_mailer) do
+  ActionMailer::MailDeliveryJob.prepend Catalyst::LegacyNames::MailDeliveryMailer
+end
+
+GlobalID.prepend Catalyst::LegacyNames::GlobalIdModelClass if defined?(GlobalID)
+
 ActiveSupport.on_load(:active_record) do
   ActiveRecord::Relation.include Catalyst::RecordRelation
+  ActiveRecord::Base.singleton_class.prepend Catalyst::LegacyNames::PolymorphicNames
+  ActiveRecord::Base.singleton_class.prepend Catalyst::LegacyNames::ModelName
   ActiveRecord::Base.singleton_class.delegate :fast_count, to: :all
 
   ActiveRecord::Base.class_eval do
@@ -61,7 +74,7 @@ ActiveSupport.on_load(:active_record) do
       false
     end
 
-    def self.cm_admin(&block)
+    def self.catalyst(&block)
       # skip initialization for db migrate task.
       return if db_task_running? || assets_task_running?
 
@@ -88,7 +101,7 @@ module Catalyst
 
   class Error < StandardError; end
 
-  ERROR_SOURCE = "cm_admin"
+  ERROR_SOURCE = "catalyst"
   ACTION_NOTIFICATION = "action.catalyst"
 
   def self.report_error(error, **context)
@@ -96,7 +109,7 @@ module Catalyst
   end
 
   def self.deprecator
-    @deprecator ||= ActiveSupport::Deprecation.new("9.0", "cm-admin")
+    @deprecator ||= ActiveSupport::Deprecation.new("10.0", "catalyst")
   end
 
   def self.disallow_deprecations_in_development(env = Rails.env)
@@ -317,7 +330,8 @@ module Catalyst
     def bridge_project_key
       if Rails.env.development?
         # TODO: figure out a way to define this at once, for both bundle and CM Support
-        Rails.application.credentials.dig(:catalyst, :project_access_key)
+        Rails.application.credentials.dig(:catalyst, :project_access_key) ||
+          Rails.application.credentials.dig(:cm_admin, :project_access_key)
       else
         ENV.fetch("BUNDLE_CM___GEMS__COMMUTATUS__COM", nil)
       end

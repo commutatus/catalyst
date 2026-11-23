@@ -1,6 +1,8 @@
 require "useragent"
 
 class Catalyst::SupportTicket < ApplicationRecord
+  self.table_name = "cm_support_tickets"
+
   enum :platform_status, {submitted: 0, in_progress: 1, waiting_for_your_response: 2, resolved: 3, closed: 4}
   enum :bridge_status, {new_ticket: 0, investigating: 1, waiting_for_info: 2, resolved_ticket: 3, done: 4}
   enum :priority, {low: 0, medium: 1, high: 2, critical: 3}
@@ -26,9 +28,10 @@ class Catalyst::SupportTicket < ApplicationRecord
 
   has_many_attached :attachments
   has_many :comments, as: :commentable, dependent: :destroy, class_name: "Catalyst::Comment"
-  has_many :cm_support_ticket_employees, dependent: :destroy, class_name: "Catalyst::SupportTicketEmployee"
+  has_many :cm_support_ticket_employees, dependent: :destroy, class_name: "Catalyst::SupportTicketEmployee",
+    foreign_key: :cm_support_ticket_id
   has_many :assignees, through: :cm_support_ticket_employees, source: :employee
-  has_many :tasks, dependent: :destroy
+  has_many :tasks, dependent: :destroy, foreign_key: :cm_support_ticket_id
 
   validates :name, presence: true
   validates :description, presence: true

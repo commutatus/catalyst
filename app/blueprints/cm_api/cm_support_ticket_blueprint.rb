@@ -1,5 +1,5 @@
 module Blueprints
-  module Catalyst::Api
+  module CmApi
     class CmSupportTicketBlueprint < Blueprinter::Base
       fields :id, :name, :description, :priority, :created_by_id, :created_by_name, :created_by_email,
         :cm_admin_version, :browser_name, :browser_version

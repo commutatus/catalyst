@@ -1,9 +1,11 @@
 class Catalyst::OauthGrant < ApplicationRecord
+  self.table_name = "cm_oauth_grants"
+
   CODE_TTL = 1.minute
 
   belongs_to :cm_oauth_client, class_name: "Catalyst::OauthClient"
   belongs_to :user, class_name: Catalyst.config.user_class.to_s
-  has_many :cm_oauth_tokens, dependent: :destroy, class_name: "Catalyst::OauthToken"
+  has_many :cm_oauth_tokens, dependent: :destroy, class_name: "Catalyst::OauthToken", foreign_key: :cm_oauth_grant_id
 
   validates :code_digest, :redirect_uri, :code_challenge, :resource, :expires_at, presence: true
 

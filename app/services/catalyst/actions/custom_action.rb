@@ -24,7 +24,7 @@ module Catalyst
         if action.child_records
           {html: (turbo_frame_request? || request.xhr?) ? {partial: "/catalyst/main/associated_table"} : {render: action.layout}}
         elsif action.display_type == :page
-          {html: {render: action.partial, layout: action.layout || "cm_admin"}}
+          {html: {render: action.partial, layout: action.layout || "catalyst"}}
         elsif action.display_type == :form_page
           action.parent_path = (action.parent == "index") ? ct_path(:index, action.model_name, nil) : ct_path(action.parent, action.model_name, ar_object.id)
           {html: {render: "/catalyst/main/new"}}
@@ -126,7 +126,7 @@ module Catalyst
       def custom_action_redirection_url(response_object)
         redirect_to = action.redirect_to.call(ar_object)
         Catalyst::Engine.mount_path +
-          "/#{model.ar_model.model_name.route_key}/" +
+          "/#{model.route_key}/" +
           redirect_to&.gsub(":id", response_object&.id.to_s)
             &.gsub(":parent_id", ar_object&.id.to_s)
       end

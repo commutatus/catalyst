@@ -1,6 +1,6 @@
 module Contracts
-  module Catalyst::Api
-    module Catalyst::Comments
+  module CmApi
+    module CmComments
       class CreateContract < Dry::Validation::Contract
         params do
           required(:content).filled(:string)

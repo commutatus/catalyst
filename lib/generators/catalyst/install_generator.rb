@@ -20,7 +20,7 @@ module Catalyst
         migration_template "migrations/create_cm_index_preferences.tt", "db/migrate/create_cm_index_preferences.rb"
         generate "i18n:active_record:install"
         rake "db:migrate"
-        copy_file "cm_admin_initializer.rb", "config/initializers/cm_admin.rb"
+        copy_file "catalyst_initializer.rb", "config/initializers/catalyst.rb"
       end
     end
   end

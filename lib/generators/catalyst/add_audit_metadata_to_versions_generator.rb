@@ -5,7 +5,7 @@ module Catalyst
     # Adds `action_type` and `action_name` columns to the PaperTrail `versions`
     # table so that cm-admin can record queryable audit metadata for every CRUD
     # and custom-action mutation. Once these columns exist, the engine's
-    # `has_paper_trail` wrapper (see `lib/cm_admin.rb`) automatically populates
+    # `has_paper_trail` wrapper (see `lib/catalyst.rb`) automatically populates
     # them from `Catalyst::Current` — no per-model configuration required.
     class AddAuditMetadataToVersionsGenerator < Rails::Generators::Base
       source_root File.expand_path("templates", __dir__)

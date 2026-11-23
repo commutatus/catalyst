@@ -1,12 +1,15 @@
 class Catalyst::Role < ApplicationRecord
+  self.table_name = "cm_roles"
+
   include Catalyst::Admin::Role
   include Trackable
 
   CATALYST_AI_MODELS = %w[Catalyst::BotConversation Catalyst::BotMessage].freeze
 
-  has_many :cm_permissions, dependent: :destroy, class_name: "Catalyst::Permission"
-  has_many :users, dependent: :nullify, class_name: Catalyst.config.user_class.to_s
-  has_and_belongs_to_many :ct_user_groups, class_name: "Catalyst::UserGroup"
+  has_many :cm_permissions, dependent: :destroy, class_name: "Catalyst::Permission", foreign_key: :cm_role_id
+  has_many :users, dependent: :nullify, class_name: Catalyst.config.user_class.to_s, foreign_key: :cm_role_id
+  has_and_belongs_to_many :ct_user_groups, class_name: "Catalyst::UserGroup", join_table: "cm_roles_ct_user_groups",
+    foreign_key: :cm_role_id, association_foreign_key: :ct_user_group_id
 
   validates :name, uniqueness: true, presence: true
   validate :valid_default_redirect_path

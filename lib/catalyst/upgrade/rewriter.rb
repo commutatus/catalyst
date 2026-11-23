@@ -1,6 +1,6 @@
 require "prism"
 
-module CmAdmin
+module Catalyst
   module Upgrade
     class Rewriter
       RUBY_EXTENSIONS = %w[.rb .rake .jbuilder].freeze

@@ -1,4 +1,6 @@
 class Catalyst::BotMessage < ApplicationRecord
+  self.table_name = "ct_bot_messages"
+
   enum :role, {user: "user", assistant: "assistant", system: "system", tool: "tool"}
   enum :status, {pending: 0, success: 1, failed: 2}
 
@@ -16,8 +18,10 @@ class Catalyst::BotMessage < ApplicationRecord
 
   MAX_FILE_SIZE = 10.megabytes
 
-  has_many :ct_bot_artifacts, -> { order(:id) }, dependent: :destroy, inverse_of: :ct_bot_message, class_name: "Catalyst::BotArtifact"
-  has_many :ct_bot_transcriptions, dependent: :nullify, class_name: "Catalyst::BotTranscription"
+  has_many :ct_bot_artifacts, -> { order(:id) }, dependent: :destroy, inverse_of: :ct_bot_message,
+    class_name: "Catalyst::BotArtifact", foreign_key: :ct_bot_message_id
+  has_many :ct_bot_transcriptions, dependent: :nullify, class_name: "Catalyst::BotTranscription",
+    foreign_key: :ct_bot_message_id
 
   monetize :total_cost_cents, allow_nil: true
 

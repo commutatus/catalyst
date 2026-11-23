@@ -11,7 +11,7 @@ module Catalyst
 
         puts "\n✅ Migration complete!"
 
-        puts "👉 Add `Catalyst::BotTranscription` to `config.included_models` in `zcm_admin.rb`"
+        puts "👉 Add `Catalyst::BotTranscription` to `config.included_models` in `catalyst.rb`"
         puts "⚙️ run `rails db:migrate`\n"
       end
     end

@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    cm-admin (9.5.7)
+    catalyst (9.5.7)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
@@ -488,7 +488,7 @@ PLATFORMS
   x86_64-linux
 
 DEPENDENCIES
-  cm-admin!
+  catalyst!
   lefthook
   pagy (~> 4.11.0)
   pundit

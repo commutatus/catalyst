@@ -1,4 +1,6 @@
 class Catalyst::Prompt < ApplicationRecord
+  self.table_name = "cm_prompts"
+
   has_paper_trail
 
   include Catalyst::Admin::Prompt

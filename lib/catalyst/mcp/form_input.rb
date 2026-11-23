@@ -179,7 +179,7 @@ module Catalyst
         {
           "type" => %w[string integer null],
           "description" => "ID of the associated #{klass_name} record. " \
-            "Find IDs with #{Catalyst::Model.singular_route_key_for(klass_name)}_list or #{Catalyst::Model.singular_route_key_for(klass_name)}_get.",
+            "Find IDs with #{Catalyst::Model.mcp_name_for(klass_name)}_list or #{Catalyst::Model.mcp_name_for(klass_name)}_get.",
           "x-model-name" => klass_name
         }
       end

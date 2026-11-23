@@ -146,7 +146,7 @@ export default class extends Controller {
     this.subscribed = new Promise((resolve, reject) => {
       this.subscription = getConsumer().subscriptions.create(
         {
-          channel: "CmAdmin::CtBotTranscriptionChannel",
+          channel: "Catalyst::CtBotTranscriptionChannel",
           stream: this.streamValue,
         },
         {

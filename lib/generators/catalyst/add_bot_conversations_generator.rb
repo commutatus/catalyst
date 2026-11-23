@@ -16,7 +16,7 @@ module Catalyst
 
         puts "\n✅ Migration complete!"
 
-        puts "👉 Add `Catalyst::BotConversation, Catalyst::BotMessage, RubyLlmUsage` to `config.included_models` in `zcm_admin.rb`"
+        puts "👉 Add `Catalyst::BotConversation, Catalyst::BotMessage, Catalyst::RubyLlmUsage` to `config.included_models` in `catalyst.rb`"
         puts "👉 Enable Catalyst AI on a role to show the chat widget (`is_catalyst_ai_enabled`)"
         puts "⚙️ run `rails db:migrate`\n"
       end

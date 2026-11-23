@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Catalyst::CronJobLog < ApplicationRecord
+  self.table_name = "cm_cron_job_logs"
+
   include Catalyst::Admin::CronJobLog
 
   belongs_to :cron_job, class_name: "Catalyst::CronJob", foreign_key: :cron_job_id, touch: :last_run_at

@@ -1,4 +1,6 @@
 class Catalyst::BotArtifact < ApplicationRecord
+  self.table_name = "ct_bot_artifacts"
+
   QUESTION_TYPES = {
     "single_select" => "the user picks one option or types a different answer in the Other box",
     "multi_select" => "the user picks any number of options and can add their own answer in the Other box",

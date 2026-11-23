@@ -10,24 +10,24 @@ module Catalyst::CssBundler
   end
 
   def ensure_output_dir
-    FileUtils.mkdir_p(File.join(output_dir, "cm_admin"))
+    FileUtils.mkdir_p(File.join(output_dir, "catalyst"))
   end
 
   def npm_install!
     omit_dev = Rails.env.development? ? "" : " --omit=dev"
-    system("npm install#{omit_dev}", chdir: engine_root) || raise("CM Admin `npm install` failed")
+    system("npm install#{omit_dev}", chdir: engine_root) || raise("Catalyst `npm install` failed")
   end
 
   def run_npm!(script, env: {})
     ensure_output_dir
     npm_install!
-    system(env, "npm run #{script}", chdir: engine_root) || raise("CM Admin `npm run #{script}` failed")
+    system(env, "npm run #{script}", chdir: engine_root) || raise("Catalyst `npm run #{script}` failed")
   end
 
   def sass_build_command
     mappings = [
-      "#{engine_root}/app/assets/stylesheets/catalyst/cm_admin.css.scss:#{output_dir}/cm_admin/cm_admin.css",
-      "#{engine_root}/app/assets/stylesheets/catalyst/cm_session.css.scss:#{output_dir}/cm_admin/cm_session.css",
+      "#{engine_root}/app/assets/stylesheets/catalyst/cm_admin.css.scss:#{output_dir}/catalyst/cm_admin.css",
+      "#{engine_root}/app/assets/stylesheets/catalyst/cm_session.css.scss:#{output_dir}/catalyst/cm_session.css",
       "#{Rails.root}/app/assets/stylesheets/application.scss:#{output_dir}/application.css"
     ]
 

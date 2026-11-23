@@ -1,4 +1,7 @@
 class Catalyst::Permission < ApplicationRecord
+  self.table_name = "cm_permissions"
+  attribute :ar_model_name, Catalyst::LegacyNames::Type.new
+
   belongs_to :cm_role, touch: true, class_name: "Catalyst::Role"
 
   after_save :sync_hidden_permission

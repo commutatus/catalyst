@@ -2,7 +2,7 @@ require "fileutils"
 require "open3"
 require "tempfile"
 
-module CmAdmin
+module Catalyst
   module Upgrade
     class Runner
       Change = Struct.new(:from, :to, :before, :after) do

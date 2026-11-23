@@ -1,4 +1,7 @@
 class Catalyst::FileExport < ApplicationRecord
+  self.table_name = "ct_file_exports"
+  attribute :associated_model_name, Catalyst::LegacyNames::Type.new
+
   enum :status, %i[queued in_progress success failed partial_success]
   enum :export_type, %i[default_export custom_export]
 

@@ -21,10 +21,10 @@ module Catalyst
         if attributes[:layout_type].present? && attributes[:layout].nil? && attributes[:partial].nil?
           case attributes[:layout_type]
           when "cm_association_index"
-            attributes[:layout] = "/cm_admin/main/associated_index"
-            attributes[:partial] = "/cm_admin/main/associated_table"
+            attributes[:layout] = "/catalyst/main/associated_index"
+            attributes[:partial] = "/catalyst/main/associated_table"
           when "cm_association_show"
-            attributes[:layout] = "/cm_admin/main/associated_show"
+            attributes[:layout] = "/catalyst/main/associated_show"
           end
         end
         set_default_values

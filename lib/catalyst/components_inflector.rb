@@ -9,7 +9,7 @@ module Catalyst
     end
 
     def camelize(basename, abspath)
-      return "UI" if basename == "ui" && File.basename(File.dirname(abspath)) == "cm_admin"
+      return "UI" if basename == "ui" && File.basename(File.dirname(abspath)) == "catalyst"
 
       @inflector.camelize(basename, abspath)
     end

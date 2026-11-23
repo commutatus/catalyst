@@ -1,4 +1,6 @@
 class Catalyst::ApiToken < ApplicationRecord
+  self.table_name = "api_tokens"
+
   has_paper_trail
 
   enum :token_type, %i[access refresh pat]
