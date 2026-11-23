@@ -121,6 +121,69 @@ RSpec.describe "catalyst:upgrade codemod" do
           .to eq(%(has_many :usages, class_name: "Catalyst::RubyLlmUsage"\nhas_one :token, class_name: 'Catalyst::ApiToken'\n))
       end
 
+      it "names the class of factories named after an engine model" do
+        source = <<~RUBY
+          FactoryBot.define do
+            factory :cm_role do
+            end
+            factory :ct_file_export, parent: :export do
+            end
+            factory :api_token, class: "ApiToken" do
+            end
+            factory :blog_post do
+            end
+          end
+          Fabricator(:cm_role) do
+          end
+        RUBY
+
+        expect(rewrite(source, path: "spec/factories/all.rb")).to eq(<<~RUBY)
+          FactoryBot.define do
+            factory :cm_role, class: "Catalyst::Role" do
+            end
+            factory :ct_file_export, parent: :export, class: "Catalyst::FileExport" do
+            end
+            factory :api_token, class: "Catalyst::ApiToken" do
+            end
+            factory :blog_post do
+            end
+          end
+          Fabricator(:cm_role, from: "Catalyst::Role") do
+          end
+        RUBY
+      end
+
+      it "qualifies bare top-level constants that the engine now also defines inside Catalyst" do
+        source = <<~RUBY
+          module CmAdmin
+            module CustomHelper
+              def user = Current.user
+              def comment = ::Comment.first
+              def role = CmRole.first
+              def other = Foo::Current
+            end
+          end
+        RUBY
+
+        expect(rewrite(source)).to eq(<<~RUBY)
+          module Catalyst
+            module CustomHelper
+              def user = ::Current.user
+              def comment = ::Comment.first
+              def role = Catalyst::Role.first
+              def other = Foo::Current
+            end
+          end
+        RUBY
+        expect(rewrite("class Report
+  def user = Current.user
+end
+")).to eq("class Report
+  def user = Current.user
+end
+")
+      end
+
       it "renames a host override of an engine model" do
         expect(rewrite("class ApiToken < ApplicationRecord\nend\n")).to eq("class Catalyst::ApiToken < ApplicationRecord\nend\n")
       end

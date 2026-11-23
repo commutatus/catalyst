@@ -23,8 +23,8 @@ module CmAdmin
         if ruby
           content = rewrite_plain_constants(content)
           content = rewrite_associations(content)
-          content = content.gsub(/\bclass_name:(\s*)(["'])(::)?(#{Names::PLAIN_NAMES.join("|")})\2/) do
-            "class_name:#{$1}#{$2}#{Names::MODELS.fetch($4)}#{$2}"
+          content = content.gsub(/\b(class_name|class|from):(\s*)(["'])(::)?(#{Names::PLAIN_NAMES.join("|")})\3/) do
+            "#{$1}:#{$2}#{$3}#{Names::MODELS.fetch($5)}#{$3}"
           end
         end
         content = rewrite_dsl(content) if ruby && content.match?(dsl_block_pattern)
@@ -34,6 +34,7 @@ module CmAdmin
         end
         content = rewrite_paths(content) if ruby || TEMPLATE_EXTENSIONS.include?(extension) || ASSET_EXTENSIONS.include?(extension)
         content = content.gsub(/^(\s*)cm_admin:(?=\s*(#.*)?$)/, '\1catalyst:') if LOCALE_EXTENSIONS.include?(extension)
+        content = qualify_top_level_constants(rewrite_factories(content)) if ruby
         content
       end
 
@@ -145,6 +146,54 @@ module CmAdmin
 
           "#{indent}#{macro}#{space}:#{name}#{code}, class_name: \"#{target}\"#{comment}"
         end
+      end
+
+      # factory :cm_role and Fabricator(:cm_role) infer the class from the name, which no longer exists.
+      def rewrite_factories(content)
+        content = content.gsub(/^([ \t]*factory[ \t]+):(\w+)([^\n]*?)([ \t]+do\b)/) do
+          target = Names::MODELS[$2.camelize]
+          (target && !$3.include?("class:")) ? "#{$1}:#{$2}#{$3}, class: \"#{target}\"#{$4}" : $&
+        end
+        content.gsub(/\bFabricator\(\s*:(\w+)\s*\)/) do
+          target = Names::MODELS[$1.camelize]
+          target ? "Fabricator(:#{$1}, from: \"#{target}\")" : $&
+        end
+      end
+
+      # Inside `module Catalyst`, a bare Current or Role now finds the engine's Catalyst::Current or
+      # Catalyst::Role. Before the rename such a reference could only mean the top-level constant, so it
+      # gets a leading ::.
+      def qualify_top_level_constants(content)
+        result = Prism.parse(content)
+        return content unless result.success?
+
+        locations = []
+        result.value.statements.body.each do |node|
+          next unless node.is_a?(Prism::ModuleNode) && node.constant_path.is_a?(Prism::ConstantReadNode) && node.constant_path.name == :Catalyst
+
+          collect_engine_tail_references(node.body, locations) if node.body
+        end
+        bytes = content.b
+        locations.sort_by(&:start_offset).reverse_each { |location| bytes.insert(location.start_offset, "::") }
+        bytes.force_encoding(content.encoding)
+      end
+
+      def collect_engine_tail_references(node, locations)
+        case node
+        when Prism::ConstantReadNode
+          locations << node.location if engine_tails.include?(node.name.to_s)
+        when Prism::ConstantPathNode
+          collect_engine_tail_references(node.parent, locations) if node.parent
+        when Prism::ClassNode, Prism::ModuleNode
+          collect_engine_tail_references(node.superclass, locations) if node.is_a?(Prism::ClassNode) && node.superclass
+          collect_engine_tail_references(node.body, locations) if node.body
+        else
+          node.compact_child_nodes.each { |child| collect_engine_tail_references(child, locations) }
+        end
+      end
+
+      def engine_tails
+        @engine_tails ||= Names::MODELS.merge(Names::OTHER_CONSTANTS).values.map { |name| name.delete_prefix("Catalyst::") }.to_set << "Admin"
       end
 
       def dsl_block_pattern
