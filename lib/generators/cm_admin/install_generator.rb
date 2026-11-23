@@ -10,8 +10,8 @@ module CmAdmin
 
       def copy_initializer
         generate "action_text:install"
-        copy_file "custom.js", "app/assets/javascripts/catalyst/custom.js"
-        copy_file "custom.css", "app/assets/stylesheets/catalyst/custom.css"
+        copy_file "custom.js", "app/assets/javascripts/cm_admin/custom.js"
+        copy_file "custom.css", "app/assets/stylesheets/cm_admin/custom.css"
         remove_file "app/assets/stylesheets/actiontext.css"
         copy_file "application_policy.rb", "app/policies/application_policy.rb"
         route 'mount CmAdmin::Engine => "/admin"'

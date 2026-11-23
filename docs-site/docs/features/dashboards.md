@@ -322,10 +322,10 @@ chart :signups_by_role,
 
 `options` is sent to the browser as JSON, so it cannot contain JavaScript functions directly. Use ECharts' [string templates](https://echarts.apache.org/en/option.html#series-bar.label.formatter) for formatters, for example `label: {formatter: "{b}: {c}"}`.
 
-When a string template is not enough — a colour lookup or conditional formatting — register a named JavaScript callback in the app's `catalyst/custom.js` (or `cm_admin/custom.js` in apps set up before the Catalyst rename) and reference it with `CmAdmin::Charts.js(:name)`:
+When a string template is not enough — a colour lookup or conditional formatting — register a named JavaScript callback in the app's `cm_admin/custom.js` and reference it with `CmAdmin::Charts.js(:name)`:
 
 ```js
-// app/assets/javascripts/catalyst/custom.js
+// app/assets/javascripts/cm_admin/custom.js
 import { registerChartFormatter } from "cm_admin/modules/chart_formatters";
 
 registerChartFormatter(

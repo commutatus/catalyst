@@ -1,5 +1,5 @@
 // Chart options are JSON, so callbacks are registered here and referenced as "@name"
-// (CmAdmin::Charts.js(:name) in the DSL). Register in the host app's catalyst/custom.js:
+// (CmAdmin::Charts.js(:name) in the DSL). Register in the host app's cm_admin/custom.js:
 //
 //   registerChartFormatter("statusColors", (params) => colors[params.name] || "#5470c6");
 const chartFormatters = {};

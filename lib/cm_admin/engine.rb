@@ -155,8 +155,9 @@ module CmAdmin
       app.config.assets.precompile += %w[
         cm_admin/cm_admin.css
         cm_admin/cm_session.css
+        cm_admin/custom.js
+        cm_admin/custom.css
       ]
-      app.config.assets.precompile += CmAdmin::ClientAssets.precompile_paths(root: app.root)
     end
 
     initializer "field_error_proc" do |_app|
