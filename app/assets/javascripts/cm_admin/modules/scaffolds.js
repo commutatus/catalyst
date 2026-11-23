@@ -1,11 +1,8 @@
 import "@rails/actiontext";
 import "bootstrap";
-import "daterangepicker";
-import "flatpickr";
 import jQuery from "jquery";
 import "lexxy";
 import LocalTime from "local-time";
-import "moment";
 
 import { markViewChanged } from "cm_admin/utils/view_state";
 

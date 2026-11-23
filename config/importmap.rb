@@ -4,7 +4,7 @@ pin "jquery", to: "https://ga.jspm.io/npm:jquery@3.6.0/dist/jquery.js", preload:
 # Bootstrap 6 ships ESM only; the bundle includes its Floating UI and Vanilla Calendar Pro peer dependencies.
 pin "bootstrap", to: "bootstrap.bundle.min.js", preload: true # 6.0.0-alpha.1
 pin "vanilla-calendar-pro", to: "https://ga.jspm.io/npm:vanilla-calendar-pro@3.4.0/index.mjs"
-pin "lexxy", to: "lexxy.js" # 1.0.0
+pin "lexxy", to: "lexxy.min.js" # 1.0.0, from the lexxy gem
 pin "@rails/actiontext", to: "https://ga.jspm.io/npm:@rails/actiontext@8.1.100/app/assets/javascripts/actiontext.esm.js"
 pin "@rails/actioncable", to: "https://ga.jspm.io/npm:@rails/actioncable@8.1.100/app/assets/javascripts/actioncable.esm.js"
 pin "@rails/activestorage", to: "https://ga.jspm.io/npm:@rails/activestorage@8.1.100/app/assets/javascripts/activestorage.esm.js"
