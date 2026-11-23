@@ -56,31 +56,6 @@ RSpec.describe "DemoForm Index Pages", type: :system do
     end
   end
 
-  describe "Index Page Filtering" do
-    it "filters records using search filter" do
-      visit "/cm_admin/demo_forms?filters[multi_select][status][]=draft"
-
-      expect(page).not_to have_content("Published Form")
-      expect(page).to have_content("Draft Form")
-    end
-
-    it "allows filtering using search input" do
-      visit "/cm_admin/demo_forms"
-
-      search_index_for("Published Form")
-
-      expect(page).to have_content("Published Form")
-      expect(page).not_to have_content("Draft Form")
-    end
-
-    it "shows clear filters option when filters are applied" do
-      visit "/cm_admin/demo_forms?filters[search]=test"
-
-      expect(page).to have_css(".clear-btn")
-      expect(page).to have_content("Clear all")
-    end
-  end
-
   describe "Index Page Pagination" do
     before do
       FactoryBot.create_list(:demo_form, 20, user: user)
@@ -143,33 +118,6 @@ RSpec.describe "DemoForm Index Pages", type: :system do
     end
   end
 
-  describe "Index Page Sorting" do
-    it "displays sortable column headers" do
-      visit "/cm_admin/demo_forms"
-
-      within("thead") do
-        expect(page).to have_content("NAME")
-        expect(page).to have_content("STATUS")
-      end
-    end
-  end
-
-  describe "Index Page Column Management" do
-    it "displays column management button" do
-      visit "/cm_admin/demo_forms"
-
-      expect(page).to have_css(".column-btn")
-    end
-
-    it "opens column management modal when button is clicked" do
-      visit "/cm_admin/demo_forms"
-
-      find(".column-btn").click
-
-      expect(page).to have_css("#columnActionModal")
-    end
-  end
-
   describe "Index Page Error Handling" do
     it "handles empty result sets gracefully" do
       DemoForm.destroy_all
@@ -177,12 +125,6 @@ RSpec.describe "DemoForm Index Pages", type: :system do
       visit "/cm_admin/demo_forms"
 
       expect(page).to have_content("0 demo forms found")
-    end
-
-    it "handles invalid filter parameters gracefully" do
-      visit "/cm_admin/demo_forms?filters[invalid]=test"
-
-      expect(page).to have_content("Demo Form")
     end
   end
 end

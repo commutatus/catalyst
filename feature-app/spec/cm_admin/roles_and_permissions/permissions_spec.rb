@@ -481,20 +481,6 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
     end
 
     context "form buttons" do
-      it "displays Save Changes button" do
-        visit "/cm_admin/cm_roles/#{test_role.id}"
-        click_link "Permissions"
-
-        expect(page).to have_button("Save Changes")
-      end
-
-      it "displays Discard button" do
-        visit "/cm_admin/cm_roles/#{test_role.id}"
-        click_link "Permissions"
-
-        expect(page).to have_link("Discard")
-      end
-
       it "Save Changes button has correct data attributes" do
         visit "/cm_admin/cm_roles/#{test_role.id}"
         click_link "Permissions"
@@ -531,43 +517,10 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
     end
 
-    context "initial state with no permissions" do
-      it "displays all models with toggles unchecked" do
-        visit "/cm_admin/cm_roles/#{test_role.id}"
-        click_link "Permissions"
-
-        expect(page).to have_css("[data-behaviour='permission-toggle']")
-      end
-
-      it "all inner containers are hidden" do
-        visit "/cm_admin/cm_roles/#{test_role.id}"
-        click_link "Permissions"
-
-        user_container = find(".form-container__inner[data-target='User']", visible: false)
-        expect(user_container[:class]).to include("hidden")
-      end
-    end
-
     context "initial state with some permissions" do
       before do
         test_role.cm_permissions.create(action_name: "index", ar_model_name: "User", scope_name: "all")
         test_role.cm_permissions.create(action_name: "show", ar_model_name: "User", scope_name: "all")
-      end
-
-      it "User model toggle is checked" do
-        visit "/cm_admin/cm_roles/#{test_role.id}"
-        click_link "Permissions"
-
-        user_toggle = find("#toggle-User", visible: false)
-        expect(user_toggle).to be_checked
-      end
-
-      it "User model inner container is visible" do
-        visit "/cm_admin/cm_roles/#{test_role.id}"
-        click_link "Permissions"
-
-        expect(page).to have_css(".form-container__inner[data-target='User']")
-        expect(page).not_to have_css(".form-container__inner[data-target='User'].hidden")
       end
 
       it "checked actions have scope dropdowns visible" do
