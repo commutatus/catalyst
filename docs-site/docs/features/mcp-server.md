@@ -207,11 +207,11 @@ Clients identify themselves in one of two ways:
 - **Client ID Metadata Document (CIMD)**: the client's `client_id` is an `https` URL serving a JSON
   document that names the client and lists its redirect URIs. Claude uses this whenever Catalyst
   advertises it, so no registration call is made; Claude Code, for example, uses
-  `https://claude.ai/oauth/claude-code-client-metadata`. Catalyst keeps one `cm_oauth_clients` row
+  `https://claude.ai/oauth/claude-code-client-metadata`. Catalyst keeps one `ct_oauth_clients` row
   per document URL and fetches the document again once its cache period ends.
 - **Dynamic Client Registration (DCR)**: the fallback for clients without CIMD. Each fresh
   connection registers a new client at `<mount_path>/oauth/register`, so a busy server builds up
-  many `cm_oauth_clients` rows.
+  many `ct_oauth_clients` rows.
 
 When Catalyst fetches a metadata document, it:
 
@@ -252,7 +252,7 @@ How it behaves:
   ignored so Claude Code's ephemeral callback port works.
 - Tokens act as the user who approved access, with that user's role permissions. PATs keep working
   alongside OAuth.
-- Tokens are stored as SHA-256 digests in `cm_oauth_tokens`; set `revoked_at` on a row to cut off a
+- Tokens are stored as SHA-256 digests in `ct_oauth_tokens`; set `revoked_at` on a row to cut off a
   connection.
 
 The sign-in step uses your app's Devise login. After signing in, the user must land back on the

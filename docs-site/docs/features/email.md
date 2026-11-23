@@ -7,7 +7,7 @@ sidebar_position: 5
 
 # Email
 
-`Catalyst.send_email` sends an email using a partial or HTML body, with optional CC/BCC, a link button and attachments. Deliveries can be logged to `cm_email_logs`.
+`Catalyst.send_email` sends an email using a partial or HTML body, with optional CC/BCC, a link button and attachments. Deliveries can be logged to `ct_email_logs`.
 
 ## Quick example
 
@@ -33,7 +33,7 @@ rails g catalyst:add_email_logs
 rails db:migrate
 ```
 
-Every email sent through `Catalyst.send_email` is then logged in `cm_email_logs` with delivery status, failure reasons and recipient tracking.
+Every email sent through `Catalyst.send_email` is then logged in `ct_email_logs` with delivery status, failure reasons and recipient tracking.
 
 ## Options
 

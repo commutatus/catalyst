@@ -179,7 +179,7 @@ end
 
 ### Set a default redirect path for a role
 
-Set the root route and add a `default_redirect_path` column on `cm_roles` (added automatically in new apps):
+Set the root route and add a `default_redirect_path` column on `ct_roles` (added automatically in new apps):
 
 ```ruby title="config/routes.rb"
 root 'catalyst/static#index'
