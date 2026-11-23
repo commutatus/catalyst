@@ -28,6 +28,12 @@ module CmAdmin
           end
         end
         content = rewrite_dsl(content) if ruby && content.match?(dsl_block_pattern)
+        if TEMPLATE_EXTENSIONS.include?(extension)
+          # Templates aren't parsed, so plain names only change in forms that can only be code.
+          content = content.gsub(/(?<![\w:])(::)?(#{Names::PLAIN_NAMES.join("|")})(?=\.[a-z_]|::[A-Z])/) do
+            "#{$1}#{Names::MODELS.fetch($2)}"
+          end
+        end
         if ruby || TEMPLATE_EXTENSIONS.include?(extension)
           content = rewrite_constants(content)
           content = content.gsub(/\blayout(\s*\(?\s*)(["'])cm_admin\2/) { "layout#{$1}#{$2}catalyst#{$2}" }

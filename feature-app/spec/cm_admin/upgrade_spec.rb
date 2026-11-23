@@ -244,6 +244,8 @@ end
         expect(rewrite(%(= render "cm_admin/x"\n= CmRole.count\n), path: "app/views/a.html.slim"))
           .to eq(%(= render "catalyst/x"\n= Catalyst::Role.count\n))
         expect(rewrite(%(import "cm_admin/custom";\n), path: "app/javascript/a.js")).to eq(%(import "catalyst/custom";\n))
+        expect(rewrite(%(- x = ::OtpRequest.count + ApiToken.count\np Translation saved\n), path: "app/views/a.html.slim"))
+          .to eq(%(- x = ::Catalyst::OtpRequest.count + Catalyst::ApiToken.count\np Translation saved\n))
         expect(rewrite("//= link_tree ../images/cm_admin\n//= link cm_admin/custom.css\n", path: "app/assets/config/manifest.js"))
           .to eq("//= link_tree ../images/catalyst\n//= link catalyst/custom.css\n")
       end
