@@ -42,7 +42,7 @@ module Catalyst
       end
 
       def flags
-        @flags ||= conflict_flags + header_flags + syntax_flags + ambiguity_flags + association_flags + leftover_flags +
+        @flags ||= conflict_flags + header_flags + syntax_flags + ambiguity_flags + association_flags + table_name_flags + leftover_flags +
           checked_only_flags
       end
 
@@ -171,6 +171,14 @@ module Catalyst
             change = by_source[path]
             content = change ? change.after : read(path)
             [change ? change.to : path, content] if content&.valid_encoding?
+          end
+        end
+      end
+
+      def table_name_flags
+        final_contents.select { |path, _| Rewriter::RUBY_EXTENSIONS.include?(File.extname(path)) }.flat_map do |path, content|
+          rewriter.bare_table_names(content).map do |line, table|
+            Flag.new(path, line, "\"#{table}\" may name the table, which is now #{Names::TABLES.fetch(table)}")
           end
         end
       end

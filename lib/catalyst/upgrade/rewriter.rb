@@ -40,7 +40,7 @@ module Catalyst
         content = rewrite_paths(content) if ruby || TEMPLATE_EXTENSIONS.include?(extension) || ASSET_EXTENSIONS.include?(extension)
         content = rewrite_route_proxy_and_translation_keys(content) if ruby || TEMPLATE_EXTENSIONS.include?(extension)
         content = content.gsub(/^(\s*)cm_admin:(?=\s*(#.*)?$)/, '\1catalyst:') if LOCALE_EXTENSIONS.include?(extension)
-        content = qualify_top_level_constants(rewrite_factories(content)) if ruby
+        content = rewrite_table_references(qualify_top_level_constants(rewrite_factories(content))) if ruby
         content = content.gsub(/(["'])#{Regexp.escape(Names::ACTION_NOTIFICATION.first)}\1/) { "#{$1}#{Names::ACTION_NOTIFICATION.last}#{$1}" } if ruby
         content = rewrite_testing_names(content) if ruby && spec?(path)
         content
@@ -59,6 +59,17 @@ module Catalyst
           next if target.nil? || lines[index + 1, 4].to_a.join.include?("class_name:")
 
           [index + 1, match[4], target]
+        end
+      end
+
+      # Strings that are exactly an old engine table name ("cm_roles"), which could be a table or a
+      # route key, so they are left for a person: [line number, table name].
+      def bare_table_names(content)
+        result = Prism.parse(content)
+        return [] unless result.success?
+
+        string_nodes(result.value).filter_map do |node|
+          [node.location.start_line, node.unescaped] if Names::TABLES.key?(node.unescaped)
         end
       end
 
@@ -219,6 +230,33 @@ module Catalyst
         content.gsub(/(["'])(#{Names::TESTING_SHARED_EXAMPLES.keys.map { |name| Regexp.escape(name) }.join("|")})\1/) do
           "#{$1}#{Names::TESTING_SHARED_EXAMPLES.fetch($2)}#{$1}"
         end
+      end
+
+      # Engine tables are renamed (cm_roles => ct_roles). In SQL strings ("cm_roles.name",
+      # "JOIN cm_roles") and nested where/joins hashes (where(cm_roles: {...})) a table name can only be a
+      # table; association names (cm_roles.where) and URLs ("/cm_admin/cm_roles") are left alone.
+      def rewrite_table_references(content)
+        tables = Names::TABLES.keys.sort_by { |name| -name.length }.join("|")
+        content = content.gsub(/(?<![\w:])(#{tables}):(\s*)\{/) { "#{Names::TABLES.fetch($1)}:#{$2}{" }
+
+        result = Prism.parse(content)
+        return content unless result.success?
+
+        bytes = content.b
+        string_nodes(result.value).sort_by { |node| node.content_loc.start_offset }.reverse_each do |node|
+          location = node.content_loc
+          text = bytes.byteslice(location.start_offset, location.length).force_encoding(content.encoding)
+          rewritten = text.gsub(/(?<![\w\/])(#{tables})(?=\.[a-z_*"`])/) { Names::TABLES.fetch($1) }
+          rewritten = rewritten.gsub(/\b(FROM|JOIN|INTO|UPDATE|TABLE)(\s+)(#{tables})\b/i) { "#{$1}#{$2}#{Names::TABLES.fetch($3)}" }
+          bytes[location.start_offset, location.length] = rewritten.b if rewritten != text
+        end
+        bytes.force_encoding(content.encoding)
+      end
+
+      def string_nodes(node, found = [])
+        found << node if node.is_a?(Prism::StringNode) && node.content_loc
+        node.compact_child_nodes.each { |child| string_nodes(child, found) }
+        found
       end
 
       def dsl_block_pattern
