@@ -5,8 +5,6 @@ require "tempfile"
 
 module CmAdmin
   module Upgrade
-    # Plans and applies the upgrade for one host app: which files move, how each file's content
-    # changes, and what is left for a person to change.
     class Runner
       Change = Struct.new(:from, :to, :before, :after) do
         def moved? = from != to

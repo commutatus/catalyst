@@ -2,7 +2,6 @@ require "prism"
 
 module CmAdmin
   module Upgrade
-    # Rewrites one file's content from cm-admin names to Catalyst names.
     class Rewriter
       RUBY_EXTENSIONS = %w[.rb .rake .jbuilder].freeze
       TEMPLATE_EXTENSIONS = %w[.slim .erb .haml].freeze
@@ -93,7 +92,6 @@ module CmAdmin
         content.gsub(/(?<![\w:])(::)?CmAdmin(?!\w)/) { "#{$1}Catalyst" }
       end
 
-      # ApiToken, OtpRequest, RubyLlmUsage and Translation, only where Prism sees a top-level constant.
       def rewrite_plain_constants(content)
         result = Prism.parse(content)
         return content unless result.success?
