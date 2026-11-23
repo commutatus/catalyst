@@ -223,10 +223,8 @@ When cm-admin fetches a metadata document, it:
   IPv6), it tries the next one. In development, private and loopback addresses are allowed so you
   can test against local servers
 - doesn't follow redirects, gives up after a few seconds and reads at most 5 KB
-- requires a JSON content type and a `client_id` equal to the URL; documents with a client secret are
-  rejected, and the client must be usable as a public client — `none` has to be among its
-  `token_endpoint_auth_methods_supported` (or its singular `token_endpoint_auth_method`, which defaults
-  to `none` when neither property is present)
+- requires a JSON content type, a `client_id` equal to the URL and `token_endpoint_auth_method`
+  set to `none`; documents with a client secret are rejected
 - caches the document for its `Cache-Control` `max-age`, kept between 5 minutes and 24 hours
   (1 hour when no `max-age` is sent); failed fetches are never cached, and a stale document is
   not used when fetching it again fails

@@ -130,7 +130,9 @@ module CmAdmin
         fail!("must be a JSON object") unless metadata.is_a?(Hash)
         fail!("client_id must equal the document URL") unless metadata["client_id"] == url
         fail!("must not contain a client secret") if metadata.key?("client_secret") || metadata.key?("client_secret_expires_at")
-        fail!("does not support the none token endpoint auth method") unless public_client?(metadata)
+        unless metadata["token_endpoint_auth_method"] == "none"
+          fail!("token_endpoint_auth_method must be none")
+        end
         unless metadata["redirect_uris"].is_a?(Array) && metadata["redirect_uris"].all?(String)
           fail!("redirect_uris must be a list of URLs")
         end
@@ -139,13 +141,6 @@ module CmAdmin
          redirect_uris: metadata["redirect_uris"]}
       rescue JSON::ParserError
         fail!("is not valid JSON")
-      end
-
-      def public_client?(metadata)
-        methods = metadata["token_endpoint_auth_methods_supported"]
-        methods = metadata["token_endpoint_auth_method"] if methods.nil?
-        methods = "none" if methods.nil?
-        Array(methods).include?("none")
       end
 
       def cache_ttl(cache_control)

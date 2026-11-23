@@ -332,32 +332,10 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
       expect(fetch.error).to include("is not valid JSON")
     end
 
-    it "rejects a client that cannot act as a public client" do
+    it "requires the none token endpoint auth method" do
       serve(metadata.merge(token_endpoint_auth_method: "private_key_jwt").to_json)
 
-      expect(fetch.error).to include("does not support the none token endpoint auth method")
-    end
-
-    it "rejects a client whose supported methods do not include none" do
-      serve(metadata.merge(token_endpoint_auth_methods_supported: ["private_key_jwt"]).to_json)
-
-      expect(fetch.error).to include("does not support the none token endpoint auth method")
-    end
-
-    it "accepts a client that offers none alongside other methods" do
-      serve(metadata.merge(
-        token_endpoint_auth_method: "private_key_jwt",
-        token_endpoint_auth_methods_supported: %w[none private_key_jwt],
-        jwks_uri: "https://chatgpt.com/oauth/jwks.json"
-      ).to_json)
-
-      expect(fetch).to be_success
-    end
-
-    it "assumes the none auth method when the document declares neither property" do
-      serve(metadata.except(:token_endpoint_auth_method).to_json)
-
-      expect(fetch).to be_success
+      expect(fetch.error).to include("token_endpoint_auth_method must be none")
     end
 
     it "rejects documents carrying a client secret" do
