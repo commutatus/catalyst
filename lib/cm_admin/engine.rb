@@ -235,6 +235,7 @@ module CmAdmin
       load CmAdmin::Engine.root.join("lib/tasks/cm_admin_css.rake")
       load CmAdmin::Engine.root.join("lib/tasks/cm_admin_deploy_config.rake")
       load CmAdmin::Engine.root.join("lib/tasks/cm_admin_verify.rake")
+      load CmAdmin::Engine.root.join("lib/tasks/catalyst_upgrade.rake")
     end
 
     initializer "cm_admin.deprecator" do |app|

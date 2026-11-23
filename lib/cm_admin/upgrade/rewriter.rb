@@ -1,0 +1,127 @@
+require "prism"
+
+module CmAdmin
+  module Upgrade
+    # Rewrites one file's content from cm-admin names to Catalyst names.
+    class Rewriter
+      RUBY_EXTENSIONS = %w[.rb .rake .jbuilder].freeze
+      TEMPLATE_EXTENSIONS = %w[.slim .erb .haml].freeze
+      ASSET_EXTENSIONS = %w[.js .css .scss].freeze
+      LOCALE_EXTENSIONS = %w[.yml .yaml].freeze
+
+      # host_concerns: constant paths of the host's admin concerns, such as ["CmAdmin::BlogPost"].
+      def initialize(host_concerns: [])
+        @concern_names = host_concerns.to_h { |name| [name, name.sub(/\ACmAdmin::/, "Catalyst::Admin::")] }
+      end
+
+      def rewrite(path, content, admin_concern: false)
+        extension = File.extname(path)
+        ruby = RUBY_EXTENSIONS.include?(extension)
+
+        content = rewrite_concern_header(content) if admin_concern
+        content = rewrite_plain_constants(content) if ruby
+        content = rewrite_dsl(content) if ruby && content.match?(dsl_block_pattern)
+        if ruby || TEMPLATE_EXTENSIONS.include?(extension)
+          content = rewrite_constants(content)
+          content = content.gsub(/\blayout(\s*\(?\s*)(["'])cm_admin\2/) { "layout#{$1}#{$2}catalyst#{$2}" }
+        end
+        content = rewrite_paths(content) if ruby || TEMPLATE_EXTENSIONS.include?(extension) || ASSET_EXTENSIONS.include?(extension)
+        content = content.gsub(/^(\s*)cm_admin:(?=\s*(#.*)?$)/, '\1catalyst:') if LOCALE_EXTENSIONS.include?(extension)
+        content
+      end
+
+      # Names such as OtpRequest that the file also defines inside another module (Auth::OtpRequest).
+      # A bare reference to them there is ambiguous, so it is left alone for a person to check.
+      def ambiguous_plain_constants(content)
+        result = Prism.parse(content)
+        return [] unless result.success?
+
+        nested_definitions = Set.new
+        collect_plain_constants(result.value, [], nested_definitions, nested: false)
+        nested_definitions.to_a
+      end
+
+      private
+
+      # module CmAdmin            module Catalyst
+      #   module BlogPost   =>      module Admin::BlogPost
+      # keeps Catalyst in the lexical scope and needs no re-indenting, so heredocs are untouched.
+      def rewrite_concern_header(content)
+        content = content.sub(/^module CmAdmin\n((?:[ \t]*(?:#.*)?\n)*)  (module|class) /) do
+          "module Catalyst\n#{$1}  #{$2} Admin::"
+        end
+        content.sub(/^(module|class) CmAdmin::/, '\1 Catalyst::Admin::')
+      end
+
+      def rewrite_constants(content)
+        @concern_names.merge(Names::ENGINE_CONCERNS).sort_by { |old_name, _| -old_name.length }.each do |old_name, new_name|
+          content = content.gsub(/(?<![\w:])(::)?#{Regexp.escape(old_name)}(?!\w)/) { "#{$1}#{new_name}" }
+        end
+        Names.constants.sort_by { |old_name, _| -old_name.length }.each do |old_name, new_name|
+          content = content.gsub(/(?<![\w:])(::)?#{old_name}(?!\w)/) { "#{$1}#{new_name}" }
+        end
+        content.gsub(/(?<![\w:])(::)?CmAdmin(?!\w)/) { "#{$1}Catalyst" }
+      end
+
+      # ApiToken, OtpRequest, RubyLlmUsage and Translation, only where Prism sees a top-level constant.
+      def rewrite_plain_constants(content)
+        result = Prism.parse(content)
+        return content unless result.success?
+
+        references = []
+        nested_definitions = Set.new
+        collect_plain_constants(result.value, references, nested_definitions, nested: false)
+        bytes = content.b
+        references.reject { |reference| !reference[:explicit] && nested_definitions.include?(reference[:name]) }
+          .map { |reference| reference[:location] }.sort_by(&:start_offset).reverse_each do |location|
+            slice = bytes.byteslice(location.start_offset, location.length)
+            leading = slice.start_with?("::") ? "::" : ""
+            bytes[location.start_offset, location.length] = "#{leading}#{Names.plain_constants.fetch(slice.delete_prefix("::"))}".b
+          end
+        bytes.force_encoding(content.encoding)
+      end
+
+      # In Foo::Translation only Foo is a top-level reference, so a path with a parent is followed into
+      # its parent alone. A class or module defined inside another one is not the engine's constant.
+      def collect_plain_constants(node, references, nested_definitions, nested:)
+        case node
+        when Prism::ConstantReadNode
+          references << {name: node.name.to_s, location: node.location, explicit: false} if Names.plain_constants.key?(node.name.to_s)
+        when Prism::ConstantPathNode
+          if node.parent
+            collect_plain_constants(node.parent, references, nested_definitions, nested:)
+          elsif Names.plain_constants.key?(node.name.to_s)
+            references << {name: node.name.to_s, location: node.location, explicit: true}
+          end
+        when Prism::ClassNode, Prism::ModuleNode
+          name = node.constant_path
+          if name.is_a?(Prism::ConstantReadNode) && nested
+            nested_definitions << name.name.to_s if Names.plain_constants.key?(name.name.to_s)
+          else
+            collect_plain_constants(name, references, nested_definitions, nested:)
+          end
+          collect_plain_constants(node.superclass, references, nested_definitions, nested:) if node.is_a?(Prism::ClassNode) && node.superclass
+          collect_plain_constants(node.body, references, nested_definitions, nested: true) if node.body
+        else
+          node.compact_child_nodes.each { |child| collect_plain_constants(child, references, nested_definitions, nested:) }
+        end
+      end
+
+      def dsl_block_pattern
+        /(?<![\w:.@$"'])cm_admin(?=\s+do\b|\s*\{)/
+      end
+
+      def rewrite_dsl(content)
+        content = content.gsub(dsl_block_pattern, "catalyst")
+        content.gsub(/(?<![\w:.@$"'])(#{Names::DSL_METHODS.join("|")})\b(?![:?!=])/) { $1.delete_prefix("cm_") }
+      end
+
+      # "cm_admin/custom", 'cm_admin/main/table' and so on. URLs ("/cm_admin/...") keep their path.
+      # Sprockets directives (//= link_tree ../stylesheets/cm_admin) are not quoted, so they get their own rule.
+      def rewrite_paths(content)
+        content = content.gsub(%r{(["'`])cm_admin/}, '\1catalyst/')
+        content.gsub(%r{^(\s*(?://|\*)=\s*\w+\s+.*)$}) { $1.gsub(%r{(?<![\w-])cm_admin(?=/|\s|$)}, "catalyst") }
+      end
+    end
+  end
+end

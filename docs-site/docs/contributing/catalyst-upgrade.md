@@ -1,0 +1,50 @@
+---
+title: Catalyst Upgrade Codemod
+sidebar_label: 🔁 Catalyst Upgrade Codemod
+description: How rails catalyst:upgrade rewrites a host app from cm-admin names to Catalyst names, and the names the rename must use.
+sidebar_position: 7
+---
+
+# Catalyst Upgrade Codemod
+
+The CmAdmin → Catalyst rename ships as a major release with no aliases for old names in host code. Host apps
+upgrade by running a codemod, `rails catalyst:upgrade`, which lives in `lib/cm_admin/upgrade/`.
+
+## Running it
+
+```bash
+bin/rails catalyst:upgrade           # dry run: lists the moves, edits and things to change by hand
+DIFF=1 bin/rails catalyst:upgrade    # also prints a diff of every edited file
+APPLY=1 bin/rails catalyst:upgrade   # writes the changes
+```
+
+`APPLY=1` refuses to run with uncommitted changes, so the result can be reviewed and undone with git, and
+refuses to run until the Catalyst engine is installed. `FORCE=1` skips both checks.
+
+## What it changes
+
+| Step                                                                                                                                                                         | Example                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Moves `cm_admin/` folders under `app/` (controllers, policies, helpers, components, views, stylesheets, javascripts, images) and component specs and previews to `catalyst/` | `app/policies/cm_admin/user_policy.rb` → `app/policies/catalyst/user_policy.rb`                           |
+| Moves admin concerns to `Catalyst::Admin`, without re-indenting them                                                                                                         | `module CmAdmin` / `module BlogPost` → `module Catalyst` / `module Admin::BlogPost`                       |
+| Moves host overrides of engine models                                                                                                                                        | `app/models/api_token.rb` → `app/models/catalyst/api_token.rb`                                            |
+| Moves the initializer                                                                                                                                                        | `config/initializers/cm_admin.rb` → `config/initializers/catalyst.rb`                                     |
+| Renames engine models and other `Cm`/`Ct` constants                                                                                                                          | `CmRole` → `Catalyst::Role`, `"CtFileExport"` → `"Catalyst::FileExport"`                                  |
+| Renames `ApiToken`, `OtpRequest`, `RubyLlmUsage` and `Translation` only where Ruby parses them as a top-level constant                                                       | `::Translation.count` changes; `"Translation saved"` and `I18n::Backend::ActiveRecord::Translation` don't |
+| Renames `CmAdmin`                                                                                                                                                            | `CmAdmin.configure` → `Catalyst.configure`                                                                |
+| Renames the DSL in files with a `cm_admin` block                                                                                                                             | `cm_admin do` → `catalyst do`, `cm_section` → `section`                                                   |
+| Renames `cm_admin/` paths, layouts and the top-level locale key                                                                                                              | `"cm_admin/custom"` → `"catalyst/custom"`, `layout "cm_admin"` → `layout "catalyst"`                      |
+
+URLs such as `"/cm_admin/users"` keep their path. Lower-case names (`cm_role`, `cm_role_id`, factory names) are
+not changed.
+
+It lists for a person to change: `cm_admin:` rake tasks in CI or scripts, the Gemfile entry, remaining
+`CmAdmin` references (for example in JavaScript), files that define one of the plain names inside another
+module (`Auth::OtpRequest`), Ruby files that no longer parse, and files whose new path is already taken.
+
+## Names the rename must use
+
+`CmAdmin::Upgrade::Names` (`lib/cm_admin/upgrade/names.rb`) is the single source of truth for the new names:
+the codemod rewrites host code to exactly these constants, so the rename must define them. It also assumes
+that engine views and assets keep their file names when their folder moves from `cm_admin/` to `catalyst/`
+(`cm_admin/main/_table` → `catalyst/main/_table`). Change the table and the rename together.

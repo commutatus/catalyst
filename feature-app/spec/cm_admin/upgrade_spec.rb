@@ -1,0 +1,273 @@
+require "rails_helper"
+require "cm_admin/upgrade"
+require "rake"
+
+RSpec.describe "catalyst:upgrade codemod" do
+  describe CmAdmin::Upgrade::Rewriter do
+    subject(:rewriter) { described_class.new(host_concerns: %w[CmAdmin::BlogPost CmAdmin::Billing CmAdmin::Billing::Invoice]) }
+
+    def rewrite(content, path: "app/models/thing.rb", admin_concern: false)
+      rewriter.rewrite(path, content, admin_concern:)
+    end
+
+    describe "admin concerns" do
+      it "moves the concern into Catalyst::Admin without re-indenting it" do
+        source = <<~RUBY
+          module CmAdmin
+            module BlogPost
+              extend ActiveSupport::Concern
+
+              NOTE = <<-TEXT
+            kept as written
+              TEXT
+            end
+          end
+        RUBY
+
+        expect(rewrite(source, admin_concern: true)).to eq(<<~RUBY)
+          module Catalyst
+            module Admin::BlogPost
+              extend ActiveSupport::Concern
+
+              NOTE = <<-TEXT
+            kept as written
+              TEXT
+            end
+          end
+        RUBY
+      end
+
+      it "handles nested namespaces and the compact form" do
+        expect(rewrite("module CmAdmin\n  module Billing\n    module Invoice\n    end\n  end\nend\n", admin_concern: true))
+          .to start_with("module Catalyst\n  module Admin::Billing\n    module Invoice")
+        expect(rewrite("module CmAdmin::BlogPost\nend\n", admin_concern: true)).to eq("module Catalyst::Admin::BlogPost\nend\n")
+      end
+
+      it "rewrites references to host and engine concerns" do
+        source = "include CmAdmin::BlogPost\ninclude CmAdmin::Billing::Invoice\ninclude CmAdmin::ApiToken\ninclude CmAdmin::PaperTrailAssociations\n"
+
+        expect(rewrite(source)).to eq(
+          "include Catalyst::Admin::BlogPost\ninclude Catalyst::Admin::Billing::Invoice\n" \
+          "include Catalyst::Admin::ApiToken\ninclude Catalyst::PaperTrailAssociations\n"
+        )
+      end
+    end
+
+    describe "constants" do
+      it "renames prefixed engine models and constants everywhere, strings included" do
+        source = %(CmRole.find(1)\n::CmPermission.all\nhas_many :x, class_name: "CtUserGroup"\nCmApi::Base\nCmAdmin.config\n)
+
+        expect(rewrite(source)).to eq(
+          %(Catalyst::Role.find(1)\n::Catalyst::Permission.all\nhas_many :x, class_name: "Catalyst::UserGroup"\nCatalyst::Api::Base\nCatalyst.config\n)
+        )
+      end
+
+      it "leaves names that only start with a cm-admin name alone" do
+        expect(rewrite("CmRoleReport\nMyCmRole\nCmAdminAuthenticatable\n")).to eq("CmRoleReport\nMyCmRole\nCmAdminAuthenticatable\n")
+      end
+
+      it "renames plain names only where Ruby sees a top-level constant" do
+        source = <<~RUBY
+          ApiToken.where(user:)
+          ::Translation.count
+          I18n::Backend::ActiveRecord::Translation
+          ApiToken::SCOPES
+          label = "Translation saved"
+          # Translation of the page title
+        RUBY
+
+        expect(rewrite(source)).to eq(<<~RUBY)
+          Catalyst::ApiToken.where(user:)
+          ::Catalyst::Translation.count
+          I18n::Backend::ActiveRecord::Translation
+          Catalyst::ApiToken::SCOPES
+          label = "Translation saved"
+          # Translation of the page title
+        RUBY
+      end
+
+      it "leaves a plain name alone where the file defines it inside another module" do
+        source = "module Auth\n  module OtpRequest\n    def x = ::OtpRequest.count\n  end\nend\n"
+
+        expect(rewrite(source)).to eq("module Auth\n  module OtpRequest\n    def x = ::Catalyst::OtpRequest.count\n  end\nend\n")
+        expect(rewriter.ambiguous_plain_constants(source)).to eq(["OtpRequest"])
+      end
+
+      it "renames a host override of an engine model" do
+        expect(rewrite("class ApiToken < ApplicationRecord\nend\n")).to eq("class Catalyst::ApiToken < ApplicationRecord\nend\n")
+      end
+    end
+
+    describe "the DSL" do
+      it "renames the block and the prefixed methods" do
+        source = <<~RUBY
+          cm_admin do
+            cm_index do
+              custom_action layout_type: "cm_association_index", action: :cm_index, cm_show: true
+            end
+            cm_show page_title: :name do
+              cm_show_section "Details" do
+              end
+            end
+            cm_new { cm_section "A" do end }
+          end
+        RUBY
+
+        expect(rewrite(source)).to eq(<<~RUBY)
+          catalyst do
+            index do
+              custom_action layout_type: "cm_association_index", action: :cm_index, cm_show: true
+            end
+            show page_title: :name do
+              show_section "Details" do
+              end
+            end
+            new { section "A" do end }
+          end
+        RUBY
+      end
+
+      it "leaves cm_ methods alone in files without an admin block" do
+        expect(rewrite("def cm_index = 1\ncm_index\n")).to eq("def cm_index = 1\ncm_index\n")
+      end
+    end
+
+    describe "paths, layouts and locales" do
+      it "moves cm_admin/ paths but keeps URLs" do
+        source = %(render partial: "cm_admin/main/table"\nredirect_to "/cm_admin/users"\nlayout "cm_admin"\nrequire "cm_admin/testing/rspec"\n)
+
+        expect(rewrite(source)).to eq(
+          %(render partial: "catalyst/main/table"\nredirect_to "/cm_admin/users"\nlayout "catalyst"\nrequire "catalyst/testing/rspec"\n)
+        )
+      end
+
+      it "rewrites templates and assets" do
+        expect(rewrite(%(= render "cm_admin/x"\n= CmRole.count\n), path: "app/views/a.html.slim"))
+          .to eq(%(= render "catalyst/x"\n= Catalyst::Role.count\n))
+        expect(rewrite(%(import "cm_admin/custom";\n), path: "app/javascript/a.js")).to eq(%(import "catalyst/custom";\n))
+        expect(rewrite("//= link_tree ../images/cm_admin\n//= link cm_admin/custom.css\n", path: "app/assets/config/manifest.js"))
+          .to eq("//= link_tree ../images/catalyst\n//= link catalyst/custom.css\n")
+      end
+
+      it "renames the top-level cm_admin key in locale files" do
+        expect(rewrite("en:\n  cm_admin:\n    actions: Actions\n", path: "config/locales/en.yml"))
+          .to eq("en:\n  catalyst:\n    actions: Actions\n")
+      end
+    end
+  end
+
+  describe CmAdmin::Upgrade::Runner do
+    around do |example|
+      Dir.mktmpdir do |dir|
+        @root = Pathname(dir)
+        example.run
+      end
+    end
+
+    def write(path, content)
+      @root.join(path).dirname.mkpath
+      @root.join(path).binwrite(content)
+    end
+
+    let(:runner) { described_class.new(root: @root) }
+
+    before do
+      write("app/models/concerns/cm_admin/blog_post.rb", "module CmAdmin\n  module BlogPost\n    included do\n      cm_admin do\n      end\n    end\n  end\nend\n")
+      write("app/models/blog_post.rb", "class BlogPost < ApplicationRecord\n  include CmAdmin::BlogPost\nend\n")
+      write("app/models/api_token.rb", "class ApiToken < ApplicationRecord\n  include CmAdmin::ApiToken\nend\n")
+      write("app/policies/cm_admin/user_policy.rb", "module CmAdmin\n  class UserPolicy < ApplicationPolicy\n  end\nend\n")
+      write("app/views/cm_admin/blog_post/preview.html.slim", "p Preview\n")
+      write("app/assets/images/cm_admin/logo.png", "\x89PNG".b)
+      write("config/initializers/cm_admin.rb", "CmAdmin.configure do |config|\n  config.included_models = [BlogPost, CmRole]\nend\n")
+      write(".github/workflows/ci.yml", "run: bin/rails cm_admin:verify\n")
+      write("Gemfile", "gem \"cm-admin\"\n")
+    end
+
+    it "plans the moves and edits without writing anything" do
+      output = StringIO.new
+      runner.report(output)
+
+      expect(output.string).to include(
+        "dry run",
+        "app/models/concerns/cm_admin/blog_post.rb -> app/models/concerns/catalyst/admin/blog_post.rb",
+        "app/models/api_token.rb -> app/models/catalyst/api_token.rb",
+        "config/initializers/cm_admin.rb -> config/initializers/catalyst.rb",
+        ".github/workflows/ci.yml:1 runs a cm_admin: rake task",
+        "Gemfile:1 still installs cm-admin"
+      )
+      expect(@root.join("app/models/concerns/cm_admin/blog_post.rb")).to exist
+    end
+
+    it "applies the changes, removes the emptied folders and is idempotent" do
+      runner.apply!
+
+      expect(@root.join("app/models/concerns/catalyst/admin/blog_post.rb").read)
+        .to eq("module Catalyst\n  module Admin::BlogPost\n    included do\n      catalyst do\n      end\n    end\n  end\nend\n")
+      expect(@root.join("app/models/blog_post.rb").read).to include("include Catalyst::Admin::BlogPost")
+      expect(@root.join("app/models/catalyst/api_token.rb").read).to start_with("class Catalyst::ApiToken < ApplicationRecord")
+      expect(@root.join("app/policies/catalyst/user_policy.rb").read).to start_with("module Catalyst\n")
+      expect(@root.join("app/views/catalyst/blog_post/preview.html.slim")).to exist
+      expect(@root.join("config/initializers/catalyst.rb").read).to include("Catalyst.configure", "[BlogPost, Catalyst::Role]")
+      expect(@root.join("app/assets/images/catalyst/logo.png").binread).to eq("\x89PNG".b)
+      expect(Dir.glob("app/**/cm_admin", base: @root)).to be_empty
+
+      expect(described_class.new(root: @root).changes).to be_empty
+    end
+
+    it "does not overwrite a file that already exists at the new path" do
+      write("app/policies/catalyst/user_policy.rb", "# already moved\n")
+
+      expect(runner.flags.map(&:message)).to include("is not moved: app/policies/catalyst/user_policy.rb already exists")
+      runner.apply!
+      expect(@root.join("app/policies/catalyst/user_policy.rb").read).to eq("# already moved\n")
+      expect(@root.join("app/policies/cm_admin/user_policy.rb")).to exist
+    end
+
+    it "upgrades a copy of the feature app into code that still parses" do
+      FileUtils.cp_r(%w[app config lib db].map { |dir| Rails.root.join(dir) }, @root)
+      FileUtils.rm_rf(@root.join("app/assets/builds"))
+
+      described_class.new(root: @root).apply!
+
+      ruby_files = Dir.glob("**/*.rb", base: @root)
+      expect(ruby_files.reject { |path| Prism.parse_success?(@root.join(path).read) }).to be_empty
+      expect(Dir.glob("app/**/cm_admin", base: @root)).to be_empty
+      expect(`grep -rlw CmAdmin #{@root.join("app")} #{@root.join("config")} --include=*.rb`.split).to be_empty
+      expect(described_class.new(root: @root).changes).to be_empty
+    end
+  end
+
+  describe "the rake task" do
+    before do
+      Rails.application.load_tasks unless Rake::Task.task_defined?("catalyst:upgrade")
+      allow(Rails).to receive(:root).and_return(@root)
+    end
+
+    around do |example|
+      Dir.mktmpdir do |dir|
+        @root = Pathname(dir)
+        @root.join("config/initializers").mkpath
+        @root.join("config/initializers/cm_admin.rb").write("CmAdmin.configure { |config| config }\n")
+        example.run
+      end
+    end
+
+    def run_task(env)
+      env.each { |key, value| ENV[key] = value }
+      Rake::Task["catalyst:upgrade"].reenable
+      Rake::Task["catalyst:upgrade"].invoke
+    ensure
+      env.each_key { |key| ENV.delete(key) }
+    end
+
+    it "prints a dry run by default" do
+      expect { run_task({}) }.to output(/dry run.*config\/initializers\/cm_admin\.rb -> config\/initializers\/catalyst\.rb/m).to_stdout
+      expect(@root.join("config/initializers/cm_admin.rb")).to exist
+    end
+
+    it "refuses to apply before the Catalyst engine is installed" do
+      expect { run_task("APPLY" => "1") }.to raise_error(SystemExit).and output(/not installed yet/).to_stderr
+      expect(@root.join("config/initializers/cm_admin.rb")).to exist
+    end
+  end
+end
