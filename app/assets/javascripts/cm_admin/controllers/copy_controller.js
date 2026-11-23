@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import TurndownService from "turndown";
-import { gfm } from "turndown-plugin-gfm";
+import { gfm } from "@joplin/turndown-plugin-gfm";
 
 const turndown = new TurndownService({
   headingStyle: "atx",

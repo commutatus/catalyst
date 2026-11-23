@@ -551,5 +551,40 @@
     "has_breaking_changes": false,
     "has_migrations": false,
     "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+  },
+  {
+    "version": "9.4.2",
+    "date": "2026-11-20",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+  },
+  {
+    "version": "9.5.0",
+    "date": "2026-11-20",
+    "has_breaking_changes": true,
+    "has_migrations": true,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+  },
+  {
+    "version": "9.5.1",
+    "date": "2026-11-20",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+  },
+  {
+    "version": "9.5.2",
+    "date": "2026-11-23",
+    "has_breaking_changes": true,
+    "has_migrations": true,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+  },
+  {
+    "version": "9.5.3",
+    "date": "2026-11-23",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
   }
 ]

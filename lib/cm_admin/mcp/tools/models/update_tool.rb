@@ -21,7 +21,7 @@ module CmAdmin
             end
 
             def perform(args, _server_context)
-              ::CmCurrent.action_type = "default"
+              ::CmCurrent.action_type = "default#{Mcp::AUDIT_MARKER}"
               ::CmCurrent.action_name = "update"
 
               policy_scope = CmAdmin::Authorization.policy_scope(model.name, :update, missing: :none)

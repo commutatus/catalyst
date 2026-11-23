@@ -1,3 +1,5 @@
+require "tsort"
+
 module CmAdmin
   class MigrationChecker
     MIGRATIONS_PATH = File.expand_path("../generators/cm_admin/templates/migrations", __dir__)
@@ -38,7 +40,29 @@ module CmAdmin
             !has_pending_operations?(content, strict: strict)
         end.map { |path| File.basename(path, ".tt") }
 
-        pending.reject { |name| superseded?(name, pending, migrate_dir, strict: strict) }
+        install_order(pending.reject { |name| superseded?(name, pending, migrate_dir, strict: strict) })
+      end
+
+      # Orders templates so each comes after the templates creating the tables
+      # its foreign keys point at; otherwise alphabetical. Without this,
+      # migrate_cm_cron_job_logs would be versioned before migrate_cm_cron_jobs.
+      def install_order(template_names)
+        creators = {}
+        sources = template_names.to_h do |name|
+          path = template_path(name)
+          source = File.exist?(path) ? forward_source(File.read(path)) : ""
+          source.scan(/create_table\s+:(\w+)/) { |(table)| creators[table] ||= name }
+          [name, source]
+        end
+
+        dependencies = sources.to_h do |name, source|
+          [name, foreign_key_tables(source).filter_map { |table| creators[table] }.uniq - [name]]
+        end
+
+        TSort.tsort(
+          ->(&block) { template_names.each(&block) },
+          ->(name, &block) { dependencies.fetch(name, []).each(&block) }
+        )
       end
 
       def template_path(template_name)
@@ -85,6 +109,16 @@ module CmAdmin
 
         Rails.logger.debug("CmAdmin: Error checking superseded migration #{template_name}: #{e.message}")
         false
+      end
+
+      # Tables referenced by `foreign_key: true` (inferred from the reference
+      # name, as Rails does) or `foreign_key: { to_table: ... }`.
+      def foreign_key_tables(source)
+        source.scan(/(?:\.references|add_reference\s+:\w+,)\s+:(\w+)(.*)$/).filter_map do |reference, options|
+          next unless options.include?("foreign_key:")
+
+          options[/to_table:\s*:(\w+)/, 1] || (reference.pluralize if options.match?(/foreign_key:\s*true/))
+        end
       end
 
       # `down` undoes the migration, so its operations always look pending

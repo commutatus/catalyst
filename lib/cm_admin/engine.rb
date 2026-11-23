@@ -170,6 +170,17 @@ module CmAdmin
       CmAdmin::Engine.routes.find_script_name({})
     end
 
+    initializer "cm_admin.mcp_oauth_discovery_routes" do |app|
+      app.routes.prepend do
+        if CmAdmin::Mcp::Oauth.enabled?
+          get "/.well-known/oauth-authorization-server/*path", to: "cm_admin/oauth_metadata#root_authorization_server",
+            format: false
+          get "/.well-known/oauth-protected-resource/*path", to: "cm_admin/oauth_metadata#root_protected_resource",
+            format: false
+        end
+      end
+    end
+
     initializer "cm_admin.sidekiq" do |_app|
       Sidekiq.configure_server do |config|
         config.capsule("cm_admin") do |cap|
@@ -208,12 +219,13 @@ module CmAdmin
       app.config.assets.paths << root.join("app/assets/builds")
       app.config.assets.paths << root.join("vendor/javascript")
       app.config.assets.paths << Lexxy::Engine.root.join("app/assets/stylesheets")
-      app.config.assets.precompile += %w[cm_admin_manifest lexxy.js]
+      app.config.assets.precompile += %w[cm_admin_manifest lexxy.js local-time.es2017-esm.js]
     end
 
     rake_tasks do
       load CmAdmin::Engine.root.join("lib/tasks/cm_admin_css.rake")
       load CmAdmin::Engine.root.join("lib/tasks/cm_admin_deploy_config.rake")
+      load CmAdmin::Engine.root.join("lib/tasks/cm_admin_verify.rake")
     end
 
     initializer "cm_admin.deprecator" do |app|

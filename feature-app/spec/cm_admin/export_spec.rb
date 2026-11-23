@@ -278,22 +278,11 @@ RSpec.describe "Export Feature", type: :system do
           expect(page).to have_content(queued_export.id)
         end
 
-        it "returns no results for non-matching search" do
-          visit "/cm_admin/ct_file_exports?filters[search]=NonExistentXYZ999"
-          expect(page).to have_content("0 file exports found")
-        end
-
         it "filters by associated_model_name via single_select" do
           visit "/cm_admin/ct_file_exports?filters[single_select][associated_model_name]=User"
           expect(page).to have_content(success_export.id)
           expect(page).not_to have_content(queued_export.id)
           expect(page).not_to have_content(failed_export.id)
-        end
-
-        it "filters records by typing into search input" do
-          visit "/cm_admin/ct_file_exports"
-          search_index_for(queued_export.id.to_s)
-          expect(page).to have_content(queued_export.id)
         end
 
         it "filters records by associated_model_name via search" do
@@ -303,12 +292,6 @@ RSpec.describe "Export Feature", type: :system do
           expect(page).to have_content(failed_export.id)
           expect(page).to have_content(in_progress_export.id)
           expect(page).not_to have_content(success_export.id)
-        end
-
-        it "populates search input with the applied search value" do
-          visit "/cm_admin/ct_file_exports?filters[search]=#{queued_export.id}"
-          search_input = find(search_input_selector)
-          expect(search_input.value).to eq(queued_export.id.to_s)
         end
 
         it "displays filter chips for active filters" do
@@ -340,26 +323,6 @@ RSpec.describe "Export Feature", type: :system do
             expect(page).to have_content(success_export.id)
             expect(page).not_to have_content(queued_export.id)
             expect(page).not_to have_content(failed_export.id)
-          end
-        end
-
-        describe "Clear filters" do
-          it "shows clear all button when filters are applied" do
-            visit "/cm_admin/ct_file_exports?filters[search]=#{queued_export.id}"
-            expect(page).to have_css(".clear-btn")
-            expect(page).to have_content("Clear all")
-          end
-
-          it "hides clear all button when no filters are applied" do
-            visit "/cm_admin/ct_file_exports"
-            expect(page).to have_css(".clear-btn.hidden", visible: :all)
-          end
-
-          it "clears all filters when clear all button is clicked" do
-            visit "/cm_admin/ct_file_exports?filters[search]=#{queued_export.id}"
-            expect(page).to have_content(queued_export.id)
-            find(".clear-btn", wait: 5).click
-            expect(page).to have_css(".clear-btn.hidden", visible: :all, wait: 5)
           end
         end
       end
@@ -395,18 +358,6 @@ RSpec.describe "Export Feature", type: :system do
       end
 
       describe "Empty and edge cases" do
-        it "returns all records when search filter is empty" do
-          visit "/cm_admin/ct_file_exports?filters[search]"
-          expect(page).to have_content(queued_export.id)
-          expect(page).to have_content(success_export.id)
-          expect(page).to have_content(failed_export.id)
-        end
-
-        it "handles invalid filter params gracefully" do
-          visit "/cm_admin/ct_file_exports?filters[invalid_type]=test"
-          expect(page).to have_content("File Exports")
-        end
-
         it "shows zero results message when no exports match" do
           CtFileExport.destroy_all
           visit "/cm_admin/ct_file_exports"

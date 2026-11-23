@@ -44,6 +44,7 @@ cm-admin ships Rails generators that create the migrations, initializers and boi
 | `rails generate cm_admin:add_trackable_columns`                | Adds `created_by_id` / `updated_by_id` to models that include `Trackable`   |
 | `rails generate cm_admin:cm_cron_improvements`                 | Adds `notification_emails` to `cm_cron_jobs`                                |
 | `rails generate cm_admin:form_draft`                           | Creates the `ct_form_drafts` table used by progressive forms                |
+| `rails generate cm_admin:add_mcp_oauth`                        | Creates the OAuth tables that let MCP clients sign in without a PAT         |
 
 ## Copying All Pending Migrations
 
@@ -54,6 +55,8 @@ rails cm_admin:install_migrations
 ```
 
 This detects the same pending migrations the development boot warning lists ("The following cm-admin migrations may not be applied") and generates them into `db/migrate` — it does not run `db:migrate`, so you can review the files and apply them yourself. Migrations the app already has a file for are not reported as pending, templates superseded by a later migration (like `create_cm_index_preferences`, whose table `ct_page_view` drops) are left out, and templates that need generator-specific input are skipped with a hint to run their generator instead.
+
+The generated files are versioned so that a migration always runs after the migrations creating the tables its foreign keys point at (for example `create_cm_cron_jobs` before `create_cm_cron_job_logs`). Migrations that add columns to a cm-admin table are only reported once that table exists, so on a fresh app run the task again after `rails db:migrate`.
 
 ---
 
@@ -799,6 +802,30 @@ rails generate cm_admin:form_draft
 **Why you need it:**
 
 Progressive (multi-step) forms store each step's values in `ct_form_drafts`. See [Progressive Forms](../actions/progressive-form.md).
+
+---
+
+### Add MCP OAuth Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:add_mcp_oauth
+```
+
+**What it does:**
+
+- Creates the `create_cm_oauth_tables` migration (`cm_oauth_clients`, `cm_oauth_grants`, `cm_oauth_tokens`)
+- `cm_oauth_clients` holds both registered clients and clients identified by a Client ID Metadata Document, with `metadata_fetched_at` and `metadata_expires_at` tracking when a document was last fetched
+
+**Next steps:**
+
+- Run `rails db:migrate`
+- Set `config.mcp_oauth_enabled = true`
+
+**Why you need it:**
+
+Lets MCP clients such as Claude connect by signing in through the browser. See [MCP Server](../features/mcp-server.md#6-optional-let-clients-sign-in-with-oauth).
 
 ---
 
