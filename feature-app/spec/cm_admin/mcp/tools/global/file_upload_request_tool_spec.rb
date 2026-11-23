@@ -6,6 +6,10 @@ RSpec.describe CmAdmin::Mcp::Tools::Global::FileUploadRequestTool do
   before do
     ActiveStorage::Current.url_options = {host: "www.example.com"}
     CmCurrent.user_permissions = [OpenStruct.new(action_name: "create")]
+    allow(CmAdmin::Authorization).to receive(:load_permissions)
+    allow(::Current).to receive(:user).and_return(
+      FactoryBot.build(:user, cm_role: FactoryBot.build(:cm_role, is_catalyst_ai_enabled: true))
+    )
   end
 
   after do

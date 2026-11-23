@@ -27,12 +27,33 @@ env:
   APP_DOMAIN: pr-${{ github.event.pull_request.number }}.catalyst.platforms.commutatus.com
 
 jobs:
-  deploy:
+  # The event payload predates the test jobs, so the PR may have closed (and been torn down) since.
+  pr-state:
     if: >-
       github.event.action != 'closed' &&
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      open: ${{ steps.state.outputs.open }}
+    steps:
+      - name: Check the PR is still open
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .state)
+          echo "PR #$PR_NUMBER is $state"
+          echo "open=$([ "$state" = open ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: pr-state
+    if: needs.pr-state.outputs.open == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -40,7 +61,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up flyctl
         uses: superfly/flyctl-actions/setup-flyctl@master

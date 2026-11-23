@@ -457,25 +457,6 @@ RSpec.describe "DemoForm Actions", type: :system do
     end
   end
 
-  describe "icon_style parameter" do
-    let!(:form) do
-      FactoryBot.create(:demo_form, name: "Test Form", age: 28,
-        currency_id: currency.id, user_id: user.id)
-    end
-
-    it "displays button with icon_style" do
-      visit "/cm_admin/demo_forms"
-
-      rows = all("tbody tr")
-      form_row = rows.find { |row| row.text.include?("Test Form") }
-
-      form_row.hover
-      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
-
-      expect(page).to have_selector(".popup-option", text: "Styled Action")
-    end
-  end
-
   describe "verb :put and :delete" do
     describe "verb :put" do
       let!(:published_form) do

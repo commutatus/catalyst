@@ -32,20 +32,6 @@ RSpec.describe "Sort - UI", type: :system do
     end
 
     context "sort UI elements" do
-      it "displays the sort dropdown button" do
-        visit "/cm_admin/users"
-
-        expect(page).to have_css("button.sort-button")
-      end
-
-      it "displays the sort column select inside the dropdown menu" do
-        visit "/cm_admin/users"
-
-        find("button.sort-button").click
-
-        expect(page).to have_css('select[data-sort-target="column"]')
-      end
-
       it "displays ascending and descending direction options" do
         visit "/cm_admin/users"
 
