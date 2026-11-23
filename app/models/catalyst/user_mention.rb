@@ -1,5 +1,5 @@
 class Catalyst::UserMention < ApplicationRecord
-  self.table_name = "cm_user_mentions"
+  self.table_name = "ct_user_mentions"
 
   has_paper_trail
 

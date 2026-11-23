@@ -6,9 +6,9 @@ module Catalyst
       source_root File.expand_path("templates", __dir__)
 
       def create_migration
-        generate "migration", "CreateCmRole name:string default_redirect_path:string"
+        generate "migration", "CreateCtRoles name:string default_redirect_path:string"
         generate "migration",
-          "CreateCmPermission action_name:string action_display_name:string ar_model_name:string scope_name:string cm_role:references"
+          "CreateCtPermissions action_name:string action_display_name:string ar_model_name:string scope_name:string ct_role:references"
         rake "db:migrate"
         puts "Created migration"
       end

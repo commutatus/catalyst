@@ -106,14 +106,14 @@ module Catalyst
       end
 
       def constant_name_for(class_name)
-        stored_name_for(class_name).delete(":")
+        kept_name_for(class_name).delete(":")
       end
 
       # Accepts a class name (Catalyst::Role), its underscored path (catalyst/role) or a route name.
-      def stored_name_for(class_name)
+      def kept_name_for(class_name)
         name = class_name.to_s
         name = name.camelize if name.match?(/\A[a-z]/)
-        Catalyst::LegacyNames.stored_name(name).to_s
+        Catalyst::LegacyNames.kept_name(name).to_s
       end
 
       # MCP tools drop the Catalyst:: prefix (role_list) unless a host model already uses that name,
@@ -132,7 +132,7 @@ module Catalyst
       # Rails' naming rules (Billing::Invoice => billing_invoice), from the class name rather than its
       # model_name, which hosts override, for example so STI subclasses share their parent's routes.
       def name_for(class_name)
-        ActiveModel::Name.new(nil, nil, stored_name_for(class_name))
+        ActiveModel::Name.new(nil, nil, kept_name_for(class_name))
       end
     end
 

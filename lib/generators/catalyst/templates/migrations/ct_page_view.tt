@@ -2,7 +2,7 @@ class CreateCtPageViews < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[
   def up
     enable_extension 'citext' unless extension_enabled?('citext')
 
-    drop_table :cm_index_preferences if table_exists?(:cm_index_preferences)
+    drop_table :ct_index_preferences if table_exists?(:ct_index_preferences)
 
     create_table :ct_page_views do |t|
       t.references :owner, polymorphic: true, null: false
@@ -30,7 +30,7 @@ class CreateCtPageViews < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[
   def down
     drop_table :ct_page_views if table_exists?(:ct_page_views)
 
-    create_table :cm_index_preferences do |t|
+    create_table :ct_index_preferences do |t|
       t.bigint :user_id, null: false, index: true
       t.string :ar_model_name, null: false, index: true
       t.string :associated_ar_model_name, index: true

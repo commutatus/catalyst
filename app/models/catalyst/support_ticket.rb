@@ -1,7 +1,7 @@
 require "useragent"
 
 class Catalyst::SupportTicket < ApplicationRecord
-  self.table_name = "cm_support_tickets"
+  self.table_name = "ct_support_tickets"
 
   enum :platform_status, {submitted: 0, in_progress: 1, waiting_for_your_response: 2, resolved: 3, closed: 4}
   enum :bridge_status, {new_ticket: 0, investigating: 1, waiting_for_info: 2, resolved_ticket: 3, done: 4}
@@ -29,7 +29,7 @@ class Catalyst::SupportTicket < ApplicationRecord
   has_many_attached :attachments
   has_many :comments, as: :commentable, dependent: :destroy, class_name: "Catalyst::Comment"
   has_many :cm_support_ticket_employees, dependent: :destroy, class_name: "Catalyst::SupportTicketEmployee",
-    foreign_key: :cm_support_ticket_id
+    foreign_key: :ct_support_ticket_id
   has_many :assignees, through: :cm_support_ticket_employees, source: :employee
   has_many :tasks, dependent: :destroy, foreign_key: :cm_support_ticket_id
 
@@ -43,12 +43,12 @@ class Catalyst::SupportTicket < ApplicationRecord
 
   scope :by_current_user, -> { where(created_by_id: Current.user&.id) }
   scope :assigned_to_employee, lambda {
-    joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: {employee_id: Current.user&.employee_id})
+    joins(:cm_support_ticket_employees).where(ct_support_ticket_employees: {employee_id: Current.user&.employee_id})
   }
   scope :assignee_filter, lambda { |assignee_ids, _condition = nil|
     return all if assignee_ids.blank?
 
-    joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: {employee_id: assignee_ids})
+    joins(:cm_support_ticket_employees).where(ct_support_ticket_employees: {employee_id: assignee_ids})
   }
 
   scope :search_query, lambda { |query|

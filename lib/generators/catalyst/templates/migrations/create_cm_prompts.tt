@@ -1,6 +1,6 @@
 class CreateCmPrompts < ActiveRecord::Migration[<%= ActiveRecord::VERSION::MAJOR %>.<%= ActiveRecord::VERSION::MINOR %>]
   def change
-    create_table :cm_prompts do |t|
+    create_table :ct_prompts do |t|
       t.string :name, null: false
       t.citext :slug, null: false
       t.references :created_by, foreign_key: { to_table: :users }
@@ -9,7 +9,7 @@ class CreateCmPrompts < ActiveRecord::Migration[<%= ActiveRecord::VERSION::MAJOR
       t.timestamps
     end
 
-    add_index :cm_prompts, :name, unique: true
-    add_index :cm_prompts, :slug, unique: true
+    add_index :ct_prompts, :name, unique: true
+    add_index :ct_prompts, :slug, unique: true
   end
 end

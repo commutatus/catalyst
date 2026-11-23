@@ -1,6 +1,6 @@
 class CreateCmPlatformSettings < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
   def change
-    create_table :cm_platform_settings do |t|
+    create_table :ct_platform_settings do |t|
       t.string :name, null: false, unique: true
       t.string :slug, null: false, index: true, unique: true
       t.references :category, foreign_key: { to_table: :constants }

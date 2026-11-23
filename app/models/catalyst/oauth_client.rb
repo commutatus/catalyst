@@ -1,12 +1,12 @@
 class Catalyst::OauthClient < ApplicationRecord
-  self.table_name = "cm_oauth_clients"
+  self.table_name = "ct_oauth_clients"
 
   MAX_REDIRECT_URIS = 10
   MAX_URI_LENGTH = 2000
   LOOPBACK_HOSTS = %w[localhost 127.0.0.1 [::1]].freeze
 
-  has_many :cm_oauth_grants, dependent: :destroy, class_name: "Catalyst::OauthGrant", foreign_key: :cm_oauth_client_id
-  has_many :cm_oauth_tokens, dependent: :destroy, class_name: "Catalyst::OauthToken", foreign_key: :cm_oauth_client_id
+  has_many :cm_oauth_grants, dependent: :destroy, class_name: "Catalyst::OauthGrant", foreign_key: :ct_oauth_client_id
+  has_many :cm_oauth_tokens, dependent: :destroy, class_name: "Catalyst::OauthToken", foreign_key: :ct_oauth_client_id
 
   validates :client_id, presence: true, uniqueness: true
   validates :client_name, length: {maximum: 255}

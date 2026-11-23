@@ -30,12 +30,12 @@ module Catalyst
 
         migration_name = MigrationChecker.migration_name_for(source)
         unless migration_name
-          warn "cm_admin: skipping #{template_name} - no migration class found in the template."
+          warn "catalyst: skipping #{template_name} - no migration class found in the template."
           return
         end
 
         if MigrationChecker.migration_file_exists?(migrate_dir, migration_name)
-          puts "cm_admin: #{migration_name} already exists in db/migrate, skipping."
+          puts "catalyst: #{migration_name} already exists in db/migrate, skipping."
           return
         end
 
@@ -50,8 +50,8 @@ module Catalyst
 
       def render(template_name)
         if GENERATOR_ONLY_TEMPLATES.include?(template_name)
-          warn "cm_admin: skipping #{template_name} - it needs generator context. " \
-               "Run `rails generate cm_admin:#{template_name}` instead."
+          warn "catalyst: skipping #{template_name} - it needs generator context. " \
+               "Run `rails generate catalyst:#{template_name}` instead."
           return
         end
 

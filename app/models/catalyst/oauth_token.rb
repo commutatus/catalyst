@@ -1,11 +1,11 @@
 class Catalyst::OauthToken < ApplicationRecord
-  self.table_name = "cm_oauth_tokens"
+  self.table_name = "ct_oauth_tokens"
 
   ACCESS_TOKEN_TTL = 1.hour
   REFRESH_TOKEN_TTL = 30.days
 
-  belongs_to :cm_oauth_client, class_name: "Catalyst::OauthClient"
-  belongs_to :cm_oauth_grant, class_name: "Catalyst::OauthGrant"
+  belongs_to :cm_oauth_client, class_name: "Catalyst::OauthClient", foreign_key: :ct_oauth_client_id
+  belongs_to :cm_oauth_grant, class_name: "Catalyst::OauthGrant", foreign_key: :ct_oauth_grant_id
   belongs_to :user, class_name: Catalyst.config.user_class.to_s
 
   scope :live, -> { where(revoked_at: nil) }

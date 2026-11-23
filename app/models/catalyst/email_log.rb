@@ -1,5 +1,5 @@
 class Catalyst::EmailLog < ApplicationRecord
-  self.table_name = "cm_email_logs"
+  self.table_name = "ct_email_logs"
 
   Recipient = Struct.new(:email, :recipient_type, :status, :processed_at, :delivered_at, :first_opened_at, :last_opened_at, :failed_at)
   RecipientEngagement = Struct.new(:email, :recipient_type, :status, :processed_at, :delivered_at,
