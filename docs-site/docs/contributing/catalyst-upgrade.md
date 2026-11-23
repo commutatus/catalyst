@@ -21,6 +21,17 @@ APPLY=1 bin/rails catalyst:upgrade   # writes the changes
 `APPLY=1` refuses to run with uncommitted changes, so the result can be reviewed and undone with git, and
 refuses to run until the Catalyst engine is installed. `FORCE=1` skips both checks.
 
+## Upgrading a host app
+
+1. Switch the Gemfile to `gem "catalyst"` in a `source` block for the private gem server, and `bundle install`.
+2. Run `bin/rails catalyst:upgrade`, then `APPLY=1 bin/rails catalyst:upgrade`, and change by hand what it lists.
+3. Run `bin/rails catalyst:install_migrations` and `bin/rails db:migrate`. `RenameCmTablesToCatalyst` renames the
+   engine's tables (`cm_roles` → `ct_roles`) and the columns named after them (`cm_role_id` → `ct_role_id`;
+   `users.cm_role_id` keeps its name), rewrites stored class names (`CmRole` → `Catalyst::Role`), and on
+   PostgreSQL leaves views under the old table names so servers still on the previous release keep working
+   during a rolling deploy.
+4. Deploy, then run `bin/rails catalyst:backfill_class_names` for rows those servers wrote in the meantime.
+
 ## What it changes
 
 | Step                                                                                                                                                                         | Example                                                                                                   |
@@ -36,6 +47,7 @@ refuses to run until the Catalyst engine is installed. `FORCE=1` skips both chec
 | Renames `CmAdmin`                                                                                                                                                            | `CmAdmin.configure` → `Catalyst.configure`                                                                |
 | Renames the DSL in files with a `cm_admin` block                                                                                                                             | `cm_admin do` → `catalyst do`, `cm_section` → `section`                                                   |
 | Renames `cm_admin/` paths, layouts and the top-level locale key                                                                                                              | `"cm_admin/custom"` → `"catalyst/custom"`, `layout "cm_admin"` → `layout "catalyst"`                      |
+| Renames engine table names in SQL strings and nested `where`/`joins` hashes                                                                                                  | `where(cm_roles: {...})` → `where(ct_roles: {...})`, `"cm_roles.name"` → `"ct_roles.name"`                |
 | Renames the spec helpers, the hooks hosts define for them, shared examples and metadata, in `spec/` and `test/` only | `cm_admin_sign_in` → `catalyst_sign_in`, `"cm_admin pages render"` → `"catalyst pages render"` |
 | Renames calls to the engine's route proxy, and lookups of the renamed locale key | `cm_admin.cm_index_user_path` → `catalyst.cm_index_user_path`, `t("cm_admin.back")` → `t("catalyst.back")` |
 | Renames the action notification | `"action.cm_admin"` → `"action.catalyst"` |
@@ -46,7 +58,7 @@ not changed.
 
 It lists for a person to change: `cm_admin:` rake tasks in CI or scripts, the Gemfile entry, remaining
 `CmAdmin` references (for example in JavaScript), files that define one of the plain names inside another
-module (`Auth::OtpRequest`), associations to an engine model whose options continue on the next line, Ruby files that no longer parse, and files whose new path is already taken.
+module (`Auth::OtpRequest`), associations to an engine model whose options continue on the next line, strings that are exactly an old table name (a table or a route key), Ruby files that no longer parse, and files whose new path is already taken.
 
 ## Names the rename must use
 

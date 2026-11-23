@@ -184,6 +184,25 @@ end
 ")
       end
 
+      it "renames engine table names in SQL strings and where hashes, but not associations or URLs" do
+        source = <<~RUBY
+          scope :admins, -> { joins(:cm_role).where(cm_roles: {name: "Admin"}) }
+          def by_role = joins(:cm_role).group("cm_roles.name")
+          def raw = execute("SELECT * FROM cm_permissions JOIN cm_roles ON cm_roles.id = cm_role_id")
+          def roles = cm_roles.where(active: true)
+          def url = "/cm_admin/cm_roles/1"
+        RUBY
+
+        expect(rewrite(source)).to eq(<<~RUBY)
+          scope :admins, -> { joins(:cm_role).where(ct_roles: {name: "Admin"}) }
+          def by_role = joins(:cm_role).group("ct_roles.name")
+          def raw = execute("SELECT * FROM ct_permissions JOIN ct_roles ON ct_roles.id = cm_role_id")
+          def roles = cm_roles.where(active: true)
+          def url = "/cm_admin/cm_roles/1"
+        RUBY
+        expect(rewriter.bare_table_names(%(truncate("cm_roles")\nlink("/cm_admin/cm_roles")\n))).to eq([[1, "cm_roles"]])
+      end
+
       it "renames a host override of an engine model" do
         expect(rewrite("class ApiToken < ApplicationRecord\nend\n")).to eq("class Catalyst::ApiToken < ApplicationRecord\nend\n")
       end
