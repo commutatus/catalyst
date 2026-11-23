@@ -22,8 +22,6 @@ That is the whole setup. Every request spec now has the cm-admin helpers and mat
 
 Put the line in `rails_helper.rb`, not in a spec file. The helpers only reach specs that are loaded after it, and cm-admin warns if it is loaded too late.
 
-Request specs render real pages, so cm-admin's CSS has to be built first. `bin/rails test:prepare` (and `bin/rails spec`) builds it; if your CI calls `rspec` directly, run `bin/rails test:prepare` before it.
-
 ## 2. Add the spec
 
 ```ruby
@@ -69,11 +67,7 @@ Name each factory after its model, and make `FactoryBot.create(:invoice)` work w
 
 `skip` and `only` take model names, page ids and regular expressions. Naming a dashboard also covers its widgets.
 
-## Spec helpers (experimental)
-
-:::caution Experimental
-The helpers below are new and may change in a minor release.
-:::
+## Spec helpers
 
 In any request spec you pass names from the `cm_admin` block; the helpers work out paths and permissions.
 
@@ -354,13 +348,6 @@ end
 | `list_records`, `include_records`, `list_count`, `have_column` | On an association tab, the same matchers as for an index.                |
 
 `cm_admin_show(invoice, tab: :payments, as: accountant)` opens the page as that user. An undeclared field, tab or column raises an `ArgumentError`.
-
-## What to test by hand
-
-- **Filter scopes:** `"cm_admin filters"` checks they run; assert what they return with `cm_admin_index` or by calling the scope as cm-admin does, `Invoice.issued_between("2026-03-01 to 2026-03-31")`.
-- **Custom actions:** keep the block to a service call and test the service; use `cm_admin_run` for the wiring and the outcome.
-- **Roles:** only where roles see different things. Declare them with `"cm_admin access"`.
-- Models, jobs, mailers and GraphQL get ordinary specs. Don't test cm-admin's own UI.
 
 ## Related
 
