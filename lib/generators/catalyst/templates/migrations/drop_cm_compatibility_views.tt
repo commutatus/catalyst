@@ -1,0 +1,32 @@
+class DropCmCompatibilityViews < ActiveRecord::Migration[<%= ActiveRecord::VERSION::MAJOR %>.<%= ActiveRecord::VERSION::MINOR %>]
+  def up
+    drop_compatibility_view :cm_comments
+    drop_compatibility_view :cm_cron_job_logs
+    drop_compatibility_view :cm_cron_jobs
+    drop_compatibility_view :cm_email_logs
+    drop_compatibility_view :cm_index_preferences
+    drop_compatibility_view :cm_notifiables
+    drop_compatibility_view :cm_oauth_clients
+    drop_compatibility_view :cm_oauth_grants
+    drop_compatibility_view :cm_oauth_tokens
+    drop_compatibility_view :cm_permissions
+    drop_compatibility_view :cm_platform_settings
+    drop_compatibility_view :cm_prompts
+    drop_compatibility_view :cm_roles
+    drop_compatibility_view :cm_roles_ct_user_groups
+    drop_compatibility_view :cm_support_ticket_employees
+    drop_compatibility_view :cm_support_tickets
+    drop_compatibility_view :cm_user_mentions
+    drop_compatibility_view :cm_webhook_events
+  end
+
+  def down
+    Catalyst::CompatibilityViews.create(connection)
+  end
+
+  private
+
+  def drop_compatibility_view(name)
+    execute "DROP VIEW #{connection.quote_table_name(name)}" if connection.view_exists?(name)
+  end
+end

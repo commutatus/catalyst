@@ -31,6 +31,8 @@ refuses to run until the Catalyst engine is installed. `FORCE=1` skips both chec
    PostgreSQL leaves views under the old table names so servers still on the previous release keep working
    during a rolling deploy.
 4. Deploy, then run `bin/rails catalyst:backfill_class_names` for rows those servers wrote in the meantime.
+5. On Catalyst 11, `bin/rails catalyst:install_migrations` offers `DropCmCompatibilityViews`, which drops those
+   views. Raw SQL or reporting tools that still read the `cm_` names must move to the `ct_` names first.
 
 ## What it changes
 

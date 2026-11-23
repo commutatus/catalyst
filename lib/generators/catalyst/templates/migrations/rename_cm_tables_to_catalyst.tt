@@ -37,11 +37,11 @@ class RenameCmTablesToCatalyst < ActiveRecord::Migration[<%= ActiveRecord::VERSI
     end
     renamed_tables.each_value { |table| rename_indexes(table) }
     Catalyst::ClassNameBackfill.run(connection)
-    create_compatibility_views if postgresql?
+    Catalyst::CompatibilityViews.create(connection)
   end
 
   def down
-    drop_compatibility_views if postgresql?
+    Catalyst::CompatibilityViews.drop(connection)
     Catalyst::ClassNameBackfill.run(connection, Catalyst::Upgrade::Names::MODELS.invert)
     COLUMNS.each do |table, columns|
       columns.each do |old_column, new_column|
@@ -86,37 +86,5 @@ class RenameCmTablesToCatalyst < ActiveRecord::Migration[<%= ActiveRecord::VERSI
 
   def index_name_renames
     (renamed_tables.to_a + COLUMNS.values.flat_map(&:to_a)).map { |old, new| [old.to_s, new.to_s] }.uniq.sort_by { |old, _| -old.length }
-  end
-
-  # Views under the old names keep servers still running the previous release working during a rolling
-  # deploy. A view has no column defaults of its own, so they are copied from the table.
-  def create_compatibility_views
-    renamed_tables.each do |old_table, new_table|
-      next if !table_exists?(new_table) || connection.view_exists?(old_table) || table_exists?(old_table)
-
-      renamed_columns = COLUMNS.fetch(new_table, {}).invert
-      columns = connection.columns(new_table)
-      select_list = columns.map do |column|
-        old_column = renamed_columns[column.name.to_sym]
-        old_column ? "#{connection.quote_column_name(column.name)} AS #{connection.quote_column_name(old_column)}" : connection.quote_column_name(column.name)
-      end
-      execute "CREATE VIEW #{connection.quote_table_name(old_table)} AS SELECT #{select_list.join(", ")} FROM #{connection.quote_table_name(new_table)}"
-
-      columns.each do |column|
-        next if column.name == "id" || (column.default.nil? && column.default_function.nil?)
-
-        default = column.default_function || connection.quote(column.default)
-        view_column = renamed_columns[column.name.to_sym] || column.name
-        execute "ALTER VIEW #{connection.quote_table_name(old_table)} ALTER COLUMN #{connection.quote_column_name(view_column)} SET DEFAULT #{default}"
-      end
-    end
-  end
-
-  def drop_compatibility_views
-    renamed_tables.each_key { |old_table| execute "DROP VIEW IF EXISTS #{connection.quote_table_name(old_table)}" }
-  end
-
-  def postgresql?
-    connection.adapter_name.match?(/postg/i)
   end
 end

@@ -23,6 +23,12 @@ module Catalyst
     # Runs before every other pending engine migration, which name tables by their Catalyst names.
     RENAME_TEMPLATE = "rename_cm_tables_to_catalyst"
 
+    # Templates that are only offered from a Catalyst version on. The compatibility views must outlive
+    # every server still running a release from before the table rename.
+    AVAILABLE_FROM = {
+      "drop_cm_compatibility_views" => "11.0.0"
+    }.freeze
+
     # Output tables of each superseder — their presence means it already ran,
     # so the superseded template stays excluded even without a migration file.
     SUPERSEDER_TABLES = {
@@ -96,7 +102,12 @@ module Catalyst
       private
 
       def template_paths
-        Dir.glob(File.join(MIGRATIONS_PATH, "*.tt")).sort
+        Dir.glob(File.join(MIGRATIONS_PATH, "*.tt")).sort.select { |path| available?(File.basename(path, ".tt")) }
+      end
+
+      def available?(template_name)
+        version = AVAILABLE_FROM[template_name]
+        version.nil? || Gem::Version.new(Catalyst::VERSION) >= Gem::Version.new(version)
       end
 
       def has_pending_operations?(content, strict:)
@@ -146,7 +157,8 @@ module Catalyst
         add_index_with_name: {regex: /add_index\s+:(\w+),\s*\[.*?\].*?name:\s*:(\w+)/m, keys: %i[table index_name]},
         rename_column: {regex: /rename_column\s+:(\w+),\s+:(\w+),\s+:(\w+)/, keys: %i[table old_column new_column]},
         remove_column: {regex: /remove_column\s+:(\w+),\s+:(\w+)/, keys: %i[table column]},
-        add_reference: {regex: /add_reference\s+:(\w+),\s+:(\w+)/, keys: %i[table reference]}
+        add_reference: {regex: /add_reference\s+:(\w+),\s+:(\w+)/, keys: %i[table reference]},
+        drop_compatibility_view: {regex: /drop_compatibility_view\s+:(\w+)/, keys: [:view]}
       }.freeze
 
       def parse_migration_operations(content)
@@ -171,7 +183,8 @@ module Catalyst
         add_index_with_name: ->(op) { table_exists?(op[:table]) && !index_exists_by_name?(op[:table], op[:index_name]) },
         rename_column: ->(op) { table_exists?(op[:table]) && column_exists?(op[:table], op[:old_column]) && !column_exists?(op[:table], op[:new_column]) },
         remove_column: ->(op) { table_exists?(op[:table]) && column_exists?(op[:table], op[:column]) },
-        add_reference: ->(op) { table_exists?(op[:table]) && !column_exists?(op[:table], "#{op[:reference]}_id") }
+        add_reference: ->(op) { table_exists?(op[:table]) && !column_exists?(op[:table], "#{op[:reference]}_id") },
+        drop_compatibility_view: ->(op) { ActiveRecord::Base.connection.view_exists?(op[:view]) }
       }.freeze
 
       # strict is true for `rails catalyst:install_migrations` and false for the

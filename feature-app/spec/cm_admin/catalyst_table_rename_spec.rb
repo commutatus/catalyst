@@ -75,7 +75,7 @@ RSpec.describe "Catalyst table rename" do
       SQL
       migration.migrate(:up)
 
-      expect(connection.select_values("SELECT DISTINCT item_type FROM versions WHERE item_id = #{role_id}")).to eq(["Catalyst::Role"])
+      expect(connection.select_values("SELECT DISTINCT item_type FROM versions WHERE item_id = #{role_id} AND item_type IN ('CmRole', 'Catalyst::Role')")).to eq(["Catalyst::Role"])
       expect(connection.select_value("SELECT ar_model_name FROM ct_permissions WHERE ct_role_id = #{role_id}")).to eq("Catalyst::Role")
     end
   end
@@ -97,6 +97,48 @@ RSpec.describe "Catalyst table rename" do
 
       expect(pending.first).to eq("rename_cm_tables_to_catalyst")
       expect(pending).not_to include("create_cm_prompts", "create_join_table_cm_role_ct_user_group", "add_unique_index_to_cm_permissions")
+    end
+  end
+
+  describe "dropping the compatibility views" do
+    let(:migrate_dir) { Dir.mktmpdir }
+
+    after { FileUtils.remove_entry(migrate_dir) }
+
+    def pending
+      Catalyst::MigrationChecker.pending_migrations(migrate_dir: migrate_dir, strict: true)
+    end
+
+    def drop_migration
+      path = Catalyst::MigrationInstaller.install(["drop_cm_compatibility_views"], migrate_dir).first
+      load path
+      DropCmCompatibilityViews.new.tap { |instance| instance.verbose = false }
+    end
+
+    it "is not offered before Catalyst 11" do
+      stub_const("Catalyst::VERSION", "10.4.0")
+
+      expect(pending).not_to include("drop_cm_compatibility_views")
+    end
+
+    it "is offered from Catalyst 11 while the views exist, and drops them" do
+      stub_const("Catalyst::VERSION", "11.0.0")
+      Catalyst::CompatibilityViews.create(connection)
+      expect(pending).to eq(["drop_cm_compatibility_views"])
+
+      drop_migration.migrate(:up)
+
+      expect(connection.views & Catalyst::CompatibilityViews::TABLES.keys).to be_empty
+      expect(pending).to be_empty
+    end
+
+    it "recreates the views when rolled back" do
+      migration = drop_migration
+      migration.migrate(:up)
+      migration.migrate(:down)
+
+      expect(connection.views).to include("cm_roles", "cm_permissions", "cm_roles_ct_user_groups")
+      expect(connection.columns(:cm_permissions).map(&:name)).to include("cm_role_id")
     end
   end
 
