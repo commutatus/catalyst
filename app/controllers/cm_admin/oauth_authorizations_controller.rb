@@ -1,5 +1,7 @@
 module CmAdmin
   class OauthAuthorizationsController < ApplicationController
+    include CmAdmin::McpOauthAvailability
+
     layout "cm_session"
     helper CmAdmin::ViewHelpers
 

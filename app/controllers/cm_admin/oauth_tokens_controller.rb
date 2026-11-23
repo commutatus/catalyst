@@ -1,5 +1,7 @@
 module CmAdmin
   class OauthTokensController < ::ActionController::API
+    include CmAdmin::McpOauthAvailability
+
     wrap_parameters false
 
     rate_limit to: 300, within: 1.minute

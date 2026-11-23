@@ -1,5 +1,7 @@
 module CmAdmin
   class OauthMetadataController < ::ActionController::API
+    include CmAdmin::McpOauthAvailability
+
     before_action :ensure_engine_path, only: %i[root_protected_resource root_authorization_server]
 
     def protected_resource

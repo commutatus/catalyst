@@ -821,7 +821,6 @@ rails generate cm_admin:add_mcp_oauth
 **Next steps:**
 
 - Run `rails db:migrate`
-- Set `config.mcp_oauth_enabled = true`
 
 **Why you need it:**
 

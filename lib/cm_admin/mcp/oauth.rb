@@ -9,6 +9,23 @@ module CmAdmin
         CmAdmin.config.mcp_enabled && CmAdmin.config.mcp_oauth_enabled
       end
 
+      def available?
+        return false unless enabled?
+        return true if tables_present?
+
+        unless @missing_tables_logged
+          @missing_tables_logged = true
+          Rails.logger.warn("[cm_admin] MCP OAuth is off until its tables exist: run `rails generate cm_admin:add_mcp_oauth` and `rails db:migrate`, or set `config.mcp_oauth_enabled = false`.")
+        end
+        false
+      end
+
+      def tables_present?
+        [CmOauthClient, CmOauthGrant, CmOauthToken].all?(&:table_exists?)
+      rescue ActiveRecord::ActiveRecordError
+        false
+      end
+
       def client_metadata_documents_enabled?
         CmAdmin.config.mcp_oauth_client_metadata_documents
       end

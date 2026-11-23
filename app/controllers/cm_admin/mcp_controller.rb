@@ -46,7 +46,7 @@ module CmAdmin
     end
 
     def oauth_access_token(token)
-      return unless CmAdmin::Mcp::Oauth.enabled?
+      return unless CmAdmin::Mcp::Oauth.available?
 
       oauth_token = ::CmOauthToken.find_live_access_token(token)
       return unless oauth_token && CmAdmin::Mcp::Oauth.resource_matches?(oauth_token.resource, request.base_url)
@@ -62,7 +62,7 @@ module CmAdmin
     end
 
     def unauthorized(message, invalid_token: false)
-      if CmAdmin::Mcp::Oauth.enabled?
+      if CmAdmin::Mcp::Oauth.available?
         challenge = %(Bearer resource_metadata="#{CmAdmin::Mcp::Oauth.protected_resource_metadata_url(request.base_url)}")
         challenge += %(, scope="#{CmAdmin::Mcp::Oauth::SCOPE}")
         challenge += %(, error="invalid_token") if invalid_token

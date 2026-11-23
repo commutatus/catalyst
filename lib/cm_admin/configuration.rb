@@ -29,7 +29,7 @@ module CmAdmin
       @display_datetime_format = "M d, Y, h:i K"
       @global_search_models = []
       @mcp_enabled = false
-      @mcp_oauth_enabled = false
+      @mcp_oauth_enabled = true
       @mcp_oauth_client_metadata_documents = true
       @mcp_system_prompt = nil
       @layout_css_files = []
