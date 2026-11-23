@@ -161,14 +161,24 @@ RSpec.describe CmAdmin::Authorization do
     end
 
     describe ".policy_scope" do
-      it "resolves the scope once per request" do
+      it "resolves the scope once per request and spawns a fresh relation per caller" do
         allow(CmAdmin::DemoFormPolicyIndexScope).to receive(:new).and_call_original
 
         first = described_class.policy_scope("DemoForm", :index)
         second = described_class.policy_scope("DemoForm", :index)
 
         expect(CmAdmin::DemoFormPolicyIndexScope).to have_received(:new).once
-        expect(second).to equal(first)
+        expect(second).not_to equal(first)
+        expect(second.to_sql).to eq(first.to_sql)
+      end
+
+      it "does not share loaded records between callers" do
+        FactoryBot.create(:demo_form)
+
+        first = described_class.policy_scope("DemoForm", :index)
+        first.to_a
+
+        expect(described_class.policy_scope("DemoForm", :index)).not_to be_loaded
       end
 
       it "never caches a scope built on an explicit relation" do

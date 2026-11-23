@@ -18,7 +18,15 @@ RSpec.describe "History page helpers" do
       queries = count_queries { users = helper.history_whodunnit_users(versions) }
 
       expect(queries.size).to eq(1)
-      expect(users[user.id]).to eq(user)
+      expect(users[user.id.to_s]).to eq(user)
+    end
+
+    it "looks up users by the string whodunnit stored on versions" do
+      users = helper.history_whodunnit_users(versions)
+
+      versions.select(&:whodunnit).each do |version|
+        expect(users[version.whodunnit.to_s]).to eq(user)
+      end
     end
   end
 

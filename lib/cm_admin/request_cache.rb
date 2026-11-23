@@ -2,6 +2,11 @@ module CmAdmin
   # Caches authorization lookups repeated across a request (sidebar, navbar, row menus).
   # Stored in CmCurrent so values die with the request; keys include the user id.
   # CmAdmin::Authorization.load_permissions calls .clear since all buckets derive from loaded permissions.
+  #
+  # policy_checks answers are keyed by model/record/action, not by record state, so a
+  # state-dependent policy (e.g. approve? checked after an update re-rendered in the same
+  # request) can return a stale answer. Call CmAdmin::RequestCache.clear after in-request
+  # writes that policies depend on.
   module RequestCache
     BUCKETS = {
       permissions_by_action: "CmPermission rows grouped by [model, action]; avoids a find_by per permission check",

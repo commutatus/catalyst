@@ -92,7 +92,7 @@ module CmAdmin
 
     def history_whodunnit_users(versions)
       user_ids = versions.filter_map(&:whodunnit).uniq
-      CmAdmin.config.user_class.where(id: user_ids).index_by(&:id)
+      CmAdmin.config.user_class.where(id: user_ids).index_by { |user| user.id.to_s }
     end
 
     def preload_history_items(versions)

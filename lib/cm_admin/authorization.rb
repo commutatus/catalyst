@@ -62,9 +62,13 @@ module CmAdmin
       def policy_scope(model_name, action_name, relation = nil, missing: :raise)
         return resolve_policy_scope(model_name, action_name, relation, missing) if relation
 
-        CmAdmin::RequestCache.fetch(:policy_scopes, [model_name.to_s, action_name.to_s, missing]) do
+        scoped = CmAdmin::RequestCache.fetch(:policy_scopes, [model_name.to_s, action_name.to_s, missing]) do
           resolve_policy_scope(model_name, action_name, nil, missing)
         end
+        # spawn hands each caller its own relation, so records loaded (or
+        # mutations chained) by one caller never leak into the next caller's
+        # scope within the same request.
+        scoped.respond_to?(:spawn) ? scoped.spawn : scoped
       end
 
       def authorize!(model_name, record, action_name, missing: :allow)
@@ -184,6 +188,9 @@ module CmAdmin
       def collection_action_in_scope?(model_name, action_name)
         CmAdmin::RequestCache.fetch(:collection_action_in_scope, [model_name.to_s, action_name.to_s]) do
           scoped_model = policy_scope(model_name, action_name)
+          # An unconstrained scope answers without a query, so collection
+          # actions (New, Export…) stay visible even on an empty table;
+          # constrained scopes still hide them when no record matches.
           unconstrained_scope?(scoped_model) || scoped_model.exists?
         end
       end

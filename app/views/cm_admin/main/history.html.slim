@@ -18,7 +18,7 @@
             - item = version.item
             li.history-item
               .d-inline-flex.flex-wrap.mb-3
-                - whodunnit_user = whodunnit_users[version.whodunnit.to_i]
+                - whodunnit_user = whodunnit_users[version.whodunnit.to_s]
                 span.fw-bold.me-1 = whodunnit_user.present? ? whodunnit_user.full_name : "System User"
                 span.me-1 = version.event == 'update' ? 'updated' : 'created'
                 span.me-1 the

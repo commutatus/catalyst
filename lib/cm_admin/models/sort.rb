@@ -138,7 +138,11 @@ module CmAdmin
         end
 
         def jsonb_cast_node(jsonb_attribute, key, datatype)
-          extracted = Arel::Nodes::InfixOperation.new(:"->>", jsonb_attribute, Arel::Nodes.build_quoted(key))
+          # Grouping parenthesizes the extraction: without it `::` binds tighter
+          # than `->>`, so Postgres would cast the key literal, not the value.
+          extracted = Arel::Nodes::Grouping.new(
+            Arel::Nodes::InfixOperation.new(:"->>", jsonb_attribute, Arel::Nodes.build_quoted(key))
+          )
           Arel::Nodes::InfixOperation.new(:"::", extracted, Arel::Nodes::SqlLiteral.new(CAST_DATATYPES.fetch(datatype)))
         end
 
@@ -146,7 +150,8 @@ module CmAdmin
           return unless cm_model.ar_model.column_for_attribute(column_name).present?
 
           cm_model.ar_model.columns.find do |column|
-            column.type == :jsonb && cm_model.ar_model.store_accessor(column.name.to_sym)&.include?(column_name.to_sym)
+            column.type == :jsonb &&
+              cm_model.ar_model.store_accessor(column.name.to_sym)&.any? { |key| key.to_s == column_name.to_s }
           end&.name
         end
 

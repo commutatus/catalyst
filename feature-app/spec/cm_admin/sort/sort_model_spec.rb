@@ -95,4 +95,40 @@ RSpec.describe CmAdmin::Models::Sort do
       expect(sorted).to eq([low, high, childless])
     end
   end
+
+  describe ".sort_records for jsonb columns" do
+    let(:cm_model) { CmAdmin::Model.find_by(name: "LeaveRequest") }
+    let(:user) { FactoryBot.create(:user) }
+    let(:leave_type) { FactoryBot.create(:leave_type) }
+
+    before do
+      FactoryBot.create(:employee_leave_balance, user:, leave_type:, total_credited: 20)
+    end
+
+    it "casts the extracted value, not the key" do
+      sorted = described_class.sort_records(
+        cm_model:, records: LeaveRequest.all,
+        sort: described_class.new(column: "approved_by"), direction: "asc", datatype: "INTEGER"
+      )
+
+      expect(sorted.to_sql).to include(
+        %(("leave_requests"."status_change_log" ->> 'approved_by') :: INTEGER)
+      )
+    end
+
+    it "orders by a typed jsonb key" do
+      low = FactoryBot.create(:leave_request, user:, leave_type:)
+      high = FactoryBot.create(:leave_request, user:, leave_type:, start_date: low.start_date + 7.days)
+      unapproved = FactoryBot.create(:leave_request, user:, leave_type:, start_date: low.start_date + 14.days)
+      low.update_column(:status_change_log, {"approved_by" => 10})
+      high.update_column(:status_change_log, {"approved_by" => 20})
+
+      sorted = described_class.sort_records(
+        cm_model:, records: LeaveRequest.where(id: [low.id, high.id, unapproved.id]),
+        sort: described_class.new(column: "approved_by"), direction: "asc", datatype: "INTEGER"
+      ).to_a
+
+      expect(sorted).to eq([low, high, unapproved])
+    end
+  end
 end

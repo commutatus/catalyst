@@ -159,11 +159,14 @@ module CmAdmin
           # Searching across associations used to force `SELECT DISTINCT table.*`
           # on the outer query — a matched_id subquery keeps the same rows
           # (a record matches iff any joined row matches) without the dedup.
+          # left_joins keeps the old match semantics: a record whose own column
+          # matches still shows up even when it has no associated row.
           associations_hash = filter.db_column_name.reverse.find { |x| x.is_a?(Hash) }
           if associations_hash.present?
-            matched_ids = records.joins(associations_hash.keys)
+            matched_ids = records.left_joins(associations_hash.keys)
               .where(where_sql, *binds)
-              .select(records.klass.arel_table[records.klass.primary_key])
+              .unscope(:order)
+              .reselect(records.klass.arel_table[records.klass.primary_key])
             return records.where(records.klass.primary_key => matched_ids)
           end
 
