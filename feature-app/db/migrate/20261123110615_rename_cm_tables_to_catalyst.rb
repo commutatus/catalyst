@@ -1,5 +1,4 @@
 class RenameCmTablesToCatalyst < ActiveRecord::Migration[8.0]
-  # Renamed engine columns, by their new table.
   COLUMNS = {
     ct_permissions: {cm_role_id: :ct_role_id},
     ct_roles_user_groups: {cm_role_id: :ct_role_id},
