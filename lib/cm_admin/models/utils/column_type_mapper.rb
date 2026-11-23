@@ -31,9 +31,9 @@ module CmAdmin
           decimal: :decimal,
           boolean: :switch,
           date: :date,
-          datetime: :date_time,
-          time: :date_time,
-          timestamp: :date_time
+          datetime: :datetime,
+          time: :datetime,
+          timestamp: :datetime
         }.freeze
 
         class_methods do

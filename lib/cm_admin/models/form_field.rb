@@ -15,7 +15,7 @@ module CmAdmin
       attr_writer :fetch_config
 
       VALID_INPUT_TYPES = %i[
-        integer decimal string single_select multi_select date date_time text phone switch custom_single_select
+        integer decimal string single_select multi_select date datetime text phone switch custom_single_select
         checkbox_group single_file_upload multi_file_upload hidden rich_text check_box radio_button custom_string
         custom_date radio_button_group color_picker email
       ].freeze
@@ -72,7 +72,7 @@ module CmAdmin
         return unless placeholder.nil?
 
         default_placeholder = case input_type&.to_sym
-        when :single_select, :multi_select, :date, :date_time
+        when :single_select, :multi_select, :date, :datetime
           "Select #{humanized_field_value(field_name)}"
         else
           "Enter #{humanized_field_value(field_name)}"

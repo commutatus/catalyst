@@ -4,7 +4,7 @@ module CmAdmin
       SELECT_INPUT_TYPES = %i[single_select multi_select].freeze
       MULTI_VALUE_FORM_INPUT_TYPES = %i[multi_select checkbox_group].freeze
       FORM_INPUT_COLUMN_TYPES = {
-        integer: :integer, decimal: :decimal, switch: :boolean, check_box: :boolean, date: :date, date_time: :datetime
+        integer: :integer, decimal: :decimal, switch: :boolean, check_box: :boolean, date: :date, datetime: :datetime
       }.freeze
 
       class << self

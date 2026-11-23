@@ -219,8 +219,8 @@ cm_new page_title: 'Add Event' do
   step 'Schedule' do
     row do
       cm_section 'Timing', col_size: 6 do
-        form_field :starts_at, input_type: :date_time
-        form_field :ends_at, input_type: :date_time
+        form_field :starts_at, input_type: :datetime
+        form_field :ends_at, input_type: :datetime
       end
       cm_section 'Recurrence', col_size: 6 do
         form_field :recurring, input_type: :switch
