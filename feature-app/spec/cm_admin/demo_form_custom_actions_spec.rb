@@ -1,7 +1,6 @@
 require "rails_helper"
-require "cm_admin/testing/rspec"
 
-RSpec.describe "DemoForm custom actions", :cm_admin, type: :request do
+RSpec.describe "DemoForm custom actions", type: :request do
   let(:user) { cm_admin_sign_in }
   let(:turbo_stream) { {"Accept" => "text/vnd.turbo-stream.html"} }
   let!(:demo_form) { FactoryBot.create(:demo_form, :draft, name: "Draft Form", age: 25, user:) }

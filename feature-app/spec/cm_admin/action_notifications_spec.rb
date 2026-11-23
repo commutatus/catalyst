@@ -1,7 +1,6 @@
 require "rails_helper"
-require "cm_admin/testing/rspec"
 
-RSpec.describe "action.cm_admin notifications", :cm_admin, type: :request do
+RSpec.describe "action.cm_admin notifications", type: :request do
   let(:user) { cm_admin_sign_in }
   let!(:draft_form) { FactoryBot.create(:demo_form, status: :draft, user:) }
   let!(:rejected_form) { FactoryBot.create(:demo_form, status: :rejected, user:) }

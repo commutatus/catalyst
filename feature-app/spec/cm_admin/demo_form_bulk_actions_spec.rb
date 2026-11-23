@@ -1,7 +1,6 @@
 require "rails_helper"
-require "cm_admin/testing/rspec"
 
-RSpec.describe "DemoForm bulk actions", :cm_admin, type: :request do
+RSpec.describe "DemoForm bulk actions", type: :request do
   let(:user) { cm_admin_sign_in }
   let(:turbo_stream) { {"Accept" => "text/vnd.turbo-stream.html", "Referer" => "/cm_admin/demo_forms"} }
   let!(:draft_form) { FactoryBot.create(:demo_form, :draft, user:) }

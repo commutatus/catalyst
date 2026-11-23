@@ -1,7 +1,6 @@
 require "rails_helper"
-require "cm_admin/testing/rspec"
 
-RSpec.describe "DemoForm row actions", :cm_admin, type: :request do
+RSpec.describe "DemoForm row actions", type: :request do
   let(:user) { cm_admin_sign_in }
   let!(:demo_form) { FactoryBot.create(:demo_form, :draft, name: "Draft Record", age: 25, user:) }
 

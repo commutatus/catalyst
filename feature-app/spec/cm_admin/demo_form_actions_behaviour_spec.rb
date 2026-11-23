@@ -1,9 +1,8 @@
 require "rails_helper"
-require "cm_admin/testing/rspec"
 
 # What the DemoForm custom actions do and when they are offered. How they look and open in the browser
 # is covered by demo_form_actions_spec.rb.
-RSpec.describe "DemoForm custom action behaviour", :cm_admin, type: :request do
+RSpec.describe "DemoForm custom action behaviour", type: :request do
   let(:user) { cm_admin_sign_in }
   let(:attributes) { {} }
   let!(:form) { FactoryBot.create(:demo_form, name: "Test Form", user:, **attributes) }
