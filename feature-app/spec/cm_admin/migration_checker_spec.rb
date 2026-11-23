@@ -46,7 +46,7 @@ RSpec.describe Catalyst::MigrationChecker do
       it "reports a template whose columns are missing" do
         allow(ActiveRecord::Base.connection).to receive(:column_exists?).and_call_original
         allow(ActiveRecord::Base.connection).to receive(:column_exists?)
-          .with("cm_webhook_events", "recipient_type").and_return(false)
+          .with("ct_webhook_events", "recipient_type").and_return(false)
 
         expect(described_class.pending_migrations(migrate_dir: migrate_dir))
           .to include("add_recipient_to_cm_webhook_events")
