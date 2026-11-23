@@ -268,7 +268,7 @@ maintainers; its own navbar sidebar). Conventions:
   (`feature_test_app_test`, `feature_test_app_test2`, …). After a schema change, rerun step 5.
 - **`assets:precompile` runs `npm install` in the engine root** via `CmAdminCssBundler`
   (`lib/cm_admin_css_bundler.rb`), then builds the CSS with Sass into `feature-app/app/assets/builds/`.
-  It needs Node and network access; `devDependencies` are skipped in production (`--omit=dev`)
+  It needs Node and network access; `devDependencies` are skipped outside development (`--omit=dev`)
   so lint tooling never bloats asset builds. After changing engine SCSS, rerun step 6.
 - **System specs need Chrome.** Capybara uses headless Chrome through Selenium
   (`feature-app/spec/support/capybara.rb`). If no Chrome is installed, Selenium Manager downloads
