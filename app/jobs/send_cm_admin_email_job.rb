@@ -58,7 +58,7 @@ class SendCmAdminEmailJob < ApplicationJob
       return
     end
 
-    delivered_mail = CmAdminMailer.cm_admin_mail(
+    delivered_mail = Catalyst::Mailer.cm_admin_mail(
       to: to_valid, cc: cc_valid.presence, bcc: bcc_valid.presence, reply_to: reply_to, subject: subject,
       body: body, from: from, from_name: from_name, template: template,
       partial_file_path: partial_file_path, partial_locals: partial_locals,
@@ -87,19 +87,19 @@ class SendCmAdminEmailJob < ApplicationJob
     begin
       send_failure_notification(email_job)
     rescue => e
-      CmAdmin.report_error(e)
+      Catalyst.report_error(e)
     end
   rescue Postmark::Error => e
     if email_job
       handle_postmark_error(email_job, e, to_recipients, cc_recipients, bcc_recipients)
     else
-      CmAdmin.report_error(e)
+      Catalyst.report_error(e)
     end
   rescue => e
     if email_job
       handle_email_failure(email_job, e.message, e.class.name, e, to_recipients, cc_recipients, bcc_recipients)
     else
-      CmAdmin.report_error(e)
+      Catalyst.report_error(e)
     end
   end
 
@@ -109,9 +109,9 @@ class SendCmAdminEmailJob < ApplicationJob
     subject:, template:, partial_file_path:, in_reply_to:, references:,
     delivery_method_options:, attachments:, module_name:, record_type:, record_id:,
     record_url:, triggered_by_type:, triggered_by_id:)
-    return nil unless CmAdmin.config.enable_email_logging
+    return nil unless Catalyst.config.enable_email_logging
 
-    CmEmailLog.create(
+    Catalyst::EmailLog.create(
       to: to_recipients,
       cc: cc_recipients.presence,
       bcc: bcc_recipients.presence,
@@ -159,7 +159,7 @@ class SendCmAdminEmailJob < ApplicationJob
     begin
       send_failure_notification(email_job)
     rescue => e
-      CmAdmin.report_error(e)
+      Catalyst.report_error(e)
     end
   end
 

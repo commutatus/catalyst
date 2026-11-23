@@ -4,11 +4,11 @@ module OtpAuthenticatable
   class_methods do
     def create_otp_request_for_email(email)
       otp = rand(100_000..999_999)
-      otp_request = OtpRequest.new(email: email, otp:, status: :created)
+      otp_request = Catalyst::OtpRequest.new(email: email, otp:, status: :created)
       if otp_request.save
-        OtpRequest.where.not(id: otp_request.id).where(email: email).timed_out
+        Catalyst::OtpRequest.where.not(id: otp_request.id).where(email: email).timed_out
           .update_all(status: :time_out, expired_at: DateTime.now)
-        OtpRequest.where.not(id: otp_request.id).where(email: email).active
+        Catalyst::OtpRequest.where.not(id: otp_request.id).where(email: email).active
           .update_all(status: :cancelled, expired_at: DateTime.now)
       end
       otp_request
@@ -36,12 +36,12 @@ module OtpAuthenticatable
   end
 
   def verify_otp_with_email?(email, otp)
-    OtpRequest.timed_out.update_all(status: :time_out, expired_at: DateTime.now)
-    active_otp = OtpRequest.active.where(email: email).last
+    Catalyst::OtpRequest.timed_out.update_all(status: :time_out, expired_at: DateTime.now)
+    active_otp = Catalyst::OtpRequest.active.where(email: email).last
     return false unless active_otp.present? && active_otp.otp.to_s == otp
 
     active_otp.update!(status: :verified, verified_at: DateTime.now)
-    OtpRequest.active.where(email: email).update_all(status: :cancelled, expired_at: DateTime.now)
+    Catalyst::OtpRequest.active.where(email: email).update_all(status: :cancelled, expired_at: DateTime.now)
     true
   end
 end

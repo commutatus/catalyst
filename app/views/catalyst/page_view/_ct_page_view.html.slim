@@ -1,0 +1,92 @@
+- ar_model_name = model.name.to_s
+- associated_ar_model_name = associated_model&.name.to_s
+- current_view_id = current_ct_page_view&.id
+- list_url_params = { associated_ar_model_name: associated_ar_model_name }
+- list_url_params[:current_ct_page_view_id] = current_view_id if current_view_id
+- list_url = catalyst.send("ct_page_view_#{model.singular_route_key}_path", list_url_params)
+- has_saved_views = Catalyst::PageView.exists?(owner: Current.user, ar_model_name: ar_model_name, associated_ar_model_name: associated_ar_model_name)
+- update_url = catalyst.send("update_ct_page_view_#{model.singular_route_key}_path", current_ct_page_view, current_ct_page_view_id: current_view_id) if current_ct_page_view.present?
+
+div data-controller="ct-page-view" data-storage-key=index_view_state_key data-current-view-update-url=update_url
+  - if has_saved_views
+    button.ct-page-view-button class=("ct-page-view-button--selected" if current_ct_page_view.present?) data-bs-toggle="menu" data-bs-auto-close="outside" data-ct-page-view-target="viewButton"
+      - if current_ct_page_view.present?
+        i.ct-page-view-button__view-type class=view_type_to_icon_class[current_ct_page_view.view_type] title=current_ct_page_view.name
+        span.ct-page-view-button__name title=current_ct_page_view.name = current_ct_page_view.name
+        span.ct-page-view-button__clear role="button" aria-label="Clear saved view" data-action="click->ct-page-view#clearView"
+          i.fa-solid.fa-xmark
+      - else
+        i.fa-solid.fa-bookmark
+        span.ct-page-view-button__label data-ct-page-view-target="viewButtonLabel" Saved Views
+      i.fa-solid.fa-caret-down
+    .menu.ct-page-view-menu
+      .ct-page-view-menu__top
+        .ct-page-view-menu__search.mb-3
+          = text_field_tag :search, nil, class: "form-control form-control-sm", placeholder: "Search saved views", data: { ct_page_view_target: "searchInput", action: "input->ct-page-view#search", list_url: list_url }
+        = turbo_frame_tag 'ct_page_views_content', src: list_url, loading: :lazy, data: { ct_page_view_target: 'frame' } do
+          = render CmAdmin::UI::Loading::Component.new(text: 'Loading saved views…')
+      .ct-page-view-menu__bottom
+        button.ct-page-view-menu__save type="button" data-bs-toggle="dialog" data-bs-target="#ctPageViewSaveModal" disabled=current_ct_page_view.present?
+          i.fa-solid.fa-bookmark.me-1
+          | Save Current View
+  - else
+    button.ct-page-view-button__primary type="button" data-bs-toggle="dialog" data-bs-target="#ctPageViewSaveModal"
+      i.fa-solid.fa-bookmark
+      | Save View
+
+  dialog.dialog id="ctPageViewSaveModal" data-ct-page-view-target="saveModal" data-action="shown.bs.dialog->ct-page-view#captureCurrentView"
+    = form_with model: Catalyst::PageView.new,
+                url: catalyst.send("create_ct_page_view_#{model.singular_route_key}_path"),
+                method: :post,
+                html: { novalidate: true },
+                data: { action: "submit->ct-page-view#validateSave" } do |f|
+      .dialog-header
+        .w-100
+          .d-flex.justify-content-between.align-items-center
+            h5.dialog-title New Saved View
+            button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"
+          = render Catalyst::UI::Alert::Component.new(header: nil, type: :info, icon: "fa fa-info-circle", class: "mt-5",
+            body: "Save your current view configuration to return to this setup later quickly. This includes Search, Filters, Sort, Columns, and Page Count.")
+      .dialog-body
+        = f.hidden_field :ar_model_name, value: ar_model_name
+        = f.hidden_field :associated_ar_model_name, value: associated_ar_model_name
+        - ct_page_view_state_fields.each do |attribute, options|
+          = f.hidden_field attribute, options
+        .mb-5
+          = f.text_field :name, class: "form-control", placeholder: "Name saved view", required: true, data: { ct_page_view_target: "nameInput", action: "input->ct-page-view#clearNameError" }
+          .invalid-feedback Name is required
+          small.form-text.fg-3 Provide a short, unique name to identify this view easily.
+      .dialog-footer
+        button.btn.btn-secondary type="button" data-bs-dismiss="dialog" Close
+        = f.submit "Save", class: "btn btn-primary"
+
+  dialog.dialog id="ctPageViewEditModal" data-ct-page-view-target="editModal" data-action="shown.bs.dialog->ct-page-view#focusEditName"
+    = form_with scope: :ct_page_view, url: "#", method: :put,
+                html: { novalidate: true },
+                data: { ct_page_view_target: "editForm", action: "submit->ct-page-view#validateEdit" } do |f|
+      .dialog-header
+        h5.dialog-title Update Saved View
+        button.btn-close type="button" data-bs-dismiss="dialog" aria-label="Close"
+      .dialog-body
+        .mb-5
+          = f.text_field :name, class: "form-control", placeholder: "Name saved view", required: true, data: { ct_page_view_target: "editNameInput", action: "input->ct-page-view#clearEditNameError" }
+          .invalid-feedback Name is required
+          small.form-text.fg-3 Provide a short, unique name to identify this view easily.
+      .dialog-footer
+        button.btn.btn-secondary type="button" data-bs-dismiss="dialog" Close
+        = f.submit "Update", class: "btn btn-primary"
+
+  dialog.dialog id="ctPageViewDestroyModal" data-ct-page-view-target="destroyModal"
+    .dialog-header
+      h5.dialog-title Delete Saved View
+      button.btn-close type="button" data-bs-dismiss="dialog" aria-label="Close"
+    .dialog-body
+      p
+        | Are you sure you want to delete "
+        span data-ct-page-view-target="destroyName"
+        | "?
+    .dialog-footer
+      button.btn.btn-secondary type="button" data-bs-dismiss="dialog" Close
+      = form_with url: "#", method: :delete, data: { ct_page_view_target: "destroyForm", action: "submit->ct-page-view#hideModal" } do |f|
+        = hidden_field_tag :current_ct_page_view_id, current_view_id
+        = f.submit "Delete", class: "btn btn-danger"

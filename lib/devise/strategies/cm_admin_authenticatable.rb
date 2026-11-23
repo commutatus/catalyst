@@ -7,7 +7,7 @@ module Devise
       end
 
       def authenticate!
-        @user = CmAdmin.config.user_lookup.call(identifier_value)
+        @user = Catalyst.config.user_lookup.call(identifier_value)
         if @user&.can_access_admin_panel?
           success!
         else
@@ -16,15 +16,15 @@ module Devise
       end
 
       def success!
-        if CmAdmin.config.auth_method == :otp
+        if Catalyst.config.auth_method == :otp
           begin
-            @user.create_otp_request(delivery_channel: OtpRequest.delivery_channel_for(identifier_value))
+            @user.create_otp_request(delivery_channel: Catalyst::OtpRequest.delivery_channel_for(identifier_value))
           rescue => e
-            Rails.logger.error("CmAdmin: OTP delivery failed during sign-in: #{e.message}")
+            Rails.logger.error("Catalyst: OTP delivery failed during sign-in: #{e.message}")
           end
         end
 
-        if CmAdmin.config.auth_method == :custom
+        if Catalyst.config.auth_method == :custom
           super(@user)
         else
           encoded_identifier = URI.encode_www_form_component(identifier_value)

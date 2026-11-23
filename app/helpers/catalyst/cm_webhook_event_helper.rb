@@ -1,0 +1,77 @@
+module Catalyst
+  module CmWebhookEventHelper
+    include RouteHelper
+
+    def cm_webhook_event_service_options
+      cm_services = ::Catalyst::WebhookEvent.cm_services.keys.map { |k| [k.to_s.titleize, k.to_s] }
+      host_services = if ::Catalyst::WebhookEvent.defined_enums.key?("host_service")
+        ::Catalyst::WebhookEvent.host_services.keys.map { |k| [k.to_s.titleize, k.to_s] }
+      else
+        []
+      end
+      cm_services + host_services
+    end
+
+    def cm_webhook_event_type_options
+      ::Catalyst::WebhookEvent.distinct.pluck(:event_type).compact.map { |t| [t, t] }
+    end
+
+    def format_webhook_payload(record, _field_name)
+      return "{}" if record.payload.blank?
+
+      JSON.pretty_generate(record.payload)
+    rescue
+      record.payload.to_s
+    end
+
+    def format_eventable(record, _field_name)
+      eventable = record.eventable
+      return "-" if eventable.nil?
+
+      eventable = eventable.eventable if eventable.respond_to?(:eventable) && eventable.eventable.present?
+
+      linkable = find_linkable_record(eventable)
+      return "#{eventable.class.name.titleize} - #{eventable.id}" if linkable.nil?
+
+      display_text = display_name(linkable)
+      link_to display_text, ct_path(:show, linkable, linkable.id), data: {turbo_frame: "_top"}
+    rescue NameError => e
+      Catalyst.report_error(e, message: "CmWebhookEventHelper#format_eventable failed")
+      record.eventable_type&.presence || "-"
+    end
+
+    def format_event_recipient(record, _field_name)
+      recipient = record.recipient
+      if recipient.nil?
+        return record.payload["Recipient"].presence || record.payload["Email"].presence || "—"
+      end
+
+      email = recipient.try(:email).presence || "—"
+      linkable = find_linkable_record(recipient)
+      return email if linkable.nil?
+
+      link_to(email, ct_path(:show, linkable, linkable.id),
+        data: {turbo_frame: "_top"})
+    rescue NameError => e
+      Catalyst.report_error(e, message: "CmWebhookEventHelper#format_event_recipient failed")
+      email
+    end
+
+    def format_event_error_message(record, _field_name)
+      record.error_message.presence || "—"
+    end
+
+    def find_linkable_record(record)
+      current = record
+      visited = Set.new
+      while current.present? && !visited.include?(current.class.name)
+        visited << current.class.name
+        model_name = Catalyst::Model.singular_route_key_for(current.class.name)
+        return current if catalyst.respond_to?(:"cm_show_#{model_name}_path")
+
+        break
+      end
+      nil
+    end
+  end
+end

@@ -6,9 +6,9 @@ html data-bs-theme="light"
     meta[name="viewport" content="width=device-width,initial-scale=1"]
     = csrf_meta_tags
     = csp_meta_tag
-    = stylesheet_link_tag "cm_admin/cm_session", "data-turbo-track": "reload"
+    = stylesheet_link_tag "catalyst/cm_session", "data-turbo-track": "reload"
     = javascript_importmap_tags
-    = javascript_import_module_tag "cm_admin/application"
+    = javascript_import_module_tag "catalyst/application"
     script src="https://kit.fontawesome.com/9c93dde7a7.js" data-mutate-approach="sync"
     - if Rails.configuration.x.project_settings.favicon_url.present?
       link rel="icon" sizes="32x32" href=Rails.configuration.x.project_settings.favicon_url

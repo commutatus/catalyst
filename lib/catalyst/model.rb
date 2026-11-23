@@ -1,0 +1,513 @@
+require_relative "constants"
+require_relative "models/action"
+require_relative "models/importer"
+require_relative "models/custom_action"
+require_relative "models/bulk_action"
+require_relative "models/nested_field"
+require_relative "models/field"
+require_relative "models/fetch_config"
+require_relative "models/form_field"
+require_relative "models/blocks"
+require_relative "models/column"
+require_relative "models/filter"
+require_relative "models/sort"
+require_relative "models/export"
+require_relative "models/section"
+require_relative "models/row"
+require_relative "models/tab"
+require_relative "models/dsl_method"
+require_relative "models/alert"
+require_relative "models/widget_data_source"
+require_relative "models/chart"
+require_relative "models/metric_card"
+require_relative "models/table"
+require_relative "models/step"
+
+require "pagy"
+require "axlsx"
+require "pundit"
+require "local_time"
+require "csv_importer"
+require "dry-validation"
+require "blueprinter"
+
+module Catalyst
+  class Model
+    include Pagy::Backend
+    include Models::Blocks
+    include Models::DslMethod
+    include Catalyst::Engine.routes.url_helpers
+
+    MCP_ALL_ACTIONS = %i[list get aggregate create update].freeze
+    MCP_DEFAULT_ACTIONS = %i[list get aggregate].freeze
+    CONFIG_OPTION_NOT_SET = Object.new.freeze
+
+    attr_accessor :available_actions, :actions_set, :available_fields, :filters,
+      :available_tabs, :bulk_actions, :alerts, :sort_columns, :tables
+    attr_writer :additional_permitted_fields, :icon_name, :display_name, :override_policy, :visible_on_sidebar,
+      :global_search_fields, :mcp_enabled, :description
+
+    attr_reader :name, :ar_model, :importer
+
+    def initialize(entity, &)
+      @name = entity.name
+      @display_name = self.class.singular_route_key_for(entity.name).titleize
+      @ar_model = entity
+      @visible_on_sidebar = true
+      @icon_name = "fa fa-th-large"
+      @available_actions ||= []
+      @bulk_actions ||= []
+      @additional_permitted_fields ||= []
+      @current_action = nil
+      @available_tabs ||= []
+      @available_fields ||= {index: [], show: [], edit: [], new: [], import: []}.with_indifferent_access
+      @override_policy = false
+      @filters ||= []
+      @policy_scopes ||= [{display_name: "Full Access", scope_name: "all"}]
+      @default_scopes ||= []
+      @sort_columns ||= []
+      @comments_tab ||= {}
+      @global_search_fields ||= %i[id created_at updated_at]
+      @mcp_enabled = false
+      default_sort_columns
+      instance_eval(&) if block_given?
+      actions unless @actions_set
+      define_controller
+      Catalyst::Authorization.define_policies(@ar_model, @available_actions) unless @override_policy
+    end
+
+    class << self
+      def find_by(search_hash)
+        Catalyst.config.cm_admin_models.find { |x| x.name == search_hash[:name] }
+      end
+
+      def find_by_singular_route_key(singular_route_key)
+        Catalyst.config.cm_admin_models.find { |model| model.singular_route_key == singular_route_key.to_s }
+      end
+
+      def delete_entity(entity_name)
+        Catalyst.config.cm_admin_models.delete_if { |x| x.name == entity_name }
+      end
+
+      def singular_route_key_for(class_name)
+        name_for(class_name).singular
+      end
+
+      # Rails' route_key adds "_index" to uncountable names (equipment_index), which would change existing
+      # URLs; admin route helpers are prefixed (cm_index_, cm_show_), so they don't clash without it.
+      def route_key_for(class_name)
+        name_for(class_name).plural
+      end
+
+      def constant_name_for(class_name)
+        class_name.to_s.delete(":")
+      end
+
+      private
+
+      # Rails' naming rules (Billing::Invoice => billing_invoice), from the class name rather than its
+      # model_name, which hosts override, for example so STI subclasses share their parent's routes.
+      def name_for(class_name)
+        ActiveModel::Name.new(nil, nil, class_name.to_s)
+      end
+    end
+
+    def singular_route_key
+      self.class.singular_route_key_for(name)
+    end
+
+    def route_key
+      self.class.route_key_for(name)
+    end
+
+    def constant_name
+      self.class.constant_name_for(name)
+    end
+
+    def icon_name(value = CONFIG_OPTION_NOT_SET)
+      return @icon_name if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      self.icon_name = value
+    end
+
+    def display_name(value = CONFIG_OPTION_NOT_SET)
+      return @display_name if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      self.display_name = value
+    end
+
+    def visible_on_sidebar(value = CONFIG_OPTION_NOT_SET)
+      return @visible_on_sidebar if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      self.visible_on_sidebar = value
+    end
+
+    def comments_tab(value = CONFIG_OPTION_NOT_SET)
+      return @comments_tab if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      action = Catalyst::Models::Action.new(name: "comments", verb: "get", path: ":id/comments", partial: "catalyst/main/comments",
+        layout_type: "cm_association_index", action_type: :tab, display_type: :page,
+        model_name: name, associated_model_name: "Catalyst::Comment")
+      @available_actions << action
+      @available_tabs << Catalyst::Models::Tab.new(value[:tab_name].presence || "Comments", "comments", nil, true)
+      @comments_tab = value.with_indifferent_access
+    end
+
+    def policy_scopes(value = CONFIG_OPTION_NOT_SET)
+      return @policy_scopes if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      @policy_scopes = ([{display_name: "Full Access", scope_name: "all"}] + value).uniq
+    end
+
+    def default_scopes(value = CONFIG_OPTION_NOT_SET)
+      return @default_scopes if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      @default_scopes = Array(value)
+    end
+
+    def additional_permitted_fields(value = CONFIG_OPTION_NOT_SET)
+      return @additional_permitted_fields if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      self.additional_permitted_fields = value
+    end
+
+    def override_policy(value = CONFIG_OPTION_NOT_SET)
+      return @override_policy if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      self.override_policy = value
+    end
+
+    def global_search_fields(value = CONFIG_OPTION_NOT_SET)
+      return @global_search_fields if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      self.global_search_fields = value
+    end
+
+    def mcp_enabled(value = CONFIG_OPTION_NOT_SET)
+      return @mcp_enabled if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      self.mcp_enabled = value
+    end
+
+    def description(value = CONFIG_OPTION_NOT_SET)
+      return @description if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      self.description = value
+    end
+
+    def actions(only: [], except: [])
+      acts = Catalyst::DEFAULT_ACTIONS.keys
+      acts &= ([] << only).flatten if only.present?
+      acts -= ([] << except).flatten if except.present?
+      acts = drop_history_without_paper_trail(acts, explicitly_requested: Array(only).include?(:history))
+
+      acts.each do |act|
+        action_defaults = Catalyst::DEFAULT_ACTIONS[act]
+        action = Catalyst::Models::Action.new(name: act.to_s, verb: action_defaults[:verb], path: action_defaults[:path])
+        if action.name == "destroy"
+          action.display_name = "Delete"
+          action.icon_name = "fa fa-trash"
+          action.confirmation_text = "Delete"
+          action.page_title = "Delete #{singular_route_key.singularize.titleize}"
+          action.page_description = "Are you sure you want to delete this #{singular_route_key.singularize.titleize}?"
+        end
+        @available_actions << action
+      end
+      @actions_set = true
+    end
+
+    def find_action(name)
+      available_actions.find { |action| action.name == name.to_s }
+    end
+
+    # Filters belong to an action; the search filter spans several columns, so it is found by its type.
+    def find_filter(name, action: "index")
+      Array(find_action(action)&.filters).compact.find do |filter|
+        (filter.filter_type == :search) ? name.to_s == "search" : filter.db_column_name.to_s == name.to_s
+      end
+    end
+
+    def paper_trail_enabled?
+      @ar_model.method_defined?(:versions)
+    end
+
+    def mcp_actions(only: [], except: [])
+      @mcp_enabled = true
+      @mcp_only = Array(only).map(&:to_sym).presence
+      @mcp_except = Array(except).map(&:to_sym)
+    end
+
+    def available_mcp_actions
+      standard = @mcp_only ? (MCP_ALL_ACTIONS & @mcp_only) : MCP_DEFAULT_ACTIONS.dup
+      standard |= mcp_exposable_action_names & @mcp_only.to_a
+      standard - @mcp_except.to_a
+    end
+
+    def mcp_exposable_actions
+      available_actions.select { |action| mcp_exposable_action?(action) }
+    end
+
+    def mcp_submit_action_for(action)
+      return if action.display_type != :form_page
+
+      Catalyst::Models::Action.find_by(self, name: "#{action.name}_update")&.then { |a| a if a.code_block.present? }
+    end
+
+    def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {},
+      page_title: nil, page_description: nil, display_name: nil, &)
+      @importer = Catalyst::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:, page_configuration:)
+      page_title ||= page_configuration[:title] || "Import #{formatted_name}"
+      page_description ||= page_configuration[:description] || "Import files by uploading a CSV or Excel file."
+      @submit_button_text ||= page_configuration[:submit_button_text] || "Import"
+      previous_action = @current_action
+      @current_action = Catalyst::Models::Action.find_by(self, name: "import")
+      unless @current_action
+        path = (route_type == :collection) ? "import" : ":id/import"
+        @current_action = Catalyst::Models::Action.new(
+          name: "import",
+          verb: :get,
+          path:,
+          action_type: :default,
+          model_name: name,
+          route_type: route_type
+        )
+        @available_actions << @current_action
+      end
+      @current_action.set_values(display_name, page_title, page_description, nil, nil)
+      @current_action.display_if = display_if || ->(_) { true }
+      if block_given?
+        instance_eval(&)
+        @import_form_provided = true
+      end
+      unless @import_form_provided
+        cm_section "Import Data" do
+          form_field :import_file, input_type: :single_file_upload, label: false, is_required: true
+          form_field :associated_model_id, input_type: :hidden if route_type == :member
+          alert_box partial: "catalyst/main/default_import_notes"
+        end
+      end
+      @current_action = previous_action
+    end
+
+    def custom_controller_action(action_name, params)
+      current_action = Catalyst::Models::Action.find_by(self, name: action_name.to_s)
+      return unless current_action
+
+      self.current_action = current_action
+      records_source = Catalyst::Authorization.policy_scope(@name, current_action.name, @ar_model)
+      ar_object = Catalyst::Authorization.find_record(records_source, params[:id])
+      if current_action.child_records
+        child_records = ar_object.send(current_action.child_records)
+        associated_model = Catalyst::Model.find_by(name: @ar_model.reflect_on_association(current_action.child_records).klass.name)
+        associated_ar_object = if child_records.is_a? ActiveRecord::Relation
+          filter_by(params, child_records)
+        else
+          child_records
+        end
+        return ar_object, associated_model, associated_ar_object
+      end
+      ar_object
+    end
+
+    def mcp_enabled?
+      Catalyst.config.mcp_enabled && @mcp_enabled
+    end
+
+    def default_sort_columns
+      %i[created_at updated_at].each do |column|
+        next if @sort_columns.find { |col| col.column == column }
+        next unless @ar_model.column_names.include?(column.to_s)
+
+        @sort_columns << Catalyst::Models::Sort.new(column:)
+      end
+    end
+
+    def params = Catalyst::Current.model_params[name]
+
+    def params=(value)
+      Catalyst::Current.model_params[name] = value
+    end
+
+    def current_action = Catalyst::Current.model_actions[name]
+
+    def current_action=(action)
+      Catalyst::Current.model_actions[name] = action
+    end
+
+    def formatted_name
+      @display_name.presence || singular_route_key.titleize
+    end
+
+    def model_name
+      @display_name.present? ? @display_name : @name
+    end
+
+    def filter_params(params, action: nil)
+      params = params.with_indifferent_access if params.is_a?(Hash)
+      filter_list = (action&.filters || []).compact
+      raw_filters = Catalyst::Utils.decode_filter_params(params[:filters])
+      permitted_params = extract_permitted_filter_params(raw_filters, filter_list)
+      return permitted_params if params[:clear_filters].present?
+
+      apply_default_filters(permitted_params, action:)
+    end
+
+    def default_filters(action: nil, filter_list: action&.filters)
+      filter_list = Array(filter_list).compact
+      default_filter_params = {}
+      filter_list.each do |filter|
+        next unless filter.default_value.present?
+
+        value = filter.default_value.call
+        case filter.filter_type
+        when :search
+          default_filter_params["search"] = value
+        when :date, :range, :single_select, :multi_select, :string
+          default_filter_params[filter.filter_type.to_s] ||= {}
+          default_filter_params[filter.filter_type.to_s][filter.db_column_name.to_s] = value
+        end
+      end
+      default_filter_params.with_indifferent_access
+    end
+
+    private
+
+    def mcp_exposable_action_names
+      mcp_exposable_actions.map { |action| action.name.to_sym }
+    end
+
+    def mcp_exposable_action?(action)
+      case action.action_type.to_s
+      when "bulk_action"
+        action.code_block.present? && action.display_type != :page
+      when "custom"
+        return false if action.display_type == :page
+        return false if action.display_type == :route && action.name.to_s.end_with?("_update")
+
+        action.code_block.present? || mcp_submit_action_for(action).present?
+      else
+        false
+      end
+    end
+
+    def extract_permitted_filter_params(permitted_params, filter_list)
+      return {} if permitted_params.blank?
+
+      date_columns = extract_filter_columns(filter_list, :date)
+      range_columns = extract_filter_columns(filter_list, :range)
+      single_select_columns = extract_filter_columns(filter_list, :single_select)
+      multi_select_columns = extract_multi_select_columns(filter_list)
+      string_columns = extract_filter_columns(filter_list, :string)
+
+      filter_parameters = if permitted_params.is_a?(ActionController::Parameters)
+        permitted_params
+      else
+        ActionController::Parameters.new(permitted_params)
+      end
+      permitted_params = filter_parameters.permit(:search,
+        date: date_columns,
+        range: range_columns,
+        single_select: single_select_columns,
+        multi_select: multi_select_columns,
+        string: string_columns)
+      advanced = filter_parameters[:advanced]
+      if advanced.present? && advanced.is_a?(Array)
+        processed_advanced = advanced.filter_map do |item|
+          item = item.to_unsafe_h if item.respond_to?(:to_unsafe_h)
+          item.presence
+        end
+
+        permitted_params[:advanced] = processed_advanced
+      end
+      permitted_params = permitted_params.slice(:search, :advanced) if permitted_params[:advanced].present?
+      permitted_params.permit!.to_h.with_indifferent_access
+    end
+
+    def extract_filter_columns(filter_list, filter_type)
+      filter_list.select { |x| x.filter_type.eql?(filter_type) }.map(&:db_column_name)
+    end
+
+    def extract_multi_select_columns(filter_list)
+      filter_list.select { |x| x.filter_type.eql?(:multi_select) }.map { |x| {x.db_column_name.to_s => []} }
+    end
+
+    def apply_default_filters(permitted_params, action: nil)
+      defaults = default_filters(action:)
+      return defaults if permitted_params.blank?
+
+      defaults = defaults.slice("search") if permitted_params["advanced"].present?
+      result = permitted_params.dup
+      defaults.each do |filter_type, values|
+        if filter_type == "search"
+          result["search"] ||= values
+        else
+          result[filter_type] ||= {}
+          values.each do |column_name, default_value|
+            result[filter_type][column_name] ||= default_value
+          end
+        end
+      end
+      result
+    end
+
+    # Controller defined for each model
+    # If model is User, controller will be UsersController
+    def define_controller
+      available_actions = @available_actions
+      if available_actions.present?
+        klass = Class.new(Catalyst::ResourceController) do
+          include Pundit::Authorization
+
+          rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
+
+          available_actions.each do |action|
+            define_method action.name.to_sym do
+              # controller_name & action_name from ActionController
+              @model = current_model
+              @model.params = params
+              @action = Catalyst::Models::Action.find_by(@model, name: action_name)
+              @model.current_action = @action
+              send(@action.controller_action_name, params)
+              # @ar_object = @model.try(@action.parent || action_name, params)
+            end
+          end
+
+          def pundit_user
+            ::Current.user
+          end
+
+          private
+
+          def user_not_authorized
+            flash[:alert] = "You are not authorized to perform this action."
+            redirect_to "#{Catalyst::Engine.mount_path}/access-denied"
+          end
+        end
+      end
+      replace_constant(Catalyst, "#{constant_name}Controller", klass)
+    end
+
+    private
+
+    def replace_constant(namespace, name, value)
+      namespace.send(:remove_const, name) if namespace.const_defined?(name, false)
+      namespace.const_set(name, value)
+    end
+
+    def drop_history_without_paper_trail(acts, explicitly_requested:)
+      return acts if paper_trail_enabled? || acts.exclude?(:history)
+
+      report_history_without_paper_trail if explicitly_requested
+      acts - [:history]
+    end
+
+    # Outside development and test, a warning keeps an existing misconfiguration from taking the app down on deploy.
+    def report_history_without_paper_trail
+      message = "#{@ar_model.name} lists :history in `actions only:` but does not declare `has_paper_trail`. " \
+        "Add `has_paper_trail` to the model or remove :history from `actions only:`."
+      raise Catalyst::Error, message if Rails.env.local?
+
+      Rails.logger.warn("[cm-admin] #{message} The history action has been skipped.")
+    end
+  end
+end

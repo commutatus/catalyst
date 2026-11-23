@@ -1,0 +1,35 @@
+- toolbar_filters = index_toolbar_filters
+- export_info = index_toolbar_export_info
+
+- if (toolbar_filters.present? || export_info[:can_export])
+  .cm-index-page__filters
+    .filters-bar.w-100
+      == render partial: 'catalyst/main/filters/filters', locals: { filters: toolbar_filters }
+    - if export_info[:can_export]
+      .export-container
+        button.btn-dark data-bs-toggle="dialog" data-bs-target="##{export_info[:modal_id]}"
+          i.fa-regular.fa-file-export.me-1
+          | Export
+= render partial: 'catalyst/main/alerts', locals: { alert_class: 'ms-7 me-7 table-index-alert' }
+.table-top.index-page-table-top
+  .table-top__column-action
+    - if can_display_new_associated_action?
+      a href=new_associated_record_url
+        button.btn-secondary
+          i.fa-regular.fa-plus
+          span.action-label #{I18n.t("new", default: "Add")}
+
+    - view_type = index_toolbar_view_type
+    - if %w[card kanban].include?(view_type)
+      .view-modes-group
+        .btn.btn-ghost data-behaviour="table-view" class="#{params[:view_type].blank? ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type].blank? ? 'true' : 'false'}"
+          i.fa.fa-table
+        .btn.btn-ghost data-behaviour="#{view_type}-view" class="#{params[:view_type] == view_type ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type] == view_type ? 'true' : 'false'}"
+          i class="#{view_type_to_icon_class[view_type]}"
+    button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="dialog"
+      i.fa-solid.fa-sliders-simple
+    - sort_entity = index_toolbar_sort_entity
+    - sort_ar_object = index_toolbar_sort_ar_object
+    = render 'catalyst/page_view/ct_page_view', model: @model, associated_model: @associated_model, current_ct_page_view: @current_ct_page_view
+    - if sort_entity.sort_columns.present?
+      = render 'catalyst/main/sort', sort_entity: sort_entity, ar_object: sort_ar_object

@@ -1,5 +1,0 @@
-= turbo_frame_tag 'ct_page_views_content', data: { ct_page_view_target: 'frame' } do
-  ul.ct-page-view-list id="ct_page_views_list" data-ct-page-view-target="list"
-    = render partial: "cm_admin/page_view/ct_page_view_item", collection: saved_views, as: :ct_page_view, locals: { current_ct_page_view: current_ct_page_view }
-  - if saved_views.empty?
-    .ct-page-view-list__empty No saved views found.
