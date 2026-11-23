@@ -1,22 +1,23 @@
 module CmAdmin
   module Mcp
-    class Server
+    class Server < ::MCP::Server
       GLOBAL_TOOLS = [
         Tools::Global::ListModelsTool,
         Tools::Global::FetchOptionsTool,
-        Tools::Global::CurrentUserTool
+        Tools::Global::CurrentUserTool,
+        Tools::Global::FileUploadRequestTool
       ].freeze
 
       class << self
-        def build
+        def build(user: ::Current.user)
           project = Rails.application.config.x.project_settings
           env_prefix = Rails.env.production? ? "" : "#{Rails.env.downcase}_"
-          ::MCP::Server.new(
+          new(
             name: "#{env_prefix}#{project.slug}",
             title: "#{env_prefix}#{project.name}",
             version: ::CmAdmin::VERSION,
             instructions: server_instructions(project),
-            tools:,
+            tools: tools_for(user),
             description: server_description,
             configuration: ::MCP::Configuration.new(around_request: Instrumentation.method(:around_request))
           )
@@ -33,6 +34,13 @@ module CmAdmin
           @tools ||= build_tools!
         end
 
+        # Only the tools the user may run, so tools/list and tools/call never see the rest.
+        def tools_for(user)
+          ::CmAdmin::Authorization.load_permissions(user)
+          granted = Array(::CmCurrent.user_permissions).pluck(:ar_model_name, :action_name).to_set
+          tools.select { |tool| tool.visible_to?(granted) }
+        end
+
         def build_tools!
           @tools = Registry.mcp_models.flat_map { |model| Tools::Base.build_for(model) } +
             GLOBAL_TOOLS.each { |tool| tool.configure(tool) }
@@ -46,6 +54,7 @@ module CmAdmin
             This MCP server provides access to the #{project.name} Platform.
             General guidance:
             - Most tools are grouped into 3 categories - List, Get and Aggregate (plus Create and Update on models that opt in)
+            - Tools named after a model's custom or bulk actions run the same actions available in the admin UI; bulk action tools accept record_ids or a filters object.
             - Use List Tools with caution, request for only the fields that you need.
             - Use aggregate tools when the user asks for counts, sums, averages, or trends instead of retrieving all records.
             - Create and Update tools, when enabled, accept the fields of the model's form. For fields with x-helper-method, call fetch_options to get valid values.

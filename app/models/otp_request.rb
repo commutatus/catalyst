@@ -77,18 +77,8 @@ class OtpRequest < ApplicationRecord
     end
   end
 
-  def send_otp_email
-    project_name = Rails.configuration.x.project_settings.name
-    CmAdmin.send_email(
-      to: email,
-      subject: "#{otp} is your OTP for #{project_name}",
-      partial_file_path: "cm_admin/mailers/otp/otp_email",
-      partial_locals: {otp: otp, project_name: project_name}
-    )
-  end
-
   def deliver_via_email
-    CmAdmin::DeliveryProviders::Email.new.deliver(email: email.presence || user&.email, otp: otp)
+    CmAdmin::DeliveryProviders::Email.new.deliver(email: email.presence || user&.email, otp: otp, record: self)
   rescue => e
     Rails.logger.error("CmAdmin: OTP email delivery failed: #{e.message}")
   end

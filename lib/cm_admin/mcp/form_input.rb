@@ -1,7 +1,9 @@
 module CmAdmin
   module Mcp
     class FormInput
-      SKIPPED_INPUT_TYPES = %i[hidden single_file_upload multi_file_upload].freeze
+      SKIPPED_INPUT_TYPES = %i[hidden].freeze
+      FILE_INPUT_TYPES = %i[single_file_upload multi_file_upload].freeze
+      AUDIT_FOREIGN_KEYS = %w[created_by_id updated_by_id].freeze
       OPTION_SCOPED_INPUT_TYPES = %i[single_select multi_select custom_single_select checkbox_group radio_button
         radio_button_group].freeze
 
@@ -11,6 +13,8 @@ module CmAdmin
         def input? = SKIPPED_INPUT_TYPES.exclude?(field.input_type.to_sym)
 
         def hidden? = field.input_type.to_sym == :hidden
+
+        def file? = FILE_INPUT_TYPES.include?(field.input_type.to_sym)
       end
 
       NestedEntry = Struct.new(:nested_field, :conditions, :reflection, :form) do
@@ -19,34 +23,51 @@ module CmAdmin
         def collection? = reflection.collection?
       end
 
-      attr_reader :ar_model, :entries, :nested_entries
+      attr_reader :ar_model, :entries, :nested_entries, :foreign_keys
 
-      def self.for_new_action(cm_model)
-        for_form_action(cm_model, :new)
+      class << self
+        def for_new_action(cm_model)
+          for_record_form(cm_model, :new)
+        end
+
+        def for_edit_action(cm_model)
+          for_record_form(cm_model, :edit, editing: true)
+        end
+
+        def for_action_fields(cm_model, action_name)
+          entities = Array(cm_model.available_fields[action_name.to_sym])
+          new(cm_model.ar_model, entities, editing: false, expose_foreign_keys: false)
+        end
+
+        private
+
+        def for_record_form(cm_model, action_name, editing: false)
+          entities = Array(cm_model.available_fields[action_name])
+          action = ::CmAdmin::Models::Action.find_by(cm_model, name: action_name.to_s)
+          entities += action.steps.flat_map(&:entities) if action&.progressive?
+          new(cm_model.ar_model, entities, editing:)
+        end
       end
 
-      def self.for_edit_action(cm_model)
-        for_form_action(cm_model, :edit, editing: true)
-      end
-
-      def self.for_form_action(cm_model, action_name, editing: false)
-        entities = Array(cm_model.available_fields[action_name])
-        action = ::CmAdmin::Models::Action.find_by(cm_model, name: action_name.to_s)
-        entities += action.steps.flat_map(&:entities) if action&.progressive?
-        new(cm_model.ar_model, entities, editing:)
-      end
-
-      def initialize(ar_model, entities, editing: false)
+      def initialize(ar_model, entities, editing: false, expose_foreign_keys: true)
         @ar_model = ar_model
         @editing = editing
+        @expose_foreign_keys = expose_foreign_keys
         @entries = []
         @nested_entries = []
         Array(entities).each { |entity| collect(entity, []) }
         @entries.uniq!(&:name)
         @nested_entries.uniq!(&:key)
+        @foreign_keys = foreign_key_reflections
       end
 
       def editing? = @editing
+
+      def params_for(args)
+        with_uploads(args.to_h.deep_stringify_keys)
+      end
+
+      def assignable_names = entries.select(&:input?).map(&:name) + foreign_keys.keys
 
       def any_input?
         entries.any? { |entry| entry.input? || entry.hidden? } || nested_entries.any?
@@ -56,6 +77,7 @@ module CmAdmin
         inputs = entries.select(&:input?)
         properties = inputs.to_h { |entry| [entry.name, ToolSchema.form_field_schema(entry.field, ar_model)] }
         nested_entries.each { |nested| properties[nested.key] = nested_schema(nested) }
+        foreign_keys.each { |fk, reflection| properties[fk] = foreign_key_schema(reflection) }
         {type: "object", properties:, required: inputs.select { |entry| entry.field.required_for?(ar_model) }.map(&:name)}
       end
 
@@ -63,7 +85,8 @@ module CmAdmin
         args = args.to_h.deep_stringify_keys
         params ||= ActionController::Parameters.new(ar_model.model_name.param_key => args)
         begin
-          record.assign_attributes(args.slice(*entries.select(&:input?).map(&:name)))
+          args = with_uploads(args)
+          record.assign_attributes(args.slice(*assignable_names))
         rescue ArgumentError => e
           record.errors.add(:base, e.message)
           raise ActiveRecord::RecordInvalid, record
@@ -86,6 +109,8 @@ module CmAdmin
         end
         validate_option_values!(record, attributes, params)
 
+        attributes.merge!(args.slice(*foreign_keys.keys))
+
         nested_entries.each do |nested|
           rows = nested_rows(nested, args[nested.key])
           next if rows.empty? || !visible?(nested.conditions, record, params)
@@ -100,6 +125,45 @@ module CmAdmin
       end
 
       private
+
+      def with_uploads(args)
+        files = entries.select(&:file?)
+        uploads = files.filter_map do |entry|
+          value = args[entry.name]
+          next if value.nil?
+
+          attachable = if entry.field.input_type.to_sym == :multi_file_upload
+            Array.wrap(value).map { |file| Upload.attachable(file) }
+          else
+            Upload.attachable(value)
+          end
+          [entry.name, attachable]
+        end
+        args.except(*files.map(&:name)).merge(uploads.to_h)
+      end
+
+      def foreign_key_reflections
+        return {} if editing? || !@expose_foreign_keys
+
+        ar_model.reflect_on_all_associations(:belongs_to).each_with_object({}) do |reflection, acc|
+          fk = reflection.foreign_key.to_s
+          next if reflection.polymorphic? || AUDIT_FOREIGN_KEYS.include?(fk) || entries.any? { |entry| entry.name == fk }
+          next if nested_entries.any? { |nested| nested.reflection.name == reflection.name }
+          next unless ar_model.attribute_names.include?(fk) && ::CmAdmin::Model.find_by(name: reflection.klass.name)
+
+          acc[fk] = reflection
+        end
+      end
+
+      def foreign_key_schema(reflection)
+        klass_name = reflection.klass.name
+        {
+          "type" => %w[string integer null],
+          "description" => "ID of the associated #{klass_name} record. " \
+            "Find IDs with #{klass_name.underscore}_list or #{klass_name.underscore}_get.",
+          "x-model-name" => klass_name
+        }
+      end
 
       def collect(entity, conditions)
         case entity
@@ -125,7 +189,8 @@ module CmAdmin
         return if reflection.nil? || reflection.polymorphic?
         return unless ar_model.method_defined?(:"#{nested_field.field_name}_attributes=")
 
-        form = self.class.new(reflection.klass, nested_field.fields + nested_field.associated_fields, editing: @editing)
+        form = self.class.new(reflection.klass, nested_field.fields + nested_field.associated_fields,
+          editing: @editing, expose_foreign_keys: false)
         return unless form.any_input?
 
         @nested_entries << NestedEntry.new(nested_field, conditions + [nested_field.display_if], reflection, form)

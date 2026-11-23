@@ -6,6 +6,10 @@ module CmAdmin
           action_suffix "list"
 
           class << self
+            def permission_action = "index"
+          end
+
+          class << self
             def configure(tool)
               tool.description tool_description(tool.cm_model)
               tool.input_schema({type: "object", properties: input_schema_properties(tool.cm_model)})

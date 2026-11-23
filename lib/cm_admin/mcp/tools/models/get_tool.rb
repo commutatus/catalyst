@@ -6,6 +6,8 @@ module CmAdmin
           action_suffix "get"
 
           class << self
+            def permission_action = "show"
+
             def configure(tool)
               tool.description tool_description(tool.cm_model)
               tool.input_schema input_schema_hash

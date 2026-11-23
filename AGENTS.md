@@ -220,6 +220,19 @@ npm ci
 npm run build    # or `npm start` for a dev server
 ```
 
+`docs-site/docs/` is organised by product area (`getting-started/`, `views/`, `fields/`,
+`filters-search/`, `actions/`, `access-control/`, `features/`, `customization/`, `graphql/`,
+`reference/`, `upgrading/`), plus `release-notes/` (generated) and `contributing/` (gem
+maintainers; its own navbar sidebar). Conventions:
+
+- Kebab-case file names; ordering comes from `sidebar_position` front matter and each folder's
+  `_category_.json`, never numbered folder names. Pages get `title` and `description` front matter.
+- Page template: purpose sentence, quick example, options table, recipes, related links.
+- Moving a page? Add a mapping in `docs-site/redirects.ts` so old URLs keep working, and update
+  `sidebar_position` where needed.
+- Release tooling writes into `release-notes/` and `upgrading/` — don't rename those folders
+  without updating `.github/scripts` and `.github/lib`.
+
 ## Gotchas
 
 - **`config/database.yml` is machine-specific and gitignored.** Always create it from

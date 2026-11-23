@@ -1,4 +1,10 @@
 class CtBotAgent < RubyLLM::Agent
+  chat_class CtBotConversation
+
+  def self.configured?
+    RubyLLM.config.openrouter_api_key.present?
+  end
+
   WRITE_TOOLS_GUIDANCE = <<~TEXT.squish
     Tools that change data (such as create tools) pause for the user to confirm before they run.
     Collect every required field first, then call the tool directly; do not ask for confirmation yourself.
@@ -35,4 +41,6 @@ class CtBotAgent < RubyLLM::Agent
 
   tools AskUserQuestionTool
   mcp CtBotMcp
+
+  around_join { |_queued, join| join.call(status: :success, read: true) }
 end

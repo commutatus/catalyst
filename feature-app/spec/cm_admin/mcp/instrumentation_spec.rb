@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe CmAdmin::Mcp::Instrumentation, type: :request do
-  let(:user) { FactoryBot.create(:admin_user) }
+  let(:user) { FactoryBot.create(:admin_user).tap { |u| u.cm_role.update!(is_catalyst_ai_enabled: true) } }
   let(:api_token) { ApiToken.create!(user:, name: "MCP instrumentation", token_type: :pat) }
   let(:headers) do
     {

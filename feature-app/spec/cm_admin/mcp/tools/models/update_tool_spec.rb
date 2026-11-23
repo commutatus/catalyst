@@ -3,7 +3,11 @@ require "rails_helper"
 RSpec.describe CmAdmin::Mcp::Tools::Models::UpdateTool do
   let(:cm_model) { CmAdmin::Model.find_by(name: "DemoForm") }
   let(:tool) { CmAdmin::Mcp::Tools::Base.build_for(cm_model).find { |t| t.tool_name == "demo_form_update" } }
-  let(:role) { CmRole.find_or_create_by(name: "MCP Update Role") }
+  let(:role) do
+    CmRole.find_or_create_by(name: "MCP Update Role").tap do |r|
+      r.update!(is_catalyst_ai_enabled: true)
+    end
+  end
   let(:user) { FactoryBot.create(:user, cm_role: role) }
   let(:permitted_actions) { %w[index show edit update] }
   let!(:record) { FactoryBot.create(:demo_form, :published, name: "Old Name", is_active: false, user:) }
@@ -53,8 +57,9 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::UpdateTool do
         "constant_maps_attributes")
     end
 
-    it "skips file upload fields" do
-      expect(properties.keys).not_to include("image", "documents")
+    it "accepts file upload fields as base64 or url objects" do
+      expect(properties.keys).to include("image", "documents")
+      expect(properties["image"]["type"]).to eq("object")
     end
 
     it "points select fields at their helper method" do
@@ -74,6 +79,15 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::UpdateTool do
       expect(record.name).to eq("Old Name")
       expect(record.status).to eq("published")
       expect(record.is_active).to be(false)
+    end
+
+    it "attaches a base64 file without changing other fields" do
+      response, = call_tool("id" => record.id, "image" => {"base64" => Base64.strict_encode64("png"), "filename" => "logo.png"})
+
+      expect(response.error?).to be(false)
+      record.reload
+      expect(record.image.filename.to_s).to eq("logo.png")
+      expect(record.name).to eq("Old Name")
     end
 
     it "ignores attributes that are not form fields" do

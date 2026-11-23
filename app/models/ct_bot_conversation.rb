@@ -1,14 +1,19 @@
 class CtBotConversation < ApplicationRecord
   include CmAdmin::CtBotConversation
 
-  has_paper_trail
+  acts_as_chat messages: :ct_bot_messages, message_class: "CtBotMessage",
+    messages_foreign_key: :ct_bot_conversation_id, owner: :user
+
+  has_many :ruby_llm_usages, -> { chronological }, as: :chat, class_name: "RubyLlmUsage",
+    inverse_of: :chat, dependent: :nullify
+
+  has_paper_trail skip: %i[claim_token claimed_until]
 
   DEFAULT_GREETING = "Hi! How can I help you today?".freeze
   GREETING_SETTING_SLUG = "ct-bot-greeting".freeze
 
   belongs_to :user, class_name: CmAdmin.config.user_class.to_s
 
-  has_many :ct_bot_messages, dependent: :destroy
   has_many :ct_bot_artifacts, through: :ct_bot_messages
   has_many :ct_bot_transcriptions, dependent: :nullify
 

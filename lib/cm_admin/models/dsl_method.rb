@@ -31,6 +31,9 @@ module CmAdmin
       # @param page_title [String] the title of page
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
+      # @param show_on_index [Boolean] adds a button linking to this dashboard to the index page's top bar,
+      #   labelled with +display_name+ and drawn with +icon_name+, with the other index actions.
+      #   Shown only to users allowed to open the dashboard.
       #
       # @example Single dashboard page
       #  cm_dashboard do
@@ -68,7 +71,14 @@ module CmAdmin
       #  cm_dashboard :dashboard_admin, display_name: 'Admin Dashboard' do
       #    # ... dashboard configuration
       #  end
-      def cm_dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil)
+      #
+      # @example A dashboard button on the index page
+      #  cm_dashboard :dashboard_user, display_name: 'Dashboard', icon_name: 'fa-solid fa-chart-line', show_on_index: true do
+      #    # ... dashboard configuration
+      #  end
+      def cm_dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil,
+        show_on_index: false)
+        show_on_index = valid_show_on_index(show_on_index)
         @current_action = CmAdmin::Models::Action.find_by(self, name: name.to_s)
 
         unless @current_action
@@ -84,6 +94,7 @@ module CmAdmin
 
         page_title ||= display_name || "#{ar_model.model_name.plural.titleize} Dashboard"
         @current_action.set_values(display_name, page_title, page_description, partial)
+        @current_action.show_on_index = show_on_index
         yield
       end
 
@@ -484,7 +495,7 @@ module CmAdmin
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
           layout_type:, partial:, path:,
-          parent: current_action.name, display_type:, display_if:,
+          parent: @current_action.name, display_type:, display_if:,
           redirect_to:, action_type: :custom, route_type:,
           icon_name:, icon_style:, modal_configuration:,
           model_name: self.name, url_params:, alert_type:,
@@ -700,6 +711,12 @@ module CmAdmin
       end
 
       private
+
+      def valid_show_on_index(value)
+        return value if [nil, true, false].include?(value)
+
+        raise ArgumentError, "show_on_index must be true or false, got #{value.inspect}"
+      end
 
       def generate_update_action(name, path, verb, redirect_to, route_type, success_message, error_message, &)
         return unless block_given?
