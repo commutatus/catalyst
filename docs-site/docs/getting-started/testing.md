@@ -353,15 +353,19 @@ end
 
 The helpers read these attributes, and your own specs or scripts can use them too:
 
-| Attribute            | Where                                     | Value                                                  |
-| -------------------- | ----------------------------------------- | ------------------------------------------------------ |
-| `data-ct-entity-id`  | Each row of an index or association table | The record's id                                        |
-| `data-ct-field-name` | Each header and cell of those tables      | The column's name, as declared in the `cm_admin` block |
-| `data-ct-field-type` | The same elements                         | The column's `field_type` (`string` when not given)    |
+| Attribute            | Where                                                                                                              | Value                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `data-ct-entity-id`  | Each row of an index or association table                                                                          | The record's id                                                                                        |
+| `data-ct-field-name` | Each table header and cell, each show page field, and the wrapper of each form field (nested form fields included) | The name declared in the `cm_admin` block                                                              |
+| `data-ct-field-type` | The same elements                                                                                                  | The `field_type` of a column or show field (`string` when not given); the `input_type` of a form field |
 
 ```ruby
 expect(page).to have_css("tr[data-ct-entity-id='#{invoice.id}'] td[data-ct-field-name='status']", text: "Paid")
+expect(page).to have_css(".card-info[data-ct-field-name='status']", text: "Paid")
+expect(page).to have_css("form [data-ct-field-name='discount'][data-ct-field-type='decimal']")
 ```
+
+A show page also renders the forms of its modal actions, so scope a show page selector to `.card-info`.
 
 ## Related
 

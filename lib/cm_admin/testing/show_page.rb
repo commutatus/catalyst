@@ -36,9 +36,9 @@ module CmAdmin
         raise ArgumentError, Dsl.unknown(cm_model, "#{action_name} field", name, declared)
       end
 
-      def field_names = document.css(".card-info[data-field-name]").map { |field| field["data-field-name"] }.uniq
+      def field_names = document.css(".card-info[data-ct-field-name]").map { |field| field["data-ct-field-name"] }.uniq
 
-      def field_text(name) = document.at_css(".card-info[data-field-name='#{name}'] .card-info__description")&.text&.squish
+      def field_text(name) = document.at_css(".card-info[data-ct-field-name='#{name}'] .card-info__description")&.text&.squish
 
       def declared_column!(name)
         declared = Array(cm_model.available_fields[action_name]).filter_map { |field| field.try(:field_name)&.to_s }

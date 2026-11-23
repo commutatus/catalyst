@@ -29,7 +29,7 @@ RSpec.describe "DemoForm show page", type: :request do
 
   let(:show) { cm_admin_show(demo_form) }
 
-  def field_node(name) = show.document.at_css("[data-field-name='#{name}']")
+  def field_node(name) = show.document.at_css(".card-info[data-ct-field-name='#{name}']")
 
   before { cm_admin_sign_in }
 
