@@ -36,7 +36,7 @@ module Catalyst
     end
 
     def users_by_role_chart_data(scoped_ar_object, _scoped_filters = {})
-      scoped_ar_object.joins(:cm_role).group("cm_roles.name").count
+      scoped_ar_object.joins(:cm_role).group("ct_roles.name").count
     end
   end
 end
@@ -144,7 +144,7 @@ chart "Requests by status", chart_type: :pie do |scope|
 end
 
 chart "Signups by role", chart_type: :stacked_bar, date_format: "%b %Y" do |scope|
-  scope.joins(:cm_role).group("cm_roles.name").group_by_month(:created_at).count
+  scope.joins(:cm_role).group("ct_roles.name").group_by_month(:created_at).count
 end
 
 metric_card "Total requests" do |scope|
@@ -183,7 +183,7 @@ A stacked bar chart needs the multi-series shape. With [groupdate](https://githu
 
 ```ruby
 def self.signups_by_role(scope, _filters = {})
-  counts = scope.joins(:cm_role).group("cm_roles.name").group_by_month(:created_at, format: "%B %Y").count
+  counts = scope.joins(:cm_role).group("ct_roles.name").group_by_month(:created_at, format: "%B %Y").count
   counts.group_by { |(role, _month), _count| role }.map do |role, rows|
     {name: role, data: rows.to_h { |(_role, month), count| [month, count] }}
   end
@@ -473,7 +473,7 @@ module Catalyst
       # Apply filters similar to above
       # ... filter logic ...
 
-      base_query.joins(:cm_role).group('cm_roles.name').count
+      base_query.joins(:cm_role).group('ct_roles.name').count
     end
   end
 end

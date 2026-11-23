@@ -39,8 +39,8 @@ rails db:migrate
 
 Creates two tables:
 
-- `cm_comments` - Stores comments
-- `cm_user_mentions` - Tracks mentions
+- `ct_comments` - Stores comments
+- `ct_user_mentions` - Tracks mentions
 
 ### 2. Set Up Commentable Model
 

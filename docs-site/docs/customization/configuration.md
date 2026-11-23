@@ -214,7 +214,7 @@ config.display_datetime_format = "%b %-d, %Y %I:%M %p"   # e.g. "Aug 6, 2026 02:
 
 ### `enable_email_logging`
 
-When `true`, every email sent via `Catalyst.send_email` is recorded in the `cm_email_logs` table with delivery status, recipients, failure reasons, and record association. Disabled by default.
+When `true`, every email sent via `Catalyst.send_email` is recorded in the `ct_email_logs` table with delivery status, recipients, failure reasons, and record association. Disabled by default.
 
 ```ruby
 config.enable_email_logging = true
@@ -246,7 +246,7 @@ Both keys can be overridden on individual `Catalyst.send_email` calls via the `e
 
 ### `enable_webhook_processing`
 
-When `true`, every webhook received by a `Catalyst::WebhooksController` subclass is logged to the `cm_webhook_events` table and processed asynchronously. When `false` (default), requests are authenticated and processed but no event record is created.
+When `true`, every webhook received by a `Catalyst::WebhooksController` subclass is logged to the `ct_webhook_events` table and processed asynchronously. When `false` (default), requests are authenticated and processed but no event record is created.
 
 ```ruby
 config.enable_webhook_processing = true
