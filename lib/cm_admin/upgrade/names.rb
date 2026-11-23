@@ -98,7 +98,6 @@ module CmAdmin
       FILES = [["config/initializers/cm_admin.rb", "config/initializers/catalyst.rb"]].freeze
 
       class << self
-        # app/models/cm_role.rb => app/models/catalyst/role.rb, for host files that override an engine model.
         def model_file_moves
           MODELS.map do |old_name, new_name|
             ["app/models/#{old_name.underscore}.rb", "app/models/#{new_name.underscore}.rb"]
