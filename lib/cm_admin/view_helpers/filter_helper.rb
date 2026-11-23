@@ -124,7 +124,7 @@ module CmAdmin
           text += " + #{value.size - 1}" if value.size > 1
           text
         when :date
-          value.split(" to ").map { |date| Date.parse(date).strftime("%b %-d, %Y") }.uniq.join(" to ")
+          value.split(" to ").map { |date| Date.parse(date).strftime(CmAdmin.config.display_date_format) }.uniq.join(" to ")
         else
           value.to_s
         end
