@@ -34,7 +34,7 @@ bundle install
 rails generate cm_admin:install
 ```
 
-This installs Action Text and `i18n-active_record`, mounts the engine at `/admin`, creates `config/initializers/cm_admin.rb`, `app/policies/application_policy.rb` and the `cm_admin/custom.js` / `custom.css` assets, and runs the file import/export migrations. See the [Install generator](../reference/generators.md#install-generator) for the full list.
+This installs Action Text and `i18n-active_record`, mounts the engine at `/admin`, creates `config/initializers/cm_admin.rb`, `app/policies/application_policy.rb` and the `catalyst/custom.js` / `custom.css` assets (apps set up earlier keep them in `cm_admin/`, which still works), and runs the file import/export migrations. See the [Install generator](../reference/generators.md#install-generator) for the full list.
 
 ## 3. Set up authentication
 

@@ -1,5 +1,7 @@
 pin "cm_admin/application"
-pin "cm_admin/custom"
+client_script = "#{CmAdmin::ClientAssets.logical_path(:javascripts)}.js"
+pin "catalyst/custom", to: client_script
+pin "cm_admin/custom", to: client_script
 pin "jquery", to: "https://ga.jspm.io/npm:jquery@3.6.0/dist/jquery.js", preload: true
 # Bootstrap 6 ships ESM only; the bundle includes its Floating UI and Vanilla Calendar Pro peer dependencies.
 pin "bootstrap", to: "bootstrap.bundle.min.js", preload: true # 6.0.0-alpha.1

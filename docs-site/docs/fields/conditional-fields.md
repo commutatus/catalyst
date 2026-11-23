@@ -82,7 +82,7 @@ cm_section "Private Van", html_attrs: { "data-behaviour": "private_van-section" 
 end
 ```
 
-```javascript title="app/assets/javascripts/cm_admin/custom.js"
+```javascript title="app/assets/javascripts/catalyst/custom.js"
 $(document).on("change", 'select[data-behaviour="transport_type-select"]', function (event) {
   $('div[data-behaviour="private_van-section"]').toggleClass("hidden", $(event.target).val() !== "private_van");
 });

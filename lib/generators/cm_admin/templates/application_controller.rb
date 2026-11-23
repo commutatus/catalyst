@@ -3,7 +3,7 @@ module CmAdmin
     include Authentication
 
     before_action :authenticate_user!
-    layout "cm_admin"
+    layout "catalyst"
     helper CmAdmin::ViewHelpers
   end
 end
