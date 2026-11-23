@@ -27,7 +27,11 @@ module CmAdmin
       model_name = recognized_path[:controller].split("/").last.singularize.classify
       action_name = action(recognized_path[:action])
       @policy_model = CmAdmin::Model.find_by(name: model_name)
-      CmAdmin::Authorization.allowed?(@policy_model&.name, @policy_model&.ar_model, action_name)
+
+      # Feature pages without a backing cm model resolve a policy from the
+      # controller path instead: cm_admin/omni_channel/inbox -> CmAdmin::OmniChannel::InboxPolicy
+      policy_name = @policy_model&.name || recognized_path[:controller].delete_prefix("cm_admin/").camelize
+      CmAdmin::Authorization.allowed?(policy_name, @policy_model&.ar_model, action_name)
     end
 
     def action(action_name)

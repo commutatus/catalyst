@@ -26,24 +26,17 @@ module CmAdmin
         CmCurrent.user_permissions = Current.user.cm_role.cm_permissions if Current.user&.cm_role.present?
       end
 
-      # Conversation-scoped access. With no permission model configured, any
-      # authenticated admin user may use the inbox. When
-      # CmAdmin.config.omni_channel.permission_model is set (e.g. "Contact"),
-      # the current user needs a cm_permission row for that model — "show"
-      # for reads, "create"/"update" for sends, retries, edits and member
-      # changes. Row-level permission scopes are not applied here yet.
+      # "index" gates reads, "show" gates sends, retries, edits and member
+      # changes ("create"/"update" rows cannot be granted from the role screen).
+      # Row-level permission scopes are not applied here yet.
       def authorize_omni_conversation!
-        klass = CmAdmin.config.omni_channel.permission_model.to_s.safe_constantize
-        return if klass.blank?
-        return if CmCurrent.user_permissions&.find_by(ar_model_name: klass.name, action_name: required_permission_action)
+        return if OmniChannel::Authorization.allowed?(required_permission_action)
 
         head :forbidden
       end
 
       def required_permission_action
-        return "show" if request.get? || request.head?
-
-        (controller_name.in?(%w[conversations messages]) && params[:action] == "create") ? "create" : "update"
+        (request.get? || request.head?) ? "index" : "show"
       end
 
       def render_send_result(result)

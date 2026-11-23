@@ -26,6 +26,14 @@ module CmAdmin
         default_provider[channel.to_sym] || providers[channel.to_sym]&.keys&.first
       end
 
+      # An explicit permission_model wins; otherwise a registered
+      # CtConversation anchors inbox access to its role-permission card.
+      def effective_permission_model
+        return permission_model.to_s if permission_model.present?
+
+        "CtConversation" if CmAdmin::Model.find_by(name: "CtConversation")
+      end
+
       def sender_identities_for(channel)
         Array(sender_identities[channel.to_sym])
       end
