@@ -13,7 +13,8 @@ module CmAdmin
         Roles.build(permissions)
       end
 
-      # Signs in the given user, or a new one. Without a role the new user can do everything.
+      # Signs in the given user, or a new one. Without a role, the new user's role has every permission the
+      # permissions screen could grant (all actions, `all` scope); `display_if` and `override_policy` still apply.
       def cm_admin_sign_in(user = nil, role: nil)
         user ||= CmAdmin::Testing.create_user(cm_role: role || CmAdmin::Testing.full_access_role)
         if role && user.cm_role != role

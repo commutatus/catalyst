@@ -82,15 +82,15 @@ RSpec.describe "Invoice admin", :cm_admin, type: :request do
 end
 ```
 
-| Helper                                      | What it does                                                                                     |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `cm_admin_sign_in`                          | Signs in a new user who can do everything. Returns the user.                                     |
-| `cm_admin_sign_in(role: role)`              | Signs in a new user with that role.                                                              |
-| `cm_admin_sign_in(user)`                    | Signs in a user you built. Add `role:` to change their role first.                               |
-| `cm_admin_role(Invoice => %i[index show])`  | Builds a `CmRole` with those actions. `:new` also grants create, and `:edit` also grants update. |
-| `cm_admin_role(Invoice => {index: :own})`   | Grants an action within a `policy_scopes` scope.                                                 |
-| `cm_admin_role(Invoice => :all)`            | Grants every action of the model. `cm_admin_role` alone builds a role with no permissions.       |
-| `cm_admin_path(Invoice, :approve, invoice)` | The path of an action. Member actions need the record.                                           |
+| Helper                                      | What it does                                                                                                                                                                                                                                                                           |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cm_admin_sign_in`                          | Signs in a new user whose role has every permission the permissions screen could grant, on every action of every model, with the `all` scope. `display_if` conditions and `override_policy` policies still apply. Pass `role:` to sign in a restricted user instead. Returns the user. |
+| `cm_admin_sign_in(role: role)`              | Signs in a new user with that role.                                                                                                                                                                                                                                                    |
+| `cm_admin_sign_in(user)`                    | Signs in a user you built. Add `role:` to change their role first.                                                                                                                                                                                                                     |
+| `cm_admin_role(Invoice => %i[index show])`  | Builds a `CmRole` with those actions. `:new` also grants create, and `:edit` also grants update.                                                                                                                                                                                       |
+| `cm_admin_role(Invoice => {index: :own})`   | Grants an action within a `policy_scopes` scope.                                                                                                                                                                                                                                       |
+| `cm_admin_role(Invoice => :all)`            | Grants every action of the model. `cm_admin_role` alone builds a role with no permissions.                                                                                                                                                                                             |
+| `cm_admin_path(Invoice, :approve, invoice)` | The path of an action. Member actions need the record.                                                                                                                                                                                                                                 |
 
 The `cm_admin: true` tag also:
 
