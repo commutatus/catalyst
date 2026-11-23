@@ -134,14 +134,6 @@ module Catalyst
       def name_for(class_name)
         ActiveModel::Name.new(nil, nil, stored_name_for(class_name))
       end
-
-      private
-
-      # Rails' naming rules (Billing::Invoice => billing_invoice), from the class name rather than its
-      # model_name, which hosts override, for example so STI subclasses share their parent's routes.
-      def name_for(class_name)
-        ActiveModel::Name.new(nil, nil, class_name.to_s)
-      end
     end
 
     def singular_route_key
