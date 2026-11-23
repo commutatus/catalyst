@@ -8,7 +8,7 @@ const categoryColors = {
 };
 
 // Demonstrates a registered chart formatter: referenced as "@category_colors" in chart options
-// (CmAdmin::Charts.js(:category_colors) in the DSL), used by the chart component preview.
+// (Catalyst::Charts.js(:category_colors) in the DSL), used by the chart component preview.
 registerChartFormatter(
   "category_colors",
   (params) => categoryColors[params.name] || "#5470c6",

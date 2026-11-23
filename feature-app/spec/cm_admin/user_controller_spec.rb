@@ -69,7 +69,7 @@ RSpec.describe "User pages", type: :request do
     end
   end
 
-  describe "cm_dashboard show_on_index" do
+  describe "dashboard show_on_index" do
     let(:cm_model) { Catalyst::Model.find_by(name: "User") }
     let(:dashboards) { cm_model.available_actions.select { |action| action.action_type == :dashboard } }
 
@@ -79,7 +79,7 @@ RSpec.describe "User pages", type: :request do
     end
 
     it "rejects a value that is not a boolean" do
-      expect { cm_model.cm_dashboard(:dashboard_user, show_on_index: :middle) {} }
+      expect { cm_model.dashboard(:dashboard_user, show_on_index: :middle) {} }
         .to raise_error(ArgumentError, "show_on_index must be true or false, got :middle")
     end
   end

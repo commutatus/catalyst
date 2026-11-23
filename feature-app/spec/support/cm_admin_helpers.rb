@@ -106,7 +106,7 @@ module CmAdminHelpers
     state["columns"] = {"visible" => Array(visible), "hidden" => Array(hidden)} if visible || hidden
     state["perPage"] = per_page.to_s if per_page
     page.execute_script(
-      "sessionStorage.setItem('cm_admin:view_state:' + arguments[0], JSON.stringify(arguments[1]))",
+      "sessionStorage.setItem('catalyst:view_state:' + arguments[0], JSON.stringify(arguments[1]))",
       storage_key, state
     )
   end
@@ -114,7 +114,7 @@ module CmAdminHelpers
   def index_view_state
     storage_key = page.find("#columnActionModal", visible: :all)["data-storage-key"]
     page.evaluate_script(
-      "JSON.parse(sessionStorage.getItem('cm_admin:view_state:' + arguments[0]) || '{}')",
+      "JSON.parse(sessionStorage.getItem('catalyst:view_state:' + arguments[0]) || '{}')",
       storage_key
     )
   end

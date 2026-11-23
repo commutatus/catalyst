@@ -1,8 +1,8 @@
 require "rails_helper"
 require "rake"
 
-RSpec.describe "cm_admin:scss rake tasks" do
-  before(:all) { Rails.application.load_tasks unless Rake::Task.task_defined?("cm_admin:scss:build") }
+RSpec.describe "catalyst:scss rake tasks" do
+  before(:all) { Rails.application.load_tasks unless Rake::Task.task_defined?("catalyst:scss:build") }
 
   around do |example|
     prepared = Catalyst.instance_variable_get(:@configuration_prepared)
@@ -28,8 +28,8 @@ RSpec.describe "cm_admin:scss rake tasks" do
 
   %w[build watch].each do |task_name|
     it "#{task_name} applies the host's Catalyst.configure blocks before building" do
-      Rake::Task["cm_admin:scss:#{task_name}"].reenable
-      Rake::Task["cm_admin:scss:#{task_name}"].invoke
+      Rake::Task["catalyst:scss:#{task_name}"].reenable
+      Rake::Task["catalyst:scss:#{task_name}"].invoke
 
       expect(Catalyst::CssBundler).to have_received(:run_npm!).at_least(:once).with(
         "#{task_name}:css",

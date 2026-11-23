@@ -31,7 +31,7 @@ RSpec.describe Catalyst::Mcp::FormInput do
 
         row do
           form_field :phone, input_type: :phone
-          cm_section "Row section", display_if: ->(record) { record.is_featured? } do
+          section "Row section", display_if: ->(record) { record.is_featured? } do
             form_field :theme_color, input_type: :color_picker
           end
         end
@@ -89,7 +89,7 @@ RSpec.describe Catalyst::Mcp::FormInput do
       expect(nested["items"]["properties"]["constant_id"]).to include("x-helper-method" => "select_options_for_tag", "x-model-name" => "ConstantMap")
     end
 
-    it "builds the DemoForm cm_new schema including its nested constant maps" do
+    it "builds the DemoForm new schema including its nested constant maps" do
       real = described_class.for_new_action(cm_model).schema.deep_stringify_keys
       expect(real["properties"]).to include("constant_maps_attributes")
     end

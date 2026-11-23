@@ -77,13 +77,13 @@ RSpec.describe "catalyst_index", type: :request do
   describe "strictness" do
     it "raises on an undeclared filter, listing the declared ones" do
       expect { catalyst_index(DemoForm, filters: {state: "draft"}) }.to raise_error(
-        ArgumentError, "DemoForm has no cm_admin index filter :state. Declared: :age, :created_at, :email, :status, :updated_at, :user_id"
+        ArgumentError, "DemoForm has no catalyst index filter :state. Declared: :age, :created_at, :email, :status, :updated_at, :user_id"
       )
     end
 
     it "raises on an undeclared sort column, listing the declared ones" do
       expect { catalyst_index(DemoForm, sort: {total: :desc}) }.to raise_error(
-        ArgumentError, /DemoForm has no cm_admin sort column :total\. Declared: .*:created_at.*:updated_at/
+        ArgumentError, /DemoForm has no catalyst sort column :total\. Declared: .*:created_at.*:updated_at/
       )
     end
 
@@ -116,7 +116,7 @@ RSpec.describe "catalyst_index", type: :request do
     end
 
     it "raises on a model without a cm_admin block" do
-      expect { catalyst_index(Catalyst::Permission) }.to raise_error(ArgumentError, "Catalyst::Permission has no cm_admin block")
+      expect { catalyst_index(Catalyst::Permission) }.to raise_error(ArgumentError, "Catalyst::Permission has no catalyst block")
     end
   end
 
@@ -238,7 +238,7 @@ RSpec.describe "catalyst_index", type: :request do
 
     it "raises on a column the index does not declare" do
       expect { expect(index).to have_column(:total) }.to raise_error(
-        ArgumentError, /DemoForm has no cm_admin index column :total\. Declared: .*:name.*:status/
+        ArgumentError, /DemoForm has no catalyst index column :total\. Declared: .*:name.*:status/
       )
     end
 

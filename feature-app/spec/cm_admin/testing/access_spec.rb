@@ -50,7 +50,7 @@ RSpec.describe "cm-admin access helpers", type: :request do
 
     it "is :unauthenticated when nobody is signed in" do
       Warden.test_reset!
-      @cm_admin_signed_in_user = nil
+      @catalyst_signed_in_user = nil
 
       expect(catalyst_access(DemoForm, :index)).to eq(:unauthenticated)
     end
@@ -66,11 +66,11 @@ RSpec.describe "cm-admin access helpers", type: :request do
     it "sends placeholder params to create and update, which read the model's params before authorising" do
       catalyst_access(DemoForm, :create)
 
-      expect(request.request_parameters).to eq("demo_form" => {"cm_admin_access_probe" => "1"})
+      expect(request.request_parameters).to eq("demo_form" => {"catalyst_access_probe" => "1"})
     end
 
     it "raises on an undeclared action" do
-      expect { catalyst_access(demo_form, :publish) }.to raise_error(ArgumentError, /DemoForm has no cm_admin action :publish/)
+      expect { catalyst_access(demo_form, :publish) }.to raise_error(ArgumentError, /DemoForm has no catalyst action :publish/)
     end
 
     it "raises on a built-in endpoint it does not cover" do
@@ -193,7 +193,7 @@ RSpec.describe "cm-admin access helpers", type: :request do
 
     it "raises on an undeclared action in allowed:" do
       expect { sandboxed_group { it_behaves_like "catalyst access", LeaveRequest, allowed: %i[aprove] } }
-        .to raise_error(ArgumentError, /LeaveRequest has no cm_admin action :aprove/)
+        .to raise_error(ArgumentError, /LeaveRequest has no catalyst action :aprove/)
     end
   end
 end

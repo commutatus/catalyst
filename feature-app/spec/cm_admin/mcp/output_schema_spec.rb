@@ -19,7 +19,7 @@ RSpec.describe "MCP output schemas" do
   end
 
   def output_schema(cm_model, action)
-    json(mcp_tool(cm_model.singular_route_key, action).output_schema.to_h)
+    json(mcp_tool(cm_model.mcp_name, action).output_schema.to_h)
   end
 
   def populated_traits(model)

@@ -137,7 +137,7 @@ RSpec.describe Catalyst::MigrationChecker do
       allow(described_class).to receive(:pending_migrations).and_return(["create_otp_requests"])
 
       expect { described_class.check_pending_migrations! }
-        .to output(/- create_otp_requests.*rails cm_admin:install_migrations/m).to_stdout
+        .to output(/- create_otp_requests.*rails catalyst:install_migrations/m).to_stdout
     end
 
     it "stays silent outside development" do

@@ -693,7 +693,7 @@ DEPENDENCIES
   bootsnap
   byebug
   capybara
-  cm-admin!
+  catalyst!
   devise
   fabrication (~> 3.0)
   factory_bot_rails

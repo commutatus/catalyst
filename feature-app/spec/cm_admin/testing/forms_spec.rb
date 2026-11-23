@@ -63,13 +63,13 @@ RSpec.describe "cm-admin form helpers", type: :request do
     describe "strictness" do
       it "raises on an attribute that is not a form field of cm_new" do
         expect { catalyst_create(LeaveType, name: "x", status: "inactive") }.to raise_error(
-          ArgumentError, /\ALeaveType has no cm_admin form field on :new :status\. Declared: :annual_quota, :apply_before_days, .*:name\z/
+          ArgumentError, /\ALeaveType has no catalyst form field on :new :status\. Declared: :annual_quota, :apply_before_days, .*:name\z/
         )
       end
 
       it "raises on an attribute that is not a field of the nested form" do
         expect { catalyst_create(Job, title: "x", job_questions: [{position: 1}]) }.to raise_error(
-          ArgumentError, "Job has no cm_admin form field in :job_questions on :new :position. Declared: :is_required, :question"
+          ArgumentError, "Job has no catalyst form field in :job_questions on :new :position. Declared: :is_required, :question"
         )
       end
 
@@ -113,12 +113,12 @@ RSpec.describe "cm-admin form helpers", type: :request do
     it "raises on a model without an edit action" do
       application = JobApplication.create!(job: FactoryBot.create(:job, status: :open), user:)
 
-      expect { catalyst_update(application, {}) }.to raise_error(ArgumentError, /JobApplication has no cm_admin action :edit/)
+      expect { catalyst_update(application, {}) }.to raise_error(ArgumentError, /JobApplication has no catalyst action :edit/)
     end
 
     it "raises on an attribute that is not a form field of cm_edit" do
       expect { catalyst_update(leave_type, expiry_days: 3, status: "x") }.to raise_error(
-        ArgumentError, /LeaveType has no cm_admin form field on :edit :status\. Declared: /
+        ArgumentError, /LeaveType has no catalyst form field on :edit :status\. Declared: /
       )
     end
   end
@@ -232,7 +232,7 @@ RSpec.describe "cm-admin form helpers", type: :request do
 
     it "raises on a field the form does not declare" do
       expect { expect(catalyst_form(leave_type)).to have_form_field(:status) }.to raise_error(
-        ArgumentError, /LeaveType has no cm_admin form field on :edit :status/
+        ArgumentError, /LeaveType has no catalyst form field on :edit :status/
       )
     end
 
