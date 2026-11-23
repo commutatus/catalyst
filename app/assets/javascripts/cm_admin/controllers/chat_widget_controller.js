@@ -231,6 +231,13 @@ export default class extends Controller {
   }
 
   send(event) {
+    if (this.hasInputTarget && this.inputTarget.editor === undefined) {
+      event.preventDefault();
+      customElements
+        .whenDefined("lexxy-editor")
+        .then(() => this.inputTarget.closest("form").requestSubmit());
+      return;
+    }
     const hasFiles =
       this.hasFilesTarget &&
       (this.filesTarget.files.length > 0 || this.stagedFileCount > 0);

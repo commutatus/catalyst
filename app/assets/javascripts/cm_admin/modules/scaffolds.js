@@ -578,3 +578,26 @@ document.addEventListener("turbo:before-cache", () => {
     .querySelectorAll('[data-overflow-tooltip="true"]')
     .forEach(disposeTooltip);
 });
+
+// Until the editor module evaluates, an <lexxy-editor> is not form-associated,
+// so a submit that beats it would silently drop the field. Defer it until the
+// editor is defined, then re-dispatch the submit.
+document.addEventListener(
+  "submit",
+  (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    if (!form.querySelector("lexxy-editor")) return;
+    if (customElements.get("lexxy-editor")) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (form.dataset.lexxySubmitDeferred) return;
+    form.dataset.lexxySubmitDeferred = "true";
+    customElements.whenDefined("lexxy-editor").then(() => {
+      delete form.dataset.lexxySubmitDeferred;
+      if (event.submitter) form.requestSubmit(event.submitter);
+      else form.requestSubmit();
+    });
+  },
+  true,
+);
