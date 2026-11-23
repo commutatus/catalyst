@@ -10,7 +10,7 @@ module CmAdmin
 
       OUTBOUND_RANKING = {"queued" => 0, "sending" => 1, "sent" => 2, "delivered" => 3, "read" => 4}.freeze
       TERMINAL_STATUSES = %w[failed].freeze
-      PRE_DELIVERY_STATUSES = %w[queued sending].freeze
+      CONFIRMED_STATUSES = %w[delivered read].freeze
 
       class << self
         def apply!(message, new_status, occurred_at: nil, error_code: nil, failure_reason: nil)
@@ -41,7 +41,7 @@ module CmAdmin
           return true if message.inbound?
           return true if TERMINAL_STATUSES.include?(current)
           return true if new_status == "received"
-          return true if new_status == "failed" && PRE_DELIVERY_STATUSES.exclude?(current)
+          return true if new_status == "failed" && CONFIRMED_STATUSES.include?(current)
           return true if regresses?(current, new_status)
 
           false

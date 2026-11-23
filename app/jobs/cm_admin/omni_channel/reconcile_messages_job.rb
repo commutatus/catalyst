@@ -22,7 +22,7 @@ module CmAdmin
       def reconcile_uncertain_sends
         CtMessage.outbound.where(status: :sending)
           .where("COALESCE(sending_started_at, updated_at) < ?", STALE_AFTER.ago).find_each do |message|
-          if message.provider == "twilio" && message.provider_message_id.present?
+          if message.provider == "twilio" && message.provider_message_id.present? && !message.conversation.is_group?
             reconcile_with_twilio(message)
           else
             message.apply_status!(:failed, error_code: "SendOutcomeUnknown",

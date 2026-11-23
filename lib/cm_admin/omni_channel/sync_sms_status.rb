@@ -17,9 +17,6 @@ module CmAdmin
       }.freeze
 
       class << self
-        # Conversations delivery receipts arrive on on-message-updated and do
-        # not use the SMS "MessageStatus" key, so the status is read from the
-        # first recognised source in the payload.
         def status_from_payload(payload)
           raw = %w[MessageStatus Status Delivery].filter_map { |key| payload[key].presence }.first
           raw ||= delivery_state_from_json(payload["MessageDelivery"])

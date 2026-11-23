@@ -1,9 +1,3 @@
 = turbo_frame_tag 'ct_conversation_list' do
   .cm-omni-inbox__list
-    .cm-omni-inbox__list-controls
-      input type="text" name="q" placeholder="Search" data-action="input->omni-inbox-list#refresh" value="#{params[:q]}"
-      select name="channel" data-action="change->omni-inbox-list#refresh"
-        option value="" selected=params[:channel].blank? All messages
-        - CmAdmin.config.omni_channel.channels.each do |ch|
-          option value=ch selected=(params[:channel] == ch.to_s) = ch.to_s.titleize
     = render 'cm_admin/omni_channel/inbox/conversation_rows', rows: rows

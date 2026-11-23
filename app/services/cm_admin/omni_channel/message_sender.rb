@@ -147,12 +147,12 @@ module CmAdmin
       end
 
       def normalize_editor_attachments(html)
-        html.to_s.gsub(/<action-text-attachment[^>]*>/) do |tag|
+        html.to_s.gsub(%r{<action-text-attachment[^>]*(?:/>|>.*?</action-text-attachment>)}m) do |tag|
           blob = blob_from_attachment_tag(tag)
           next "" if blob.blank?
 
           %(<img src="#{CmAdmin::Utils.inline_blob_path(blob)}" alt="#{ERB::Util.html_escape(blob.filename.to_s)}">)
-        end.gsub("</action-text-attachment>", "")
+        end
       end
 
       def blob_from_attachment_tag(tag)

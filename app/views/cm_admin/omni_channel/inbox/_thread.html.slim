@@ -33,4 +33,4 @@
 
     = render 'cm_admin/omni_channel/inbox/messages', conversation: conversation, messages: messages
 
-    = render 'cm_admin/omni_channel/inbox/composer', conversation: conversation, draft: draft, channel: channel
+    = render 'cm_admin/omni_channel/inbox/composer', conversation: conversation, draft: draft, channel: channel, error: local_assigns[:error]

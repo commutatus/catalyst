@@ -41,7 +41,7 @@ module CmAdmin
       private
 
       # Messages the agent posted through the API are echoed back as
-      # on-message-added with the same MessageSid (deduped by the exists?
+      # onMessageAdded with the same MessageSid (deduped by the exists?
       # check above). A second guard covers the window before the outbound
       # row has its SID saved: the echo's author is the business number the
       # thread has already sent from.

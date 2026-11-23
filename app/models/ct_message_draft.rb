@@ -6,7 +6,7 @@ class CtMessageDraft < ApplicationRecord
 
   validates :channel, presence: true
 
-  def self.upsert_for!(user:, channel:, conversation: nil, **attributes)
+  def self.upsert_for!(user:, channel:, conversation: nil, attributes: {})
     draft = find_or_initialize_by(user: user, channel: channel, conversation_id: conversation&.id)
     draft.update!(attributes)
     draft

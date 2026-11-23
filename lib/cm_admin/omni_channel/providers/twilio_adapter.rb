@@ -37,7 +37,7 @@ module CmAdmin
           base = CmAdmin.config.omni_channel.webhook_base_url
           return false if base.blank?
 
-          validator.validate("#{base.delete_suffix("/")}/cm_admin/webhooks/#{webhook_path}", request.POST, signature)
+          validator.validate(webhook_url(webhook_path, base: base), request.POST, signature)
         end
 
         def download_media(url)
@@ -95,19 +95,37 @@ module CmAdmin
         end
 
         def ensure_twilio_conversation(conversation, proxy_address: nil)
-          if conversation.provider_conversation_sid.present?
-            return twilio_conversation(conversation.provider_conversation_sid)
+          members = conversation.participant_identifiers.map { |identifier| identifier.to_s.strip }.reject(&:blank?)
+          unless conversation.provider_conversation_sid.present?
+            twilio_conversation = conversations.create(friendly_name: conversation.display_label[0, 34])
+            members.each { |number| add_twilio_participant(twilio_conversation, number, proxy_address) }
+            conversation.update!(provider_conversation_sid: twilio_conversation.sid)
+            return twilio_conversation
           end
 
-          twilio_conversation = conversations.create(friendly_name: conversation.display_label[0, 34])
-          members = conversation.participant_identifiers.map { |identifier| identifier.to_s.strip }.reject(&:blank?)
-          members.each do |number|
-            binding_params = {messaging_binding_address: number}
-            binding_params[:messaging_binding_proxy_address] = proxy_address if proxy_address.present?
-            twilio_conversation.participants.create(**binding_params)
-          end
-          conversation.update!(provider_conversation_sid: twilio_conversation.sid)
+          twilio_conversation = twilio_conversation(conversation.provider_conversation_sid)
+          sync_twilio_participants(twilio_conversation, members, proxy_address)
           twilio_conversation
+        end
+
+        def sync_twilio_participants(twilio_conversation, members, proxy_address)
+          current = twilio_conversation.participants.list.filter_map do |participant|
+            binding = participant.messaging_binding
+            address = binding.is_a?(Hash) ? binding["address"] : nil
+            [participant.sid, address] if address.present?
+          end
+          current.each do |sid, address|
+            twilio_conversation.participants(sid).delete unless members.include?(address)
+          end
+          (members - current.map(&:last)).each do |number|
+            add_twilio_participant(twilio_conversation, number, proxy_address)
+          end
+        end
+
+        def add_twilio_participant(twilio_conversation, number, proxy_address)
+          binding_params = {messaging_binding_address: number}
+          binding_params[:messaging_binding_proxy_address] = proxy_address if proxy_address.present?
+          twilio_conversation.participants.create(**binding_params)
         end
 
         def twilio_conversation(conversation_sid)
@@ -152,7 +170,7 @@ module CmAdmin
         def twilio_safe_filename(blob)
           name = blob.filename.to_s
           ext = File.extname(name)
-          stem = File.basename(name, ext).gsub(/[^A-Za-z0-9_\-]/, "_")[0, 15]
+          stem = File.basename(name, ext).gsub(/[^A-Za-z0-9_-]/, "_")[0, 15]
           "#{stem}#{ext.downcase[0, 5]}"
         end
 
@@ -167,8 +185,14 @@ module CmAdmin
         end
 
         def status_callback_url
-          base = CmAdmin.config.omni_channel.webhook_base_url
-          base.present? ? "#{base.delete_suffix("/")}/cm_admin/webhooks/twilio" : nil
+          webhook_url("twilio", base: CmAdmin.config.omni_channel.webhook_base_url)
+        end
+
+        def webhook_url(path, base:)
+          base = base.to_s.delete_suffix("/")
+          return if base.blank?
+
+          "#{base}#{CmAdmin::Engine.mount_path}/webhooks/#{path}"
         end
 
         def messaging_service_sid

@@ -50,7 +50,7 @@ module CmAdmin
     end
 
     def status_event?
-      params[:EventType] == "on-message-updated"
+      params[:EventType].in?(%w[onMessageUpdated onDeliveryUpdated])
     end
 
     def status_token

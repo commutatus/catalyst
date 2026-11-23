@@ -13,8 +13,8 @@ module CmAdmin
       def destroy
         conversation = CtConversation.find(params[:conversation_id])
         identifier = params[:identifier].to_s
-        conversation.ct_conversation_participants.where(identifier: identifier).destroy_all
-        conversation.post_system_event!(member_label(conversation, identifier), :removed)
+        removed = conversation.ct_conversation_participants.where(identifier: identifier).destroy_all
+        conversation.post_system_event!(member_label(conversation, identifier), :removed) if removed.any?
         render_thread(conversation)
       end
 
