@@ -14,7 +14,8 @@ module CmAdminCssBundler
   end
 
   def npm_install!
-    system("npm install", chdir: engine_root) || raise("CM Admin `npm install` failed")
+    omit_dev = Rails.env.development? ? "" : " --omit=dev"
+    system("npm install#{omit_dev}", chdir: engine_root) || raise("CM Admin `npm install` failed")
   end
 
   def run_npm!(script, env: {})

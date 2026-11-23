@@ -36,7 +36,10 @@ export default class extends Controller {
     this.restoreText();
     const overflowing = this.collapsed && this.isOverflowing();
     this.element.classList.toggle("is-expanded", !this.collapsed);
-    this.toggleTarget.classList.toggle("d-none", this.collapsed && !overflowing);
+    this.toggleTarget.classList.toggle(
+      "d-none",
+      this.collapsed && !overflowing,
+    );
     this.ellipsisTarget.classList.toggle("d-none", !this.collapsed);
     this.labelTarget.textContent = this.collapsed ? "View more" : "View less";
     if (overflowing) {
@@ -50,10 +53,14 @@ export default class extends Controller {
   }
 
   ensureOriginalTexts() {
-    const stale = !this.originalTexts || [...this.originalTexts.keys()].some((node) => !node.isConnected);
+    const stale =
+      !this.originalTexts ||
+      [...this.originalTexts.keys()].some((node) => !node.isConnected);
     if (!stale) return;
 
-    this.originalTexts = new Map(this.textNodes().map((node) => [node, node.textContent]));
+    this.originalTexts = new Map(
+      this.textNodes().map((node) => [node, node.textContent]),
+    );
     this.hiddenParents = [];
   }
 
@@ -67,7 +74,10 @@ export default class extends Controller {
 
   shortenForToggle() {
     let removed = 0;
-    while (this.textTarget.scrollHeight > this.textTarget.clientHeight + 1 && removed < 150) {
+    while (
+      this.textTarget.scrollHeight > this.textTarget.clientHeight + 1 &&
+      removed < 150
+    ) {
       if (!this.chompLastChars()) break;
       removed += 1;
     }
@@ -129,14 +139,21 @@ export default class extends Controller {
     const boxBottom = this.textTarget.getBoundingClientRect().bottom;
     let lastRect = null;
 
-    const walker = document.createTreeWalker(this.textTarget, NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(
+      this.textTarget,
+      NodeFilter.SHOW_TEXT,
+    );
     while (walker.nextNode()) {
       const range = document.createRange();
       range.selectNodeContents(walker.currentNode);
       for (const rect of range.getClientRects()) {
         if (rect.width > 0 && rect.height > 0 && rect.bottom <= boxBottom + 1) {
-          if (!lastRect || rect.bottom > lastRect.bottom + 1 ||
-              (Math.abs(rect.bottom - lastRect.bottom) <= 1 && rect.right > lastRect.right)) {
+          if (
+            !lastRect ||
+            rect.bottom > lastRect.bottom + 1 ||
+            (Math.abs(rect.bottom - lastRect.bottom) <= 1 &&
+              rect.right > lastRect.right)
+          ) {
             lastRect = rect;
           }
         }
@@ -147,7 +164,10 @@ export default class extends Controller {
 
   textNodes() {
     const nodes = [];
-    const walker = document.createTreeWalker(this.textTarget, NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(
+      this.textTarget,
+      NodeFilter.SHOW_TEXT,
+    );
     while (walker.nextNode()) nodes.push(walker.currentNode);
     return nodes;
   }

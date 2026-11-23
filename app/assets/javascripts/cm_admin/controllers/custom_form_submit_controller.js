@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+
 import { validateForm } from "cm_admin/controllers/form_validation_controller";
 
 export default class extends Controller {

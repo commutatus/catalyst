@@ -33,6 +33,7 @@ export default class extends Controller {
     const listArea = this.listTarget;
     if (!listArea) return;
 
+    // eslint-disable-next-line no-unsanitized/property -- skeleton captured from this element's own innerHTML at connect()
     listArea.innerHTML = this.skeletonHtml;
 
     this.abortController?.abort();
