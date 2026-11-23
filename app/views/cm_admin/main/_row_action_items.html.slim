@@ -6,7 +6,7 @@
 - grouped_custom_actions = custom_actions.filter { |act| CmAdmin::Authorization.display_action?(cm_model.name, act, ar_object) }.group_by(&:group_name)
 - if show_edit
   - if is_kanban_view
-    - drawer_fetch_url = "#{CmAdmin::Engine.mount_path}/#{cm_model.name.tableize}/fetch_drawer?ar_object_id=#{ar_object.id}&action_name=edit"
+    - drawer_fetch_url = "#{CmAdmin::Engine.mount_path}/#{cm_model.route_key}/fetch_drawer?ar_object_id=#{ar_object.id}&action_name=edit"
     .popup-option.fg-primary data-behaviour="offcanvas" data-drawer-fetch-url="#{drawer_fetch_url}"
       span
         i.fa.fa-edit
@@ -21,7 +21,7 @@
           i.fa.fa-edit
         | Edit
 - if show_destroy
-  div data-controller="fetch-modal" data-action="click->fetch-modal#open" data-fetch-modal-model-name-value="#{cm_model.name.underscore.pluralize}" data-fetch-modal-action-name-value="destroy" data-fetch-modal-record-id-value="#{ar_object.id}"
+  div data-controller="fetch-modal" data-action="click->fetch-modal#open" data-fetch-modal-model-name-value="#{cm_model.route_key}" data-fetch-modal-action-name-value="destroy" data-fetch-modal-record-id-value="#{ar_object.id}"
     .popup-option.fg-danger
       span
         i.fa.fa-trash

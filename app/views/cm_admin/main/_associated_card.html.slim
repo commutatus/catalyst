@@ -29,15 +29,15 @@ p.table-total-count.mb-7 = "#{humanized_ar_collection_count(@associated_ar_objec
                   th = "#{column.header.titleize}:"
                   span.cell-content-wrapper
                     - if index == 0 && is_show_action_available(@associated_model, ar_object)
-                      - is_self_associated = @model.ar_model.model_name.singular == @associated_model.name.underscore
+                      - is_self_associated = @model.ar_model.model_name.singular == @associated_model.route_name
                       - new_entry = { 'model' => @model.name.underscore, 'id' => params[:id], 'associated' => @action.name.to_s }
                       - bc_chain = build_cm_bc_chain(new_entry, params[:cm_bc])
                       - bc_qs = cm_bc_query_string(bc_chain)
-                      - path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}?#{bc_qs}"
+                      - path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.route_key}/#{ar_object.id}?#{bc_qs}"
                       a href=path data-turbo-frame="_top" = show_field_value(ar_object, column)
                     - else
                       = show_field_value(ar_object, column)
                       - if column.field_type == :drawer
                         = render partial: column.drawer_partial, locals: { ar_object: ar_object }
                     = copy_to_clipboard_button if display_copy_button?(column, ar_object)
-  == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @associated_ar_object.pagy, model_name: @associated_model.name, associated_model_name: @model.name, route_name: @associated_model.name.underscore.pluralize }
+  == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @associated_ar_object.pagy, model_name: @associated_model.name, associated_model_name: @model.name, route_name: @associated_model.route_key }

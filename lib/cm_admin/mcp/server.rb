@@ -42,11 +42,21 @@ module CmAdmin
         end
 
         def build_tools!
-          @tools = Registry.mcp_models.flat_map { |model| Tools::Base.build_for(model) } +
+          tools = Registry.mcp_models.flat_map { |model| Tools::Base.build_for(model) } +
             GLOBAL_TOOLS.each { |tool| tool.configure(tool) }
+          ensure_unique_tool_names!(tools)
+          @tools = tools
         end
 
         private
+
+        def ensure_unique_tool_names!(tools)
+          duplicates = tools.group_by(&:tool_name).select { |_name, group| group.size > 1 }
+          return if duplicates.empty?
+
+          details = duplicates.map { |name, group| "#{name} (#{group.map { |tool| tool.try(:cm_model)&.name || tool.name }.join(", ")})" }
+          raise CmAdmin::Error, "MCP tool names must be unique: #{details.join("; ")}. Shorten or rename the models."
+        end
 
         def server_description
           project = Rails.application.config.x.project_settings

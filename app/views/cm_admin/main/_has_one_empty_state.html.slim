@@ -9,12 +9,12 @@
       - # Build the new path with parent association params
       - association = @ar_object.class.reflect_on_all_associations.find do |assoc|
         - if assoc.polymorphic?
-          - assoc.foreign_type == "#{@associated_model.name.underscore}_type"
+          - assoc.foreign_type == "#{@associated_model.route_name}_type"
         - else
-          - assoc.table_name == @associated_model.name.tableize && assoc.name.to_s == @action&.child_records.to_s
+          - assoc.table_name == @associated_model.ar_model.table_name && assoc.name.to_s == @action&.child_records.to_s
       - polymorphic_name = (association && association.inverse_of && association.inverse_of.options[:polymorphic]) ? association.inverse_of.name : ''
       - foreign_key = association&.foreign_key
-      - new_path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/new?associated_id=#{@ar_object.id}&associated_class=#{@ar_object.class.name.underscore}&polymorphic_name=#{polymorphic_name}&foreign_key=#{foreign_key}&referrer=#{request.path}"
+      - new_path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.route_key}/new?associated_id=#{@ar_object.id}&associated_class=#{@ar_object.class.name.underscore}&polymorphic_name=#{polymorphic_name}&foreign_key=#{foreign_key}&referrer=#{request.path}"
       a.btn-primary href=new_path
         i.fa-regular.fa-plus
         span = I18n.t('cm_admin.has_one.add_button', default: 'Add')

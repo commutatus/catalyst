@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_20_132022) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_23_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -62,6 +62,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_132022) do
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index ["user_id"], name: "index_api_tokens_on_user_id"
+  end
+
+  create_table "billing_invoices", force: :cascade do |t|
+    t.decimal "amount", precision: 12, scale: 2
+    t.datetime "created_at", null: false
+    t.string "customer_name"
+    t.date "issued_on"
+    t.string "number", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "billing_line_items", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "description", null: false
+    t.bigint "invoice_id", null: false
+    t.integer "quantity", default: 1, null: false
+    t.datetime "updated_at", null: false
+    t.index ["invoice_id"], name: "index_billing_line_items_on_invoice_id"
   end
 
   create_table "blog_categories", force: :cascade do |t|
@@ -1054,6 +1073,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_132022) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "api_tokens", "users"
+  add_foreign_key "billing_line_items", "billing_invoices", column: "invoice_id"
   add_foreign_key "blog_categories", "constants", column: "color_id"
   add_foreign_key "blog_posts", "blog_categories"
   add_foreign_key "blog_posts", "users"

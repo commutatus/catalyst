@@ -22,7 +22,7 @@ module CmAdmin
       when Class, CmAdmin::Model then model.name
       else model.class.name
       end
-      name.underscore
+      CmAdmin::Model.route_name_for(name)
     end
   end
 end
