@@ -64,24 +64,15 @@ export function validateForm(form) {
     .querySelectorAll("input.required, textarea.required")
     .forEach((field) => {
       if (inDestroyedNestedField(field)) return;
-      // Flatpickr and file inputs are hidden inputs whose visible UI is a
-      // sibling, so they only need to be outside `.hidden` containers. The
-      // input itself carries `.hidden`, so only hidden ancestors count here.
-      if (
-        field.classList.contains("flatpickr-input") ||
-        field.type === "file"
-      ) {
+      // File inputs are hidden inputs whose visible UI is a sibling, so they
+      // only need to be outside `.hidden` containers. The input itself carries
+      // `.hidden`, so only hidden ancestors count here.
+      if (field.type === "file") {
         if (field.parentElement?.closest(".hidden")) return;
       } else if (field.getClientRects().length === 0) {
         return;
       }
       field.classList.remove("is-invalid");
-      const flatpickrVisibleInput =
-        field.classList.contains("flatpickr-input") &&
-        field.nextElementSibling?.matches("input")
-          ? field.nextElementSibling
-          : null;
-      flatpickrVisibleInput?.classList.remove("is-invalid");
       const uploadWrapper =
         field.type === "file"
           ? field.closest('[data-field-type$="file_upload"]')
@@ -96,12 +87,9 @@ export function validateForm(form) {
       }
       if (!empty) return;
       field.classList.add("is-invalid");
-      flatpickrVisibleInput?.classList.add("is-invalid");
       if (fileLabel) {
         fileLabel.classList.add("is-invalid");
         errors.push(fileLabel);
-      } else if (flatpickrVisibleInput) {
-        errors.push(flatpickrVisibleInput);
       } else {
         errors.push(field);
       }
@@ -142,11 +130,8 @@ export default class extends Controller {
     window.cmFormValidationController = this;
     this.onClick = this.onClick.bind(this);
     this.onTurboSubmitEnd = () => this.resetButtons();
-    this.onTurboRender = () =>
-      requestAnimationFrame(() => this.reinitializeWidgets());
     document.addEventListener("click", this.onClick);
     document.addEventListener("turbo:submit-end", this.onTurboSubmitEnd);
-    document.addEventListener("turbo:render", this.onTurboRender);
     this.onPageShow = this.resetButtons.bind(this);
     window.addEventListener("pageshow", this.onPageShow);
 
@@ -166,7 +151,6 @@ export default class extends Controller {
     window.cmFormValidationController = null;
     document.removeEventListener("click", this.onClick);
     document.removeEventListener("turbo:submit-end", this.onTurboSubmitEnd);
-    document.removeEventListener("turbo:render", this.onTurboRender);
     window.removeEventListener("pageshow", this.onPageShow);
     document.removeEventListener("input", this.onFormInput);
     document.removeEventListener("submit", this.onSubmit, true);
@@ -369,18 +353,6 @@ export default class extends Controller {
         "error"
       );
     }
-  }
-
-  reinitializeWidgets() {
-    document
-      .querySelectorAll('[data-controller~="flatpickr"]')
-      .forEach((wrapper) => {
-        const input = wrapper.querySelector('[data-flatpickr-target="input"]');
-        if (input?._flatpickr) return;
-        this.application
-          .getControllerForElementAndIdentifier(wrapper, "flatpickr")
-          ?.connect();
-      });
   }
 
   showLoading() {

@@ -132,6 +132,8 @@ filter :start_date, :date                     # date range picker
 filter :reason, :string, placeholder: "Search reason"
 ```
 
+Date bounds cover whole days: the from date starts at `00:00` and the to date runs through `23:59`, so `filter :created_at, :date` with `2024-06-15 to 2024-06-16` includes records created at any time on the 16th. Bounds that already carry a time are used as given.
+
 ### Custom filter logic
 
 ```ruby

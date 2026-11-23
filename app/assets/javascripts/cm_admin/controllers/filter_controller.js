@@ -10,6 +10,7 @@ import { markViewChanged } from "cm_admin/utils/view_state";
 const FILTER_INPUT_SELECTOR = '[data-filter-target="filterInput"]';
 const FILTER_FIELD_SELECTOR = '[data-filter-target="filter"]';
 const SELECT_OPTION_SELECTOR = ".menu-item[data-bs-value]";
+const DATEPICKER_INPUT_SELECTOR = '[data-datepicker-target="input"]';
 const SELECT_ALL_VALUE = "cm_select_all";
 const UNSAFE_PARAM_KEYS = ["__proto__", "constructor", "prototype"];
 
@@ -287,27 +288,10 @@ export default class extends Controller {
         displayValue = filterValue;
       }
     } else if (filterType === "date") {
-      const dateValue = input.value;
-      displayValue = dateValue;
-      if (dateValue) {
-        const dates = dateValue.split(" to ");
-        if (dates.length !== 2) return;
-        displayValue = dates
-          .map((dateString) => {
-            const date = new Date(dateString);
-            return Number.isNaN(date.valueOf())
-              ? dateString
-              : date.toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                });
-          })
-          .join(" to ");
-      }
-      filterValue =
-        input.parentElement.querySelector('input[type="hidden"]')?.value ||
-        dateValue;
+      filterValue = input.value;
+      displayValue = input.parentElement.querySelector(
+        DATEPICKER_INPUT_SELECTOR,
+      ).value;
     } else if (filterType === "string") {
       filterValue = input.value.trim();
       displayValue = filterValue;
@@ -390,7 +374,7 @@ export default class extends Controller {
     if (this.hasFiltersToggleTarget)
       bootstrap.Menu.getInstance(this.filtersToggleTarget)?.hide();
     // Defer until the current click finishes propagating, otherwise Bootstrap
-    // and flatpickr treat it as an outside click and close the dropdown we just opened.
+    // and the datepicker treat it as an outside click and close the dropdown we just opened.
     setTimeout(() => filterInput.click());
   }
 
@@ -443,9 +427,11 @@ export default class extends Controller {
     }
 
     wrapper.querySelector(".list-item.selected")?.classList.remove("selected");
-    wrapper.querySelectorAll("input").forEach((input) => {
-      input.value = "";
-    });
+    wrapper
+      .querySelectorAll('input:not([data-datepicker-target="input"])')
+      .forEach((input) => {
+        input.value = "";
+      });
     this.updateFilterChip(filterInput, "", "");
   }
 
@@ -471,7 +457,8 @@ export default class extends Controller {
           filter.dataset.filterType === filterInput.dataset.filterType &&
           filter.dataset.dbColumn === filterInput.dataset.dbColumn,
       )
-      ?.click();
+      ?.parentElement.querySelector(DATEPICKER_INPUT_SELECTOR)
+      .click();
   }
 
   clearAll(event) {
