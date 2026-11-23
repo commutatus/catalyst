@@ -1,0 +1,16 @@
+.nested-form class="insert-cm-nested-position-#{uniq_no}" data-section="nested-form-body" data-cm-nested-forms-target="container"
+  - if show_existing
+    - nested_objects = form.object.send(table_name)
+    - nested_objects.each do |nested_object|
+      - if nested_object.persisted?
+        = form.fields_for table_name, nested_object, child_index: nested_object.id do |record|
+          = render partial: '/catalyst/main/nested_form_fields', locals: { f: record, assoc_name: association, nested_table_field: nested_table_field, table_name: table_name, view_type: :card }
+
+- if form.object._reflections.with_indifferent_access[association.to_s]&.macro == :has_many
+  .links.mt-5
+    button.d-inline-block.btn.btn-primary.mt-3 type="button" data-action="click->cm-nested-forms#add"
+      = nested_table_field.submit_text
+
+template data-cm-nested-forms-target="template"
+  = form.fields_for table_name, (reflection&.klass || association.to_s.classify.constantize).new, child_index: "NEW_RECORD" do |record|
+    = render partial: '/catalyst/main/nested_form_fields', locals: { f: record, assoc_name: association, nested_table_field: nested_table_field, table_name: table_name, view_type: :card }

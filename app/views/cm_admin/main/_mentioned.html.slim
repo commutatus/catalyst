@@ -1,5 +1,0 @@
-- unless respond_to?(:mentioned)
-  - mentioned = local_assigns.values.find { |value| value.is_a?(ActionText::Attachment) }
-  - comment_model = CmAdmin::Model.route_key_for(mentioned.attachable.class.name)
-  - name = display_name(mentioned)
-a target="_blank" data-mentioned-id="#{mentioned&.id}" href="/cm_admin/#{comment_model}/#{mentioned&.id}" @#{name}

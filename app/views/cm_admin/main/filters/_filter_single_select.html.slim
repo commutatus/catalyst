@@ -1,6 +1,0 @@
-- value = filter_param_value(filter.filter_type, filter.db_column_name)
-
-.position-relative class=(filter_active?(filter) ? '' : 'hidden')
-  = render CmAdmin::UI::Select::Component.new(options: select_filter_option_pairs(filter), value:, placeholder: filter.placeholder,
-    toggle_class: filter_chip_classes(filter), data: filter_input_data(filter)) do
-    = render 'cm_admin/main/filters/filter_chip_content', filter:, display_value: select_filter_chip_display_value(filter, value), value:

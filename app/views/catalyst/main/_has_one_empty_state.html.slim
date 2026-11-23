@@ -1,0 +1,20 @@
+.has-one-empty-state
+  .empty-state-container
+    .empty-state-icon
+      i.fa-regular.fa-file-circle-plus
+    .empty-state-content
+      h3.empty-state-title = I18n.t('cm_admin.has_one.no_record_title', default: 'No Record Added Yet')
+      p.empty-state-description = I18n.t('cm_admin.has_one.no_record_description', default: 'Create a record to manage and view its details directly within this section. Clicking the button below will open the creation form.')
+    .empty-state-actions
+      - # Build the new path with parent association params
+      - association = @ar_object.class.reflect_on_all_associations.find do |assoc|
+        - if assoc.polymorphic?
+          - assoc.foreign_type == "#{@associated_model.singular_route_key}_type"
+        - else
+          - assoc.table_name == @associated_model.ar_model.table_name && assoc.name.to_s == @action&.child_records.to_s
+      - polymorphic_name = (association && association.inverse_of && association.inverse_of.options[:polymorphic]) ? association.inverse_of.name : ''
+      - foreign_key = association&.foreign_key
+      - new_path = "#{Catalyst::Engine.mount_path}/#{@associated_model.route_key}/new?associated_id=#{@ar_object.id}&associated_class=#{@ar_object.class.name.underscore}&polymorphic_name=#{polymorphic_name}&foreign_key=#{foreign_key}&referrer=#{request.path}"
+      a.btn-primary href=new_path
+        i.fa-regular.fa-plus
+        span = I18n.t('cm_admin.has_one.add_button', default: 'Add')

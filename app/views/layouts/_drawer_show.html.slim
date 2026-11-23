@@ -6,4 +6,4 @@ dialog.drawer.drawer-end.cm-drawer id="cm-drawer" aria-labelledby="cm-drawer-tit
     h4#cm-drawer-title =  @action.page_title.present? ? @ar_object.send(@action.page_title) : ''
   .drawer-body
     .show-page
-      = render partial: 'cm_admin/main/show_content', via_xhr: true
+      = render partial: 'catalyst/main/show_content', via_xhr: true

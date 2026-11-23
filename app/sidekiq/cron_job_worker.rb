@@ -8,7 +8,7 @@ class CronJobWorker
   sidekiq_options queue: :cm_cron, retry: false
 
   def perform(cron_job_id)
-    cron_job = CmCronJob.find(cron_job_id)
+    cron_job = Catalyst::CronJob.find(cron_job_id)
 
     cron_job_log = cron_job.cron_job_logs.create!(
       status: :processing,

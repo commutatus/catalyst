@@ -30,11 +30,11 @@
           .profile-info__right
             p.name-text
               b = user_full_name
-            - if CmAdmin.config.display_role_on_sidebar && defined?(current_user.cm_role)
+            - if Catalyst.config.display_role_on_sidebar && defined?(current_user.cm_role)
               p.role-text
                 = current_user.cm_role&.name
             p.email-text data-overflow-tooltip="true" data-bs-placement="top" data-bs-title=current_user.email = current_user.email
-        - if CmAdmin.config.auth_method == :password
+        - if Catalyst.config.auth_method == :password
           .auth-option
             button class="auth-link" type="button" data-bs-toggle="dialog" data-bs-target="#changePassword"
               i.fa-solid.fa-key
@@ -50,7 +50,7 @@ dialog.dialog#changePassword aria-labelledby="changePasswordLabel"
       | Change Password
     button.btn-close aria-label="Close" data-bs-dismiss="dialog" type="button"
   div.p-5
-    = render CmAdmin::UI::Alert::Component.new(header: "Password Requirements", type: :info, icon: "fa fa-circle-info", class: "custom-auth-alert", role: "note") do
+    = render Catalyst::UI::Alert::Component.new(header: "Password Requirements", type: :info, icon: "fa fa-circle-info", class: "custom-auth-alert", role: "note") do
       p To keep your account secure, your password must meet the following minimum requirements:
       ul
         li At least 8 characters long
