@@ -93,6 +93,34 @@ RSpec.describe "catalyst:upgrade codemod" do
         expect(rewriter.ambiguous_plain_constants(source)).to eq(["OtpRequest"])
       end
 
+      it "adds class_name to associations named after an engine model" do
+        source = <<~RUBY
+          belongs_to :cm_role
+          has_many :otp_requests, dependent: :destroy # sign-in codes
+          has_many :cm_comments, as: :commentable
+          has_many :ct_bot_artifacts, through: :ct_bot_messages
+          has_many :api_tokens,
+            dependent: :destroy
+          belongs_to :currency
+        RUBY
+
+        expect(rewrite(source)).to eq(<<~RUBY)
+          belongs_to :cm_role, class_name: "Catalyst::Role"
+          has_many :otp_requests, dependent: :destroy, class_name: "Catalyst::OtpRequest" # sign-in codes
+          has_many :cm_comments, as: :commentable, class_name: "Catalyst::Comment"
+          has_many :ct_bot_artifacts, through: :ct_bot_messages
+          has_many :api_tokens,
+            dependent: :destroy
+          belongs_to :currency
+        RUBY
+        expect(rewriter.multiline_associations(source)).to eq([[5, "api_tokens", "Catalyst::ApiToken"]])
+      end
+
+      it "renames plain names in class_name strings" do
+        expect(rewrite(%(has_many :usages, class_name: "RubyLlmUsage"\nhas_one :token, class_name: '::ApiToken'\n)))
+          .to eq(%(has_many :usages, class_name: "Catalyst::RubyLlmUsage"\nhas_one :token, class_name: 'Catalyst::ApiToken'\n))
+      end
+
       it "renames a host override of an engine model" do
         expect(rewrite("class ApiToken < ApplicationRecord\nend\n")).to eq("class Catalyst::ApiToken < ApplicationRecord\nend\n")
       end
@@ -180,6 +208,7 @@ RSpec.describe "catalyst:upgrade codemod" do
       write("app/assets/images/cm_admin/logo.png", "\x89PNG".b)
       write("config/initializers/cm_admin.rb", "CmAdmin.configure do |config|\n  config.included_models = [BlogPost, CmRole]\nend\n")
       write(".github/workflows/ci.yml", "run: bin/rails cm_admin:verify\n")
+      write("app/models/user.rb", "class User < ApplicationRecord\n  has_many :api_tokens,\n    dependent: :destroy\nend\n")
       write("Gemfile", "gem \"cm-admin\"\n")
     end
 
@@ -193,6 +222,7 @@ RSpec.describe "catalyst:upgrade codemod" do
         "app/models/api_token.rb -> app/models/catalyst/api_token.rb",
         "config/initializers/cm_admin.rb -> config/initializers/catalyst.rb",
         ".github/workflows/ci.yml:1 runs a cm_admin: rake task",
+        "app/models/user.rb:2 association :api_tokens continues on the next line",
         "Gemfile:1 still installs cm-admin"
       )
       expect(@root.join("app/models/concerns/cm_admin/blog_post.rb")).to exist
@@ -204,7 +234,8 @@ RSpec.describe "catalyst:upgrade codemod" do
       expect(@root.join("app/models/concerns/catalyst/admin/blog_post.rb").read)
         .to eq("module Catalyst\n  module Admin::BlogPost\n    included do\n      catalyst do\n      end\n    end\n  end\nend\n")
       expect(@root.join("app/models/blog_post.rb").read).to include("include Catalyst::Admin::BlogPost")
-      expect(@root.join("app/models/catalyst/api_token.rb").read).to start_with("class Catalyst::ApiToken < ApplicationRecord")
+      expect(@root.join("app/models/catalyst/api_token.rb").read)
+        .to start_with("class Catalyst::ApiToken < ApplicationRecord\n  self.table_name = \"api_tokens\"\n\n")
       expect(@root.join("app/policies/catalyst/user_policy.rb").read).to start_with("module Catalyst\n")
       expect(@root.join("app/views/catalyst/blog_post/preview.html.slim")).to exist
       expect(@root.join("config/initializers/catalyst.rb").read).to include("Catalyst.configure", "[BlogPost, Catalyst::Role]")

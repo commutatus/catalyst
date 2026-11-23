@@ -38,13 +38,15 @@ module CmAdmin
           before = read(path) if text?(path)
           before = nil unless before&.valid_encoding?
           after = before && rewriter.rewrite(target, before, admin_concern: admin_concern?(path))
+          after = add_table_name(target, after) if after
           change = Change.new(from: path, to: target, before:, after:)
           change if change.moved? || change.edited?
         end
       end
 
       def flags
-        @flags ||= conflict_flags + header_flags + syntax_flags + ambiguity_flags + leftover_flags + checked_only_flags
+        @flags ||= conflict_flags + header_flags + syntax_flags + ambiguity_flags + association_flags + leftover_flags +
+          checked_only_flags
       end
 
       def apply!
@@ -112,6 +114,15 @@ module CmAdmin
         path
       end
 
+      # A host override replaces the engine's model file, so it needs the engine's explicit table name:
+      # inside the Catalyst namespace Rails would otherwise look for catalyst_roles.
+      def add_table_name(target, content)
+        old_name, new_name = Names::MODELS.find { |_old, new| target == "app/models/#{new.underscore}.rb" }
+        return content if old_name.nil? || new_name == "Catalyst::Current" || content.include?("self.table_name")
+
+        content.sub(/^class #{Regexp.escape(new_name)} < .*\n/) { |line| "#{line}  self.table_name = \"#{old_name.tableize}\"\n\n" }
+      end
+
       def text?(path) = TEXT_EXTENSIONS.include?(File.extname(path))
 
       def read(path) = root.join(path).read(encoding: "UTF-8")
@@ -147,6 +158,26 @@ module CmAdmin
           .map { |change| Flag.new(change.to, nil, "no longer parses after the rewrite; fix it by hand") }
       end
 
+      def association_flags
+        final_contents.select { |path, _| Rewriter::RUBY_EXTENSIONS.include?(File.extname(path)) }.flat_map do |path, content|
+          rewriter.multiline_associations(content).map do |line, name, target|
+            Flag.new(path, line, "association :#{name} continues on the next line; add class_name: \"#{target}\"")
+          end
+        end
+      end
+
+      # [path after the upgrade, content after the upgrade] for every text file.
+      def final_contents
+        @final_contents ||= begin
+          by_source = changes.index_by(&:from)
+          files.select { |path| text?(path) }.filter_map do |path|
+            change = by_source[path]
+            content = change ? change.after : read(path)
+            [change ? change.to : path, content] if content&.valid_encoding?
+          end
+        end
+      end
+
       def ambiguity_flags
         ruby_changes.flat_map do |change|
           rewriter.ambiguous_plain_constants(change.before).map do |name|
@@ -160,15 +191,9 @@ module CmAdmin
       end
 
       def leftover_flags
-        by_source = changes.index_by(&:from)
-        files.select { |path| text?(path) }.flat_map do |path|
-          change = by_source[path]
-          content = change ? change.after : read(path)
-          next [] unless content&.valid_encoding?
-
-          target = change ? change.to : path
-          matches(target, content, /(?<![\w:])CmAdmin(?!\w)/, "still references CmAdmin") +
-            matches(target, content, /\bcm_admin:[a-z_]+/, "runs a cm_admin: rake task; rename it to catalyst:")
+        final_contents.flat_map do |path, content|
+          matches(path, content, /(?<![\w:])CmAdmin(?!\w)/, "still references CmAdmin") +
+            matches(path, content, /\bcm_admin:[a-z_]+/, "runs a cm_admin: rake task; rename it to catalyst:")
         end
       end
 

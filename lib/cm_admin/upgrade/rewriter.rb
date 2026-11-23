@@ -8,6 +8,7 @@ module CmAdmin
       TEMPLATE_EXTENSIONS = %w[.slim .erb .haml].freeze
       ASSET_EXTENSIONS = %w[.js .css .scss].freeze
       LOCALE_EXTENSIONS = %w[.yml .yaml].freeze
+      ASSOCIATION = /^([ \t]*)(belongs_to|has_one|has_many|has_and_belongs_to_many)([ \t]+):(\w+)([^\n]*)$/
 
       # host_concerns: constant paths of the host's admin concerns, such as ["CmAdmin::BlogPost"].
       def initialize(host_concerns: [])
@@ -19,7 +20,13 @@ module CmAdmin
         ruby = RUBY_EXTENSIONS.include?(extension)
 
         content = rewrite_concern_header(content) if admin_concern
-        content = rewrite_plain_constants(content) if ruby
+        if ruby
+          content = rewrite_plain_constants(content)
+          content = rewrite_associations(content)
+          content = content.gsub(/\bclass_name:(\s*)(["'])(::)?(#{Names::PLAIN_NAMES.join("|")})\2/) do
+            "class_name:#{$1}#{$2}#{Names::MODELS.fetch($4)}#{$2}"
+          end
+        end
         content = rewrite_dsl(content) if ruby && content.match?(dsl_block_pattern)
         if ruby || TEMPLATE_EXTENSIONS.include?(extension)
           content = rewrite_constants(content)
@@ -28,6 +35,22 @@ module CmAdmin
         content = rewrite_paths(content) if ruby || TEMPLATE_EXTENSIONS.include?(extension) || ASSET_EXTENSIONS.include?(extension)
         content = content.gsub(/^(\s*)cm_admin:(?=\s*(#.*)?$)/, '\1catalyst:') if LOCALE_EXTENSIONS.include?(extension)
         content
+      end
+
+      # Associations to an engine model whose options continue on the next line, which rewrite leaves
+      # alone: [line number, association name, class name].
+      def multiline_associations(content)
+        lines = content.lines
+        lines.each_with_index.filter_map do |line, index|
+          match = line.match(ASSOCIATION)
+          next unless match && match[5].rstrip.end_with?(",", "\\")
+
+          model = %w[belongs_to has_one].include?(match[2]) ? match[4].camelize : match[4].singularize.camelize
+          target = Names::MODELS[model]
+          next if target.nil? || lines[index + 1, 4].to_a.join.include?("class_name:")
+
+          [index + 1, match[4], target]
+        end
       end
 
       # Names such as OtpRequest that the file also defines inside another module (Auth::OtpRequest).
@@ -104,6 +127,23 @@ module CmAdmin
           collect_plain_constants(node.body, references, nested_definitions, nested: true) if node.body
         else
           node.compact_child_nodes.each { |child| collect_plain_constants(child, references, nested_definitions, nested:) }
+        end
+      end
+
+      # belongs_to :cm_role and has_many :api_tokens name an engine model, and Rails infers the class
+      # from that name, which no longer exists. A statement that continues on the next line is left alone.
+      def rewrite_associations(content)
+        content.gsub(ASSOCIATION) do
+          indent, macro, space, name, rest = $1, $2, $3, $4, $5
+          code, comment = rest.split(/(?=[ \t]+#(?!\{))/, 2)
+          code ||= ""
+          model = %w[belongs_to has_one].include?(macro) ? name.camelize : name.singularize.camelize
+          target = Names::MODELS[model]
+          if target.nil? || code.match?(/\bclass_name:|\bthrough:|,\s*\z|\\\s*\z|\bdo\s*(\|[^|]*\|)?\s*\z|\{\s*\z/)
+            next "#{indent}#{macro}#{space}:#{name}#{rest}"
+          end
+
+          "#{indent}#{macro}#{space}:#{name}#{code}, class_name: \"#{target}\"#{comment}"
         end
       end
 
