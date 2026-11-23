@@ -5,7 +5,7 @@ module CmAdmin
   module Testing
     # What a table of records shows in the HTML the server sent: the first page only, before any JavaScript runs.
     class IndexPage
-      ROW_SELECTOR = "tr.body-row[id^='row-']".freeze
+      ROW_SELECTOR = "tr[data-ct-entity-id]".freeze
 
       attr_reader :cm_model, :response
 
@@ -17,7 +17,7 @@ module CmAdmin
 
       def document = @document ||= Nokogiri::HTML5(response.body)
 
-      def record_ids = rows.map { |row| row["id"].delete_prefix("row-") }
+      def record_ids = rows.map { |row| row["data-ct-entity-id"] }
 
       def listed?(record) = record_ids.include?(record_id(record))
 
@@ -27,11 +27,11 @@ module CmAdmin
       end
 
       def column_names
-        document.css("table.index-table thead th[data-column-name]").map { |header| header["data-column-name"] }
+        document.css("table.index-table thead th[data-ct-field-name]").map { |header| header["data-ct-field-name"] }
       end
 
       def hidden_column_names
-        document.css("table.index-table thead th.d-none[data-column-name]").map { |header| header["data-column-name"] }
+        document.css("table.index-table thead th.d-none[data-ct-field-name]").map { |header| header["data-ct-field-name"] }
       end
 
       def visible_column_names = column_names - hidden_column_names
@@ -44,8 +44,8 @@ module CmAdmin
       end
 
       def cell_text(record, column)
-        row = rows.find { |candidate| candidate["id"] == "row-#{record_id(record)}" }
-        row&.at_css("td[data-column-name='#{column}']")&.text&.squish
+        row = rows.find { |candidate| candidate["data-ct-entity-id"] == record_id(record) }
+        row&.at_css("td[data-ct-field-name='#{column}']")&.text&.squish
       end
 
       def summary = "#{response.status} response listing #{record_ids.size} record(s): #{record_ids.join(", ").presence || "none"}"
