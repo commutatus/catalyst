@@ -1,5 +1,4 @@
 require "rails_helper"
-require "cm_admin/testing/rspec"
 require_relative "../../support/sandboxed_example_groups"
 
 RSpec.describe CmAdmin::Testing::Smoke do

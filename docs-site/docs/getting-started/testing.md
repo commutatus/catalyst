@@ -9,12 +9,26 @@ sidebar_position: 4
 
 One spec checks every `cm_admin` block in your app and opens every admin page. cm-admin's own suite already tests the engine, so you only test your model definitions and the code your app owns.
 
-## 1. Add the spec
+## 1. Set up
+
+Add one line to `spec/rails_helper.rb`, after `require "rspec/rails"`:
 
 ```ruby
-# spec/cm_admin_spec.rb
-require "rails_helper"
+# spec/rails_helper.rb
 require "cm_admin/testing/rspec"
+```
+
+That is the whole setup. Every request spec now has the cm-admin helpers and matchers: a spec under `spec/requests/` (when you use `infer_spec_type_from_file_location!`) or one tagged `type: :request`.
+
+Put the line in `rails_helper.rb`, not in a spec file. The helpers only reach specs that are loaded after it, and cm-admin warns if it is loaded too late.
+
+Request specs render real pages, so cm-admin's CSS has to be built first. `bin/rails test:prepare` (and `bin/rails spec`) builds it; if your CI calls `rspec` directly, run `bin/rails test:prepare` before it.
+
+## 2. Add the spec
+
+```ruby
+# spec/requests/cm_admin_spec.rb
+require "rails_helper"
 
 RSpec.describe "cm-admin", type: :request do
   it_behaves_like "valid cm_admin model definitions"
@@ -35,11 +49,11 @@ end
 
 It needs `rspec-rails`, `factory_bot_rails`, and a `user` and `cm_role` factory.
 
-## 2. Add a factory per model
+## 3. Add a factory per model
 
 Name each factory after its model, and make `FactoryBot.create(:invoice)` work with no arguments. Put whatever a model needs to be created in its factory, not in the spec. A model with no factory shows as pending.
 
-## 3. Run it in CI
+## 4. Run it in CI
 
 `bundle exec rspec` runs both checks. `bin/rails cm_admin:verify` checks the model definitions alone, without factories.
 
@@ -61,13 +75,12 @@ Name each factory after its model, and make `FactoryBot.create(:invoice)` work w
 The helpers below are new and may change in a minor release.
 :::
 
-Tag an example group with `cm_admin: true` to write your own request specs against the admin panel. You pass names from the `cm_admin` block; the helpers work out paths and permissions.
+In any request spec you pass names from the `cm_admin` block; the helpers work out paths and permissions.
 
 ```ruby
 require "rails_helper"
-require "cm_admin/testing/rspec"
 
-RSpec.describe "Invoice admin", :cm_admin, type: :request do
+RSpec.describe "Invoice admin", type: :request do
   let(:invoice) { create(:invoice) }
 
   it "lets an accountant view but not edit" do
@@ -92,10 +105,24 @@ end
 | `cm_admin_role(Invoice => :all)`            | Grants every action of the model. `cm_admin_role` alone builds a role with no permissions.                                                                                                                                                                                             |
 | `cm_admin_path(Invoice, :approve, invoice)` | The path of an action. Member actions need the record.                                                                                                                                                                                                                                 |
 
-The `cm_admin: true` tag also:
+In every request spec, cm-admin also:
 
 - signs the user out after each example;
-- fails the example if cm-admin rescued and reported an error while it ran, such as a column that shows **ERR: Contact Support**.
+- fails the example if cm-admin rescued and reported an error while it ran, such as a column that shows **ERR: Contact Support**. Such a page still returns 200, so nothing else would catch it.
+
+An example that expects cm-admin to report an error opts out of that check, alone or as a group:
+
+```ruby
+it "shows the error marker when a column fails", cm_admin_errors: :allow do
+  # ...
+end
+```
+
+Only request specs are covered:
+
+- **Controller specs** are not supported. Convert them to request specs, which Rails and rspec-rails recommend anyway.
+- **System specs** are not covered yet.
+- To use the helpers in another kind of group, `include CmAdmin::Testing::RequestHelpers` in it.
 
 **The helpers are strict.** An action or policy scope the model does not declare raises an `ArgumentError` that lists the declared names, so a typo cannot make a spec pass by testing nothing:
 

@@ -1,20 +1,12 @@
 require "cm_admin/testing"
 require "cm_admin/testing/helpers"
+require "cm_admin/testing/request_helpers"
 require "cm_admin/testing/smoke"
 
+CmAdmin::Testing::RequestHelpers.warn_if_required_late(RSpec.world.example_groups)
+
 RSpec.configure do |config|
-  config.include CmAdmin::Testing::Helpers, cm_admin: true
-
-  config.before(:each, cm_admin: true) do
-    @cm_admin_error_collector = CmAdmin::Testing::ErrorCollector.new(source: CmAdmin::ERROR_SOURCE).start
-  end
-
-  config.after(:each, cm_admin: true) do
-    Warden.test_reset!
-    collector = @cm_admin_error_collector
-    collector.stop
-    expect(collector.errors).to be_empty, "cm-admin rescued and reported an error during this example:\n#{collector.summary}"
-  end
+  config.include CmAdmin::Testing::RequestHelpers, type: :request
 end
 
 RSpec.shared_examples "valid cm_admin model definitions" do |ignore: [], probe: true|

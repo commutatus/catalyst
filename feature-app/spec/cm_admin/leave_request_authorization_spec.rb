@@ -1,7 +1,6 @@
 require "rails_helper"
-require "cm_admin/testing/rspec"
 
-RSpec.describe "LeaveRequest authorization", :cm_admin, type: :request do
+RSpec.describe "LeaveRequest authorization", type: :request do
   let(:monday) { Date.current.next_occurring(:monday) }
 
   let(:managed_actions) { %i[index show new edit destroy cancel] }

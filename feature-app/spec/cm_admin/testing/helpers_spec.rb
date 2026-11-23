@@ -1,7 +1,6 @@
 require "rails_helper"
-require "cm_admin/testing/rspec"
 
-RSpec.describe CmAdmin::Testing::Helpers, :cm_admin, type: :request do
+RSpec.describe CmAdmin::Testing::Helpers, type: :request do
   describe "#cm_admin_role" do
     it "grants the listed actions with full scope and pairs create and update with new and edit" do
       role = cm_admin_role(DemoForm => %i[index new edit])

@@ -1,7 +1,6 @@
 require "rails_helper"
-require "cm_admin/testing/rspec"
 
-RSpec.describe "DemoForm authorization", :cm_admin, type: :request do
+RSpec.describe "DemoForm authorization", type: :request do
   let(:access_denied) { "/cm_admin/access-denied" }
   let(:owner) { FactoryBot.create(:user) }
   let!(:demo_forms) { FactoryBot.create_list(:demo_form, 3, user: owner) }
