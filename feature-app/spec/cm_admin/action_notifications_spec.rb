@@ -1,0 +1,146 @@
+require "rails_helper"
+
+RSpec.describe "action.cm_admin notifications", type: :request do
+  let(:user) { cm_admin_sign_in }
+  let!(:draft_form) { FactoryBot.create(:demo_form, status: :draft, user:) }
+  let!(:rejected_form) { FactoryBot.create(:demo_form, status: :rejected, user:) }
+  let(:events) { [] }
+
+  around do |example|
+    subscriber = ActiveSupport::Notifications.subscribe(CmAdmin::ACTION_NOTIFICATION) { |*, payload| events << payload }
+    example.run
+  ensure
+    ActiveSupport::Notifications.unsubscribe(subscriber)
+  end
+
+  it "is named action.cm_admin" do
+    expect(CmAdmin::ACTION_NOTIFICATION).to eq("action.cm_admin")
+  end
+
+  describe "custom actions" do
+    it "reports the record a successful action returned" do
+      patch cm_admin_path(DemoForm, :approve, draft_form)
+
+      expect(events).to eq([{model: "DemoForm", action: "approve", action_type: "custom",
+                             succeeded_ids: [draft_form.id], failed_ids: [], errors: []}])
+    end
+
+    it "reports the message of an exception the action rescued" do
+      post cm_admin_path(DemoForm, :quick_edit, draft_form), params: {demo_form: {name: "Renamed", status: "bogus"}}
+
+      expect(events).to eq([{model: "DemoForm", action: "quick_edit", action_type: "custom", succeeded_ids: [],
+                             failed_ids: [draft_form.id], errors: [{ids: [draft_form.id], message: "'bogus' is not a valid status"}]}])
+    end
+
+    it "reports the validation errors of the record the action returned" do
+      blog_post = FactoryBot.create(:blog_post)
+
+      post cm_admin_path(BlogPost, :retitle_update, blog_post), params: {blog_post: {title: ""}}
+
+      expect(events).to eq([{model: "BlogPost", action: "retitle_update", action_type: "custom", succeeded_ids: [],
+                             failed_ids: [blog_post.id], errors: [{ids: [blog_post.id], message: "Title can't be blank"}]}])
+    end
+
+    # export_all returns a relation, which has no #errors, so the engine rescues a NoMethodError.
+    it "reports a failing collection action without record ids" do
+      get cm_admin_path(DemoForm, :export_all)
+
+      expect(events.sole).to include(model: "DemoForm", action: "export_all", succeeded_ids: [], failed_ids: [])
+      expect(events.sole[:errors]).to contain_exactly({ids: [], message: a_string_including("undefined method 'errors'")})
+    end
+
+    it "does not report pages, tabs or denied requests" do
+      get cm_admin_path(DemoForm, :detailed_view_page, draft_form)
+      get cm_admin_path(DemoForm, :constant_maps, draft_form)
+      cm_admin_sign_in(role: cm_admin_role)
+      patch cm_admin_path(DemoForm, :approve, draft_form)
+
+      expect(events).to be_empty
+      expect(draft_form.reload).to be_draft
+    end
+
+    it "leaves the response as it was" do
+      patch cm_admin_path(DemoForm, :approve, draft_form), headers: {"Referer" => "/cm_admin/demo_forms"}
+
+      expect(response).to redirect_to("/cm_admin/demo_forms#row-#{draft_form.id}")
+      expect(flash[:success]).to include("Approve was successful")
+    end
+  end
+
+  describe "bulk actions" do
+    def run_bulk(action, records, **params)
+      post cm_admin_path(DemoForm, action), params: {selected_ids: records.map(&:id).join(","), **params},
+        headers: {"Referer" => "/cm_admin/demo_forms"}
+    end
+
+    it "reports each record that succeeded and each that failed, with its message" do
+      run_bulk(:bulk_status_update, [draft_form, rejected_form], demo_form: {status: "published"})
+
+      expect(events).to eq([{
+        model: "DemoForm", action: "bulk_status_update", action_type: "bulk_action",
+        succeeded_ids: [draft_form.id], failed_ids: [rejected_form.id],
+        errors: [{ids: [rejected_form.id], message: "Validation failed: Status can publish only from draft status"}]
+      }])
+    end
+
+    it "reports every selected record when all succeed" do
+      run_bulk(:bulk_status_update, [draft_form, rejected_form], demo_form: {status: "archived"})
+
+      expect(events.sole).to include(succeeded_ids: [draft_form.id, rejected_form.id], failed_ids: [], errors: [])
+    end
+
+    it "reports one error for all records when a bulk-mode action fails" do
+      allow(DemoForm).to receive(:where).and_call_original
+      action = CmAdmin::Model.find_by(name: "DemoForm").find_action(:bulk_approve)
+      allow(action).to receive_messages(execution_mode: :bulk, code_block: ->(_ids) { raise "batch exploded" })
+
+      run_bulk(:bulk_approve, [draft_form, rejected_form])
+
+      expect(events.sole).to include(
+        succeeded_ids: [], failed_ids: [draft_form.id, rejected_form.id],
+        errors: [{ids: [draft_form.id, rejected_form.id], message: "batch exploded"}]
+      )
+    end
+
+    it "leaves the response as it was" do
+      run_bulk(:bulk_status_update, [draft_form, rejected_form], demo_form: {status: "published"})
+
+      expect(response).to redirect_to("/cm_admin/demo_forms?selected_ids=#{rejected_form.id}")
+      expect(flash.keys).to include("custom_action_success", "custom_action_error")
+    end
+  end
+end
+
+RSpec.describe CmAdmin::Model do
+  let(:cm_model) { described_class.find_by(name: "DemoForm") }
+
+  describe "#find_action" do
+    it "finds a declared action by name" do
+      expect(cm_model.find_action(:approve)).to have_attributes(name: "approve", display_type: :modal)
+      expect(cm_model.find_action("index").name).to eq("index")
+    end
+
+    it "returns nil for an undeclared action" do
+      expect(cm_model.find_action(:publish)).to be_nil
+    end
+  end
+
+  describe "#find_filter" do
+    it "finds an index filter by its column" do
+      expect(cm_model.find_filter(:status)).to have_attributes(db_column_name: :status, filter_type: :multi_select)
+    end
+
+    it "finds the search filter by its type" do
+      expect(cm_model.find_filter(:search).filter_type).to eq(:search)
+    end
+
+    it "looks in the given action" do
+      expect(described_class.find_by(name: "User").find_filter(:cm_role_id, action: :dashboard_user).filter_type).to eq(:single_select)
+    end
+
+    it "returns nil for an undeclared filter or action" do
+      expect(cm_model.find_filter(:state)).to be_nil
+      expect(cm_model.find_filter(:status, action: :nowhere)).to be_nil
+    end
+  end
+end

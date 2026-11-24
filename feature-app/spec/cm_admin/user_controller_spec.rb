@@ -1,97 +1,56 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::UserController, type: :controller do
-  include Devise::Test::ControllerHelpers
-
-  let(:default_params) { {use_route: "cm_admin/users"} }
+RSpec.describe "User pages", type: :request do
   let!(:users) { FactoryBot.create_list(:admin_user, 5) }
   let(:user) { users.first }
-  let(:request_params) { default_params }
 
-  before do
-    sign_in user
-  end
+  before { cm_admin_sign_in(user) }
 
-  describe "GET #index" do
-    before do
-      get :index, params: request_params
+  describe "index" do
+    it "lists the users" do
+      index = cm_admin_index(User)
+
+      expect(index.response).to have_http_status(:ok)
+      expect(index).to include_records(users)
     end
 
-    it "returns a OK status response" do
-      expect(response).to have_http_status(:ok)
-    end
-
-    context "without filters" do
-      it "renders users" do
-        all_users = User.all
-        expect(assigns(:ar_object).data).to match_array(all_users)
-      end
-    end
-
-    context "when filter is present" do
-      let(:request_params) { merge_params(filters: {search: user.email}) }
-      it "filter users" do
-        expect(assigns(:ar_object).data).to match_array([user])
-      end
+    it "filters them by search" do
+      expect(cm_admin_index(User, search: user.email)).to list_records(user)
     end
   end
 
-  describe "POST #create" do
-    let(:user_attributes) { FactoryBot.attributes_for(:user, cm_role_id: CmRole.last.id) }
-    let(:request_params) { merge_params(user: user_attributes) }
+  describe "create" do
+    it "creates a user" do
+      attributes = FactoryBot.attributes_for(:user, cm_role_id: CmRole.last.id).slice(:first_name, :last_name, :email, :cm_role_id)
 
-    before do
-      post :create, params: request_params
-    end
+      result = cm_admin_create(User, attributes)
 
-    it "returns a OK status response" do
-      expect(response).to have_http_status(:found)
-    end
-
-    it "creates a new user" do
-      expect(User.last.email).to eq(user_attributes[:email])
+      expect(result).to create_record(User).with(email: attributes[:email], first_name: attributes[:first_name])
+      expect(result.response).to have_http_status(:found)
     end
   end
 
-  describe "PATCH #update" do
-    let(:user_attributes) { {first_name: "New Name"} }
-    let(:request_params) { merge_params(id: user.id, user: user_attributes) }
-
-    before do
-      patch :update, params: request_params
-    end
-
-    it "returns a OK status response" do
-      expect(response).to have_http_status(:found)
-    end
-
-    it "update given user" do
-      expect(User.find(user.id).first_name).to eq(user_attributes[:first_name])
+  describe "update" do
+    it "updates the user" do
+      expect(cm_admin_update(user, first_name: "New Name")).to succeed
+      expect(user.reload.first_name).to eq("New Name")
     end
   end
 
-  describe "GET #show" do
-    let(:request_params) { merge_params(id: user.id) }
+  describe "show" do
+    it "shows the user" do
+      show = cm_admin_show(user)
 
-    before do
-      get :show, params: request_params
-    end
-
-    it "returns a OK status response" do
-      expect(response).to have_http_status(:ok)
-    end
-
-    it "renders given user" do
-      expect(assigns(:ar_object)).to eq(user)
+      expect(show.response).to have_http_status(:ok)
+      expect(show).to have_field(:email).with_value(user.email)
+      expect(show).to have_tab(:user_tokens)
     end
   end
 
   describe "GET #index with a dashboard button" do
-    render_views
-
     let(:actions) { Nokogiri::HTML.fragment(response.body).at_css(".entity-header__actions") }
 
-    before { get :index, params: request_params }
+    before { get cm_admin_path(User, :index) }
 
     it "links to a dashboard declared with show_on_index: true" do
       link = actions.at_css(".custom-action-list a[href$='/users/dashboard_user']")
@@ -126,10 +85,8 @@ RSpec.describe CmAdmin::UserController, type: :controller do
   end
 
   describe "GET #show with charts" do
-    render_views
-
     it "draws charts from the record's own methods" do
-      get :show, params: merge_params(id: user.id)
+      get cm_admin_path(User, :show, user)
 
       chart = Nokogiri::HTML.fragment(response.body).at_css("[data-controller='chart'][data-chart-theme-value='cm_admin']")
       gauge = JSON.parse(chart["data-chart-option-value"])["series"].first
@@ -140,19 +97,14 @@ RSpec.describe CmAdmin::UserController, type: :controller do
     end
   end
 
-  describe "DELETE #destroy" do
-    let(:request_params) { merge_params(id: user.id) }
+  describe "destroy" do
+    let(:other_user) { users.last }
 
-    before do
-      delete :destroy, params: request_params
-    end
+    it "deletes the user" do
+      delete cm_admin_path(User, :destroy, other_user)
 
-    it "returns a OK status response" do
       expect(response).to have_http_status(:found)
-    end
-
-    it "deletes given user" do
-      expect(User.exists?(user.id)).to be_falsey
+      expect(User.exists?(other_user.id)).to be(false)
     end
   end
 end
