@@ -40,7 +40,7 @@ module CmAdmin::Utils
     end
 
     def normalize_identifiers(value)
-      Array(value).map { |item| item.to_s.strip }.reject(&:blank?)
+      Array(value).flat_map { |item| item.to_s.split(",") }.map(&:strip).reject(&:blank?)
     end
 
     # Normalises phone input to E.164-ish form: strips formatting characters

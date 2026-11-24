@@ -1,8 +1,8 @@
 .cm-omni-inbox__composer(
   data-controller="omni-composer"
   data-omni-composer-channel-value=channel
-  data-omni-composer-draft-url-value=(conversation ? cm_admin.omni_channel_conversation_draft_path(conversation) : '')
-  data-omni-composer-conversation-id-value=conversation&.id
+  data-omni-composer-draft-url-value=(conversation ? cm_admin.omni_channel_conversation_draft_path(conversation) : cm_admin.omni_channel_draft_path)
+  data-omni-composer-attachments-value=Array(draft&.attachment_data).to_json
   data-action="lexxy:change->omni-composer#autosave input->omni-composer#autosave")
   = form_with url: conversation ? cm_admin.omni_channel_conversation_messages_path(conversation) : cm_admin.omni_channel_conversations_path,
       method: :post, data: { omni_composer_target: 'form', action: 'submit->omni-composer#submit' },
@@ -30,10 +30,10 @@
         button type="button" class="cm-omni-inbox__cc-btn" data-action="click->omni-composer#toggleBcc" BCC
       .cm-omni-inbox__composer-row data-omni-composer-target="ccRow" hidden=true
         label CC
-        = form.text_field :cc, placeholder: 'Cc', multiple: true
+        = form.text_field :cc, placeholder: 'Cc', multiple: true, value: Array(draft&.cc).join(", ")
       .cm-omni-inbox__composer-row data-omni-composer-target="bccRow" hidden=true
         label BCC
-        = form.text_field :bcc, placeholder: 'Bcc', multiple: true
+        = form.text_field :bcc, placeholder: 'Bcc', multiple: true, value: Array(draft&.bcc).join(", ")
       - unless conversation&.is_group?
         .cm-omni-inbox__composer-row
           label Subject
@@ -44,9 +44,22 @@
       .cm-omni-inbox__composer-row
         label From
         = form.select :from_identifier, sender_identities_for(channel), {}, class: 'cm-omni-inbox__select'
-      .cm-omni-inbox__composer-row
-        label To
-        = form.telephone_field :to, value: conversation&.identifier, placeholder: 'Recipient phone number', data: { omni_composer_target: 'smsTo' }
+      - if conversation
+        .cm-omni-inbox__composer-row
+          label To
+          = form.telephone_field :to, value: conversation&.identifier, placeholder: 'Recipient phone number', data: { omni_composer_target: 'smsTo' }
+      - else
+        .cm-omni-inbox__composer-row
+          label To
+          .cm-omni-inbox__chips data-omni-composer-target="chips"
+            - Array(draft&.to_identifiers).compact_blank.each do |identifier|
+              span.cm-omni-inbox__chip data-identifier=identifier
+                = identifier
+                = link_to '×', '#', data: { action: 'click->omni-composer#removeChip' }
+          = form.telephone_field :to_input, placeholder: 'Add recipient', data: { omni_composer_target: 'smsTo', action: 'keydown->omni-composer#addChip' }
+          div data-omni-composer-target="toField"
+            - Array(draft&.to_identifiers).compact_blank.each do |identifier|
+              input type="hidden" name="to[]" value=identifier
     - else
       .cm-omni-inbox__composer-row
         label From

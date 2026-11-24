@@ -61,7 +61,7 @@ class CtConversation < ApplicationRecord
   end
 
   def thread_messages(channel)
-    ct_messages.message.where(channel: channel).order(:created_at, :id).to_a
+    ct_messages.where(kind: [:message, :system_event], channel: channel).order(:created_at, :id).to_a
   end
 
   def register_inbound_message!(at: Time.current)

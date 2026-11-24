@@ -25,6 +25,8 @@ CmAdmin::Engine.routes.draw do
     get "conversations/:conversation_id/messages/:id/edit", to: "messages#edit", as: :edit_conversation_message
     get "conversations/:conversation_id/draft", to: "drafts#show", as: :conversation_draft
     put "conversations/:conversation_id/draft", to: "drafts#upsert"
+    get "draft", to: "drafts#show", as: :draft
+    put "draft", to: "drafts#upsert"
     post "conversations/:conversation_id/members", to: "members#create", as: :conversation_members
     delete "conversations/:conversation_id/members", to: "members#destroy", as: :conversation_member
   end

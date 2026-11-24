@@ -7,16 +7,17 @@ const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
 
 export default class extends Controller {
   static targets = ["form", "chips", "toInput", "toField", "ccRow", "bccRow", "subject", "body", "attachments", "attachmentList", "segmentCounter", "smsTo"]
-  static values = { channel: String, conversationId: Number, draftUrl: String }
+  static values = { channel: String, draftUrl: String, attachments: Array }
 
   connect() {
     this.chips = this.hasToFieldTarget
       ? Array.from(this.toFieldTarget.querySelectorAll('input[name="to[]"]')).map((input) => input.value)
       : []
-    this.uploadedFiles = []
+    this.uploadedFiles = this.attachmentsValue.map((data) => ({ name: data.filename, signedId: data.signed_id }))
     this.autosaveTimer = null
     this.countSegments()
     this.initPhonePicker()
+    this.renderAttachments()
   }
 
   initPhonePicker() {
@@ -59,12 +60,36 @@ export default class extends Controller {
   addChip(event) {
     if (event.key !== "Enter" && event.key !== ",") return
     event.preventDefault()
-    const identifier = event.target.value.trim()
-    if (!identifier) return
-    this.chips.push(identifier)
-    this.renderChips()
-    event.target.value = ""
+    this.addChipsFrom(event.target)
     this.hideStartNew()
+  }
+
+  addChipsFrom(input) {
+    const identifiers = this.chipIdentifiers(input)
+    if (!identifiers.length) return
+    identifiers.forEach((identifier) => this.chips.push(identifier))
+    this.renderChips()
+    input.value = ""
+  }
+
+  chipIdentifiers(input) {
+    const value = input.value.trim()
+    if (!value) return []
+    if (input.itiInstance) return this.phoneIdentifiers(input.itiInstance, value)
+    return value.split(",").map((part) => part.trim()).filter(Boolean)
+  }
+
+  phoneIdentifiers(iti, value) {
+    if (!value.includes(",")) {
+      const normalized = iti.getNumber()
+      return normalized ? [normalized] : []
+    }
+    const dialCode = `+${iti.getSelectedCountryData().dialCode}`
+    return value.split(",").map((part) => {
+      const number = part.trim()
+      if (!number) return null
+      return number.startsWith("+") ? number : `${dialCode}${number.replace(/[^0-9]/g, "")}`
+    }).filter(Boolean)
   }
 
   removeChip(event) {
@@ -73,6 +98,7 @@ export default class extends Controller {
     const identifier = chip.dataset.identifier
     this.chips = this.chips.filter((c) => c !== identifier)
     this.renderChips()
+    this.autosave()
   }
 
   renderChips() {
@@ -110,18 +136,17 @@ export default class extends Controller {
       return
     }
     let pending = files.length
-    let failed = false
     files.forEach((file) => {
       const upload = new DirectUpload(file, url, this)
       upload.create((error, blob) => {
         if (error) {
-          failed = true
           console.error(`Direct upload failed for ${file.name}`, error)
         } else {
           this.uploadedFiles.push({ name: file.name, signedId: blob.signed_id })
           this.renderAttachments()
+          this.autosave()
         }
-        if (--pending === 0 && !failed) input.value = ""
+        if (--pending === 0) input.value = ""
       })
     })
   }
@@ -130,9 +155,11 @@ export default class extends Controller {
     event.preventDefault()
     this.uploadedFiles.splice(Number(event.currentTarget.dataset.index), 1)
     this.renderAttachments()
+    this.autosave()
   }
 
   renderAttachments() {
+    if (!this.hasAttachmentListTarget) return
     this.attachmentListTarget.innerHTML = this.uploadedFiles.map((file, index) =>
       `<span class="cm-omni-inbox__chip">${this.escapeHtml(file.name)}<a href="#" data-action="click->omni-composer#removeAttachment" data-index="${index}">×</a></span>`
     ).join("")
@@ -153,7 +180,7 @@ export default class extends Controller {
   }
 
   autosave() {
-    if (!this.draftUrlValue || !this.conversationIdValue) return
+    if (!this.draftUrlValue) return
     clearTimeout(this.autosaveTimer)
     this.autosaveTimer = setTimeout(() => {
       const formData = new FormData()
@@ -161,6 +188,9 @@ export default class extends Controller {
       formData.append("subject", this.hasSubjectTarget ? this.subjectTarget.value : "")
       formData.append("body", this.bodyTarget.value)
       this.chips.forEach((identifier) => formData.append("to[]", identifier))
+      this.appendRecipient(formData, "cc[]", this.ccRowTarget)
+      this.appendRecipient(formData, "bcc[]", this.bccRowTarget)
+      this.uploadedFiles.forEach((file) => formData.append("attachment_signed_ids[]", file.signedId))
       fetch(this.draftUrlValue, {
         method: "PUT",
         body: formData,
@@ -169,15 +199,21 @@ export default class extends Controller {
     }, 1000)
   }
 
+  appendRecipient(formData, name, row) {
+    if (!row) return
+    const input = row.querySelector(`input[name="${name}"]`)
+    if (input && input.value.trim()) formData.append(name, input.value)
+  }
+
   submit(event) {
-    if (this.hasToInputTarget && this.toInputTarget.value.trim()) {
-      this.chips.push(this.toInputTarget.value.trim())
-      this.renderChips()
-      this.toInputTarget.value = ""
-    }
-    if (this.hasSmsToTarget && this.smsToTarget.itiInstance) {
-      const number = this.smsToTarget.itiInstance.getNumber()
-      if (number) this.smsToTarget.value = number
+    if (this.hasToInputTarget && this.toInputTarget.value.trim()) this.addChipsFrom(this.toInputTarget)
+    if (this.hasSmsToTarget) {
+      if (this.hasToFieldTarget) {
+        this.addChipsFrom(this.smsToTarget)
+      } else if (this.smsToTarget.itiInstance) {
+        const number = this.smsToTarget.itiInstance.getNumber()
+        if (number) this.smsToTarget.value = number
+      }
     }
     if (this.bodyTarget && !this.bodyTarget.value.trim() && this.uploadedFiles.length === 0) event.preventDefault()
   }

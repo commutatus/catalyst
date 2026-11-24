@@ -90,7 +90,6 @@ class CreateOmniChannelTables < ActiveRecord::Migration[8.1]
     add_index :ct_conversations, :channel
     add_index :ct_conversations, :status
     add_index :ct_conversations, :last_message_at
-    add_index :ct_conversations, %i[contact_type contact_id]
     add_index :ct_conversations, :provider_conversation_sid
     # One thread per (sender, endpoint) for whatsapp (1) / sms (2); email (0)
     # excluded — a contact may have multiple email threads.
@@ -141,6 +140,9 @@ class CreateOmniChannelTables < ActiveRecord::Migration[8.1]
           AND a.event_id = b.event_id
           AND a.event_type = b.event_type
       SQL
+      if index_exists?(:cm_webhook_events, name: "idx_on_cm_service_event_id_event_type_a39dc27451")
+        remove_index :cm_webhook_events, name: "idx_on_cm_service_event_id_event_type_a39dc27451"
+      end
       add_index :cm_webhook_events, %i[cm_service event_id event_type],
         unique: true,
         name: "idx_cm_webhook_events_service_event_dedupe"
@@ -154,6 +156,10 @@ class CreateOmniChannelTables < ActiveRecord::Migration[8.1]
   def down
     if index_exists?(:cm_webhook_events, name: "idx_cm_webhook_events_service_event_dedupe")
       remove_index :cm_webhook_events, name: "idx_cm_webhook_events_service_event_dedupe"
+    end
+    if table_exists?(:cm_webhook_events) && !index_exists?(:cm_webhook_events, name: "idx_on_cm_service_event_id_event_type_a39dc27451")
+      add_index :cm_webhook_events, %i[cm_service event_id event_type],
+        name: "idx_on_cm_service_event_id_event_type_a39dc27451"
     end
 
     drop_table :ct_conversation_reads

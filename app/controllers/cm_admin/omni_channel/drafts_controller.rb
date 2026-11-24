@@ -26,9 +26,23 @@ module CmAdmin
       end
 
       def draft_params
-        permitted = params.permit(:subject, :body, cc: [], bcc: []).to_h
-        permitted["to_identifiers"] = Array(params[:to]) if params.key?(:to)
+        permitted = params.permit(:subject, :body, cc: [], bcc: [], attachment_signed_ids: []).to_h
+        permitted["cc"] = CmAdmin::Utils.normalize_identifiers(permitted["cc"])
+        permitted["bcc"] = CmAdmin::Utils.normalize_identifiers(permitted["bcc"])
+        permitted["to_identifiers"] = CmAdmin::Utils.normalize_identifiers(Array(params[:to]))
+        permitted["attachment_data"] = attachment_data_for(permitted.delete("attachment_signed_ids"))
         permitted
+      end
+
+      def attachment_data_for(signed_ids)
+        Array(signed_ids).filter_map do |signed_id|
+          blob = begin
+            ActiveStorage::Blob.find_signed(signed_id)
+          rescue ActiveStorage::Blob::InvalidSignedId, ActiveRecord::RecordNotFound
+            next
+          end
+          {signed_id: signed_id, filename: blob.filename.to_s}
+        end
       end
     end
   end
