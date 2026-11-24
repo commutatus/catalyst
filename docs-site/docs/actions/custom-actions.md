@@ -52,8 +52,8 @@ custom_action(name: nil, page_title: nil, page_description: nil, display_name: n
 | `group_name`          | String  | Groups actions together in the dropdown (see [Group Action](./group-actions.md)).              |
 | `show_on_index`       | Boolean | Whether the action appears in the index row dropdown. Defaults to `true`.                      |
 | `redirect_to`         | Proc    | Lambda returning a URL to redirect to (used by `:link`).                                       |
-| `success_message`     | Proc    | Lambda receiving the record; returns an alert Hash `{ header:, body:, icon: }`.                |
-| `error_message`       | Proc    | Lambda receiving the record and its errors; returns an alert Hash `{ header:, body:, icon: }`. |
+| `success_message`     | Proc    | Lambda receiving the record; returns an alert Hash `{ header:, body:, icon: }`. A plain String is accepted as the `body`. |
+| `error_message`       | Proc    | Lambda receiving the record and its errors; returns an alert Hash `{ header:, body:, icon: }`. A plain String is accepted as the `body`. |
 | `alert_type`          | Symbol  | Success alert style: `:flash` (default) or `:banner`.                                          |
 | `layout_type`         | String  | `cm_association_index` or `cm_association_show` for pages that list associated records.        |
 | `layout`              | String  | Layout used by `:page` actions. Defaults to `cm_admin`.                                        |
@@ -202,7 +202,7 @@ end
 
 ### Custom success and error messages
 
-`success_message` and `error_message` are lambdas that return an alert Hash with `:header`, `:body`, and `:icon` keys. `success_message` receives the record; `error_message` receives the record and its `errors`. Any key you omit falls back to a sensible default.
+`success_message` and `error_message` are lambdas that return an alert Hash with `:header`, `:body`, and `:icon` keys — a plain String is accepted as the `:body`. `success_message` receives the record; `error_message` receives the record and its `errors`. Any key you omit falls back to a sensible default.
 
 ```ruby
 custom_action name: 'approve', display_name: 'Approve', route_type: 'member', verb: 'patch',

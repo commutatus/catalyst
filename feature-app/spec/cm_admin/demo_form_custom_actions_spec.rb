@@ -68,5 +68,18 @@ RSpec.describe "DemoForm custom actions", type: :request do
         expect(response.body).to include("approval exploded")
       end
     end
+
+    context "when success_message returns a String" do
+      before do
+        action = CmAdmin::Model.find_by(name: "DemoForm").find_action(:approve)
+        allow(action).to receive_messages(success_message: ->(record) { "#{record.name} was approved" })
+      end
+
+      it "uses the String as the alert body" do
+        approve("Referer" => "/cm_admin/demo_forms")
+
+        expect(flash[:success]).to include("Draft Form was approved")
+      end
+    end
   end
 end
