@@ -600,5 +600,12 @@
     "has_breaking_changes": false,
     "has_migrations": false,
     "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+  },
+  {
+    "version": "9.5.6",
+    "date": "2026-11-24",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
   }
 ]
