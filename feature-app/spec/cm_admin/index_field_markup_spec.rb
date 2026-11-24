@@ -13,7 +13,7 @@ RSpec.describe "Index table markup", type: :request do
   it "marks each row with the id of its record" do
     get cm_admin_path(LeaveType, :index)
 
-    expect(table.css("tbody tr[data-ct-entity-id]").map { |row| row["data-ct-entity-id"] }).to include(leave_type.id.to_s)
+    expect(table.css("tbody tr[data-ct-record-id]").map { |row| row["data-ct-record-id"] }).to include(leave_type.id.to_s)
   end
 
   it "marks each header and cell with the column's name and type" do
@@ -21,7 +21,7 @@ RSpec.describe "Index table markup", type: :request do
 
     declared = columns.map { |column| [column.field_name.to_s, (column.field_type || :string).to_s] }
     expect(names_and_types(table.css("thead th[data-ct-field-name]"))).to eq(declared)
-    expect(names_and_types(table.css("tbody tr[data-ct-entity-id='#{leave_type.id}'] td[data-ct-field-name]"))).to eq(declared)
+    expect(names_and_types(table.css("tbody tr[data-ct-record-id='#{leave_type.id}'] td[data-ct-field-name]"))).to eq(declared)
     expect(declared).to include(%w[name string])
   end
 
@@ -37,7 +37,7 @@ RSpec.describe "Index table markup", type: :request do
 
     get cm_admin_path(User, :employee_leave_balances, balance.user)
 
-    expect(table.at_css("tbody tr[data-ct-entity-id='#{balance.id}'] td[data-ct-field-name][data-ct-field-type]")).to be_present
+    expect(table.at_css("tbody tr[data-ct-record-id='#{balance.id}'] td[data-ct-field-name][data-ct-field-type]")).to be_present
     expect(table.at_css("thead th[data-ct-field-name][data-ct-field-type]")).to be_present
   end
 end

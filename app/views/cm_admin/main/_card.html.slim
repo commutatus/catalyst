@@ -13,7 +13,7 @@
         - chunk.each do |ar_object|
           - show_action_available = is_show_action_available(@model, ar_object)
           .col
-            .item-card.kanban-item data-ct-entity-id=ar_object.id
+            .item-card.kanban-item data-ct-record-id=ar_object.id
               - if show_action_available
                 a.card-link-overlay href="#{ct_path(:show, ar_object, ar_object)}" data-turbo-frame="_top"
               .card-menu

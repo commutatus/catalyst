@@ -7,11 +7,11 @@ module CmAdmin
     # Rows are table rows or index cards; the including class provides #response and #listed_model,
     # the cm_admin model of the rows.
     module Listing
-      ROW_SELECTOR = "[data-ct-entity-id]".freeze
+      ROW_SELECTOR = "[data-ct-record-id]".freeze
 
       def document = @document ||= Nokogiri::HTML5(response.body)
 
-      def record_ids = rows.map { |row| row["data-ct-entity-id"] }
+      def record_ids = rows.map { |row| row["data-ct-record-id"] }
 
       def listed?(record) = record_ids.include?(record_id(record))
 
@@ -32,7 +32,7 @@ module CmAdmin
       def visible_column_names = column_names - hidden_column_names
 
       def cell_text(record, column)
-        row = rows.find { |candidate| candidate["data-ct-entity-id"] == record_id(record) }
+        row = rows.find { |candidate| candidate["data-ct-record-id"] == record_id(record) }
         row&.at_css("[data-ct-field-name='#{column}']")&.text&.squish
       end
 

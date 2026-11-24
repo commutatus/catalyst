@@ -355,12 +355,12 @@ The helpers read these attributes, and your own specs or scripts can use them to
 
 | Attribute            | Where                                                                                                              | Value                                                                                                  |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `data-ct-entity-id`  | Each row of an index or association table, and each card of a card or kanban index                                  | The record's id                                                                                        |
+| `data-ct-record-id`  | Each row of an index or association table, and each card of a card or kanban index                                  | The record's id                                                                                        |
 | `data-ct-field-name` | Each table header and cell, each card field, each show page field, and the wrapper of each form field (nested form fields included) | The name declared in the `cm_admin` block                                                              |
 | `data-ct-field-type` | The same elements                                                                                                  | The `field_type` of a column or show field (`string` when not given); the `input_type` of a form field |
 
 ```ruby
-expect(page).to have_css("tr[data-ct-entity-id='#{invoice.id}'] td[data-ct-field-name='status']", text: "Paid")
+expect(page).to have_css("tr[data-ct-record-id='#{invoice.id}'] td[data-ct-field-name='status']", text: "Paid")
 expect(page).to have_css(".card-info[data-ct-field-name='status']", text: "Paid")
 expect(page).to have_css("form [data-ct-field-name='discount'][data-ct-field-type='decimal']")
 ```

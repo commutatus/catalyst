@@ -1,5 +1,5 @@
 - ar_collection.each do |ar_object|
-  .item-card.kanban-item data-ct-entity-id=ar_object.id
+  .item-card.kanban-item data-ct-record-id=ar_object.id
     .card-menu
       .row-action-cell
         == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @model, ar_object: ar_object, is_kanban_view: true }
