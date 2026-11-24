@@ -177,6 +177,17 @@ module CmAdmin
       @actions_set = true
     end
 
+    def find_action(name)
+      available_actions.find { |action| action.name == name.to_s }
+    end
+
+    # Filters belong to an action; the search filter spans several columns, so it is found by its type.
+    def find_filter(name, action: "index")
+      Array(find_action(action)&.filters).compact.find do |filter|
+        (filter.filter_type == :search) ? name.to_s == "search" : filter.db_column_name.to_s == name.to_s
+      end
+    end
+
     def paper_trail_enabled?
       @ar_model.method_defined?(:versions)
     end

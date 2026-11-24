@@ -220,6 +220,25 @@ custom_action name: 'approve', display_name: 'Approve', route_type: 'member', ve
 end
 ```
 
+### Observing action outcomes
+
+Each time a custom or bulk action's block runs, cm-admin publishes an `action.cm_admin` event through `ActiveSupport::Notifications`. Subscribe to it to log or measure actions; the [spec helpers](../getting-started/testing.md) use it to tell whether an action succeeded.
+
+```ruby
+ActiveSupport::Notifications.subscribe("action.cm_admin") do |*, payload|
+  Rails.logger.info("#{payload[:model]}##{payload[:action]} failed for #{payload[:failed_ids]}") if payload[:failed_ids].any?
+end
+```
+
+| Key             | Example                                          | Notes                                                     |
+| --------------- | ------------------------------------------------ | --------------------------------------------------------- |
+| `model`         | `"Invoice"`                                      |                                                           |
+| `action`        | `"approve"`                                      | A `:form_page` action reports its `<name>_update` action. |
+| `action_type`   | `"custom"` or `"bulk_action"`                    |                                                           |
+| `succeeded_ids` | `[12]`                                           | Empty for a collection action.                            |
+| `failed_ids`    | `[13]`                                           |                                                           |
+| `errors`        | `[{ids: [13], message: "Total can't be blank"}]` | One entry per message, with the records it applies to.    |
+
 ## Related
 
 - [Group Action](./group-actions.md) — group multiple custom actions under a common heading.

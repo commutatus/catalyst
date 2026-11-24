@@ -1,6 +1,7 @@
 require "active_support/concern"
 require "cm_admin/testing/helpers"
 require "cm_admin/testing/error_collector"
+require "cm_admin/testing/matchers"
 
 module CmAdmin
   module Testing
@@ -13,6 +14,7 @@ module CmAdmin
       extend ActiveSupport::Concern
 
       include Helpers
+      include Matchers
 
       ALLOW_ERRORS = :allow
 

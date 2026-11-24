@@ -89,6 +89,7 @@ module CmAdmin
   class Error < StandardError; end
 
   ERROR_SOURCE = "cm_admin"
+  ACTION_NOTIFICATION = "action.cm_admin"
 
   def self.report_error(error, **context)
     Rails.error.report(error, source: ERROR_SOURCE, context:)

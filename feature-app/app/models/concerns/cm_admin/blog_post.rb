@@ -81,6 +81,21 @@ module CmAdmin
             blog_post
           end
 
+          custom_action name: "retitle", display_name: "Retitle", page_title: "Retitle Blog Post",
+            route_type: "member", verb: :post, icon_name: "fa-solid fa-heading", path: ":id/retitle",
+            display_type: :form_page do
+            form do
+              cm_section "Title" do
+                form_field :title, input_type: :string
+              end
+            end
+            on_submit do
+              blog_post = ::BlogPost.find(params[:id])
+              blog_post.update(title: params.dig(:blog_post, :title))
+              blog_post
+            end
+          end
+
           column :id
           column :title
           column :description
