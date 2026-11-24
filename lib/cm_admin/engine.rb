@@ -50,6 +50,8 @@ module CmAdmin
     # only loaded in generator/destroy processes, which makes them a reliable
     # signal — unlike `defined?(::Rails::Generators)`, which any gem's eager
     # require of "rails/generators" can trip in a normal server/console.
+    # TODO: Remove this workaround once the Gehna application removes coffee-rails.
+    # Ref PR: https://github.com/commutatus/cm-admin/pull/1952
     def self.generator_running?
       GENERATOR_COMMANDS.any? { |klass| Object.const_defined?(klass) }
     end
