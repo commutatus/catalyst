@@ -16,17 +16,31 @@ module CmAdmin
 
       def names(cm_model, action_name) = self.for(cm_model, action_name).reject(&:nested?).map { |entry| entry.name.to_s }
 
-      def entries(entity, nested_in)
+      # A section with dynamic_fields declares its fields while it renders, so they cannot be listed up front.
+      def dynamic?(cm_model, action_name)
+        sections = Array(cm_model.available_fields[action_name.to_s]).flat_map do |entity|
+          entity.is_a?(CmAdmin::Models::Row) ? entity.sections : [entity]
+        end
+        sections.any? { |section| section.try(:dynamic_fields).present? }
+      end
+
+      # The fields a show page or a tab declares with `field`.
+      def shown_names(cm_model, action_name)
+        Array(cm_model.available_fields[action_name.to_s]).flat_map { |entity| entries(entity, nil, CmAdmin::Models::Field) }
+          .map { |entry| entry.name.to_s }
+      end
+
+      def entries(entity, nested_in, field_class = CmAdmin::Models::FormField)
         case entity
         when CmAdmin::Models::Row
-          (entity.sections + entity.row_fields).flat_map { |child| entries(child, nested_in) }
+          (entity.sections + entity.row_fields).flat_map { |child| entries(child, nested_in, field_class) }
         when CmAdmin::Models::Section
           children = entity.section_fields.map { |child| child[:object] } + Array(entity.rows)
-          children.flat_map { |child| entries(child, nested_in) }
+          children.flat_map { |child| entries(child, nested_in, field_class) }
         when CmAdmin::Models::NestedField
           [Entry.new(entity.field_name, entity, nested_in)] +
-            (entity.fields + entity.associated_fields).flat_map { |child| entries(child, entity.field_name) }
-        when CmAdmin::Models::FormField
+            (entity.fields + entity.associated_fields).flat_map { |child| entries(child, entity.field_name, field_class) }
+        when field_class
           [Entry.new(entity.field_name, entity, nested_in)]
         else
           []

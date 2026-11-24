@@ -278,19 +278,94 @@ Things to know:
 - Built-in endpoints (export, mentions) are not checked.
 - An undeclared action in `allowed:` or `skip:` raises an `ArgumentError`.
 
+### Forms
+
+`cm_admin_create` and `cm_admin_update` submit the new and edit forms. Name attributes as the `form_field`s in `cm_new` and `cm_edit`; a form that fails validation is rendered again with a 200, so the result reads the errors the page shows.
+
+```ruby
+it "creates an invoice with its lines" do
+  cm_admin_sign_in
+  customer = create(:customer)
+
+  result = cm_admin_create(Invoice, customer_id: customer.id, due_on: "2026-04-30",
+    invoice_lines: [{description: "Hosting", amount: 900}])
+
+  expect(result).to create_record(Invoice).with(customer: customer)
+  expect(result.record.invoice_lines.count).to eq(1)
+end
+
+it "needs a customer" do
+  cm_admin_sign_in
+
+  expect(cm_admin_create(Invoice, due_on: "2026-04-30")).to have_validation_error(:customer_id, "must exist")
+end
+```
+
+| Helper                                 | What it does                                                                                    |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `cm_admin_create(Invoice, attributes)` | Submits the new form. The result has the created `record`, `error_messages` and the `response`. |
+| `cm_admin_update(invoice, attributes)` | Submits the edit form. `result.record` is the reloaded record.                                  |
+| `cm_admin_form(Invoice, :new)`         | Opens the new form, to check which fields it renders.                                           |
+| `cm_admin_form(invoice)`               | Opens the record's edit form. Takes `as:` and query `params:`.                                  |
+
+| Matcher                                           | Passes when                                                            |
+| ------------------------------------------------- | ---------------------------------------------------------------------- |
+| `create_record(Invoice)`                          | A record was created. Add `.with(total: 900)` to check its attributes. |
+| `succeed`                                         | The form was saved. Use it for updates.                                |
+| `have_validation_error(:email, "can't be blank")` | The form showed that error for the attribute. The message is optional. |
+| `have_form_field(:discount)`                      | The form renders the field as a visible input.                         |
+| `have_form_field(:discount).disabled` / `.hidden` | The field is rendered disabled, or as a hidden input.                  |
+
+Things to know:
+
+- **Nested fields** take the `nested_form_field` name and a list of rows: `invoice_lines: [{description: "Hosting"}]`. Pass `id:` to change a row and `_destroy: "1"` to remove one.
+- **Attributes are strict.** A name that is not a `form_field` of the form raises an `ArgumentError`, because the request would send a field the user cannot fill in. Forms that declare no fields, or declare them in `dynamic_fields`, accept any name.
+- A **progressive form** is submitted as its last step with all attributes at once. Moving between steps is not covered.
+- A `belongs_to` error such as "User must exist" is found under the form field's name, `:user_id`.
+
+### Show pages
+
+`cm_admin_show` opens a record's show page, or one of its tabs.
+
+```ruby
+it "shows the payments of a paid invoice" do
+  cm_admin_sign_in
+  invoice = create(:invoice, :paid)
+
+  show = cm_admin_show(invoice)
+  expect(show).to have_field(:status).with_value("PAID")
+  expect(show).to have_tab(:payments)
+
+  expect(cm_admin_show(invoice, tab: :payments)).to list_records(invoice.payments)
+end
+```
+
+| Matcher                                                        | Passes when                                                              |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `have_field(:status)`                                          | The page shows the field. A field hidden by `display_if` does not match. |
+| `have_field(:status).with_value("PAID")`                       | The field shows that text, as rendered. A regular expression works too.  |
+| `have_tab(:payments)`                                          | The tab is shown for this record and user. The first tab is `:show`.     |
+| `list_records`, `include_records`, `list_count`, `have_column` | On an association tab, the same matchers as for an index.                |
+
+`cm_admin_show(invoice, tab: :payments, as: accountant)` opens the page as that user. An undeclared field, tab or column raises an `ArgumentError`.
+
 ## Markup for your own selectors
 
 The helpers read these attributes, and your own specs or scripts can use them too:
 
-| Attribute            | Where                                     | Value                                                  |
-| -------------------- | ----------------------------------------- | ------------------------------------------------------ |
-| `data-ct-entity-id`  | Each row of an index or association table | The record's id                                        |
-| `data-ct-field-name` | Each header and cell of those tables      | The column's name, as declared in the `cm_admin` block |
-| `data-ct-field-type` | The same elements                         | The column's `field_type` (`string` when not given)    |
+| Attribute            | Where                                                                                                              | Value                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `data-ct-entity-id`  | Each row of an index or association table                                                                          | The record's id                                                                                        |
+| `data-ct-field-name` | Each table header and cell, each show page field, and the wrapper of each form field (nested form fields included) | The name declared in the `cm_admin` block                                                              |
+| `data-ct-field-type` | The same elements                                                                                                  | The `field_type` of a column or show field (`string` when not given); the `input_type` of a form field |
 
 ```ruby
 expect(page).to have_css("tr[data-ct-entity-id='#{invoice.id}'] td[data-ct-field-name='status']", text: "Paid")
+expect(page).to have_css(".card-info[data-ct-field-name='status']", text: "Paid")
+expect(page).to have_css("form [data-ct-field-name='discount'][data-ct-field-type='decimal']")
 ```
+
+A show page also renders the forms of its modal actions, so scope a show page selector to `.card-info`.
 
 ## Related
 
