@@ -43,8 +43,9 @@ module CmAdmin
             failure_reason: "Twilio reported status '#{state}' for the send; verify before retrying.")
         end
       rescue => e
-        message.apply_status!(:failed, error_code: e.class.name,
-          failure_reason: "Reconciliation with Twilio failed: #{e.message}")
+        # Transient lookup errors must not fail the message: `failed` is
+        # terminal, so leave it in `sending` for the next sweep to retry.
+        CmAdmin.report_error(e, message: "Omni message reconciliation failed") if defined?(CmAdmin.report_error)
       end
 
       def requeue_stuck_queued

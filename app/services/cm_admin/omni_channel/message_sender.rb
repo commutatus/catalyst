@@ -1,3 +1,5 @@
+require "digest"
+
 module CmAdmin
   module OmniChannel
     class MessageSender
@@ -42,13 +44,26 @@ module CmAdmin
       end
 
       def find_or_create_direct_conversation(channel, recipients)
-        conversation = CtConversation.find_or_create_by!(channel: channel.to_sym,
-          sender_identifier: @attributes[:from_identifier], identifier: recipients.first) do |new_conversation|
-          new_conversation.subject = @attributes[:subject]
-          new_conversation.contact = ContactLinker.link_for(channel, recipients.first)
+        ActiveRecord::Base.transaction do
+          lock_direct_conversation_key(channel, recipients)
+          conversation = CtConversation.find_or_create_by!(channel: channel.to_sym,
+            sender_identifier: @attributes[:from_identifier], identifier: recipients.first) do |new_conversation|
+            new_conversation.subject = @attributes[:subject]
+            new_conversation.contact = ContactLinker.link_for(channel, recipients.first)
+          end
+          add_participants(conversation, recipients)
+          conversation
         end
-        add_participants(conversation, recipients)
-        conversation
+      end
+
+      # Email has no unique index on (channel, sender, identifier) — a contact
+      # may have multiple email threads — so concurrent outbound sends could
+      # each create a thread. The advisory lock serializes them; it is held
+      # until the surrounding transaction commits.
+      def lock_direct_conversation_key(channel, recipients)
+        key = "#{channel}:#{@attributes[:from_identifier]}:#{recipients.first}"
+        lock_id = Digest::MD5.hexdigest(key)[0, 15].to_i(16)
+        ActiveRecord::Base.connection.execute("SELECT pg_advisory_xact_lock(#{lock_id})")
       end
 
       def find_or_create_group_conversation(recipients)

@@ -30,6 +30,10 @@ module CmAdmin
 
       private
 
+      def required_permission_action
+        (action_name == "edit") ? "show" : super
+      end
+
       def render_thread(conversation, draft: nil)
         render partial: "cm_admin/omni_channel/inbox/thread",
           locals: thread_locals(conversation, draft: draft)

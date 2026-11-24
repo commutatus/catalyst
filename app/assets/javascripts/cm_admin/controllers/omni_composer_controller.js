@@ -59,12 +59,36 @@ export default class extends Controller {
   addChip(event) {
     if (event.key !== "Enter" && event.key !== ",") return
     event.preventDefault()
-    const identifier = event.target.value.trim()
-    if (!identifier) return
-    this.chips.push(identifier)
-    this.renderChips()
-    event.target.value = ""
+    this.addChipsFrom(event.target)
     this.hideStartNew()
+  }
+
+  addChipsFrom(input) {
+    const identifiers = this.chipIdentifiers(input)
+    if (!identifiers.length) return
+    identifiers.forEach((identifier) => this.chips.push(identifier))
+    this.renderChips()
+    input.value = ""
+  }
+
+  chipIdentifiers(input) {
+    const value = input.value.trim()
+    if (!value) return []
+    if (input.itiInstance) return this.phoneIdentifiers(input.itiInstance, value)
+    return value.split(",").map((part) => part.trim()).filter(Boolean)
+  }
+
+  phoneIdentifiers(iti, value) {
+    if (!value.includes(",")) {
+      const normalized = iti.getNumber()
+      return normalized ? [normalized] : []
+    }
+    const dialCode = `+${iti.getSelectedCountryData().dialCode}`
+    return value.split(",").map((part) => {
+      const number = part.trim()
+      if (!number) return null
+      return number.startsWith("+") ? number : `${dialCode}${number.replace(/[^0-9]/g, "")}`
+    }).filter(Boolean)
   }
 
   removeChip(event) {
@@ -110,18 +134,16 @@ export default class extends Controller {
       return
     }
     let pending = files.length
-    let failed = false
     files.forEach((file) => {
       const upload = new DirectUpload(file, url, this)
       upload.create((error, blob) => {
         if (error) {
-          failed = true
           console.error(`Direct upload failed for ${file.name}`, error)
         } else {
           this.uploadedFiles.push({ name: file.name, signedId: blob.signed_id })
           this.renderAttachments()
         }
-        if (--pending === 0 && !failed) input.value = ""
+        if (--pending === 0) input.value = ""
       })
     })
   }
@@ -170,14 +192,14 @@ export default class extends Controller {
   }
 
   submit(event) {
-    if (this.hasToInputTarget && this.toInputTarget.value.trim()) {
-      this.chips.push(this.toInputTarget.value.trim())
-      this.renderChips()
-      this.toInputTarget.value = ""
-    }
-    if (this.hasSmsToTarget && this.smsToTarget.itiInstance) {
-      const number = this.smsToTarget.itiInstance.getNumber()
-      if (number) this.smsToTarget.value = number
+    if (this.hasToInputTarget && this.toInputTarget.value.trim()) this.addChipsFrom(this.toInputTarget)
+    if (this.hasSmsToTarget) {
+      if (this.hasToFieldTarget) {
+        this.addChipsFrom(this.smsToTarget)
+      } else if (this.smsToTarget.itiInstance) {
+        const number = this.smsToTarget.itiInstance.getNumber()
+        if (number) this.smsToTarget.value = number
+      }
     }
     if (this.bodyTarget && !this.bodyTarget.value.trim() && this.uploadedFiles.length === 0) event.preventDefault()
   }
