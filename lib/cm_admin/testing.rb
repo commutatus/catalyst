@@ -43,6 +43,13 @@ module CmAdmin
         defined?(Devise) ? Devise::Mapping.find_scope!(user) : :user
       end
 
+      def sign_in_redirect?(response)
+        return false unless defined?(Devise) && response.redirect?
+
+        path = URI(response.location).path
+        Devise.mappings.values.any? { |mapping| path == "#{mapping.fullpath}/#{mapping.path_names[:sign_in]}" }
+      end
+
       def factory?(name)
         defined?(FactoryBot) && FactoryBot.factories.registered?(name)
       end

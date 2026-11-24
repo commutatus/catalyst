@@ -283,7 +283,8 @@ module CmAdmin
 
         is_required = field.required_for?(form_obj.object.class)
 
-        content_tag(:div, class: field.col_size ? "col-#{field.col_size}" : "col") do
+        wrapper_attributes = {class: field.col_size ? "col-#{field.col_size}" : "col"}.merge(ct_field_attributes(field, type: field.input_type))
+        content_tag(:div, wrapper_attributes) do
           if field.input_type.eql?(:hidden)
             concat input_field_for_column(form_obj, field, is_required:)
           else

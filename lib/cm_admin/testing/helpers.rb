@@ -7,6 +7,11 @@ require "cm_admin/testing/action_request"
 require "cm_admin/testing/action_result"
 require "cm_admin/testing/action_modal"
 require "cm_admin/testing/offered_actions"
+require "cm_admin/testing/access_probe"
+require "cm_admin/testing/form_request"
+require "cm_admin/testing/form_result"
+require "cm_admin/testing/form_page"
+require "cm_admin/testing/show_page"
 
 module CmAdmin
   module Testing
@@ -86,6 +91,64 @@ module CmAdmin
         OfferedActions.new(cm_model, record, bodies).names
       rescue ActiveRecord::RecordNotFound
         []
+      end
+
+      # Makes the action's request as the signed-in user, or as the user given in as:, and returns :allowed,
+      # :denied (sent to the access-denied page), :not_found (outside the user's policy scope) or
+      # :unauthenticated (nobody is signed in).
+      def cm_admin_access(target, action_name, record = nil, as: nil)
+        cm_admin_sign_in(as) if as
+        probe = AccessProbe.new(target, action_name, record)
+        cm_admin_request(probe.verb, probe.path, params: probe.params, headers: probe.headers)
+        return :denied if response.redirect? && response.location.to_s.include?(Paths.access_denied)
+        return :unauthenticated if CmAdmin::Testing.sign_in_redirect?(response)
+
+        response.not_found? ? :not_found : :allowed
+      rescue ActiveRecord::RecordNotFound
+        :not_found
+      end
+
+      # Submits the new form with these attributes, named as the form fields in cm_new.
+      def cm_admin_create(model, attributes = {})
+        form = FormRequest.new(model, :new, attributes)
+        klass = form.cm_model.ar_model
+        known_ids = klass.unscoped.ids
+        cm_admin_request(form.verb, form.path, params: form.params)
+        created_id = (klass.unscoped.ids - known_ids).first
+        FormResult.new(form.cm_model, form.submit_action, response, created_id && klass.unscoped.find(created_id))
+      end
+
+      # Submits the record's edit form with these attributes, named as the form fields in cm_edit.
+      def cm_admin_update(record, attributes = {})
+        form = FormRequest.new(record, :edit, attributes)
+        cm_admin_request(form.verb, form.path, params: form.params)
+        FormResult.new(form.cm_model, form.submit_action, response, record.class.unscoped.find_by(id: record.id))
+      end
+
+      # Opens the new form of a model or the edit form of a record, to check which fields it renders.
+      # params: are query params, such as the associated_id and associated_class of a form opened from a tab.
+      def cm_admin_form(target, action_name = nil, as: nil, params: {})
+        cm_admin_sign_in(as) if as
+        cm_model = Dsl.model(target)
+        action = Dsl.action(cm_model, action_name || (target.is_a?(ActiveRecord::Base) ? :edit : :new))
+        unless %w[new edit].include?(action.name)
+          raise ArgumentError, "cm_admin_form opens the new and edit forms; use cm_admin_open for the form of action :#{action.name}"
+        end
+
+        cm_admin_request(:get, Paths.action(cm_model, action, target.is_a?(ActiveRecord::Base) ? target : nil), params:)
+        FormPage.new(cm_model, action, response)
+      end
+
+      # Opens a record's show page, or one of its tabs, as the signed-in user or the user given in as:.
+      def cm_admin_show(record, tab: nil, as: nil)
+        cm_admin_sign_in(as) if as
+        cm_model = Dsl.model(record)
+        page = ShowPage.new(cm_model, record, nil)
+        tab_action = cm_model.find_action(page.declared_tab!(tab)) if tab && tab.to_s != "show"
+        cm_admin_request(:get, Paths.action(cm_model, tab_action || Dsl.action(cm_model, :show), record))
+        # A tab whose associated index has default filters redirects to itself with the filters in the URL.
+        2.times { follow_redirect! if response.redirect? && response.location.exclude?(Paths.access_denied) }
+        ShowPage.new(cm_model, record, response, tab_action:)
       end
 
       def cm_admin_path(model, action_name, record = nil)
