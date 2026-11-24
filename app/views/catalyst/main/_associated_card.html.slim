@@ -8,7 +8,7 @@ p.table-total-count.mb-7 = "#{humanized_ar_collection_count(@associated_ar_objec
   .card-grid
     - @associated_ar_object.data.each do |ar_object|
       .col
-        .item-card data-ct-entity-id=ar_object.id
+        .item-card data-ct-record-id=ar_object.id
           .card-menu
             - if bulk_actions.present?
               .check-box-space
