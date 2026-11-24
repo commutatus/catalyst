@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
-import TurndownService from "turndown";
 import { gfm } from "@joplin/turndown-plugin-gfm";
+import TurndownService from "turndown";
 
 const turndown = new TurndownService({
   headingStyle: "atx",
@@ -91,11 +91,11 @@ export default class extends Controller {
       const clipboardItem = new ClipboardItem(clipboardItemData);
       await navigator.clipboard.write([clipboardItem]);
       return true;
-    } catch (error) {
+    } catch (_error) {
       try {
         await navigator.clipboard.writeText(text);
         return true;
-      } catch (fallbackError) {
+      } catch (_fallbackError) {
         const textarea = document.createElement("textarea");
         textarea.value = text;
         textarea.setAttribute("readonly", "");

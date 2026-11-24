@@ -17,3 +17,4 @@ namespace :cm_admin do
 end
 
 Rake::Task["assets:precompile"].enhance(["cm_admin:scss:build"]) if Rake::Task.task_defined?("assets:precompile")
+Rake::Task["test:prepare"].enhance(["cm_admin:scss:build"]) if Rake::Task.task_defined?("test:prepare")

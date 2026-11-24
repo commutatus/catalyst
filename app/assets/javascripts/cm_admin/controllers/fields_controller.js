@@ -194,7 +194,7 @@ export default class extends Controller {
       url = new URL(targetUrl, window.location.origin);
     } else {
       url = new URL(
-        window.cmAdminConfig.mountPath + "/requests/options",
+        `${window.cmAdminConfig.mountPath}/requests/options`,
         window.location.origin,
       );
     }
@@ -227,10 +227,9 @@ export default class extends Controller {
         const contentType = response.headers.get("content-type");
         if (contentType && contentType.includes("application/json")) {
           return response.json();
-        } else {
-          console.warn(`Response is not JSON: ${contentType}`);
-          throw new Error("Invalid response format - expected JSON");
         }
+        console.warn(`Response is not JSON: ${contentType}`);
+        throw new Error("Invalid response format - expected JSON");
       })
       .then((data) => {
         const selectController =

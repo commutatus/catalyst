@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+
 import getConsumer from "cm_admin/modules/cable";
 import { hasPendingUploads } from "cm_admin/utils/upload_form_state";
 
@@ -71,11 +72,13 @@ export default class extends Controller {
   renderMessage(element, { id, html }) {
     if (!element.isConnected) return;
 
-    document.getElementById("chat_widget_waiting")?.remove();
+    document.querySelector("#chat_widget_waiting")?.remove();
     const existing = document.getElementById(id);
     if (existing) {
+      // eslint-disable-next-line no-unsanitized/property -- server-rendered partial delivered over ActionCable, same trust as a Turbo Stream morph
       existing.outerHTML = html;
     } else {
+      // eslint-disable-next-line no-unsanitized/method -- server-rendered partial delivered over ActionCable, same trust as a Turbo Stream morph
       element.insertAdjacentHTML("beforeend", html);
     }
     this.scrollToBottom(element);

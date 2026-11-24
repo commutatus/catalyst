@@ -16,7 +16,7 @@ export default class extends Controller {
       .querySelectorAll(`.${this.wrapperClassValue}`)
       .forEach((element) => {
         element.dispatchEvent(
-          this.dispatch("initialized", { detail: { wrapper: element } })
+          this.dispatch("initialized", { detail: { wrapper: element } }),
         );
       });
   }
@@ -28,6 +28,7 @@ export default class extends Controller {
     const wrapper = templateElement.cloneNode(true);
 
     const timestamp = new Date().getTime();
+    // eslint-disable-next-line no-unsanitized/property -- content is the element's own cloned <template> markup, not external input
     wrapper.innerHTML = wrapper.innerHTML.replace(/NEW_RECORD/g, timestamp);
 
     wrapper.querySelectorAll("[id], [name], [for]").forEach((element) => {
@@ -70,12 +71,10 @@ export default class extends Controller {
         wrapper.style.opacity = "1";
         wrapper.style.transform = "translateY(0)";
       });
+    } else if (this.insertionMethodValue === "append") {
+      insertionNode.appendChild(wrapper);
     } else {
-      if (this.insertionMethodValue === "append") {
-        insertionNode.appendChild(wrapper);
-      } else {
-        insertionNode.insertBefore(wrapper, insertionNode.firstChild);
-      }
+      insertionNode.insertBefore(wrapper, insertionNode.firstChild);
     }
 
     this.initializeWidgets(wrapper);
@@ -136,21 +135,7 @@ export default class extends Controller {
         } else {
           wrapper.style.display = "none";
         }
-      } else {
-        if (this.animateValue) {
-          wrapper.style.transition = "all 0.2s ease-out";
-          wrapper.style.opacity = "0";
-          wrapper.style.transform = "translateY(-10px)";
-
-          setTimeout(() => {
-            wrapper.remove();
-          }, 200);
-        } else {
-          wrapper.remove();
-        }
-      }
-    } else {
-      if (this.animateValue) {
+      } else if (this.animateValue) {
         wrapper.style.transition = "all 0.2s ease-out";
         wrapper.style.opacity = "0";
         wrapper.style.transform = "translateY(-10px)";
@@ -161,6 +146,16 @@ export default class extends Controller {
       } else {
         wrapper.remove();
       }
+    } else if (this.animateValue) {
+      wrapper.style.transition = "all 0.2s ease-out";
+      wrapper.style.opacity = "0";
+      wrapper.style.transform = "translateY(-10px)";
+
+      setTimeout(() => {
+        wrapper.remove();
+      }, 200);
+    } else {
+      wrapper.remove();
     }
 
     // Dispatch event for any listeners
@@ -213,7 +208,7 @@ export default class extends Controller {
     this.dispatch("cloned", { detail: { original: wrapper, clone } });
   }
 
-  reorder(event) {
+  reorder(_event) {
     const wrappers = this.containerTarget.querySelectorAll(
       `.${this.wrapperClassValue}`,
     );

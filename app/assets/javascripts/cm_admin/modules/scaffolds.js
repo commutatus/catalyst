@@ -1,19 +1,19 @@
+import "@rails/actiontext";
+import "bootstrap";
+import "daterangepicker";
+import "flatpickr";
 import jQuery from "jquery";
+import "lexxy";
+import LocalTime from "local-time";
+import "moment";
+
+import { yearSelectOptions } from "cm_admin/utils/flatpickr_year_select";
 import { markViewChanged } from "cm_admin/utils/view_state";
+
 window.jQuery = jQuery;
 window.$ = jQuery;
 
-import "moment";
-import "bootstrap";
-import "flatpickr";
-import { yearSelectOptions } from "cm_admin/utils/flatpickr_year_select";
-import "lexxy";
-import "@rails/actiontext";
-import LocalTime from "local-time";
-
-import "daterangepicker";
-
-document.addEventListener("turbo:load", function () {
+document.addEventListener("turbo:load", () => {
   // scroll to bottom of comments
   const list = $("[data-behaviour='comments-wrapper']");
   if (list.length) {
@@ -32,7 +32,7 @@ document.addEventListener("turbo:load", function () {
     .querySelectorAll(
       "[data-behaviour='date-only']:not([data-flatpickr-managed])",
     )
-    .forEach(function (el) {
+    .forEach((el) => {
       flatpickr(el, {
         ...yearSelectOptions(el),
         altInput: true,
@@ -40,7 +40,7 @@ document.addEventListener("turbo:load", function () {
         dateFormat: "d-m-Y",
         altFormat: window.cmAdminConfig.displayDateFormat,
         allowInput: !el.hasAttribute("readonly"),
-        onClose: function (selectedDates, dateStr, instance) {
+        onClose(selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
         },
@@ -50,7 +50,7 @@ document.addEventListener("turbo:load", function () {
     .querySelectorAll(
       "[data-behaviour='date-time']:not([data-flatpickr-managed])",
     )
-    .forEach(function (el) {
+    .forEach((el) => {
       flatpickr(el, {
         ...yearSelectOptions(el),
         enableTime: true,
@@ -59,7 +59,7 @@ document.addEventListener("turbo:load", function () {
         dateFormat: "d-m-Y H:i",
         altFormat: window.cmAdminConfig.displayDateTimeFormat,
         allowInput: !el.hasAttribute("readonly"),
-        onClose: function (selectedDates, dateStr, instance) {
+        onClose(selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
         },
@@ -67,7 +67,7 @@ document.addEventListener("turbo:load", function () {
     });
   document
     .querySelectorAll("[data-filter-target='filter'][data-filter-type='date']")
-    .forEach(function (el) {
+    .forEach((el) => {
       flatpickr(el, {
         mode: "range",
         ...yearSelectOptions(el),
@@ -81,7 +81,7 @@ document.addEventListener("turbo:load", function () {
 
   document
     .querySelectorAll(".tom-select-fetch:not([data-controller])")
-    .forEach(function (element) {
+    .forEach((element) => {
       if (!element.tomselect) {
         // If Stimulus controller is not attached, initialize with basic fetch config
         window.cmSelect(element, { url: element.dataset.fetchUrl });
@@ -98,21 +98,21 @@ document.addEventListener("turbo:load", function () {
 });
 
 function initializeNestedFormSortable() {
-  var el = $('[data-section="nested-form-body"]');
+  const el = $('[data-section="nested-form-body"]');
 
   el.each(function (index) {
-    var $container = $(this);
+    const $container = $(this);
 
     // Always destroy existing sortable instance if it exists
     if (this.sortable) {
       this.sortable.destroy();
     }
 
-    var draggableItems = $container.find('[data-section="draggable"]');
+    const draggableItems = $container.find('[data-section="draggable"]');
 
     if (draggableItems.length > 0) {
       // Generate a unique group name for this container to prevent dragging between different containers
-      let uniqueGroup = "nested-" + index;
+      let uniqueGroup = `nested-${index}`;
       const uniqueClass = $container
         .attr("class")
         .match(/insert-cm-nested-position-\d+/);
@@ -121,7 +121,7 @@ function initializeNestedFormSortable() {
       } else {
         // Fallback: use a data attribute or generate a stable ID based on the container's position
         if (!$container.attr("data-sortable-group")) {
-          $container.attr("data-sortable-group", "nested-group-" + index);
+          $container.attr("data-sortable-group", `nested-group-${index}`);
         }
         uniqueGroup = $container.attr("data-sortable-group");
       }
@@ -139,10 +139,10 @@ function initializeNestedFormSortable() {
         fallbackTolerance: 0,
         delay: 0,
         touchStartThreshold: 0,
-        setData: function (dataTransfer, dragEl) {
+        setData(dataTransfer, _dragEl) {
           dataTransfer.effectAllowed = "move";
         },
-        onStart: function (evt) {
+        onStart(evt) {
           evt.from.classList.add("sortable--dragging");
           $(evt.item)
             .find(".tom-select")
@@ -153,7 +153,7 @@ function initializeNestedFormSortable() {
               }
             });
         },
-        onEnd: function (evt) {
+        onEnd(evt) {
           evt.from.classList.remove("sortable--dragging");
           evt.to.classList.remove("sortable--dragging");
           $(evt.item)
@@ -174,9 +174,11 @@ function initializeNestedFormSortable() {
               }
             });
         },
-        onUpdate: function (evt) {
-          var itemEl = evt.item;
-          var container = $(itemEl).parent('[data-section="nested-form-body"]');
+        onUpdate(evt) {
+          const itemEl = evt.item;
+          const container = $(itemEl).parent(
+            '[data-section="nested-form-body"]',
+          );
 
           updateAllPositions(container);
 
@@ -207,22 +209,22 @@ function initializeNestedFormSortable() {
   });
 
   // Handle visible columns list (master section drag-drop)
-  var visibleCols = document.getElementsByClassName("visible-columns-list");
+  const visibleCols = document.querySelectorAll(".visible-columns-list");
   if (visibleCols[0]) {
     Sortable.create(visibleCols[0], {
       handle: ".dragger",
       animation: 150,
       filter: ".fixed",
-      onStart: function () {
+      onStart() {
         this.el.classList.add("no-hover");
       },
-      onEnd: function () {
+      onEnd() {
         setTimeout(() => {
           this.el.classList.remove("no-hover");
         }, 100);
       },
       ghostClass: "ghost-class",
-      onMove: function (evt) {
+      onMove(evt) {
         const dragged = evt.dragged;
         const related = evt.related;
         const list = evt.from;
@@ -244,8 +246,8 @@ function initializeNestedFormSortable() {
 
 // Handle position assignment for newly added nested form fields
 $(document).on("click", '[data-action*="cm-nested-forms#add"]', function () {
-  var button = $(this);
-  var container = button
+  const button = $(this);
+  const container = button
     .closest(".nested-field-wrapper")
     .find('[data-section="nested-form-body"]');
 
@@ -253,46 +255,46 @@ $(document).on("click", '[data-action*="cm-nested-forms#add"]', function () {
 });
 
 // Reinitialize sortable after save_and_continue or any AJAX form submission
-$(document).on("ajax:success", "form", function (event) {
-  setTimeout(function () {
+$(document).on("ajax:success", "form", (_event) => {
+  setTimeout(() => {
     initializeNestedFormSortable();
   }, 300);
 });
 
-$(document).on("ajax:complete", "form", function (event) {
-  setTimeout(function () {
+$(document).on("ajax:complete", "form", (_event) => {
+  setTimeout(() => {
     initializeNestedFormSortable();
   }, 400);
 });
 
 // Native event listeners for Turbo
-document.addEventListener("turbo:render", function () {
+document.addEventListener("turbo:render", () => {
   // Multiple staggered attempts to ensure initialization
-  setTimeout(function () {
+  setTimeout(() => {
     initializeNestedFormSortable();
   }, 50);
-  setTimeout(function () {
+  setTimeout(() => {
     initializeNestedFormSortable();
   }, 150);
-  setTimeout(function () {
+  setTimeout(() => {
     initializeNestedFormSortable();
   }, 300);
 });
 
-document.addEventListener("turbo:load", function () {
-  setTimeout(function () {
+document.addEventListener("turbo:load", () => {
+  setTimeout(() => {
     initializeNestedFormSortable();
   }, 100);
 });
 
 // Also handle pageshow event for back/forward navigation and regular page loads
-window.addEventListener("pageshow", function (event) {
-  setTimeout(function () {
+window.addEventListener("pageshow", (_event) => {
+  setTimeout(() => {
     initializeNestedFormSortable();
   }, 50);
 });
 
-document.addEventListener("turbo:before-render", function () {
+document.addEventListener("turbo:before-render", () => {
   $('[data-section="nested-form-body"]').each(function () {
     if (this.sortable) {
       this.sortable.destroy();
@@ -302,7 +304,7 @@ document.addEventListener("turbo:before-render", function () {
 
 // Function to update all positions in a container
 function updateAllPositions(container) {
-  container.find("[data-section='draggable']").each(function (index, el) {
+  container.find("[data-section='draggable']").each((index, el) => {
     $(el)
       .find(".hidden-position")
       .val(index + 1);
@@ -310,7 +312,7 @@ function updateAllPositions(container) {
 }
 
 // Also handle when forms are submitted to ensure positions are correct
-$(document).on("submit", "form", function () {
+$(document).on("submit", "form", () => {
   $('[data-section="nested-form-body"]').each(function () {
     updateAllPositions($(this));
   });
@@ -318,11 +320,11 @@ $(document).on("submit", "form", function () {
 
 // Use MutationObserver as backup for any DOM changes
 if (typeof MutationObserver !== "undefined") {
-  var observer = new MutationObserver(function (mutations) {
-    var needsReinit = false;
-    mutations.forEach(function (mutation) {
+  const observer = new MutationObserver((mutations) => {
+    let needsReinit = false;
+    mutations.forEach((mutation) => {
       if (mutation.type === "childList") {
-        mutation.addedNodes.forEach(function (node) {
+        mutation.addedNodes.forEach((node) => {
           if (node.nodeType === 1) {
             // Check if added node is or contains nested form body
             if (
@@ -331,11 +333,11 @@ if (typeof MutationObserver !== "undefined") {
               $(node).hasClass("nested-fields")
             ) {
               needsReinit = true;
-              var container = $(node).closest(
+              const container = $(node).closest(
                 '[data-section="nested-form-body"]',
               );
               if (container.length > 0) {
-                setTimeout(function () {
+                setTimeout(() => {
                   updateAllPositions(container);
                 }, 150);
               }
@@ -346,7 +348,7 @@ if (typeof MutationObserver !== "undefined") {
     });
 
     if (needsReinit) {
-      setTimeout(function () {
+      setTimeout(() => {
         initializeNestedFormSortable();
       }, 200);
     }
@@ -358,14 +360,14 @@ if (typeof MutationObserver !== "undefined") {
 
 // Aggressive fallback: periodic check to ensure sortable is initialized
 (function checkSortable() {
-  var el = $('[data-section="nested-form-body"]');
-  var needsInit = false;
+  const el = $('[data-section="nested-form-body"]');
+  let needsInit = false;
 
   el.each(function () {
     // Check if this element has draggable children but no sortable instance
-    var $this = $(this);
-    var hasDraggable = $this.find('[data-section="draggable"]').length > 0;
-    var hasSortable = !!this.sortable;
+    const $this = $(this);
+    const hasDraggable = $this.find('[data-section="draggable"]').length > 0;
+    const hasSortable = !!this.sortable;
 
     if (hasDraggable && !hasSortable) {
       needsInit = true;
@@ -380,17 +382,13 @@ if (typeof MutationObserver !== "undefined") {
   setTimeout(checkSortable, 2000);
 })();
 
-$(document).on(
-  "click",
-  '[data-behaviour="toggle-profile-popup"]',
-  function (e) {
-    e.stopPropagation();
-    $('[data-behaviour="profile-popup"]').toggleClass("hidden");
-  },
-);
+$(document).on("click", '[data-behaviour="toggle-profile-popup"]', (e) => {
+  e.stopPropagation();
+  $('[data-behaviour="profile-popup"]').toggleClass("hidden");
+});
 
-$(document).on("click", function (e) {
-  var popup = $('[data-behaviour="profile-popup"]');
+$(document).on("click", (e) => {
+  const popup = $('[data-behaviour="profile-popup"]');
   if (!popup.is(e.target) && popup.has(e.target).length === 0) {
     popup.addClass("hidden");
   }
@@ -399,9 +397,9 @@ $(document).on("click", function (e) {
 $(document).on(
   "click",
   '[data-behaviour="permission-check-box"]',
-  function (e) {
-    var form_check = $(this).closest(".permission-check");
-    var form_field = $(this).closest(".form-field");
+  function (_e) {
+    const form_check = $(this).closest(".permission-check");
+    const form_field = $(this).closest(".form-field");
     if ($(this).is(":checked")) {
       form_check.find(".cm-select-tag").removeClass("hidden");
     } else {
@@ -409,7 +407,7 @@ $(document).on(
     }
     if (
       form_field.find('[data-behaviour="permission-check-box"]:checked')
-        .length ==
+        .length ===
       form_field.find('[data-behaviour="permission-check-box"]').length
     ) {
       form_field
@@ -426,8 +424,8 @@ $(document).on(
 $(document).on(
   "click",
   '[data-behaviour="permission-check-all"]',
-  function (e) {
-    var form_field = $(this).closest(".form-field");
+  function (_e) {
+    const form_field = $(this).closest(".form-field");
     if ($(this).is(":checked")) {
       form_field
         .find('[data-behaviour="permission-check-box"]')
@@ -442,7 +440,7 @@ $(document).on(
   },
 );
 
-$(document).on("change", '[data-behaviour="permission-toggle"]', function (e) {
+$(document).on("change", '[data-behaviour="permission-toggle"]', function (_e) {
   const isOn = this.checked;
   const targetName = this.id.replace("toggle-", "");
   const formInner = $(`[data-target="${targetName}"]`);
@@ -479,7 +477,7 @@ $(document).on("input", '[data-behaviour="permission-search"]', function () {
   });
 });
 
-window.addEventListener("popstate", (e) => window.location.reload());
+window.addEventListener("popstate", (_e) => window.location.reload());
 
 document.addEventListener("turbo:load", () => {
   const scopedDropdowns = document.querySelectorAll(
@@ -506,7 +504,7 @@ document.addEventListener("turbo:load", () => {
     },
   );
 
-  $(document).on("click", "[data-behaviour='table-view']", function () {
+  $(document).on("click", "[data-behaviour='table-view']", () => {
     const url = new URL(window.location.href);
     url.searchParams.delete("view_type");
     markViewChanged();
@@ -515,7 +513,7 @@ document.addEventListener("turbo:load", () => {
 });
 
 // Scroll active tab into view on mobile when page loads
-document.addEventListener("turbo:load", function () {
+document.addEventListener("turbo:load", () => {
   const tabsContainer = document.querySelector(".tabs");
   const activeTab = tabsContainer?.querySelector(".nav-link.active");
 
@@ -528,7 +526,7 @@ document.addEventListener("turbo:load", function () {
   }
 });
 
-document.addEventListener("turbo:load", function () {
+document.addEventListener("turbo:load", () => {
   const bs = window.bootstrap;
   if (!bs?.Tooltip) return;
 
@@ -540,7 +538,7 @@ document.addEventListener("turbo:load", function () {
   });
 
   document.querySelectorAll('[data-overflow-tooltip="true"]').forEach((el) => {
-    el.addEventListener("mouseenter", function () {
+    el.addEventListener("mouseenter", () => {
       const isOverflowing = el.scrollWidth > el.clientWidth;
       if (!isOverflowing) {
         const existing = bs.Tooltip.getInstance(el);
@@ -556,14 +554,14 @@ document.addEventListener("turbo:load", function () {
       instance.show();
     });
 
-    el.addEventListener("mouseleave", function () {
+    el.addEventListener("mouseleave", () => {
       const instance = bs.Tooltip.getInstance(el);
       if (instance) instance.hide();
     });
   });
 });
 
-document.addEventListener("turbo:before-cache", function () {
+document.addEventListener("turbo:before-cache", () => {
   const bs = window.bootstrap;
   if (!bs?.Tooltip) return;
 
