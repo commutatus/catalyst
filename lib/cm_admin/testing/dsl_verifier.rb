@@ -148,10 +148,18 @@ module CmAdmin
           add(location, "#{klass.name} has no attribute or accessor ##{field.field_name}")
         end
         return unless SELECT_INPUT_TYPES.include?(field.input_type.to_sym)
-        return if field.helper_method.present? || field.collection || field.options_url.present?
+        return if field.helper_method.present? || field.collection || fetch_configured?(field)
         return if klass.defined_enums.key?(field.field_name.to_s)
 
-        add(location, "#{field.input_type} has no helper_method, collection, options_url or enum, so it renders with no options")
+        add(location, "#{field.input_type} has no helper_method, collection, fetch_config or enum, so it renders with no options")
+      end
+
+      # A proc fetch_config may need a record the verifier does not have, but its
+      # presence alone still means the field fetches options remotely.
+      def fetch_configured?(field)
+        field.fetch_config.present?
+      rescue
+        field.instance_variable_get(:@fetch_config).present?
       end
 
       def verify_filter(location, filter)

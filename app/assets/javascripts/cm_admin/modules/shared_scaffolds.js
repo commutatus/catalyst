@@ -2,8 +2,6 @@ import { initializeComponents } from "cm_admin/modules/initialize_components";
 import { addComboboxOption } from "cm_admin/controllers/select_controller";
 import intlTelInput from "intl-tel-input";
 
-import { initializeComponents } from "cm_admin/modules/initialize_components";
-
 $.ajaxSetup({
   headers: {
     "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),

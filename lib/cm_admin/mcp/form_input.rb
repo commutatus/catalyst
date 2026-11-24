@@ -419,7 +419,7 @@ module CmAdmin
       def validate_option_values!(record, attributes, params)
         entries.each do |entry|
           next unless attributes.key?(entry.name)
-          next if field.fetch_config(record).present?
+          next if entry.field.fetch_config(record).present?
 
           validate_entry_option!(entry, attributes[entry.name], record, params)
         end
@@ -429,7 +429,7 @@ module CmAdmin
       def validate_entry_option!(entry, value, record, params)
         field = entry.field
         return unless OPTION_SCOPED_INPUT_TYPES.include?(field.input_type.to_sym)
-        return if field.options_url.present?
+        return if field.fetch_config(record).present?
 
         allowed = allowed_option_values(field, record, params)
         return if allowed.nil?

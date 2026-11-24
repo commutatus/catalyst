@@ -38,9 +38,12 @@ RSpec.describe CmAdmin::Models::FetchConfig do
         override_search: "false").override_search).to be(false)
     end
 
-    it "raises when model or scope_name is missing" do
+    it "raises when model is missing" do
       expect { described_class.new(scope_name: "cm_admin_search") }.to raise_error(KeyError)
-      expect { described_class.new(model: "FetchUser") }.to raise_error(KeyError)
+    end
+
+    it "defaults scope_name to all" do
+      expect(described_class.new(model: "FetchUser").scope_name).to eq("all")
     end
   end
 
