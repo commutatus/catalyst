@@ -121,7 +121,7 @@ RSpec.shared_examples "cm_admin access" do |model, allowed:, role: nil, skip: []
       if expected_allowed
         expect(outcome).to eq(:allowed), "expected #{cm_model.name}##{action.name} to be allowed to this role, but it was #{outcome}"
       else
-        expect(outcome).not_to eq(:allowed), "expected #{cm_model.name}##{action.name} to be denied to this role, but it was allowed"
+        expect(outcome == :allowed).to be_falsey, "expected #{cm_model.name}##{action.name} to be denied to this role, but it was allowed"
       end
     end
   end

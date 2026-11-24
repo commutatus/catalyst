@@ -691,9 +691,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       fill_progressive_step0_required
       navigate_to_progressive_field("status")
 
-      status_select = first("select[name='demo_form[status]']")
-      expect(status_select.value).to eq("draft")
-      expect(status_select.all("option").map(&:text)).to include("Draft", "Published", "Rejected", "Archived")
+      box = combobox_for("input[name='demo_form[status]']")
+      expect(box.find("input[name='demo_form[status]']", visible: :all).value).to eq("draft")
+      option_labels = box.all(".menu-item", visible: :all).map { |item| item.text(:all) }
+      expect(option_labels).to include("Draft", "Published", "Rejected", "Archived")
     end
   end
 
