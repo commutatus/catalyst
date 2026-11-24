@@ -38,6 +38,16 @@ module CmAdmin
         respond(**yield)
       end
 
+      # Published after a custom or bulk action has run, so specs and host apps can observe the outcome
+      # that the response only shows as a flash or modal alert. errors is a list of {ids:, message:}.
+      def notify_action(succeeded_ids: [], failed_ids: [], errors: [])
+        ActiveSupport::Notifications.instrument(
+          CmAdmin::ACTION_NOTIFICATION,
+          model: model.name, action: action.name, action_type: action.action_type.to_s,
+          succeeded_ids:, failed_ids:, errors:
+        )
+      end
+
       def modal_alerts_format(alerts)
         alerts = alerts.map do |alert|
           status = (alert[:type] == :success) ? "successful" : "unsuccessful"

@@ -35,18 +35,32 @@ module CmAdmin
 
       def code_block_formats
         response_object = action.code_block.call(controller.instance_variable_get(:@response_object))
-        return {json: {json: response_object}} if response_object.is_a?(Hash) || response_object.is_a?(Array)
-        return code_block_success_formats(response_object) if response_object.errors.empty?
+        if response_object.is_a?(Hash) || response_object.is_a?(Array)
+          return {json: {json: response_object}}.tap { notify_action(succeeded_ids: record_ids(ar_object)) }
+        end
+        if response_object.errors.empty?
+          return code_block_success_formats(response_object).tap { notify_action(succeeded_ids: record_ids(response_object)) }
+        end
 
         parent_action = ::CmAdmin::Models::CustomAction.find_by(model, name: action.parent)
-        if parent_action&.display_type == :form_page
+        formats = if parent_action&.display_type == :form_page
           code_block_form_page_failure_formats(response_object)
         else
           code_block_failure_formats(response_object)
         end
+        notify_failure(response_object.errors.full_messages)
+        formats
       rescue => e
-        code_block_error_formats(e)
+        code_block_error_formats(e).tap { notify_failure([e.message]) }
       end
+
+      def notify_failure(messages)
+        failed_ids = record_ids(ar_object)
+        notify_action(failed_ids:, errors: messages.map { |message| {ids: failed_ids, message:} })
+      end
+
+      # Collection actions work on a relation or a filtered result, which has no id of its own.
+      def record_ids(object) = Array(object.try(:id))
 
       def code_block_success_formats(response_object)
         redirection_url = if action.redirect_to.present?

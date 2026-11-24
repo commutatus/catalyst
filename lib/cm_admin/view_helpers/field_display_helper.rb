@@ -206,12 +206,12 @@ module CmAdmin
         return unless field.display_if.call(ar_object)
 
         begin
-          content_tag(:div, class: "card-info") do
+          content_tag(:div, {class: "card-info"}.merge(ct_field_attributes(field))) do
             concat show_field_label(ar_object, field) if field.label
             concat value_with_prefix_and_suffix(ar_object, field)
           end
         rescue => e
-          content_tag(:div, class: "card-info") do
+          content_tag(:div, {class: "card-info"}.merge(ct_field_attributes(field))) do
             concat show_field_label(ar_object, field) if field.label
             concat capture_field_error(e, ar_object, field.field_name)
           end
@@ -261,7 +261,7 @@ module CmAdmin
             next unless field.display_if.call(ar_object)
 
             content_tag(:div, class: col_size.present? ? "col-#{field.col_size}" : "col") do
-              content_tag(:div, class: "card-info") do
+              content_tag(:div, {class: "card-info"}.merge(ct_field_attributes(field))) do
                 concat show_field_label(ar_object, field) if field.label
                 concat value_with_prefix_and_suffix(ar_object, field)
               end
