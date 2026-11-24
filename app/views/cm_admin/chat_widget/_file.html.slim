@@ -4,5 +4,5 @@
 - truncated_name = filename.length > 15 ? "#{filename[0..7]}...#{filename[-7..]}" : filename
 div[data-section="destroy-attachment"]
   a[href=file_url target="_blank" rel="noopener"]
-    = image_tag(inline_image ? file_url : '/assets/preview_unavailable.png', height: 50, width: 50, class: 'rounded')
+    = image_tag(inline_image ? file_url : CmAdmin::PREVIEW_NOT_AVAILABLE_IMAGE_PATH, height: 50, width: 50, class: ['rounded', ('cm-file-placeholder' unless inline_image)])
   a.btn-link[href=file_url target="_blank" rel="noopener" data-chat-widget-target="tooltip" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title=filename] = truncated_name

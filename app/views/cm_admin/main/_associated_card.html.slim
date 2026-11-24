@@ -21,7 +21,7 @@ p.table-total-count.mb-7 = "#{humanized_ar_collection_count(@associated_ar_objec
           - if attachment
             = image_tag(attachment.url, class: "card-img-top")
           - else
-            = image_tag("https://www.hawaiilife.com/images/tile/missing.png", class: "card-img-top")
+            = image_tag(CmAdmin::FILE_NOT_AVAILABLE_IMAGE_PATH, class: "card-img-top cm-file-placeholder")
           .card-body
             - @model.available_fields[@action.name.to_sym].each_with_index do |column, index|
               - if column.display_if.call(Current.user) && column.viewable

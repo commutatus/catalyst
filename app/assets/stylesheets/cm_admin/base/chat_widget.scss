@@ -783,6 +783,10 @@
         width: 32px;
         height: 32px;
         object-fit: cover;
+
+        &.cm-file-placeholder {
+          object-fit: contain;
+        }
       }
 
       .btn-link {

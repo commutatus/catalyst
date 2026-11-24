@@ -1,4 +1,4 @@
-export const DEFAULT_PREVIEW_IMAGE_SRC = "/assets/preview_unavailable.png";
+export const DEFAULT_PREVIEW_IMAGE_SRC = "/assets/preview_unavailable.svg";
 
 export const DESTROY_ATTACHMENT_SECTION = "destroy-attachment";
 export const DESTROY_ATTACHMENT_SELECTOR = `[data-section="${DESTROY_ATTACHMENT_SECTION}"]`;
@@ -82,6 +82,7 @@ export const buildFilePreviewElement = (file) => {
       img.src = URL.createObjectURL(file);
     } catch (_e) {
       img.src = DEFAULT_PREVIEW_IMAGE_SRC;
+      img.classList.add("cm-file-placeholder");
     }
     return img;
   }
