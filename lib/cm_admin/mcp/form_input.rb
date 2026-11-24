@@ -23,7 +23,11 @@ module CmAdmin
         def collection? = reflection.collection?
       end
 
-      attr_reader :ar_model, :entries, :nested_entries, :foreign_keys
+      DynamicSection = Struct.new(:section, :conditions)
+
+      BRACKET_FIELD_NAME = /\A([^\[\]]+)((?:\[[^\[\]]*\])+)\z/
+
+      attr_reader :ar_model, :entries, :nested_entries, :foreign_keys, :loose_attributes
 
       class << self
         def for_new_action(cm_model)
@@ -36,7 +40,8 @@ module CmAdmin
 
         def for_action_fields(cm_model, action_name)
           entities = Array(cm_model.available_fields[action_name.to_sym])
-          new(cm_model.ar_model, entities, editing: false, expose_foreign_keys: false)
+          new(cm_model.ar_model, entities, editing: false, expose_foreign_keys: false,
+            loose_attributes: loose_attributes_for(cm_model))
         end
 
         private
@@ -45,16 +50,28 @@ module CmAdmin
           entities = Array(cm_model.available_fields[action_name])
           action = ::CmAdmin::Models::Action.find_by(cm_model, name: action_name.to_s)
           entities += action.steps.flat_map(&:entities) if action&.progressive?
-          new(cm_model.ar_model, entities, editing:)
+          new(cm_model.ar_model, entities, editing:, loose_attributes: loose_attributes_for(cm_model))
         end
       end
 
-      def initialize(ar_model, entities, editing: false, expose_foreign_keys: true)
+      def self.loose_attributes_for(cm_model)
+        Array(cm_model.additional_permitted_fields).each_with_object({}) do |permitted, acc|
+          if permitted.is_a?(Hash)
+            permitted.each { |key, value| acc[key.to_s] = value.is_a?(Array) ? :array : :object }
+          else
+            acc[permitted.to_s] = :any
+          end
+        end
+      end
+
+      def initialize(ar_model, entities, editing: false, expose_foreign_keys: true, loose_attributes: {})
         @ar_model = ar_model
         @editing = editing
         @expose_foreign_keys = expose_foreign_keys
+        @loose_attributes = loose_attributes
         @entries = []
         @nested_entries = []
+        @dynamic_sections = []
         Array(entities).each { |entity| collect(entity, []) }
         @entries.uniq!(&:name)
         @nested_entries.uniq!(&:key)
@@ -70,12 +87,13 @@ module CmAdmin
       def assignable_names = entries.select(&:input?).map(&:name) + foreign_keys.keys
 
       def any_input?
-        entries.any? { |entry| entry.input? || entry.hidden? } || nested_entries.any?
+        entries.any? { |entry| entry.input? || entry.hidden? } || nested_entries.any? || loose_attributes.any?
       end
 
       def schema
         inputs = entries.select(&:input?)
         properties = inputs.to_h { |entry| [entry.name, ToolSchema.form_field_schema(entry.field, ar_model)] }
+        loose_attributes.each { |name, kind| properties[name] ||= loose_schema(name, kind) }
         nested_entries.each { |nested| properties[nested.key] = nested_schema(nested) }
         foreign_keys.each { |fk, reflection| properties[fk] = foreign_key_schema(reflection) }
         {type: "object", properties:, required: inputs.select { |entry| entry.field.required_for?(ar_model) }.map(&:name)}
@@ -110,6 +128,7 @@ module CmAdmin
         validate_option_values!(record, attributes, params)
 
         attributes.merge!(args.slice(*foreign_keys.keys))
+        attributes.merge!(dynamic_attributes(record, args, params))
 
         nested_entries.each do |nested|
           rows = nested_rows(nested, args[nested.key])
@@ -172,9 +191,13 @@ module CmAdmin
         when ::CmAdmin::Models::NestedField
           collect_nested(entity, conditions)
         when ::CmAdmin::Models::Section
-          return if entity.partial || entity.dynamic_fields
+          return if entity.partial
 
           section_conditions = conditions + [entity.display_if]
+          if entity.dynamic_fields
+            @dynamic_sections << DynamicSection.new(entity, section_conditions)
+            return
+          end
           entity.rows.each { |row| collect(row, section_conditions) }
           entity.section_fields.each { |item| collect(item[:object], section_conditions) }
         when ::CmAdmin::Models::Row
@@ -257,6 +280,126 @@ module CmAdmin
         ActiveModel::Type::Boolean.new.cast(row["_destroy"])
       end
 
+      def loose_schema(name, kind)
+        description = "Additional attribute permitted by the form. Dynamic form fields " \
+          "(e.g. \"#{name}[field-key]\") are sent as values keyed by their inner name; " \
+          "file-typed values accept the same upload object as file fields."
+        case kind
+        when :object then {type: "object", additionalProperties: true, description:}
+        when :array then {type: "array", description:}
+        else {description:}
+        end
+      end
+
+      # Dynamic-field sections build their FormFields per record at render time (e.g.
+      # "data[slug]"), so their inner names cannot appear in the static schema. Values
+      # arrive nested inside the additional_permitted_fields attributes the section
+      # writes into; the section is evaluated against the record here so visibility,
+      # option validation and file uploads behave like the rendered form.
+      def dynamic_attributes(record, args, params)
+        return {} if @dynamic_sections.empty? && loose_attributes.empty?
+
+        grouped = resolved_dynamic_entries(record, params).group_by { |entry| bracket_path(entry.name)&.first }
+        result = {}
+
+        loose_attributes.each_key do |name|
+          value = args[name]
+          next if value.nil?
+
+          result[name] = (value.is_a?(Hash) && grouped[name].present?) ?
+            apply_dynamic_entries(grouped[name], value, record, params) : value
+        end
+
+        grouped.fetch(nil, []).each do |entry|
+          next unless entry.input? && args.key?(entry.name) &&
+            visible?(entry.conditions, record, params) && !disabled?(entry.field, record)
+
+          result[entry.name] = dynamic_value(entry, args[entry.name], record)
+        end
+
+        raise ActiveRecord::RecordInvalid, record if record.errors.any?
+
+        result
+      end
+
+      def resolved_dynamic_entries(record, params)
+        @dynamic_sections.flat_map do |dynamic|
+          next [] unless visible?(dynamic.conditions, record, params)
+
+          section = dynamic.section.dup
+          section.section_fields = []
+          begin
+            section.instance_exec(record, associated_record_for(params), &section.dynamic_fields)
+          rescue => e
+            Rails.logger.error "[mcp] dynamic_fields for #{ar_model} failed: #{e.class}: #{e.message}"
+            next []
+          end
+          section.section_fields.filter_map do |item|
+            field = item[:object]
+            Entry.new(field, [field.display_if]) if field.is_a?(::CmAdmin::Models::FormField)
+          end
+        end
+      end
+
+      def associated_record_for(params)
+        param_key = ar_model.model_name.param_key
+        klass = params["associated_class"] || params.dig(param_key, "associated_class")
+        id = params["associated_id"] || params.dig(param_key, "associated_id")
+        return unless klass.is_a?(String) && id.is_a?(String)
+
+        ::CmAdmin::Model.find_by(name: klass.classify)&.ar_model&.find_by(id: id)
+      end
+
+      def apply_dynamic_entries(dynamic_entries, obj, record, params)
+        result = obj.deep_dup
+        dynamic_entries.each do |entry|
+          path = bracket_path(entry.name)&.drop(1)
+          next if path.blank?
+
+          container, key = deep_locate(result, path)
+          next unless container
+
+          if visible?(entry.conditions, record, params) && !disabled?(entry.field, record)
+            raw = dynamic_value(entry, container[key], record)
+            container[key] = raw
+            validate_entry_option!(entry, raw, record, params)
+          else
+            container.delete(key)
+          end
+        end
+        result
+      end
+
+      # A blob cannot be nested inside a serialised attribute like `data`, so it is
+      # replaced by its signed_id - the same value the admin UI submits after a
+      # direct upload.
+      def dynamic_value(entry, raw, record)
+        return raw if !entry.file? || !raw.is_a?(Hash) ||
+          !(raw.key?("signed_id") || raw.key?("url") || raw.key?("base64"))
+
+        attachable = Upload.attachable(raw)
+        attachable.is_a?(ActiveStorage::Blob) ? attachable.signed_id : attachable
+      rescue ArgumentError => e
+        record.errors.add(:base, e.message)
+        raw
+      end
+
+      def bracket_path(name)
+        match = BRACKET_FIELD_NAME.match(name.to_s)
+        return unless match
+
+        [match[1], *match[2].scan(/\[([^\[\]]*)\]/).flatten]
+      end
+
+      def deep_locate(hash, keys)
+        keys[0...-1].each do |key|
+          break unless hash.is_a?(Hash)
+
+          hash = hash[key]
+        end
+        [hash, keys.last] if hash.is_a?(Hash) && hash.key?(keys.last)
+      end
+
       def hidden_values(record)
         entries.each_with_object({}) do |entry, acc|
           next unless entry.hidden?
@@ -275,21 +418,26 @@ module CmAdmin
 
       def validate_option_values!(record, attributes, params)
         entries.each do |entry|
-          field = entry.field
-          next unless OPTION_SCOPED_INPUT_TYPES.include?(field.input_type.to_sym)
           next unless attributes.key?(entry.name)
-          next if field.options_url.present?
 
-          allowed = allowed_option_values(field, record, params)
-          next if allowed.nil?
-
-          submitted = Array(attributes[entry.name]).reject { |value| value.nil? || value == "" }.map(&:to_s)
-          invalid = submitted - allowed
-          next if invalid.empty?
-
-          record.errors.add(field.field_name, "has invalid option value(s): #{invalid.join(", ")}")
+          validate_entry_option!(entry, attributes[entry.name], record, params)
         end
         raise ActiveRecord::RecordInvalid, record if record.errors.any?
+      end
+
+      def validate_entry_option!(entry, value, record, params)
+        field = entry.field
+        return unless OPTION_SCOPED_INPUT_TYPES.include?(field.input_type.to_sym)
+        return if field.options_url.present?
+
+        allowed = allowed_option_values(field, record, params)
+        return if allowed.nil?
+
+        submitted = Array(value).reject { |item| item.nil? || item == "" }.map(&:to_s)
+        invalid = submitted - allowed
+        return if invalid.empty?
+
+        record.errors.add(field.field_name, "has invalid option value(s): #{invalid.join(", ")}")
       end
 
       def allowed_option_values(field, record, params)
