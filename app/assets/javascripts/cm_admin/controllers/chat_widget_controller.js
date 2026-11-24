@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+
 import getConsumer from "cm_admin/modules/cable";
 import { hasPendingUploads } from "cm_admin/utils/upload_form_state";
 
@@ -13,7 +14,7 @@ export default class extends Controller {
     "badge",
     "toggle",
     "expand",
-    "tooltip"
+    "tooltip",
   ];
 
   connect() {
@@ -24,14 +25,14 @@ export default class extends Controller {
     this.unreadSubscription = getConsumer().subscriptions.create(
       {
         channel: "CmAdmin::CtBotUnreadChannel",
-        stream: this.element.dataset.unreadStream
+        stream: this.element.dataset.unreadStream,
       },
       {
         received: ({ count }) => {
           this.setBadge(count);
           this.refreshHistory();
-        }
-      }
+        },
+      },
     );
   }
 
@@ -60,7 +61,7 @@ export default class extends Controller {
 
     element.subscription = getConsumer().subscriptions.create(
       { channel: "CmAdmin::CtBotChannel", stream: element.dataset.stream },
-      { received: (data) => this.renderMessage(element, data) }
+      { received: (data) => this.renderMessage(element, data) },
     );
   }
 
@@ -71,11 +72,13 @@ export default class extends Controller {
   renderMessage(element, { id, html }) {
     if (!element.isConnected) return;
 
-    document.getElementById("chat_widget_waiting")?.remove();
+    document.querySelector("#chat_widget_waiting")?.remove();
     const existing = document.getElementById(id);
     if (existing) {
+      // eslint-disable-next-line no-unsanitized/property -- server-rendered partial delivered over ActionCable, same trust as a Turbo Stream morph
       existing.outerHTML = html;
     } else {
+      // eslint-disable-next-line no-unsanitized/method -- server-rendered partial delivered over ActionCable, same trust as a Turbo Stream morph
       element.insertAdjacentHTML("beforeend", html);
     }
     this.scrollToBottom(element);
@@ -119,8 +122,8 @@ export default class extends Controller {
       method: "PATCH",
       headers: {
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')
-          ?.content
-      }
+          ?.content,
+      },
     });
   }
 
@@ -186,7 +189,7 @@ export default class extends Controller {
   updateToggleTooltip(element) {
     this.setTooltipTitle(
       element,
-      this.isOpen ? "Close Catalyst AI" : "Ask Catalyst AI a Question!"
+      this.isOpen ? "Close Catalyst AI" : "Ask Catalyst AI a Question!",
     );
   }
 
@@ -195,7 +198,7 @@ export default class extends Controller {
       element,
       this.element.classList.contains("chat-widget--expanded")
         ? "Minimise"
-        : "Expand"
+        : "Expand",
     );
   }
 
@@ -228,6 +231,13 @@ export default class extends Controller {
   }
 
   send(event) {
+    if (this.hasInputTarget && this.inputTarget.editor === undefined) {
+      event.preventDefault();
+      customElements
+        .whenDefined("lexxy-editor")
+        .then(() => this.inputTarget.closest("form").requestSubmit());
+      return;
+    }
     const hasFiles =
       this.hasFilesTarget &&
       (this.filesTarget.files.length > 0 || this.stagedFileCount > 0);
@@ -243,7 +253,7 @@ export default class extends Controller {
     const form = this.hasFilesTarget ? this.filesTarget.form : null;
     if (!form) return 0;
     return [...form.querySelectorAll('input[type="hidden"]')].filter(
-      (input) => input.name === this.filesTarget.name
+      (input) => input.name === this.filesTarget.name,
     ).length;
   }
 

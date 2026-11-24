@@ -1,7 +1,7 @@
 PATH
   remote: ../..
   specs:
-    cm-admin (9.2.8)
+    cm-admin (9.5.1)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
@@ -269,6 +269,7 @@ GEM
       net-http (~> 0.5)
     faraday-retry (2.4.0)
       faraday (~> 2.0)
+    ffi (1.17.1)
     ffi (1.17.1-aarch64-linux-gnu)
     ffi (1.17.1-aarch64-linux-musl)
     ffi (1.17.1-arm-linux-gnu)
@@ -352,7 +353,10 @@ GEM
       json_schemer (>= 2.4)
     mini_magick (4.13.2)
     mini_mime (1.1.5)
-    minitest (5.25.4)
+    mini_portile2 (2.8.9)
+    minitest (6.1.0)
+      drb (~> 2.0)
+      prism (>= 1.5, < 3)
     monetize (2.0.1)
       money (~> 7.0)
     money (7.1.1)
@@ -378,6 +382,9 @@ GEM
     net-smtp (0.5.0)
       net-protocol
     nio4r (2.7.4)
+    nokogiri (1.18.1)
+      mini_portile2 (~> 2.8.2)
+      racc (~> 1.4)
     nokogiri (1.18.1-aarch64-linux-gnu)
       racc (~> 1.4)
     nokogiri (1.18.1-aarch64-linux-musl)
@@ -426,7 +433,7 @@ GEM
       activesupport (>= 3.0.0)
     raabro (1.4.0)
     racc (1.8.1)
-    rack (3.1.8)
+    rack (3.2.9)
     rack-session (2.1.0)
       base64 (>= 0.1.0)
       rack (>= 3.0.0)
@@ -619,7 +626,7 @@ GEM
     unicode (0.4.4.5)
     unicode-display_width (3.1.4)
       unicode-emoji (~> 4.0, >= 4.0.4)
-    unicode-emoji (4.0.4)
+    unicode-emoji (4.3.0)
     uri (1.0.2)
     useragent (0.16.11)
     view_component (4.23.0)
@@ -702,4 +709,4 @@ DEPENDENCIES
   web-console
 
 BUNDLED WITH
-   2.6.5
+   4.1.0

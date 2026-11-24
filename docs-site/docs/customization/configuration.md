@@ -22,32 +22,34 @@ end
 
 ## Quick Reference
 
-| Option                      | Type                    | Default                                         | Description                                                                                                                                              |
-| --------------------------- | ----------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `layout`                    | `String`                | `'admin'`                                       | Name of the Rails layout used to render cm-admin pages.                                                                                                  |
-| `included_models`           | `Array<Class>`          | `[]`                                            | Models registered with cm-admin (the ones that appear in the sidebar and routes).                                                                        |
-| `cm_admin_models`           | `Array<CmAdmin::Model>` | `[]`                                            | Resolved `CmAdmin::Model` wrappers. Populated automatically — do not set manually.                                                                       |
-| `project_name`              | `String`                | `''`                                            | Display name shown in the browser title and header.                                                                                                      |
-| `sidebar`                   | `Array`                 | `[]`                                            | Custom sidebar navigation entries. When empty, the sidebar is auto-generated from `included_models`.                                                     |
-| `auth_method`               | `Symbol`                | `:otp`                                          | Authentication strategy. Valid values: `:otp`, `:password`, `:custom`.                                                                                   |
-| `use_catalyst_otp`          | `Boolean`               | `false`                                         | Opt-in flag to register the gem's Devise strategy and model for OTP auth.                                                                                |
-| `user_class`                | `String\|Class`         | `'User'`                                        | The host app user model. Used by auth lookup, mentions, support tickets, and history. Accepts a class or the model name as a string.                     |
-| `user_lookup`               | `Proc`                  | email/phone lookup                              | Lambda that resolves a user from an identifier (email or phone). Override for custom lookup logic.                                                       |
-| `otp_delivery_channel`      | `Symbol`                | `:email`                                        | How OTPs are delivered. Valid values: `:email`, `:phone`, `:phone_or_email`.                                                                             |
-| `otp_delivery_provider`     | `Symbol\|Object`        | `nil`                                           | Phone delivery provider. `:gupshup` or any object responding to `#deliver`. Required when channel is `:phone` or `:phone_or_email`.                      |
-| `display_role_on_sidebar`   | `Boolean`               | `true`                                          | Whether to show the current user's role on the sidebar.                                                                                                  |
-| `display_date_format`       | `String`                | `'M d, Y'`                                      | Flatpickr/JS date format used when rendering date fields.                                                                                                |
-| `display_datetime_format`   | `String`                | `'M d, Y, h:i K'`                               | Flatpickr/JS datetime format used when rendering datetime fields.                                                                                        |
-| `global_search_models`      | `Array<Class>`          | `[]`                                            | Models searchable from the global search bar.                                                                                                            |
-| `enable_tracking`           | `Boolean`               | `false`                                         | Enables Google Tag Manager / tracking snippets in the layout.                                                                                            |
-| `enable_email_logging`      | `Boolean`               | `false`                                         | Logs every `CmAdmin.send_email` delivery to the `cm_email_logs` table.                                                                                   |
-| `enable_webhook_processing` | `Boolean`               | `false`                                         | Logs incoming webhooks to `cm_webhook_events` and processes them asynchronously.                                                                         |
-| `email_template_settings`   | `Hash`                  | `{ show_copyright: true, footer_content: nil }` | Default email template options (copyright footer, custom footer content).                                                                                |
-| `mcp_enabled`               | `Boolean`               | `false`                                         | Mounts the built-in MCP server endpoint at `<mount_path>/mcp`.                                                                                           |
-| `mcp_system_prompt`         | `String\|nil`           | `nil`                                           | Custom system prompt sent to MCP AI clients during the `initialize` handshake.                                                                           |
-| `layout_css_files`          | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the cm-admin CSS bundle.                                                                                         |
-| `stylesheet_import_paths`   | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
-| `count_threshold`           | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
+| Option                                | Type                    | Default                                         | Description                                                                                                                                              |
+| ------------------------------------- | ----------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layout`                              | `String`                | `'admin'`                                       | Name of the Rails layout used to render cm-admin pages.                                                                                                  |
+| `included_models`                     | `Array<Class>`          | `[]`                                            | Models registered with cm-admin (the ones that appear in the sidebar and routes).                                                                        |
+| `cm_admin_models`                     | `Array<CmAdmin::Model>` | `[]`                                            | Resolved `CmAdmin::Model` wrappers. Populated automatically — do not set manually.                                                                       |
+| `project_name`                        | `String`                | `''`                                            | Display name shown in the browser title and header.                                                                                                      |
+| `sidebar`                             | `Array`                 | `[]`                                            | Custom sidebar navigation entries. When empty, the sidebar is auto-generated from `included_models`.                                                     |
+| `auth_method`                         | `Symbol`                | `:otp`                                          | Authentication strategy. Valid values: `:otp`, `:password`, `:custom`.                                                                                   |
+| `use_catalyst_otp`                    | `Boolean`               | `false`                                         | Opt-in flag to register the gem's Devise strategy and model for OTP auth.                                                                                |
+| `user_class`                          | `String\|Class`         | `'User'`                                        | The host app user model. Used by auth lookup, mentions, support tickets, and history. Accepts a class or the model name as a string.                     |
+| `user_lookup`                         | `Proc`                  | email/phone lookup                              | Lambda that resolves a user from an identifier (email or phone). Override for custom lookup logic.                                                       |
+| `otp_delivery_channel`                | `Symbol`                | `:email`                                        | How OTPs are delivered. Valid values: `:email`, `:phone`, `:phone_or_email`.                                                                             |
+| `otp_delivery_provider`               | `Symbol\|Object`        | `nil`                                           | Phone delivery provider. `:gupshup` or any object responding to `#deliver`. Required when channel is `:phone` or `:phone_or_email`.                      |
+| `display_role_on_sidebar`             | `Boolean`               | `true`                                          | Whether to show the current user's role on the sidebar.                                                                                                  |
+| `display_date_format`                 | `String`                | `'M d, Y'`                                      | Flatpickr/JS date format used when rendering date fields.                                                                                                |
+| `display_datetime_format`             | `String`                | `'M d, Y, h:i K'`                               | Flatpickr/JS datetime format used when rendering datetime fields.                                                                                        |
+| `global_search_models`                | `Array<Class>`          | `[]`                                            | Models searchable from the global search bar.                                                                                                            |
+| `enable_tracking`                     | `Boolean`               | `false`                                         | Enables Google Tag Manager / tracking snippets in the layout.                                                                                            |
+| `enable_email_logging`                | `Boolean`               | `false`                                         | Logs every `CmAdmin.send_email` delivery to the `cm_email_logs` table.                                                                                   |
+| `enable_webhook_processing`           | `Boolean`               | `false`                                         | Logs incoming webhooks to `cm_webhook_events` and processes them asynchronously.                                                                         |
+| `email_template_settings`             | `Hash`                  | `{ show_copyright: true, footer_content: nil }` | Default email template options (copyright footer, custom footer content).                                                                                |
+| `mcp_enabled`                         | `Boolean`               | `false`                                         | Mounts the built-in MCP server endpoint at `<mount_path>/mcp`.                                                                                           |
+| `mcp_oauth_enabled`                   | `Boolean`               | `false`                                         | Lets MCP clients such as Claude sign in through OAuth instead of a PAT. Needs `mcp_enabled`.                                                             |
+| `mcp_oauth_client_metadata_documents` | `Boolean`               | `true`                                          | Lets OAuth clients identify themselves with a Client ID Metadata Document instead of registering.                                                        |
+| `mcp_system_prompt`                   | `String\|nil`           | `nil`                                           | Custom system prompt sent to MCP AI clients during the `initialize` handshake.                                                                           |
+| `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the cm-admin CSS bundle.                                                                                         |
+| `stylesheet_import_paths`             | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
+| `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
 
 ## Layout & Branding
 
@@ -272,6 +274,22 @@ When `true`, the MCP Rack endpoint is mounted at `<cm_admin_engine_mount_path>/m
 
 ```ruby
 config.mcp_enabled = true
+```
+
+### `mcp_oauth_enabled`
+
+When `true` (and `mcp_enabled` is `true`), cm-admin serves the OAuth 2.1 endpoints that let MCP clients such as Claude connect by signing in through the browser. Run `rails generate cm_admin:add_mcp_oauth` first. See [Let clients sign in with OAuth](../features/mcp-server.md#6-optional-let-clients-sign-in-with-oauth). Defaults to `false`.
+
+```ruby
+config.mcp_oauth_enabled = true
+```
+
+### `mcp_oauth_client_metadata_documents`
+
+When `true`, the OAuth server advertises Client ID Metadata Document (CIMD) support, so clients such as Claude use an `https` URL as their `client_id` instead of registering a new client on every connection. cm-admin fetches those documents directly, without a proxy. Set it to `false` if your servers can't make outbound `https` requests; clients then fall back to Dynamic Client Registration. See [Let clients sign in with OAuth](../features/mcp-server.md#6-optional-let-clients-sign-in-with-oauth). Defaults to `true`.
+
+```ruby
+config.mcp_oauth_client_metadata_documents = false
 ```
 
 ### `mcp_system_prompt`

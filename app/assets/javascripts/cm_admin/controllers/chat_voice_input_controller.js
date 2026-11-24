@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+
 import getConsumer from "cm_admin/modules/cable";
 
 const MAX_DURATION_MS = 5 * 60 * 1000;
@@ -13,7 +14,7 @@ const EXTENSIONS = {
   ogg: "ogg",
   mp4: "m4a",
   mpeg: "mp3",
-  wav: "wav"
+  wav: "wav",
 };
 
 export default class extends Controller {
@@ -61,7 +62,7 @@ export default class extends Controller {
     this.recorder = new MediaRecorder(this.stream);
     this.recorder.addEventListener(
       "dataavailable",
-      ({ data }) => data.size && this.chunks.push(data)
+      ({ data }) => data.size && this.chunks.push(data),
     );
     this.recorder.start();
     this.startVisualizer();
@@ -108,13 +109,13 @@ export default class extends Controller {
     this.requestId = requestId;
     this.timeout = setTimeout(
       () => this.fail(DEFAULT_ERROR),
-      TRANSCRIPTION_TIMEOUT_MS
+      TRANSCRIPTION_TIMEOUT_MS,
     );
     const body = new FormData();
     body.append(
       "audio",
       this.audio,
-      `recording.${this.extensionFor(this.audio.type)}`
+      `recording.${this.extensionFor(this.audio.type)}`,
     );
     body.append("request_id", requestId);
     this.abortController = new AbortController();
@@ -128,8 +129,8 @@ export default class extends Controller {
         headers: {
           Accept: "application/json",
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')
-            ?.content
-        }
+            ?.content,
+        },
       });
       if (!response.ok && this.requestId === requestId)
         this.fail(DEFAULT_ERROR);
@@ -146,7 +147,7 @@ export default class extends Controller {
       this.subscription = getConsumer().subscriptions.create(
         {
           channel: "CmAdmin::CtBotTranscriptionChannel",
-          stream: this.streamValue
+          stream: this.streamValue,
         },
         {
           connected: resolve,
@@ -154,8 +155,8 @@ export default class extends Controller {
             this.subscription = this.subscribed = null;
             reject(new Error("Subscription rejected"));
           },
-          received: (data) => this.received(data)
-        }
+          received: (data) => this.received(data),
+        },
       );
     });
     return this.subscribed;
@@ -271,7 +272,7 @@ export default class extends Controller {
     this.analyser.getByteTimeDomainData(this.buffer);
     const sumOfSquares = this.buffer.reduce(
       (sum, value) => sum + ((value - 128) / 128) ** 2,
-      0
+      0,
     );
     return Math.min(1, Math.sqrt(sumOfSquares / this.buffer.length) * 4);
   }

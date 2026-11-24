@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+
 import { yearSelectOptions } from "cm_admin/utils/flatpickr_year_select";
 
 function convertToUtc(date, timezone) {
@@ -19,7 +20,7 @@ function convertToUtc(date, timezone) {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
-    hour12: false
+    hour12: false,
   });
 
   const parts = formatter.formatToParts(new Date(wanted));
@@ -34,7 +35,7 @@ function convertToUtc(date, timezone) {
     parseInt(get("day"), 10),
     tzHour,
     parseInt(get("minute"), 10),
-    parseInt(get("second"), 10)
+    parseInt(get("second"), 10),
   );
 
   return new Date(wanted - (got - wanted));
@@ -91,7 +92,7 @@ export default class extends Controller {
             writeUtcValue(selectedDates);
           }
           toggleFloatingLabel(fp.selectedDates.length > 0);
-        }
+        },
       }),
       altInput: true,
       altInputClass: "field-control",
@@ -101,7 +102,7 @@ export default class extends Controller {
         : (window.cmAdminConfig?.displayDateFormat ?? "M d, Y"),
       enableTime: isDateTime,
       allowInput: !el.hasAttribute("readonly"),
-      onOpen: (_selectedDates, _dateStr, fp) => {
+      onOpen: (_selectedDates, _dateStr, _fp) => {
         toggleFloatingLabel(true);
       },
       onChange: (selectedDates) => {
@@ -115,7 +116,7 @@ export default class extends Controller {
         $(fp.altInput).prop("readonly", false);
         $(fp.altInput).trigger("blur");
         toggleFloatingLabel(selectedDates.length > 0);
-      }
+      },
     };
 
     this.fp = flatpickr(el, options);

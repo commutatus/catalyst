@@ -1,8 +1,9 @@
 import { Controller } from "@hotwired/stimulus";
 import * as bootstrap from "bootstrap";
+
 import {
   decodeFilterParams,
-  encodeFilterParams
+  encodeFilterParams,
 } from "cm_admin/utils/filter_params";
 import { markViewChanged } from "cm_admin/utils/view_state";
 
@@ -146,7 +147,7 @@ export function getFilteredData(
   filterType,
   filterValue,
   filterColumn = null,
-  sortData = null
+  sortData = null,
 ) {
   const params = getParamsAsObject(window.location.search);
   params.page = "1";
@@ -159,7 +160,7 @@ export function getFilteredData(
     const currentValue = path.reduce(
       (value, key) =>
         value && typeof value === "object" ? value[key] : undefined,
-      params
+      params,
     );
     if (sortData == null && sameFilterValue(currentValue, filterValue)) return;
 
@@ -207,7 +208,7 @@ export default class extends Controller {
     "filterInput",
     "filtersToggle",
     "dropdownSearch",
-    "searchInput"
+    "searchInput",
   ];
 
   connect() {
@@ -218,7 +219,7 @@ export default class extends Controller {
     this.element
       .querySelectorAll(SELECT_ALL_OPTION_SELECTOR)
       .forEach((option) =>
-        this.syncSelectAll(option.closest(".position-relative"))
+        this.syncSelectAll(option.closest(".position-relative")),
       );
   }
 
@@ -255,7 +256,7 @@ export default class extends Controller {
               : date.toLocaleDateString("en-US", {
                   month: "short",
                   day: "numeric",
-                  year: "numeric"
+                  year: "numeric",
                 });
           })
           .join(" to ");
@@ -284,7 +285,7 @@ export default class extends Controller {
     const wrapper = event.currentTarget.closest(".position-relative");
     this.commitWrapperFilter(
       wrapper,
-      wrapper.querySelector(FILTER_INPUT_SELECTOR)
+      wrapper.querySelector(FILTER_INPUT_SELECTOR),
     );
     this.closeFilterPopup(event);
   }
@@ -303,7 +304,7 @@ export default class extends Controller {
       getFilteredData(
         filterInput.dataset.filterType,
         values,
-        filterInput.dataset.dbColumn
+        filterInput.dataset.dbColumn,
       );
     } else {
       const field = wrapper.querySelector(FILTER_FIELD_SELECTOR);
@@ -336,7 +337,7 @@ export default class extends Controller {
     const filterInput = this.filterInputTargets.find(
       (filter) =>
         filter.dataset.filterType === option.dataset.filterType &&
-        filter.dataset.dbColumn === option.dataset.dbColumn
+        filter.dataset.dbColumn === option.dataset.dbColumn,
     );
     if (!filterInput) return;
 
@@ -363,8 +364,8 @@ export default class extends Controller {
     this.prefillAdvancedConditions();
     setTimeout(() =>
       bootstrap.Menu.getOrCreateInstance(
-        this.advancedFiltersToggleTarget
-      ).toggle()
+        this.advancedFiltersToggleTarget,
+      ).toggle(),
     );
   }
 
@@ -372,7 +373,7 @@ export default class extends Controller {
     const toggle = this.hasFiltersToggleTarget
       ? this.filtersToggleTarget
       : this.element.querySelector(
-          ':scope > .cm-filters-v2__inner > button[data-bs-toggle="menu"]'
+          ':scope > .cm-filters-v2__inner > button[data-bs-toggle="menu"]',
         );
     if (!toggle) return;
 
@@ -394,7 +395,7 @@ export default class extends Controller {
     if (filterInput.dataset.filterType === "multi_select") {
       wrapper
         .querySelectorAll(
-          `${SELECT_OPTION_SELECTOR} ${CHECKBOX_SELECTOR}:checked`
+          `${SELECT_OPTION_SELECTOR} ${CHECKBOX_SELECTOR}:checked`,
         )
         .forEach((checkbox) => (checkbox.checked = false));
       wrapper
@@ -416,10 +417,10 @@ export default class extends Controller {
       this.advancedFiltersToggleTarget.closest(".advanced-filters");
     const controller = this.application.getControllerForElementAndIdentifier(
       element,
-      "advanced-filters"
+      "advanced-filters",
     );
     controller?.prefillFromParams(
-      getParamsAsObject(window.location.search).filters
+      getParamsAsObject(window.location.search).filters,
     );
   }
 
@@ -431,7 +432,7 @@ export default class extends Controller {
       .find(
         (filter) =>
           filter.dataset.filterType === filterInput.dataset.filterType &&
-          filter.dataset.dbColumn === filterInput.dataset.dbColumn
+          filter.dataset.dbColumn === filterInput.dataset.dbColumn,
       )
       ?.click();
   }
@@ -476,7 +477,7 @@ export default class extends Controller {
     const wrapper = selectedChip.closest(".position-relative");
     const selectedText = selectedChip.querySelector("span")?.textContent.trim();
     const option = Array.from(
-      wrapper.querySelectorAll(SELECT_OPTION_SELECTOR)
+      wrapper.querySelectorAll(SELECT_OPTION_SELECTOR),
     ).find((candidate) => candidate.textContent.trim() === selectedText);
     if (option) {
       option.querySelector(CHECKBOX_SELECTOR).checked = false;
@@ -503,7 +504,7 @@ export default class extends Controller {
   closeFilterPopup(event) {
     const wrapper = event.currentTarget.closest(".position-relative");
     bootstrap.Menu.getOrCreateInstance(
-      wrapper.querySelector(FILTER_INPUT_SELECTOR)
+      wrapper.querySelector(FILTER_INPUT_SELECTOR),
     ).hide();
   }
 
@@ -550,7 +551,7 @@ export default class extends Controller {
 
     const selectAllCheckbox = selectAllOption.querySelector(CHECKBOX_SELECTOR);
     const optionCheckboxes = Array.from(
-      wrapper.querySelectorAll(SELECT_OPTION_SELECTOR)
+      wrapper.querySelectorAll(SELECT_OPTION_SELECTOR),
     )
       .filter((option) => option !== selectAllOption)
       .map((option) => option.querySelector(CHECKBOX_SELECTOR));
@@ -569,8 +570,8 @@ export default class extends Controller {
   selectedMultiOptions(wrapper) {
     return Array.from(
       wrapper.querySelectorAll(
-        `${SELECT_OPTION_SELECTOR} ${CHECKBOX_SELECTOR}:checked`
-      )
+        `${SELECT_OPTION_SELECTOR} ${CHECKBOX_SELECTOR}:checked`,
+      ),
     )
       .map((checkbox) => checkbox.closest(SELECT_OPTION_SELECTOR))
       .filter((option) => option.dataset.value !== SELECT_ALL_VALUE);
@@ -595,7 +596,7 @@ export default class extends Controller {
 
   selectedMultiValues(wrapper) {
     return this.selectedMultiOptions(wrapper).map(
-      (option) => option.dataset.value
+      (option) => option.dataset.value,
     );
   }
 
@@ -611,7 +612,7 @@ export default class extends Controller {
 
   updateMultiSelectDisplay(wrapper, values) {
     const selectedOptions = this.selectedMultiOptions(wrapper).map((option) =>
-      option.textContent.trim()
+      option.textContent.trim(),
     );
     const filterInput = wrapper.querySelector(FILTER_INPUT_SELECTOR);
     const display = selectedOptions.length

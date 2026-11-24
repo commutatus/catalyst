@@ -15,6 +15,8 @@ module CmAdmin
         open_world_hint: false
       }.freeze
 
+      DESTRUCTIVE_ANNOTATIONS = WRITE_ONLY_ANNOTATIONS.merge(destructive_hint: true).freeze
+
       class Base < ::MCP::Tool
         MAX_TOOL_NAME_LENGTH = 64
 
@@ -29,11 +31,12 @@ module CmAdmin
 
           def build_for(cm_model)
             model = cm_model.name.constantize
-            model_tools.filter_map do |tool_class|
+            tools = model_tools.filter_map do |tool_class|
               next unless cm_model.available_mcp_actions.include?(tool_class.action_suffix.to_sym)
 
               tool_class.build(cm_model, model) if tool_class.available_for?(cm_model)
             end
+            tools + action_tools_for(cm_model, model, taken_names: tools.map(&:tool_name))
           rescue => e
             Rails.logger.error "[mcp] failed to build tools for #{cm_model.name}: #{e.class}: #{e.message}"
             []
@@ -43,6 +46,7 @@ module CmAdmin
             Class.new(self).tap do |tool|
               tool.cm_model = cm_model
               tool.model = model
+              tool.action_suffix action_suffix
               tool.tool_name name_for(model)
               tool.annotations READ_ONLY_ANNOTATIONS
               configure(tool)
@@ -67,6 +71,8 @@ module CmAdmin
 
           def call(server_context: nil, **args)
             CmAdmin::Authorization.load_permissions
+            ::PaperTrail.request.whodunnit = ::Current.user&.id if defined?(::PaperTrail)
+
             data = perform(args.transform_keys(&:to_s), server_context)
             ::MCP::Tool::Response.new(
               [{type: "text", text: data.to_json}],
@@ -89,7 +95,31 @@ module CmAdmin
             raise NotImplementedError
           end
 
+          def permission_action = action_suffix
+
+          def visible_to?(granted)
+            cm_model.nil? || granted.include?([cm_model.name, permission_action.to_s])
+          end
+
           private
+
+          def action_tools_for(cm_model, model, taken_names: [])
+            cm_model.mcp_exposable_actions.filter_map do |action|
+              next unless cm_model.available_mcp_actions.include?(action.name.to_sym)
+
+              klass = (action.action_type.to_s == "bulk_action") ? Models::BulkActionTool : Models::CustomActionTool
+              tool = klass.build(cm_model, model, action)
+              if taken_names.include?(tool.tool_name)
+                Rails.logger.warn "[mcp] skipping duplicate tool name #{tool.tool_name} for #{cm_model.name}##{action.name}"
+                next
+              end
+              taken_names << tool.tool_name
+              tool
+            rescue => e
+              Rails.logger.error "[mcp] failed to build action tool for #{cm_model.name}##{action.name}: #{e.class}: #{e.message}"
+              nil
+            end
+          end
 
           def model_tools
             [Models::ListTool, Models::GetTool, Models::AggregateTool, Models::CreateTool, Models::UpdateTool]

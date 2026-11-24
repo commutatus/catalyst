@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+
 import { chartFormatter } from "cm_admin/modules/chart_formatters";
 
 function mapStrings(value, fn) {

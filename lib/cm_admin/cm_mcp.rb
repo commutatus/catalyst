@@ -4,6 +4,7 @@ require "mcp"
 
 module CmAdmin
   module Mcp
+    AUDIT_MARKER = "-via-mcp"
   end
 end
 

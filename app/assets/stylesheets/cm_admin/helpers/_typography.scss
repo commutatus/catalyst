@@ -10,7 +10,13 @@
 // ===== IMPROVED MIXINS =====
 
 // Enhanced font mixin with more options
-@mixin typography($size: 14, $weight: "regular", $color: $primary-text-clr, $line-height: 1.5, $family: $primary-font) {
+@mixin typography(
+  $size: 14,
+  $weight: "regular",
+  $color: $primary-text-clr,
+  $line-height: 1.5,
+  $family: $primary-font
+) {
   font-family: $family;
   font-size: #{$size}px;
   font-weight: font-weight($weight);
@@ -65,7 +71,7 @@ $line-heights: (
   "tight": 1.2,
   "normal": 1.5,
   "relaxed": 1.75,
-  "loose": 2
+  "loose": 2,
 );
 
 @each $name, $height in $line-heights {

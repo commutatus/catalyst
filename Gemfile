@@ -2,7 +2,7 @@ source "https://rubygems.org"
 
 gem "pagy", "~> 4.11.0"
 gem "pundit"
-gem "rake", "~> 12.0"
+gem "rake", "~> 13.0"
 gem "slim"
 
 group :development do

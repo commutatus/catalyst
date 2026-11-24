@@ -3,6 +3,9 @@ require "selenium/webdriver"
 
 Capybara.register_driver :selenium_chrome_headless do |app|
   options = Selenium::WebDriver::Chrome::Options.new
+  # Chrome 158 rejects the "*" origin Capybara 3.40 sends on reset, failing every system spec.
+  # Unpin once a Capybara release includes https://github.com/teamcapybara/capybara/pull/2868
+  options.browser_version = "157"
 
   options.add_argument("--headless=new")
   options.add_argument("--no-sandbox")
