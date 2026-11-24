@@ -8,7 +8,7 @@ p.table-total-count.mb-7 = "#{humanized_ar_collection_count(@associated_ar_objec
   .card-grid
     - @associated_ar_object.data.each do |ar_object|
       .col
-        .item-card
+        .item-card data-ct-entity-id=ar_object.id
           .card-menu
             - if bulk_actions.present?
               .check-box-space
@@ -27,7 +27,7 @@ p.table-total-count.mb-7 = "#{humanized_ar_collection_count(@associated_ar_objec
               - if column.display_if.call(Current.user) && column.viewable
                 .card-text
                   th = "#{column.header.titleize}:"
-                  span.cell-content-wrapper
+                  span.cell-content-wrapper *ct_field_attributes(column)
                     - if index == 0 && is_show_action_available(@associated_model, ar_object)
                       - is_self_associated = @model.ar_model.model_name.singular == @associated_model.name.underscore
                       - new_entry = { 'model' => @model.name.underscore, 'id' => params[:id], 'associated' => @action.name.to_s }
