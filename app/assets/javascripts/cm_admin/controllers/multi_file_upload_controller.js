@@ -10,14 +10,13 @@ import {
   markUploadProgressComplete,
   markUploadProgressFailed,
   updateUploadProgress,
-  ATTACHMENT_DESTROY_IDS_INPUT_NAME,
   DESTROY_ATTACHMENT_SELECTOR,
   handleUploadDragLeave,
   handleUploadDragOver,
   handleUploadDrop,
 } from "cm_admin/controllers/upload_preview_helpers";
-import { FileSizeValidator } from "cm_admin/utils/file_size_validator";
 import { DirectFileUploader } from "cm_admin/utils/direct_file_uploader";
+import { FileSizeValidator } from "cm_admin/utils/file_size_validator";
 import { trackPendingUpload } from "cm_admin/utils/upload_form_state";
 
 export default class extends Controller {
@@ -71,12 +70,12 @@ export default class extends Controller {
     if (maxSizeBytes) {
       const validation = FileSizeValidator.validateMultipleFiles(
         files,
-        parseInt(maxSizeBytes),
+        parseInt(maxSizeBytes, 10),
       );
 
       if (!validation.isValid) {
         FileSizeValidator.showFileSizeError(
-          parseInt(maxSizeBytes),
+          parseInt(maxSizeBytes, 10),
           validation.oversizedFiles.length,
         );
         Array.from(
@@ -281,7 +280,6 @@ export default class extends Controller {
     if (!this.hasInputTarget) return;
     handleUploadDrop({
       event,
-      element: this.element,
       labelTarget: this.labelTarget,
       inputTarget: this.inputTarget,
       onFilesSet: () => this.inputChanged(),

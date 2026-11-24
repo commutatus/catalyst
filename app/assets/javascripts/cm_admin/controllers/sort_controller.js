@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+
 import { getFilteredData } from "cm_admin/controllers/filter_controller";
 
 export default class extends Controller {
@@ -14,7 +15,7 @@ export default class extends Controller {
     "icon",
     "label",
     "addButton",
-    "badge"
+    "badge",
   ];
 
   connect() {
@@ -25,7 +26,7 @@ export default class extends Controller {
       this.sortable = Sortable.create(this.containerTarget, {
         handle: ".drag-handle",
         animation: 150,
-        onEnd: () => this.applySort()
+        onEnd: () => this.applySort(),
       });
     }
   }
@@ -83,7 +84,7 @@ export default class extends Controller {
     this.rowTargets.forEach((row) => {
       const columnSelect = row.querySelector('[data-sort-target="column"]');
       const directionSelect = row.querySelector(
-        '[data-sort-target="direction"]'
+        '[data-sort-target="direction"]',
       );
       if (!columnSelect || !directionSelect) return;
 
@@ -92,7 +93,7 @@ export default class extends Controller {
       if (!column || !dir) return;
 
       const selectedOption = Array.from(columnSelect.options).find(
-        (option) => option.value === column
+        (option) => option.value === column,
       );
       const type = selectedOption?.dataset?.sortDatatype;
       const sortEntry = { dir };
@@ -109,22 +110,22 @@ export default class extends Controller {
     const iconClasses = {
       asc: "fa-duotone fa-solid fa-arrow-up-short-wide",
       desc: "fa-duotone fa-solid fa-arrow-down-short-wide",
-      none: "fa-solid fa-arrow-down-arrow-up"
+      none: "fa-solid fa-arrow-down-arrow-up",
     };
 
     let displayName = "Sort";
     if (firstColumn && firstDirection) {
       const columnSelect = this.rowTargets[0]?.querySelector(
-        '[data-sort-target="column"]'
+        '[data-sort-target="column"]',
       );
       const selectedOption = Array.from(columnSelect?.options || []).find(
-        (option) => option.value === firstColumn
+        (option) => option.value === firstColumn,
       );
       displayName = selectedOption?.dataset.displayName || firstColumn;
     }
 
     const classesToRemove = Object.values(iconClasses).flatMap((className) =>
-      className.split(" ")
+      className.split(" "),
     );
     const iconDirection = iconClasses[firstDirection] ? firstDirection : "none";
     this.iconTarget.classList.remove(...classesToRemove);
@@ -142,12 +143,12 @@ export default class extends Controller {
     if (!this.hasAllOptionsTarget) return;
 
     const allOptions = Array.from(
-      this.allOptionsTarget.content.querySelectorAll("option")
+      this.allOptionsTarget.content.querySelectorAll("option"),
     ).map((option) => ({
       value: option.value,
       text: option.textContent,
       sortDatatype: option.dataset.sortDatatype,
-      displayName: option.dataset.displayName
+      displayName: option.dataset.displayName,
     }));
 
     const selectedValues = this.rowTargets

@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+
 import { DESKTOP_BREAKPOINT } from "../constants/global";
 
 export default class extends Controller {
@@ -24,7 +25,7 @@ export default class extends Controller {
     this.disposeCollapsedPopovers();
     clearTimeout(this._scrollRestoreTimer);
     if (this._menuScrollHandler) {
-      this._menuWrapper?.removeEventListener('scroll', this._menuScrollHandler);
+      this._menuWrapper?.removeEventListener("scroll", this._menuScrollHandler);
       this._menuScrollHandler = null;
     }
   }
@@ -214,7 +215,7 @@ export default class extends Controller {
       ?.querySelectorAll("[data-cm-nav-id].show")
       ?.forEach((collapseElement) => {
         if (!collapseElement.id) return;
-        expandedMenus.add("#" + collapseElement.id);
+        expandedMenus.add(`#${collapseElement.id}`);
       });
     localStorage.setItem(
       this.expansionKeyValue,
@@ -223,22 +224,26 @@ export default class extends Controller {
   }
 
   initMenuScroll() {
-    this._menuWrapper = this.element.querySelector('.cm-sidebar__menu-wrapper');
+    this._menuWrapper = this.element.querySelector(".cm-sidebar__menu-wrapper");
     if (!this._menuWrapper) return;
 
-    const saved = sessionStorage.getItem('cm_sidebar_scroll');
+    const saved = sessionStorage.getItem("cm_sidebar_scroll");
     if (saved) {
       const pos = parseInt(saved, 10);
       if (isNaN(pos)) return;
       this._menuWrapper.scrollTop = pos;
       // Re-apply after Bootstrap collapse animation (300ms) in case scrollHeight increased
       this._scrollRestoreTimer = setTimeout(() => {
-        if (this._menuWrapper.scrollTop !== pos) this._menuWrapper.scrollTop = pos;
+        if (this._menuWrapper.scrollTop !== pos)
+          this._menuWrapper.scrollTop = pos;
       }, 300);
     }
 
-    this._menuScrollHandler = () => sessionStorage.setItem('cm_sidebar_scroll', this._menuWrapper.scrollTop);
-    this._menuWrapper.addEventListener('scroll', this._menuScrollHandler, { passive: true });
+    this._menuScrollHandler = () =>
+      sessionStorage.setItem("cm_sidebar_scroll", this._menuWrapper.scrollTop);
+    this._menuWrapper.addEventListener("scroll", this._menuScrollHandler, {
+      passive: true,
+    });
   }
 
   restoreExpandedMenus() {

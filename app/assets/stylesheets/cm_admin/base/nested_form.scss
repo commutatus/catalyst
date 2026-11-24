@@ -158,7 +158,7 @@
   background-color: var(--primary-bg-subtle, #e7f1ff) !important;
   border: 2px dashed var(--primary-base, #0d6efd) !important;
   transition: none !important;
-  
+
   td {
     background-color: var(--primary-bg-subtle, #e7f1ff) !important;
   }
@@ -174,7 +174,7 @@
   pointer-events: none;
   z-index: 9999;
   transition: none !important;
-  
+
   td {
     display: table-cell !important;
     background: white;
@@ -206,11 +206,11 @@ tbody tr.sortable-fallback {
 // Drag handle styling enhancement
 .drag-handle {
   cursor: grab;
-  
+
   &:active {
     cursor: grabbing;
   }
-  
+
   i {
     pointer-events: none;
   }

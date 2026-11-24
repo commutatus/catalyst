@@ -46,7 +46,7 @@ export default class extends Controller {
         window.cmSelect(this.element, {
           url: this.optionsUrlValue,
           disableLocalSearch: true,
-          onError: (error) => {
+          onError: (_error) => {
             this.showErrorMessage("Failed to load options");
             this.clearSelectValue();
           },
@@ -83,7 +83,7 @@ export default class extends Controller {
           },
         });
         this.tomSelectInstance = this.element.tomselect;
-      } catch (error) {
+      } catch (_error) {
         this.showErrorMessage("Failed to initialize select dropdown");
         this.clearSelectValue();
       }

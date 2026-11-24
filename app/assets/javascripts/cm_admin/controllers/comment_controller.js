@@ -41,7 +41,7 @@ export default class extends Controller {
   updateSubmitState() {
     if (!this.hasSubmitTarget) return;
     this.submitTarget.disabled = this.uploadCount > 0;
-  };
+  }
 
   resetChanges() {
     this.hasChanges = false;
