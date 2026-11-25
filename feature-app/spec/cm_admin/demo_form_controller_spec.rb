@@ -20,10 +20,9 @@ RSpec.describe "DemoForm pages", type: :request do
     end
   end
 
-  describe "POST #create" do
-    let(:demo_form_attributes) { FactoryBot.attributes_for(:demo_form, user_id: user.id) }
-    let(:request_params) { merge_params(step: 8, demo_form: demo_form_attributes) }
-
+  describe "create" do
+    it "creates the demo form and redirects to its show page" do
+      attributes = FactoryBot.attributes_for(:demo_form, user_id: user.id).slice(:name, :age, :user_id)
       result = cm_admin_create(DemoForm, attributes)
 
       expect(result).to create_record(DemoForm).with(name: attributes[:name], age: attributes[:age], user:)
@@ -52,61 +51,9 @@ RSpec.describe "DemoForm pages", type: :request do
 
   describe "destroy" do
     it "deletes the demo form" do
-      delete cm_admin_path(DemoForm, :destroy, demo_form)
+      expect { delete cm_admin_path(DemoForm, :destroy, demo_form) }.to change(DemoForm, :count).by(-1)
 
       expect(response).to have_http_status(:found)
-    end
-
-    it "creates a new demo_form" do
-      expect(DemoForm.last.name).to eq(demo_form_attributes[:name])
-    end
-  end
-
-  describe "PATCH #update" do
-    let(:demo_form_attributes) { {name: "New Name"} }
-    let(:request_params) { merge_params(id: demo_form.id, step: 8, demo_form: demo_form_attributes) }
-
-    before do
-      patch :update, params: request_params
-    end
-
-    it "returns a OK status response" do
-      expect(response).to have_http_status(:found)
-    end
-
-    it "update given demo_form" do
-      expect(DemoForm.find(demo_form.id).name).to eq(demo_form_attributes[:name])
-    end
-  end
-
-  describe "GET #show" do
-    let(:request_params) { merge_params(id: demo_form.id) }
-
-    before do
-      get :show, params: request_params
-    end
-
-    it "returns a OK status response" do
-      expect(response).to have_http_status(:ok)
-    end
-
-    it "renders given demo_form" do
-      expect(assigns(:ar_object)).to eq(demo_form)
-    end
-  end
-
-  describe "DELETE #destroy" do
-    let(:request_params) { merge_params(id: demo_form.id) }
-
-    before do
-      delete :destroy, params: request_params
-    end
-
-    it "returns a OK status response" do
-      expect(response).to have_http_status(:found)
-    end
-
-    it "deletes given demo_form" do
       expect(DemoForm.exists?(demo_form.id)).to be_falsey
     end
   end
