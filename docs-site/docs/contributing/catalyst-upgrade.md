@@ -37,6 +37,7 @@ refuses to run until the Catalyst engine is installed. `FORCE=1` skips both chec
 | Renames the DSL in files with a `cm_admin` block                                                                                                                             | `cm_admin do` → `catalyst do`, `cm_section` → `section`                                                   |
 | Renames `cm_admin/` paths, layouts and the top-level locale key                                                                                                              | `"cm_admin/custom"` → `"catalyst/custom"`, `layout "cm_admin"` → `layout "catalyst"`                      |
 | Renames the spec helpers, the hooks hosts define for them, shared examples and metadata, in `spec/` and `test/` only | `cm_admin_sign_in` → `catalyst_sign_in`, `"cm_admin pages render"` → `"catalyst pages render"` |
+| Renames calls to the engine's route proxy, and lookups of the renamed locale key | `cm_admin.cm_index_user_path` → `catalyst.cm_index_user_path`, `t("cm_admin.back")` → `t("catalyst.back")` |
 | Renames the action notification | `"action.cm_admin"` → `"action.catalyst"` |
 | Inside `module Catalyst`, qualifies bare references to names the engine now defines there                                                                                    | `Current.user` → `::Current.user`                                                                         |
 

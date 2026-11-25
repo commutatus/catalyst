@@ -255,6 +255,31 @@ end
           .to eq("en:\n  catalyst:\n    actions: Actions\n")
       end
     end
+    describe "the route proxy and translation keys" do
+      it "renames calls to the engine's route proxy, but not the routes or URLs" do
+        source = <<~RUBY
+          redirect_to cm_admin.cm_index_user_path, notice: t("cm_admin.users.saved")
+          link = cm_admin.root_url if respond_to?(:cm_admin)
+          url = "/cm_admin/users"
+          token = Rails.application.credentials.dig(:cm_admin, :project_access_key)
+          stylesheet_link_tag "cm_admin.css"
+        RUBY
+
+        expect(rewrite(source, path: "app/controllers/users_controller.rb")).to eq(<<~RUBY)
+          redirect_to catalyst.cm_index_user_path, notice: t("catalyst.users.saved")
+          link = catalyst.root_url if respond_to?(:catalyst)
+          url = "/cm_admin/users"
+          token = Rails.application.credentials.dig(:cm_admin, :project_access_key)
+          stylesheet_link_tag "cm_admin.css"
+        RUBY
+      end
+
+      it "renames them in templates" do
+        expect(rewrite(%(= link_to I18n.t('cm_admin.back'), cm_admin.cm_show_user_path(user)\n), path: "app/views/users/show.html.slim"))
+          .to eq(%(= link_to I18n.t('catalyst.back'), catalyst.cm_show_user_path(user)\n))
+      end
+    end
+
     describe "the spec helpers" do
       it "renames helpers, hooks, shared examples and metadata in specs" do
         source = <<~RUBY
