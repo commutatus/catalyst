@@ -42,8 +42,8 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
 
   describe "naming rules" do
     it "keeps the URL of uncountable names, without Rails' _index suffix" do
-      expect(CmAdmin::Model.route_key_for("Equipment")).to eq("equipment")
-      expect(CmAdmin::Model.singular_route_key_for("Equipment")).to eq("equipment")
+      expect(Catalyst::Model.route_key_for("Equipment")).to eq("equipment")
+      expect(Catalyst::Model.singular_route_key_for("Equipment")).to eq("equipment")
     end
   end
 
