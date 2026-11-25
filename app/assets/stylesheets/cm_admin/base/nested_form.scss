@@ -86,9 +86,14 @@
 
       [data-section="image-preview"] {
         [data-section="destroy-attachment"] {
-          flex-direction: column;
           gap: 8px;
           padding: 0 0 8px;
+
+          > a,
+          > img,
+          > .cm-upload-file-icon {
+            flex: 0 0 100%;
+          }
 
           a {
             pointer-events: none;
@@ -101,8 +106,17 @@
             border-radius: 0 !important;
           }
 
-          .btn-link {
-            display: none !important;
+          .cm-upload-file-info {
+            flex: 1;
+            padding-left: 12px;
+          }
+
+          .btn-ghost {
+            margin-right: 12px;
+          }
+
+          .cm-upload-progress {
+            padding: 0 12px;
           }
         }
       }
@@ -131,7 +145,7 @@
 .toggle-btns-section {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 16px;
+  margin-top: 24px;
 
   .toggle-btn-group {
     border: 1px solid $btn-group-border-clr;

@@ -39,7 +39,16 @@
 // .btn-outline, ...) and theme classes (.theme-primary, ...).
 .cm-admin .btn-cta,
 .custom-modal-body .btn-cta {
-  @extend .btn-solid, .theme-primary, .btn-sm, .btn-icon-spacing;
+  --bs-btn-color: var(--bs-white) !important;
+  --bs-btn-bg: var(--bs-primary) !important;
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-color: var(--bs-white);
+  --bs-btn-hover-bg: #{shade-color($primary, 10%)};
+  --bs-btn-disabled-color: var(--bs-white);
+  --bs-btn-disabled-bg: var(--bs-primary);
+  --bs-btn-disabled-border-color: var(--bs-primary);
+
+  @extend .btn, .btn-solid, .theme-primary, .btn-sm, .btn-icon-spacing;
 
   &:active {
     background-color: #{shade-color($primary, 10%)} !important;

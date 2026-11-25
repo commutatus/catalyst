@@ -145,6 +145,17 @@ module CmAdmin
               form_field :file, input_type: :single_file_upload
             end
           end
+
+          step "Sub Forms" do
+            cm_section "Sub Forms" do
+              nested_form_field :sub_forms, display_type: :table_with_grid, default_view_type: :grid,
+                is_positionable: ->(_) { true }, allowed_grid_fields: %i[attachment name],
+                grid_column_count: 4, submit_text: "+ Add Sub Form" do
+                form_field :attachment, input_type: :single_file_upload, image_preview: true
+                form_field :name, label: "Name", placeholder: "Enter name"
+              end
+            end
+          end
         end
 
         cm_edit page_title: "Edit Demo Form", page_description: "Enter all details to edit Demo Form" do
@@ -228,6 +239,17 @@ module CmAdmin
             nested_form_field :constant_maps, submit_text: "+ Add Constant Map", display_type: :card do
               form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_tag, label: "Constant"
               form_field :file, input_type: :single_file_upload
+            end
+          end
+
+          step "Sub Forms" do
+            cm_section "Sub Forms" do
+              nested_form_field :sub_forms, display_type: :table_with_grid, default_view_type: :grid,
+                is_positionable: ->(_) { true }, allowed_grid_fields: %i[attachment name],
+                grid_column_count: 4, submit_text: "+ Add Sub Form" do
+                form_field :attachment, input_type: :single_file_upload, image_preview: true
+                form_field :name, label: "Name", placeholder: "Enter name"
+              end
             end
           end
         end
@@ -372,6 +394,38 @@ module CmAdmin
           on_submit do
             @demo_form = ::DemoForm.find(params[:id])
             @demo_form.update!(name: params.dig(:demo_form, :name), status: params.dig(:demo_form, :status))
+            @demo_form
+          end
+        end
+
+        custom_action name: "bulk_upload_media", display_name: "Bulk Upload Media", route_type: "member",
+          icon_name: "fa-regular fa-image", verb: :patch, display_type: :form_modal,
+          path: ":id/bulk_upload_media",
+          modal_configuration: {title: "Bulk Upload Media", confirmation_text: "Upload Media"},
+          success_message: ->(_obj) { {header: "Media items uploaded successfully."} } do
+          form do
+            cm_section "" do
+              alert_box body: "Upload multiple media files at once.", type: :info
+              form_field :attachments, input_type: :multi_file_upload, label: "Media Items", is_required: true,
+                helper_text: "Select one or more files to add to this record."
+            end
+          end
+          on_submit do
+            @demo_form = ::DemoForm.find(params[:id])
+            @demo_form.transaction do
+              Array(params.dig(:demo_form, :attachments)).each do |attachment|
+                next if attachment.blank?
+
+                filename = if attachment.respond_to?(:original_filename)
+                  attachment.original_filename
+                else
+                  ActiveStorage::Blob.find_signed(attachment)&.filename&.to_s || "Media item"
+                end
+                sub_form = @demo_form.sub_forms.new(name: filename)
+                sub_form.attachment.attach(attachment)
+                sub_form.save!
+              end
+            end
             @demo_form
           end
         end

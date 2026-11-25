@@ -43,7 +43,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
 
       expect do
         post :create, params: merge_params(
-          step: 7,
+          step: 8,
           demo_form: {email: "nested@example.com"}
         )
       end.to change(ConstantMap, :count).by(1)
@@ -68,7 +68,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       expect do
         patch :update, params: merge_params(
           id: demo_form.id,
-          step: 7,
+          step: 8,
           demo_form: {}
         )
       end.to change(ConstantMap, :count).by(-1)
