@@ -79,6 +79,25 @@ module CmAdmin
 
       DSL_METHODS = %w[cm_show_section cm_section cm_index cm_show cm_new cm_edit cm_destroy cm_dashboard].freeze
 
+      # The spec helpers and the hooks hosts define for them. Only rewritten in specs, so a host's own
+      # method that happens to share a name (cm_admin_user, say) elsewhere in the app is left alone.
+      TESTING_METHODS = %w[
+        cm_admin_access cm_admin_create cm_admin_errors cm_admin_form cm_admin_index cm_admin_offered_actions
+        cm_admin_open cm_admin_path cm_admin_record_for cm_admin_request cm_admin_role cm_admin_run
+        cm_admin_run_bulk cm_admin_show cm_admin_sign_in cm_admin_update cm_admin_user
+      ].freeze
+
+      TESTING_SHARED_EXAMPLES = {
+        "valid cm_admin model definitions" => "valid catalyst model definitions",
+        "cm_admin pages render" => "catalyst pages render",
+        "cm_admin filters" => "catalyst filters",
+        "cm_admin access" => "catalyst access",
+        "cm_admin records" => "catalyst records",
+        "cm_admin full access" => "catalyst full access"
+      }.freeze
+
+      ACTION_NOTIFICATION = ["action.cm_admin", "action.catalyst"].freeze
+
       ADMIN_CONCERNS_DIRECTORY = ["app/models/concerns/cm_admin", "app/models/concerns/catalyst/admin"].freeze
 
       DIRECTORIES = [

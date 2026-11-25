@@ -40,6 +40,8 @@ module CmAdmin
         content = rewrite_paths(content) if ruby || TEMPLATE_EXTENSIONS.include?(extension) || ASSET_EXTENSIONS.include?(extension)
         content = content.gsub(/^(\s*)cm_admin:(?=\s*(#.*)?$)/, '\1catalyst:') if LOCALE_EXTENSIONS.include?(extension)
         content = qualify_top_level_constants(rewrite_factories(content)) if ruby
+        content = content.gsub(/(["'])#{Regexp.escape(Names::ACTION_NOTIFICATION.first)}\1/) { "#{$1}#{Names::ACTION_NOTIFICATION.last}#{$1}" } if ruby
+        content = rewrite_testing_names(content) if ruby && spec?(path)
         content
       end
 
@@ -198,6 +200,15 @@ module CmAdmin
 
       def engine_tails
         @engine_tails ||= Names::MODELS.merge(Names::OTHER_CONSTANTS).values.map { |name| name.delete_prefix("Catalyst::") }.to_set << "Admin"
+      end
+
+      def spec?(path) = path.start_with?("spec/", "test/")
+
+      def rewrite_testing_names(content)
+        content = content.gsub(/(?<![\w@$])(#{Names::TESTING_METHODS.join("|")})(?!\w)/) { $1.sub("cm_admin_", "catalyst_") }
+        content.gsub(/(["'])(#{Names::TESTING_SHARED_EXAMPLES.keys.map { |name| Regexp.escape(name) }.join("|")})\1/) do
+          "#{$1}#{Names::TESTING_SHARED_EXAMPLES.fetch($2)}#{$1}"
+        end
       end
 
       def dsl_block_pattern
