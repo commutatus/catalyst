@@ -1,8 +1,8 @@
-module CmAdmin
+module Catalyst
   module UI
     module Select
       module Option
-        class Component < CmAdmin::ApplicationComponent
+        class Component < Catalyst::ApplicationComponent
           def initialize(label: nil, value: "", multiple: false, selected: false, **attrs)
             @label = label
             @multiple = multiple

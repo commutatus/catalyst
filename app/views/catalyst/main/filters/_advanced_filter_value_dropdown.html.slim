@@ -1,4 +1,4 @@
 .advanced-filters__value data={ 'advanced-filters-target' => 'value', 'filter-type' => filter.filter_type }
-  = render CmAdmin::UI::Select::Component.new(options: select_filter_option_pairs(filter, local_assigns[:value]), value: local_assigns[:value],
+  = render Catalyst::UI::Select::Component.new(options: select_filter_option_pairs(filter, local_assigns[:value]), value: local_assigns[:value],
     placeholder: filter.placeholder, multiple: filter.filter_type == :multi_select, pills_placement: :menu,
     toggle_class: 'form-control form-control-sm', aria: { label: 'Filter value' }, data: select_filter_fetch_data(filter))

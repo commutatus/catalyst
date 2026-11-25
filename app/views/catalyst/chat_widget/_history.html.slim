@@ -42,4 +42,4 @@
           = render 'catalyst/chat_widget/history_item', conversation:
         - if next_page_path
           = turbo_frame_tag "chat_widget_history_page_#{pagy.next}", src: next_page_path, loading: :lazy, class: 'chat-widget__page' do
-            = render CmAdmin::UI::Loading::Component.new
+            = render Catalyst::UI::Loading::Component.new

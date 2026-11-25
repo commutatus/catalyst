@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 import * as bootstrap from "bootstrap";
-import { selectComboboxValues } from "cm_admin/controllers/select_controller";
+
+import { selectComboboxValues } from "catalyst/controllers/select_controller";
 import {
   decodeFilterParams,
   encodeFilterParams,

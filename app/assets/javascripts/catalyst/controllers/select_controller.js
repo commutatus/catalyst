@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus";
 import * as bootstrap from "bootstrap";
+
 import {
   fetchOptionsUrl,
-  siblingFilterValues
-} from "cm_admin/utils/fetch_options";
+  siblingFilterValues,
+} from "catalyst/utils/fetch_options";
 
 // Bootstrap 6's Combobox builds its Menu without forwarding `strategy`, so the
 // `data-bs-strategy` rendered on the toggle is ignored and the menu stays
@@ -29,7 +30,7 @@ document.addEventListener("change.bs.combobox", (event) => {
       : [];
     selectComboboxValues(
       event.target,
-      items.map((item) => item.dataset.bsValue)
+      items.map((item) => item.dataset.bsValue),
     );
   } else if (event.item?.dataset.bsValue === "") {
     selectComboboxValues(event.target, []);
@@ -43,7 +44,7 @@ document.addEventListener("change.bs.combobox", (event) => {
 document.addEventListener("show.bs.combobox", (event) => {
   const minWidth = Math.max(
     event.target.offsetWidth,
-    parseInt(event.target.dataset.bsMinWidth, 10) || 0
+    parseInt(event.target.dataset.bsMinWidth, 10) || 0,
   );
   event.target.nextElementSibling.style.minWidth = `${minWidth}px`;
   syncSelectAllState(event.target);
@@ -76,15 +77,15 @@ window.addEventListener(
       .querySelector(`.menu-item[data-bs-value="${value}"]`)
       .click();
   },
-  true
+  true,
 );
 
 export function syncCombobox(toggle) {
   const items = [
-    ...toggle.nextElementSibling.querySelectorAll(".menu-item.selected")
+    ...toggle.nextElementSibling.querySelectorAll(".menu-item.selected"),
   ];
   const inputs = toggle.parentElement.querySelectorAll(
-    "input[data-combobox-value]"
+    "input[data-combobox-value]",
   );
   toggle.value = items.map((item) => item.dataset.bsValue).join(",");
 
@@ -109,16 +110,16 @@ export function syncCombobox(toggle) {
 function menuItems(toggle) {
   return [
     ...toggle.nextElementSibling.querySelectorAll(
-      `.menu-item[data-bs-value]:not([data-bs-value=""]):not([data-bs-value="${SELECT_ALL_VALUE}"])`
-    )
+      `.menu-item[data-bs-value]:not([data-bs-value=""]):not([data-bs-value="${SELECT_ALL_VALUE}"])`,
+    ),
   ];
 }
 
 function optionItems(toggle) {
   return [
     ...toggle.nextElementSibling.querySelectorAll(
-      `.menu-item:not([data-bs-value=""]):not([data-bs-value="cm_empty"]):not([data-bs-value="${SELECT_ALL_VALUE}"])`
-    )
+      `.menu-item:not([data-bs-value=""]):not([data-bs-value="cm_empty"]):not([data-bs-value="${SELECT_ALL_VALUE}"])`,
+    ),
   ];
 }
 
@@ -129,7 +130,7 @@ function syncSelectAllState(toggle) {
     ?.classList.toggle(
       "all-selected",
       items.length > 0 &&
-        items.every((item) => item.classList.contains("selected"))
+        items.every((item) => item.classList.contains("selected")),
     );
 }
 
@@ -160,7 +161,7 @@ function buildPill(item) {
   pill.textContent = item.textContent.trim();
   pill.insertAdjacentHTML(
     "beforeend",
-    '<span class="cm-combobox-pill-remove">×</span>'
+    '<span class="cm-combobox-pill-remove">×</span>',
   );
   return pill;
 }
@@ -172,7 +173,7 @@ function addMenuItem(toggle, label, value, data = {}) {
     ? template.content.firstElementChild.cloneNode(true)
     : Object.assign(document.createElement("button"), {
         type: "button",
-        className: "menu-item"
+        className: "menu-item",
       });
   item.dataset.bsValue = value;
   Object.entries(data).forEach(([key, val]) => {
@@ -193,7 +194,7 @@ export function setComboboxOptions(toggle, options) {
   optionItems(toggle).forEach((item) => item.remove());
   menu.querySelector(".combobox-options")?.replaceChildren();
   options.forEach(([label, value, data]) =>
-    addMenuItem(toggle, label, value, data)
+    addMenuItem(toggle, label, value, data),
   );
   selectComboboxValues(toggle, []);
 }
@@ -217,7 +218,7 @@ export default class extends Controller {
     this.renderObserver = new MutationObserver(this.syncOptions);
     this.renderObserver.observe(this.container, {
       childList: true,
-      subtree: true
+      subtree: true,
     });
     this.search.addEventListener("input", this.debouncedFetchOptions);
     this.changeScope?.addEventListener("change", this.resetOptions);
@@ -253,18 +254,18 @@ export default class extends Controller {
     const resolveValues = formData
       ? (name) =>
           [...formData.getAll(name), ...formData.getAll(`${name}[]`)].filter(
-            Boolean
+            Boolean,
           )
       : (name) => siblingFilterValues(this.element, name);
     const url = fetchOptionsUrl(
       this.fetchUrlValue,
       this.search.value,
       this.dependentFieldsValue,
-      resolveValues
+      resolveValues,
     );
     url.searchParams.set(
       "multiple",
-      this.element.dataset.bsMultiple === "true"
+      this.element.dataset.bsMultiple === "true",
     );
     return url;
   }
@@ -276,7 +277,7 @@ export default class extends Controller {
       else seen.add(item.dataset.bsValue);
     });
     const values = new Set(
-      (this.element.value || "").split(",").filter(Boolean)
+      (this.element.value || "").split(",").filter(Boolean),
     );
     this.menu
       .querySelectorAll(".menu-item.selected")
@@ -311,11 +312,11 @@ export default class extends Controller {
         if (typeof option === "object") {
           return [
             option.text ?? option.name ?? option.label,
-            option.value ?? option.id
+            option.value ?? option.id,
           ];
         }
         return [option, option];
-      })
+      }),
     );
     field.dispatchEvent(new Event("change", { bubbles: true }));
   }

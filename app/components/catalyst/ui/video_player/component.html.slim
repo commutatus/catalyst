@@ -5,7 +5,7 @@ figure.attachment.cm-video-attachment
     .cm-video-player-toolbar
       label.cm-video-player-speed
         span Speed
-        = render CmAdmin::UI::Select::Component.new(options: speed_options, value: default_rate, placeholder: "Select speed",
+        = render Catalyst::UI::Select::Component.new(options: speed_options, value: default_rate, placeholder: "Select speed",
           clearable: false,
           aria: { label: "Playback speed" },
           data: { "video-player-target": "speed", action: "change->video-player#changeSpeed" },

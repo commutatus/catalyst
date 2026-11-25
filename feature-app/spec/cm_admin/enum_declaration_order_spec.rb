@@ -23,7 +23,7 @@ RSpec.describe "cm_admin block evaluation order" do
     index_action = cm_model.available_actions.find { |action| action.name.to_s == "index" }
     status_filter = index_action.filters.find { |filter| filter.db_column_name.to_s == "status" }
 
-    view = Object.new.extend(CmAdmin::ViewHelpers)
+    view = Object.new.extend(Catalyst::ViewHelpers)
     view.instance_variable_set(:@model, cm_model)
 
     expect(status_filter.filter_type).to eq(:multi_select)

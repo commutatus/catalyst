@@ -40,7 +40,7 @@ module CmAdminHelpers
   # delete_all fails on seeded rows (e.g. users <- blog_posts, leave_requests,
   # cm_roles) because plain deletes respect FK constraints; TRUNCATE ... CASCADE
   # does not.
-  # Picks an option in a CmAdmin::UI::Select combobox. `selector` can match the
+  # Picks an option in a Catalyst::UI::Select combobox. `selector` can match the
   # hidden input (e.g. "input[name='demo_form[status]']") or the toggle button;
   # the first match's `.cm-combobox` ancestor is used.
   def select_combobox_option(label, selector)

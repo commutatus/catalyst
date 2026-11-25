@@ -53,7 +53,7 @@ RSpec.describe Catalyst::ViewHelpers::FilterHelper do
     end
 
     it "uses the built-in boolean helper for Yes/No options" do
-      filter = CmAdmin::Models::Filter.new(
+      filter = Catalyst::Models::Filter.new(
         db_column_name: :is_featured,
         filter_type: :single_select,
         options: {helper_method: :cm_boolean_filter_options, allow_empty_option: false}
@@ -121,7 +121,7 @@ RSpec.describe Catalyst::ViewHelpers::FilterHelper do
     end
 
     it "exposes the fetch url and dependent fields for fetch_config filters" do
-      view.define_singleton_method(:cm_admin) { CmAdmin::Engine.routes.url_helpers }
+      view.define_singleton_method(:catalyst) { Catalyst::Engine.routes.url_helpers }
       filter = build_filter(fetch_config: {model: "User", scope_name: "cm_admin_search",
                                            dependent_fields: [:school_id]})
 
@@ -169,14 +169,14 @@ RSpec.describe Catalyst::ViewHelpers::FilterHelper do
     end
 
     it "builds a signed fetch url and dependent fields map" do
-      view.define_singleton_method(:cm_admin) { CmAdmin::Engine.routes.url_helpers }
+      view.define_singleton_method(:catalyst) { Catalyst::Engine.routes.url_helpers }
       filter = build_filter(fetch_config: {model: "User", scope_name: "cm_admin_search",
                                            dependent_fields: [:school_id]})
 
       data = view.filter_fetch_data(filter)
       token = URI.decode_www_form(URI.parse(data[:fetch_url]).query).to_h["config"]
 
-      expect(CmAdmin::Models::FetchConfig.from_signed(token).model).to eq("User")
+      expect(Catalyst::Models::FetchConfig.from_signed(token).model).to eq("User")
       expect(data[:dependent_fields]).to eq("school_id" => "school_id")
     end
   end

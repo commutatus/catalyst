@@ -2,8 +2,8 @@
 
 require "rails_helper"
 
-RSpec.describe CmAdmin::ViewHelpers::FormFieldHelper do
-  let(:view) { Object.new.extend(CmAdmin::ViewHelpers) }
+RSpec.describe Catalyst::ViewHelpers::FormFieldHelper do
+  let(:view) { Object.new.extend(Catalyst::ViewHelpers) }
   let(:searchable_class) do
     Class.new(User) do
       scope :cm_admin_search, ->(search:) { where("first_name ILIKE ?", "%#{search}%") }
@@ -13,7 +13,7 @@ RSpec.describe CmAdmin::ViewHelpers::FormFieldHelper do
   before { stub_const("FetchUser", searchable_class) }
 
   def build_field(**attributes)
-    CmAdmin::Models::FormField.new(:user_id, :single_select, attributes)
+    Catalyst::Models::FormField.new(:user_id, :single_select, attributes)
   end
 
   describe "#fetch_selected_options" do
@@ -47,7 +47,7 @@ RSpec.describe CmAdmin::ViewHelpers::FormFieldHelper do
   describe "#select_fetch_data_attributes" do
     let(:form_obj) { ActionView::Helpers::FormBuilder.new(:demo_form, DemoForm.new, view, {}) }
 
-    before { view.define_singleton_method(:cm_admin) { CmAdmin::Engine.routes.url_helpers } }
+    before { view.define_singleton_method(:catalyst) { Catalyst::Engine.routes.url_helpers } }
 
     it "returns empty attributes without a fetch config" do
       expect(view.send(:select_fetch_data_attributes, form_obj, build_field)).to eq({})
@@ -59,7 +59,7 @@ RSpec.describe CmAdmin::ViewHelpers::FormFieldHelper do
 
       data = view.send(:select_fetch_data_attributes, form_obj, field)
       token = URI.decode_www_form(URI.parse(data[:select_fetch_url_value]).query).to_h["config"]
-      config = CmAdmin::Models::FetchConfig.from_signed(token)
+      config = Catalyst::Models::FetchConfig.from_signed(token)
 
       expect(config.model).to eq("FetchUser")
       expect(config.to_h[:object_class]).to eq("DemoForm")

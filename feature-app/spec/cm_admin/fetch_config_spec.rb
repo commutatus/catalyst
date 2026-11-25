@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Models::FetchConfig do
+RSpec.describe Catalyst::Models::FetchConfig do
   let(:searchable_class) do
     Class.new(User) do
       scope :cm_admin_search, ->(search:, cm_role_id: nil, object_class: nil, object_id: nil) {
@@ -294,9 +294,9 @@ RSpec.describe CmAdmin::Models::FetchConfig do
 
   describe "filter and form field assignment" do
     it "coerces a hash into a FetchConfig" do
-      filter = CmAdmin::Models::Filter.new(db_column_name: :user_id, filter_type: :single_select,
+      filter = Catalyst::Models::Filter.new(db_column_name: :user_id, filter_type: :single_select,
         options: {fetch_config: {model: "FetchUser", scope_name: "cm_admin_search"}})
-      field = CmAdmin::Models::FormField.new(:user_id, :single_select,
+      field = Catalyst::Models::FormField.new(:user_id, :single_select,
         fetch_config: {model: "FetchUser", scope_name: "cm_admin_search"})
 
       expect(filter.fetch_config).to be_a(described_class)
@@ -305,16 +305,16 @@ RSpec.describe CmAdmin::Models::FetchConfig do
     end
 
     it "keeps an existing FetchConfig instance" do
-      filter = CmAdmin::Models::Filter.new(db_column_name: :user_id, filter_type: :single_select,
+      filter = Catalyst::Models::Filter.new(db_column_name: :user_id, filter_type: :single_select,
         options: {fetch_config: config})
 
       expect(filter.fetch_config).to equal(config)
     end
 
     it "resolves a proc config lazily with the given context" do
-      filter = CmAdmin::Models::Filter.new(db_column_name: :user_id, filter_type: :single_select,
+      filter = Catalyst::Models::Filter.new(db_column_name: :user_id, filter_type: :single_select,
         options: {fetch_config: ->(user) { {model: "FetchUser", scope_name: "cm_admin_search", title_method: user} }})
-      field = CmAdmin::Models::FormField.new(:user_id, :single_select,
+      field = Catalyst::Models::FormField.new(:user_id, :single_select,
         fetch_config: ->(record) { {model: "FetchUser", scope_name: "cm_admin_search", value_method: record} })
 
       expect(filter.fetch_config(:email).title_method).to eq("email")
@@ -322,7 +322,7 @@ RSpec.describe CmAdmin::Models::FetchConfig do
     end
 
     it "returns nil when the proc returns nil" do
-      filter = CmAdmin::Models::Filter.new(db_column_name: :user_id, filter_type: :single_select,
+      filter = Catalyst::Models::Filter.new(db_column_name: :user_id, filter_type: :single_select,
         options: {fetch_config: ->(_user) {}})
 
       expect(filter.fetch_config(double)).to be_nil
