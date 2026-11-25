@@ -255,6 +255,56 @@ end
           .to eq("en:\n  catalyst:\n    actions: Actions\n")
       end
     end
+    describe "the spec helpers" do
+      it "renames helpers, hooks, shared examples and metadata in specs" do
+        source = <<~RUBY
+          require "cm_admin/testing/rspec"
+
+          RSpec.describe "Invoices", type: :request, cm_admin_errors: :allow do
+            def cm_admin_record_for(cm_model) = create(:invoice)
+
+            it_behaves_like "cm_admin pages render", skip: ["Invoice#history"]
+            include_context "cm_admin full access"
+
+            it "lists invoices" do
+              cm_admin_sign_in(role: cm_admin_role("Invoice" => :index))
+              expect(cm_admin_index(Invoice)).to list_records(invoice)
+              expect(cm_admin_run_bulk(Invoice, :archive, [invoice])).to succeed
+              @cm_admin_user_id = 1
+            end
+          end
+        RUBY
+
+        expect(rewrite(source, path: "spec/requests/invoices_spec.rb")).to eq(<<~RUBY)
+          require "catalyst/testing/rspec"
+
+          RSpec.describe "Invoices", type: :request, catalyst_errors: :allow do
+            def catalyst_record_for(cm_model) = create(:invoice)
+
+            it_behaves_like "catalyst pages render", skip: ["Invoice#history"]
+            include_context "catalyst full access"
+
+            it "lists invoices" do
+              catalyst_sign_in(role: catalyst_role("Invoice" => :index))
+              expect(catalyst_index(Invoice)).to list_records(invoice)
+              expect(catalyst_run_bulk(Invoice, :archive, [invoice])).to succeed
+              @cm_admin_user_id = 1
+            end
+          end
+        RUBY
+      end
+
+      it "leaves methods with the same names alone outside specs" do
+        source = "def cm_admin_user = User.admins.first\n"
+
+        expect(rewrite(source, path: "app/models/user.rb")).to eq(source)
+      end
+
+      it "renames the action notification everywhere" do
+        expect(rewrite(%(ActiveSupport::Notifications.subscribe("action.cm_admin") { }\n), path: "config/initializers/audit.rb"))
+          .to eq(%(ActiveSupport::Notifications.subscribe("action.catalyst") { }\n))
+      end
+    end
   end
 
   describe CmAdmin::Upgrade::Runner do
