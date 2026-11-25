@@ -38,6 +38,7 @@ module CmAdmin
           content = content.gsub(/\blayout(\s*\(?\s*)(["'])cm_admin\2/) { "layout#{$1}#{$2}catalyst#{$2}" }
         end
         content = rewrite_paths(content) if ruby || TEMPLATE_EXTENSIONS.include?(extension) || ASSET_EXTENSIONS.include?(extension)
+        content = rewrite_route_proxy_and_translation_keys(content) if ruby || TEMPLATE_EXTENSIONS.include?(extension)
         content = content.gsub(/^(\s*)cm_admin:(?=\s*(#.*)?$)/, '\1catalyst:') if LOCALE_EXTENSIONS.include?(extension)
         content = qualify_top_level_constants(rewrite_factories(content)) if ruby
         content = content.gsub(/(["'])#{Regexp.escape(Names::ACTION_NOTIFICATION.first)}\1/) { "#{$1}#{Names::ACTION_NOTIFICATION.last}#{$1}" } if ruby
@@ -200,6 +201,15 @@ module CmAdmin
 
       def engine_tails
         @engine_tails ||= Names::MODELS.merge(Names::OTHER_CONSTANTS).values.map { |name| name.delete_prefix("Catalyst::") }.to_set << "Admin"
+      end
+
+      # The engine's route proxy is named after its namespace, so cm_admin.cm_index_user_path becomes
+      # catalyst.cm_index_user_path; the route names themselves don't change. The top-level locale key is
+      # renamed to catalyst:, so lookups of its keys follow.
+      def rewrite_route_proxy_and_translation_keys(content)
+        content = content.gsub(/(?<![\w"'.\/:@$-])cm_admin\.(?=[a-z_]\w*[?!]?)/, "catalyst.")
+        content = content.gsub("respond_to?(:cm_admin)", "respond_to?(:catalyst)")
+        content.gsub(/\b((?:I18n\.)?(?:t|translate)\b\(?\s*)(["'])cm_admin\./) { "#{$1}#{$2}catalyst." }
       end
 
       def spec?(path) = path.start_with?("spec/", "test/")
