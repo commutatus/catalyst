@@ -27,7 +27,7 @@ RSpec.shared_context "cm_admin records" do
 
   unless method_defined?(:cm_admin_record_for)
     define_method(:cm_admin_record_for) do |cm_model|
-      factory = cm_model.route_name.to_sym
+      factory = cm_model.singular_route_key.to_sym
       FactoryBot.create(factory) if FactoryBot.factories.registered?(factory)
     end
   end

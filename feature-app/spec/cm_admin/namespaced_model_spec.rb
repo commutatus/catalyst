@@ -17,7 +17,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
 
   describe "derived names" do
     it "folds the namespace into route, route helper and generated class names" do
-      expect(invoice_model).to have_attributes(route_name: "billing_invoice", route_key: "billing_invoices",
+      expect(invoice_model).to have_attributes(singular_route_key: "billing_invoice", route_key: "billing_invoices",
         constant_name: "BillingInvoice")
       expect(CmAdmin::BillingInvoiceController.superclass).to eq(CmAdmin::ResourceController)
       expect(CmAdmin::BillingInvoicePolicy).to be < ApplicationPolicy
@@ -27,9 +27,16 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     it "leaves the names of models without a namespace unchanged" do
       cm_role_model = CmAdmin::Model.find_by(name: "CmRole")
 
-      expect(cm_role_model).to have_attributes(route_name: "cm_role", route_key: "cm_roles", constant_name: "CmRole")
+      expect(cm_role_model).to have_attributes(singular_route_key: "cm_role", route_key: "cm_roles", constant_name: "CmRole")
       expect(CmAdmin::Engine.routes.url_helpers.cm_index_cm_role_path).to eq("/cm_admin/cm_roles")
       expect(CmAdmin::CmRolePolicy).to be < ApplicationPolicy
+    end
+  end
+
+  describe "naming rules" do
+    it "keeps the URL of uncountable names, without Rails' _index suffix" do
+      expect(CmAdmin::Model.route_key_for("Equipment")).to eq("equipment")
+      expect(CmAdmin::Model.singular_route_key_for("Equipment")).to eq("equipment")
     end
   end
 

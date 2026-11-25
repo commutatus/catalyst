@@ -179,7 +179,7 @@ module CmAdmin
         {
           "type" => %w[string integer null],
           "description" => "ID of the associated #{klass_name} record. " \
-            "Find IDs with #{CmAdmin::Model.route_name_for(klass_name)}_list or #{CmAdmin::Model.route_name_for(klass_name)}_get.",
+            "Find IDs with #{CmAdmin::Model.singular_route_key_for(klass_name)}_list or #{CmAdmin::Model.singular_route_key_for(klass_name)}_get.",
           "x-model-name" => klass_name
         }
       end

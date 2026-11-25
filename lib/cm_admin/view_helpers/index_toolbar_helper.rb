@@ -29,7 +29,7 @@ module CmAdmin
       def new_associated_record_url
         association = @ar_object.class.reflect_on_all_associations.find do |assoc|
           if assoc.polymorphic?
-            assoc.foreign_type == "#{@associated_model.route_name}_type"
+            assoc.foreign_type == "#{@associated_model.singular_route_key}_type"
           else
             assoc.table_name == @associated_model.ar_model.table_name && assoc.name.to_s == @action&.child_records.to_s
           end
