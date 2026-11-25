@@ -85,10 +85,6 @@ module Catalyst
         Catalyst.config.cm_admin_models.find { |model| model.singular_route_key == singular_route_key.to_s }
       end
 
-      def find_by_singular_route_key(singular_route_key)
-        CmAdmin.config.cm_admin_models.find { |model| model.singular_route_key == singular_route_key.to_s }
-      end
-
       def delete_entity(entity_name)
         Catalyst.config.cm_admin_models.delete_if { |x| x.name == entity_name }
       end
