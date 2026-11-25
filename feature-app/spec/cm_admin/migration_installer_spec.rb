@@ -1,7 +1,7 @@
 require "rails_helper"
 require "tmpdir"
 
-RSpec.describe CmAdmin::MigrationInstaller do
+RSpec.describe Catalyst::MigrationInstaller do
   let(:migrate_dir) { Dir.mktmpdir }
 
   after { FileUtils.remove_entry(migrate_dir) }
@@ -69,7 +69,7 @@ RSpec.describe CmAdmin::MigrationInstaller do
 
   describe ".install_pending!" do
     it "installs only the migrations the checker reports as pending" do
-      allow(CmAdmin::MigrationChecker).to receive(:pending_migrations).and_return(["create_otp_requests"])
+      allow(Catalyst::MigrationChecker).to receive(:pending_migrations).and_return(["create_otp_requests"])
 
       generated = described_class.install_pending!(migrate_dir)
 

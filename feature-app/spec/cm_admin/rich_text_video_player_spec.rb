@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::ApplicationHelper, type: :helper do
+RSpec.describe Catalyst::ApplicationHelper, type: :helper do
   let(:video_blob) do
     ActiveStorage::Blob.create_and_upload!(io: StringIO.new("video"), filename: "demo-clip.mp4",
       content_type: "video/mp4", identify: false)

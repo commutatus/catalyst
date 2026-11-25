@@ -1,12 +1,12 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Mcp::Tools::Global::FileUploadRequestTool do
+RSpec.describe Catalyst::Mcp::Tools::Global::FileUploadRequestTool do
   let(:tool) { described_class }
 
   before do
     ActiveStorage::Current.url_options = {host: "www.example.com"}
-    CmCurrent.user_permissions = [OpenStruct.new(action_name: "create")]
-    allow(CmAdmin::Authorization).to receive(:load_permissions)
+    Catalyst::Current.user_permissions = [OpenStruct.new(action_name: "create")]
+    allow(Catalyst::Authorization).to receive(:load_permissions)
     allow(::Current).to receive(:user).and_return(
       FactoryBot.build(:user, cm_role: FactoryBot.build(:cm_role, is_catalyst_ai_enabled: true))
     )
@@ -14,7 +14,7 @@ RSpec.describe CmAdmin::Mcp::Tools::Global::FileUploadRequestTool do
 
   after do
     ActiveStorage::Current.reset
-    CmCurrent.reset
+    Catalyst::Current.reset
   end
 
   def call_tool(args)
@@ -24,7 +24,7 @@ RSpec.describe CmAdmin::Mcp::Tools::Global::FileUploadRequestTool do
 
   describe "tool registration" do
     it "is registered as a global tool that writes" do
-      expect(CmAdmin::Mcp::Server::GLOBAL_TOOLS).to include(described_class)
+      expect(Catalyst::Mcp::Server::GLOBAL_TOOLS).to include(described_class)
       expect(tool.tool_name).to eq("file_upload_request")
       expect(tool.annotations_value.read_only_hint).to be(false)
     end
@@ -43,7 +43,7 @@ RSpec.describe CmAdmin::Mcp::Tools::Global::FileUploadRequestTool do
     end
 
     it "returns forbidden when the user has no create or update permission" do
-      CmCurrent.user_permissions = [OpenStruct.new(action_name: "index")]
+      Catalyst::Current.user_permissions = [OpenStruct.new(action_name: "index")]
       response, data = call_tool("filename" => "logo.png", "byte_size" => 3, "checksum" => Digest::MD5.base64digest("png"))
 
       expect(response.error?).to be(true)
@@ -51,7 +51,7 @@ RSpec.describe CmAdmin::Mcp::Tools::Global::FileUploadRequestTool do
     end
 
     it "returns an error for files over the size limit" do
-      response, data = call_tool("filename" => "huge.mp4", "byte_size" => CmAdmin::Mcp::Upload::MAX_UPLOAD_BYTES + 1, "checksum" => Digest::MD5.base64digest("x"))
+      response, data = call_tool("filename" => "huge.mp4", "byte_size" => Catalyst::Mcp::Upload::MAX_UPLOAD_BYTES + 1, "checksum" => Digest::MD5.base64digest("x"))
 
       expect(response.error?).to be(true)
       expect(data["message"]).to eq("file exceeds the upload size limit")

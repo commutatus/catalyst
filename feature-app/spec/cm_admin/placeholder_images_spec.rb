@@ -1,23 +1,23 @@
 require "rails_helper"
 
 RSpec.describe "cm-admin placeholder images" do
-  let(:display_view) { ActionView::Base.empty.extend(CmAdmin::ViewHelpers::FieldDisplayHelper) }
-  let(:form_view) { ActionView::Base.empty.extend(CmAdmin::ViewHelpers::FormFieldHelper) }
+  let(:display_view) { ActionView::Base.empty.extend(Catalyst::ViewHelpers::FieldDisplayHelper) }
+  let(:form_view) { ActionView::Base.empty.extend(Catalyst::ViewHelpers::FormFieldHelper) }
 
   describe "placeholder image constants" do
     it "points at the packaged SVG assets" do
-      expect(CmAdmin::FILE_NOT_AVAILABLE_IMAGE_PATH).to eq("/assets/image_not_available.svg")
-      expect(CmAdmin::PREVIEW_NOT_AVAILABLE_IMAGE_PATH).to eq("/assets/preview_unavailable.svg")
+      expect(Catalyst::FILE_NOT_AVAILABLE_IMAGE_PATH).to eq("/assets/image_not_available.svg")
+      expect(Catalyst::PREVIEW_NOT_AVAILABLE_IMAGE_PATH).to eq("/assets/preview_unavailable.svg")
     end
 
     it "ships the referenced assets in the engine" do
-      images_dir = CmAdmin::Engine.root.join("app/assets/images")
+      images_dir = Catalyst::Engine.root.join("app/assets/images")
       expect(images_dir.join("image_not_available.svg")).to exist
       expect(images_dir.join("preview_unavailable.svg")).to exist
     end
   end
 
-  describe "CmAdmin::ViewHelpers::FieldDisplayHelper" do
+  describe "Catalyst::ViewHelpers::FieldDisplayHelper" do
     let(:field) { double(field_name: "avatar", field_type: :image, height: 50, width: 50) }
 
     it "renders the packaged placeholder when an image field has no attachment" do
@@ -25,7 +25,7 @@ RSpec.describe "cm-admin placeholder images" do
 
       html = display_view.show_field_value(ar_object, field)
 
-      expect(html).to include(CmAdmin::FILE_NOT_AVAILABLE_IMAGE_PATH)
+      expect(html).to include(Catalyst::FILE_NOT_AVAILABLE_IMAGE_PATH)
       expect(html).to include("cm-file-placeholder")
       expect(html).not_to include("s3.ap-south-1.amazonaws.com")
     end
@@ -35,13 +35,13 @@ RSpec.describe "cm-admin placeholder images" do
 
       html = display_view.send(:attachment_with_preview, attachment, field)
 
-      expect(html).to include(CmAdmin::FILE_NOT_AVAILABLE_IMAGE_PATH)
+      expect(html).to include(Catalyst::FILE_NOT_AVAILABLE_IMAGE_PATH)
       expect(html).to include("cm-file-placeholder")
       expect(html).not_to include("s3.ap-south-1.amazonaws.com")
     end
   end
 
-  describe "CmAdmin::ViewHelpers::FormFieldHelper#attachment_with_icon" do
+  describe "Catalyst::ViewHelpers::FormFieldHelper#attachment_with_icon" do
     it "renders the preview-unavailable placeholder for non-image attachments" do
       cm_field = double(image_preview: false, input_type: :multi_file_upload)
       attachment = double(
@@ -53,14 +53,14 @@ RSpec.describe "cm-admin placeholder images" do
 
       html = form_view.attachment_with_icon(cm_field, attachment, attachment_name: "files")
 
-      expect(html).to include(CmAdmin::PREVIEW_NOT_AVAILABLE_IMAGE_PATH)
+      expect(html).to include(Catalyst::PREVIEW_NOT_AVAILABLE_IMAGE_PATH)
       expect(html).not_to include("preview_unavailable.png")
     end
   end
 
   describe "code references" do
     it "has no references to the old placeholder image URLs" do
-      engine_root = CmAdmin::Engine.root
+      engine_root = Catalyst::Engine.root
       offenders = Dir[engine_root.join("{app,lib}/**/*.{rb,slim,js}")]
         .select { |path| File.read(path).match?(%r{s3\.ap-south-1\.amazonaws\.com/gem_static_assets|hawaiilife\.com|preview_unavailable\.png|image_not_available\.png}) }
 

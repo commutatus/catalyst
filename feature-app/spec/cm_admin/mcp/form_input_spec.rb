@@ -1,12 +1,12 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Mcp::FormInput do
-  let(:cm_model) { CmAdmin::Model.find_by(name: "DemoForm") }
-  let(:new_action) { CmAdmin::Models::Action.find_by(cm_model, name: "new") }
+RSpec.describe Catalyst::Mcp::FormInput do
+  let(:cm_model) { Catalyst::Model.find_by(name: "DemoForm") }
+  let(:new_action) { Catalyst::Models::Action.find_by(cm_model, name: "new") }
   let(:entities) do
     action = new_action
     [
-      CmAdmin::Models::Section.new("Details", action, cm_model, nil, nil, nil) do
+      Catalyst::Models::Section.new("Details", action, cm_model, nil, nil, nil) do
         form_field :name, input_type: :string, is_required: true
         form_field :age, input_type: :integer
         form_field :is_active, input_type: :switch, default_value: true
@@ -41,7 +41,7 @@ RSpec.describe CmAdmin::Mcp::FormInput do
           form_field :file, input_type: :single_file_upload
         end
       end,
-      CmAdmin::Models::Section.new("Hidden", action, cm_model, ->(record) { record.is_featured? }, nil, nil) do
+      Catalyst::Models::Section.new("Hidden", action, cm_model, ->(record) { record.is_featured? }, nil, nil) do
         form_field :form_url, input_type: :string
       end
     ]
@@ -238,7 +238,7 @@ RSpec.describe CmAdmin::Mcp::FormInput do
   end
 
   describe "foreign key exposure" do
-    let(:blog_post_cm_model) { CmAdmin::Model.find_by(name: "BlogPost") }
+    let(:blog_post_cm_model) { Catalyst::Model.find_by(name: "BlogPost") }
     let(:blog_post_form) { described_class.for_new_action(blog_post_cm_model) }
 
     it "exposes belongs_to foreign keys missing from the form as optional inputs" do
@@ -265,7 +265,7 @@ RSpec.describe CmAdmin::Mcp::FormInput do
     end
 
     it "does not expose audit foreign keys" do
-      schema = described_class.for_new_action(CmAdmin::Model.find_by(name: "CmRole")).schema.deep_stringify_keys
+      schema = described_class.for_new_action(Catalyst::Model.find_by(name: "Catalyst::Role")).schema.deep_stringify_keys
 
       expect(schema["properties"].keys).not_to include("created_by_id")
     end
@@ -334,7 +334,7 @@ RSpec.describe CmAdmin::Mcp::FormInput do
       end
     end
     let(:dynamic_section) do
-      CmAdmin::Models::Section.new("Content", new_action, cm_model, nil, nil, nil, nil, dynamic_builder)
+      Catalyst::Models::Section.new("Content", new_action, cm_model, nil, nil, nil, nil, dynamic_builder)
     end
     let(:dynamic_form) { described_class.new(DemoForm, [dynamic_section], loose_attributes: {"data" => :object}) }
 
@@ -397,13 +397,13 @@ RSpec.describe CmAdmin::Mcp::FormInput do
         Current.user = user
         ActiveStorage::Current.url_options = {host: "www.example.com"}
         checksum = Digest::MD5.base64digest("png")
-        request = CmAdmin::Mcp::Upload.request_upload(filename: "logo.png", byte_size: 3, checksum:)
-        ActiveStorage::Blob.find_signed(request[:signed_id], purpose: CmAdmin::Mcp::Upload::SIGNED_ID_PURPOSE)
+        request = Catalyst::Mcp::Upload.request_upload(filename: "logo.png", byte_size: 3, checksum:)
+        ActiveStorage::Blob.find_signed(request[:signed_id], purpose: Catalyst::Mcp::Upload::SIGNED_ID_PURPOSE)
           .upload_without_unfurling(StringIO.new("png"))
 
         attributes = dynamic_form.attributes_for({"data" => {"cover" => {"signed_id" => request[:signed_id]}}})
 
-        blob = ActiveStorage::Blob.find_signed(request[:signed_id], purpose: CmAdmin::Mcp::Upload::SIGNED_ID_PURPOSE)
+        blob = ActiveStorage::Blob.find_signed(request[:signed_id], purpose: Catalyst::Mcp::Upload::SIGNED_ID_PURPOSE)
         expect(attributes["data"]["cover"]).to eq(blob.signed_id)
       ensure
         Current.reset

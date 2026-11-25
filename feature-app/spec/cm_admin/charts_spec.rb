@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Charts do
+RSpec.describe Catalyst::Charts do
   describe ".js" do
     it "returns the @name sentinel the chart controller resolves to a registered formatter" do
       expect(described_class.js(:status_colors)).to eq("@status_colors")

@@ -5,14 +5,14 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
 
   before { DemoForm.delete_all }
   before { truncate_tables!(:users) }
-  before { CmPermission.delete_all }
-  before { CmRole.delete_all }
+  before { Catalyst::Permission.delete_all }
+  before { Catalyst::Role.delete_all }
 
   let(:user) { FactoryBot.create(:admin_user) }
 
   before { login_as(user) }
 
-  context "CmRole" do
+  context "Catalyst::Role" do
     let(:extra_role_count) { 1 }
 
     context "with roles" do
@@ -142,7 +142,7 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
           click_button "Submit"
 
           expect(page).to have_content("New Test Role")
-          expect(CmRole.find_by(name: "New Test Role")).to be_present
+          expect(Catalyst::Role.find_by(name: "New Test Role")).to be_present
         end
 
         it "shows validation error when creating role with invalid redirect path" do
@@ -197,7 +197,7 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
           click_button "Delete"
           expect(page).to have_content("was deleted")
           expect(page).not_to have_content("Admin Role")
-          expect(CmRole.find_by(id: admin_role.id)).to be_nil
+          expect(Catalyst::Role.find_by(id: admin_role.id)).to be_nil
         end
       end
 

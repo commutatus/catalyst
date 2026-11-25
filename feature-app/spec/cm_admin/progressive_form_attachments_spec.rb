@@ -1,14 +1,14 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::DemoFormController, type: :controller do
+RSpec.describe Catalyst::DemoFormController, type: :controller do
   include Devise::Test::ControllerHelpers
   include ActionDispatch::TestProcess
 
-  let(:default_params) { {use_route: "cm_admin/demo_forms"} }
+  let(:default_params) { {use_route: "catalyst/demo_forms"} }
   let(:user) { FactoryBot.create(:admin_user) }
 
   before do
-    allow_any_instance_of(CmRole).to receive(:update_trackable_column)
+    allow_any_instance_of(Catalyst::Role).to receive(:update_trackable_column)
     sign_in user
   end
 
@@ -17,7 +17,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
   end
 
   def current_draft
-    CtFormDraft.for_owner(user).order(:created_at).last
+    Catalyst::FormDraft.for_owner(user).order(:created_at).last
   end
 
   describe "staging attachments on a progressive step" do

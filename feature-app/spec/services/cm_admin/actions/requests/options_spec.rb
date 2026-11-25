@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Actions::Requests::Options do
+RSpec.describe Catalyst::Actions::Requests::Options do
   let(:params) { ActionController::Parameters.new(parent_field: "country_id", parent_value: "1") }
 
   def call(controller:, headers: {"X-CM-Helper-Method" => "tenant_options"})
@@ -10,7 +10,7 @@ RSpec.describe CmAdmin::Actions::Requests::Options do
   end
 
   it "renders options from a view context helper" do
-    controller = CmAdmin::RequestsController.new
+    controller = Catalyst::RequestsController.new
     view_context = Object.new
     view_context.define_singleton_method(:tenant_options) { |parent_field, parent_value| [{value: parent_value}] }
     allow(controller).to receive(:view_context).and_return(view_context)
@@ -21,7 +21,7 @@ RSpec.describe CmAdmin::Actions::Requests::Options do
   end
 
   it "falls back to a private controller method" do
-    controller_class = Class.new(CmAdmin::RequestsController) do
+    controller_class = Class.new(Catalyst::RequestsController) do
       private
 
       def tenant_options(parent_field, parent_value)
@@ -37,7 +37,7 @@ RSpec.describe CmAdmin::Actions::Requests::Options do
   end
 
   it "returns an empty array and warns for an unknown helper" do
-    controller = CmAdmin::RequestsController.new
+    controller = Catalyst::RequestsController.new
     allow(controller).to receive(:view_context).and_return(Object.new)
     allow(Rails.logger).to receive(:warn)
 
@@ -48,7 +48,7 @@ RSpec.describe CmAdmin::Actions::Requests::Options do
   end
 
   it "returns an empty array without the header" do
-    controller = CmAdmin::RequestsController.new
+    controller = Catalyst::RequestsController.new
     allow(controller).to receive(:view_context).and_return(Object.new)
 
     result = call(controller:, headers: {})

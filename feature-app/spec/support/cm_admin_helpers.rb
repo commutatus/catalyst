@@ -27,7 +27,7 @@ module CmAdminHelpers
     page.document.synchronize(wait) do
       state = page.evaluate_script(INDEX_FRAME_STATE_JS)
       query = Rack::Utils.parse_nested_query(URI(state["href"]).query)
-      applied = (CmAdmin::Utils.decode_filter_params(query["filters"]) || {})["search"].to_s
+      applied = (Catalyst::Utils.decode_filter_params(query["filters"]) || {})["search"].to_s
       loaded = state["src"] == state["href"] && !state["busy"] && state["complete"]
       next if applied == text && loaded
 

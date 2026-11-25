@@ -1,7 +1,7 @@
 require "rails_helper"
 require "tmpdir"
 
-RSpec.describe CmAdmin::MigrationChecker do
+RSpec.describe Catalyst::MigrationChecker do
   describe ".pending_migrations" do
     let(:migrate_dir) { Dir.mktmpdir }
 

@@ -3,7 +3,7 @@ require "rails_helper"
 # What the DemoForm custom actions do and when they are offered. How they look and open in the browser
 # is covered by demo_form_actions_spec.rb.
 RSpec.describe "DemoForm custom action behaviour", type: :request do
-  let(:user) { cm_admin_sign_in }
+  let(:user) { catalyst_sign_in }
   let(:attributes) { {} }
   let!(:form) { FactoryBot.create(:demo_form, name: "Test Form", user:, **attributes) }
 
@@ -18,12 +18,12 @@ RSpec.describe "DemoForm custom action behaviour", type: :request do
     end
 
     it "approves the form (modal, patch)" do
-      expect(cm_admin_run(form, :approve)).to succeed
+      expect(catalyst_run(form, :approve)).to succeed
       expect(form.reload.status).to eq("published")
     end
 
     it "shows the modal title from modal_configuration" do
-      expect(cm_admin_open(form, :approve).title).to eq("Approve Demo Form")
+      expect(catalyst_open(form, :approve).title).to eq("Approve Demo Form")
     end
   end
 
@@ -36,7 +36,7 @@ RSpec.describe "DemoForm custom action behaviour", type: :request do
     end
 
     it "archives the form (modal, put)" do
-      expect(cm_admin_run(form, :archive)).to succeed
+      expect(catalyst_run(form, :archive)).to succeed
       expect(form.reload.status).to eq("archived")
     end
   end
@@ -49,7 +49,7 @@ RSpec.describe "DemoForm custom action behaviour", type: :request do
     end
 
     it "activates the form (button, post)" do
-      expect(cm_admin_run(form, :activate)).to succeed
+      expect(catalyst_run(form, :activate)).to succeed
       expect(form.reload.is_active).to be(true)
     end
   end
@@ -66,7 +66,7 @@ RSpec.describe "DemoForm custom action behaviour", type: :request do
     end
 
     it "soft deletes the form (modal, delete)" do
-      expect(cm_admin_run(form, :soft_delete)).to succeed
+      expect(catalyst_run(form, :soft_delete)).to succeed
       expect(form.reload.is_active).to be(false)
     end
   end
@@ -77,7 +77,7 @@ RSpec.describe "DemoForm custom action behaviour", type: :request do
     it "features the form and is then no longer offered" do
       expect(form).to offer_action(:toggle_favorite)
 
-      expect(cm_admin_run(form, :toggle_favorite)).to succeed
+      expect(catalyst_run(form, :toggle_favorite)).to succeed
 
       expect(form.reload.is_featured).to be(true)
       expect(form).not_to offer_action(:toggle_favorite)
@@ -89,22 +89,22 @@ RSpec.describe "DemoForm custom action behaviour", type: :request do
 
     it "is offered and asks for the user" do
       expect(form).to offer_action(:assign_user)
-      expect(cm_admin_open(form, :assign_user).field_names).to eq(%w[user_id])
+      expect(catalyst_open(form, :assign_user).field_names).to eq(%w[user_id])
     end
 
     it "assigns the submitted user" do
-      expect(cm_admin_run(form, :assign_user, params: {user_id: new_user.id})).to succeed
+      expect(catalyst_run(form, :assign_user, params: {user_id: new_user.id})).to succeed
       expect(form.reload.user).to eq(new_user)
     end
   end
 
   describe "quick_edit_page (form_modal)" do
     it "shows its form fields" do
-      expect(cm_admin_open(form, :quick_edit_page).field_names).to eq(%w[name status])
+      expect(catalyst_open(form, :quick_edit_page).field_names).to eq(%w[name status])
     end
 
     it "updates the record with the submitted values" do
-      expect(cm_admin_run(form, :quick_edit_page, params: {name: "Updated via Quick Edit Page", status: "published"})).to succeed
+      expect(catalyst_run(form, :quick_edit_page, params: {name: "Updated via Quick Edit Page", status: "published"})).to succeed
       expect(form.reload).to have_attributes(name: "Updated via Quick Edit Page", status: "published")
     end
   end

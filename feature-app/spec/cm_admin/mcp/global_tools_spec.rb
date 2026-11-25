@@ -5,17 +5,17 @@ RSpec.describe "MCP global tools" do
     JSON.parse(tool_class.call(**args).content.first[:text])
   end
 
-  describe CmAdmin::Mcp::Tools::Global::ListModelsTool do
+  describe Catalyst::Mcp::Tools::Global::ListModelsTool do
     it "lists every MCP-enabled model with its slug and actions" do
       models = call_global_tool(described_class)["models"]
 
-      expect(models.pluck("name")).to match_array(CmAdmin::Mcp::Registry.mcp_models.map(&:name))
+      expect(models.pluck("name")).to match_array(Catalyst::Mcp::Registry.mcp_models.map(&:name))
       expect(models).to include(a_hash_including("name" => "DemoForm", "slug" => "demo_form",
         "actions" => %w[list get aggregate create update approve activate assign_user export_all filtered_count quick_edit bulk_approve bulk_status_update bulk_delete]))
     end
   end
 
-  describe CmAdmin::Mcp::Tools::Global::FetchOptionsTool do
+  describe Catalyst::Mcp::Tools::Global::FetchOptionsTool do
     before { allow(::Current).to receive(:user).and_return(FactoryBot.build(:user, cm_role: FactoryBot.build(:cm_role))) }
 
     it "returns label and value pairs for a select helper" do
@@ -56,10 +56,10 @@ RSpec.describe "MCP global tools" do
 
     context "with a helper returning a flat list" do
       before do
-        CmAdmin::CustomHelper.define_method(:select_options_for_flat_list) { %w[draft published] }
+        Catalyst::CustomHelper.define_method(:select_options_for_flat_list) { %w[draft published] }
       end
 
-      after { CmAdmin::CustomHelper.remove_method(:select_options_for_flat_list) }
+      after { Catalyst::CustomHelper.remove_method(:select_options_for_flat_list) }
 
       it "uses each entry as both label and value" do
         result = call_global_tool(described_class, helper_method: "select_options_for_flat_list")
@@ -70,10 +70,10 @@ RSpec.describe "MCP global tools" do
 
     context "with a helper that takes no arguments" do
       before do
-        CmAdmin::CustomHelper.define_method(:select_options_for_zero_arity) { [["Only", "only"]] }
+        Catalyst::CustomHelper.define_method(:select_options_for_zero_arity) { [["Only", "only"]] }
       end
 
-      after { CmAdmin::CustomHelper.remove_method(:select_options_for_zero_arity) }
+      after { Catalyst::CustomHelper.remove_method(:select_options_for_zero_arity) }
 
       it "returns its options when no context is given" do
         result = call_global_tool(described_class, helper_method: "select_options_for_zero_arity")

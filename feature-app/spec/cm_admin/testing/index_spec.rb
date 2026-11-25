@@ -1,10 +1,10 @@
 require "rails_helper"
 require_relative "../../support/sandboxed_example_groups"
 
-RSpec.describe "cm_admin_index", type: :request do
+RSpec.describe "catalyst_index", type: :request do
   include SandboxedExampleGroups
 
-  let(:user) { cm_admin_sign_in }
+  let(:user) { catalyst_sign_in }
   let!(:alpha) { FactoryBot.create(:demo_form, name: "Alpha Index", status: :published, age: 25, email: "alpha@index.test", user:) }
   let!(:beta) { FactoryBot.create(:demo_form, name: "Beta Index", status: :draft, age: 70, email: "beta@index.test", user:) }
 
@@ -15,11 +15,11 @@ RSpec.describe "cm_admin_index", type: :request do
     e.message
   end
 
-  def decoded_filters = CmAdmin::Utils.decode_filter_params(request.query_parameters["filters"])
+  def decoded_filters = Catalyst::Utils.decode_filter_params(request.query_parameters["filters"])
 
   describe "the request" do
     it "encodes each filter by its declared type" do
-      cm_admin_index(DemoForm, search: "Index", filters: {
+      catalyst_index(DemoForm, search: "Index", filters: {
         status: "draft", user_id: user, email: "beta", age: 60..80, created_at: Date.yesterday..Date.tomorrow
       })
 
@@ -34,41 +34,41 @@ RSpec.describe "cm_admin_index", type: :request do
     end
 
     it "sends the sort with the declared column" do
-      cm_admin_index(DemoForm, sort: {updated_at: :asc})
+      catalyst_index(DemoForm, sort: {updated_at: :asc})
 
       expect(request.query_parameters["sort"]).to eq("updated_at" => {"dir" => "asc"})
     end
 
     it "sends page and per_page" do
-      cm_admin_index(DemoForm, page: 2, per_page: 10)
+      catalyst_index(DemoForm, page: 2, per_page: 10)
 
       expect(request.query_parameters).to include("page" => "2", "per_page" => "10")
     end
 
     it "follows the redirect of an index with default filters" do
-      index = cm_admin_index(DemoFormDefault)
+      index = catalyst_index(DemoFormDefault)
 
       expect(index.response).to have_http_status(:ok)
       expect(decoded_filters).to include("search" => "Alpha")
     end
 
     it "skips the default filters with default_filters: false" do
-      cm_admin_index(DemoFormDefault, default_filters: false)
+      catalyst_index(DemoFormDefault, default_filters: false)
 
       expect(request.query_parameters).to eq("clear_filters" => "true")
     end
 
     it "stays signed in after a request that ended in an exception" do
-      get cm_admin_path(DemoForm, :show, DemoForm.maximum(:id) + 1)
+      get catalyst_path(DemoForm, :show, DemoForm.maximum(:id) + 1)
       expect(response).to have_http_status(:not_found)
 
-      expect(cm_admin_index(DemoForm, search: "Index")).to list_records(alpha, beta)
+      expect(catalyst_index(DemoForm, search: "Index")).to list_records(alpha, beta)
     end
 
     it "signs in the user given in as:" do
-      other = FactoryBot.create(:user, cm_role: cm_admin_role)
+      other = FactoryBot.create(:user, cm_role: catalyst_role)
 
-      index = cm_admin_index(DemoForm, as: other)
+      index = catalyst_index(DemoForm, as: other)
 
       expect(index.response).to redirect_to("/cm_admin/access-denied")
     end
@@ -76,52 +76,52 @@ RSpec.describe "cm_admin_index", type: :request do
 
   describe "strictness" do
     it "raises on an undeclared filter, listing the declared ones" do
-      expect { cm_admin_index(DemoForm, filters: {state: "draft"}) }.to raise_error(
+      expect { catalyst_index(DemoForm, filters: {state: "draft"}) }.to raise_error(
         ArgumentError, "DemoForm has no cm_admin index filter :state. Declared: :age, :created_at, :email, :status, :updated_at, :user_id"
       )
     end
 
     it "raises on an undeclared sort column, listing the declared ones" do
-      expect { cm_admin_index(DemoForm, sort: {total: :desc}) }.to raise_error(
+      expect { catalyst_index(DemoForm, sort: {total: :desc}) }.to raise_error(
         ArgumentError, /DemoForm has no cm_admin sort column :total\. Declared: .*:created_at.*:updated_at/
       )
     end
 
     it "raises on a sort direction that is not asc or desc" do
-      expect { cm_admin_index(DemoForm, sort: {created_at: :down}) }.to raise_error(
+      expect { catalyst_index(DemoForm, sort: {created_at: :down}) }.to raise_error(
         ArgumentError, "Sort direction for :created_at must be :asc or :desc, got :down"
       )
     end
 
     it "raises when search is used on an index without a search filter" do
-      expect { cm_admin_index(EmployeeLeaveBalance, search: "x") }.to raise_error(
+      expect { catalyst_index(EmployeeLeaveBalance, search: "x") }.to raise_error(
         ArgumentError, "EmployeeLeaveBalance declares no search filter on index, so search: would be ignored"
       )
     end
 
     it "raises on a per_page the page does not offer" do
-      expect { cm_admin_index(DemoForm, per_page: 7) }.to raise_error(ArgumentError, "per_page must be one of 10, 20, 50, 100, got 7")
+      expect { catalyst_index(DemoForm, per_page: 7) }.to raise_error(ArgumentError, "per_page must be one of 10, 20, 50, 100, got 7")
     end
 
     it "raises on a time in a date filter" do
-      expect { cm_admin_index(DemoForm, filters: {created_at: 1.day.ago..Time.current}) }.to raise_error(
+      expect { catalyst_index(DemoForm, filters: {created_at: 1.day.ago..Time.current}) }.to raise_error(
         ArgumentError, /Date filters take a range of dates, got ActiveSupport::TimeWithZone/
       )
     end
 
     it "raises on an advanced condition the filter type does not have" do
-      expect { cm_admin_index(DemoForm, advanced: [{filter: :email, condition: :between}]) }.to raise_error(
+      expect { catalyst_index(DemoForm, advanced: [{filter: :email, condition: :between}]) }.to raise_error(
         ArgumentError, /A string filter has no condition :between\. Available: :is, :is_not, :contains/
       )
     end
 
     it "raises on a model without a cm_admin block" do
-      expect { cm_admin_index(CmPermission) }.to raise_error(ArgumentError, "CmPermission has no cm_admin block")
+      expect { catalyst_index(Catalyst::Permission) }.to raise_error(ArgumentError, "Catalyst::Permission has no cm_admin block")
     end
   end
 
   describe "list_records" do
-    let(:index) { cm_admin_index(DemoForm, search: "Index", sort: {created_at: :asc}) }
+    let(:index) { catalyst_index(DemoForm, search: "Index", sort: {created_at: :asc}) }
 
     it "passes when exactly the given records are listed, in any order" do
       expect(index).to list_records(beta, alpha)
@@ -158,7 +158,7 @@ RSpec.describe "cm_admin_index", type: :request do
     end
 
     it "passes negated when none of the records is listed" do
-      expect(cm_admin_index(DemoForm, search: "Alpha Index")).not_to list_records(beta)
+      expect(catalyst_index(DemoForm, search: "Alpha Index")).not_to list_records(beta)
     end
 
     it "fails negated when one of the records is listed" do
@@ -168,14 +168,14 @@ RSpec.describe "cm_admin_index", type: :request do
     end
 
     it "says so when nothing is listed" do
-      message = failure_message { expect(cm_admin_index(DemoForm, search: "NoSuchRecord")).to list_records(alpha) }
+      message = failure_message { expect(catalyst_index(DemoForm, search: "NoSuchRecord")).to list_records(alpha) }
 
       expect(message).to include("but it showed no records")
     end
   end
 
   describe "include_records" do
-    let(:index) { cm_admin_index(DemoForm, sort: {created_at: :asc}) }
+    let(:index) { catalyst_index(DemoForm, sort: {created_at: :asc}) }
 
     it "passes when the records are among the listed ones" do
       expect(index).to include_records(beta)
@@ -183,7 +183,7 @@ RSpec.describe "cm_admin_index", type: :request do
     end
 
     it "fails with the missing records" do
-      message = failure_message { expect(cm_admin_index(DemoForm, search: "Alpha Index")).to include_records(alpha, beta) }
+      message = failure_message { expect(catalyst_index(DemoForm, search: "Alpha Index")).to include_records(alpha, beta) }
 
       expect(message).to include("to include records #{alpha.id}, #{beta.id}", "missing: records #{beta.id}")
     end
@@ -203,18 +203,18 @@ RSpec.describe "cm_admin_index", type: :request do
 
   describe "list_count" do
     it "matches the count the page reports" do
-      expect(cm_admin_index(DemoForm, search: "Index", per_page: 10)).to list_count(2)
+      expect(catalyst_index(DemoForm, search: "Index", per_page: 10)).to list_count(2)
     end
 
     it "fails with the reported count" do
-      message = failure_message { expect(cm_admin_index(DemoForm, search: "Index")).to list_count(5) }
+      message = failure_message { expect(catalyst_index(DemoForm, search: "Index")).to list_count(5) }
 
       expect(message).to eq("expected the DemoForm list to count 5 record(s), but it counted 2")
     end
   end
 
   describe "have_column" do
-    let(:index) { cm_admin_index(DemoForm, search: "Index") }
+    let(:index) { catalyst_index(DemoForm, search: "Index") }
 
     it "matches a visible column, optionally with a record's value" do
       expect(index).to have_column(:status)
@@ -244,7 +244,7 @@ RSpec.describe "cm_admin_index", type: :request do
 
     it "only matches a column hidden by default when asked with hidden" do
       FactoryBot.create(:blog_post)
-      blog_index = cm_admin_index(BlogPost)
+      blog_index = catalyst_index(BlogPost)
 
       expect(blog_index).to have_column(:slug).hidden
       expect(blog_index).not_to have_column(:slug)
@@ -254,7 +254,7 @@ RSpec.describe "cm_admin_index", type: :request do
 
   describe "IndexPage" do
     it "raises when the response has no record count" do
-      index = cm_admin_index(DemoForm, as: FactoryBot.create(:user, cm_role: cm_admin_role))
+      index = catalyst_index(DemoForm, as: FactoryBot.create(:user, cm_role: catalyst_role))
 
       expect { index.total_count }.to raise_error(ArgumentError, /The response has no record count: 302 response listing 0 record/)
     end
@@ -262,7 +262,7 @@ RSpec.describe "cm_admin_index", type: :request do
 
   describe "the cm_admin filters shared example" do
     it "defines one example per declared filter" do
-      group = sandboxed_group { it_behaves_like "cm_admin filters", DemoForm }
+      group = sandboxed_group { it_behaves_like "catalyst filters", DemoForm }
 
       expect(group.descendant_filtered_examples.map(&:description)).to eq([
         "filters DemoForm by search", "filters DemoForm by status", "filters DemoForm by user_id", "filters DemoForm by email",
@@ -272,7 +272,7 @@ RSpec.describe "cm_admin_index", type: :request do
 
     it "fails when a filter scope raises" do
       allow(UserForm).to receive(:custom_search).and_raise(ArgumentError, "broken scope")
-      group = sandboxed_group(type: :request) { it_behaves_like "cm_admin filters", UserForm }
+      group = sandboxed_group(type: :request) { it_behaves_like "catalyst filters", UserForm }
       group.run(RSpec::Core::NullReporter)
 
       results = group.descendant_filtered_examples.to_h { |example| [example.description, example.execution_result.status] }
@@ -283,7 +283,7 @@ RSpec.describe "cm_admin_index", type: :request do
 end
 
 RSpec.describe "cm_admin filters on the feature app", type: :request do
-  it_behaves_like "cm_admin filters", DemoForm
-  it_behaves_like "cm_admin filters", UserForm
-  it_behaves_like "cm_admin filters", LeaveRequest
+  it_behaves_like "catalyst filters", DemoForm
+  it_behaves_like "catalyst filters", UserForm
+  it_behaves_like "catalyst filters", LeaveRequest
 end

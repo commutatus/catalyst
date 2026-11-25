@@ -2,9 +2,9 @@
 
 require "rails_helper"
 
-RSpec.describe CmAdmin::ViewHelpers::FilterHelper do
+RSpec.describe Catalyst::ViewHelpers::FilterHelper do
   let(:view) do
-    Object.new.extend(CmAdmin::ViewHelpers).tap do |v|
+    Object.new.extend(Catalyst::ViewHelpers).tap do |v|
       v.instance_variable_set(:@model, nil)
       v.instance_variable_set(:@associated_model, nil)
     end
@@ -18,7 +18,7 @@ RSpec.describe CmAdmin::ViewHelpers::FilterHelper do
     end
     options[:allow_empty_option] = allow_empty_option unless allow_empty_option.nil?
     options[:fetch_config] = fetch_config if fetch_config
-    CmAdmin::Models::Filter.new(
+    Catalyst::Models::Filter.new(
       db_column_name: :school_id,
       filter_type: filter_type,
       options: options

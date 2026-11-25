@@ -1,13 +1,13 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Model, "#actions with PaperTrail" do
+RSpec.describe Catalyst::Model, "#actions with PaperTrail" do
   let(:model_names) { [] }
 
   after do
     model_names.each do |name|
-      CmAdmin::Model.delete_entity(name)
-      %W[#{name}Controller #{name}Policy].each { |const| CmAdmin.send(:remove_const, const) if CmAdmin.const_defined?(const, false) }
-      CmAdmin.constants.grep(/\A#{name}Policy.+Scope\z/).each { |const| CmAdmin.send(:remove_const, const) }
+      Catalyst::Model.delete_entity(name)
+      %W[#{name}Controller #{name}Policy].each { |const| Catalyst.send(:remove_const, const) if Catalyst.const_defined?(const, false) }
+      Catalyst.constants.grep(/\A#{name}Policy.+Scope\z/).each { |const| Catalyst.send(:remove_const, const) }
     end
   end
 
@@ -18,7 +18,7 @@ RSpec.describe CmAdmin::Model, "#actions with PaperTrail" do
     end
     stub_const(name, ar_class)
     model_names << name
-    CmAdmin::Model.new(ar_class, &block)
+    Catalyst::Model.new(ar_class, &block)
   end
 
   it "sees has_paper_trail declared after the deferred cm_admin block" do
@@ -26,13 +26,13 @@ RSpec.describe CmAdmin::Model, "#actions with PaperTrail" do
     stub_const("HistoryProbeDeferred", ar_class)
     model_names << "HistoryProbeDeferred"
     ar_class.class_eval do
-      cm_admin { actions only: %i[index show history] }
+      catalyst { actions only: %i[index show history] }
       has_paper_trail
     end
 
-    CmAdmin.initialize_pending_model(ar_class)
+    Catalyst.initialize_pending_model(ar_class)
 
-    action_names = CmAdmin::Model.find_by(name: "HistoryProbeDeferred").available_actions.map(&:name)
+    action_names = Catalyst::Model.find_by(name: "HistoryProbeDeferred").available_actions.map(&:name)
     expect(action_names).to include("history")
   end
 
@@ -51,7 +51,7 @@ RSpec.describe CmAdmin::Model, "#actions with PaperTrail" do
 
   it "raises a clear error when history is requested explicitly without PaperTrail in development or test" do
     expect { build_model("HistoryProbeExplicit", paper_trail: false) { actions only: %i[index show history] } }
-      .to raise_error(CmAdmin::Error, /HistoryProbeExplicit lists :history.*has_paper_trail/)
+      .to raise_error(Catalyst::Error, /HistoryProbeExplicit lists :history.*has_paper_trail/)
   end
 
   it "drops an explicitly requested history action without PaperTrail and logs a warning in production" do

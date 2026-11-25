@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::AirbrakeErrorSubscriber do
+RSpec.describe Catalyst::AirbrakeErrorSubscriber do
   def airbrake_subscribers
     Rails.error.instance_variable_get(:@subscribers).grep(described_class)
   end

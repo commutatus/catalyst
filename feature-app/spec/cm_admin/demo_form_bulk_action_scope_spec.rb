@@ -1,10 +1,10 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::DemoFormController, type: :controller do
+RSpec.describe Catalyst::DemoFormController, type: :controller do
   include Devise::Test::ControllerHelpers
 
-  let(:default_params) { {use_route: "cm_admin/demo_forms"} }
-  let(:access_denied_path) { "#{CmAdmin::Engine.mount_path}/access-denied" }
+  let(:default_params) { {use_route: "catalyst/demo_forms"} }
+  let(:access_denied_path) { "#{Catalyst::Engine.mount_path}/access-denied" }
 
   let(:owner) { FactoryBot.create(:admin_user) }
   let!(:in_scope_form) { FactoryBot.create(:demo_form, :published, user: owner) }
@@ -16,8 +16,8 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
 
   def sign_in_with_scope(scope_name)
     role = FactoryBot.create(:cm_role)
-    CmPermission.create!(cm_role: role, ar_model_name: "DemoForm", action_name: "index", scope_name: "all")
-    CmPermission.create!(cm_role: role, ar_model_name: "DemoForm", action_name: "bulk_status_update", scope_name:)
+    Catalyst::Permission.create!(cm_role: role, ar_model_name: "DemoForm", action_name: "index", scope_name: "all")
+    Catalyst::Permission.create!(cm_role: role, ar_model_name: "DemoForm", action_name: "bulk_status_update", scope_name:)
     sign_in FactoryBot.create(:user, cm_role: role)
   end
 
@@ -47,7 +47,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
     end
 
     it "denies in bulk execution mode too" do
-      action = CmAdmin::Models::Action.find_by(CmAdmin::Model.find_by(name: "DemoForm"), name: "bulk_status_update")
+      action = Catalyst::Models::Action.find_by(Catalyst::Model.find_by(name: "DemoForm"), name: "bulk_status_update")
       allow(action).to receive(:execution_mode).and_return(:bulk)
 
       post_status_update(in_scope_form, out_of_scope_form)

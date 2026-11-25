@@ -1,14 +1,14 @@
 require "rails_helper"
 
-RSpec.describe CmApi::CmSupportTickets::SyncComment do
+RSpec.describe Catalyst::Api::CmSupportTickets::SyncComment do
   before do
-    allow(CmAdmin).to receive(:bridge_project_key).and_return("project-key")
-    allow(CmAdmin).to receive(:send_email)
-    allow(CmSupportTicket).to receive(:make_request).and_return({"valid" => true})
+    allow(Catalyst).to receive(:bridge_project_key).and_return("project-key")
+    allow(Catalyst).to receive(:send_email)
+    allow(Catalyst::SupportTicket).to receive(:make_request).and_return({"valid" => true})
   end
 
   let!(:ticket) do
-    CmSupportTicket.create!(name: "Ticket", description: "Description", platform_ticket_id: "T-1")
+    Catalyst::SupportTicket.create!(name: "Ticket", description: "Description", platform_ticket_id: "T-1")
   end
 
   def params_for(overrides = {})
@@ -26,7 +26,7 @@ RSpec.describe CmApi::CmSupportTickets::SyncComment do
 
     expect(result[:success]).to be true
     expect(result[:http_status]).to eq(:ok)
-    expect(result[:record]).to be_a(CmComment)
+    expect(result[:record]).to be_a(Catalyst::Comment)
     expect(result[:record].commentable).to eq(ticket)
     expect(result[:record].skip_bridge_sync).to be true
   end
@@ -41,9 +41,9 @@ RSpec.describe CmApi::CmSupportTickets::SyncComment do
   end
 
   it "returns validation errors when the comment cannot be saved" do
-    comment = CmComment.new
+    comment = Catalyst::Comment.new
     comment.errors.add(:base, "cannot be saved")
-    allow(::CmComments::Create).to receive(:call).and_return(comment)
+    allow(::Catalyst::Comments::Create).to receive(:call).and_return(comment)
 
     result = described_class.call(params_for)
 

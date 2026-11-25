@@ -16,7 +16,7 @@ RSpec.describe "MCP list and aggregate permissions" do
   end
 
   it "allows a role with the index permission" do
-    CmPermission.create!(cm_role: role, ar_model_name: "DemoForm", action_name: "index", scope_name: "all")
+    Catalyst::Permission.create!(cm_role: role, ar_model_name: "DemoForm", action_name: "index", scope_name: "all")
 
     expect(call_mcp_tool("demo_form", "list")["pagination"]["total_count"]).to be_positive
     expect(call_mcp_tool("demo_form", "aggregate", function: "count")["result"]).to be_positive

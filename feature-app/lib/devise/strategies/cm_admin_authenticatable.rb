@@ -16,7 +16,7 @@ module Devise
       end
 
       def success!
-        @user.create_otp_request if CmAdmin.config.auth_method == :otp
+        @user.create_otp_request if Catalyst.config.auth_method == :otp
         redirect!("/sign_in_with_credentials?#{Rack::Utils.build_query(email: @user.email)}")
       end
     end

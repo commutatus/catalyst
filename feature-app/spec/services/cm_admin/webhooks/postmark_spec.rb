@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Webhooks::Postmark do
+RSpec.describe Catalyst::Webhooks::Postmark do
   let(:params) do
     ActionController::Parameters.new(
       MessageID: "msg-1",
@@ -17,7 +17,7 @@ RSpec.describe CmAdmin::Webhooks::Postmark do
   end
   let(:service) { described_class.new(params) }
   let(:user) { FactoryBot.create(:user, email: "user@example.com") }
-  let!(:email_log) { CmEmailLog.create!(message_id: "msg-1", subject: "Hi", record: user) }
+  let!(:email_log) { Catalyst::EmailLog.create!(message_id: "msg-1", subject: "Hi", record: user) }
 
   it "permits only the expected payload keys" do
     expect(service.payload["MessageID"]).to eq("msg-1")
@@ -78,7 +78,7 @@ RSpec.describe CmAdmin::Webhooks::Postmark do
   end
 
   it "finds an existing event for an identical redelivery" do
-    existing = CmWebhookEvent.create!(
+    existing = Catalyst::WebhookEvent.create!(
       cm_service: :postmark, event_type: "Open", event_id: "msg-1",
       eventable: email_log, status: :processed
     )
@@ -91,7 +91,7 @@ RSpec.describe CmAdmin::Webhooks::Postmark do
   end
 
   it "does not match events for a different recipient" do
-    existing = CmWebhookEvent.create!(
+    existing = Catalyst::WebhookEvent.create!(
       cm_service: :postmark, event_type: "Open", event_id: "msg-1",
       eventable: email_log, status: :processed
     )
@@ -104,7 +104,7 @@ RSpec.describe CmAdmin::Webhooks::Postmark do
   end
 
   it "does not match events with a different timestamp" do
-    existing = CmWebhookEvent.create!(
+    existing = Catalyst::WebhookEvent.create!(
       cm_service: :postmark, event_type: "Open", event_id: "msg-1",
       eventable: email_log, status: :processed
     )
@@ -117,12 +117,12 @@ RSpec.describe CmAdmin::Webhooks::Postmark do
   end
 
   it "creates a postmark webhook event with the resolved attributes" do
-    allow(::CmWebhookEvent).to receive(:create!).and_return(:created_event)
+    allow(::Catalyst::WebhookEvent).to receive(:create!).and_return(:created_event)
 
     result = service.create_event(eventable: email_log, recipient: user)
 
     expect(result).to eq(:created_event)
-    expect(::CmWebhookEvent).to have_received(:create!).with(
+    expect(::Catalyst::WebhookEvent).to have_received(:create!).with(
       hash_including(
         cm_service: :postmark,
         event_type: "Open",

@@ -1,10 +1,10 @@
 require "rails_helper"
 
-RSpec.describe OtpRequest, type: :model do
+RSpec.describe Catalyst::OtpRequest, type: :model do
   let(:user) { FactoryBot.create(:user) }
 
   before do
-    allow(CmAdmin).to receive(:send_email)
+    allow(Catalyst).to receive(:send_email)
   end
 
   describe "scopes" do
@@ -52,10 +52,10 @@ RSpec.describe OtpRequest, type: :model do
     it "sends the generated OTP to the associated user after creation" do
       request = user.otp_requests.create!(otp: "123456", status: :created)
 
-      expect(CmAdmin).to have_received(:send_email).with(
+      expect(Catalyst).to have_received(:send_email).with(
         to: user.email,
         subject: "Your #{Rails.configuration.x.project_settings.name} OTP is 123456",
-        partial_file_path: "cm_admin/mailers/otp/otp_email",
+        partial_file_path: "catalyst/mailers/otp/otp_email",
         partial_locals: {otp: "123456", project_name: Rails.configuration.x.project_settings.name}
       )
       expect(request).to be_persisted

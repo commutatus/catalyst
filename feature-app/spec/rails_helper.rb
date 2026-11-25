@@ -20,7 +20,7 @@ require "rspec/rails"
 Capybara.save_path = Rails.root.join("artifacts/screenshots").to_s
 FileUtils.mkdir_p(Capybara.save_path)
 # Add additional requires below this line. Rails is not loaded until this point!
-require "cm_admin/testing/rspec"
+require "catalyst/testing/rspec"
 
 # Requires supporting ruby files with custom matchers and macros, etc, in
 # spec/support/ and its subdirectories. Files matching `spec/**/*_spec.rb` are

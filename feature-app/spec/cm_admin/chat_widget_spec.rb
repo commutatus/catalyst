@@ -8,7 +8,7 @@ RSpec.describe "Chat widget", type: :request do
   let!(:conversation) { FactoryBot.create(:ct_bot_conversation, user:, title: "Refund help") }
 
   before do
-    allow(CtBotReplyJob).to receive(:perform_later)
+    allow(Catalyst::BotReplyJob).to receive(:perform_later)
     login_as(user, scope: :user)
   end
 
@@ -40,7 +40,7 @@ RSpec.describe "Chat widget", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("New Chat")
-      expect(response.body).to include(CtBotConversation.greeting)
+      expect(response.body).to include(Catalyst::BotConversation.greeting)
     end
   end
 
@@ -149,16 +149,16 @@ RSpec.describe "Chat widget", type: :request do
     it "creates a conversation with the greeting and the first user message" do
       expect do
         post "/cm_admin/bot_conversations", params: {ct_bot_message: {content: "I need a refund"}}
-      end.to change(CtBotConversation, :count).by(1)
+      end.to change(Catalyst::BotConversation, :count).by(1)
 
-      new_conversation = CtBotConversation.order(:id).last
+      new_conversation = Catalyst::BotConversation.order(:id).last
       expect(new_conversation.user).to eq(user)
       expect(new_conversation.title).to eq("I need a refund")
 
       messages = new_conversation.ct_bot_messages.order(:id)
       expect(messages.first).to have_attributes(role: "system", status: "success")
       expect(messages.second).to have_attributes(role: "assistant", status: "success")
-      expect(messages.second.content.to_plain_text).to include(CtBotConversation.greeting)
+      expect(messages.second.content.to_plain_text).to include(Catalyst::BotConversation.greeting)
       expect(messages.third).to have_attributes(role: "user", status: "success")
       expect(messages.third.content.to_plain_text).to include("I need a refund")
 
@@ -169,8 +169,8 @@ RSpec.describe "Chat widget", type: :request do
     it "queues the reply job for the first user message" do
       post "/cm_admin/bot_conversations", params: {ct_bot_message: {content: "I need a refund"}}
 
-      new_conversation = CtBotConversation.order(:id).last
-      expect(CtBotReplyJob).to have_received(:perform_later).with(new_conversation.id)
+      new_conversation = Catalyst::BotConversation.order(:id).last
+      expect(Catalyst::BotReplyJob).to have_received(:perform_later).with(new_conversation.id)
     end
 
     it "uses the attached file name as the title when there is no content" do
@@ -178,9 +178,9 @@ RSpec.describe "Chat widget", type: :request do
 
       expect do
         post "/cm_admin/bot_conversations", params: {ct_bot_message: {attachments: [file]}}
-      end.to change(CtBotConversation, :count).by(1)
+      end.to change(Catalyst::BotConversation, :count).by(1)
 
-      expect(CtBotConversation.order(:id).last.title).to eq("download.txt")
+      expect(Catalyst::BotConversation.order(:id).last.title).to eq("download.txt")
     end
 
     it "uses the blob file name as the title when files arrive as signed ids" do
@@ -192,15 +192,15 @@ RSpec.describe "Chat widget", type: :request do
 
       expect do
         post "/cm_admin/bot_conversations", params: {ct_bot_message: {attachments: [blob.signed_id]}}
-      end.to change(CtBotConversation, :count).by(1)
+      end.to change(Catalyst::BotConversation, :count).by(1)
 
-      expect(CtBotConversation.order(:id).last.title).to eq("download.txt")
+      expect(Catalyst::BotConversation.order(:id).last.title).to eq("download.txt")
     end
 
     it "redirects to the new form without creating anything when the first message is invalid" do
       expect do
         post "/cm_admin/bot_conversations", params: {ct_bot_message: {content: ""}}
-      end.not_to change(CtBotConversation, :count)
+      end.not_to change(Catalyst::BotConversation, :count)
 
       expect(response).to have_http_status(:see_other)
       expect(response.location).to end_with("/cm_admin/bot_conversations/new")
@@ -213,7 +213,7 @@ RSpec.describe "Chat widget", type: :request do
     end
 
     it "marks all unread messages in the conversation as read" do
-      expect(CmAdmin::CtBotUnreadChannel).to receive(:broadcast_count).with(user.id)
+      expect(Catalyst::CtBotUnreadChannel).to receive(:broadcast_count).with(user.id)
 
       patch "/cm_admin/bot_conversations/#{conversation.id}/read"
 
@@ -239,7 +239,7 @@ RSpec.describe "Chat widget", type: :request do
 
       user_message = conversation.ct_bot_messages.where(role: :user).last
       expect(user_message).to have_attributes(role: "user", status: "success")
-      expect(CtBotReplyJob).to have_received(:perform_later).with(conversation.id)
+      expect(Catalyst::BotReplyJob).to have_received(:perform_later).with(conversation.id)
       expect(response).to have_http_status(:see_other)
       expect(response.location).to end_with("/cm_admin/bot_conversations/#{conversation.id}")
     end
@@ -377,7 +377,7 @@ RSpec.describe "Chat widget", type: :request do
 
   describe "transcription linking" do
     before do
-      allow(CtBotTranscriptionJob).to receive(:perform_later)
+      allow(Catalyst::BotTranscriptionJob).to receive(:perform_later)
     end
 
     let!(:transcription) { FactoryBot.create(:ct_bot_transcription, user:, ct_bot_conversation: conversation) }
@@ -397,7 +397,7 @@ RSpec.describe "Chat widget", type: :request do
       post "/cm_admin/bot_conversations",
         params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [transcription.id]}}
 
-      new_conversation = CtBotConversation.order(:id).last
+      new_conversation = Catalyst::BotConversation.order(:id).last
       message = new_conversation.ct_bot_messages.user.last
       expect(transcription.reload.ct_bot_message_id).to eq(message.id)
       expect(transcription.ct_bot_conversation_id).to eq(new_conversation.id)

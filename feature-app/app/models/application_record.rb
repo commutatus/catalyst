@@ -1,5 +1,5 @@
 class ApplicationRecord < ActiveRecord::Base
-  include CmAdmin::PaperTrailAssociations
+  include Catalyst::PaperTrailAssociations
 
   primary_abstract_class
 end

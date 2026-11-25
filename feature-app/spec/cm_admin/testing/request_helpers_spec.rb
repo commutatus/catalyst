@@ -1,7 +1,7 @@
 require "rails_helper"
 require_relative "../../support/sandboxed_example_groups"
 
-RSpec.describe CmAdmin::Testing::RequestHelpers do
+RSpec.describe Catalyst::Testing::RequestHelpers do
   include SandboxedExampleGroups
 
   def results_of(group)
@@ -9,27 +9,27 @@ RSpec.describe CmAdmin::Testing::RequestHelpers do
     group.descendant_filtered_examples.map(&:execution_result)
   end
 
-  def collectors = Rails.error.instance_variable_get(:@subscribers).grep(CmAdmin::Testing::ErrorCollector)
+  def collectors = Rails.error.instance_variable_get(:@subscribers).grep(Catalyst::Testing::ErrorCollector)
 
   it "is included into request specs by the require" do
     result = run_sandboxed_example(type: :request) do
-      expect(self).to respond_to(:cm_admin_sign_in, :cm_admin_role, :cm_admin_path, :login_as)
+      expect(self).to respond_to(:catalyst_sign_in, :catalyst_role, :catalyst_path, :login_as)
     end
 
     expect(result.status).to eq(:passed)
   end
 
   it "is not included into other specs" do
-    result = run_sandboxed_example(type: :model) { expect(self).not_to respond_to(:cm_admin_sign_in) }
+    result = run_sandboxed_example(type: :model) { expect(self).not_to respond_to(:catalyst_sign_in) }
 
     expect(result.status).to eq(:passed)
   end
 
   it "can be included by hand" do
     group = sandboxed_group do
-      include CmAdmin::Testing::RequestHelpers
+      include Catalyst::Testing::RequestHelpers
 
-      it("has the helpers") { expect(self).to respond_to(:cm_admin_sign_in) }
+      it("has the helpers") { expect(self).to respond_to(:catalyst_sign_in) }
     end
 
     expect(results_of(group).map(&:status)).to eq([:passed])
@@ -37,11 +37,11 @@ RSpec.describe CmAdmin::Testing::RequestHelpers do
 
   describe "the error check" do
     it "fails an example in which cm-admin reported a rescued error" do
-      result = run_sandboxed_example(type: :request) { CmAdmin.report_error(StandardError.new("column blew up")) }
+      result = run_sandboxed_example(type: :request) { Catalyst.report_error(StandardError.new("column blew up")) }
 
       expect(result.status).to eq(:failed)
       expect(result.exception.message).to include(
-        "cm-admin rescued and reported an error", "StandardError: column blew up", "cm_admin_errors: :allow"
+        "cm-admin rescued and reported an error", "StandardError: column blew up", "catalyst_errors: :allow"
       )
     end
 
@@ -51,19 +51,19 @@ RSpec.describe CmAdmin::Testing::RequestHelpers do
       expect(result.status).to eq(:passed)
     end
 
-    it "is skipped for an example tagged cm_admin_errors: :allow" do
-      result = run_sandboxed_example(type: :request, cm_admin_errors: :allow) { CmAdmin.report_error(StandardError.new("expected")) }
+    it "is skipped for an example tagged catalyst_errors: :allow" do
+      result = run_sandboxed_example(type: :request, catalyst_errors: :allow) { Catalyst.report_error(StandardError.new("expected")) }
 
       expect(result.status).to eq(:passed)
     end
 
     it "is skipped for every example of a tagged group, and only for those" do
       group = sandboxed_group(type: :request) do
-        context "when an error is expected", cm_admin_errors: :allow do
-          it("allows it") { CmAdmin.report_error(StandardError.new("expected")) }
+        context "when an error is expected", catalyst_errors: :allow do
+          it("allows it") { Catalyst.report_error(StandardError.new("expected")) }
         end
 
-        it("still checks elsewhere") { CmAdmin.report_error(StandardError.new("unexpected")) }
+        it("still checks elsewhere") { Catalyst.report_error(StandardError.new("unexpected")) }
       end
 
       expect(results_of(group).map(&:status)).to contain_exactly(:passed, :failed)
@@ -71,7 +71,7 @@ RSpec.describe CmAdmin::Testing::RequestHelpers do
 
     it "stops collecting once the example is over, checked or not" do
       run_sandboxed_example(type: :request) {}
-      run_sandboxed_example(type: :request, cm_admin_errors: :allow) {}
+      run_sandboxed_example(type: :request, catalyst_errors: :allow) {}
 
       expect(collectors).to be_empty
     end
@@ -88,7 +88,7 @@ RSpec.describe CmAdmin::Testing::RequestHelpers do
 
     it "run once per example in nested groups" do
       started = []
-      allow(CmAdmin::Testing::ErrorCollector).to receive(:new).and_wrap_original do |original, **options|
+      allow(Catalyst::Testing::ErrorCollector).to receive(:new).and_wrap_original do |original, **options|
         original.call(**options).tap { |collector| started << collector }
       end
       group = sandboxed_group(type: :request) do
@@ -106,14 +106,14 @@ RSpec.describe CmAdmin::Testing::RequestHelpers do
 
     it "run once per example when a group also includes the module by hand" do
       started = []
-      allow(CmAdmin::Testing::ErrorCollector).to receive(:new).and_wrap_original do |original, **options|
+      allow(Catalyst::Testing::ErrorCollector).to receive(:new).and_wrap_original do |original, **options|
         original.call(**options).tap { |collector| started << collector }
       end
       group = sandboxed_group(type: :request) do
-        include CmAdmin::Testing::RequestHelpers
+        include Catalyst::Testing::RequestHelpers
 
         context "with a nested group" do
-          include CmAdmin::Testing::RequestHelpers
+          include Catalyst::Testing::RequestHelpers
 
           it("runs") {}
         end

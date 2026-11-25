@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Mcp::Tools::Models::AggregateTool do
+RSpec.describe Catalyst::Mcp::Tools::Models::AggregateTool do
   include_context "with open MCP access"
 
   def aggregate(**args)

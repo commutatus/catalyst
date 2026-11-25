@@ -1,12 +1,12 @@
 require "rails_helper"
 
-RSpec.describe CtBotArtifact, type: :model do
+RSpec.describe Catalyst::BotArtifact, type: :model do
   let(:conversation) { FactoryBot.create(:ct_bot_conversation) }
   let(:bot_message) { FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation) }
   let(:artifact) { FactoryBot.create(:ct_bot_artifact, ct_bot_message: bot_message) }
 
   before do
-    allow(CtBotReplyJob).to receive(:perform_later)
+    allow(Catalyst::BotReplyJob).to receive(:perform_later)
   end
 
   def question_id(artifact, index = 0) = artifact.questions[index]["id"]
@@ -72,7 +72,7 @@ RSpec.describe CtBotArtifact, type: :model do
 
   describe "#to_partial_path" do
     it "points to the chat widget partial for its kind" do
-      expect(artifact.to_partial_path).to eq("cm_admin/chat_widget/artifacts/question")
+      expect(artifact.to_partial_path).to eq("catalyst/chat_widget/artifacts/question")
     end
   end
 
@@ -92,7 +92,7 @@ RSpec.describe CtBotArtifact, type: :model do
     it "queues a bot reply for the posted user message" do
       artifact.answer!([{selected: ["Option A"]}])
 
-      expect(CtBotReplyJob).to have_received(:perform_later).with(conversation.id)
+      expect(Catalyst::BotReplyJob).to have_received(:perform_later).with(conversation.id)
     end
 
     it "returns false and keeps the artifact open when the answer is empty" do
@@ -246,7 +246,7 @@ RSpec.describe CtBotArtifact, type: :model do
     end
 
     it "points to the confirmation partial" do
-      expect(confirmation.to_partial_path).to eq("cm_admin/chat_widget/artifacts/confirmation")
+      expect(confirmation.to_partial_path).to eq("catalyst/chat_widget/artifacts/confirmation")
     end
 
     describe "#decide!" do
@@ -256,7 +256,7 @@ RSpec.describe CtBotArtifact, type: :model do
         expect(confirmation.reload).not_to be_open
         expect(confirmation).to be_approved
         expect(conversation.ct_bot_messages.user.last.content.to_plain_text).to eq("Confirmed")
-        expect(CtBotReplyJob).to have_received(:perform_later).with(conversation.id)
+        expect(Catalyst::BotReplyJob).to have_received(:perform_later).with(conversation.id)
       end
 
       it "records a cancellation and posts a Cancelled user message" do

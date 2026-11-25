@@ -1,13 +1,13 @@
 require "rails_helper"
 
-RSpec.describe "CmSupportTicket admin configuration", type: :request do
+RSpec.describe "Catalyst::SupportTicket admin configuration", type: :request do
   include Warden::Test::Helpers
 
   let(:bridge_only_actions) { %w[investigating waiting_for_info resolved done assignee_update tasks] }
   let(:bridge_only_filters) { %i[assignee_filter project_filter] }
   let(:bridge_only_columns) { %i[bridge_status assignee_names cm_admin_installation_installation_name] }
 
-  def cm_model = CmAdmin::Model.find_by(name: "CmSupportTicket")
+  def cm_model = Catalyst::Model.find_by(name: "Catalyst::SupportTicket")
 
   def action_names = cm_model.available_actions.map(&:name)
 
@@ -17,8 +17,8 @@ RSpec.describe "CmSupportTicket admin configuration", type: :request do
 
   # The concern's included block holds the cm_admin config; rerunning it rebuilds the registered model.
   def rebuild_cm_model
-    CmSupportTicket.class_eval(&CmAdmin::CmSupportTicket.instance_variable_get(:@_included_block))
-    CmAdmin.initialize_pending_model(CmSupportTicket)
+    Catalyst::SupportTicket.class_eval(&Catalyst::Admin::SupportTicket.instance_variable_get(:@_included_block))
+    Catalyst.initialize_pending_model(Catalyst::SupportTicket)
   end
 
   context "when the app is not the Bridge platform" do
@@ -31,10 +31,10 @@ RSpec.describe "CmSupportTicket admin configuration", type: :request do
 
     it "renders the index and show pages and has no tasks route" do
       cm_role = FactoryBot.create(:cm_role)
-      cm_role.update_permissions("CmSupportTicket" => %w[index show].index_with { {"is_checked" => "1", "scope_name" => "all"} })
+      cm_role.update_permissions("Catalyst::SupportTicket" => %w[index show].index_with { {"is_checked" => "1", "scope_name" => "all"} })
       cm_role.cm_permissions.reset
       login_as(FactoryBot.create(:user, cm_role:), scope: :user)
-      ticket = CmSupportTicket.new(name: "Export fails", description: "The CSV export times out")
+      ticket = Catalyst::SupportTicket.new(name: "Export fails", description: "The CSV export times out")
       ticket.save!(validate: false)
 
       get "/cm_admin/cm_support_tickets"
@@ -52,12 +52,12 @@ RSpec.describe "CmSupportTicket admin configuration", type: :request do
 
   context "when the app is the Bridge platform" do
     before do
-      allow(CmAdmin).to receive(:bridge_platform?).and_return(true)
+      allow(Catalyst).to receive(:bridge_platform?).and_return(true)
       rebuild_cm_model
     end
 
     after do
-      RSpec::Mocks.space.proxy_for(CmAdmin).reset
+      RSpec::Mocks.space.proxy_for(Catalyst).reset
       rebuild_cm_model
     end
 

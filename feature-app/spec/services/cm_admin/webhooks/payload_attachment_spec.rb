@@ -1,7 +1,7 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Webhooks::PayloadAttachment do
-  let(:event) { CmWebhookEvent.create!(event_type: "Open") }
+RSpec.describe Catalyst::Webhooks::PayloadAttachment do
+  let(:event) { Catalyst::WebhookEvent.create!(event_type: "Open") }
 
   it "attaches the payload as JSON" do
     described_class.call(event:, payload: {RecordType: "Open", MessageID: "msg-1"})

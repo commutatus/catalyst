@@ -9,7 +9,7 @@ RSpec.describe "MCP OAuth", type: :request do
   let(:resource) { "#{issuer}/mcp" }
   let(:redirect_uri) { "https://claude.ai/api/mcp/auth_callback" }
   let(:user) { FactoryBot.create(:admin_user) }
-  let(:client) { CmOauthClient.create!(client_name: "Claude", redirect_uris: [redirect_uri]) }
+  let(:client) { Catalyst::OauthClient.create!(client_name: "Claude", redirect_uris: [redirect_uri]) }
   let(:code_verifier) { SecureRandom.urlsafe_base64(48) }
   let(:code_challenge) { Base64.urlsafe_encode64(Digest::SHA256.digest(code_verifier), padding: false) }
   let(:authorize_params) do
@@ -94,7 +94,7 @@ RSpec.describe "MCP OAuth", type: :request do
       expect(response).to have_http_status(:created)
       expect(response.parsed_body).to include("client_name" => "Claude", "redirect_uris" => [redirect_uri],
         "token_endpoint_auth_method" => "none")
-      expect(CmOauthClient.find_by(client_id: response.parsed_body["client_id"])).to be_present
+      expect(Catalyst::OauthClient.find_by(client_id: response.parsed_body["client_id"])).to be_present
     end
 
     it "rejects non-https, non-loopback redirect URIs" do
@@ -152,7 +152,7 @@ RSpec.describe "MCP OAuth", type: :request do
       post "/cm_admin/oauth/authorize", params: authorize_params.merge(decision: "approve")
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(CmOauthGrant.count).to eq(0)
+      expect(Catalyst::OauthGrant.count).to eq(0)
     ensure
       ActionController::Base.allow_forgery_protection = allow_forgery_protection
     end
@@ -210,7 +210,7 @@ RSpec.describe "MCP OAuth", type: :request do
 
     it "rejects an expired code" do
       code = authorize_and_get_code
-      travel CmOauthGrant::CODE_TTL + 1.second
+      travel Catalyst::OauthGrant::CODE_TTL + 1.second
 
       exchange_code(code)
 
@@ -262,7 +262,7 @@ RSpec.describe "MCP OAuth", type: :request do
   it "rejects an expired access token" do
     exchange_code(authorize_and_get_code)
     access_token = response.parsed_body["access_token"]
-    travel CmOauthToken::ACCESS_TOKEN_TTL + 1.second
+    travel Catalyst::OauthToken::ACCESS_TOKEN_TTL + 1.second
 
     mcp_request(access_token)
 
@@ -305,7 +305,7 @@ RSpec.describe "MCP OAuth", type: :request do
         params: {grant_type: "refresh_token", refresh_token:, client_id: client.client_id}
 
       expect(response.parsed_body["error"]).to eq("invalid_grant")
-      expect(CmOauthToken.live).to be_empty
+      expect(Catalyst::OauthToken.live).to be_empty
     end
 
     it "refuses to exchange an authorization code" do
@@ -315,18 +315,18 @@ RSpec.describe "MCP OAuth", type: :request do
       exchange_code(code)
 
       expect(response.parsed_body["error"]).to eq("invalid_grant")
-      expect(CmOauthToken.count).to eq(0)
+      expect(Catalyst::OauthToken.count).to eq(0)
     end
   end
 
   it "deletes the user's grants and tokens when the user is destroyed" do
     exchange_code(authorize_and_get_code)
 
-    expect { user.destroy! }.to change(CmOauthGrant, :count).by(-1).and change(CmOauthToken, :count).by(-1)
+    expect { user.destroy! }.to change(Catalyst::OauthGrant, :count).by(-1).and change(Catalyst::OauthToken, :count).by(-1)
   end
 
   it "keeps accepting personal access tokens" do
-    mcp_request(ApiToken.create!(user:, name: "PAT", token_type: :pat).token)
+    mcp_request(Catalyst::ApiToken.create!(user:, name: "PAT", token_type: :pat).token)
 
     expect(response).to have_http_status(:ok)
   end
