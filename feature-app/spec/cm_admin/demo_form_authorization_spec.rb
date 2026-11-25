@@ -26,12 +26,12 @@ RSpec.describe "DemoForm authorization", type: :request do
     it "creates a record" do
       attributes = FactoryBot.attributes_for(:demo_form, user_id: owner.id)
 
-      expect { post cm_admin_path(DemoForm, :create), params: { step: 7, demo_form: attributes } }.to change(DemoForm, :count).by(1)
+      expect { post cm_admin_path(DemoForm, :create), params: {step: 7, demo_form: attributes} }.to change(DemoForm, :count).by(1)
       expect(response).to have_http_status(:found)
     end
 
     it "updates the record" do
-      patch cm_admin_path(DemoForm, :update, demo_form), params: { step: 7, demo_form: { name: "Updated Name" } }
+      patch cm_admin_path(DemoForm, :update, demo_form), params: {step: 7, demo_form: {name: "Updated Name"}}
 
       expect(response).to have_http_status(:found)
       expect(demo_form.reload.name).to eq("Updated Name")
@@ -76,7 +76,7 @@ RSpec.describe "DemoForm authorization", type: :request do
       it "denies access to update" do
         patch :update, params: default_params.merge(
           id: demo_form.id,
-          demo_form: { name: "Updated Name" }
+          demo_form: {name: "Updated Name"}
         )
         expect(response).to redirect_to("/cm_admin/access-denied")
       end
@@ -124,7 +124,7 @@ RSpec.describe "DemoForm authorization", type: :request do
       it "denies access to update" do
         patch :update, params: default_params.merge(
           id: demo_form.id,
-          demo_form: { name: "Updated Name" }
+          demo_form: {name: "Updated Name"}
         )
         expect(response).to redirect_to("/cm_admin/access-denied")
       end
@@ -176,7 +176,7 @@ RSpec.describe "DemoForm authorization", type: :request do
         patch :update, params: default_params.merge(
           id: demo_form.id,
           step: 8,
-          demo_form: { name: "Updated Name" }
+          demo_form: {name: "Updated Name"}
         )
         expect(response).to have_http_status(:found)
         expect(demo_form.reload.name).to eq("Updated Name")
@@ -229,7 +229,7 @@ RSpec.describe "DemoForm authorization", type: :request do
         patch :update, params: default_params.merge(
           id: demo_form.id,
           step: 8,
-          demo_form: { name: "Admin Updated" }
+          demo_form: {name: "Admin Updated"}
         )
         expect(response).to have_http_status(:found)
         expect(demo_form.reload.name).to eq("Admin Updated")
