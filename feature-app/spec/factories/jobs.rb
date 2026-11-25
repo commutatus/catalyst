@@ -16,10 +16,16 @@ FactoryBot.define do
   factory :job_question do
     association :job
     question { "#{Faker::Lorem.sentence}?" }
+    question_type { "text" }
     is_required { true }
 
     trait :optional do
       is_required { false }
+    end
+
+    trait :rating do
+      question_type { "rating" }
+      rating_scale { 5 }
     end
   end
 

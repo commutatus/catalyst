@@ -59,6 +59,14 @@ module CmAdmin
           cm_section "Questions" do
             nested_form_field :job_questions, submit_text: "+ Add Question" do
               form_field :question, input_type: :string
+              form_field :question_type, input_type: :single_select, label: "Type",
+                collection: [["Text", "text"], ["Rating", "rating"]],
+                html_attrs: {data: {action: "change->fields#show",
+                                    cm_visible_id: "rating_scale",
+                                    cm_toggle_value: "rating"}}
+              form_field :rating_scale, input_type: :integer, label: "Rating Scale",
+                helper_text: "Highest rating value applicants can pick, e.g. 5",
+                html_attrs: {data: {fields_target: "cmVisible"}}
               form_field :is_required, input_type: :check_box
             end
           end
@@ -74,6 +82,14 @@ module CmAdmin
           cm_section "Questions" do
             nested_form_field :job_questions, submit_text: "+ Add Question" do
               form_field :question, input_type: :string
+              form_field :question_type, input_type: :single_select, label: "Type",
+                collection: [["Text", "text"], ["Rating", "rating"]],
+                html_attrs: {data: {action: "change->fields#show",
+                                    cm_visible_id: "rating_scale",
+                                    cm_toggle_value: "rating"}}
+              form_field :rating_scale, input_type: :integer, label: "Rating Scale",
+                helper_text: "Highest rating value applicants can pick, e.g. 5",
+                html_attrs: {data: {fields_target: "cmVisible"}}
               form_field :is_required, input_type: :check_box
             end
           end

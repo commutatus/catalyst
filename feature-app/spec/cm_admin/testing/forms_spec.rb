@@ -68,7 +68,7 @@ RSpec.describe "cm-admin form helpers", type: :request do
 
       it "raises on an attribute that is not a field of the nested form" do
         expect { cm_admin_create(Job, title: "x", job_questions: [{position: 1}]) }.to raise_error(
-          ArgumentError, "Job has no cm_admin form field in :job_questions on :new :position. Declared: :is_required, :question"
+          ArgumentError, "Job has no cm_admin form field in :job_questions on :new :position. Declared: :is_required, :question, :question_type, :rating_scale"
         )
       end
 
