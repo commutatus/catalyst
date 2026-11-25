@@ -91,9 +91,9 @@ RSpec.describe "Row Actions - Lazy Load", type: :system do
     end
 
     it "renders no actions message when the user lacks permissions" do
-      viewer_role = CmRole.create!(name: "Viewer #{SecureRandom.hex(4)}")
+      viewer_role = Catalyst::Role.create!(name: "Viewer #{SecureRandom.hex(4)}")
       %w[index show].each do |action|
-        CmPermission.create!(cm_role_id: viewer_role.id, ar_model_name: "DemoForm",
+        Catalyst::Permission.create!(cm_role_id: viewer_role.id, ar_model_name: "DemoForm",
           action_name: action, scope_name: "all")
       end
       viewer_user = FactoryBot.create(:user, cm_role: viewer_role)

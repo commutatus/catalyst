@@ -1,9 +1,9 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::ViewHelpers::WidgetHelper do
+RSpec.describe Catalyst::ViewHelpers::WidgetHelper do
   let(:helper) do
     Class.new do
-      include CmAdmin::ViewHelpers::WidgetHelper
+      include Catalyst::ViewHelpers::WidgetHelper
 
       attr_accessor :params
       attr_reader :rendered
@@ -14,7 +14,7 @@ RSpec.describe CmAdmin::ViewHelpers::WidgetHelper do
     end.new
   end
   let(:table_widget) do
-    double(sort_columns: [CmAdmin::Models::Sort.new(column: "created_at")])
+    double(sort_columns: [Catalyst::Models::Sort.new(column: "created_at")])
   end
 
   describe "#render_metric" do
@@ -31,7 +31,7 @@ RSpec.describe CmAdmin::ViewHelpers::WidgetHelper do
     end
 
     it "builds a metric card from a hash with a value" do
-      expect(rendered_component({value: 5, previous: 3})).to be_a(CmAdmin::UI::MetricCard::Component)
+      expect(rendered_component({value: 5, previous: 3})).to be_a(Catalyst::UI::MetricCard::Component)
     end
 
     it "renders a data hash with no :value key instead of raising" do

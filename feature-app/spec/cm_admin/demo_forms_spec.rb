@@ -100,7 +100,7 @@ RSpec.describe "DemoForms", type: :system do
     end
 
     expect(page).to have_current_path("/cm_admin/demo_forms")
-    expect(CtFormDraft.for_owner(user).count).to eq(0)
+    expect(Catalyst::FormDraft.for_owner(user).count).to eq(0)
   end
 
   describe "form field behaviors" do

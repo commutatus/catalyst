@@ -1,7 +1,7 @@
 require "rails_helper"
-require "cm_admin/testing"
+require "catalyst/testing"
 
-RSpec.describe CmAdmin::Testing::DslVerifier do
+RSpec.describe Catalyst::Testing::DslVerifier do
   let(:ar_model) do
     Class.new(BlogPost) do
       scope :published_between, ->(from, to) { where(published_at: from..to) }
@@ -14,7 +14,7 @@ RSpec.describe CmAdmin::Testing::DslVerifier do
   end
 
   def issues_for(**, &block)
-    CmAdmin::Testing.verify(CmAdmin::Model.new(ar_model, &block), **).map(&:to_s)
+    Catalyst::Testing.verify(Catalyst::Model.new(ar_model, &block), **).map(&:to_s)
   end
 
   it "reports nothing for a definition that only names things that exist" do

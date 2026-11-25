@@ -1,32 +1,32 @@
 require "rails_helper"
 
 RSpec.describe "action.cm_admin notifications", type: :request do
-  let(:user) { cm_admin_sign_in }
+  let(:user) { catalyst_sign_in }
   let!(:draft_form) { FactoryBot.create(:demo_form, status: :draft, user:) }
   let!(:rejected_form) { FactoryBot.create(:demo_form, status: :rejected, user:) }
   let(:events) { [] }
 
   around do |example|
-    subscriber = ActiveSupport::Notifications.subscribe(CmAdmin::ACTION_NOTIFICATION) { |*, payload| events << payload }
+    subscriber = ActiveSupport::Notifications.subscribe(Catalyst::ACTION_NOTIFICATION) { |*, payload| events << payload }
     example.run
   ensure
     ActiveSupport::Notifications.unsubscribe(subscriber)
   end
 
   it "is named action.cm_admin" do
-    expect(CmAdmin::ACTION_NOTIFICATION).to eq("action.cm_admin")
+    expect(Catalyst::ACTION_NOTIFICATION).to eq("action.catalyst")
   end
 
   describe "custom actions" do
     it "reports the record a successful action returned" do
-      patch cm_admin_path(DemoForm, :approve, draft_form)
+      patch catalyst_path(DemoForm, :approve, draft_form)
 
       expect(events).to eq([{model: "DemoForm", action: "approve", action_type: "custom",
                              succeeded_ids: [draft_form.id], failed_ids: [], errors: []}])
     end
 
     it "reports the message of an exception the action rescued" do
-      post cm_admin_path(DemoForm, :quick_edit, draft_form), params: {demo_form: {name: "Renamed", status: "bogus"}}
+      post catalyst_path(DemoForm, :quick_edit, draft_form), params: {demo_form: {name: "Renamed", status: "bogus"}}
 
       expect(events).to eq([{model: "DemoForm", action: "quick_edit", action_type: "custom", succeeded_ids: [],
                              failed_ids: [draft_form.id], errors: [{ids: [draft_form.id], message: "'bogus' is not a valid status"}]}])
@@ -35,7 +35,7 @@ RSpec.describe "action.cm_admin notifications", type: :request do
     it "reports the validation errors of the record the action returned" do
       blog_post = FactoryBot.create(:blog_post)
 
-      post cm_admin_path(BlogPost, :retitle_update, blog_post), params: {blog_post: {title: ""}}
+      post catalyst_path(BlogPost, :retitle_update, blog_post), params: {blog_post: {title: ""}}
 
       expect(events).to eq([{model: "BlogPost", action: "retitle_update", action_type: "custom", succeeded_ids: [],
                              failed_ids: [blog_post.id], errors: [{ids: [blog_post.id], message: "Title can't be blank"}]}])
@@ -43,24 +43,24 @@ RSpec.describe "action.cm_admin notifications", type: :request do
 
     # export_all returns a relation, which has no #errors, so the engine rescues a NoMethodError.
     it "reports a failing collection action without record ids" do
-      get cm_admin_path(DemoForm, :export_all)
+      get catalyst_path(DemoForm, :export_all)
 
       expect(events.sole).to include(model: "DemoForm", action: "export_all", succeeded_ids: [], failed_ids: [])
       expect(events.sole[:errors]).to contain_exactly({ids: [], message: a_string_including("undefined method 'errors'")})
     end
 
     it "does not report pages, tabs or denied requests" do
-      get cm_admin_path(DemoForm, :detailed_view_page, draft_form)
-      get cm_admin_path(DemoForm, :constant_maps, draft_form)
-      cm_admin_sign_in(role: cm_admin_role)
-      patch cm_admin_path(DemoForm, :approve, draft_form)
+      get catalyst_path(DemoForm, :detailed_view_page, draft_form)
+      get catalyst_path(DemoForm, :constant_maps, draft_form)
+      catalyst_sign_in(role: catalyst_role)
+      patch catalyst_path(DemoForm, :approve, draft_form)
 
       expect(events).to be_empty
       expect(draft_form.reload).to be_draft
     end
 
     it "leaves the response as it was" do
-      patch cm_admin_path(DemoForm, :approve, draft_form), headers: {"Referer" => "/cm_admin/demo_forms"}
+      patch catalyst_path(DemoForm, :approve, draft_form), headers: {"Referer" => "/cm_admin/demo_forms"}
 
       expect(response).to redirect_to("/cm_admin/demo_forms#row-#{draft_form.id}")
       expect(flash[:success]).to include("Approve was successful")
@@ -69,7 +69,7 @@ RSpec.describe "action.cm_admin notifications", type: :request do
 
   describe "bulk actions" do
     def run_bulk(action, records, **params)
-      post cm_admin_path(DemoForm, action), params: {selected_ids: records.map(&:id).join(","), **params},
+      post catalyst_path(DemoForm, action), params: {selected_ids: records.map(&:id).join(","), **params},
         headers: {"Referer" => "/cm_admin/demo_forms"}
     end
 
@@ -91,7 +91,7 @@ RSpec.describe "action.cm_admin notifications", type: :request do
 
     it "reports one error for all records when a bulk-mode action fails" do
       allow(DemoForm).to receive(:where).and_call_original
-      action = CmAdmin::Model.find_by(name: "DemoForm").find_action(:bulk_approve)
+      action = Catalyst::Model.find_by(name: "DemoForm").find_action(:bulk_approve)
       allow(action).to receive_messages(execution_mode: :bulk, code_block: ->(_ids) { raise "batch exploded" })
 
       run_bulk(:bulk_approve, [draft_form, rejected_form])
@@ -111,7 +111,7 @@ RSpec.describe "action.cm_admin notifications", type: :request do
   end
 end
 
-RSpec.describe CmAdmin::Model do
+RSpec.describe Catalyst::Model do
   let(:cm_model) { described_class.find_by(name: "DemoForm") }
 
   describe "#find_action" do

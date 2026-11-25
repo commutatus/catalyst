@@ -1,12 +1,12 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Model, "request-scoped state" do
+RSpec.describe Catalyst::Model, "request-scoped state" do
   let(:cm_model) { described_class.find_by(name: "DemoForm") }
   let(:other_model) { described_class.find_by(name: "BlogPost") }
-  let(:index_action) { CmAdmin::Models::Action.find_by(cm_model, name: "index") }
-  let(:show_action) { CmAdmin::Models::Action.find_by(cm_model, name: "show") }
+  let(:index_action) { Catalyst::Models::Action.find_by(cm_model, name: "index") }
+  let(:show_action) { Catalyst::Models::Action.find_by(cm_model, name: "show") }
 
-  after { CmCurrent.reset }
+  after { Catalyst::Current.reset }
 
   it "keeps params and current_action separate per thread on the same model" do
     first_set = Queue.new
@@ -41,14 +41,14 @@ RSpec.describe CmAdmin::Model, "request-scoped state" do
     cm_model.params = {id: "1"}
     cm_model.current_action = index_action
 
-    CmCurrent.reset
+    Catalyst::Current.reset
 
     expect(cm_model.params).to be_nil
     expect(cm_model.current_action).to be_nil
   end
 
   it "lets action code blocks read the params of the current request" do
-    action = cm_model.available_actions.find { |a| a.is_a?(CmAdmin::Models::CustomAction) && a.code_block }
+    action = cm_model.available_actions.find { |a| a.is_a?(Catalyst::Models::CustomAction) && a.code_block }
     reader = cm_model.instance_exec { -> { params } }
 
     cm_model.params = {id: "42"}

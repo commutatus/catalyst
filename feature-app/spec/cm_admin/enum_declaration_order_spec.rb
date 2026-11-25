@@ -1,15 +1,15 @@
 require "rails_helper"
 
 RSpec.describe "cm_admin block evaluation order" do
-  after { CmAdmin::Model.delete_entity("EnumAfterConcernForm") }
+  after { Catalyst::Model.delete_entity("EnumAfterConcernForm") }
 
   it "sees enums declared after the cm_admin block" do
     model = Class.new(ApplicationRecord) do
       self.table_name = "demo_forms"
 
-      cm_admin do
+      catalyst do
         actions only: %i[index]
-        cm_index do
+        index do
           column :status
         end
       end
@@ -17,9 +17,9 @@ RSpec.describe "cm_admin block evaluation order" do
       enum :status, {draft: 0, published: 1}
     end
     stub_const("EnumAfterConcernForm", model)
-    CmAdmin.initialize_pending_model(model)
+    Catalyst.initialize_pending_model(model)
 
-    cm_model = CmAdmin::Model.find_by(name: "EnumAfterConcernForm")
+    cm_model = Catalyst::Model.find_by(name: "EnumAfterConcernForm")
     index_action = cm_model.available_actions.find { |action| action.name.to_s == "index" }
     status_filter = index_action.filters.find { |filter| filter.db_column_name.to_s == "status" }
 

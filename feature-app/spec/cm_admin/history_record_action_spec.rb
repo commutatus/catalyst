@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Actions::History do
+RSpec.describe Catalyst::Actions::History do
   describe "#call" do
     let(:user) { double("user") }
     let(:record) { double("record") }
@@ -10,8 +10,8 @@ RSpec.describe CmAdmin::Actions::History do
 
     before do
       allow(Current).to receive(:user).and_return(user)
-      allow(scope_class).to receive(:new).with(user, CtFileExport).and_return(policy_scope)
-      stub_const("CmAdmin::CtFileExportPolicyShowScope", scope_class)
+      allow(scope_class).to receive(:new).with(user, Catalyst::FileExport).and_return(policy_scope)
+      stub_const("Catalyst::CtFileExportPolicyShowScope", scope_class)
     end
 
     it "fetches the requested record through the show policy scope" do
@@ -21,7 +21,7 @@ RSpec.describe CmAdmin::Actions::History do
     end
 
     it "uses the current user and model when resolving the policy scope" do
-      expect(scope_class).to receive(:new).with(user, CtFileExport).and_return(policy_scope)
+      expect(scope_class).to receive(:new).with(user, Catalyst::FileExport).and_return(policy_scope)
       allow(scoped_model).to receive(:find).with("42").and_return(record)
 
       build_service(id: "42").call
@@ -35,7 +35,7 @@ RSpec.describe CmAdmin::Actions::History do
 
     def build_service(id:)
       controller = Object.new
-      controller.instance_variable_set(:@model, double(name: "CtFileExport"))
+      controller.instance_variable_set(:@model, double(name: "Catalyst::FileExport"))
       service = described_class.new(action: double(name: "history"), ar_model: nil, params: {id:}, controller:)
       allow(service).to receive(:prepare_resource) { |ar_object| controller.instance_variable_set(:@ar_object, ar_object) }
       service

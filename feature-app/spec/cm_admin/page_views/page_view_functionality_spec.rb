@@ -23,7 +23,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
   end
 
   def create_default_view(owner: user, **attributes)
-    CtPageView.create!(
+    Catalyst::PageView.create!(
       owner: owner,
       name: "My View",
       ar_model_name: "DemoForm",
@@ -163,12 +163,12 @@ RSpec.describe "Page Views - Functionality", type: :system do
       within("thead") do
         expect(page).not_to have_content("STATUS")
       end
-      expect(CtPageView.where(owner: user)).to be_empty
+      expect(Catalyst::PageView.where(owner: user)).to be_empty
     end
   end
 
   describe "Saving a View" do
-    it "creates a CtPageView with the applied column configuration" do
+    it "creates a Catalyst::PageView with the applied column configuration" do
       visit "/cm_admin/demo_forms"
       open_manage_columns
 
@@ -187,7 +187,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
 
       expect(page).to have_css(".ct-page-view-button__name", text: "Without status")
 
-      ct_page_view = CtPageView.find_by(owner: user, ar_model_name: "DemoForm")
+      ct_page_view = Catalyst::PageView.find_by(owner: user, ar_model_name: "DemoForm")
       expect(ct_page_view).to be_present
       expect(ct_page_view.name).to eq("Without status")
       expect(ct_page_view.hidden_columns).to include("status")
@@ -342,7 +342,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
       find(".ct-page-view-button__clear").click
 
       expect(page).to have_current_path(/clear_ct_page_view=true/)
-      expect(CtPageView.exists?(ct_page_view.id)).to be(true)
+      expect(Catalyst::PageView.exists?(ct_page_view.id)).to be(true)
     end
   end
 

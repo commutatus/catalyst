@@ -1,11 +1,11 @@
 require "rails_helper"
 
-RSpec.describe CtBotTranscription, type: :model do
+RSpec.describe Catalyst::BotTranscription, type: :model do
   let(:user) { FactoryBot.create(:user) }
 
   before do
-    allow(CtBotTranscriptionJob).to receive(:perform_later)
-    allow(CtBotReplyJob).to receive(:perform_later)
+    allow(Catalyst::BotTranscriptionJob).to receive(:perform_later)
+    allow(Catalyst::BotReplyJob).to receive(:perform_later)
   end
 
   describe "validations" do
@@ -40,7 +40,7 @@ RSpec.describe CtBotTranscription, type: :model do
 
     it "rejects audio larger than the size limit" do
       transcription = FactoryBot.build(:ct_bot_transcription, user:)
-      transcription.audio.attach(io: StringIO.new("x" * (CtBotTranscription::MAX_AUDIO_SIZE + 1)),
+      transcription.audio.attach(io: StringIO.new("x" * (Catalyst::BotTranscription::MAX_AUDIO_SIZE + 1)),
         filename: "too_big.webm", content_type: "audio/webm")
 
       expect(transcription).not_to be_valid
@@ -52,7 +52,7 @@ RSpec.describe CtBotTranscription, type: :model do
     it "enqueues the transcription job on create" do
       transcription = FactoryBot.create(:ct_bot_transcription, user:)
 
-      expect(CtBotTranscriptionJob).to have_received(:perform_later).with(transcription.id)
+      expect(Catalyst::BotTranscriptionJob).to have_received(:perform_later).with(transcription.id)
     end
 
     it "sets completed_at when saved as a non-pending transcription" do
@@ -83,8 +83,8 @@ RSpec.describe CtBotTranscription, type: :model do
       it "returns only the current user's transcriptions" do
         allow(Current).to receive(:user).and_return(user)
 
-        expect(CtBotTranscription.only_current_user).to include(own_transcription)
-        expect(CtBotTranscription.only_current_user).not_to include(other_transcription)
+        expect(Catalyst::BotTranscription.only_current_user).to include(own_transcription)
+        expect(Catalyst::BotTranscription.only_current_user).not_to include(other_transcription)
       end
     end
   end
@@ -93,9 +93,9 @@ RSpec.describe CtBotTranscription, type: :model do
     it "sums the usage ledger and refreshes the conversation total" do
       conversation = FactoryBot.create(:ct_bot_conversation, user:)
       transcription = FactoryBot.create(:ct_bot_transcription, user:, ct_bot_conversation: conversation)
-      RubyLlmUsage.create!(owner: transcription, operation: "transcription", provider: "openrouter",
+      Catalyst::RubyLlmUsage.create!(owner: transcription, operation: "transcription", provider: "openrouter",
         model: "test", status: "succeeded", total_cost: 1.5)
-      RubyLlmUsage.create!(owner: transcription, operation: "transcription", provider: "openrouter",
+      Catalyst::RubyLlmUsage.create!(owner: transcription, operation: "transcription", provider: "openrouter",
         model: "test", status: "succeeded", total_cost: 0.5)
 
       expect(transcription.reload.total_cost_cents).to eq(200)
@@ -104,7 +104,7 @@ RSpec.describe CtBotTranscription, type: :model do
 
     it "does not fail without a conversation" do
       transcription = FactoryBot.create(:ct_bot_transcription, user:)
-      RubyLlmUsage.create!(owner: transcription, operation: "transcription", provider: "openrouter",
+      Catalyst::RubyLlmUsage.create!(owner: transcription, operation: "transcription", provider: "openrouter",
         model: "test", status: "succeeded", total_cost: 1.5)
 
       expect(transcription.reload.total_cost_cents).to eq(150)

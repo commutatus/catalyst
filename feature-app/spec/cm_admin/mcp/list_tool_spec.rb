@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Mcp::Tools::Models::ListTool do
+RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
   include_context "with open MCP access"
 
   def list(**args)

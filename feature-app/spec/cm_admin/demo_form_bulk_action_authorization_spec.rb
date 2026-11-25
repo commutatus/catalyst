@@ -1,10 +1,10 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::DemoFormController, type: :controller do
+RSpec.describe Catalyst::DemoFormController, type: :controller do
   include Devise::Test::ControllerHelpers
 
-  let(:default_params) { {use_route: "cm_admin/demo_forms"} }
-  let(:access_denied_path) { "#{CmAdmin::Engine.mount_path}/access-denied" }
+  let(:default_params) { {use_route: "catalyst/demo_forms"} }
+  let(:access_denied_path) { "#{Catalyst::Engine.mount_path}/access-denied" }
   let(:bulk_action_names) { %w[bulk_publish_with_banner bulk_approve bulk_status_update bulk_delete] }
 
   let(:owner) { FactoryBot.create(:admin_user) }
@@ -14,12 +14,12 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
   def user_with_permissions(*action_names)
     role = FactoryBot.create(:cm_role)
     action_names.each do |action_name|
-      CmPermission.create!(cm_role: role, ar_model_name: "DemoForm", action_name:, scope_name: "all")
+      Catalyst::Permission.create!(cm_role: role, ar_model_name: "DemoForm", action_name:, scope_name: "all")
     end
     FactoryBot.create(:user, cm_role: role)
   end
 
-  def bulk_action(name) = CmAdmin::Models::Action.find_by(CmAdmin::Model.find_by(name: "DemoForm"), name:)
+  def bulk_action(name) = Catalyst::Models::Action.find_by(Catalyst::Model.find_by(name: "DemoForm"), name:)
 
   # Replaces the action's block with a spy, so a denied request is checked even for blocks that don't change records.
   def spy_on_block(name)

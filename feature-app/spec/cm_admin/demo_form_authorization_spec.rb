@@ -2,26 +2,26 @@ require "rails_helper"
 
 RSpec.describe "DemoForm authorization", type: :request do
   context "when the role has no permissions" do
-    it_behaves_like "cm_admin access", DemoForm, allowed: []
+    it_behaves_like "catalyst access", DemoForm, allowed: []
   end
 
   context "when the role is read-only" do
-    it_behaves_like "cm_admin access", DemoForm, allowed: %i[index show]
+    it_behaves_like "catalyst access", DemoForm, allowed: %i[index show]
   end
 
   context "when the role can edit but not destroy" do
-    it_behaves_like "cm_admin access", DemoForm, allowed: %i[index show new edit]
+    it_behaves_like "catalyst access", DemoForm, allowed: %i[index show new edit]
   end
 
   context "when the role has every permission" do
-    it_behaves_like "cm_admin access", DemoForm, allowed: :all
+    it_behaves_like "catalyst access", DemoForm, allowed: :all
   end
 
   describe "what an allowed request does" do
     let(:owner) { FactoryBot.create(:user) }
     let!(:demo_form) { FactoryBot.create(:demo_form, user: owner) }
 
-    before { cm_admin_sign_in(role: cm_admin_role(DemoForm => %i[index show new edit destroy])) }
+    before { catalyst_sign_in(role: catalyst_role(DemoForm => %i[index show new edit destroy])) }
 
     it "creates a record" do
       attributes = FactoryBot.attributes_for(:demo_form, user_id: owner.id).slice(:name, :age, :user_id)
@@ -40,7 +40,7 @@ RSpec.describe "DemoForm authorization", type: :request do
     end
 
     it "destroys the record" do
-      expect { delete cm_admin_path(DemoForm, :destroy, demo_form) }.to change(DemoForm, :count).by(-1)
+      expect { delete catalyst_path(DemoForm, :destroy, demo_form) }.to change(DemoForm, :count).by(-1)
     end
   end
 
@@ -51,14 +51,14 @@ RSpec.describe "DemoForm authorization", type: :request do
 
     before do
       allow(DemoForm).to receive(:published).and_return(DemoForm.where(status: "published"))
-      # DemoForm declares no policy_scopes, so cm_admin_role rightly refuses :published; the permission is written directly.
-      role = cm_admin_role
-      CmPermission.create!(cm_role: role, ar_model_name: "DemoForm", action_name: "index", scope_name: "published")
-      cm_admin_sign_in(role:)
+      # DemoForm declares no policy_scopes, so catalyst_role rightly refuses :published; the permission is written directly.
+      role = catalyst_role
+      Catalyst::Permission.create!(cm_role: role, ar_model_name: "DemoForm", action_name: "index", scope_name: "published")
+      catalyst_sign_in(role:)
     end
 
     it "lists only the records in the permission scope" do
-      index = cm_admin_index(DemoForm)
+      index = catalyst_index(DemoForm)
 
       expect(index).to include_records(published_forms)
       expect(index).not_to include_records(draft_forms)

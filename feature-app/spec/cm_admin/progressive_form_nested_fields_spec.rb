@@ -1,19 +1,19 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::DemoFormController, type: :controller do
+RSpec.describe Catalyst::DemoFormController, type: :controller do
   include Devise::Test::ControllerHelpers
 
-  let(:default_params) { {use_route: "cm_admin/demo_forms"} }
+  let(:default_params) { {use_route: "catalyst/demo_forms"} }
   let(:user) { FactoryBot.create(:admin_user) }
   let!(:constant) { FactoryBot.create(:constant) }
 
   before do
-    allow_any_instance_of(CmRole).to receive(:update_trackable_column)
+    allow_any_instance_of(Catalyst::Role).to receive(:update_trackable_column)
     sign_in user
   end
 
   def current_draft
-    CtFormDraft.for_owner(user).order(:created_at).last
+    Catalyst::FormDraft.for_owner(user).order(:created_at).last
   end
 
   describe "nested form fields on a progressive step" do
@@ -86,20 +86,20 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
 
       get :new, params: default_params
 
-      expect(CtFormDraft.exists?(draft.id)).to be(false)
+      expect(Catalyst::FormDraft.exists?(draft.id)).to be(false)
       expect(assigns(:ar_object).name).to be_nil
     end
   end
 
   describe "wizard DSL" do
-    let(:action) { CmAdmin::Models::Action.find_by(CmAdmin::Model.find_by(name: "DemoForm"), name: "new") }
+    let(:action) { Catalyst::Models::Action.find_by(Catalyst::Model.find_by(name: "DemoForm"), name: "new") }
 
     it "declares the nested field inside the Constants step" do
       step = action.steps.find { |s| s.name == "Constants" }
       expect(step).to be_present
 
       nested = step.entities.first.section_fields.map { |f| f[:object] }
-        .find { |f| f.is_a?(CmAdmin::Models::NestedField) }
+        .find { |f| f.is_a?(Catalyst::Models::NestedField) }
       expect(nested.field_name).to eq(:constant_maps)
       expect(nested.fields.map(&:field_name)).to include(:constant_id)
     end

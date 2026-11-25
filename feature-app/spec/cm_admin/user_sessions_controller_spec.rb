@@ -9,8 +9,8 @@ RSpec.describe Users::SessionsController, type: :controller do
 
   before do
     request.env["devise.mapping"] = Devise.mappings[:user]
-    allow(CmAdmin).to receive(:send_email)
-    allow(CmAdmin.config).to receive(:auth_method).and_return(:password)
+    allow(Catalyst).to receive(:send_email)
+    allow(Catalyst.config).to receive(:auth_method).and_return(:password)
   end
 
   describe "POST #validate_credentials" do
@@ -32,7 +32,7 @@ RSpec.describe Users::SessionsController, type: :controller do
 
     context "with OTP authentication enabled" do
       before do
-        allow(CmAdmin.config).to receive(:auth_method).and_return(:otp)
+        allow(Catalyst.config).to receive(:auth_method).and_return(:otp)
       end
 
       it "signs in a user with a valid active OTP" do
@@ -72,13 +72,13 @@ RSpec.describe Users::SessionsController, type: :controller do
 
       expect(response).to have_http_status(:found)
       expect(flash[:alert]).to eq("User not found.")
-      expect(OtpRequest.count).to eq(0)
+      expect(Catalyst::OtpRequest.count).to eq(0)
     end
 
     it "creates and reports a new OTP for a known account" do
       expect do
         get :resend_otp, params: {identifier: user.email}
-      end.to change(OtpRequest, :count).by(1)
+      end.to change(Catalyst::OtpRequest, :count).by(1)
 
       expect(flash[:success]).to eq("OTP has been resent.")
       expect(user.otp_requests.last).to be_created
@@ -88,7 +88,7 @@ RSpec.describe Users::SessionsController, type: :controller do
 
   describe "POST #send_reset_password_email" do
     it "sends a reset email and saves a reset token for an eligible account" do
-      expect(CmAdmin).to receive(:send_email).with(
+      expect(Catalyst).to receive(:send_email).with(
         to: user.email,
         subject: "Reset your password",
         body: a_string_including(user.full_name)
@@ -102,7 +102,7 @@ RSpec.describe Users::SessionsController, type: :controller do
     end
 
     it "does not reveal or send reset links for unknown accounts" do
-      expect(CmAdmin).not_to receive(:send_email)
+      expect(Catalyst).not_to receive(:send_email)
 
       post :send_reset_password_email, params: {identifier: "missing@example.com"}
 
@@ -111,7 +111,7 @@ RSpec.describe Users::SessionsController, type: :controller do
 
     it "throttles repeated reset requests within five minutes" do
       user.update_columns(reset_password_token: "existing-token", reset_password_sent_at: 1.minute.ago)
-      expect(CmAdmin).not_to receive(:send_email)
+      expect(Catalyst).not_to receive(:send_email)
 
       post :send_reset_password_email, params: {identifier: user.email}
 

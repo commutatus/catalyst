@@ -1,10 +1,10 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Auth::RequestPasswordReset do
+RSpec.describe Catalyst::Auth::RequestPasswordReset do
   let(:user) { FactoryBot.create(:user) }
 
   before do
-    allow(CmAdmin.config).to receive(:user_lookup).and_return(->(identifier) { User.find_by(email: identifier) })
+    allow(Catalyst.config).to receive(:user_lookup).and_return(->(identifier) { User.find_by(email: identifier) })
   end
 
   it "issues a reset token for an eligible user" do
@@ -27,7 +27,7 @@ RSpec.describe CmAdmin::Auth::RequestPasswordReset do
   it "returns not_found when the user cannot access the admin panel" do
     ineligible = FactoryBot.create(:user)
     allow(ineligible).to receive(:can_access_admin_panel?).and_return(false)
-    allow(CmAdmin.config).to receive(:user_lookup).and_return(->(_) { ineligible })
+    allow(Catalyst.config).to receive(:user_lookup).and_return(->(_) { ineligible })
 
     result = described_class.call(identifier: ineligible.email)
 

@@ -1,19 +1,19 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Mcp::Tools::Global::CurrentUserTool do
+RSpec.describe Catalyst::Mcp::Tools::Global::CurrentUserTool do
   let(:tool) { described_class }
-  let(:role) { CmRole.find_or_create_by(name: "MCP Current User Role") }
+  let(:role) { Catalyst::Role.find_or_create_by(name: "MCP Current User Role") }
   let(:user) { FactoryBot.create(:user, cm_role: role, first_name: "Ada", last_name: "Lovelace") }
 
   before do
     Current.reset
-    CmCurrent.reset
+    Catalyst::Current.reset
     Current.user = user
   end
 
   after do
     Current.reset
-    CmCurrent.reset
+    Catalyst::Current.reset
   end
 
   def call_tool
@@ -23,8 +23,8 @@ RSpec.describe CmAdmin::Mcp::Tools::Global::CurrentUserTool do
 
   describe "tool registration" do
     it "is registered as a global tool" do
-      expect(CmAdmin::Mcp::Server::GLOBAL_TOOLS).to include(described_class)
-      expect(CmAdmin::Mcp::Server.tools).to include(described_class)
+      expect(Catalyst::Mcp::Server::GLOBAL_TOOLS).to include(described_class)
+      expect(Catalyst::Mcp::Server.tools).to include(described_class)
     end
 
     it "is read-only and takes no arguments" do

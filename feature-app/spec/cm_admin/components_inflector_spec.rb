@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::ComponentsInflector do
+RSpec.describe Catalyst::ComponentsInflector do
   subject(:inflector) { described_class.new(Rails::Autoloaders::Inflector) }
 
   it "camelizes a ui folder inside cm_admin as UI" do
@@ -19,6 +19,6 @@ RSpec.describe CmAdmin::ComponentsInflector do
 
   it "is installed on the main autoloader, so the components resolve" do
     expect(Rails.autoloaders.main.inflector).to be_a(described_class)
-    expect(CmAdmin::UI::Button::Component).to be < CmAdmin::ApplicationComponent
+    expect(Catalyst::UI::Button::Component).to be < Catalyst::ApplicationComponent
   end
 end

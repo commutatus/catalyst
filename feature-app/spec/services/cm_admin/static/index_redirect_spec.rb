@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Static::IndexRedirect do
+RSpec.describe Catalyst::Static::IndexRedirect do
   let(:user) { FactoryBot.create(:user) }
 
   it "uses the user's default redirect path when present" do
@@ -10,7 +10,7 @@ RSpec.describe CmAdmin::Static::IndexRedirect do
   end
 
   it "falls back to the users path for signed-in users" do
-    expect(described_class.call(current_user: user)).to eq("#{CmAdmin::Engine.mount_path}/users")
+    expect(described_class.call(current_user: user)).to eq("#{Catalyst::Engine.mount_path}/users")
   end
 
   it "falls back to sign in for guests" do

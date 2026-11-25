@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Estimated pagination count" do
-  describe CmAdmin::ViewHelpers do
-    let(:helper) { Class.new { include CmAdmin::ViewHelpers }.new }
+  describe Catalyst::ViewHelpers do
+    let(:helper) { Class.new { include Catalyst::ViewHelpers }.new }
 
     describe "#humanized_ar_collection_count" do
       it "renders the exact count without a suffix" do
@@ -25,10 +25,10 @@ RSpec.describe "Estimated pagination count" do
     end
   end
 
-  describe CmAdmin::RecordRelation do
+  describe Catalyst::RecordRelation do
     let(:connection) { double("connection") }
     let(:relation) do
-      double("relation").extend(CmAdmin::RecordRelation).tap do |rel|
+      double("relation").extend(Catalyst::RecordRelation).tap do |rel|
         allow(rel).to receive(:connection).and_return(connection)
         allow(rel).to receive(:klass).and_return(DemoForm)
         allow(rel).to receive(:unscope).and_return(rel)
@@ -82,11 +82,11 @@ RSpec.describe "Estimated pagination count" do
     end
   end
 
-  describe CmAdmin::Actions::Helpers::Filtering do
-    let(:service) { Class.new { include CmAdmin::Actions::Helpers::Filtering }.new }
+  describe Catalyst::Actions::Helpers::Filtering do
+    let(:service) { Class.new { include Catalyst::Actions::Helpers::Filtering }.new }
     let(:records) { double("records") }
 
-    before { allow(CmAdmin.config).to receive(:count_threshold).and_return(50_000) }
+    before { allow(Catalyst.config).to receive(:count_threshold).and_return(50_000) }
 
     describe "#estimated_pagination_count" do
       it "returns the estimate when it meets the threshold" do
@@ -108,7 +108,7 @@ RSpec.describe "Estimated pagination count" do
       end
 
       it "skips fast_count when the threshold is disabled" do
-        allow(CmAdmin.config).to receive(:count_threshold).and_return(nil)
+        allow(Catalyst.config).to receive(:count_threshold).and_return(nil)
         expect(records).not_to receive(:fast_count)
 
         expect(service.estimated_pagination_count(records)).to be_nil

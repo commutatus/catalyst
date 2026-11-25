@@ -52,7 +52,7 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
     end
   end
 
-  def fetch(url = metadata_url) = CmAdmin::Oauth::ClientMetadataFetcher.call(url)
+  def fetch(url = metadata_url) = Catalyst::Oauth::ClientMetadataFetcher.call(url)
 
   def redirect_params = Rack::Utils.parse_query(URI.parse(response.location).query)
 
@@ -68,7 +68,7 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
     end
 
     it "stops advertising CIMD when it is turned off" do
-      allow(CmAdmin.config).to receive(:mcp_oauth_client_metadata_documents).and_return(false)
+      allow(Catalyst.config).to receive(:mcp_oauth_client_metadata_documents).and_return(false)
 
       get "/cm_admin/.well-known/oauth-authorization-server"
 
@@ -97,7 +97,7 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
         headers: {"Content-Type" => "application/json", "Accept" => "application/json, text/event-stream",
                   "Authorization" => "Bearer #{response.parsed_body["access_token"]}"}
       expect(response).to have_http_status(:ok)
-      expect(CmOauthClient.where(client_id: metadata_url).count).to eq(1)
+      expect(Catalyst::OauthClient.where(client_id: metadata_url).count).to eq(1)
     end
 
     it "accepts Claude Code's loopback redirect on any port for localhost and 127.0.0.1" do
@@ -111,8 +111,8 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
     it "keeps one client row per metadata URL across connections" do
       3.times { post "/cm_admin/oauth/authorize", params: authorize_params.merge(decision: "approve") }
 
-      expect(CmOauthClient.count).to eq(1)
-      expect(CmOauthGrant.count).to eq(3)
+      expect(Catalyst::OauthClient.count).to eq(1)
+      expect(Catalyst::OauthGrant.count).to eq(3)
     end
 
     it "rejects a redirect URI the document does not declare" do
@@ -129,7 +129,7 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
 
       expect(response).to have_http_status(:bad_request)
       expect(response.body).to include("client_id must equal the document URL")
-      expect(CmOauthClient.count).to eq(0)
+      expect(Catalyst::OauthClient.count).to eq(0)
     end
 
     it "shows the error page when the host resolves to a private address" do
@@ -143,7 +143,7 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
     end
 
     it "marks a dynamically registered client as unverified, whatever name it claims" do
-      client = CmOauthClient.create!(client_name: "Claude Code (claude.ai)", redirect_uris: ["https://claude.ai/api/mcp/auth_callback"])
+      client = Catalyst::OauthClient.create!(client_name: "Claude Code (claude.ai)", redirect_uris: ["https://claude.ai/api/mcp/auth_callback"])
 
       get "/cm_admin/oauth/authorize", params: authorize_params.merge(
         client_id: client.client_id, redirect_uri: "https://claude.ai/api/mcp/auth_callback"
@@ -154,7 +154,7 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
     end
 
     it "leaves non-URL client IDs to dynamic registration lookups" do
-      client = CmOauthClient.create!(client_name: "DCR client", redirect_uris: ["https://claude.ai/api/mcp/auth_callback"])
+      client = Catalyst::OauthClient.create!(client_name: "DCR client", redirect_uris: ["https://claude.ai/api/mcp/auth_callback"])
 
       post "/cm_admin/oauth/authorize", params: authorize_params.merge(
         client_id: client.client_id, redirect_uri: "https://claude.ai/api/mcp/auth_callback", decision: "approve"
@@ -165,7 +165,7 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
     end
 
     it "does not fetch documents when CIMD is turned off" do
-      allow(CmAdmin.config).to receive(:mcp_oauth_client_metadata_documents).and_return(false)
+      allow(Catalyst.config).to receive(:mcp_oauth_client_metadata_documents).and_return(false)
 
       get "/cm_admin/oauth/authorize", params: authorize_params
 
@@ -180,7 +180,7 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
     it "reuses the stored document until the cache period ends, then refetches it" do
       serve(metadata.to_json, headers: {"Cache-Control" => "public, max-age=600"})
       get "/cm_admin/oauth/authorize", params: authorize_params
-      client = CmOauthClient.find_by!(client_id: metadata_url)
+      client = Catalyst::OauthClient.find_by!(client_id: metadata_url)
 
       travel 9.minutes
       get "/cm_admin/oauth/authorize", params: authorize_params
@@ -192,7 +192,7 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
 
       expect(http_starts.size).to eq(2)
       expect(client.reload).to have_attributes(client_name: "Claude Code 2", metadata_fetched_at: be_within(1.second).of(Time.current))
-      expect(CmOauthClient.count).to eq(1)
+      expect(Catalyst::OauthClient.count).to eq(1)
     end
 
     it "does not fall back to a stale document when the refetch fails" do
@@ -215,7 +215,7 @@ RSpec.describe "MCP OAuth client ID metadata documents", type: :request do
     end
   end
 
-  describe CmAdmin::Oauth::ClientMetadataFetcher do
+  describe Catalyst::Oauth::ClientMetadataFetcher do
     it "returns the client name and redirect URIs" do
       result = fetch
 

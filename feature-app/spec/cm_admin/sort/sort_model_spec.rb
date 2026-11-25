@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Models::Sort do
+RSpec.describe Catalyst::Models::Sort do
   describe "#initialize" do
     it "normalizes the column and applies defaults" do
       sort = described_class.new(column: :created_at)
@@ -30,7 +30,7 @@ RSpec.describe CmAdmin::Models::Sort do
 
   describe ".apply_sorts" do
     it "applies configured sorts in parameter order" do
-      cm_model = CmAdmin::Model.find_by(name: "UserForm")
+      cm_model = Catalyst::Model.find_by(name: "UserForm")
       records = UserForm.all
 
       sorted_records = described_class.apply_sorts(
@@ -48,7 +48,7 @@ RSpec.describe CmAdmin::Models::Sort do
     end
 
     it "falls back to the default sort when no requested column is configured" do
-      cm_model = CmAdmin::Model.find_by(name: "UserForm")
+      cm_model = Catalyst::Model.find_by(name: "UserForm")
       records = UserForm.all
 
       sorted_records = described_class.apply_sorts(

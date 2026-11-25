@@ -4,7 +4,7 @@ RSpec.describe User, type: :model do
   let(:user) { FactoryBot.create(:user) }
 
   before do
-    allow(CmAdmin).to receive(:send_email)
+    allow(Catalyst).to receive(:send_email)
   end
 
   describe "#create_otp_request" do

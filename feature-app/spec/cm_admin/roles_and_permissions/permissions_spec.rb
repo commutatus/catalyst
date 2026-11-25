@@ -5,14 +5,14 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
 
   before { DemoForm.delete_all }
   before { truncate_tables!(:users) }
-  before { CmPermission.delete_all }
-  before { CmRole.delete_all }
+  before { Catalyst::Permission.delete_all }
+  before { Catalyst::Role.delete_all }
 
   let(:user) { FactoryBot.create(:admin_user) }
 
   before { login_as(user) }
 
-  context "CmRole" do
+  context "Catalyst::Role" do
     let!(:test_role) { FactoryBot.create(:cm_role, name: "Test Role") }
 
     context "tab navigation" do

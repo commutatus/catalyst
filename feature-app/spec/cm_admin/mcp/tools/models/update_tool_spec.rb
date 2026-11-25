@@ -1,10 +1,10 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Mcp::Tools::Models::UpdateTool do
-  let(:cm_model) { CmAdmin::Model.find_by(name: "DemoForm") }
-  let(:tool) { CmAdmin::Mcp::Tools::Base.build_for(cm_model).find { |t| t.tool_name == "demo_form_update" } }
+RSpec.describe Catalyst::Mcp::Tools::Models::UpdateTool do
+  let(:cm_model) { Catalyst::Model.find_by(name: "DemoForm") }
+  let(:tool) { Catalyst::Mcp::Tools::Base.build_for(cm_model).find { |t| t.tool_name == "demo_form_update" } }
   let(:role) do
-    CmRole.find_or_create_by(name: "MCP Update Role").tap do |r|
+    Catalyst::Role.find_or_create_by(name: "MCP Update Role").tap do |r|
       r.update!(is_catalyst_ai_enabled: true)
     end
   end
@@ -14,20 +14,20 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::UpdateTool do
 
   before do
     Current.reset
-    CmCurrent.reset
-    CmPermission.where(cm_role_id: role.id).destroy_all
+    Catalyst::Current.reset
+    Catalyst::Permission.where(cm_role_id: role.id).destroy_all
     permitted_actions.each do |action|
-      CmPermission.find_or_create_by(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: action) do |permission|
+      Catalyst::Permission.find_or_create_by(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: action) do |permission|
         permission.scope_name = "all"
       end
     end
     Current.user = user
-    CmCurrent.user_permissions = role.cm_permissions
+    Catalyst::Current.user_permissions = role.cm_permissions
   end
 
   after do
     Current.reset
-    CmCurrent.reset
+    Catalyst::Current.reset
   end
 
   def call_tool(args)
@@ -38,7 +38,7 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::UpdateTool do
   describe "tool registration" do
     it "is only built for models that opt into update" do
       expect(tool).to be_present
-      user_tools = CmAdmin::Mcp::Tools::Base.build_for(CmAdmin::Model.find_by(name: "User")).map(&:tool_name)
+      user_tools = Catalyst::Mcp::Tools::Base.build_for(Catalyst::Model.find_by(name: "User")).map(&:tool_name)
       expect(user_tools).not_to include("user_update")
     end
 

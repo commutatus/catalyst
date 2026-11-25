@@ -1,10 +1,10 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Webhooks::EventRecorder do
-  let(:event) { CmWebhookEvent.create!(event_type: "Open", cm_service: :postmark) }
+RSpec.describe Catalyst::Webhooks::EventRecorder do
+  let(:event) { Catalyst::WebhookEvent.create!(event_type: "Open", cm_service: :postmark) }
 
   def attach_payload(record)
-    -> { CmAdmin::Webhooks::PayloadAttachment.call(event: record, payload: {RecordType: "Open"}) }
+    -> { Catalyst::Webhooks::PayloadAttachment.call(event: record, payload: {RecordType: "Open"}) }
   end
 
   it "attaches the payload, marks the event received and requests processing" do

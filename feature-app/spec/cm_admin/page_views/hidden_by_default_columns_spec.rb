@@ -24,7 +24,7 @@ RSpec.describe "Hidden By Default Columns", type: :system do
   end
 
   def create_default_view(**attributes)
-    CtPageView.create!(
+    Catalyst::PageView.create!(
       owner: user,
       name: "My View",
       ar_model_name: "BlogPost",
@@ -130,7 +130,7 @@ RSpec.describe "Hidden By Default Columns", type: :system do
 
       expect(page).to have_css(".ct-page-view-button__name", text: "With slug")
 
-      ct_page_view = CtPageView.find_by(owner: user, ar_model_name: "BlogPost")
+      ct_page_view = Catalyst::PageView.find_by(owner: user, ar_model_name: "BlogPost")
       expect(ct_page_view.visible_columns).to include("slug")
       expect(ct_page_view.hidden_columns).not_to include("slug")
 
@@ -230,7 +230,7 @@ RSpec.describe "Hidden By Default Columns", type: :system do
 
   describe "Saved Views Button Label" do
     it "shows the Saved Views label when no column changes were made" do
-      CtPageView.create!(
+      Catalyst::PageView.create!(
         owner: user,
         name: "Other View",
         ar_model_name: "BlogPost",

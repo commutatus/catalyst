@@ -1,6 +1,6 @@
 module Billing
   class LineItem < ApplicationRecord
-    include CmAdmin::Billing::LineItem
+    include Catalyst::Admin::Billing::LineItem
 
     belongs_to :invoice
 

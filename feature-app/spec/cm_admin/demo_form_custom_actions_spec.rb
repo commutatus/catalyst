@@ -1,17 +1,17 @@
 require "rails_helper"
 
 RSpec.describe "DemoForm custom actions", type: :request do
-  let(:user) { cm_admin_sign_in }
+  let(:user) { catalyst_sign_in }
   let(:turbo_stream) { {"Accept" => "text/vnd.turbo-stream.html"} }
   let!(:demo_form) { FactoryBot.create(:demo_form, :draft, name: "Draft Form", age: 25, user:) }
 
   def approve(headers = {})
-    patch cm_admin_path(DemoForm, :approve, demo_form), headers:
+    patch catalyst_path(DemoForm, :approve, demo_form), headers:
   end
 
   describe "approve" do
     it "publishes the form" do
-      expect(cm_admin_run(demo_form, :approve)).to succeed
+      expect(catalyst_run(demo_form, :approve)).to succeed
       expect(demo_form.reload.status).to eq("published")
     end
 
@@ -29,7 +29,7 @@ RSpec.describe "DemoForm custom actions", type: :request do
       end
 
       it "fails with the record's errors" do
-        expect(cm_admin_run(demo_form, :approve)).to fail_with("cannot be approved")
+        expect(catalyst_run(demo_form, :approve)).to fail_with("cannot be approved")
       end
 
       it "renders the error alert in the modal via turbo stream" do
@@ -57,7 +57,7 @@ RSpec.describe "DemoForm custom actions", type: :request do
       end
 
       it "fails with the exception's message" do
-        expect(cm_admin_run(demo_form, :approve)).to fail_with("approval exploded")
+        expect(catalyst_run(demo_form, :approve)).to fail_with("approval exploded")
       end
 
       it "renders the error alert in the modal via turbo stream" do

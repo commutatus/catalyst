@@ -1,12 +1,12 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::CtBotTranscriptionService do
+RSpec.describe Catalyst::CtBotTranscriptionService do
   let(:user) { FactoryBot.create(:user) }
   let(:transcription) { FactoryBot.create(:ct_bot_transcription, user:) }
 
   before do
-    allow(CtBotTranscriptionJob).to receive(:perform_later)
-    allow(CtBotReplyJob).to receive(:perform_later)
+    allow(Catalyst::BotTranscriptionJob).to receive(:perform_later)
+    allow(Catalyst::BotReplyJob).to receive(:perform_later)
   end
 
   after do
@@ -55,7 +55,7 @@ RSpec.describe CmAdmin::CtBotTranscriptionService do
   end
 
   it "exposes usage ledger rows owned by the transcription" do
-    usage = RubyLlmUsage.create!(
+    usage = Catalyst::RubyLlmUsage.create!(
       operation: "transcription", provider: "openrouter", model: "openai/gpt-transcribe",
       status: "succeeded", owner: transcription
     )

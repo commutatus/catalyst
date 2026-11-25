@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Charts::Theme do
+RSpec.describe Catalyst::Charts::Theme do
   before { described_class.reset! }
   after { described_class.reset! }
 
