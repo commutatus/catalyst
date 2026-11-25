@@ -8,7 +8,7 @@ sidebar_position: 7
 # Catalyst Upgrade Codemod
 
 The CmAdmin → Catalyst rename ships as a major release with no aliases for old names in host code. Host apps
-upgrade by running a codemod, `rails catalyst:upgrade`, which lives in `lib/cm_admin/upgrade/`.
+upgrade by running a codemod, `rails catalyst:upgrade`, which lives in `lib/catalyst/upgrade/`.
 
 ## Running it
 
@@ -22,6 +22,8 @@ APPLY=1 bin/rails catalyst:upgrade   # writes the changes
 refuses to run until the Catalyst engine is installed. `FORCE=1` skips both checks.
 
 ## Upgrading a host app
+
+Host teams follow the [v10.0.0 upgrade guide](../upgrading/v10.0.0.md); in short:
 
 1. Switch the Gemfile to `gem "catalyst"` in a `source` block for the private gem server, and `bundle install`.
 2. Run `bin/rails catalyst:upgrade`, then `APPLY=1 bin/rails catalyst:upgrade`, and change by hand what it lists.

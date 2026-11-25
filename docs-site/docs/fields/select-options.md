@@ -33,7 +33,7 @@ The first match wins:
 | Source        | Option                 | Format                                                                                                 |
 | ------------- | ---------------------- | ------------------------------------------------------------------------------------------------------ |
 | Remote scope  | `fetch_config: {...}`  | Options fetched remotely as the user types. See [Remote options](#remote-options).                     |
-| Helper method | `helper_method: :name` | Method in `CmAdmin::CustomHelper` called with `(record, field_name)`; returns `[[label, value], ...]`. |
+| Helper method | `helper_method: :name` | Method in `Catalyst::CustomHelper` called with `(record, field_name)`; returns `[[label, value], ...]`. |
 | Static list   | `collection: [...]`    | `[[label, value], ...]` or `[value, ...]`.                                                             |
 | Enum          | none                   | Used automatically when the field is an enum: `[[key.titleize, key], ...]`.                            |
 
