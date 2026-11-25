@@ -8,6 +8,7 @@ module CmAdmin
       cm_admin do
         actions only: []
         icon_name "fa-solid fa-newspaper"
+        mobile_tab position: 3, ios_icon: "newspaper", android_icon: "article"
 
         cm_index do
           page_title "Blog Posts"

@@ -26,6 +26,11 @@ CmAdmin::Engine.routes.draw do
 
   match "/mcp", to: "mcp#handle", via: %i[get post delete], as: :mcp if CmAdmin.config.mcp_enabled
 
+  if CmAdmin.config.hotwire_native_enabled
+    get "hotwire_native/:platform", to: "hotwire_native#path_configuration", as: :hotwire_native_path_configuration,
+      constraints: {platform: Regexp.union(CmAdmin::HotwireNative::PathConfiguration::PLATFORMS)}, defaults: {format: :json}
+  end
+
   if CmAdmin::Mcp::Oauth.enabled?
     get "/.well-known/oauth-protected-resource(/mcp)", to: "oauth_metadata#protected_resource",
       as: :oauth_protected_resource, format: false

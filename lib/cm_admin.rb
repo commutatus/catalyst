@@ -17,6 +17,7 @@ require "cm_admin/config_deploy_sync"
 require "cm_admin/platform_settings"
 require "cm_admin/filter_conditions"
 require "cm_admin/record_relation"
+require "cm_admin/hotwire_native/path_configuration"
 require "cm_admin/delivery_providers/email"
 require "cm_admin/delivery_providers/gupshup"
 
