@@ -110,6 +110,16 @@ RSpec.describe "Catalyst form helpers", type: :request do
       expect(job.job_questions.reload.pluck(:question)).to eq(["New wording?"])
     end
 
+    it "is not a save when the request was sent to the sign-in page" do
+      catalyst_sign_out
+
+      result = catalyst_update(leave_type, name: "Changed")
+
+      expect(result).not_to succeed
+      expect(result.outcome).to eq("it was redirected to the sign-in page (nobody is signed in)")
+      expect(leave_type.reload.name).to eq("Casual")
+    end
+
     it "raises on a model without an edit action" do
       application = JobApplication.create!(job: FactoryBot.create(:job, status: :open), user:)
 
@@ -171,6 +181,39 @@ RSpec.describe "Catalyst form helpers", type: :request do
     it "fails negated with the messages on that attribute" do
       expect(failure_message { expect(result).not_to have_validation_error(:name) })
         .to eq(%(expected no validation error on :name, but the form showed "can't be blank"))
+    end
+
+    it "keeps apart errors on attributes whose names start the same, validated virtual attributes and errors on :base" do
+      ar_model = Class.new do
+        include ActiveModel::Model
+        include ActiveModel::Attributes
+
+        attribute :name
+        attribute :name_prefix
+        attribute :password
+        attr_accessor :terms
+
+        validates :password, confirmation: true
+        validates :terms, acceptance: true
+
+        def self.name = "Code"
+
+        def self.reflect_on_all_associations = []
+      end
+      response = ActionDispatch::TestResponse.new(200, {}, [<<~HTML])
+        <div class="flag-alert"><div class="alert-banner-text"><ul>
+          <li>Name prefix can't be blank</li><li>Codes must be unique per team</li>
+          <li>Base price must be positive</li><li>Password confirmation doesn't match Password</li>
+          <li>Terms must be accepted</li>
+        </ul></div></div>
+      HTML
+      result = Catalyst::Testing::FormResult.new(Struct.new(:ar_model).new(ar_model), nil, response, nil)
+
+      expect(result).not_to have_validation_error(:name)
+      expect(result).to have_validation_error(:name_prefix, "can't be blank")
+      expect(result).not_to have_validation_error(:password)
+      expect(result).to have_validation_error(:password_confirmation, "doesn't match Password")
+      expect(result.error_messages_for(:base)).to eq(["Codes must be unique per team", "Base price must be positive"])
     end
 
     it "finds an error reported on an association by its foreign key field" do

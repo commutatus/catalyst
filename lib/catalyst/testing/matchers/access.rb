@@ -45,7 +45,8 @@ module Catalyst
 
       define_method(:catalyst_outcome_label) do |outcome|
         {not_found: "not found (the record is outside the user's policy scope)",
-         unauthenticated: "redirected to the sign-in page (nobody is signed in)"}.fetch(outcome, "denied")
+         unauthenticated: "redirected to the sign-in page (nobody is signed in)",
+         error: "a server error (the action raised)"}.fetch(outcome, "denied")
       end
     end
   end

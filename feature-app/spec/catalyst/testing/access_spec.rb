@@ -49,10 +49,20 @@ RSpec.describe "Catalyst access helpers", type: :request do
     end
 
     it "is :unauthenticated when nobody is signed in" do
-      Warden.test_reset!
-      @catalyst_signed_in_user = nil
+      catalyst_sign_out
 
       expect(catalyst_access(DemoForm, :index)).to eq(:unauthenticated)
+    end
+
+    it "is :error when the action raises and Rails renders the error page" do
+      env_config = Rails.application.env_config
+      show_exceptions = env_config["action_dispatch.show_exceptions"]
+      env_config["action_dispatch.show_exceptions"] = :all
+      allow_any_instance_of(Catalyst::DemoFormController).to receive(:index).and_raise("column blew up")
+
+      expect(catalyst_access(DemoForm, :index)).to eq(:error)
+    ensure
+      env_config["action_dispatch.show_exceptions"] = show_exceptions
     end
 
     it "signs in the user given in as:" do

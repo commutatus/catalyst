@@ -18,6 +18,12 @@ RSpec.describe "catalyst_index", type: :request do
   def decoded_filters = Catalyst::Utils.decode_filter_params(request.query_parameters["filters"])
 
   describe "the request" do
+    it "raises instead of returning an empty page when nobody is signed in" do
+      catalyst_sign_out
+
+      expect { catalyst_index(DemoForm) }.to raise_error(Catalyst::Error, %r{/catalyst/demo_forms redirected to the sign-in page})
+    end
+
     it "encodes each filter by its declared type" do
       catalyst_index(DemoForm, search: "Index", filters: {
         status: "draft", user_id: user, email: "beta", age: 60..80, created_at: Date.yesterday..Date.tomorrow
