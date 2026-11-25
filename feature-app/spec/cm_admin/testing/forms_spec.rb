@@ -46,7 +46,8 @@ RSpec.describe "cm-admin form helpers", type: :request do
     it "submits a progressive form as its last step" do
       result = cm_admin_create(DemoForm, name: "Wizard", age: 30, user_id: user.id)
 
-      expect(request.request_parameters["step"]).to eq("7")
+      last_step = CmAdmin::Model.find_by(name: "DemoForm").find_action("new").steps.size - 1
+      expect(request.request_parameters["step"]).to eq(last_step.to_s)
       expect(result).to create_record(DemoForm).with(name: "Wizard", age: 30, user: user)
     end
 
