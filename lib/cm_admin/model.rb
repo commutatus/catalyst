@@ -51,7 +51,7 @@ module CmAdmin
 
     def initialize(entity, &)
       @name = entity.name
-      @display_name = self.class.route_name_for(entity.name).titleize
+      @display_name = self.class.singular_route_key_for(entity.name).titleize
       @ar_model = entity
       @visible_on_sidebar = true
       @icon_name = "fa fa-th-large"
@@ -81,31 +81,39 @@ module CmAdmin
         CmAdmin.config.cm_admin_models.find { |x| x.name == search_hash[:name] }
       end
 
-      def find_by_route_name(route_name)
-        CmAdmin.config.cm_admin_models.find { |model| model.route_name == route_name.to_s }
+      def find_by_singular_route_key(singular_route_key)
+        CmAdmin.config.cm_admin_models.find { |model| model.singular_route_key == singular_route_key.to_s }
       end
 
       def delete_entity(entity_name)
         CmAdmin.config.cm_admin_models.delete_if { |x| x.name == entity_name }
       end
 
-      # A namespaced model (Billing::Invoice) folds its namespace in with underscores, so its routes,
-      # generated classes and MCP tools get names that are valid and don't nest.
-      def route_name_for(class_name)
-        class_name.to_s.underscore.tr("/", "_")
+      def singular_route_key_for(class_name)
+        name_for(class_name).singular
       end
 
+      # Rails' route_key adds "_index" to uncountable names (equipment_index), which would change existing
+      # URLs; admin route helpers are prefixed (cm_index_, cm_show_), so they don't clash without it.
       def route_key_for(class_name)
-        class_name.to_s.tableize.tr("/", "_")
+        name_for(class_name).plural
       end
 
       def constant_name_for(class_name)
         class_name.to_s.delete(":")
       end
+
+      private
+
+      # Rails' naming rules (Billing::Invoice => billing_invoice), from the class name rather than its
+      # model_name, which hosts override, for example so STI subclasses share their parent's routes.
+      def name_for(class_name)
+        ActiveModel::Name.new(nil, nil, class_name.to_s)
+      end
     end
 
-    def route_name
-      self.class.route_name_for(name)
+    def singular_route_key
+      self.class.singular_route_key_for(name)
     end
 
     def route_key
@@ -200,8 +208,8 @@ module CmAdmin
           action.display_name = "Delete"
           action.icon_name = "fa fa-trash"
           action.confirmation_text = "Delete"
-          action.page_title = "Delete #{route_name.singularize.titleize}"
-          action.page_description = "Are you sure you want to delete this #{route_name.singularize.titleize}?"
+          action.page_title = "Delete #{singular_route_key.singularize.titleize}"
+          action.page_description = "Are you sure you want to delete this #{singular_route_key.singularize.titleize}?"
         end
         @available_actions << action
       end
@@ -327,7 +335,7 @@ module CmAdmin
     end
 
     def formatted_name
-      @display_name.presence || route_name.titleize
+      @display_name.presence || singular_route_key.titleize
     end
 
     def model_name

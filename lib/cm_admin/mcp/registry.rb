@@ -7,7 +7,7 @@ module CmAdmin
         end
 
         def find_model!(model_name)
-          mcp_models.find { |m| m.route_name == model_name.to_s } || raise("Model not found or MCP disabled: #{model_name}")
+          mcp_models.find { |m| m.singular_route_key == model_name.to_s } || raise("Model not found or MCP disabled: #{model_name}")
         end
       end
     end

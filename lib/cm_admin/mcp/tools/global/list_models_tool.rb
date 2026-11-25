@@ -33,7 +33,7 @@ module CmAdmin
                 models: Registry.mcp_models.map do |model|
                   {
                     name: model.name,
-                    slug: model.route_name,
+                    slug: model.singular_route_key,
                     actions: model.available_mcp_actions,
                     description: model.description
                   }

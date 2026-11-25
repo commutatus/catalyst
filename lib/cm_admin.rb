@@ -168,17 +168,17 @@ module CmAdmin
       return unless entity.is_a?(Class)
 
       CmAdmin::Model.delete_entity(entity.name) if CmAdmin::Model.find_by({name: entity.name})
-      ensure_unique_route_name!(entity)
+      ensure_unique_singular_route_key!(entity)
 
       config.cm_admin_models << CmAdmin::Model.new(entity, &)
     end
 
-    def ensure_unique_route_name!(entity)
-      route_name = CmAdmin::Model.route_name_for(entity.name)
-      clash = CmAdmin::Model.find_by_route_name(route_name)
+    def ensure_unique_singular_route_key!(entity)
+      singular_route_key = CmAdmin::Model.singular_route_key_for(entity.name)
+      clash = CmAdmin::Model.find_by_singular_route_key(singular_route_key)
       return unless clash
 
-      raise CmAdmin::Error, "#{entity.name} and #{clash.name} both map to the admin name #{route_name}, " \
+      raise CmAdmin::Error, "#{entity.name} and #{clash.name} both map to the admin name #{singular_route_key}, " \
         "so they would share routes, a controller and MCP tools. Rename one of them."
     end
 

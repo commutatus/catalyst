@@ -27,7 +27,7 @@ module CmAdmin
       def access_denied = "#{CmAdmin::Engine.mount_path}/access-denied"
 
       def build(cm_model, *segments)
-        [CmAdmin::Engine.mount_path, cm_model.name.tableize, *segments].map(&:presence).compact.join("/")
+        [CmAdmin::Engine.mount_path, cm_model.route_key, *segments].map(&:presence).compact.join("/")
       end
 
       def record_id(record) = record.respond_to?(:to_param) ? record.to_param.to_s : record.to_s

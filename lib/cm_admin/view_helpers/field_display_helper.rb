@@ -120,7 +120,7 @@ module CmAdmin
           associated_record = ar_object.send(field.association_name)
           return unless associated_record.present?
 
-          association_name = CmAdmin::Model.route_name_for(associated_record.class.name)
+          association_name = CmAdmin::Model.singular_route_key_for(associated_record.class.name)
 
           field_name = if field.association_type.to_s == "polymorphic"
             find_field_name(field, association_name)

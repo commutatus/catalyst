@@ -66,7 +66,7 @@ module CmAdmin
       visited = Set.new
       while current.present? && !visited.include?(current.class.name)
         visited << current.class.name
-        model_name = CmAdmin::Model.route_name_for(current.class.name)
+        model_name = CmAdmin::Model.singular_route_key_for(current.class.name)
         return current if cm_admin.respond_to?(:"cm_show_#{model_name}_path")
 
         break

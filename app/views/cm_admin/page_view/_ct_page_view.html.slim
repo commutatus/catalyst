@@ -3,9 +3,9 @@
 - current_view_id = current_ct_page_view&.id
 - list_url_params = { associated_ar_model_name: associated_ar_model_name }
 - list_url_params[:current_ct_page_view_id] = current_view_id if current_view_id
-- list_url = cm_admin.send("ct_page_view_#{model.route_name}_path", list_url_params)
+- list_url = cm_admin.send("ct_page_view_#{model.singular_route_key}_path", list_url_params)
 - has_saved_views = CtPageView.exists?(owner: Current.user, ar_model_name: ar_model_name, associated_ar_model_name: associated_ar_model_name)
-- update_url = cm_admin.send("update_ct_page_view_#{model.route_name}_path", current_ct_page_view, current_ct_page_view_id: current_view_id) if current_ct_page_view.present?
+- update_url = cm_admin.send("update_ct_page_view_#{model.singular_route_key}_path", current_ct_page_view, current_ct_page_view_id: current_view_id) if current_ct_page_view.present?
 
 div data-controller="ct-page-view" data-storage-key=index_view_state_key data-current-view-update-url=update_url
   - if has_saved_views
@@ -36,7 +36,7 @@ div data-controller="ct-page-view" data-storage-key=index_view_state_key data-cu
 
   dialog.dialog id="ctPageViewSaveModal" data-ct-page-view-target="saveModal" data-action="shown.bs.dialog->ct-page-view#captureCurrentView"
     = form_with model: CtPageView.new,
-                url: cm_admin.send("create_ct_page_view_#{model.route_name}_path"),
+                url: cm_admin.send("create_ct_page_view_#{model.singular_route_key}_path"),
                 method: :post,
                 html: { novalidate: true },
                 data: { action: "submit->ct-page-view#validateSave" } do |f|

@@ -65,7 +65,7 @@ class CtPageView < ApplicationRecord
 
   def index_base_path
     helpers = CmAdmin::Engine.routes.url_helpers
-    helper_name = "cm_index_#{CmAdmin::Model.route_name_for(ar_model_name)}_path"
+    helper_name = "cm_index_#{CmAdmin::Model.singular_route_key_for(ar_model_name)}_path"
     helpers.respond_to?(helper_name) ? helpers.send(helper_name) : "/"
   end
 

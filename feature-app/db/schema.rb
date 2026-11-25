@@ -65,20 +65,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_100000) do
   end
 
   create_table "billing_invoices", force: :cascade do |t|
-    t.decimal "amount", precision: 12, scale: 2
-    t.datetime "created_at", null: false
-    t.string "customer_name"
-    t.date "issued_on"
     t.string "number", null: false
+    t.string "customer_name"
+    t.decimal "amount", precision: 12, scale: 2
+    t.date "issued_on"
     t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
 
   create_table "billing_line_items", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.string "description", null: false
     t.bigint "invoice_id", null: false
+    t.string "description", null: false
     t.integer "quantity", default: 1, null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["invoice_id"], name: "index_billing_line_items_on_invoice_id"
   end
