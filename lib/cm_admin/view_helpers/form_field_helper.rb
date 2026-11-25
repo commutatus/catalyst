@@ -258,7 +258,7 @@ module CmAdmin
       def cm_checkbox_group_field(form_obj, cm_field, value, additional_class)
         checkbox_options = select_collection_value(form_obj.object, cm_field)
         content_tag :div do
-          concat form_obj.text_field cm_field.field_name, name: "#{@model.name.underscore}[#{cm_field.field_name}][]",
+          concat form_obj.text_field cm_field.field_name, name: "#{@model.ar_model.model_name.param_key}[#{cm_field.field_name}][]",
             value: nil, hidden: true
           checkbox_options.each do |option_key, option_value|
             is_checked = value.include?(option_value)
@@ -467,8 +467,8 @@ module CmAdmin
 
       def format_check_box(val, key, form_obj, cm_field, additional_class, is_checked)
         content_tag :div, class: "cm-check" do
-          checkbox_id = "#{@model.name.underscore}_#{cm_field.field_name}_#{val}"
-          concat check_box_tag "#{@model.name.underscore}[#{cm_field.field_name}][]", val, is_checked,
+          checkbox_id = "#{@model.ar_model.model_name.param_key}_#{cm_field.field_name}_#{val}"
+          concat check_box_tag "#{@model.ar_model.model_name.param_key}[#{cm_field.field_name}][]", val, is_checked,
             merge_wrapper_options(
               {
                 class: "check #{additional_class}",

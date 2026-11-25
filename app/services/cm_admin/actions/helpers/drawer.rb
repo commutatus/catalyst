@@ -67,7 +67,8 @@ module CmAdmin
           parent_id = route_params[:id]
           parent_model = if route_params[:controller].present?
             referred_controller_name = route_params[:controller].split("/").last
-            referred_controller_name.classify.safe_constantize
+            CmAdmin::Model.find_by_singular_route_key(referred_controller_name)&.ar_model ||
+              referred_controller_name.classify.safe_constantize
           end
 
           [parent_id, parent_model]

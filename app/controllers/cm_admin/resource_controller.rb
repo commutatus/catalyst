@@ -62,7 +62,7 @@ module CmAdmin
     private
 
     def current_model
-      @current_model ||= Model.find_by(name: controller_name.classify)
+      @current_model ||= Model.find_by_singular_route_key(controller_name)
     end
 
     def set_current_request_context

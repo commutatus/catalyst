@@ -11,6 +11,7 @@ RSpec.describe CmAdmin::Actions::GlobalSearch::Search do
     instance_double(
       CmAdmin::Model,
       name: "CmWebhookEvent",
+      route_key: "cm_webhook_events",
       formatted_name: "Webhook Event",
       ar_model: CmWebhookEvent,
       default_scopes: [],

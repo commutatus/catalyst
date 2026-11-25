@@ -19,15 +19,15 @@ RSpec.describe "MCP output schemas" do
   end
 
   def output_schema(cm_model, action)
-    json(mcp_tool(cm_model.name.underscore, action).output_schema.to_h)
+    json(mcp_tool(cm_model.singular_route_key, action).output_schema.to_h)
   end
 
   def populated_traits(model)
     {"DemoForm" => %i[published with_currency with_image with_documents]}.fetch(model.name, [])
   end
 
-  def sparse_record(model)
-    record = FactoryBot.create(model.model_name.element)
+  def sparse_record(cm_model, model)
+    record = FactoryBot.create(cm_model.singular_route_key.to_sym)
     nullable = model.columns.select { |column| column.null && !%w[id created_at updated_at].include?(column.name) }
     record.update_columns(nullable.to_h { |column| [column.name, nil] })
     record.reload
@@ -36,7 +36,7 @@ RSpec.describe "MCP output schemas" do
   CmAdmin::Mcp::Registry.mcp_models.each do |cm_model|
     describe cm_model.name do
       let(:model) { cm_model.name.constantize }
-      let(:records) { [FactoryBot.create(model.model_name.element, *populated_traits(model)), sparse_record(model)] }
+      let(:records) { [FactoryBot.create(cm_model.singular_route_key.to_sym, *populated_traits(model)), sparse_record(cm_model, model)] }
 
       it "matches the list output schema for populated and nil-heavy records" do
         schema = output_schema(cm_model, "list")

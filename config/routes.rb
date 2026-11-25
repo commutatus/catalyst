@@ -59,40 +59,40 @@ CmAdmin::Engine.routes.draw do
 
   # Defining action routes for each model
   CmAdmin.config.cm_admin_models.each do |model|
-    scope model.name.tableize do
-      send(:get, "ct_page_views", to: "#{model.name.underscore}#list_ct_page_view",
-        as: "ct_page_view_#{model.name.underscore}")
-      send(:post, "ct_page_views", to: "#{model.name.underscore}#create_ct_page_view",
-        as: "create_ct_page_view_#{model.name.underscore}")
-      send(:delete, "ct_page_views/:id", to: "#{model.name.underscore}#destroy_ct_page_view",
-        as: "destroy_ct_page_view_#{model.name.underscore}")
-      send(:put, "ct_page_views/:id", to: "#{model.name.underscore}#update_ct_page_view",
-        as: "update_ct_page_view_#{model.name.underscore}")
-      send(:post, "ct_page_views/:id/duplicate", to: "#{model.name.underscore}#duplicate_ct_page_view",
-        as: "duplicate_ct_page_view_#{model.name.underscore}")
-      send(:get, "fetch_drawer", to: "#{model.name.underscore}#fetch_drawer", as: "cm_fetch_drawer_#{model.name.underscore}")
-      send(:get, ":id/row_actions", to: "#{model.name.underscore}#row_actions", as: "cm_row_actions_#{model.name.underscore}")
-      send(:get, ":id/custom_action_modal/:action_name", to: "#{model.name.underscore}#custom_action_modal",
-        as: "cm_custom_action_modal_#{model.name.underscore}")
+    scope model.route_key do
+      send(:get, "ct_page_views", to: "#{model.singular_route_key}#list_ct_page_view",
+        as: "ct_page_view_#{model.singular_route_key}")
+      send(:post, "ct_page_views", to: "#{model.singular_route_key}#create_ct_page_view",
+        as: "create_ct_page_view_#{model.singular_route_key}")
+      send(:delete, "ct_page_views/:id", to: "#{model.singular_route_key}#destroy_ct_page_view",
+        as: "destroy_ct_page_view_#{model.singular_route_key}")
+      send(:put, "ct_page_views/:id", to: "#{model.singular_route_key}#update_ct_page_view",
+        as: "update_ct_page_view_#{model.singular_route_key}")
+      send(:post, "ct_page_views/:id/duplicate", to: "#{model.singular_route_key}#duplicate_ct_page_view",
+        as: "duplicate_ct_page_view_#{model.singular_route_key}")
+      send(:get, "fetch_drawer", to: "#{model.singular_route_key}#fetch_drawer", as: "cm_fetch_drawer_#{model.singular_route_key}")
+      send(:get, ":id/row_actions", to: "#{model.singular_route_key}#row_actions", as: "cm_row_actions_#{model.singular_route_key}")
+      send(:get, ":id/custom_action_modal/:action_name", to: "#{model.singular_route_key}#custom_action_modal",
+        as: "cm_custom_action_modal_#{model.singular_route_key}")
 
       model.available_actions.sort_by(&:name).each do |act|
         next if act.action_type.to_s == "tab_scoped"
 
         if act.name == "history"
-          send(:get, ":id/history", to: "#{model.name.underscore}#history", as: "cm_history_#{model.name.underscore}")
+          send(:get, ":id/history", to: "#{model.singular_route_key}#history", as: "cm_history_#{model.singular_route_key}")
         elsif act.name == "import"
           post_import_path = (act.route_type&.to_sym == :member) ? ":id/import" : "import"
-          send(:get, "import", to: "#{model.name.underscore}#import_form", as: "cm_import_form_#{model.name.underscore}")
-          send(:post, post_import_path, to: "#{model.name.underscore}#import", as: "cm_import_#{model.name.underscore}")
+          send(:get, "import", to: "#{model.singular_route_key}#import_form", as: "cm_import_form_#{model.singular_route_key}")
+          send(:post, post_import_path, to: "#{model.singular_route_key}#import", as: "cm_import_#{model.singular_route_key}")
         elsif act.action_type.to_s == "dashboard"
-          send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.name.underscore}##{act.name}",
-            as: "cm_#{act.name}_#{model.name.underscore}")
-          send(:get, "#{act.name}/widget/:widget_id", to: "#{model.name.underscore}#cm_dashboard_widget",
-            as: "cm_dashboard_widget_#{model.name.underscore}_#{act.name}",
+          send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.singular_route_key}##{act.name}",
+            as: "cm_#{act.name}_#{model.singular_route_key}")
+          send(:get, "#{act.name}/widget/:widget_id", to: "#{model.singular_route_key}#cm_dashboard_widget",
+            as: "cm_dashboard_widget_#{model.singular_route_key}_#{act.name}",
             defaults: {dashboard_action_name: act.name})
         else
-          send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.name.underscore}##{act.name}",
-            as: "cm_#{act.name}_#{model.name.underscore}")
+          send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.singular_route_key}##{act.name}",
+            as: "cm_#{act.name}_#{model.singular_route_key}")
         end
       end
     end

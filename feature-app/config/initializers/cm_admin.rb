@@ -3,7 +3,7 @@ CmAdmin.configure do |config|
   config.layout = "admin"
   config.included_models = [Constant, User, CmRole, DemoForm, LeaveRequest, LeaveType, Holiday,
     EmployeeLeaveBalance, CompensatoryLeaveCredit, BlogPost, BlogCategory, CmPlatformSetting, CmSupportTicket, CmCronJob,
-    CmCronJobLog, ApiToken, CmPrompt, CtFileExport, CtFileImport, Job, JobApplication]
+    CmCronJobLog, ApiToken, CmPrompt, CtFileExport, CtFileImport, Job, JobApplication, Billing::Invoice, Billing::LineItem]
   config.project_name = Rails.configuration.x.project_settings.name
   config.auth_method = :otp
   config.use_catalyst_otp = true

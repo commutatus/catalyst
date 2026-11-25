@@ -22,7 +22,7 @@
   .comment-input-card
     = simple_form_for(CmComment.new(commentable: @ar_object), url: "/cm_admin/cm_comments/create", method: :post, html: { data: { controller: "comment" } }) do |f|
       .input-wrapper
-        - comment_model = @model.comments_tab&.dig(:mentions_model).to_s.tableize
+        - comment_model = CmAdmin::Model.route_key_for(@model.comments_tab&.dig(:mentions_model))
         - src_url = "#{CmAdmin::Engine.mount_path}/#{comment_model}/mentions"
         = f.rich_text_area :content, class: 'field-control', label: false, placeholder: 'Write a comment...' do 
           lexxy-prompt trigger="@" name="mention" src="#{src_url}" remote-filtering='' supports-space-in-searches=''
