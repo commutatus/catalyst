@@ -85,8 +85,8 @@ module Catalyst
         Catalyst.config.cm_admin_models.find { |model| model.singular_route_key == singular_route_key.to_s }
       end
 
-      def find_by_route_name(route_name)
-        CmAdmin.config.cm_admin_models.find { |model| model.route_name == route_name.to_s }
+      def find_by_singular_route_key(singular_route_key)
+        CmAdmin.config.cm_admin_models.find { |model| model.singular_route_key == singular_route_key.to_s }
       end
 
       def delete_entity(entity_name)
@@ -133,6 +133,14 @@ module Catalyst
       # model_name, which hosts override, for example so STI subclasses share their parent's routes.
       def name_for(class_name)
         ActiveModel::Name.new(nil, nil, stored_name_for(class_name))
+      end
+
+      private
+
+      # Rails' naming rules (Billing::Invoice => billing_invoice), from the class name rather than its
+      # model_name, which hosts override, for example so STI subclasses share their parent's routes.
+      def name_for(class_name)
+        ActiveModel::Name.new(nil, nil, class_name.to_s)
       end
     end
 
