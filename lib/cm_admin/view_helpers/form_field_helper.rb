@@ -9,12 +9,10 @@ module CmAdmin
         is_invalid = field_error_messages(form_obj.object, cm_field.field_name).present?
         additional_class = is_required ? "required" : ""
         additional_class += " is-invalid" if is_invalid
-        target_action = @model.available_actions.find { |x| x.name == cm_field.target[:action_name].to_s } if cm_field.target.present?
-        send(:"cm_#{cm_field.input_type}_field", form_obj, cm_field, value, additional_class, target_action,
-          cm_field.options_url)
+        send(:"cm_#{cm_field.input_type}_field", form_obj, cm_field, value, additional_class)
       end
 
-      def cm_integer_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
+      def cm_integer_field(form_obj, cm_field, value, additional_class)
         classes = "field-control #{additional_class}"
         data_attributes = {behaviour: "integer-only"}
         options = build_field_attributes(form_obj, cm_field, classes, {}, data_attributes, value:)
@@ -22,7 +20,7 @@ module CmAdmin
         form_obj.text_field cm_field.field_name, options
       end
 
-      def cm_decimal_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
+      def cm_decimal_field(form_obj, cm_field, value, additional_class)
         classes = "field-control #{additional_class}"
         data_attributes = {behaviour: "decimal-only"}
         options = build_field_attributes(form_obj, cm_field, classes, {}, data_attributes, value:)
@@ -30,14 +28,14 @@ module CmAdmin
         form_obj.text_field cm_field.field_name, options
       end
 
-      def cm_string_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
+      def cm_string_field(form_obj, cm_field, value, additional_class)
         classes = "field-control #{additional_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
 
         form_obj.text_field cm_field.field_name, options
       end
 
-      def cm_color_picker_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
+      def cm_color_picker_field(form_obj, cm_field, value, additional_class)
         classes = "field-control form-control-color #{additional_class}"
         additional_attributes = {type: "color"}
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, {}, value:)
@@ -45,14 +43,14 @@ module CmAdmin
         form_obj.text_field cm_field.field_name, options
       end
 
-      def cm_phone_field(form_obj, cm_field, value, required_class, _target_action, _options_url)
+      def cm_phone_field(form_obj, cm_field, value, required_class)
         classes = "field-control #{required_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
         form_obj.telephone_field cm_field.field_name, options
       end
 
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_switch_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
+      def cm_switch_field(form_obj, cm_field, value, additional_class)
         content_tag :div, class: "cm-check" do
           switch_id = "#{form_obj.object_name}_#{cm_field.field_name}"
           classes = additional_class.to_s
@@ -69,7 +67,7 @@ module CmAdmin
         end
       end
 
-      def cm_custom_string_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
+      def cm_custom_string_field(form_obj, cm_field, value, additional_class)
         field_name = cm_field.html_attrs[:name] || cm_field.field_name
         classes = "field-control #{additional_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
@@ -77,151 +75,87 @@ module CmAdmin
         text_field_tag field_name, value, options
       end
 
-      def cm_single_select_field(form_obj, cm_field, value, additional_class, target_action, options_url)
-        class_name = options_url.present? ? "tom-select-fetch" : "tom-select"
-        classes = "field-control #{additional_class} #{class_name}"
+      def cm_single_select_field(form_obj, cm_field, value, additional_class)
         data_attributes = {
-          field_name: cm_field.field_name,
-          field_type: "linked-field",
-          target_action: target_action&.name,
-          target_url: target_action&.name ? ct_path(target_action&.name, @model) : "",
-          select_options_url_value: options_url,
           cm_helper_method: cm_field.helper_method&.to_s,
           controller: "select",
-          tom_select_placeholder: cm_field.placeholder
+          **select_fetch_data_attributes(form_obj, cm_field)
         }
+        attrs = build_field_attributes(form_obj, cm_field, additional_class, {id: form_obj.field_id(cm_field.field_name)},
+          data_attributes, add_placeholder: false)
 
-        options = build_field_attributes(form_obj, cm_field, classes, {}, data_attributes, add_placeholder: false)
-
-        form_obj.select cm_field.field_name,
-          options_for_select(select_collection_value(form_obj.object, cm_field), value),
-          {include_blank: cm_field.placeholder},
-          options
+        render CmAdmin::UI::Select::Component.new(name: form_obj.field_name(cm_field.field_name),
+          options: select_collection_value(form_obj.object, cm_field, value), value:, placeholder: cm_field.placeholder, **attrs)
       end
 
-      def cm_custom_single_select_field(form_obj, cm_field, _value, additional_class, target_action, _options_url)
+      def cm_custom_single_select_field(form_obj, cm_field, value, additional_class)
         field_name = cm_field.html_attrs[:name] || cm_field.field_name
-        classes = "field-control #{additional_class} tom-select"
-        data_attributes = {
-          field_name: cm_field.field_name,
-          field_type: "linked-field",
-          target_action: target_action&.name,
-          target_url: target_action&.name ? ct_path(target_action&.name, @model) : "",
-          cm_helper_method: cm_field.helper_method&.to_s
-        }
-        options = build_field_attributes(form_obj, cm_field, classes, {}, data_attributes, add_placeholder: false)
-
-        select_tag field_name,
-          options_for_select(select_collection_value(form_obj.object, cm_field)),
-          {include_blank: cm_field.placeholder},
-          options
-      end
-
-      def cm_multi_select_field(form_obj, cm_field, value, additional_class, _target_action, options_url)
-        classes = "field-control #{additional_class} tom-select"
-
-        additional_attributes = {multiple: true}
         data_attributes = {
           cm_helper_method: cm_field.helper_method&.to_s,
-          select_options_url_value: options_url,
           controller: "select"
         }
+        attrs = build_field_attributes(form_obj, cm_field, additional_class, {id: sanitize_to_id(field_name)},
+          data_attributes, add_placeholder: false)
 
-        options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes,
-          add_placeholder: true)
-
-        form_obj.select cm_field.field_name,
-          options_for_select(select_collection_value(form_obj.object, cm_field), value),
-          {},
-          options
+        render CmAdmin::UI::Select::Component.new(name: field_name,
+          options: select_collection_value(form_obj.object, cm_field), value:, placeholder: cm_field.placeholder, **attrs)
       end
 
-      def cm_date_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
-        date_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-        formatted_value = format_date_value(value, "%d-%m-%Y")
-
-        classes = "field-control #{additional_class}"
-        data_attributes = {behaviour: "date-only"}
-        additional_attributes = {
-          id: date_id,
-          autocomplete: "off"
+      def cm_multi_select_field(form_obj, cm_field, value, additional_class)
+        data_attributes = {
+          cm_helper_method: cm_field.helper_method&.to_s,
+          controller: "select",
+          **select_fetch_data_attributes(form_obj, cm_field)
         }
+        attrs = build_field_attributes(form_obj, cm_field, additional_class, {id: form_obj.field_id(cm_field.field_name)},
+          data_attributes, add_placeholder: false)
 
-        options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
-
-        content_tag(:div, class: "flatpickr-wrapper", data: {controller: "flatpickr"}) do
-          concat form_obj.text_field(cm_field.field_name,
-            options.merge(data: options[:data].merge("flatpickr-target": "input", flatpickr_managed: true)))
-          concat content_tag(:button, content_tag(:i, "", class: "fa-regular fa-xmark"),
-            type: "button",
-            class: "flatpickr-clear-btn #{"hidden" if formatted_value.blank?}",
-            data: {"flatpickr-target": "clearBtn", action: "flatpickr#clear"})
-        end
+        render CmAdmin::UI::Select::Component.new(name: form_obj.field_name(cm_field.field_name, multiple: true),
+          options: select_collection_value(form_obj.object, cm_field, value), value:, placeholder: cm_field.placeholder,
+          multiple: true, **attrs)
       end
 
-      def cm_custom_date_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
-        date_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-        field_name = cm_field.html_attrs[:name] || cm_field.field_name
-        formatted_value = format_date_value(value, "%d-%m-%Y")
-        classes = "field-control #{additional_class}"
-
-        data_attributes = {behaviour: "date-only"}
-        additional_attributes = {
-          id: date_id,
-          autocomplete: "off"
-        }
-
-        options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
-
-        text_field_tag field_name, formatted_value, options
+      def cm_date_field(form_obj, cm_field, value, additional_class)
+        datepicker_field(form_obj, cm_field, additional_class, mode: :date,
+          value: format_date_value(value, "%Y-%m-%d"))
       end
 
-      def cm_date_time_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
-        datetime_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-        timezone_value = resolve_field_value(form_obj, cm_field, :timezone)
-        user_timezone = timezone_value.to_s == "user_timezone"
-        formatted_value = format_date_value(value, "%d-%m-%Y %H:%M", timezone: (timezone_value unless user_timezone))
-
-        classes = "field-control #{additional_class}"
-        additional_attributes = {
-          id: datetime_id,
-          autocomplete: "off"
-        }
-        data_attributes = {behaviour: "date-time"}
-        if cm_field.timezone.present?
-          data_attributes[:converted_time] = true
-          if user_timezone
-            data_attributes[:user_timezone] = true
-          else
-            data_attributes[:timezone] = timezone_value
-          end
-        end
-        options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
-        options[:data]&.merge!("flatpickr-target": "input", flatpickr_managed: true)
-
-        content_tag(:div, class: "flatpickr-wrapper", data: {controller: "flatpickr"}) do
-          concat form_obj.text_field(cm_field.field_name, options)
-          concat content_tag(:button, content_tag(:i, "", class: "fa-regular fa-xmark"),
-            type: "button",
-            class: "flatpickr-clear-btn #{"hidden" if formatted_value.blank?}",
-            data: {"flatpickr-target": "clearBtn", action: "flatpickr#clear"})
-        end
+      def cm_custom_date_field(form_obj, cm_field, value, additional_class)
+        datepicker_field(form_obj, cm_field, additional_class, mode: :date,
+          value: format_date_value(value, "%Y-%m-%d"),
+          name: cm_field.html_attrs[:name] || cm_field.field_name)
       end
 
-      def cm_text_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
+      def cm_datetime_field(form_obj, cm_field, value, additional_class)
+        timezone = resolve_field_value(form_obj, cm_field, :timezone).presence
+        data = timezone ? {timezone:} : {}
+        value = timezone ? format_date_value(value, "%Y-%m-%dT%H:%M:00Z", timezone: "UTC") : format_date_value(value, "%Y-%m-%dT%H:%M")
+
+        datepicker_field(form_obj, cm_field, additional_class, mode: :datetime, value:, data:)
+      end
+
+      def datepicker_field(form_obj, cm_field, additional_class, mode:, value:, data: {}, name: nil)
+        options = build_field_attributes(form_obj, cm_field, "field-control #{additional_class}",
+          {id: "#{form_obj.object_name}_#{cm_field.field_name}", autocomplete: "off"}, data, value:)
+        name = options.delete(:name) || name || "#{form_obj.object_name}[#{cm_field.field_name}]"
+
+        render CmAdmin::UI::Datepicker::Component.new(mode:, name:, value:, input: options)
+      end
+
+      def cm_text_field(form_obj, cm_field, value, additional_class)
         classes = "field-control #{additional_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
 
         form_obj.text_area cm_field.field_name, options
       end
 
-      def cm_rich_text_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
+      def cm_rich_text_field(form_obj, cm_field, value, additional_class)
         classes = "field-control #{additional_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
         form_obj.rich_text_area(cm_field.field_name, options) { build_lexxy_prompt }
       end
 
-      def cm_single_file_upload_field(form_obj, cm_field, value, additional_class, target_action, _options_url)
+      def cm_single_file_upload_field(form_obj, cm_field, value, additional_class)
         data_attrs = {
           "field-type": "single_file_upload",
           controller: "single-file-upload",
@@ -239,7 +173,7 @@ module CmAdmin
           input_data_attrs = cm_field.html_attrs || {}
           options = build_field_attributes(form_obj, cm_field, classes, {}, input_data_attrs, add_placeholder: false)
 
-          concat attachment_list(form_obj, cm_field, value, additional_class, target_action,
+          concat attachment_list(form_obj, cm_field, value, additional_class,
             data_attributes: {"single-file-upload-target": "preview"})
           attached_obj = form_obj.object.send(cm_field.field_name)
           is_attached = attached_obj&.attached? && !progressive_attachment_destroy_ids.include?(attached_obj.id.to_s)
@@ -263,7 +197,7 @@ module CmAdmin
         end
       end
 
-      def cm_multi_file_upload_field(form_obj, cm_field, value, additional_class, target_action, _options_url)
+      def cm_multi_file_upload_field(form_obj, cm_field, value, additional_class)
         data_attrs = {
           "field-type": "multi_file_upload",
           controller: "multi-file-upload",
@@ -281,7 +215,7 @@ module CmAdmin
           input_data_attrs = cm_field.html_attrs || {}
           options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, input_data_attrs, add_placeholder: false)
 
-          concat attachment_list(form_obj, cm_field, value, additional_class, target_action,
+          concat attachment_list(form_obj, cm_field, value, additional_class,
             data_attributes: {"multi-file-upload-target": "preview"})
           concat(
             label_tag(
@@ -304,33 +238,27 @@ module CmAdmin
       end
 
       # For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_check_box_field(form_obj, cm_field, value, additional_class, target_action, _options_url)
+      def cm_check_box_field(form_obj, cm_field, value, additional_class)
         content_tag :div, class: "cm-check" do
           checkbox_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-          linked_class = target_action.present? ? "linked-field-request" : ""
-          classes = "check #{additional_class} #{linked_class}"
+          classes = "check #{additional_class}"
 
           additional_attributes = {
             id: checkbox_id,
             checked: value.presence
           }
 
-          data_attributes = {
-            field_name: cm_field.field_name,
-            target_action: target_action&.name,
-            target_url: target_action&.name ? ct_path(target_action&.name, @model) : ""
-          }
-          options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, add_placeholder: false)
+          options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, {}, add_placeholder: false)
 
           concat form_obj.check_box(cm_field.field_name, options)
           concat content_tag(:label, cm_field.label, class: "cm-checkbox-label", for: checkbox_id)
         end
       end
 
-      def cm_checkbox_group_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
+      def cm_checkbox_group_field(form_obj, cm_field, value, additional_class)
         checkbox_options = select_collection_value(form_obj.object, cm_field)
         content_tag :div do
-          concat form_obj.text_field cm_field.field_name, name: "#{@model.name.underscore}[#{cm_field.field_name}][]",
+          concat form_obj.text_field cm_field.field_name, name: "#{@model.ar_model.model_name.param_key}[#{cm_field.field_name}][]",
             value: nil, hidden: true
           checkbox_options.each do |option_key, option_value|
             is_checked = value.include?(option_value)
@@ -339,7 +267,7 @@ module CmAdmin
         end
       end
 
-      def cm_radio_button_field(form_obj, cm_field, value, _additional_class, _target_action, _options_url)
+      def cm_radio_button_field(form_obj, cm_field, value, _additional_class)
         radio_button_options = select_collection_value(form_obj.object, cm_field)
         content_tag :div do
           radio_button_options.each do |option_key, option_value|
@@ -348,7 +276,7 @@ module CmAdmin
         end
       end
 
-      def cm_radio_button_group_field(form_obj, cm_field, value, _additional_class, _target_action, _options_url)
+      def cm_radio_button_group_field(form_obj, cm_field, value, _additional_class)
         radio_button_options = select_collection_value(form_obj.object, cm_field)
         content_tag :div, class: "btn-group", role: "group" do
           radio_button_options.each do |option_key, option_value|
@@ -357,7 +285,7 @@ module CmAdmin
         end
       end
 
-      def cm_hidden_field(form_obj, cm_field, value, _additional_class, _target_action, _options_url)
+      def cm_hidden_field(form_obj, cm_field, value, _additional_class)
         additional_attributes = {
           name: cm_field.html_attrs[:name] || "#{form_obj.object_name}[#{cm_field.field_name}]"
         }
@@ -366,7 +294,7 @@ module CmAdmin
         form_obj.hidden_field cm_field.field_name, options
       end
 
-      def cm_email_field(form_obj, cm_field, value, required_class, _target_action, _options_url)
+      def cm_email_field(form_obj, cm_field, value, required_class)
         classes = "field-control #{required_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
 
@@ -438,7 +366,7 @@ module CmAdmin
         resolve_field_attribute(form_obj.object, cm_field, attribute)
       end
 
-      def attachment_list(form_obj, cm_field, _value, _additional_class, _target_action, data_attributes: {})
+      def attachment_list(form_obj, cm_field, _value, _additional_class, data_attributes: {})
         attached = form_obj.object.send(cm_field.field_name)
         attachment_name = "#{form_obj.object_name}_#{cm_field.field_name}_attachments"
         return if defined?(::Paperclip) && attached.instance_of?(::Paperclip::Attachment)
@@ -496,8 +424,11 @@ module CmAdmin
 
       # Refactor: Collection argument can be removed.
       # helper_method argument will accept a method where value can be passed.
-      def select_collection_value(object, cm_field)
-        if cm_field.helper_method
+      def select_collection_value(object, cm_field, value = nil)
+        fetch_config = fetch_config_for_field(cm_field, object)
+        if fetch_config
+          fetch_selected_options(object, cm_field, value, fetch_config)
+        elsif cm_field.helper_method
           send(cm_field.helper_method, object, cm_field.field_name)
         elsif cm_field.collection
           cm_field.collection
@@ -508,10 +439,36 @@ module CmAdmin
         end
       end
 
+      def fetch_selected_options(object, cm_field, value, fetch_config)
+        pairs = fetch_config.selected_option_pairs(value)
+        return pairs if pairs
+
+        return cm_field.collection.presence || [] if cm_field.helper_method.blank?
+
+        send(cm_field.helper_method, object, cm_field.field_name)
+      end
+
+      def select_fetch_data_attributes(form_obj, cm_field)
+        fetch_config = fetch_config_for_field(cm_field, form_obj.object)
+        config = fetch_config&.with_object(form_obj.object)
+        return {} unless config
+
+        {
+          select_fetch_url_value: cm_admin.fetch_options_path(config: config.signed_payload),
+          select_dependent_fields_value: config.dependent_fields.index_with { |field| dependent_field_name(form_obj, field) }
+        }
+      end
+
+      def dependent_field_name(form_obj, field)
+        *parents, name = field.split(".")
+        builder = parents.reduce(form_obj) { |current, _| current.options[:parent_builder] || current }
+        builder.field_name(name)
+      end
+
       def format_check_box(val, key, form_obj, cm_field, additional_class, is_checked)
         content_tag :div, class: "cm-check" do
-          checkbox_id = "#{@model.name.underscore}_#{cm_field.field_name}_#{val}"
-          concat check_box_tag "#{@model.name.underscore}[#{cm_field.field_name}][]", val, is_checked,
+          checkbox_id = "#{@model.ar_model.model_name.param_key}_#{cm_field.field_name}_#{val}"
+          concat check_box_tag "#{@model.ar_model.model_name.param_key}[#{cm_field.field_name}][]", val, is_checked,
             merge_wrapper_options(
               {
                 class: "check #{additional_class}",
@@ -577,6 +534,10 @@ module CmAdmin
       end
 
       private
+
+      def fetch_config_for_field(cm_field, object)
+        cm_field.fetch_config(object)
+      end
 
       def safe_parse_datetime(value)
         DateTime.parse(value)

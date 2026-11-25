@@ -235,7 +235,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
 
         within(".form-container__inner[data-target='User']") do
           select_field = find("#policy-scope-User-index")
-          options = select_field.all("option").map(&:text)
+          options = select_field.ancestor(".cm-combobox").all(".menu-item", visible: :all).map { |item| item.text(:all) }
           expect(options).to include("Full Access")
           expect(options).to include("Admin Role Only")
         end
@@ -267,7 +267,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
           expect(page).not_to have_css("#policy-scope-User-index.cm-select-tag.hidden")
 
           select_field = find("#policy-scope-User-index")
-          options = select_field.all("option").map(&:text)
+          options = select_field.ancestor(".cm-combobox").all(".menu-item", visible: :all).map { |item| item.text(:all) }
           expect(options).to include("Full Access")
         end
       end
@@ -281,7 +281,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
 
         within(".form-container__inner[data-target='User']") do
           find("input[name='role_permission[User][show][is_checked]']", visible: false).set(true)
-          select "Full Access", from: "policy-scope-User-show"
+          select_combobox_option "Full Access", "#policy-scope-User-show"
         end
 
         click_button "Save Changes"
@@ -296,7 +296,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
-          select "Full Access", from: "policy-scope-User-index"
+          select_combobox_option "Full Access", "#policy-scope-User-index"
         end
 
         click_button "Save Changes"
@@ -577,7 +577,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
           find("input[name='role_permission[User][show][is_checked]']", visible: false).set(true)
           find("input[name='role_permission[User][new][is_checked]']", visible: false).set(true)
 
-          select "Full Access", from: "policy-scope-User-show"
+          select_combobox_option "Full Access", "#policy-scope-User-show"
         end
 
         click_button "Save Changes"
@@ -618,7 +618,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
         demo_form_toggle.set(true)
         within(".form-container__inner[data-target='DemoForm']") do
           find("input[name='role_permission[DemoForm][index][is_checked]']", visible: false).set(true)
-          select "Full Access", from: "policy-scope-DemoForm-index"
+          select_combobox_option "Full Access", "#policy-scope-DemoForm-index"
         end
 
         click_button "Save Changes"

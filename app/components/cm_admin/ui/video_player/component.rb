@@ -29,8 +29,12 @@ module CmAdmin
           PLAYBACK_RATES
         end
 
-        def default_rate?(rate)
-          rate == DEFAULT_PLAYBACK_RATE
+        def speed_options
+          playback_rates.map { |rate| ["#{rate}x", rate.to_s] }
+        end
+
+        def default_rate
+          DEFAULT_PLAYBACK_RATE.to_s
         end
       end
     end

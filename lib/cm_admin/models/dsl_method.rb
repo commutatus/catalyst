@@ -139,7 +139,7 @@ module CmAdmin
       #   end
       #  Create a form field for form
       #  @param form_field [String] the name of field
-      #  @param input_type [Symbol] the type of field, +:integer+, +:decimal+, +:string+, +:single_select+, +:multi_select+, +:date+, +:date_time+, +:text+, +:switch+, +:custom_single_select+, +:checkbox_group+, +:radio_button+, +:custom_string+, +:custom_date+, +:radio_button_group+
+      #  @param input_type [Symbol] the type of field, +:integer+, +:decimal+, +:string+, +:single_select+, +:multi_select+, +:date+, +:datetime+, +:text+, +:switch+, +:custom_single_select+, +:checkbox_group+, +:radio_button+, +:custom_string+, +:custom_date+, +:radio_button_group+
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
@@ -168,7 +168,7 @@ module CmAdmin
       #   end
       #  Create a form field for form
       #  @param form_field [String] the name of field
-      #  @param input_type [Symbol] the type of field, +:integer+, +:decimal+, +:string+, +:single_select+, +:multi_select+, +:date+, +:date_time+, +:text+, +:switch+, +:custom_single_select+, +:checkbox_group+, +:radio_button+, +:custom_string+, +:custom_date+, +:radio_button_group+
+      #  @param input_type [Symbol] the type of field, +:integer+, +:decimal+, +:string+, +:single_select+, +:multi_select+, +:date+, +:datetime+, +:text+, +:switch+, +:custom_single_select+, +:checkbox_group+, +:radio_button+, +:custom_string+, +:custom_date+, +:radio_button_group+
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
@@ -592,21 +592,29 @@ module CmAdmin
       # @param helper_method [String] the helper method for filter, should be defined in custom_helper.rb file
       # @param filter_with [Symbol] filter with scope name on model
       # @param active_by_default [Boolean] make filter active by default
-      # @param collection [Array] the collection of filter, use with single_select or multi_select
       # @param allow_select_all_option [Boolean] show a "(Select All)" option in multi_select that checks every option, default true
       # @param default_value [Proc] the default value lambda for the filter when no filter params are provided
+      # @param fetch_config [Hash, Proc] lazily fetch options for single_select or multi_select via a model scope,
+      #   same as form fields: { model:, scope_name:, dependent_fields:, title_method:, value_method:, override_search: }.
+      #   The scope receives search: and the dependent filters' current selections; dependent_fields name other
+      #   filters' db_column_name. Typed queries are also filtered through the model's index :search filters — the
+      #   same search global search uses — unless override_search: true leaves searching to the scope alone.
+      #   A lambda returning the hash is also supported and is called with Current.user.
       # @example Creating a filter
       #  filter('name', :search)
       #  filter('created_at', :date)
-      #  filter('status', :single_select, collection: ['draft', 'published'])
-      #  filter('status', :multi_select,  helper_method: 'status_collection')
+      #  filter('status', :single_select, helper_method: :status_collection)
+      #  filter('status', :multi_select,  helper_method: :status_collection)
+      #  filter('is_active', :single_select, helper_method: :cm_boolean_filter_options)
       #  filter('age', :range)
       #  filter('email', :string)
+      #  filter('user_id', :single_select, fetch_config: { model: 'User', scope_name: 'cm_admin_search' })
+      #  filter('user_id', :single_select, fetch_config: ->(user) { { model: 'User', scope_name: user.admin? ? 'cm_admin_search' : 'cm_admin_search_team' } })
       # @example Creating a filter with default value lambda
-      #  filter('status', :single_select, collection: ['draft', 'published'], default_value: -> { 'draft' })
-      #  filter('category', :multi_select, collection: ['A', 'B', 'C'], default_value: -> { ['A', 'B'] })
+      #  filter('status', :single_select, helper_method: :status_collection, default_value: -> { 'draft' })
+      #  filter('category', :multi_select, helper_method: :category_collection, default_value: -> { ['A', 'B'] })
       #  filter('created_at', :date, default_value: -> { "#{30.days.ago.to_date} to #{Date.today}" })
-      #  filter('user_id', :single_select, helper_method: 'user_collection', default_value: -> { Current.user.id })
+      #  filter('user_id', :single_select, helper_method: :user_collection, default_value: -> { Current.user.id })
       def filter(db_column_name, filter_type = nil, options = {})
         filter_type = default_filter_type(db_column_name, filter_type)
         # Add filter to current action instead of model
@@ -745,10 +753,9 @@ module CmAdmin
         return if existing_filters.find { |filter| filter.db_column_name.to_s == field_name.to_s }.present?
 
         if ar_model.defined_enums.key?(field_name.to_s)
-          options = ar_model.defined_enums[field_name.to_s].keys.map { |enum_name| [enum_name.titleize, enum_name] }
-          filter(field_name, :multi_select, collection: options)
+          filter(field_name, :multi_select)
         elsif ar_model.columns_hash[field_name.to_s]&.type == :boolean
-          filter(field_name, :single_select, collection: [["Yes", true], ["No", false]])
+          filter(field_name, :single_select, helper_method: :cm_boolean_filter_options)
         elsif %i[date datetime].include?(ar_model.columns_hash[field_name.to_s]&.type)
           filter(field_name, :date)
         elsif CmAdmin::Models::Filter::DEFAULT_SEARCH_FILTER_COLUMNS.include?(field_name) &&

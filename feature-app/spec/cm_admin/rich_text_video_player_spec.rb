@@ -30,8 +30,8 @@ RSpec.describe CmAdmin::ApplicationHelper, type: :helper do
 
       expect(player).to be_present
       expect(player.at_css("video[controls]")["src"]).to match(%r{\A/rails/active_storage/blobs/.+/demo-clip\.mp4\?disposition=inline\z})
-      expect(player.css("select option").map(&:text)).to eq(%w[0.5x 1x 1.25x 1.5x 2x])
-      expect(player.at_css("select option[selected]").text).to eq("1x")
+      expect(player.css(".menu > .menu-item").map(&:text)).to eq(%w[0.5x 1x 1.25x 1.5x 2x])
+      expect(player.at_css(".menu-item.selected").text).to eq("1x")
 
       download = player.at_css("a.attachment__download")
       expect(download["href"]).to match(%r{/rails/active_storage/disk/.+/demo-clip\.mp4\z})

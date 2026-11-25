@@ -1,15 +1,20 @@
 require_relative "utils/helpers"
+require_relative "fetch_config"
 
 module CmAdmin
   module Models
     class Filter
       include Utils::Helpers
 
-      attr_accessor :db_column_name, :filter_type, :placeholder, :collection, :filter_with, :helper_method,
+      attr_accessor :db_column_name, :filter_type, :placeholder, :filter_with, :helper_method,
         :display_name, :active_by_default, :allow_empty_option, :display_if, :default_value,
         :allow_select_all_option
+      attr_writer :fetch_config
 
       SELECT_ALL_VALUE = "cm_select_all".freeze
+      DEPRECATED_FIELDS = {
+        collection: :helper_method
+      }.freeze
       VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select, :string].freeze
       DEFAULT_SEARCH_FILTER_COLUMNS = %i[formatted_id id email name].freeze
       FILTER_METHOD_TYPES = {
@@ -53,6 +58,12 @@ module CmAdmin
           raise ArgumentError,
             "Kindly select a valid filter type like #{VALID_FILTER_TYPES.sort.to_sentence(last_word_connector: ", or ")} instead of #{filter_type} for column #{db_column_name}"
         end
+        DEPRECATED_FIELDS.each do |deprecated_option, replacement|
+          next unless options.key?(deprecated_option)
+
+          raise ArgumentError,
+            "The #{deprecated_option} option is no longer supported for filters (column #{db_column_name}). Use #{replacement} instead."
+        end
 
         @db_column_name, @filter_type = structure_data(db_column_name, filter_type)
         @filter_with = nil
@@ -92,6 +103,10 @@ module CmAdmin
         self.display_name = humanized_field_value(db_column_name).titleize
         self.allow_select_all_option = true
         self.display_if = ->(_arg) { true }
+      end
+
+      def fetch_config(user = nil)
+        FetchConfig.resolve(@fetch_config, user)
       end
 
       # Methods to filter the records based on the filter type.
@@ -154,7 +169,7 @@ module CmAdmin
           end
 
           if filter.db_column_name.map { |x| x.is_a?(Hash) }.include?(true)
-            associations_hash = filter.db_column_name.reverse.find { |x| x if x.is_a?(Hash) }
+            associations_hash = filter.db_column_name.rfind { |x| x.is_a?(Hash) }
             records = records.left_joins(associations_hash.keys).distinct
           end
 

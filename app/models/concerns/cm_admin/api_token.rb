@@ -64,7 +64,7 @@ module CmAdmin
             form_field :name, input_type: :string, is_required: true, html_attrs: {maxlength: 100},
               helper_text: CmAdmin::ApiToken::NAME_HELPER_TEXT
             form_field :token_type, input_type: :single_select, collection: [%w[PAT pat]]
-            form_field :expires_at, input_type: :date_time
+            form_field :expires_at, input_type: :datetime
           }
         end
 
@@ -72,7 +72,7 @@ module CmAdmin
           cm_section "Token Details" do
             form_field :name, input_type: :string, is_required: true, html_attrs: {maxlength: 100},
               helper_text: CmAdmin::ApiToken::NAME_HELPER_TEXT
-            form_field :expires_at, input_type: :date_time,
+            form_field :expires_at, input_type: :datetime,
               helper_text: "Set a new expiry date to extend or rotate the token validity."
           end
         end

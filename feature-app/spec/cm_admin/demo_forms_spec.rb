@@ -30,14 +30,12 @@ RSpec.describe "DemoForms", type: :system do
       fill_in "demo_form_age", with: 30
       fill_in "demo_form_price", with: 100.50
 
-      select currency.name, from: "demo_form_currency_id"
+      select_combobox_option currency.name, "input[name='demo_form[currency_id]']"
     end
     click_progressive_next
 
     within "#new_demo_form" do
-      tags.each do |tag|
-        select tag.name, from: "demo_form_tag_ids"
-      end
+      select_combobox_options tags.map(&:name), "input[name='demo_form[tag_ids][]']"
 
       categories.each do |category|
         find("input[type='checkbox'][value='#{category.id}']").set(true)
@@ -46,8 +44,8 @@ RSpec.describe "DemoForms", type: :system do
     click_progressive_next
 
     within "#new_demo_form" do
-      set_flatpickr_date("demo_form_birth_date", "01-01-1990")
-      set_flatpickr_date("demo_form_last_login_at", "01-05-2023 12:45")
+      set_datepicker_date("demo_form_birth_date", "1990-01-01")
+      set_datepicker_date("demo_form_last_login_at", "2023-05-01T12:45")
     end
     click_progressive_next
     click_progressive_next
@@ -106,24 +104,24 @@ RSpec.describe "DemoForms", type: :system do
   end
 
   describe "form field behaviors" do
-    it "displays date picker with correct behaviour attribute" do
+    it "displays date picker with date mode" do
       visit "/cm_admin/demo_forms/new"
 
       fill_progressive_step0_required
       navigate_to_progressive_field("birth_date")
 
       date_field = find('input[name="demo_form[birth_date]"]', visible: false)
-      expect(date_field["data-behaviour"]).to eq("date-only")
+      expect(date_field.ancestor(".datepicker-wrapper")["data-datepicker-mode-value"]).to eq("date")
     end
 
-    it "displays datetime picker with correct behaviour attribute" do
+    it "displays datetime picker with datetime mode" do
       visit "/cm_admin/demo_forms/new"
 
       fill_progressive_step0_required
       navigate_to_progressive_field("last_login_at")
 
       datetime_field = find('input[name="demo_form[last_login_at]"]', visible: false)
-      expect(datetime_field["data-behaviour"]).to eq("date-time")
+      expect(datetime_field.ancestor(".datepicker-wrapper")["data-datepicker-mode-value"]).to eq("datetime")
     end
 
     it "displays integer field with correct behaviour attribute" do
@@ -155,7 +153,7 @@ RSpec.describe "DemoForms", type: :system do
       fill_progressive_step0_required
       navigate_to_progressive_field("birth_date")
 
-      date_field = find('input[name="demo_form[birth_date]"]', visible: false)
+      date_field = find("#demo_form_birth_date")
       expect(date_field[:placeholder]).to eq("Select birth date")
     end
 
@@ -165,7 +163,7 @@ RSpec.describe "DemoForms", type: :system do
       fill_progressive_step0_required
       navigate_to_progressive_field("last_login_at")
 
-      datetime_field = find('input[name="demo_form[last_login_at]"]', visible: false)
+      datetime_field = find("#demo_form_last_login_at")
       expect(datetime_field[:placeholder]).to eq("Select date and time")
     end
 

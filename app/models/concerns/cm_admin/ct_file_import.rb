@@ -15,9 +15,7 @@ module CmAdmin
         ]
         cm_index do
           filter %i[id associated_model_name], :search, placeholder: "ID, Table Name"
-          filter :status, :single_select,
-            collection: %w[in_progress success failed partial_success],
-            placeholder: "Status"
+          filter :status, :single_select, placeholder: "Status", helper_method: :ct_file_import_status_options
           filter :created_at, :date, placeholder: "Created At"
 
           column :id

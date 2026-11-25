@@ -27,10 +27,14 @@ RSpec.describe "Rich text video player on show page", type: :system do
   it "plays the video inline with speed controls and a download link" do
     within(".cm-video-player") do
       expect(page).to have_css("video[controls]")
-      expect(page).to have_select("Speed", selected: "1x", options: %w[0.5x 1x 1.25x 1.5x 2x])
+      expect(page).to have_css("label.cm-video-player-speed", text: "Speed")
+      expect(page).to have_css(".combobox-toggle[data-video-player-target='speed']", text: "1x")
+      %w[0.5x 1x 1.25x 1.5x 2x].each do |rate|
+        expect(page).to have_css(".menu-item", text: rate, visible: :all)
+      end
       expect(page).to have_css("a.cm-video-player-download[title*='demo-clip.mp4']", text: "Download")
 
-      select "1.5x", from: "Speed"
+      select_combobox_option "1.5x", "[data-video-player-target='speed']"
     end
 
     expect(page.evaluate_script("document.querySelector('.cm-video-player video').playbackRate")).to eq(1.5)

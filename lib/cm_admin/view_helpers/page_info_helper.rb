@@ -53,7 +53,7 @@ module CmAdmin
       end
 
       def page_url(action_name = @action.name, ar_object = nil)
-        base_path = "#{CmAdmin::Engine.mount_path}/#{@model.name.downcase.pluralize}"
+        base_path = "#{CmAdmin::Engine.mount_path}/#{@model.route_key}"
         case action_name
         when "index"
           base_path
@@ -121,7 +121,7 @@ module CmAdmin
       def custom_action_button(custom_action, current_action_name)
         if current_action_name == "index"
           button_to custom_action_title(custom_action),
-            "#{@model.name.underscore.pluralize}/#{custom_action.path || custom_action.name}", class: "btn-secondary ms-3", method: custom_action.verb, data: {turbo_frame: "_top"}
+            "#{@model.route_key}/#{custom_action.path || custom_action.name}", class: "btn-secondary ms-3", method: custom_action.verb, data: {turbo_frame: "_top"}
         elsif current_action_name == "show"
           button_to custom_action.path.gsub(":id", params[:id]), class: "btn-secondary ms-3", method: custom_action.verb, data: {turbo_frame: "_top"} do
             concat(content_tag(:span) do

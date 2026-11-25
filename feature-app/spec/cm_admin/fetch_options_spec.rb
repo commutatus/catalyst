@@ -1,0 +1,143 @@
+require "rails_helper"
+
+RSpec.describe "Fetch options", type: :request do
+  include Warden::Test::Helpers
+
+  let(:user) { FactoryBot.create(:admin_user) }
+  let(:searchable_class) do
+    Class.new(User) do
+      scope :cm_admin_search, ->(search:, cm_role_id: nil) {
+        records = where("first_name ILIKE :q OR last_name ILIKE :q OR email ILIKE :q", q: "%#{search}%")
+        records = records.where(cm_role_id:) if cm_role_id.present?
+        records
+      }
+    end
+  end
+
+  let(:config) { CmAdmin::Models::FetchConfig.new(model: "FetchUser", scope_name: :cm_admin_search) }
+
+  before { truncate_tables!(:users) }
+
+  before do
+    stub_const("FetchUser", searchable_class)
+    login_as(user, scope: :user)
+  end
+
+  describe "GET /cm_admin/fetch_options" do
+    it "returns option pairs matching the search" do
+      alice = FactoryBot.create(:admin_user, first_name: "Alice", last_name: "Fetch")
+      FactoryBot.create(:admin_user, first_name: "Bob", last_name: "Other")
+
+      get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "alice"}
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to eq([[alice.cm_display_name, alice.id]])
+    end
+
+    it "passes dependent field params to the scope" do
+      role = FactoryBot.create(:cm_role, :with_full_permissions)
+      matching = FactoryBot.create(:admin_user, first_name: "Alice", cm_role: role)
+      FactoryBot.create(:admin_user, first_name: "Alice")
+      config = CmAdmin::Models::FetchConfig.new(model: "FetchUser", scope_name: :cm_admin_search,
+        dependent_fields: [:cm_role_id])
+
+      get "/cm_admin/fetch_options", params: {config: config.signed_payload, cm_role_id: role.id}
+
+      expect(response.parsed_body).to eq([[matching.cm_display_name, matching.id]])
+    end
+
+    it "applies the model's index search filters" do
+      without_partial_double_verification do
+        allow(User).to receive(:cm_admin_fetch_all) { |search:, **| User.all }
+      end
+      alice = FactoryBot.create(:admin_user, first_name: "Aliceinchainz")
+      FactoryBot.create(:admin_user, first_name: "Bobsledder")
+      config = CmAdmin::Models::FetchConfig.new(model: "User", scope_name: :cm_admin_fetch_all)
+
+      get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "aliceinchainz"}
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to eq([[alice.cm_display_name, alice.id]])
+    end
+
+    it "skips cm search when override_search is set" do
+      without_partial_double_verification do
+        allow(User).to receive(:cm_admin_fetch_all) { |search:, **| User.all }
+      end
+      alice = FactoryBot.create(:admin_user, first_name: "Aliceinchainz")
+      other = FactoryBot.create(:admin_user, first_name: "Bobsledder")
+      config = CmAdmin::Models::FetchConfig.new(model: "User", scope_name: :cm_admin_fetch_all,
+        override_search: true)
+
+      get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "aliceinchainz"}
+
+      expect(response.parsed_body).to include([alice.cm_display_name, alice.id],
+        [other.cm_display_name, other.id])
+      expect(response.parsed_body.size).to be > 1
+    end
+
+    it "returns the requested page of options" do
+      FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
+
+      get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "bulk", page: 2}
+
+      expect(response.parsed_body.size).to eq(2)
+    end
+
+    it "does not paginate array scope results" do
+      searchable_class.scope :cm_admin_search_array, ->(search:) { where("first_name ILIKE ?", "%#{search}%").to_a }
+      config = CmAdmin::Models::FetchConfig.new(model: "FetchUser", scope_name: :cm_admin_search_array)
+      FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
+
+      get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "bulk", page: 2}
+
+      expect(response.parsed_body.size).to eq(10)
+    end
+
+    describe "turbo frame response" do
+      let(:headers) { {"Turbo-Frame" => "cm-combobox-options-1"} }
+      let(:frame_params) { {config: config.signed_payload} }
+
+      it "renders the page inside the requesting frame with a lazy frame for the next page" do
+        FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
+
+        get "/cm_admin/fetch_options", params: frame_params.merge(search: "bulk"), headers: headers
+
+        expect(response.body).to include('<turbo-frame id="cm-combobox-options-1"')
+        expect(response.body.scan('class="menu-item').size).to eq(10)
+        expect(response.body).to include('id="cm-combobox-options-1-page-2"', 'loading="lazy"', "page=2")
+      end
+
+      it "renders the last page inside the requesting frame without a next-page frame" do
+        FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
+
+        get "/cm_admin/fetch_options", params: frame_params.merge(search: "bulk", page: 2),
+          headers: {"Turbo-Frame" => "cm-combobox-options-1-page-2"}
+
+        expect(response.body).to include('<turbo-frame id="cm-combobox-options-1-page-2"')
+        expect(response.body.scan('class="menu-item').size).to eq(2)
+        expect(response.body).not_to include('loading="lazy"')
+      end
+
+      it "renders the check icon only for multiple selects" do
+        FactoryBot.create(:admin_user, first_name: "Alice")
+
+        get "/cm_admin/fetch_options", params: frame_params.merge(search: "alice", multiple: "true"), headers: headers
+
+        expect(response.body).to include("menu-item-check")
+      end
+    end
+
+    it "returns 404 for a tampered config token" do
+      get "/cm_admin/fetch_options", params: {config: "tampered-token"}
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "returns 404 when the config token is missing" do
+      get "/cm_admin/fetch_options"
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+end

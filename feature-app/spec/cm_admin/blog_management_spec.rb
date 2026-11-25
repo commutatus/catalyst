@@ -84,7 +84,7 @@ RSpec.describe "Blog Management", type: :system do
 
       fill_in "blog_post_title", with: "Fresh Post Title"
       fill_in "blog_post_description", with: "A brand new post"
-      select "Product Updates", from: "blog_post[blog_category_id]"
+      select_combobox_option "Product Updates", "input[name='blog_post[blog_category_id]']"
       click_button "Submit"
 
       expect(page).to have_content("Fresh Post Title")
@@ -109,7 +109,7 @@ RSpec.describe "Blog Management", type: :system do
       find(".popup-option", text: "Publish").click
 
       expect(page).to have_content("Publish Post")
-      set_flatpickr_date("blog_post_published_at", "20-10-2026")
+      set_datepicker_date("blog_post_published_at", "2026-10-20")
       click_button "Publish"
 
       eventually { expect(draft_post.reload).to be_published }

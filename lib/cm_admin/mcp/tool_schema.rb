@@ -4,7 +4,7 @@ module CmAdmin
       SELECT_INPUT_TYPES = %i[single_select multi_select].freeze
       MULTI_VALUE_FORM_INPUT_TYPES = %i[multi_select checkbox_group].freeze
       FORM_INPUT_COLUMN_TYPES = {
-        integer: :integer, decimal: :decimal, switch: :boolean, check_box: :boolean, date: :date, date_time: :datetime
+        integer: :integer, decimal: :decimal, switch: :boolean, check_box: :boolean, date: :date, datetime: :datetime
       }.freeze
 
       class << self
@@ -38,7 +38,7 @@ module CmAdmin
             next if filter.filter_type == :search
 
             name = Array(filter.db_column_name).first.to_s
-            acc[name] = build_filter_schema(filter, name)
+            acc[name] = build_filter_schema(filter, name, cm_model.ar_model)
           end
         rescue => e
           Rails.logger.error "[mcp] filter schema error for #{cm_model.name}: #{e.message}"
@@ -188,7 +188,7 @@ module CmAdmin
           end
         end
 
-        def build_filter_schema(filter, filter_name)
+        def build_filter_schema(filter, filter_name, ar_model = nil)
           schema = {
             :type => (filter.filter_type == :multi_select) ? "array" : "string",
             :description => filter.placeholder || filter.display_name || filter_name.humanize,
@@ -197,10 +197,12 @@ module CmAdmin
           schema[:items] = {type: "string"} if filter.filter_type == :multi_select
           return schema unless SELECT_INPUT_TYPES.include?(filter.filter_type)
 
+          enum_values = ar_model&.defined_enums&.dig(filter_name)
+
           if filter.helper_method
             schema["x-helper-method"] = filter.helper_method.to_s
-          elsif filter.collection.present?
-            schema["x-collection"] = filter.collection.to_s
+          elsif enum_values
+            (schema[:items] || schema)[:enum] = enum_values.keys
           end
           schema
         end

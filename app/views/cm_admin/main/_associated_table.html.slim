@@ -39,11 +39,11 @@
                 td class="#{column.no_wrap ? '' : 'text-ellipsis'} #{'d-none' if @hidden_columns.include?(column)}" data-column-name=column.field_name *ct_field_attributes(column)
                   span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.cm_css_class}"
                     - if index == 0 && is_show_action_available(@associated_model, ar_object)
-                      - is_self_associated = @model.ar_model.model_name.singular == @associated_model.name.underscore
+                      - is_self_associated = @model.ar_model.model_name.singular == @associated_model.singular_route_key
                       - new_entry = { 'model' => @model.name.underscore, 'id' => params[:id], 'associated' => @action.name.to_s }
                       - bc_chain = build_cm_bc_chain(new_entry, params[:cm_bc])
                       - bc_qs = cm_bc_query_string(bc_chain)
-                      - path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}?#{bc_qs}"
+                      - path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.route_key}/#{ar_object.id}?#{bc_qs}"
                       - path += "&view_type=#{params[:view_type]}" if params[:view_type].present?
                       a href=path data-turbo-frame="_top" = show_field_value(ar_object, column)
                     - else
@@ -54,4 +54,4 @@
 
             - if @associated_model
               == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @associated_model, ar_object: ar_object, is_kanban_view: false }
-    == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @associated_ar_object.pagy, model_name: @associated_model.name, associated_model_name: @model.name, route_name: @associated_model.name.underscore.pluralize, turbo_frame: 'associated_records' }
+    == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @associated_ar_object.pagy, model_name: @associated_model.name, associated_model_name: @model.name, route_name: @associated_model.route_key, turbo_frame: 'associated_records' }

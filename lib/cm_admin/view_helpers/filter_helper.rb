@@ -28,14 +28,14 @@ module CmAdmin
         end
       end
 
-      def filter_options_for(filter)
+      def filter_options_for(filter, value: nil)
         model_to_use = @associated_model.presence || @model
         is_field_enum = model_to_use&.ar_model&.defined_enums&.key?(filter.db_column_name.to_s)
 
-        select_options = if filter.helper_method
+        select_options = if filter.fetch_config(Current.user)
+          fetch_filter_selected_options(filter, value)
+        elsif filter.helper_method
           send(filter.helper_method)
-        elsif filter.collection
-          filter.collection
         elsif is_field_enum
           model_to_use.ar_model.send(filter.db_column_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
         else
@@ -61,39 +61,56 @@ module CmAdmin
         end
       end
 
+      def select_filter_option_pairs(filter, value = filter_param_value(filter.filter_type, filter.db_column_name))
+        (@_filter_option_pairs ||= {})[[filter, value]] ||= filter_options_for(filter, value:).map { |option| filter_option_pair(option) }
+      end
+
+      def select_filter_selected_pairs(filter, value)
+        values = Array(value).map(&:to_s)
+        return [] if values.empty?
+
+        select_filter_option_pairs(filter).select { |_text, option_value| values.include?(option_value) }
+      end
+
       def filter_active?(filter)
         return false if advanced_filters_active? && %i[search advanced].exclude?(filter.filter_type)
 
         filter_param_value(filter.filter_type, filter.db_column_name).present? || filter.active_by_default
       end
 
-      def filter_selected_display_text(value, options)
-        return value unless value.present? && options.first.is_a?(Array)
-
-        options.filter_map { |collection| collection[0] if collection[1].to_s.eql?(value) }.join(", ")
-      end
-
-      def filter_selected_display_texts(value, options)
-        return value unless value.present? && options[0].is_a?(Array)
-
-        options.each_with_object([]) do |array, result|
-          result << array[0] if value.include?(array[1].to_s)
-        end
-      end
-
       def filter_input_data(filter)
         data = {"filter-target" => "filterInput", :action => "click->filter#openFilter",
                 "filter-type" => filter.filter_type, "db-column" => filter.db_column_name}
-        return data unless %i[single_select multi_select range string].include?(filter.filter_type)
-
-        data["bs-toggle"] = "menu"
-        data["bs-auto-close"] = "outside"
-        data[:action] += " hide.bs.menu->filter#applyOnPopupClose" unless filter.filter_type == :single_select
+        case filter.filter_type
+        when :single_select, :multi_select
+          data["bs-min-width"] = "240"
+          data[:action] += " change->filter#commitSelectFilter" if filter.filter_type == :single_select
+          data.merge!(select_filter_fetch_data(filter))
+        when :range, :string
+          data["bs-toggle"] = "menu"
+          data["bs-auto-close"] = "outside"
+          data[:action] += " hide.bs.menu->filter#applyOnPopupClose"
+        end
         data
+      end
+
+      def select_filter_fetch_data(filter)
+        fetch_data = filter_fetch_data(filter)
+        return {} if fetch_data.blank?
+
+        {:controller => "select", "select-fetch-url-value" => fetch_data[:fetch_url],
+         "select-dependent-fields-value" => fetch_data[:dependent_fields]}
       end
 
       def filter_chip_classes(_filter)
         "filter-chip"
+      end
+
+      def select_filter_chip_display_value(filter, value)
+        texts = select_filter_selected_pairs(filter, value).map(&:first).presence || Array(value).compact_blank
+        return if texts.empty?
+
+        (filter.filter_type == :multi_select) ? filter_chip_display_value(filter, texts) : texts.first.to_s
       end
 
       def filter_chip_display_value(filter, value)
@@ -105,10 +122,7 @@ module CmAdmin
           text += " + #{value.size - 1}" if value.size > 1
           text
         when :date
-          dates = value.split(" to ")
-          start_date = Date.parse(dates[0])
-          end_date = dates[1].present? ? Date.parse(dates[1]) : nil
-          "#{start_date.strftime("%b %-d, %Y")} to #{end_date&.strftime("%b %-d, %Y")}"
+          value.split(" to ").map { |date| Date.parse(date).strftime(CmAdmin.config.display_date_format) }.uniq.join(" to ")
         else
           value.to_s
         end
@@ -122,7 +136,27 @@ module CmAdmin
         @applied_filter_params.present? || params[:filters].present?
       end
 
+      def filter_fetch_data(filter)
+        config = filter.fetch_config(Current.user)
+        return {} unless config
+
+        {
+          fetch_url: cm_admin.fetch_options_path(config: config.signed_payload),
+          dependent_fields: config.dependent_fields.index_with { |field| field }
+        }
+      end
+
       private
+
+      def fetch_filter_selected_options(filter, value)
+        fetch_config = filter.fetch_config(Current.user)
+        pairs = fetch_config.selected_option_pairs(value)
+        return pairs if pairs
+
+        return [] if filter.helper_method.blank?
+
+        send(filter.helper_method)
+      end
 
       def filter_empty_option_allowed?(filter)
         return filter.allow_empty_option unless filter.allow_empty_option.nil?

@@ -50,7 +50,8 @@ module CmAdmin
               return [] unless ::Current.user.try(:cm_role)
 
               sym = helper_method.to_sym
-              return [] unless ::CmAdmin::CustomHelper.method_defined?(sym)
+              return [] unless ::CmAdmin::FilterOptionsHelper.method_defined?(sym) ||
+                ::CmAdmin::CustomHelper.method_defined?(sym)
 
               record = build_context_record(context)
               helper = build_helper_context
@@ -67,7 +68,7 @@ module CmAdmin
             end
 
             def build_helper_context
-              helper = Object.new.extend(::CmAdmin::CustomHelper)
+              helper = Object.new.extend(::CmAdmin::FilterOptionsHelper, ::CmAdmin::CustomHelper)
               helper.define_singleton_method(:params) { ActionController::Parameters.new }
               helper
             end

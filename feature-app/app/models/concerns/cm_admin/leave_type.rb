@@ -13,7 +13,7 @@ module CmAdmin
           page_title "Leave Types"
           filter [:name], :search, placeholder: "Search"
           filter :status, :single_select
-          filter :is_carry_forward, :single_select, collection: [["Yes", true], ["No", false]]
+          filter :is_carry_forward, :single_select, helper_method: :cm_boolean_filter_options
 
           custom_action name: "activate", route_type: "member", verb: "patch", path: ":id/activate",
             icon_name: "fa-regular fa-circle-check", display_type: :button,

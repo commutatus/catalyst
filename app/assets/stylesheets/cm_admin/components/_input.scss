@@ -259,7 +259,7 @@ input.cm-radio[type="radio"] {
   }
 }
 
-.flatpickr-wrapper {
+.datepicker-wrapper {
   position: relative;
   width: 100%;
 
@@ -267,7 +267,7 @@ input.cm-radio[type="radio"] {
     padding-right: 24px;
   }
 
-  .flatpickr-clear-btn {
+  .datepicker-clear-btn {
     position: absolute;
     top: 12px;
     right: 8px;
@@ -285,7 +285,7 @@ input.cm-radio[type="radio"] {
     }
   }
 
-  input.is-invalid ~ .flatpickr-clear-btn {
+  input.is-invalid ~ .datepicker-clear-btn {
     width: 16px;
     height: 16px;
     top: 10px;
@@ -299,17 +299,77 @@ input.cm-radio[type="radio"] {
   --form-floating-height: 56px;
   --form-floating-padding-x: 10px;
 
-  .flatpickr-wrapper {
+  > .cm-combobox {
+    > .combobox-toggle {
+      height: auto;
+      min-height: var(--form-floating-height);
+      padding-block: 0;
+      padding-inline-start: var(--form-floating-padding-x);
+      line-height: var(--form-floating-line-height);
+
+      > .combobox-value {
+        padding-block: var(--form-floating-padding-y);
+      }
+
+      > .combobox-placeholder {
+        color: transparent;
+      }
+    }
+
+    &.show > .combobox-toggle,
+    &:has(.menu-item.selected:not([data-bs-value=""])) > .combobox-toggle {
+      > .combobox-value {
+        padding-block: var(--form-floating-input-padding-t)
+          var(--form-floating-input-padding-b);
+      }
+
+      > .cm-combobox-pills {
+        padding-block: 24px 8px;
+      }
+
+      > .combobox-placeholder {
+        color: color-mix(in oklch, currentcolor 65%, transparent);
+      }
+    }
+  }
+
+  > label:has(~ .cm-combobox) {
+    height: var(--form-floating-height);
+  }
+
+  > label:has(~ .cm-combobox.show),
+  > label:has(~ .cm-combobox .menu-item.selected:not([data-bs-value=""])) {
+    transform: var(--form-floating-label-transform);
+  }
+
+  .datepicker-wrapper {
     input.field-control {
       height: 56px;
       min-height: 56px;
       padding-top: 26px;
       padding-bottom: 10px;
+
+      &::placeholder {
+        color: transparent;
+      }
+
+      &:focus::placeholder {
+        color: var(--control-placeholder-color);
+      }
     }
 
-    .flatpickr-clear-btn {
+    .datepicker-clear-btn {
       top: 50%;
       transform: translateY(-50%);
+    }
+  }
+
+  // The datepicker input is wrapped in .datepicker-wrapper, out of the label's
+  // sibling reach — float the label on focus or when it has a value.
+  &:has(.datepicker-wrapper .field-control:focus),
+  &:has(.datepicker-wrapper .field-control:not(:placeholder-shown)) {
+    > label {
+      transform: var(--form-floating-label-transform);
     }
   }
 

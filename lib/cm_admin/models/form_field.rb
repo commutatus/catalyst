@@ -1,5 +1,6 @@
 require_relative "utils/helpers"
 require_relative "utils/column_type_mapper"
+require_relative "fetch_config"
 
 module CmAdmin
   module Models
@@ -8,12 +9,13 @@ module CmAdmin
       include Utils::ColumnTypeMapper
 
       attr_accessor :field_name, :label, :header, :input_type, :collection, :disabled, :helper_method,
-        :placeholder, :display_if, :html_attrs, :target, :col_size, :options_url, :helper_text,
+        :placeholder, :display_if, :html_attrs, :col_size, :helper_text,
         :image_preview, :can_create_new_entity, :header_html_attrs, :is_required, :default_value,
         :timezone, :label_link
+      attr_writer :fetch_config
 
       VALID_INPUT_TYPES = %i[
-        integer decimal string single_select multi_select date date_time text phone switch custom_single_select
+        integer decimal string single_select multi_select date datetime text phone switch custom_single_select
         checkbox_group single_file_upload multi_file_upload hidden rich_text check_box radio_button custom_string
         custom_date radio_button_group color_picker email
       ].freeze
@@ -48,12 +50,15 @@ module CmAdmin
         self.input_type = :string
         self.html_attrs = {}
         self.header_html_attrs = {}
-        self.target = {}
         self.col_size = nil
         self.image_preview = false
         self.can_create_new_entity = false
         self.is_required = false
         self.label_link = nil
+      end
+
+      def fetch_config(record = nil)
+        FetchConfig.resolve(@fetch_config, record)
       end
 
       def required_for?(ar_model)
@@ -67,7 +72,7 @@ module CmAdmin
         return unless placeholder.nil?
 
         default_placeholder = case input_type&.to_sym
-        when :single_select, :multi_select, :date, :date_time
+        when :single_select, :multi_select, :date, :datetime
           "Select #{humanized_field_value(field_name)}"
         else
           "Enter #{humanized_field_value(field_name)}"

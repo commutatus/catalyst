@@ -1,6 +1,6 @@
-import intlTelInput from "intl-tel-input";
-
 import { initializeComponents } from "cm_admin/modules/initialize_components";
+import { addComboboxOption } from "cm_admin/controllers/select_controller";
+import intlTelInput from "intl-tel-input";
 
 $.ajaxSetup({
   headers: {
@@ -230,26 +230,7 @@ onBootstrapEvent("hide.bs.dialog", ".dialog", function () {
   }
 });
 
-// Fix for Select2 in dynamically loaded modals
-onBootstrapEvent("shown.bs.dialog", ".dialog", function (_e) {
-  const modalElement = $(this);
-
-  modalElement.find(".select-2, select").each(function () {
-    if ($(this).hasClass("select2-hidden-accessible")) {
-      $(this).select2("destroy");
-    }
-  });
-
-  modalElement.find(".select-2").each(function () {
-    $(this).select2({
-      theme: "bootstrap-5",
-      dropdownParent: modalElement,
-      closeOnSelect: !$(this).prop("multiple"),
-    });
-  });
-});
-
-$(document).on("click", '[data-bs-dismiss="drawer"]', (_e) => {
+$(document).on("click", '[data-bs-dismiss="drawer"]', function (e) {
   $(document).off("submit", "[data-is-drawer-form='true']");
 });
 
@@ -284,19 +265,12 @@ function handleDrawerFormSubmission(drawerForm) {
         if (fromFieldId) {
           let fromFields = $(`#${fromFieldId}`);
           if (!fromFields.length && fromFieldName) {
-            fromFields = $(`select[id$="_${fromFieldName}"]`);
+            fromFields = $(`[id$="_${fromFieldName}"]`);
           }
           fromFields.each(function () {
             const el = this;
-            if (el.tomselect) {
-              const ts = el.tomselect;
-              const valueField = ts.settings.valueField;
-              const labelField = ts.settings.labelField;
-              ts.addOption({
-                [valueField]: response?.data?.id,
-                [labelField]: response?.data?.name,
-              });
-              ts.refreshOptions(false);
+            if (el.matches(".combobox-toggle")) {
+              addComboboxOption(el, response?.data?.id, response?.data?.name);
             }
           });
         }
@@ -345,80 +319,7 @@ window.toastMessage = function (message, type = "success") {
   }
 };
 
-$(document).on("change", '[data-field-type="linked-field"]', function (e) {
-  e.stopPropagation();
-  const target_url = $(this).data("target-url");
-  if (!target_url) return;
-  const params = {};
-  params[$(this).data("field-name")] = $(this).val();
-  const request_url = `${target_url}?${$.param(params)}`;
-  $.ajax(request_url, {
-    type: "GET",
-    success(data) {
-      apply_response_to_field(data);
-    },
-    error(jqxhr, textStatus, errorThrown) {
-      console.error(
-        `Something went wrong. Please try again later.${errorThrown}`,
-      );
-    },
-  });
-});
-
-function apply_response_to_field(response) {
-  $.each(response.fields, (key, value) => {
-    switch (value.target_type) {
-      case "select":
-        update_options_in_select(value.target_value);
-        break;
-      case "input":
-        update_options_input_value(value.target_value);
-        break;
-      case "toggle_visibility":
-        toggle_field_visibility(value.target_value);
-        break;
-      default:
-        break;
-    }
-  });
-}
-
-function update_options_input_value(field_obj) {
-  const input_tag = $(`#${field_obj.table}_${field_obj.field_name}`);
-  input_tag.val(field_obj.field_value);
-}
-
-function update_options_in_select(field_obj) {
-  const select_tag = $(`#${field_obj.table}_${field_obj.field_name}`);
-  if (select_tag.length === 0) return;
-
-  const options = field_obj.field_value.map((value) => {
-    return { value: value[1].toString(), text: value[0].toString() };
-  });
-  const tom_select = select_tag[0].tomselect;
-
-  if (tom_select) {
-    tom_select.clear();
-    tom_select.clearOptions();
-    tom_select.addOptions(options);
-    tom_select.refreshOptions(false);
-    return;
-  }
-
-  select_tag.empty();
-  $.each(options, (key, option) => {
-    select_tag.append(
-      $("<option></option>").attr("value", option.value).text(option.text),
-    );
-  });
-}
-
-function toggle_field_visibility(field_obj) {
-  const element = $(`#${field_obj.table}_${field_obj.field_name}`);
-  element.closest(".form-field").toggleClass("hidden");
-}
-
-$(document).ready(() => {
+$(document).ready(function () {
   $(".nested-field-wrapper").each(function () {
     replaceAccordionTitle($(this));
   });
@@ -438,7 +339,7 @@ const replaceAccordionTitle = function (element) {
       $(this).find(".card-title").attr("data-bs-target", `#${accordion_id}`);
       $(this).find(".accordion-collapse").attr("id", accordion_id);
     });
-  initializeComponents(false);
+  initializeComponents();
 };
 
 $(document).on("turbo:load", () => {

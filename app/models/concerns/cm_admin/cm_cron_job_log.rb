@@ -20,8 +20,7 @@ module CmAdmin
           sort column: "created_at", display_name: "Created At"
 
           filter %i[], :search, placeholder: "Search"
-          filter :status, :single_select, placeholder: "Status",
-            collection: [%w[Scheduled scheduled], %w[Processing processing], %w[Success success], %w[Failed failed]]
+          filter :status, :single_select, placeholder: "Status", helper_method: :cm_cron_job_log_status_options
           filter :completed_at, :date, placeholder: "Completed At"
 
           column :cron_job_name, header: "Cron Job"

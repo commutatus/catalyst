@@ -78,14 +78,13 @@ The output name comes from the basename only, regardless of subdirectory depth.
 
 ## Stylesheet import paths
 
-To `@import`/`@use` stylesheets shipped inside Ruby gems (e.g. `bootstrap`, `select2-rails`), register their stylesheet directories. Each entry is passed to the Sass compiler as a `--load-path`.
+To `@import`/`@use` stylesheets shipped inside Ruby gems (e.g. `bootstrap`), register their stylesheet directories. Each entry is passed to the Sass compiler as a `--load-path`.
 
 ```ruby
 # config/initializers/cm_admin.rb
 CmAdmin.configure do |config|
   config.stylesheet_import_paths = [
-    "#{Gem.loaded_specs['bootstrap'].full_gem_path}/assets/stylesheets",
-    "#{Gem.loaded_specs['select2-rails'].full_gem_path}/vendor/assets/stylesheets"
+    "#{Gem.loaded_specs['bootstrap'].full_gem_path}/assets/stylesheets"
   ]
 end
 ```

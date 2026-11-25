@@ -134,16 +134,15 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "displays single select dropdown with correct option selected" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        currency_select = find("select[name='demo_form[currency_id]']")
-        expect(currency_select).to be_present
-        expect(currency_select.value).to eq(currency.id.to_s)
+        currency_input = find("input[name='demo_form[currency_id]']", visible: :all)
+        expect(currency_input.value).to eq(currency.id.to_s)
       end
 
       it "accepts and saves single select input" do
         new_currency = FactoryBot.create(:constant, :currency, name: "EUR")
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        select "EUR", from: "demo_form[currency_id]"
+        select_combobox_option "EUR", "input[name='demo_form[currency_id]']"
         complete_progressive_form
 
         eventually { expect(demo_form.reload.currency_id).to eq(new_currency.id) }
@@ -156,11 +155,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         navigate_to_progressive_field("tag_ids")
 
-        tag_select = page.all("select[name='demo_form[tag_ids][]']").first
-        expect(tag_select).to be_present
-
-        selected_options = tag_select.all("option[selected]").map(&:value)
-        expect(selected_options).to include(tag1.id.to_s)
+        tag_inputs = page.all("input[name='demo_form[tag_ids][]']", visible: :all)
+        expect(tag_inputs.map(&:value)).to include(tag1.id.to_s)
       end
 
       it "accepts and saves multi select input" do
@@ -168,8 +164,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         navigate_to_progressive_field("tag_ids")
 
-        select "Important", from: "demo_form[tag_ids][]"
-        select "Urgent", from: "demo_form[tag_ids][]"
+        select_combobox_option "Urgent", "input[name='demo_form[tag_ids][]']"
         complete_progressive_form
 
         eventually { expect(demo_form.reload.tag_ids).to include(tag1.id, tag2.id) }
@@ -315,59 +310,50 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         date_field = find("input[name='demo_form[birth_date]']", visible: false)
         expect(date_field).to be_present
-        expect(date_field["data-behaviour"]).to eq("date-only")
+        expect(date_field.ancestor(".datepicker-wrapper")["data-datepicker-mode-value"]).to eq("date")
         expect(Date.parse(date_field.value).strftime("%b %d, %Y")).to eq("Jan 15, 2000")
         expect(page.all("input[name='demo_form[birth_date]']", visible: false).count).to eq(1)
       end
 
-      it "uses flatpickr's default year selector when data-default-year-selector is set" do
+      it "shows and reads the date in display_date_format" do
+        allow(CmAdmin.config).to receive(:display_date_format).and_return("%d/%m/%Y")
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
         navigate_to_progressive_field("birth_date")
 
-        plugin_plugins = page.execute_script(<<~JS)
-          const el = document.querySelector("input[name='demo_form[birth_date]']");
-          return el._flatpickr ? el._flatpickr.config.plugins.length : -1;
-        JS
-        expect(plugin_plugins).to be_positive
+        expect(page).to have_field("demo_form_birth_date", with: "15/01/2000")
 
-        plugin_year_input = page.execute_script(<<~JS)
-          const el = document.querySelector("input[name='demo_form[birth_date]']");
-          const wrapper = el._flatpickr.calendarContainer.querySelector(".flatpickr-current-month .numInputWrapper");
-          return wrapper ? getComputedStyle(wrapper).display : null;
-        JS
-        expect(plugin_year_input).to eq("none")
+        set_datepicker_date("demo_form_birth_date", "20/10/1990")
+        expect(find("input[name='demo_form[birth_date]']", visible: false).value).to eq("1990-10-20")
+        expect(page).to have_field("demo_form_birth_date", with: "20/10/1990")
+      end
+
+      it "widens the year range when data-default-year-selector is set" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        navigate_to_progressive_field("birth_date")
+
+        year = Date.current.year
+        eventually do
+          bounds = page.execute_script(<<~JS)
+            const input = document.getElementById("demo_form_birth_date");
+            const calendar = input && #{DatepickerHelpers::DATEPICKER_CONTROLLER_JS}?.calendar;
+            return calendar ? [calendar.dateMin, calendar.dateMax, calendar.positionToInput] : null;
+          JS
+          expect(bounds).to eq(["#{year - 50}-01-01", "#{year + 50}-12-31", "auto"])
+        end
 
         navigate_to_progressive_field("renewal_date")
 
-        default_selector_field = find("input[name='demo_form[renewal_date]']", visible: false)
-        expect(default_selector_field).to be_present
-        expect(default_selector_field["data-behaviour"]).to eq("date-only")
+        default_selector_field = find("#demo_form_renewal_date")
         expect(default_selector_field["data-default-year-selector"]).to eq("true")
 
-        default_selector_plugins = page.execute_script(<<~JS)
-          const el = document.querySelector("input[name='demo_form[renewal_date]']");
-          return el._flatpickr ? el._flatpickr.config.plugins.length : -1;
-        JS
-        expect(default_selector_plugins).to eq(0)
-
-        default_selector_year_input = page.execute_script(<<~JS)
-          const el = document.querySelector("input[name='demo_form[renewal_date]']");
-          const wrapper = el._flatpickr.calendarContainer.querySelector(".flatpickr-current-month .numInputWrapper");
-          return wrapper ? getComputedStyle(wrapper).display : null;
-        JS
-        expect(default_selector_year_input).not_to eq("none")
-
-        manually_entered_year = page.execute_script(<<~JS)
-          const el = document.querySelector("input[name='demo_form[renewal_date]']");
-          const fp = el._flatpickr;
-          fp.open();
-          const yearInput = fp.calendarContainer.querySelector(".flatpickr-current-month input.cur-year");
-          yearInput.focus();
-          yearInput.value = "1945";
-          yearInput.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true, key: "5" }));
-          return fp.currentYear;
-        JS
-        expect(manually_entered_year).to eq(1945)
+        eventually do
+          wide_bounds = page.execute_script(<<~JS)
+            const input = document.getElementById("demo_form_renewal_date");
+            const calendar = input && #{DatepickerHelpers::DATEPICKER_CONTROLLER_JS}?.calendar;
+            return calendar ? [calendar.dateMin, calendar.dateMax] : null;
+          JS
+          expect(wide_bounds).to eq(["1900-01-01", "2199-12-31"])
+        end
       end
     end
 
@@ -379,7 +365,16 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         datetime_field = find("input[name='demo_form[last_login_at]']", visible: false)
         expect(datetime_field).to be_present
-        expect(datetime_field["data-behaviour"]).to eq("date-time")
+        expect(datetime_field.ancestor(".datepicker-wrapper")["data-datepicker-mode-value"]).to eq("datetime")
+      end
+
+      it "shows the picked time in 12-hour format" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        navigate_to_progressive_field("last_login_at")
+
+        set_datepicker_date("demo_form_last_login_at", "2023-05-01T14:45")
+        expect(page).to have_field("demo_form_last_login_at", with: "May 1, 2023, 2:45 PM")
+        expect(find("input[name='demo_form[last_login_at]']", visible: false).value).to eq("2023-05-01T14:45")
       end
     end
   end
@@ -582,8 +577,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     it "renders configured placeholder on single select field" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-      currency_select = find("select[name='demo_form[currency_id]']")
-      expect(currency_select).to have_css("option", text: "Select currency")
+      box = combobox_for("input[name='demo_form[currency_id]']")
+      expect(box).to have_css(".combobox-toggle[data-bs-placeholder='Select currency']", visible: :all)
     end
 
     it "renders configured placeholder on email field" do
@@ -696,9 +691,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       fill_progressive_step0_required
       navigate_to_progressive_field("status")
 
-      status_select = first("select[name='demo_form[status]']")
-      expect(status_select.value).to eq("draft")
-      expect(status_select.all("option").map(&:text)).to include("Draft", "Published", "Rejected", "Archived")
+      box = combobox_for("input[name='demo_form[status]']")
+      expect(box.find("input[name='demo_form[status]']", visible: :all).value).to eq("draft")
+      option_labels = box.all(".menu-item", visible: :all).map { |item| item.text(:all) }
+      expect(option_labels).to include("Draft", "Published", "Rejected", "Archived")
     end
   end
 
@@ -726,9 +722,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
       navigate_to_progressive_step(7)
 
-      collection_selects = page.all("select[name='demo_form[status]']")
-      collection_select = collection_selects.last
-      option_values = collection_select.all("option").map(&:value)
+      box = combobox_for("input[name='demo_form[status]']")
+      option_values = box.all(".menu-item", visible: :all).map { |item| item["data-bs-value"] }
       expect(option_values).to include("draft", "published", "rejected", "archived")
     end
 

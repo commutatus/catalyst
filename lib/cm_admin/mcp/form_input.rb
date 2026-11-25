@@ -179,7 +179,7 @@ module CmAdmin
         {
           "type" => %w[string integer null],
           "description" => "ID of the associated #{klass_name} record. " \
-            "Find IDs with #{klass_name.underscore}_list or #{klass_name.underscore}_get.",
+            "Find IDs with #{CmAdmin::Model.singular_route_key_for(klass_name)}_list or #{CmAdmin::Model.singular_route_key_for(klass_name)}_get.",
           "x-model-name" => klass_name
         }
       end
@@ -419,6 +419,7 @@ module CmAdmin
       def validate_option_values!(record, attributes, params)
         entries.each do |entry|
           next unless attributes.key?(entry.name)
+          next if entry.field.fetch_config(record).present?
 
           validate_entry_option!(entry, attributes[entry.name], record, params)
         end
@@ -428,7 +429,7 @@ module CmAdmin
       def validate_entry_option!(entry, value, record, params)
         field = entry.field
         return unless OPTION_SCOPED_INPUT_TYPES.include?(field.input_type.to_sym)
-        return if field.options_url.present?
+        return if field.fetch_config(record).present?
 
         allowed = allowed_option_values(field, record, params)
         return if allowed.nil?

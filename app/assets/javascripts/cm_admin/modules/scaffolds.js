@@ -1,13 +1,9 @@
 import "@rails/actiontext";
 import "bootstrap";
-import "daterangepicker";
-import "flatpickr";
 import jQuery from "jquery";
 import "lexxy";
 import LocalTime from "local-time";
-import "moment";
 
-import { yearSelectOptions } from "cm_admin/utils/flatpickr_year_select";
 import { markViewChanged } from "cm_admin/utils/view_state";
 
 window.jQuery = jQuery;
@@ -28,65 +24,7 @@ document.addEventListener("turbo:load", () => {
     formErrors[0].scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  document
-    .querySelectorAll(
-      "[data-behaviour='date-only']:not([data-flatpickr-managed])",
-    )
-    .forEach((el) => {
-      flatpickr(el, {
-        ...yearSelectOptions(el),
-        altInput: true,
-        altInputClass: "field-control",
-        dateFormat: "d-m-Y",
-        altFormat: window.cmAdminConfig.displayDateFormat,
-        allowInput: !el.hasAttribute("readonly"),
-        onClose(selectedDates, dateStr, instance) {
-          $(instance.altInput).prop("readonly", false);
-          $(instance.altInput).trigger("blur");
-        },
-      });
-    });
-  document
-    .querySelectorAll(
-      "[data-behaviour='date-time']:not([data-flatpickr-managed])",
-    )
-    .forEach((el) => {
-      flatpickr(el, {
-        ...yearSelectOptions(el),
-        enableTime: true,
-        altInput: true,
-        altInputClass: "field-control",
-        dateFormat: "d-m-Y H:i",
-        altFormat: window.cmAdminConfig.displayDateTimeFormat,
-        allowInput: !el.hasAttribute("readonly"),
-        onClose(selectedDates, dateStr, instance) {
-          $(instance.altInput).prop("readonly", false);
-          $(instance.altInput).trigger("blur");
-        },
-      });
-    });
-  document
-    .querySelectorAll("[data-filter-target='filter'][data-filter-type='date']")
-    .forEach((el) => {
-      flatpickr(el, {
-        mode: "range",
-        ...yearSelectOptions(el),
-      });
-    });
-  document.querySelectorAll(".tom-select").forEach((selectElement) => {
-    window.cmSelect(selectElement);
-  });
-
   LocalTime.start();
-
-  document
-    .querySelectorAll(".tom-select-fetch:not([data-controller])")
-    .forEach((element) => {
-      if (!element.tomselect) {
-        // If Stimulus controller is not attached, initialize with basic fetch config
-        window.cmSelect(element, { url: element.dataset.fetchUrl });
-      }
-    });
 
   const bsToast = $('[data-behaviour="toast"]')[0];
   if (bsToast) {
@@ -144,35 +82,10 @@ function initializeNestedFormSortable() {
         },
         onStart(evt) {
           evt.from.classList.add("sortable--dragging");
-          $(evt.item)
-            .find(".tom-select")
-            .each(function () {
-              if (this.tomselect) {
-                $(this).attr("data-original-value", this.tomselect.getValue());
-                this.tomselect.destroy();
-              }
-            });
         },
         onEnd(evt) {
           evt.from.classList.remove("sortable--dragging");
           evt.to.classList.remove("sortable--dragging");
-          $(evt.item)
-            .find(".tom-select")
-            .each(function () {
-              if (window.cmSelect && !this.tomselect) {
-                const originalValue = $(this).attr("data-original-value");
-                if (originalValue) {
-                  $(this).val(originalValue);
-                  $(this).removeAttr("data-original-value");
-                }
-
-                window.cmSelect(this);
-
-                if (originalValue && this.tomselect) {
-                  this.tomselect.setValue(originalValue);
-                }
-              }
-            });
         },
         onUpdate(evt) {
           const itemEl = evt.item;
@@ -184,24 +97,6 @@ function initializeNestedFormSortable() {
 
           $('[data-cm-id="cm_serial_no"]').each((index, field) => {
             $(field).val(index + 1);
-          });
-
-          container.find(".tom-select").each(function () {
-            const originalValue = $(this).attr("data-original-value");
-            if (originalValue) {
-              $(this).val(originalValue);
-              $(this).removeAttr("data-original-value");
-
-              if (this.tomselect) {
-                this.tomselect.destroy();
-              }
-              if (window.cmSelect) {
-                window.cmSelect(this);
-                if (this.tomselect) {
-                  this.tomselect.setValue(originalValue);
-                }
-              }
-            }
           });
         },
       });

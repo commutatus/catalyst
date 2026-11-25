@@ -576,7 +576,7 @@ Values for option-scoped inputs (`single_select`, `multi_select`,
 must come from the field's options — the `helper_method`'s return values, the
 `collection` array, or the model's enum. Out-of-scope values fail the call with
 a `Validation failed` error (same shape as model validation errors), including
-inside `nested_form_field` rows. Fields populated from `options_url` can't be
+inside `nested_form_field` rows. Fields populated from `fetch_config` can't be
 checked locally and are exempt.
 
 Attaching a new record to a parent needs no extra host configuration. Every

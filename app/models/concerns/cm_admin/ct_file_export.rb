@@ -17,7 +17,7 @@ module CmAdmin
           filter %i[id associated_model_name action_name], :search, placeholder: "ID, Table Name"
 
           filter :associated_model_name, :single_select,
-            collection: ::CmAdmin.config.cm_admin_models.map { |model| [model.name.titleize, model.name] },
+            helper_method: :ct_file_export_model_options,
             placeholder: "Table Name", display_name: "Table Name"
           filter :created_at, :date, placeholder: "Exported At", display_name: "Exported At"
 

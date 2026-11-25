@@ -10,12 +10,19 @@
 .advanced-filters__condition data-advanced-filters-target="condition"
   .advanced-filters__connector
     span.advanced-filters__connector-label Where
-    = select_tag 'advanced_filter_conjunction', options_for_select(advanced_filter_conjunction_options, advanced_filter_operator(condition)), id: nil, hidden: true, class: 'advanced-filters__connector-select', aria: { label: 'Condition conjunction' }, data: { 'advanced-filters-target' => 'connector' }
-  = select_tag 'advanced_filter_field', options_for_select(filters_options, condition&.dig('filter_name') || ''), id: nil, include_blank: 'Option', class: 'advanced-filters__field tom-select tom-select--ellipsis', aria: { label: 'Filter field' }, data: { 'advanced-filters-target' => 'field', 'tom-select-placeholder' => 'Option' }
-  = select_tag 'advanced_filter_operator', options_for_select(operator_options, selected_operator), id: nil, class: 'advanced-filters__operator tom-select tom-select--ellipsis', aria: { label: 'Filter operator' }, data: { 'dropdown-min-width' => 200 }
+    = render CmAdmin::UI::Select::Component.new(name: 'advanced_filter_conjunction', options: advanced_filter_conjunction_options,
+      value: advanced_filter_operator(condition), placeholder: 'And', hidden: true, clearable: false,
+      toggle_class: 'form-control form-control-sm advanced-filters__connector-select',
+      aria: { label: 'Condition conjunction' }, data: { 'advanced-filters-target' => 'connector' })
+  = render CmAdmin::UI::Select::Component.new(name: 'advanced_filter_field', options: filters_options, value: condition&.dig('filter_name'),
+    placeholder: 'Option', toggle_class: 'form-control form-control-sm advanced-filters__field',
+    aria: { label: 'Filter field' }, data: { 'advanced-filters-target' => 'field' })
+  = render CmAdmin::UI::Select::Component.new(name: 'advanced_filter_operator', options: operator_options, value: selected_operator,
+    placeholder: 'Operator', toggle_class: 'form-control form-control-sm advanced-filters__operator', clearable: false,
+    aria: { label: 'Filter operator' }, data: { bs_min_width: 200 })
   - case selected_filter&.filter_type
   - when :single_select, :multi_select
-    = render 'cm_admin/main/filters/advanced_filter_value_dropdown', filter: selected_filter, value: condition['value'], value_mode: value_mode
+    = render 'cm_admin/main/filters/advanced_filter_value_dropdown', filter: selected_filter, value: condition['value']
   - when :range
     = render 'cm_admin/main/filters/advanced_filter_value_range', filter: selected_filter, value: condition['value'], value_mode: value_mode
   - when :date

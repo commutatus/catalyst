@@ -106,7 +106,7 @@ module CmAdmin
           filter %i[title description], :search, placeholder: "Search"
           filter :status # enum columns get a multi-select with their values automatically
           filter :blog_category_id, :single_select, helper_method: :select_options_for_blog_category
-          filter :is_featured, :single_select, collection: [["Yes", true], ["No", false]], filter_with: :featured
+          filter :is_featured, :single_select, helper_method: :cm_boolean_filter_options, filter_with: :featured
 
           # a row-level action that opens a form modal
           custom_action name: "publish", path: ":id/publish", route_type: "member", verb: :patch,
@@ -214,6 +214,48 @@ filter %i[created_at], :date
 ```
 
 See [Filters](../filters-search/filters.md).
+
+### Add a namespaced model
+
+A model inside a module, such as `Billing::Invoice`, works the same way. Its concern mirrors the namespace:
+
+```ruby title="app/models/concerns/cm_admin/billing/invoice.rb"
+module CmAdmin
+  module Billing
+    module Invoice
+      extend ActiveSupport::Concern
+
+      included do
+        cm_admin do
+          # ...
+        end
+      end
+    end
+  end
+end
+```
+
+```ruby title="app/models/billing/invoice.rb"
+module Billing
+  class Invoice < ApplicationRecord
+    include CmAdmin::Billing::Invoice
+  end
+end
+```
+
+Register it as `Billing::Invoice` in `config.included_models`. Everything cm-admin derives from the model name folds the namespace in with underscores:
+
+| What                                  | Name                                                                                 |
+| ------------------------------------- | ------------------------------------------------------------------------------------ |
+| Admin URL                             | `/admin/billing_invoices`                                                            |
+| Route helpers                         | `cm_index_billing_invoice_path`, `cm_show_billing_invoice_path`, …                   |
+| Form params                           | `billing_invoice[...]`                                                               |
+| Policy override                       | `CmAdmin::BillingInvoicePolicy` in `app/policies/cm_admin/billing_invoice_policy.rb` |
+| Custom views                          | `app/views/cm_admin/billing_invoice/`                                                |
+| MCP tools                             | `billing_invoice_list`, `billing_invoice_get`, …                                     |
+| Factory for [app tests](./testing.md) | `:billing_invoice`                                                                   |
+
+Two models can't fold to the same name: registering both `Billing::Invoice` and `BillingInvoice` raises an error at boot. Permissions and `associated_model_name` keep the full class name, `"Billing::Invoice"`.
 
 ## Next steps
 

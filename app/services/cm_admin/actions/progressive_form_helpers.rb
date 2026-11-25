@@ -44,7 +44,7 @@ module CmAdmin
       end
 
       def progressive_form_attributes(form_params)
-        attributes = if form_params.key?(model.name.underscore)
+        attributes = if form_params.key?(model.ar_model.model_name.param_key)
           resource_params(form_params).to_h
         else
           {}
@@ -66,7 +66,7 @@ module CmAdmin
       end
 
       def progressive_form_params(form_params)
-        record = model.ar_model.name.classify.constantize.new
+        record = model.ar_model.new
         record.assign_attributes(progressive_form_attributes(form_params))
         progressive_draft&.restore_attachments(record)
         assign_instance_variable(:@ar_object, record)

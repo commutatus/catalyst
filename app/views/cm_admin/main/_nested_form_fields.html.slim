@@ -16,10 +16,8 @@
     - nested_table_field.fields.each do |field|
       - serial_class = field.field_name == 'cm_serial_no' ? 'sm:col-1' : ''
       - grid_class = nested_table_field.allowed_grid_fields.include?(field.field_name) ? "order-#{nested_table_field.allowed_grid_fields.index(field.field_name) + 1}" : 'grid-hidden'
-      - floating_label_types = %i[string integer decimal date date_time color_picker text_area]
-      - tom_select_types = %i[single_select multi_select]
+      - floating_label_types = %i[string integer decimal date datetime color_picker text_area single_select multi_select custom_single_select]
       - use_floating = nested_table_field.enable_floating_label && floating_label_types.include?(field.input_type.to_sym)
-      - use_tom_floating = nested_table_field.enable_floating_label && tom_select_types.include?(field.input_type.to_sym)
       - use_phone_floating = nested_table_field.enable_floating_label && field.input_type.to_sym == :phone
       td data-field-type="#{field.input_type}" *ct_field_attributes(field, type: field.input_type) *field.header_html_attrs class="#{serial_class} #{grid_class}"
         - if use_floating
@@ -28,11 +26,6 @@
           / Bootstrap 6 floats the label with `label:has(~ .form-control)`, so it comes first.
           .form-floating
             label for=field_input_id = field_label_text
-            = input_field_for_column(f, field)
-        - elsif use_tom_floating
-          - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
-          .nested-tom-floating
-            label.nested-tom-floating__label = field_label_text
             = input_field_for_column(f, field)
         - elsif use_phone_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
@@ -58,11 +51,9 @@
     - if nested_table_field.show_serial_numbers.call(f.object)
       td data-cm-header="cm_serial_no" data-field-type="custom_string"
         input type="text" name="cm_serial_no" id="cm_serial_no" class="field-control " disabled="disabled" placeholder="Sl No." data-cm-id="cm_serial_no" data-cm-required="false"
-    - floating_label_types = %i[string integer decimal date date_time text_area]
-    - tom_select_types = %i[single_select multi_select]
+    - floating_label_types = %i[string integer decimal date datetime text_area single_select multi_select custom_single_select]
     - nested_table_field.fields.each do |field|
       - use_floating = nested_table_field.enable_floating_label && floating_label_types.include?(field.input_type.to_sym)
-      - use_tom_floating = nested_table_field.enable_floating_label && tom_select_types.include?(field.input_type.to_sym)
       - use_phone_floating = nested_table_field.enable_floating_label && field.input_type.to_sym == :phone
       td data-field-type="#{field.input_type}" *ct_field_attributes(field, type: field.input_type) *field.header_html_attrs
         - if use_floating
@@ -71,11 +62,6 @@
           / Bootstrap 6 floats the label with `label:has(~ .form-control)`, so it comes first.
           .form-floating
             label for=field_input_id = field_label_text
-            = input_field_for_column(f, field)
-        - elsif use_tom_floating
-          - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
-          .nested-tom-floating
-            label.nested-tom-floating__label = field_label_text
             = input_field_for_column(f, field)
         - elsif use_phone_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)

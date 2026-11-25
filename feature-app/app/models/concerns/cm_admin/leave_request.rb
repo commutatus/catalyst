@@ -27,7 +27,7 @@ module CmAdmin
             display_name: "Leave Type", active_by_default: true
           filter :start_date, :date
           filter :end_date, :date
-          filter :currently_on_leave, :single_select, collection: [["Yes", true], ["No", false]],
+          filter :currently_on_leave, :single_select, helper_method: :cm_boolean_filter_options,
             filter_with: :currently_on_leave
 
           custom_action name: "cancel", route_type: "member", verb: "patch", path: ":id/cancel",

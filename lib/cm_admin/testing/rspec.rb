@@ -27,7 +27,7 @@ RSpec.shared_context "cm_admin records" do
 
   unless method_defined?(:cm_admin_record_for)
     define_method(:cm_admin_record_for) do |cm_model|
-      factory = cm_model.name.underscore.tr("/", "_").to_sym
+      factory = cm_model.singular_route_key.to_sym
       FactoryBot.create(factory) if FactoryBot.factories.registered?(factory)
     end
   end
@@ -121,7 +121,7 @@ RSpec.shared_examples "cm_admin access" do |model, allowed:, role: nil, skip: []
       if expected_allowed
         expect(outcome).to eq(:allowed), "expected #{cm_model.name}##{action.name} to be allowed to this role, but it was #{outcome}"
       else
-        expect(outcome).not_to eq(:allowed), "expected #{cm_model.name}##{action.name} to be denied to this role, but it was allowed"
+        expect(outcome == :allowed).to be_falsey, "expected #{cm_model.name}##{action.name} to be denied to this role, but it was allowed"
       end
     end
   end

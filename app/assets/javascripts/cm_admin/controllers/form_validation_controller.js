@@ -35,7 +35,7 @@ export function syncTelInputsToE164(form) {
       }
     }
     let hidden = input.parentElement.querySelector(
-      `input[type="hidden"][name="${CSS.escape(name)}"]`,
+      `input[type="hidden"][name="${CSS.escape(name)}"]`
     );
     if (!hidden) {
       hidden = document.createElement("input");
@@ -64,24 +64,15 @@ export function validateForm(form) {
     .querySelectorAll("input.required, textarea.required")
     .forEach((field) => {
       if (inDestroyedNestedField(field)) return;
-      // Flatpickr and file inputs are hidden inputs whose visible UI is a
-      // sibling, so they only need to be outside `.hidden` containers. The
-      // input itself carries `.hidden`, so only hidden ancestors count here.
-      if (
-        field.classList.contains("flatpickr-input") ||
-        field.type === "file"
-      ) {
+      // File inputs are hidden inputs whose visible UI is a sibling, so they
+      // only need to be outside `.hidden` containers. The input itself carries
+      // `.hidden`, so only hidden ancestors count here.
+      if (field.type === "file") {
         if (field.parentElement?.closest(".hidden")) return;
       } else if (field.getClientRects().length === 0) {
         return;
       }
       field.classList.remove("is-invalid");
-      const flatpickrVisibleInput =
-        field.classList.contains("flatpickr-input") &&
-        field.nextElementSibling?.matches("input")
-          ? field.nextElementSibling
-          : null;
-      flatpickrVisibleInput?.classList.remove("is-invalid");
       const uploadWrapper =
         field.type === "file"
           ? field.closest('[data-field-type$="file_upload"]')
@@ -91,39 +82,29 @@ export function validateForm(form) {
       let empty = !field.value.trim();
       if (empty && uploadWrapper) {
         empty = !uploadWrapper.querySelector(
-          '[data-section="destroy-attachment"]:not(.hidden)',
+          '[data-section="destroy-attachment"]:not(.hidden)'
         );
       }
       if (!empty) return;
       field.classList.add("is-invalid");
-      flatpickrVisibleInput?.classList.add("is-invalid");
       if (fileLabel) {
         fileLabel.classList.add("is-invalid");
         errors.push(fileLabel);
-      } else if (flatpickrVisibleInput) {
-        errors.push(flatpickrVisibleInput);
       } else {
         errors.push(field);
       }
     });
 
-  element.querySelectorAll("select.required").forEach((field) => {
+  element.querySelectorAll(".combobox-toggle.required").forEach((field) => {
     if (inDestroyedNestedField(field) || field.closest(".hidden")) return;
-    field.classList.remove("is-invalid");
-    field.parentElement
-      .querySelector(".ts-control")
-      ?.classList.remove("is-invalid");
-    const value = Array.isArray(field.value) ? field.value : field.value.trim();
-    if (value.length) return;
-    const tsControl = field.parentElement.querySelector(".ts-control");
-    tsControl?.classList.add("is-invalid");
-    field.classList.add("is-invalid");
-    errors.push(tsControl || field);
+    field.classList.toggle("is-invalid", !field.value);
+    if (field.value) return;
+    errors.push(field);
   });
 
   element.querySelectorAll(".nested_input_validation").forEach((field) => {
     const target = field.parentElement?.parentElement?.querySelector(
-      `.${field.dataset.className}`,
+      `.${field.dataset.className}`
     );
     target?.classList.toggle("hidden", Boolean(field.value.trim()));
     if (field.value.trim()) return;
@@ -133,7 +114,7 @@ export function validateForm(form) {
 
   if (errors.length > 0) {
     errors.sort((a, b) =>
-      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
     );
     const firstErrorField =
       errors[0].closest(".form-field, .form-floating") || errors[0];
@@ -149,11 +130,8 @@ export default class extends Controller {
     window.cmFormValidationController = this;
     this.onClick = this.onClick.bind(this);
     this.onTurboSubmitEnd = () => this.resetButtons();
-    this.onTurboRender = () =>
-      requestAnimationFrame(() => this.reinitializeWidgets());
     document.addEventListener("click", this.onClick);
     document.addEventListener("turbo:submit-end", this.onTurboSubmitEnd);
-    document.addEventListener("turbo:render", this.onTurboRender);
     this.onPageShow = this.resetButtons.bind(this);
     window.addEventListener("pageshow", this.onPageShow);
 
@@ -173,7 +151,6 @@ export default class extends Controller {
     window.cmFormValidationController = null;
     document.removeEventListener("click", this.onClick);
     document.removeEventListener("turbo:submit-end", this.onTurboSubmitEnd);
-    document.removeEventListener("turbo:render", this.onTurboRender);
     window.removeEventListener("pageshow", this.onPageShow);
     document.removeEventListener("input", this.onFormInput);
     document.removeEventListener("submit", this.onSubmit, true);
@@ -204,7 +181,7 @@ export default class extends Controller {
     if (document.querySelector("[data-ct-progressive-form]")) return;
     if (!window.hasUnsavedChanges) return;
     const confirmed = confirm(
-      "You have unsaved changes. Are you sure you want to leave this page?",
+      "You have unsaved changes. Are you sure you want to leave this page?"
     );
     if (!confirmed) event.preventDefault();
     window.hasUnsavedChanges = false;
@@ -287,7 +264,7 @@ export default class extends Controller {
   async saveAndContinue(form) {
     this.showLoading();
     const editors = [...form.querySelectorAll("lexxy-editor")].filter(
-      filterActiveLexxyEditor,
+      filterActiveLexxyEditor
     );
     if (editors.length) await customElements.whenDefined("lexxy-editor");
     const body = new FormData(form);
@@ -302,7 +279,7 @@ export default class extends Controller {
       form.enctype === "multipart/form-data" || editors.length > 0;
     const options = {
       method: form.method || "post",
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json" }
     };
     if (isMultipart) {
       options.body = body;
@@ -338,12 +315,12 @@ export default class extends Controller {
         throw new Error(`Form reload failed: ${response.status}`);
       const content = new DOMParser().parseFromString(
         await response.text(),
-        "text/html",
+        "text/html"
       );
       const scrollY = window.scrollY;
       document.querySelectorAll(".nested-field-wrapper").forEach((wrapper) => {
         const replacement = content.querySelector(
-          `[data-table-name="${wrapper.dataset.tableName}"]`,
+          `[data-table-name="${wrapper.dataset.tableName}"]`
         );
         if (!replacement) return;
         const destroyedRecords = [...wrapper.querySelectorAll(".destroy-field")]
@@ -352,7 +329,7 @@ export default class extends Controller {
             (field) =>
               field
                 .closest(".nested-fields")
-                ?.querySelector('input[name*="[id]"]')?.value,
+                ?.querySelector('input[name*="[id]"]')?.value
           )
           .filter(Boolean);
         wrapper.replaceWith(replacement);
@@ -369,34 +346,13 @@ export default class extends Controller {
       });
       window.scrollTo(0, scrollY);
       this.application.load();
-      this.element
-        .querySelectorAll('select.tom-select, select[data-controller="select"]')
-        .forEach((select) => window.cmSelect?.(select));
     } catch (error) {
       console.error("Error reloading form:", error);
       toastMessage(
         "Error reloading form content. Please refresh the page.",
-        "error",
+        "error"
       );
     }
-  }
-
-  reinitializeWidgets() {
-    document
-      .querySelectorAll('select.tom-select[data-controller~="select"]')
-      .forEach((select) => {
-        if (!select.tomselect) window.cmSelect?.(select);
-      });
-
-    document
-      .querySelectorAll('[data-controller~="flatpickr"]')
-      .forEach((wrapper) => {
-        const input = wrapper.querySelector('[data-flatpickr-target="input"]');
-        if (input?._flatpickr) return;
-        this.application
-          .getControllerForElementAndIdentifier(wrapper, "flatpickr")
-          ?.connect();
-      });
   }
 
   showLoading() {
@@ -426,7 +382,7 @@ export default class extends Controller {
   hideDropdown() {
     document
       .querySelectorAll(
-        ".menu-toggle-split.show, .menu.table-action-dropdown.show",
+        ".menu-toggle-split.show, .menu.table-action-dropdown.show"
       )
       .forEach((el) => el.classList.remove("show"));
   }

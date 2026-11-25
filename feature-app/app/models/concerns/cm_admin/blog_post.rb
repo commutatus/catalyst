@@ -14,7 +14,7 @@ module CmAdmin
           filter %i[title description], :search, placeholder: "Search"
           filter :status, :multi_select, helper_method: :select_options_for_blog_post_status, placeholder: "Status"
           filter :blog_category_id, :single_select, helper_method: :select_options_for_blog_category, placeholder: "Blog Category"
-          filter :is_featured, :single_select, collection: [["Yes", true], ["No", false]], filter_with: :featured_filter
+          filter :is_featured, :single_select, helper_method: :cm_boolean_filter_options, filter_with: :featured_filter
 
           custom_action name: "publish", path: ":id/publish", icon_name: "fa fa-check",
             route_type: "member", verb: :patch, display_type: :form_modal,

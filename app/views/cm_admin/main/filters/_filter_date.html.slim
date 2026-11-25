@@ -2,7 +2,8 @@
 
 .position-relative class=(filter_active?(filter) ? '' : 'hidden')
   = render 'cm_admin/main/filters/filter_chip', filter: filter, value: value
-  .date-filter-wrapper.w-100
-    = tag.input class: 'w-100 pb-1', value: (value || ''),
-                data: { 'filter-target' => 'filter', action: 'change->filter#filterChanged',
+  .date-filter-wrapper.w-100 data-controller="datepicker" data-datepicker-mode-value="range"
+    = tag.input class: 'w-100 pb-1', autocomplete: 'off', tabindex: -1, data: { datepicker_target: 'input' }
+    = tag.input type: 'hidden', value: (value || ''),
+                data: { datepicker_target: 'value', 'filter-target' => 'filter', action: 'change->filter#filterChanged',
                         filter_type: filter.filter_type, db_column: filter.db_column_name }

@@ -102,39 +102,38 @@ function getCurrentFilters() {
     Object.assign(filters, decodeFilterParams(urlFilters));
   }
 
-  $('[data-behaviour="multi-select-filter-wrapper"]').each(function () {
-    const $wrapper = $(this);
-    const dbColumn = $wrapper
-      .find('[data-filter-target="filterInput"]')
-      .data("db-column");
-    if (dbColumn) {
-      const selectedValues = [];
-      $wrapper
-        .find('[data-behaviour="multi-select-filter-checkbox"]:checked')
-        .each(function () {
-          selectedValues.push($(this).data("value"));
-        });
-      if (selectedValues.length > 0) {
-        if (!filters.multi_select) filters.multi_select = {};
-        filters.multi_select[dbColumn] = selectedValues;
+  $('[data-filter-target="filterInput"][data-filter-type="multi_select"]').each(
+    function () {
+      const dbColumn = $(this).data("db-column");
+      if (dbColumn) {
+        const selectedValues = $(this)
+          .next(".menu")
+          .find(".menu-item.selected")
+          .map(function () {
+            return $(this).attr("data-bs-value");
+          })
+          .get()
+          .filter((value) => value && value !== "cm_select_all");
+        if (selectedValues.length > 0) {
+          if (!filters.multi_select) filters.multi_select = {};
+          filters.multi_select[dbColumn] = selectedValues;
+        }
       }
     }
-  });
+  );
 
   $(
     '[data-filter-target="filterInput"][data-filter-type="single_select"]',
   ).each(function () {
     const $chip = $(this);
     const dbColumn = $chip.data("db-column");
-    const value = $chip.find("span:last").text().trim();
-    if (value && value !== dbColumn) {
+    const selectedOption = $chip
+      .next(".menu")
+      .find(".menu-item.selected")
+      .attr("data-bs-value");
+    if (selectedOption) {
       if (!filters.single_select) filters.single_select = {};
-      const selectedOption = $(
-        `.list-item[data-value][data-db-column="${dbColumn}"].selected`,
-      ).data("value");
-      if (selectedOption) {
-        filters.single_select[dbColumn] = selectedOption;
-      }
+      filters.single_select[dbColumn] = selectedOption;
     }
   });
 
@@ -142,7 +141,10 @@ function getCurrentFilters() {
     function () {
       const $chip = $(this);
       const dbColumn = $chip.data("db-column");
-      const value = $chip.find("span:last").text().trim();
+      const value = $chip
+        .closest(".position-relative")
+        .find('[data-filter-target="filter"]')
+        .val();
       if (value) {
         if (!filters.date) filters.date = {};
         filters.date[dbColumn] = value;

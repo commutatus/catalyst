@@ -56,28 +56,30 @@ export default class extends Controller {
       return;
     }
 
-    if (this.animateValue) {
-      wrapper.style.opacity = "0";
-      wrapper.style.transform = "translateY(-10px)";
-
-      if (this.insertionMethodValue === "append") {
-        insertionNode.appendChild(wrapper);
-      } else {
-        insertionNode.insertBefore(wrapper, insertionNode.firstChild);
-      }
-
-      requestAnimationFrame(() => {
-        wrapper.style.transition = "all 0.1s ease-out";
-        wrapper.style.opacity = "1";
-        wrapper.style.transform = "translateY(0)";
-      });
-    } else if (this.insertionMethodValue === "append") {
+    if (this.insertionMethodValue === "append") {
       insertionNode.appendChild(wrapper);
     } else {
       insertionNode.insertBefore(wrapper, insertionNode.firstChild);
     }
 
-    this.initializeWidgets(wrapper);
+    if (this.animateValue) {
+      wrapper.style.opacity = "0";
+      wrapper.style.transform = "translateY(-10px)";
+      requestAnimationFrame(() => {
+        wrapper.style.transition = "all 0.1s ease-out";
+        wrapper.style.opacity = "1";
+        wrapper.style.transform = "translateY(0)";
+        wrapper.addEventListener(
+          "transitionend",
+          () => {
+            wrapper.style.transition = "";
+            wrapper.style.opacity = "";
+            wrapper.style.transform = "";
+          },
+          { once: true },
+        );
+      });
+    }
 
     const firstInput = wrapper.querySelector("input, select, textarea");
     if (firstInput) {
@@ -85,17 +87,6 @@ export default class extends Controller {
     }
 
     this.dispatch("added", { detail: { wrapper } });
-  }
-
-  initializeWidgets(wrapper) {
-    if (window.cmSelect) {
-      wrapper.querySelectorAll(".tom-select").forEach((el) => {
-        if (!el.tomselect) {
-          const fetchUrl = el.dataset.fetchUrl;
-          window.cmSelect(el, fetchUrl ? { url: fetchUrl } : {});
-        }
-      });
-    }
   }
 
   remove(event) {
@@ -195,6 +186,19 @@ export default class extends Controller {
         field.htmlFor = field.htmlFor.replace(/\d+/g, timestamp);
       }
     });
+    clone
+      .querySelectorAll("[data-select-dependent-fields-value]")
+      .forEach((field) => {
+        const dependentFields = JSON.parse(
+          field.dataset.selectDependentFieldsValue
+        );
+        Object.entries(dependentFields).forEach(([key, name]) => {
+          if (wrapper.querySelector(`[name="${name}"], [name="${name}[]"]`))
+            dependentFields[key] = name.replace(/\d+/g, timestamp);
+        });
+        field.dataset.selectDependentFieldsValue =
+          JSON.stringify(dependentFields);
+      });
 
     wrapper.parentNode.insertBefore(clone, wrapper.nextSibling);
 
