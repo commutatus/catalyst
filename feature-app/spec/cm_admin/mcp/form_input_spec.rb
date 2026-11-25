@@ -303,4 +303,121 @@ RSpec.describe CmAdmin::Mcp::FormInput do
       expect(attributes.keys).not_to include("constant_maps_attributes")
     end
   end
+
+  describe "dynamic fields" do
+    let(:dynamic_builder) do
+      lambda do |_record, _assoc_record|
+        form_field "data[title]", input_type: :string
+        form_field "data[views]", input_type: :integer
+        form_field "data[cover]", input_type: :single_file_upload
+        form_field "data[status]", input_type: :single_select, collection: [["Draft", "draft"], ["Live", "live"]]
+        form_field "data[secret]", input_type: :string, display_if: ->(item) { item.is_featured? }
+        form_field :mood, input_type: :string
+      end
+    end
+    let(:dynamic_section) do
+      CmAdmin::Models::Section.new("Content", new_action, cm_model, nil, nil, nil, nil, dynamic_builder)
+    end
+    let(:dynamic_form) { described_class.new(DemoForm, [dynamic_section], loose_attributes: {"data" => :object}) }
+
+    describe "#schema" do
+      it "exposes loose attributes as free-form objects" do
+        properties = dynamic_form.schema.deep_stringify_keys["properties"]
+
+        expect(properties["data"]).to include("type" => "object", "additionalProperties" => true)
+      end
+
+      it "counts loose attributes as inputs" do
+        expect(described_class.new(DemoForm, [], loose_attributes: {"data" => :object}).any_input?).to be(true)
+      end
+
+      it "maps additional_permitted_fields to loose attribute kinds" do
+        allow(cm_model).to receive(:additional_permitted_fields).and_return([{data: {}, meta: []}, :legacy_flag])
+
+        expect(described_class.loose_attributes_for(cm_model)).to eq(
+          "data" => :object, "meta" => :array, "legacy_flag" => :any
+        )
+      end
+    end
+
+    describe "#attributes_for" do
+      it "evaluates dynamic sections against the record and assigns nested values" do
+        attributes = dynamic_form.attributes_for({"data" => {"title" => "Hi", "views" => 3}, "mood" => "calm"})
+
+        expect(attributes["data"]).to eq({"title" => "Hi", "views" => 3})
+        expect(attributes["mood"]).to eq("calm")
+      end
+
+      it "keeps keys with no matching dynamic field for the model to validate" do
+        attributes = dynamic_form.attributes_for({"data" => {"unknown" => "x"}})
+
+        expect(attributes["data"]).to eq({"unknown" => "x"})
+      end
+
+      it "drops dynamic values whose field display_if fails" do
+        attributes = dynamic_form.attributes_for({"data" => {"title" => "Hi", "secret" => "s"}})
+
+        expect(attributes["data"]).to eq({"title" => "Hi"})
+      end
+
+      it "keeps dynamic values whose field display_if passes" do
+        attributes = dynamic_form.attributes_for({"data" => {"secret" => "s"}}, record: DemoForm.new(is_featured: true))
+
+        expect(attributes["data"]).to eq({"secret" => "s"})
+      end
+
+      it "converts base64 file values inside loose attributes into attachables" do
+        attributes = dynamic_form.attributes_for(
+          {"data" => {"cover" => {"base64" => Base64.strict_encode64("png"), "filename" => "logo.png"}}}
+        )
+
+        expect(attributes["data"]["cover"].original_filename).to eq("logo.png")
+      end
+
+      it "converts signed upload blobs inside loose attributes into signed blob ids" do
+        user = FactoryBot.create(:user)
+        Current.user = user
+        ActiveStorage::Current.url_options = {host: "www.example.com"}
+        checksum = Digest::MD5.base64digest("png")
+        request = CmAdmin::Mcp::Upload.request_upload(filename: "logo.png", byte_size: 3, checksum:)
+        ActiveStorage::Blob.find_signed(request[:signed_id], purpose: CmAdmin::Mcp::Upload::SIGNED_ID_PURPOSE)
+          .upload_without_unfurling(StringIO.new("png"))
+
+        attributes = dynamic_form.attributes_for({"data" => {"cover" => {"signed_id" => request[:signed_id]}}})
+
+        blob = ActiveStorage::Blob.find_signed(request[:signed_id], purpose: CmAdmin::Mcp::Upload::SIGNED_ID_PURPOSE)
+        expect(attributes["data"]["cover"]).to eq(blob.signed_id)
+      ensure
+        Current.reset
+        ActiveStorage::Current.url_options = nil
+      end
+
+      it "leaves plain string values of dynamic file fields untouched" do
+        attributes = dynamic_form.attributes_for({"data" => {"cover" => "media-123"}})
+
+        expect(attributes["data"]["cover"]).to eq("media-123")
+      end
+
+      it "rejects dynamic select values outside the collection" do
+        expect { dynamic_form.attributes_for({"data" => {"status" => "bogus"}}) }
+          .to raise_error(ActiveRecord::RecordInvalid, /bogus/)
+      end
+
+      it "accepts dynamic select values within the collection" do
+        attributes = dynamic_form.attributes_for({"data" => {"status" => "live"}})
+
+        expect(attributes["data"]["status"]).to eq("live")
+      end
+
+      it "passes loose values through untouched when no dynamic fields resolve to them" do
+        loose_form = described_class.new(DemoForm, [], loose_attributes: {"data" => :object})
+
+        expect(loose_form.attributes_for({"data" => {"any" => 1}})["data"]).to eq({"any" => 1})
+      end
+
+      it "does not send the attribute when the argument is absent" do
+        expect(dynamic_form.attributes_for({}).keys).not_to include("data")
+      end
+    end
+  end
 end

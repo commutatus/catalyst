@@ -468,7 +468,7 @@ module CmAdmin
               attachment.content_type
             end
 
-            thumbnail_src = attachment_content_type&.include?("image") ? attachment_url : "/assets/preview_unavailable.png"
+            thumbnail_src = attachment_content_type&.include?("image") ? attachment_url : CmAdmin::PREVIEW_NOT_AVAILABLE_IMAGE_PATH
             concat(content_tag(:a, href: attachment_url, target: "_blank") do
               image_tag(thumbnail_src, height: 50, width: 50, class: "rounded")
             end)

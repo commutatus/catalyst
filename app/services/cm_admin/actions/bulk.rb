@@ -15,6 +15,7 @@ module CmAdmin
         end
         error_attributes = alert_attributes(records: failed_records, type: :error) if failed_records.present?
         redirect_url = result.redirect_url.to_s
+        notify_bulk_action(failed_records)
 
         respond(
           html: {flash_alerts: [success_attributes, error_attributes].compact, redirect_to: redirect_url},
@@ -62,6 +63,13 @@ module CmAdmin
         return if scope.where(id: selected_ids).count == selected_ids.size
 
         raise ::Pundit::NotAuthorizedError, CmAdmin::Authorization::OUT_OF_SCOPE_MESSAGE
+      end
+
+      def notify_bulk_action(failed_records)
+        errors = failed_records.map { |record| {ids: Array(record.failed_id).map(&:to_i), message: record.error_message} }
+        failed_ids = errors.flat_map { |error| error[:ids] }
+        selected_ids = params[:selected_ids].to_s.split(",").map(&:to_i)
+        notify_action(succeeded_ids: selected_ids - failed_ids, failed_ids:, errors:)
       end
 
       def turbo_stream_response(success_attributes, error_attributes, redirect_url)

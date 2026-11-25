@@ -21,7 +21,7 @@
       - use_floating = nested_table_field.enable_floating_label && floating_label_types.include?(field.input_type.to_sym)
       - use_tom_floating = nested_table_field.enable_floating_label && tom_select_types.include?(field.input_type.to_sym)
       - use_phone_floating = nested_table_field.enable_floating_label && field.input_type.to_sym == :phone
-      td data-field-type="#{field.input_type}" *field.header_html_attrs class="#{serial_class} #{grid_class}"
+      td data-field-type="#{field.input_type}" *ct_field_attributes(field, type: field.input_type) *field.header_html_attrs class="#{serial_class} #{grid_class}"
         - if use_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
           - field_input_id = "#{f.object_name}_#{field.field_name}".gsub(/[\[\]]/, '_').gsub(/__+/, '_').chomp('_')
@@ -64,7 +64,7 @@
       - use_floating = nested_table_field.enable_floating_label && floating_label_types.include?(field.input_type.to_sym)
       - use_tom_floating = nested_table_field.enable_floating_label && tom_select_types.include?(field.input_type.to_sym)
       - use_phone_floating = nested_table_field.enable_floating_label && field.input_type.to_sym == :phone
-      td data-field-type="#{field.input_type}" *field.header_html_attrs
+      td data-field-type="#{field.input_type}" *ct_field_attributes(field, type: field.input_type) *field.header_html_attrs
         - if use_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
           - field_input_id = "#{f.object_name}_#{field.field_name}".gsub(/[\[\]]/, '_').gsub(/__+/, '_').chomp('_')
@@ -108,7 +108,7 @@
                   = nested_form_clone_link(display_type: 'card', table_name: table_name)
         div
           - nested_table_field.fields.each do |field|
-            .form-field class="#{field.input_type == :hidden ? 'hidden' : ''}"
+            .form-field class="#{field.input_type == :hidden ? 'hidden' : ''}" *ct_field_attributes(field, type: field.input_type)
               - if field.label
                 .field-label-wrapper
                   - field_label = field.label || field.field_name.to_s.titleize 

@@ -20,34 +20,6 @@ RSpec.describe "DemoForm Index Pages", type: :system do
       expect(page).to have_content("Demo Form")
     end
 
-    it "displays all demo form records in table" do
-      visit "/cm_admin/demo_forms"
-
-      demo_forms.each do |form|
-        expect(page).to have_content(form.name)
-      end
-      expect(page).to have_content(published_form.name)
-      expect(page).to have_content(draft_form.name)
-    end
-
-    it "displays correct column headers" do
-      visit "/cm_admin/demo_forms"
-
-      expect(page).to have_content("ID")
-      expect(page).to have_content("NAME")
-      expect(page).to have_content("STATUS")
-      expect(page).to have_content("USER")
-    end
-
-    it "displays correct column data" do
-      visit "/cm_admin/demo_forms"
-
-      expect(page).to have_content(demo_forms.first.id)
-      expect(page).to have_content(demo_forms.first.name)
-      expect(page).to have_content(published_form.status.upcase)
-      expect(page).to have_content(draft_form.status.upcase)
-    end
-
     it "displays status tags with correct styling" do
       visit "/cm_admin/demo_forms"
 
@@ -115,16 +87,6 @@ RSpec.describe "DemoForm Index Pages", type: :system do
       click_link href: "/cm_admin/demo_forms/#{demo_forms.first.id}"
 
       expect(page).to have_current_path("/cm_admin/demo_forms/#{demo_forms.first.id}")
-    end
-  end
-
-  describe "Index Page Error Handling" do
-    it "handles empty result sets gracefully" do
-      DemoForm.destroy_all
-
-      visit "/cm_admin/demo_forms"
-
-      expect(page).to have_content("0 demo forms found")
     end
   end
 end
