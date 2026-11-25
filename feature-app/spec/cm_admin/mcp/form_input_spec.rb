@@ -222,7 +222,7 @@ RSpec.describe Catalyst::Mcp::FormInput do
       let(:entities) do
         action = new_action
         [
-          CmAdmin::Models::Section.new("Details", action, cm_model, nil, nil, nil) do
+          Catalyst::Models::Section.new("Details", action, cm_model, nil, nil, nil) do
             form_field :user_id, input_type: :single_select, collection: [["Allowed", 1]],
               fetch_config: {model: "User", scope_name: "cm_admin_search"}
           end

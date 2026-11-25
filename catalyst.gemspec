@@ -26,7 +26,7 @@ Gem::Specification.new do |spec|
   # spec.metadata["changelog_uri"] = "TODO: Put your gem's CHANGELOG.md URL here."
 
   # Only ship what the engine needs at runtime. package.json and package-lock.json are
-  # used by CmAdminCssBundler (npm install in the gem root) and deploy-config by ConfigDeploySync.
+  # used by Catalyst::CssBundler (npm install in the gem root) and deploy-config by ConfigDeploySync.
   # The Markdown docs are shipped so coding agents can read version-matched docs locally.
   # Docker builds (e.g. PR review apps) copy the source without .git, so fall back to a glob there.
   spec.files = Dir.chdir(File.expand_path(__dir__)) do

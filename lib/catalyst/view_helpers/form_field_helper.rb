@@ -84,7 +84,7 @@ module Catalyst
         attrs = build_field_attributes(form_obj, cm_field, additional_class, {id: form_obj.field_id(cm_field.field_name)},
           data_attributes, add_placeholder: false)
 
-        render CmAdmin::UI::Select::Component.new(name: form_obj.field_name(cm_field.field_name),
+        render Catalyst::UI::Select::Component.new(name: form_obj.field_name(cm_field.field_name),
           options: select_collection_value(form_obj.object, cm_field, value), value:, placeholder: cm_field.placeholder, **attrs)
       end
 
@@ -97,7 +97,7 @@ module Catalyst
         attrs = build_field_attributes(form_obj, cm_field, additional_class, {id: sanitize_to_id(field_name)},
           data_attributes, add_placeholder: false)
 
-        render CmAdmin::UI::Select::Component.new(name: field_name,
+        render Catalyst::UI::Select::Component.new(name: field_name,
           options: select_collection_value(form_obj.object, cm_field), value:, placeholder: cm_field.placeholder, **attrs)
       end
 
@@ -110,7 +110,7 @@ module Catalyst
         attrs = build_field_attributes(form_obj, cm_field, additional_class, {id: form_obj.field_id(cm_field.field_name)},
           data_attributes, add_placeholder: false)
 
-        render CmAdmin::UI::Select::Component.new(name: form_obj.field_name(cm_field.field_name, multiple: true),
+        render Catalyst::UI::Select::Component.new(name: form_obj.field_name(cm_field.field_name, multiple: true),
           options: select_collection_value(form_obj.object, cm_field, value), value:, placeholder: cm_field.placeholder,
           multiple: true, **attrs)
       end
@@ -139,7 +139,7 @@ module Catalyst
           {id: "#{form_obj.object_name}_#{cm_field.field_name}", autocomplete: "off"}, data, value:)
         name = options.delete(:name) || name || "#{form_obj.object_name}[#{cm_field.field_name}]"
 
-        render CmAdmin::UI::Datepicker::Component.new(mode:, name:, value:, input: options)
+        render Catalyst::UI::Datepicker::Component.new(mode:, name:, value:, visible_input_attrs: options)
       end
 
       def cm_text_field(form_obj, cm_field, value, additional_class)
@@ -454,7 +454,7 @@ module Catalyst
         return {} unless config
 
         {
-          select_fetch_url_value: cm_admin.fetch_options_path(config: config.signed_payload),
+          select_fetch_url_value: catalyst.fetch_options_path(config: config.signed_payload),
           select_dependent_fields_value: config.dependent_fields.index_with { |field| dependent_field_name(form_obj, field) }
         }
       end

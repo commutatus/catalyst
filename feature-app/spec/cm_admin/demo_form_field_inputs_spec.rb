@@ -316,7 +316,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "shows and reads the date in display_date_format" do
-        allow(CmAdmin.config).to receive(:display_date_format).and_return("%d/%m/%Y")
+        allow(Catalyst.config).to receive(:display_date_format).and_return("%d/%m/%Y")
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
         navigate_to_progressive_field("birth_date")
 

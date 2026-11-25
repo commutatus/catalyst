@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
-import { setComboboxOptions } from "cm_admin/controllers/select_controller";
+
+import { setComboboxOptions } from "catalyst/controllers/select_controller";
 
 const TEXTUAL_INPUT_SELECTOR =
   'textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"])';

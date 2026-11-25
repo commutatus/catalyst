@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import { Calendar, time } from "vanilla-calendar-pro";
+
 import {
   formatDateValue,
   instantFor,
@@ -7,8 +8,8 @@ import {
   parseIsoDate,
   to12Hour,
   to24Hour,
-  wallTimeIn
-} from "cm_admin/utils/date_values";
+  wallTimeIn,
+} from "catalyst/utils/date_values";
 
 const YEAR_SPAN = 50;
 const CALENDAR_GAP = 4;
@@ -21,7 +22,7 @@ const DEFAULT_DATE_FORMAT = "%b %-d, %Y";
 const DEFAULT_DATETIME_FORMAT = "%b %-d, %Y, %-I:%M %p";
 const INPUT_VALUE = Object.getOwnPropertyDescriptor(
   HTMLInputElement.prototype,
-  "value"
+  "value",
 );
 
 const browserTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -36,7 +37,7 @@ export default class extends Controller {
     if (this.hasValueTarget)
       this.observeValue(this.valueTarget, this.valueWritten);
     ({ dates: this.dates, time: this.time } = this.parse(
-      this.valueTarget.value
+      this.valueTarget.value,
     ));
     this.calendar = new Calendar(this.inputTarget, this.calendarOptions());
     this.calendar.init();
@@ -58,7 +59,7 @@ export default class extends Controller {
   }
 
   observeValue(input, handler) {
-    if (!input.hasOwnProperty("value")) {
+    if (!Object.prototype.hasOwnProperty.call(input, "value")) {
       Object.defineProperty(input, "value", {
         configurable: true,
         enumerable: true,
@@ -66,7 +67,7 @@ export default class extends Controller {
         set: (next) => {
           INPUT_VALUE.set.call(input, next);
           input.__cmValueWrite?.(INPUT_VALUE.get.call(input));
-        }
+        },
       });
     }
     input.__cmValueWrite = (next) => {
@@ -101,7 +102,7 @@ export default class extends Controller {
   }
 
   get range() {
-    return this.modeValue === "range";
+    return this.modeValue === "date_range";
   }
 
   get timezone() {
@@ -137,7 +138,7 @@ export default class extends Controller {
       onInit: ({ context }) => this.prepare(context.mainElement),
       onShow: ({ context }) => this.placeInDialog(context.mainElement),
       onChangeToInput: ({ context }) => this.picked(context),
-      onHide: () => this.closed()
+      onHide: () => this.closed(),
     };
   }
 
@@ -156,7 +157,7 @@ export default class extends Controller {
     const [, hours, minutes] = TIME.exec(raw) || [];
     return {
       dates,
-      time: hours ? `${hours.padStart(2, "0")}:${minutes}` : MIDNIGHT
+      time: hours ? `${hours.padStart(2, "0")}:${minutes}` : MIDNIGHT,
     };
   }
 
@@ -191,7 +192,7 @@ export default class extends Controller {
     ({ dates: this.dates, time: this.time } = this.parse(value));
     this.calendar?.set({
       selectedDates: this.dates,
-      selectedTime: this.datetime ? to12Hour(this.time) : undefined
+      selectedTime: this.datetime ? to12Hour(this.time) : undefined,
     });
     this.render({ notify });
   }
@@ -241,7 +242,7 @@ export default class extends Controller {
       this.writing = false;
     }
     this.clearBtnTargets.forEach((button) =>
-      button.classList.toggle("hidden", !hasValue)
+      button.classList.toggle("hidden", !hasValue),
     );
     this.inputTarget
       .closest(".form-floating")
@@ -260,7 +261,7 @@ export default class extends Controller {
     const theme = this.element.closest("[data-bs-theme]")?.dataset.bsTheme;
     if (theme) calendar.dataset.bsTheme = theme;
     ["click", "keyup"].forEach((type) =>
-      calendar.addEventListener(type, (event) => event.stopPropagation())
+      calendar.addEventListener(type, (event) => event.stopPropagation()),
     );
   }
 
@@ -278,7 +279,7 @@ export default class extends Controller {
     const top = above ? input.top - height : input.bottom + CALENDAR_GAP;
     const left = Math.max(
       box.left,
-      Math.min(input.left, box.right - calendar.offsetWidth)
+      Math.min(input.left, box.right - calendar.offsetWidth),
     );
 
     calendar.style.top = `${top - box.top - dialog.clientTop + dialog.scrollTop}px`;

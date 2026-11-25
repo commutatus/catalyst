@@ -1,7 +1,7 @@
-module CmAdmin
+module Catalyst
   class FetchOptionsController < ResourceController
     def index
-      config = CmAdmin::Models::FetchConfig.from_signed(params[:config])
+      config = Catalyst::Models::FetchConfig.from_signed(params[:config])
       return head :not_found unless config
 
       page = Integer(params[:page], exception: false)&.clamp(1..) || 1

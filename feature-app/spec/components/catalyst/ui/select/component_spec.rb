@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::UI::Select::Component do
+RSpec.describe Catalyst::UI::Select::Component do
   it "renders hidden input and toggle for a single select" do
     render_inline(described_class.new(name: "status", value: "draft",
       options: [["Draft", "draft"], ["Published", "published"]]))

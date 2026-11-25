@@ -1,4 +1,4 @@
-module CmAdmin
+module Catalyst
   module UI
     module Select
       module Option

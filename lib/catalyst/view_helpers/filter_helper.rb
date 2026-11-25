@@ -32,7 +32,7 @@ module Catalyst
         model_to_use = @associated_model.presence || @model
         is_field_enum = model_to_use&.ar_model&.defined_enums&.key?(filter.db_column_name.to_s)
 
-        select_options = if filter.fetch_config(Current.user)
+        select_options = if filter.fetch_config(::Current.user)
           fetch_filter_selected_options(filter, value)
         elsif filter.helper_method
           send(filter.helper_method)
@@ -122,7 +122,7 @@ module Catalyst
           text += " + #{value.size - 1}" if value.size > 1
           text
         when :date
-          value.split(" to ").map { |date| Date.parse(date).strftime(CmAdmin.config.display_date_format) }.uniq.join(" to ")
+          value.split(" to ").map { |date| Date.parse(date).strftime(Catalyst.config.display_date_format) }.uniq.join(" to ")
         else
           value.to_s
         end
@@ -137,11 +137,11 @@ module Catalyst
       end
 
       def filter_fetch_data(filter)
-        config = filter.fetch_config(Current.user)
+        config = filter.fetch_config(::Current.user)
         return {} unless config
 
         {
-          fetch_url: cm_admin.fetch_options_path(config: config.signed_payload),
+          fetch_url: catalyst.fetch_options_path(config: config.signed_payload),
           dependent_fields: config.dependent_fields.index_with { |field| field }
         }
       end
@@ -149,7 +149,7 @@ module Catalyst
       private
 
       def fetch_filter_selected_options(filter, value)
-        fetch_config = filter.fetch_config(Current.user)
+        fetch_config = filter.fetch_config(::Current.user)
         pairs = fetch_config.selected_option_pairs(value)
         return pairs if pairs
 

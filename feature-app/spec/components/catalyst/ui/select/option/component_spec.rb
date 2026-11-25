@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::UI::Select::Option::Component do
+RSpec.describe Catalyst::UI::Select::Option::Component do
   it "renders a menu item button" do
     render_inline(described_class.new(label: "Draft", value: "draft"))
 

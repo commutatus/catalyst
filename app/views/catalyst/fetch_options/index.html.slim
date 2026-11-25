@@ -1,7 +1,7 @@
 - frame_id = turbo_frame_request_id
 = turbo_frame_tag frame_id do
   - @option_pairs.each do |label, value|
-    = render CmAdmin::UI::Select::Option::Component.new(label:, value:, multiple: @multiple)
+    = render Catalyst::UI::Select::Option::Component.new(label:, value:, multiple: @multiple)
   - if @next_page_url
     = turbo_frame_tag "#{frame_id.sub(/-page-\d+\z/, "")}-page-#{@pagy.next}", src: @next_page_url, loading: "lazy" do
-      = render CmAdmin::UI::Loading::Component.new
+      = render Catalyst::UI::Loading::Component.new

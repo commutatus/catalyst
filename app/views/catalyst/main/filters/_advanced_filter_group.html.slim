@@ -5,7 +5,7 @@
 .advanced-filters__condition.advanced-filters__condition--group data-advanced-filters-target="condition"
   .advanced-filters__connector
     span.advanced-filters__connector-label And
-    = render CmAdmin::UI::Select::Component.new(name: 'advanced_filter_conjunction', options: advanced_filter_conjunction_options,
+    = render Catalyst::UI::Select::Component.new(name: 'advanced_filter_conjunction', options: advanced_filter_conjunction_options,
       value: advanced_filter_operator(group), placeholder: 'And', hidden: true, clearable: false,
       toggle_class: 'form-control form-control-sm advanced-filters__connector-select',
       aria: { label: 'Condition conjunction' }, data: { 'advanced-filters-target' => 'connector' })

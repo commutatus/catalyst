@@ -86,14 +86,14 @@ module Catalyst
         filters = search_filters
         return records if filters.blank?
 
-        CmAdmin::Models::Filter.cm_search_filter(search, records, filters)
+        Catalyst::Models::Filter.cm_search_filter(search, records, filters)
       end
 
       def search_filters
-        cm_admin_model = CmAdmin::Model.find_by(name: model)
-        return [] if cm_admin_model.blank?
+        catalyst_model = Catalyst::Model.find_by(name: model)
+        return [] if catalyst_model.blank?
 
-        Array(CmAdmin::Models::Action.find_by(cm_admin_model, name: "index")&.filters)
+        Array(Catalyst::Models::Action.find_by(catalyst_model, name: "index")&.filters)
           .select { |filter| filter.filter_type == :search }
       end
 

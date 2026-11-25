@@ -24,12 +24,12 @@
     .combobox-search
       input.form-control.combobox-search-input type="text" placeholder="Search…" autocomplete="off" aria-label="Search"
     - if @include_blank && !@multiple
-      = render CmAdmin::UI::Select::Option::Component.new(label: @placeholder, value: "")
+      = render Catalyst::UI::Select::Option::Component.new(label: @placeholder, value: "")
     - @options.each do |label, value, option_attrs|
-      = render CmAdmin::UI::Select::Option::Component.new(**(option_attrs || {}), label:, value:, selected: selected?(value), multiple: @multiple)
+      = render Catalyst::UI::Select::Option::Component.new(**(option_attrs || {}), label:, value:, selected: selected?(value), multiple: @multiple)
     template data-combobox-option=""
-      = render CmAdmin::UI::Select::Option::Component.new(multiple: @multiple)
+      = render Catalyst::UI::Select::Option::Component.new(multiple: @multiple)
     - if remote?
       turbo-frame.combobox-options loading="lazy"
-        = render CmAdmin::UI::Loading::Component.new
+        = render Catalyst::UI::Loading::Component.new
     .combobox-no-results.d-none No results found

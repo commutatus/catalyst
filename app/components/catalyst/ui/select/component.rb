@@ -1,7 +1,7 @@
-module CmAdmin
+module Catalyst
   module UI
     module Select
-      class Component < CmAdmin::ApplicationComponent
+      class Component < Catalyst::ApplicationComponent
         PILLS_PLACEMENTS = %i[toggle menu].freeze
 
         def initialize(name: nil, options: [], value: nil, placeholder: "Select…", multiple: false,

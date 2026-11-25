@@ -24,7 +24,7 @@ div data-controller="ct-page-view" data-storage-key=index_view_state_key data-cu
         .ct-page-view-menu__search.mb-3
           = text_field_tag :search, nil, class: "form-control form-control-sm", placeholder: "Search saved views", data: { ct_page_view_target: "searchInput", action: "input->ct-page-view#search", list_url: list_url }
         = turbo_frame_tag 'ct_page_views_content', src: list_url, loading: :lazy, data: { ct_page_view_target: 'frame' } do
-          = render CmAdmin::UI::Loading::Component.new(text: 'Loading saved views…')
+          = render Catalyst::UI::Loading::Component.new(text: 'Loading saved views…')
       .ct-page-view-menu__bottom
         button.ct-page-view-menu__save type="button" data-bs-toggle="dialog" data-bs-target="#ctPageViewSaveModal" disabled=current_ct_page_view.present?
           i.fa-solid.fa-bookmark.me-1
