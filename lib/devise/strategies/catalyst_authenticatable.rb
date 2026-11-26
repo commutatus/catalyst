@@ -18,9 +18,9 @@ module Devise
       def success!
         if Catalyst.config.auth_method == :otp
           begin
-            @user.create_otp_request(delivery_channel: Catalyst::OtpRequest.delivery_channel_for(identifier_value))
+            Catalyst::OtpRequest.generate!(user: @user, delivery_channel: Catalyst::OtpRequest.delivery_channel_for(identifier_value))
           rescue => e
-            Rails.logger.error("Catalyst: OTP delivery failed during sign-in: #{e.message}")
+            Rails.logger.error("Catalyst: failed to create OTP request during sign-in: #{e.message}")
           end
         end
 

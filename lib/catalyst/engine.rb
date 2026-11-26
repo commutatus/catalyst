@@ -84,13 +84,6 @@ module Catalyst
       end
     end
 
-    # Register the gem's Devise strategy + model only when the host app
-    # has opted in via config.use_catalyst_otp = true. Uses config.to_prepare, whose
-    # blocks are registered by Rails' Finisher after every app initializer, so it runs
-    # after the host's own to_prepare blocks (where Catalyst.configure sets the flag)
-    # but before eager_load!. The autoload lets the User model reference the module
-    # before registration; a host's own Devise.add_module overrides it. Host apps that
-    # haven't opted in keep using their own Devise strategy/model — the gem doesn't interfere.
     # RubyLLM's railtie writes one-shot usage rows (transcription, embedding, ...) through
     # RubyLLM::ActiveRecord::Usage, which skips RubyLlmUsage's callbacks that roll costs up to the owner.
     config.to_prepare do
@@ -103,10 +96,9 @@ module Catalyst
       Devise::Models.autoload(:CatalystAuthenticatable, "devise/models/catalyst_authenticatable")
     end
 
+    # Custom-auth apps are skipped so their own strategy registered under the same warden name is not overridden.
     config.to_prepare do
       next if Catalyst.config.auth_method == :custom
-
-      next unless Catalyst.config.use_catalyst_otp
 
       require "devise/strategies/catalyst_authenticatable"
       require "devise/models/catalyst_authenticatable"

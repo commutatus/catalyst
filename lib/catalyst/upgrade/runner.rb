@@ -28,7 +28,7 @@ module Catalyst
       end
 
       def changes
-        @changes ||= files.filter_map do |path|
+        @changes ||= (files - deletions).filter_map do |path|
           target = move_target(path)
           next if target.nil?
 
@@ -41,6 +41,10 @@ module Catalyst
         end
       end
 
+      def deletions
+        @deletions ||= files & Names::AUTHENTICATABLE_FILES
+      end
+
       def flags
         @flags ||= conflict_flags + header_flags + syntax_flags + ambiguity_flags + association_flags + table_name_flags + leftover_flags +
           checked_only_flags
@@ -48,6 +52,7 @@ module Catalyst
 
       def apply!
         conflicts = conflict_flags.map(&:path)
+        deletions.each { |path| root.join(path).delete }
         changes.each do |change|
           next if conflicts.include?(change.from)
 
@@ -73,6 +78,9 @@ module Catalyst
         io.puts
         io.puts "Edit #{edited.size} file(s):"
         edited.each { |change| io.puts "  #{change.to} (#{change.changed_lines} line(s))" }
+        io.puts
+        io.puts "Remove #{deletions.size} file(s):"
+        deletions.each { |path| io.puts "  #{path}" }
         if flags.any?
           io.puts
           io.puts "Change by hand:"
@@ -167,7 +175,7 @@ module Catalyst
       def final_contents
         @final_contents ||= begin
           by_source = changes.index_by(&:from)
-          files.select { |path| text?(path) }.filter_map do |path|
+          files.select { |path| text?(path) && !deletions.include?(path) }.filter_map do |path|
             change = by_source[path]
             content = change ? change.after : read(path)
             [change ? change.to : path, content] if content&.valid_encoding?
@@ -198,7 +206,8 @@ module Catalyst
       def leftover_flags
         final_contents.flat_map do |path, content|
           matches(path, content, /(?<![\w:])CmAdmin(?!\w)/, "still references CmAdmin") +
-            matches(path, content, /\bcm_admin:[a-z_]+/, "runs a cm_admin: rake task; rename it to catalyst:")
+            matches(path, content, /\bcm_admin:[a-z_]+/, "runs a cm_admin: rake task; rename it to catalyst:") +
+            auth_copy_matches(path, content)
         end
       end
 
@@ -206,10 +215,18 @@ module Catalyst
         CHECKED_ONLY.flat_map { |entry| expand(entry) }.select { |path| root.join(path).file? }.flat_map do |path|
           content = read(path)
           matches(path, content, /\bcm_admin:[a-z_]+/, "runs a cm_admin: rake task; rename it to catalyst:") +
-            matches(path, content, /\bgem\s+["']Catalyst["']/, "still installs Catalyst; switch to gem \"catalyst\" in a source block")
+            matches(path, content, /\bgem\s+["']Catalyst["']/, "still installs Catalyst; switch to gem \"catalyst\" in a source block") +
+            auth_copy_matches(path, content)
         rescue ArgumentError
           []
         end
+      end
+
+      def auth_copy_matches(path, content)
+        matches(path, content, %r{devise/(models|strategies)/(cm_admin|catalyst)_authenticatable},
+          "references the host copy of the gem's Devise strategy or model; remove it — the gem registers them itself") +
+          matches(path, content, /(?<![\w\/])(cm_admin_authenticatable|CmAdminAuthenticatable)(?!\w)/,
+            "still references cm_admin_authenticatable; the gem registers the auth strategy itself")
       end
 
       def matches(path, content, pattern, message)
@@ -236,6 +253,10 @@ module Catalyst
           end
           directory.rmdir if directory.empty?
         end
+        deletions.flat_map { |path| root.join(path).dirname.ascend.first(2) }.uniq
+          .sort_by { |directory| -directory.to_s.length }.each do |directory|
+            directory.rmdir if directory.directory? && directory.empty?
+          end
       end
     end
   end

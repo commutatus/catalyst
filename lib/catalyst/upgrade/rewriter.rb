@@ -40,6 +40,7 @@ module Catalyst
         content = rewrite_paths(content) if ruby || TEMPLATE_EXTENSIONS.include?(extension) || ASSET_EXTENSIONS.include?(extension)
         content = rewrite_route_proxy_and_translation_keys(content) if ruby || TEMPLATE_EXTENSIONS.include?(extension)
         content = rewrite_frontend_names(content) if TEMPLATE_EXTENSIONS.include?(extension) || ASSET_EXTENSIONS.include?(extension)
+        content = rewrite_auth_registrations(content) if ruby
         content = rewrite_devise_module(content) if ruby
         content = rewrite_renamed_methods(content) if ruby
         content = content.gsub(/^(\s*)cm_admin:(?=\s*(#.*)?$)/, '\1catalyst:') if LOCALE_EXTENSIONS.include?(extension)
@@ -289,6 +290,102 @@ module Catalyst
       def rewrite_devise_module(content)
         content = content.gsub(/(?<!\w)cm_admin_authenticatable(?!\w)/, "catalyst_authenticatable")
         content.gsub(/(?<!\w)CmAdminAuthenticatable(?!\w)/, "CatalystAuthenticatable")
+      end
+
+      # The gem registers its Devise strategy and model itself, so host registrations of them
+      # (Devise.add_module, Warden::Strategies.add, autoload, require) are removed as whole
+      # statements; the model's own `devise ..., :catalyst_authenticatable` line stays, since
+      # the module is what puts the strategy in the scope's warden chain.
+      def rewrite_auth_registrations(content)
+        result = Prism.parse(content)
+        return content unless result.success?
+
+        locations = []
+        collect_auth_registrations(result.value, locations)
+        return content if locations.empty?
+
+        bytes = content.b
+        ranges = locations.sort_by(&:start_offset).map { |location| line_range(bytes, location) }
+        merge_adjacent_ranges(bytes, ranges).reverse_each do |range|
+          bytes[consume_trailing_blank_lines(bytes, range)] = "".b
+        end
+        bytes.force_encoding(content.encoding)
+      end
+
+      def collect_auth_registrations(node, locations)
+        if node.is_a?(Prism::CallNode) && auth_registration?(node)
+          locations << node.location
+          return
+        end
+        node.compact_child_nodes.each { |child| collect_auth_registrations(child, locations) }
+      end
+
+      def auth_registration?(node)
+        receiver = node.receiver&.location&.slice&.delete_prefix("::")
+        first_argument = node.arguments&.arguments&.first
+        case node.name
+        when :add_module
+          receiver == "Devise" && auth_symbol?(first_argument, Names::AUTHENTICATABLE_MODULES)
+        when :add
+          receiver == "Warden::Strategies" && auth_symbol?(first_argument, Names::AUTHENTICATABLE_MODULES)
+        when :autoload
+          receiver == "Devise::Models" && auth_symbol?(first_argument, Names::AUTHENTICATABLE_CONSTANTS)
+        when :require, :require_relative
+          receiver.nil? && first_argument && auth_require?(first_argument)
+        else
+          false
+        end
+      end
+
+      def auth_symbol?(node, names)
+        node.is_a?(Prism::SymbolNode) && names.include?(node.unescaped)
+      end
+
+      def auth_require?(node)
+        node.location.slice.match?(%r{devise/(models|strategies)/(#{Names::AUTHENTICATABLE_MODULES.join("|")})(\.rb)?})
+      end
+
+      # The statement's whole lines: the line start when only indent precedes it, a trailing
+      # same-line comment, and the final newline.
+      def line_range(bytes, location)
+        start_offset = location.start_offset
+        rewound = start_offset
+        rewound -= 1 while rewound.positive? && bytes.getbyte(rewound - 1).chr.match?(/[ \t]/)
+        start_offset = rewound if rewound.zero? || bytes.getbyte(rewound - 1) == 10
+
+        end_offset = location.end_offset
+        end_offset += 1 while end_offset < bytes.bytesize && [32, 9].include?(bytes.getbyte(end_offset))
+        if bytes.getbyte(end_offset) == 35
+          end_offset += 1 while end_offset < bytes.bytesize && bytes.getbyte(end_offset) != 10
+        end
+        end_offset += 1 if end_offset < bytes.bytesize && bytes.getbyte(end_offset) == 10
+        start_offset...end_offset
+      end
+
+      # Statements separated only by whitespace are removed as one range, so the blank-line
+      # handling applies to the group rather than leaving a double blank inside it.
+      def merge_adjacent_ranges(bytes, ranges)
+        ranges.each_with_object([]) do |range, merged|
+          if merged.any? && bytes.byteslice(merged.last.end...range.begin).to_s.match?(/\A\s*\z/)
+            merged[-1] = merged.last.begin...range.end
+          else
+            merged << range
+          end
+        end
+      end
+
+      def consume_trailing_blank_lines(bytes, range)
+        return range unless range.begin.zero? || bytes.byteslice(0, range.begin).end_with?("\n\n")
+
+        end_offset = range.end
+        loop do
+          ahead = end_offset
+          ahead += 1 while ahead < bytes.bytesize && [32, 9].include?(bytes.getbyte(ahead))
+          break unless ahead < bytes.bytesize && bytes.getbyte(ahead) == 10
+
+          end_offset = ahead + 1
+        end
+        range.begin...end_offset
       end
 
       def rewrite_renamed_methods(content)

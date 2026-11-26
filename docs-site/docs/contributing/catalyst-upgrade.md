@@ -57,6 +57,8 @@ Host teams follow the [v10.0.0 upgrade guide](../upgrading/v10.0.0.md); in short
 | Renames the action notification | `"action.cm_admin"` → `"action.catalyst"` |
 | Renames the engine's stylesheet, root CSS classes, JS config and DOM event in templates and assets | `"cm_admin/cm_admin"` → `"catalyst/application"`, `.cm-admin` → `.catalyst`, `window.cmAdminConfig` → `window.catalystConfig` |
 | Renames the Devise module and strategy | `devise :cm_admin_authenticatable` → `devise :catalyst_authenticatable` |
+| Removes host copies of the gem's Devise strategy and model, so the gem's implementation runs | `lib/devise/strategies/cm_admin_authenticatable.rb` and `lib/devise/models/cm_admin_authenticatable.rb` are deleted (also `catalyst_authenticatable` copies) |
+| Removes host registrations of the gem's Devise strategy and model, which the gem registers itself | `Devise.add_module(:cm_admin_authenticatable, ...)`, `Warden::Strategies.add(:cm_admin_authenticatable, ...)`, `Devise::Models.autoload` and `require` lines for those files |
 | Renames methods renamed in this release | `cm_admin_models` → `catalyst_models`, `cm_admin_mail` → `send_email`, `cm_recognize_path` → `catalyst_recognize_path` |
 | Inside `module Catalyst`, qualifies bare references to names the engine now defines there                                                                                    | `Current.user` → `::Current.user`                                                                         |
 
@@ -64,7 +66,8 @@ URLs such as `"/cm_admin/users"` keep their path. Lower-case names (`cm_role`, `
 not changed.
 
 It lists for a person to change: `cm_admin:` rake tasks in CI or scripts, the Gemfile entry, remaining
-`CmAdmin` references (for example in JavaScript), files that define one of the plain names inside another
+`CmAdmin` references (for example in JavaScript), references to the deleted Devise strategy or model
+copies that it could not rewrite, files that define one of the plain names inside another
 module (`Auth::OtpRequest`), associations to an engine model whose options continue on the next line, strings that are exactly an old table name (a table or a route key), Ruby files that no longer parse, and files whose new path is already taken.
 
 ## Names the rename must use

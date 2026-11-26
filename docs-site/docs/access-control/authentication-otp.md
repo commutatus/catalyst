@@ -14,7 +14,6 @@ Catalyst ships OTP and password sign-in flows (a Devise strategy, sessions conce
 ```ruby title="config/initializers/catalyst.rb"
 Catalyst.configure do |config|
   config.auth_method = :otp       # or :password, :custom
-  config.use_catalyst_otp = true
 end
 ```
 
@@ -27,18 +26,17 @@ Then update the User model, sessions controller and routes as described in [Setu
 
 ## Setup
 
-### 1. Enable Catalyst OTP in the initializer
+### 1. Choose the auth method in the initializer
 
 ```ruby
 # config/initializers/catalyst.rb
 Catalyst.configure do |config|
   config.auth_method = :otp          # or :password, :custom
-  config.use_catalyst_otp = true     # registers the gem's Devise strategy + model
   # ...other config
 end
 ```
 
-`use_catalyst_otp = true` registers the gem's `CatalystAuthenticatable` Devise strategy and model module via `ActiveSupport::Reloader.to_prepare`. This runs after app initializers (where the flag is set) but before eager load (where the User model needs the module). Host apps that don't opt in are unaffected.
+The gem registers its `CatalystAuthenticatable` Devise strategy and model module itself via `ActiveSupport::Reloader.to_prepare`, for every auth method other than `:custom` (where the host app provides its own). Registration is inert unless the user model declares `devise :catalyst_authenticatable`, so apps that don't use Catalyst's sign-in are unaffected.
 
 ### 2. Generate the OTP requests migration
 
@@ -186,7 +184,6 @@ To deliver OTPs via phone (e.g. WhatsApp through Gupshup):
 ```ruby
 Catalyst.configure do |config|
   config.auth_method = :otp
-  config.use_catalyst_otp = true
   config.otp_delivery_channel = :phone_or_email  # or :phone
   config.otp_delivery_provider = :gupshup
 end
@@ -254,15 +251,15 @@ The lambda receives the raw `identifier` string from the login form (which accep
 
 ## Migrating from host-app files
 
-If your host app previously had its own copies of these files, you can remove them after enabling `use_catalyst_otp`:
+If your host app previously had its own copies of these files, you can remove them — the gem registers its own. When upgrading to Catalyst 10, the `catalyst:upgrade` codemod removes items 1–3 itself; the rest remain manual.
 
 ### Files to remove from the host app
 
-1. **`lib/devise/strategies/catalyst_authenticatable.rb`** — The gem now provides this at `lib/devise/strategies/catalyst_authenticatable.rb`. It's auto-registered when `use_catalyst_otp = true`.
+1. **`lib/devise/strategies/catalyst_authenticatable.rb`** — The gem now provides this at `lib/devise/strategies/catalyst_authenticatable.rb`, registered by the gem's engine.
 
 2. **`lib/devise/models/catalyst_authenticatable.rb`** — The gem provides this at `lib/devise/models/catalyst_authenticatable.rb`.
 
-3. **Devise module registration in `config/initializers/devise.rb`** — Remove the manual `Devise.add_module(:catalyst_authenticatable, ...)` block. The gem's engine initializer handles this automatically when `use_catalyst_otp = true`.
+3. **Devise module registration in `config/initializers/devise.rb`** — Remove the manual `Devise.add_module(:catalyst_authenticatable, ...)` block. The gem's engine initializer handles this automatically.
 
 4. **OTP methods from User model concern** — If your User model had inline `create_otp_request`, `verify_otp?`, etc. (e.g. in an `Auth::User` concern), replace them with `include OtpAuthenticatable`.
 

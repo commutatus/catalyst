@@ -6,7 +6,6 @@ Catalyst.configure do |config|
     Catalyst::CronJobLog, Catalyst::ApiToken, Catalyst::Prompt, Catalyst::FileExport, Catalyst::FileImport, Job, JobApplication, Billing::Invoice, Billing::LineItem]
   config.project_name = Rails.configuration.x.project_settings.name
   config.auth_method = :otp
-  config.use_catalyst_otp = true
   config.mcp_enabled = true
   config.mcp_oauth_enabled = true
   config.count_threshold = Rails.env.test? ? nil : 5

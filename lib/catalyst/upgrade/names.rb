@@ -134,6 +134,17 @@ module Catalyst
 
       FILES = [["config/initializers/cm_admin.rb", "config/initializers/catalyst.rb"]].freeze
 
+      # Host copies shadow the gem's own Devise strategy and model, which the gem registers itself.
+      AUTHENTICATABLE_FILES = %w[
+        lib/devise/models/cm_admin_authenticatable.rb
+        lib/devise/models/catalyst_authenticatable.rb
+        lib/devise/strategies/cm_admin_authenticatable.rb
+        lib/devise/strategies/catalyst_authenticatable.rb
+      ].freeze
+
+      AUTHENTICATABLE_MODULES = %w[cm_admin_authenticatable catalyst_authenticatable].freeze
+      AUTHENTICATABLE_CONSTANTS = %w[CmAdminAuthenticatable CatalystAuthenticatable].freeze
+
       class << self
         def model_file_moves
           MODELS.map do |old_name, new_name|

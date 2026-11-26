@@ -13,6 +13,28 @@ RSpec.describe Users::SessionsController, type: :controller do
     allow(Catalyst.config).to receive(:auth_method).and_return(:password)
   end
 
+  describe "POST #validate_email" do
+    before do
+      allow(Catalyst.config).to receive(:auth_method).and_return(:otp)
+    end
+
+    it "runs the gem's catalyst_authenticatable strategy: creates an OTP request and redirects to the credentials step" do
+      expect do
+        post :validate_email, params: {identifier: user.email}
+      end.to change(Catalyst::OtpRequest, :count).by(1)
+
+      encoded = URI.encode_www_form_component(user.email)
+      expect(response).to redirect_to("/sign_in_with_credentials?identifier=#{encoded}&email=#{encoded}")
+      expect(user.otp_requests.last).to be_created
+    end
+
+    it "does not create an OTP request for an unknown account" do
+      expect do
+        post :validate_email, params: {identifier: "missing@example.com"}
+      end.not_to change(Catalyst::OtpRequest, :count)
+    end
+  end
+
   describe "POST #validate_credentials" do
     it "signs in a user with valid password credentials" do
       post :validate_credentials, params: {identifier: user.email, password: "ValidPass1!"}

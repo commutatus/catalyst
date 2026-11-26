@@ -464,7 +464,6 @@ rails generate catalyst:add_otp_requests
   ```
 - Enable in `catalyst.rb`:
   ```ruby
-  config.use_catalyst_otp = true
   config.auth_method = :otp  # or :password, :custom
   ```
 

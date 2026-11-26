@@ -25,14 +25,12 @@ RSpec.describe Catalyst::Auth::RequestOtp do
   end
 
   it "surfaces OTP request validation errors" do
-    failed_request = Catalyst::OtpRequest.new
-    failed_request.errors.add(:base, "delivery failed")
-    allow(user).to receive(:create_otp_request).and_return(failed_request)
-    allow(Catalyst.config).to receive(:user_lookup).and_return(->(_) { user })
+    5.times { |index| user.otp_requests.create!(otp: "12345#{index}", status: :created) }
 
     result = described_class.call(identifier: user.email)
 
     expect(result[:success]).to be false
-    expect(result[:errors]).to include("delivery failed")
+    expect(result[:otp_request]).not_to be_persisted
+    expect(result[:errors]).to include("You've reached the resend limit. Please wait 30 seconds before trying again.")
   end
 end

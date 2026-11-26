@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_110615) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -741,8 +741,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_110615) do
     t.string "otp"
     t.integer "status"
     t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.datetime "verified_at"
+    t.citext "email"
+    t.index ["email"], name: "index_otp_requests_on_email"
     t.index ["user_id"], name: "index_otp_requests_on_user_id"
   end
 

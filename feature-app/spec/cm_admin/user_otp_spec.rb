@@ -36,7 +36,7 @@ RSpec.describe User, type: :model do
 
       expect(request).not_to be_persisted
       expect(request.errors.full_messages).to include(
-        "You’ve reached the resend limit. Please wait 30 seconds before trying again."
+        "You've reached the resend limit. Please wait 30 seconds before trying again."
       )
     end
   end

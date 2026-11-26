@@ -74,6 +74,61 @@ RSpec.describe "catalyst:upgrade codemod" do
         )
       end
 
+      it "removes host registrations of the gem's Devise strategy and model" do
+        source = <<~RUBY
+          require "devise"
+          require "devise/strategies/cm_admin_authenticatable"
+          require "devise/models/catalyst_authenticatable"
+          require Rails.root.join("lib/devise/strategies/cm_admin_authenticatable")
+
+          Devise::Models.autoload(:CmAdminAuthenticatable, "devise/models/cm_admin_authenticatable")
+          Devise::Models.autoload(:CatalystAuthenticatable, "devise/models/catalyst_authenticatable")
+
+          Devise.setup do |config|
+            config.mailer_sender = "x@example.com"
+          end
+
+          Devise.add_module(:cm_admin_authenticatable, {
+            strategy: true,
+            controller: :sessions,
+            model: "devise/models/cm_admin_authenticatable",
+            route: :session
+          })
+          Devise.add_module :catalyst_authenticatable, strategy: true
+
+          Warden::Strategies.add(:cm_admin_authenticatable, Devise::Strategies::CmAdminAuthenticatable)
+          Warden::Strategies.add(:catalyst_authenticatable, Devise::Strategies::CatalystAuthenticatable) # register auth
+
+          class User < ApplicationRecord
+            devise :database_authenticatable, :registerable, :cm_admin_authenticatable
+          end
+        RUBY
+
+        expect(rewrite(source)).to eq(<<~RUBY)
+          require "devise"
+
+          Devise.setup do |config|
+            config.mailer_sender = "x@example.com"
+          end
+
+          class User < ApplicationRecord
+            devise :database_authenticatable, :registerable, :catalyst_authenticatable
+          end
+        RUBY
+      end
+
+      it "keeps unrelated devise requires, modules and warden strategies" do
+        source = <<~RUBY
+          require "devise/strategies/authenticatable"
+          require "devise/models/my_own_strategy"
+          Devise.add_module(:my_own_module, strategy: true)
+          Warden::Strategies.add(:my_own_module, Devise::Strategies::MyOwnModule)
+          Devise::Models.autoload(:MyOwnModule, "devise/models/my_own_module")
+        RUBY
+
+        expect(rewrite(source)).to eq(source)
+      end
+
       it "renames methods renamed in Catalyst 10" do
         source = %(Catalyst.config.cm_admin_models\nCatalyst::Mailer.cm_admin_mail(to: x)\ncm_recognize_path(:show)\napp.deprecators[:cm_admin]\n)
 
@@ -445,6 +500,52 @@ end
       runner.apply!
       expect(@root.join("app/policies/catalyst/user_policy.rb").read).to eq("# already moved\n")
       expect(@root.join("app/policies/cm_admin/user_policy.rb")).to exist
+    end
+
+    it "removes host copies of the gem's Devise strategy and model, their registrations and the emptied folders" do
+      write("lib/devise/strategies/cm_admin_authenticatable.rb", "Warden::Strategies.add(:cm_admin_authenticatable)\n")
+      write("lib/devise/models/cm_admin_authenticatable.rb", "module Devise\nend\n")
+      write("lib/devise/models/other_strategy.rb", "module Devise\nend\n")
+      write("config/initializers/devise.rb", <<~RUBY)
+        require "devise/strategies/cm_admin_authenticatable"
+
+        Devise.add_module(:cm_admin_authenticatable, strategy: true)
+        Warden::Strategies.add(:cm_admin_authenticatable, Devise::Strategies::CmAdminAuthenticatable)
+
+        Devise.setup do |config|
+          config.mailer_sender = "x@example.com"
+        end
+      RUBY
+
+      output = StringIO.new
+      runner.report(output)
+
+      expect(output.string).to include(
+        "Remove 2 file(s):",
+        "  lib/devise/models/cm_admin_authenticatable.rb",
+        "  lib/devise/strategies/cm_admin_authenticatable.rb"
+      )
+
+      runner.apply!
+
+      expect(@root.join("lib/devise/strategies")).not_to exist
+      expect(@root.join("lib/devise/models/cm_admin_authenticatable.rb")).not_to exist
+      expect(@root.join("lib/devise/models/other_strategy.rb")).to exist
+      expect(@root.join("config/initializers/devise.rb").read).to eq(<<~RUBY)
+        Devise.setup do |config|
+          config.mailer_sender = "x@example.com"
+        end
+      RUBY
+
+      expect(described_class.new(root: @root).deletions).to be_empty
+    end
+
+    it "flags references to the host copies that it cannot rewrite" do
+      write(".github/workflows/deploy.yml", "run: cat lib/devise/models/cm_admin_authenticatable.rb\n")
+
+      expect(runner.flags.map(&:message)).to include(
+        a_string_matching(/host copy of the gem's Devise strategy or model/)
+      )
     end
 
     it "upgrades a copy of the feature app into code that still parses" do

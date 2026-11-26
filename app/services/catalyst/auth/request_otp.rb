@@ -13,7 +13,11 @@ module Catalyst
         user = Catalyst.config.user_lookup.call(identifier)
         return failure(["User not found."]) if user.blank?
 
-        otp_request = user.create_otp_request(delivery_channel: ::Catalyst::OtpRequest.delivery_channel_for(identifier))
+        otp_request = begin
+          ::Catalyst::OtpRequest.generate!(user:, delivery_channel: ::Catalyst::OtpRequest.delivery_channel_for(identifier))
+        rescue ActiveRecord::RecordInvalid => e
+          e.record
+        end
         return {success: false, user: nil, otp_request:, errors: otp_request.errors.full_messages} if otp_request.errors.any?
 
         {success: true, user:, otp_request:, errors: []}

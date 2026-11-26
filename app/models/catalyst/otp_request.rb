@@ -29,8 +29,8 @@ class Catalyst::OtpRequest < ApplicationRecord
     identifier.to_s.include?("@") ? :email : :phone
   end
 
-  def self.generate!(email:, delivery_channel: :email)
-    user = Catalyst.config.user_class.find_by(email: email)
+  def self.generate!(user: nil, email: nil, delivery_channel: :email)
+    user ||= Catalyst.config.user_class.find_by(email: email) if email.present?
     conditions = user.present? ? {user_id: user.id} : {email:}
     otp_requests = where(conditions)
     otp = rand(100_000..999_999)
@@ -43,17 +43,19 @@ class Catalyst::OtpRequest < ApplicationRecord
     end
   end
 
-  def self.verify?(email:, otp:)
-    return false if email.blank? || otp.blank?
+  def self.verify?(otp:, user: nil, email: nil)
+    return false if otp.blank?
 
-    user = Catalyst.config.user_class.find_by(email: email)
+    user ||= Catalyst.config.user_class.find_by(email: email) if email.present?
+    return false if user.blank? && email.blank?
+
     conditions = user.present? ? {user_id: user.id} : {email:}
 
     otp_requests = where(conditions)
     otp_requests.timed_out.update_all(status: :time_out, expired_at: DateTime.now)
 
     active_otp = otp_requests.active.last
-    return false unless active_otp.present? && active_otp.otp.to_s == otp
+    return false unless active_otp.present? && active_otp.otp.to_s == otp.to_s
 
     verified = otp_requests.active.where(id: active_otp.id, status: :created)
       .update_all(status: :verified, verified_at: DateTime.now)

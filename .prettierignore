@@ -7,7 +7,6 @@ feature-app/public/
 feature-app/tmp/
 feature-app/storage/
 feature-app/log/
-docs-site/
 tmp/
 *.min.js
 *.md
