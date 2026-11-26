@@ -95,7 +95,7 @@ Entries are plain paths — `assets/stylesheets`, not `--load-path=assets/styles
 
 | Command               | What it does                                                                                          |
 | --------------------- | ----------------------------------------------------------------------------------------------------- |
-| `catalyst:scss:build` | Compiles `cm_admin.css.scss`, `cm_session.css.scss` and `application.scss` into `app/assets/builds/`. |
+| `catalyst:scss:build` | Compiles `catalyst/application.css.scss`, `cm_session.css.scss` and `application.scss` into `app/assets/builds/`. |
 | `catalyst:scss:watch` | Recompiles automatically when source files change — use during development.                           |
 | `assets:precompile`   | Runs the CSS build automatically, so production deploys always have fresh CSS.                        |
 | `test:prepare`        | Runs the CSS build before tests; `bin/rails spec` and `bin/rails test` run it for you.                |
@@ -106,8 +106,8 @@ Entries are plain paths — `assets/stylesheets`, not `--load-path=assets/styles
 your-app/
 ├── app/assets/
 │   ├── builds/           # Compiled CSS output (generated)
-│   │   ├── cm_admin/
-│   │   │   ├── cm_admin.css
+│   │   ├── catalyst/
+│   │   │   ├── application.css
 │   │   │   └── cm_session.css
 │   │   └── application.css
 ```

@@ -20,7 +20,7 @@ RSpec.describe Catalyst::UI::Chart::Component do
 
   it "uses the Catalyst theme unless another is named" do
     render_inline(described_class.new(option:))
-    chart = page.find(".cm-chart__canvas[data-chart-theme-value='cm_admin']")
+    chart = page.find(".cm-chart__canvas[data-chart-theme-value='catalyst']")
     expect(JSON.parse(chart["data-chart-theme-definition-value"])["color"].first).to eq("#6554e0")
   end
 

@@ -11,18 +11,18 @@ RSpec.describe Catalyst::Charts::Theme do
 
   describe ".name_for" do
     it "falls back to the default theme, and means no theme for false" do
-      expect(described_class.name_for(nil)).to eq("cm_admin")
+      expect(described_class.name_for(nil)).to eq("catalyst")
       expect(described_class.name_for(false)).to be_nil
-      expect(described_class.name_for(:cm_admin)).to eq("cm_admin")
+      expect(described_class.name_for(:catalyst)).to eq("catalyst")
     end
   end
 
   it "loads a bundled theme by name" do
-    expect(described_class.find(:cm_admin)).to include("backgroundColor" => "transparent")
+    expect(described_class.find(:catalyst)).to include("backgroundColor" => "transparent")
   end
 
   it "lists the available themes" do
-    expect(described_class.names).to eq(["cm_admin"])
+    expect(described_class.names).to eq(["catalyst"])
   end
 
   it "ships a default theme in the admin's brand and Bootstrap colours" do
@@ -34,7 +34,7 @@ RSpec.describe Catalyst::Charts::Theme do
   end
 
   it "raises for an unknown theme, naming the ones that exist" do
-    expect { described_class.find("nope") }.to raise_error(ArgumentError, /Unknown chart theme "nope".*cm_admin/)
+    expect { described_class.find("nope") }.to raise_error(ArgumentError, /Unknown chart theme "nope".*catalyst/)
   end
 
   it "does not read files outside the theme directories" do
@@ -45,10 +45,10 @@ RSpec.describe Catalyst::Charts::Theme do
     Dir.mktmpdir do |dir|
       host_themes = Pathname(dir).join(described_class::HOST_DIRECTORY)
       host_themes.mkpath
-      host_themes.join("cm_admin.json").write({color: ["#000000"]}.to_json)
+      host_themes.join("catalyst.json").write({color: ["#000000"]}.to_json)
       allow(Rails).to receive(:root).and_return(Pathname(dir))
 
-      expect(described_class.find("cm_admin")).to eq("color" => ["#000000"])
+      expect(described_class.find("catalyst")).to eq("color" => ["#000000"])
     end
   end
 end

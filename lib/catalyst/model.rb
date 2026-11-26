@@ -78,18 +78,18 @@ module Catalyst
 
     class << self
       def find_by(search_hash)
-        Catalyst.config.cm_admin_models.find { |x| x.name == search_hash[:name] }
+        Catalyst.config.catalyst_models.find { |x| x.name == search_hash[:name] }
       end
 
       def find_by_singular_route_key(singular_route_key)
-        Catalyst.config.cm_admin_models.find { |model| model.singular_route_key == singular_route_key.to_s }
+        Catalyst.config.catalyst_models.find { |model| model.singular_route_key == singular_route_key.to_s }
       end
 
       def delete_entity(entity_name)
-        Catalyst.config.cm_admin_models.delete_if { |x| x.name == entity_name }
+        Catalyst.config.catalyst_models.delete_if { |x| x.name == entity_name }
       end
 
-      # Renamed engine models keep their cm-admin names here (Catalyst::Role => cm_role), so URLs and route
+      # Renamed engine models keep their Catalyst names here (Catalyst::Role => cm_role), so URLs and route
       # helpers don't change.
       def singular_route_key_for(class_name)
         name_for(class_name).singular
@@ -102,14 +102,14 @@ module Catalyst
       end
 
       def constant_name_for(class_name)
-        stored_name_for(class_name).delete(":")
+        kept_name_for(class_name).delete(":")
       end
 
       # Accepts a class name (Catalyst::Role), its underscored path (catalyst/role) or a route name.
-      def stored_name_for(class_name)
+      def kept_name_for(class_name)
         name = class_name.to_s
         name = name.camelize if name.match?(/\A[a-z]/)
-        Catalyst::LegacyNames.stored_name(name).to_s
+        Catalyst::LegacyNames.kept_name(name).to_s
       end
 
       # MCP tools drop the Catalyst:: prefix (role_list) unless a host model already uses that name,
@@ -119,7 +119,7 @@ module Catalyst
         return singular_route_key_for(class_name) unless class_name.start_with?("Catalyst::")
 
         base = class_name.delete_prefix("Catalyst::").underscore.tr("/", "_")
-        host_names = Catalyst.config.cm_admin_models.reject { |model| model.name.start_with?("Catalyst::") }.map(&:singular_route_key)
+        host_names = Catalyst.config.catalyst_models.reject { |model| model.name.start_with?("Catalyst::") }.map(&:singular_route_key)
         host_names.include?(base) ? "catalyst_#{base}" : base
       end
 
@@ -128,7 +128,7 @@ module Catalyst
       # Rails' naming rules (Billing::Invoice => billing_invoice), from the class name rather than its
       # model_name, which hosts override, for example so STI subclasses share their parent's routes.
       def name_for(class_name)
-        ActiveModel::Name.new(nil, nil, stored_name_for(class_name))
+        ActiveModel::Name.new(nil, nil, kept_name_for(class_name))
       end
     end
 
@@ -531,7 +531,7 @@ module Catalyst
         "Add `has_paper_trail` to the model or remove :history from `actions only:`."
       raise Catalyst::Error, message if Rails.env.local?
 
-      Rails.logger.warn("[cm-admin] #{message} The history action has been skipped.")
+      Rails.logger.warn("[catalyst] #{message} The history action has been skipped.")
     end
   end
 end

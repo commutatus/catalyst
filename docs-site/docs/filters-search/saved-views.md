@@ -16,7 +16,7 @@ Saved Views let each user save the current state of an index page under a name a
 - Records per page
 - View type (`table`, `card`, `kanban`)
 
-Views are private to their owner (`Current.user`) and scoped per model. Association tabs keep their own set of views. Saved Views replace the old **Index Preference** feature (`cm_index_preferences`).
+Views are private to their owner (`Current.user`) and scoped per model. Association tabs keep their own set of views. Saved Views replace the old **Index Preference** feature (`ct_index_preferences`).
 
 ## Quick example
 
@@ -39,7 +39,7 @@ rails db:migrate
 The migration:
 
 - Enables the PostgreSQL `citext` extension, so view names are case-insensitive.
-- **Drops the legacy `cm_index_preferences` table** if it exists. Its data is not migrated.
+- **Drops the legacy `ct_index_preferences` table** if it exists. Its data is not migrated.
 - Creates `ct_page_views`:
 
 | Column                     | Type                    | Notes                                                |

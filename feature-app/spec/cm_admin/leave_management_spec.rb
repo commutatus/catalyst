@@ -103,7 +103,7 @@ RSpec.describe "Leave Management", type: :system do
 
   describe "employee role access" do
     before do
-      truncate_tables!(:cm_roles)
+      truncate_tables!(:ct_roles)
     end
 
     let(:employee_role) { FactoryBot.create(:cm_role, name: "Employee") }

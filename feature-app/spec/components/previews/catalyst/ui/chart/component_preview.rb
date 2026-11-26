@@ -40,7 +40,7 @@ module Catalyst
         # @param colors text "Name=colour pairs, e.g. Jan=#fd7e14, Paid=#30c39e"
         # @param legend select { choices: [default, hidden, top, bottom, right] }
         # @param raw_options textarea "ECharts options as JSON, merged over the result"
-        # @param theme select { choices: [cm_admin, none] }
+        # @param theme select { choices: [catalyst, none] }
         # @param animation select { choices: [on, off] }
         # @param animation_duration number "Milliseconds; ECharts' default when empty"
         # @param animation_easing select { choices: [default, linear, cubicOut, elasticOut, bounceOut] }
@@ -48,7 +48,7 @@ module Catalyst
         # @param width text
         def playground(type: "bar", data: "auto", value: 68, min: 0, max: 100, grades: "", x_label: "", y_label: "", unit: "",
           decimals: nil, date_format: "", vertical: false, show_labels: true, highlight: "none", colors: "", legend: "default",
-          raw_options: "", theme: "cm_admin", animation: "on", animation_duration: nil, animation_easing: "default",
+          raw_options: "", theme: "catalyst", animation: "on", animation_duration: nil, animation_easing: "default",
           height: "450px", width: "100%")
           theme = (theme.to_s == "none") ? false : theme.to_s
           option = Catalyst::Charts::OptionBuilder.new(
@@ -109,7 +109,7 @@ module Catalyst
         end
 
         # "@category_colors" is resolved to the function registered in
-        # feature-app/app/assets/javascripts/cm_admin/custom.js — each bar gets its category's colour.
+        # feature-app/app/assets/javascripts/catalyst/custom.js — each bar gets its category's colour.
         def registered_formatter
           option = option_for(:bar, MONTHLY,
             options: {series: {itemStyle: {color: Catalyst::Charts.js(:category_colors)}}})

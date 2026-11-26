@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Catalyst::CronJobLog < ApplicationRecord
-  self.table_name = "cm_cron_job_logs"
+  self.table_name = "ct_cron_job_logs"
 
   include Catalyst::Admin::CronJobLog
 
@@ -14,7 +14,7 @@ class Catalyst::CronJobLog < ApplicationRecord
   enum :status, %i[scheduled processing success failed]
 
   def cron_job_link
-    "/cm_admin/cm_cron_job_logs/#{id}"
+    "#{Catalyst::Engine.mount_path}/cm_cron_job_logs/#{id}"
   end
 
   def format_log_output

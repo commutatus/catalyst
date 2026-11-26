@@ -45,7 +45,7 @@ module Catalyst
             end
 
             def tool_description(cm_model)
-              "Update a #{cm_model.name} by ID using the fields of its cm-admin edit form. " \
+              "Update a #{cm_model.name} by ID using the fields of its Catalyst edit form. " \
                 "Send only the fields that need to change. " \
                 "For fields with x-helper-method, call fetch_options first to get valid values. " \
                 "Values outside a select field's options are rejected. " \

@@ -43,7 +43,7 @@ export default class extends Controller {
       .querySelector('meta[name="csrf-token"]')
       ?.getAttribute("content");
 
-    const mountPath = window.cmAdminConfig?.mountPath || "/cm_admin";
+    const mountPath = window.catalystConfig.mountPath;
 
     return fetch(`${mountPath}/cm_api/clear_progressive_form`, {
       method: "DELETE",
@@ -59,7 +59,7 @@ export default class extends Controller {
     const form = this.element.closest("form");
     const referrerField = form?.querySelector('input[name="referrer"]');
     const referrerUrl = referrerField?.value || null;
-    const defaultRedirect = window.cmAdminConfig?.defaultRedirectPath;
+    const defaultRedirect = window.catalystConfig?.defaultRedirectPath;
 
     if (referrerUrl) {
       return Turbo.visit(referrerUrl);

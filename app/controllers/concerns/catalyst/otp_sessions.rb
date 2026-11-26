@@ -3,7 +3,7 @@ module Catalyst
     extend ActiveSupport::Concern
 
     def validate_email
-      warden.authenticate!(:cm_admin_authenticatable)
+      warden.authenticate!(:catalyst_authenticatable)
     end
 
     def new
@@ -85,7 +85,7 @@ module Catalyst
     end
 
     def after_sign_in_redirect_path(user)
-      stored_location_for(resource_name) || user.cm_role&.default_redirect_path || "/cm_admin"
+      stored_location_for(resource_name) || user.cm_role&.default_redirect_path || Catalyst::Engine.mount_path
     end
   end
 end

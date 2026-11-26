@@ -71,7 +71,7 @@ module Catalyst
               # A block returns the query result as it is: a two-column group becomes one series per role.
               chart "Signups by role", chart_type: :stacked_bar, date_format: "%b %Y", chart_attrs: {height: "300px"},
                 description: "New users per month, stacked by role" do |scope|
-                scope.joins(:cm_role).group("cm_roles.name").group_by_month(:created_at).count
+                scope.joins(:cm_role).group("ct_roles.name").group_by_month(:created_at).count
               end
             end
             section "", col_size: 4 do
@@ -83,7 +83,7 @@ module Catalyst
           row do
             section "", col_size: 6 do
               chart "Users by role", chart_type: :donut, animation: false, chart_attrs: {height: "300px"} do |scope|
-                scope.joins(:cm_role).group("cm_roles.name").count
+                scope.joins(:cm_role).group("ct_roles.name").count
               end
             end
             section "", col_size: 6 do

@@ -1,6 +1,6 @@
 module Catalyst
   module Upgrade
-    # The Catalyst name for every cm-admin name a host app can reference. The rename must use exactly
+    # The Catalyst name for every Catalyst name a host app can reference. The rename must use exactly
     # these names, since this table is what the codemod rewrites host code to.
     module Names
       MODELS = {
@@ -47,7 +47,8 @@ module Catalyst
         "CtBotAgent" => "Catalyst::BotAgent",
         "CtBotMcp" => "Catalyst::BotMcp",
         "CtBotReplyJob" => "Catalyst::BotReplyJob",
-        "CtBotTranscriptionJob" => "Catalyst::BotTranscriptionJob"
+        "CtBotTranscriptionJob" => "Catalyst::BotTranscriptionJob",
+        "SendCmAdminEmailJob" => "Catalyst::SendEmailJob"
       }.freeze
 
       # Names that are also ordinary words or common class names, so they are only rewritten where
@@ -75,6 +76,23 @@ module Catalyst
         "CmAdmin::PaperTrailAssociations" => "Catalyst::PaperTrailAssociations",
         "CmAdmin::RubyLlmUsage" => "Catalyst::Admin::RubyLlmUsage",
         "CmAdmin::Translation" => "Catalyst::Admin::Translation"
+      }.freeze
+
+      # Engine tables and the columns named after them. users.cm_role_id is the host's column and keeps its name.
+      TABLES = {
+        "cm_comments" => "ct_comments", "cm_cron_job_logs" => "ct_cron_job_logs", "cm_cron_jobs" => "ct_cron_jobs",
+        "cm_email_logs" => "ct_email_logs", "cm_index_preferences" => "ct_index_preferences",
+        "cm_notifiables" => "ct_notifiables", "cm_oauth_clients" => "ct_oauth_clients",
+        "cm_oauth_grants" => "ct_oauth_grants", "cm_oauth_tokens" => "ct_oauth_tokens",
+        "cm_permissions" => "ct_permissions", "cm_platform_settings" => "ct_platform_settings",
+        "cm_prompts" => "ct_prompts", "cm_roles" => "ct_roles", "cm_roles_ct_user_groups" => "ct_roles_user_groups",
+        "cm_support_ticket_employees" => "ct_support_ticket_employees", "cm_support_tickets" => "ct_support_tickets",
+        "cm_user_mentions" => "ct_user_mentions", "cm_webhook_events" => "ct_webhook_events"
+      }.freeze
+
+      COLUMNS = {
+        "cm_role_id" => "ct_role_id", "cm_support_ticket_id" => "ct_support_ticket_id",
+        "cm_oauth_client_id" => "ct_oauth_client_id", "cm_oauth_grant_id" => "ct_oauth_grant_id"
       }.freeze
 
       DSL_METHODS = %w[cm_show_section cm_section cm_index cm_show cm_new cm_edit cm_destroy cm_dashboard].freeze

@@ -34,7 +34,7 @@ RSpec.describe Catalyst::DeliveryProviders::Email do
       user = FactoryBot.create(:user)
 
       expect { described_class.new.deliver(email: user.email, otp: "123456", record: user) }
-        .to have_enqueued_job(SendCmAdminEmailJob).with(hash_including(record_type: "User", record_id: user.id))
+        .to have_enqueued_job(Catalyst::SendEmailJob).with(hash_including(record_type: "User", record_id: user.id))
     end
   end
 end

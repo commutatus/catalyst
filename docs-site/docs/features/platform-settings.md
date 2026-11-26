@@ -59,8 +59,8 @@ These are two separate things and never override each other:
 |              | Project settings                                         | Platform settings                                   |
 | ------------ | -------------------------------------------------------- | --------------------------------------------------- |
 | Set by       | Developers, in `config/application.rb`                   | Admins, on the Platform Settings page               |
-| Stored in    | `config.x.project_settings`                              | The `cm_platform_settings` table, cached            |
-| Read with    | `Rails.configuration.x.project_settings.name`            | `Catalyst::PlatformSettings["slug"]`                 |
+| Stored in    | `config.x.project_settings`                              | The `ct_platform_settings` table, cached            |
+| Read with    | `Rails.configuration.x.project_settings.name`            | `Catalyst::PlatformSettings["slug"]`                |
 | Examples     | Project name, slug, logo URL, favicon URL, default email | Login layout, login image, Catalyst AI model, queue |
 | Changes need | A deploy                                                 | Nothing; they apply immediately                     |
 

@@ -10,7 +10,7 @@ module Catalyst
         template "migrations/create_cm_webhook_events.tt", "db/migrate/#{timestamp}_create_cm_webhook_events.rb"
 
         say "\n✅ Webhook Events setup complete!"
-        say "⚙️  Run `rails db:migrate` to create the cm_webhook_events table.\n"
+        say "⚙️  Run `rails db:migrate` to create the ct_webhook_events table.\n"
       end
     end
   end

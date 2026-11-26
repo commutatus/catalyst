@@ -1,5 +1,5 @@
 class Catalyst::WebhookEvent < ApplicationRecord
-  self.table_name = "cm_webhook_events"
+  self.table_name = "ct_webhook_events"
 
   enum :status, {created: 0, received: 1, processed: 2, failed: 3}
   enum :cm_service, {postmark: 0}

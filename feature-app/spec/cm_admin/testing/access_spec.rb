@@ -1,7 +1,7 @@
 require "rails_helper"
 require_relative "../../support/sandboxed_example_groups"
 
-RSpec.describe "cm-admin access helpers", type: :request do
+RSpec.describe "Catalyst access helpers", type: :request do
   include SandboxedExampleGroups
 
   let(:owner) { FactoryBot.create(:user) }

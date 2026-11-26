@@ -1,5 +1,5 @@
 class Catalyst::EmailLog < ApplicationRecord
-  self.table_name = "cm_email_logs"
+  self.table_name = "ct_email_logs"
 
   Recipient = Struct.new(:email, :recipient_type, :status, :processed_at, :delivered_at, :first_opened_at, :last_opened_at, :failed_at)
   RecipientEngagement = Struct.new(:email, :recipient_type, :status, :processed_at, :delivered_at,
@@ -54,7 +54,7 @@ class Catalyst::EmailLog < ApplicationRecord
   }
 
   def message_id_display
-    return "-" if message_id.blank? || message_id.starts_with?("/cm_admin/cm_email_logs/")
+    return "-" if message_id.blank? || message_id.starts_with?("#{Catalyst::Engine.mount_path}/cm_email_logs/")
 
     message_id
   end

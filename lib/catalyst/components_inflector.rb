@@ -1,7 +1,7 @@
 module Catalyst
-  # Wraps the host's Zeitwerk inflector so cm_admin/ui loads as Catalyst::UI. A global "ui" => "UI" rule
+  # Wraps the host's Zeitwerk inflector so a ui folder inside a catalyst folder loads as Catalyst::UI. A global "ui" => "UI" rule
   # would also rename host apps' own ui folders (Ui:: to UI::), so the rule only matches a ui folder
-  # directly inside a cm_admin folder: the engine's components, the feature app's previews, and any
+  # directly inside a catalyst folder: the engine's components, the feature app's previews, and any
   # host components added to that namespace.
   class ComponentsInflector
     def initialize(inflector)

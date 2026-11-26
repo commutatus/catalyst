@@ -1,5 +1,5 @@
 namespace :catalyst do
-  desc "Rewrite this app from cm-admin names to Catalyst names (a dry run unless APPLY=1; DIFF=1 shows the changes)"
+  desc "Rewrite this app from Catalyst names to Catalyst names (a dry run unless APPLY=1; DIFF=1 shows the changes)"
   task :upgrade do
     require "catalyst/upgrade"
 
@@ -20,5 +20,15 @@ namespace :catalyst do
     runner = Catalyst::Upgrade::Runner.new(root:)
     runner.apply! if apply
     runner.report($stdout, diff: ENV["DIFF"] == "1", applied: apply)
+  end
+
+  desc "Rewrite stored Catalyst class names (CmRole) to Catalyst ones; run after deploying the Catalyst upgrade"
+  task backfill_class_names: :environment do
+    updated = Catalyst::Upgrade::ClassNameBackfill.run
+    if updated.empty?
+      puts "✅ No Catalyst class names left to rewrite."
+    else
+      updated.each { |column, count| puts "  #{column}: #{count} row(s)" }
+    end
   end
 end

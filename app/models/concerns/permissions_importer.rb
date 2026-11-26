@@ -110,7 +110,7 @@ class PermissionsImporter
 
             permission_data_list.each do |permission_data|
               existing_permission = Catalyst::Permission.find_by(
-                cm_role_id: role.id,
+                ct_role_id: role.id,
                 ar_model_name: permission_data[:ar_model_name],
                 action_name: permission_data[:action_name],
                 scope_name: permission_data[:scope_name]
@@ -119,7 +119,7 @@ class PermissionsImporter
               next if existing_permission
 
               conflicting_permission = Catalyst::Permission.find_by(
-                cm_role_id: role.id,
+                ct_role_id: role.id,
                 ar_model_name: permission_data[:ar_model_name],
                 action_name: permission_data[:action_name]
               )
@@ -130,7 +130,7 @@ class PermissionsImporter
               end
 
               permission = Catalyst::Permission.new(
-                cm_role_id: role.id,
+                ct_role_id: role.id,
                 ar_model_name: permission_data[:ar_model_name],
                 action_name: permission_data[:action_name],
                 scope_name: permission_data[:scope_name]

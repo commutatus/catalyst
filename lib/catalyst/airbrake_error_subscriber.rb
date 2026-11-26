@@ -1,6 +1,6 @@
 module Catalyst
   # Airbrake has no Rails.error integration, so apps still on Errbit/Airbrake
-  # would otherwise stop receiving cm-admin errors. Only cm-admin's own reports
+  # would otherwise stop receiving Catalyst errors. Only Catalyst's own reports
   # are forwarded: Rails also reports unhandled request and job errors through
   # Rails.error, and Airbrake already captures those itself.
   class AirbrakeErrorSubscriber

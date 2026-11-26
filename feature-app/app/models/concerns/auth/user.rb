@@ -9,7 +9,7 @@ module Auth
       # Include default devise modules. Others available are:
       # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
       devise :database_authenticatable, :registerable,
-        :recoverable, :rememberable, :validatable, :cm_admin_authenticatable
+        :recoverable, :rememberable, :validatable, :catalyst_authenticatable
 
       before_save :assign_random_password, if: -> { encrypted_password.blank? && password.blank? }
 

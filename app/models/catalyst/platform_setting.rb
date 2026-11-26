@@ -1,5 +1,5 @@
 class Catalyst::PlatformSetting < ApplicationRecord
-  self.table_name = "cm_platform_settings"
+  self.table_name = "ct_platform_settings"
 
   has_paper_trail
 

@@ -143,7 +143,7 @@ end
 
 ```ruby
 form_field :city_id, input_type: :single_select,
-                     fetch_config: { model: "City", scope_name: "cm_admin_search" }
+                     fetch_config: { model: "City", scope_name: "catalyst_search" }
 ```
 
 ### Date constraints via HTML attributes

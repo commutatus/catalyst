@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Catalyst::CronJob < ApplicationRecord
-  self.table_name = "cm_cron_jobs"
+  self.table_name = "ct_cron_jobs"
 
   has_paper_trail
   include Catalyst::Admin::CronJob
@@ -35,9 +35,9 @@ class Catalyst::CronJob < ApplicationRecord
 
   scope :filter_last_run_status, lambda { |status, _condition = nil|
     if status == "scheduled"
-      left_joins(:cron_job_logs).where(cm_cron_job_logs: {id: nil}).distinct
+      left_joins(:cron_job_logs).where(ct_cron_job_logs: {id: nil}).distinct
     else
-      left_joins(:cron_job_logs).where(cm_cron_job_logs: {status: status}).distinct
+      left_joins(:cron_job_logs).where(ct_cron_job_logs: {status: status}).distinct
     end
   }
 

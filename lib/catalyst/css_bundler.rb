@@ -26,7 +26,7 @@ module Catalyst::CssBundler
 
   def sass_build_command
     mappings = [
-      "#{engine_root}/app/assets/stylesheets/catalyst/cm_admin.css.scss:#{output_dir}/catalyst/cm_admin.css",
+      "#{engine_root}/app/assets/stylesheets/catalyst/application.css.scss:#{output_dir}/catalyst/application.css",
       "#{engine_root}/app/assets/stylesheets/catalyst/cm_session.css.scss:#{output_dir}/catalyst/cm_session.css",
       "#{Rails.root}/app/assets/stylesheets/application.scss:#{output_dir}/application.css"
     ]

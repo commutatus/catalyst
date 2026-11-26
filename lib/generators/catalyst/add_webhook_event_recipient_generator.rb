@@ -10,7 +10,7 @@ module Catalyst
         template "migrations/add_recipient_to_cm_webhook_events.tt", "db/migrate/#{timestamp}_add_recipient_to_cm_webhook_events.rb"
 
         say "\n✅ Recipient link setup complete!"
-        say "⚙️  Run `rails db:migrate` to add the recipient columns to cm_webhook_events.\n"
+        say "⚙️  Run `rails db:migrate` to add the recipient columns to ct_webhook_events.\n"
       end
     end
   end

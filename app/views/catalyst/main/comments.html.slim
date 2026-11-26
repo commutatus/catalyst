@@ -20,7 +20,7 @@
               i.fa-regular.fa-trash-can
 
   .comment-input-card
-    = simple_form_for(Catalyst::Comment.new(commentable: @ar_object), url: "/cm_admin/cm_comments/create", method: :post, html: { data: { controller: "comment" } }) do |f|
+    = simple_form_for(Catalyst::Comment.new(commentable: @ar_object), url: "#{Catalyst::Engine.mount_path}/cm_comments/create", method: :post, html: { data: { controller: "comment" } }) do |f|
       .input-wrapper
         - comment_model = Catalyst::Model.route_key_for(@model.comments_tab&.dig(:mentions_model))
         - src_url = "#{Catalyst::Engine.mount_path}/#{comment_model}/mentions"

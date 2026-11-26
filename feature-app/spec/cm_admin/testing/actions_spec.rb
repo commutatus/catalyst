@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "cm-admin action helpers", type: :request do
+RSpec.describe "Catalyst action helpers", type: :request do
   let(:user) { catalyst_sign_in }
   let!(:draft_form) { FactoryBot.create(:demo_form, name: "Draft Form", status: :draft, user:) }
   let!(:rejected_form) { FactoryBot.create(:demo_form, name: "Rejected Form", status: :rejected, user:) }

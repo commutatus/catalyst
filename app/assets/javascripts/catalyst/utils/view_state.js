@@ -1,4 +1,4 @@
-export const VIEW_CHANGED_EVENT = "cm-admin:view-changed";
+export const VIEW_CHANGED_EVENT = "catalyst:view-changed";
 export const CLEARED_VIEW_PARAM = "clear_ct_page_view";
 
 const STORAGE_PREFIX = "catalyst:view_state:";

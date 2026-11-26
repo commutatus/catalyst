@@ -1,7 +1,7 @@
 require "devise/strategies/authenticatable"
 module Devise
   module Strategies
-    class CmAdminAuthenticatable < Authenticatable
+    class CatalystAuthenticatable < Authenticatable
       def valid?
         request.post? && identifier_value.present?
       end

@@ -37,7 +37,7 @@ end
 
 When `mcp_enabled` is `true`:
 
-- The endpoint is served by `Catalyst::McpController` at `<cm_admin_engine_mount_path>/mcp` (e.g.
+- The endpoint is served by `Catalyst::McpController` at `<catalyst_engine_mount_path>/mcp` (e.g.
   `/cm_admin/mcp` if you mount Catalyst at `/cm_admin`).
 - Models with `mcp_actions` explicitly called in their catalyst block are MCP-enabled with `list`, `get` and `aggregate`.
 
@@ -55,7 +55,7 @@ config.x.project_settings.name = 'My Cool App'   # → MCP server title
 config.x.project_settings.slug = 'my_cool_app'   # → MCP server name
 ```
 
-Falls back to `Catalyst` / `cm_admin` when not set.
+Falls back to `Catalyst` / `catalyst` when not set.
 
 ### 3. Provide domain context (system prompt)
 
@@ -207,11 +207,11 @@ Clients identify themselves in one of two ways:
 - **Client ID Metadata Document (CIMD)**: the client's `client_id` is an `https` URL serving a JSON
   document that names the client and lists its redirect URIs. Claude uses this whenever Catalyst
   advertises it, so no registration call is made; Claude Code, for example, uses
-  `https://claude.ai/oauth/claude-code-client-metadata`. Catalyst keeps one `cm_oauth_clients` row
+  `https://claude.ai/oauth/claude-code-client-metadata`. Catalyst keeps one `ct_oauth_clients` row
   per document URL and fetches the document again once its cache period ends.
 - **Dynamic Client Registration (DCR)**: the fallback for clients without CIMD. Each fresh
   connection registers a new client at `<mount_path>/oauth/register`, so a busy server builds up
-  many `cm_oauth_clients` rows.
+  many `ct_oauth_clients` rows.
 
 When Catalyst fetches a metadata document, it:
 
@@ -252,7 +252,7 @@ How it behaves:
   ignored so Claude Code's ephemeral callback port works.
 - Tokens act as the user who approved access, with that user's role permissions. PATs keep working
   alongside OAuth.
-- Tokens are stored as SHA-256 digests in `cm_oauth_tokens`; set `revoked_at` on a row to cut off a
+- Tokens are stored as SHA-256 digests in `ct_oauth_tokens`; set `revoked_at` on a row to cut off a
   connection.
 
 The sign-in step uses your app's Devise login. After signing in, the user must land back on the
@@ -495,7 +495,7 @@ Returns the fields declared on `show` (empty when none are declared), plus:
 - `friendly_id` — the friendly ID or formatted ID (only present if the model supports friendly_id)
 - `record_url` — the record's admin URL, resolved by `Catalyst.record_url_for`:
   `record.cm_link` when the record defines it, otherwise
-  `<be_url credential>/<cm_admin mount path>/<pluralized model>/<id>`.
+  `<be_url credential>/<Catalyst mount path>/<pluralized model>/<id>`.
   `null` when the `be_url` credential isn't configured.
 - `nested_fields` — every `nested_form_field` declared inside a `section`
   under `show`, with the fields you declared in the DSL.
@@ -679,17 +679,17 @@ Tools: MCP::Tool subclasses
 Source files:
 
 - `app/controllers/catalyst/mcp_controller.rb` — Bearer PAT auth + per-request server/transport
-- `lib/cm_admin/mcp/server.rb` — builds `MCP::Server` instance
-- `lib/cm_admin/mcp/registry.rb` — MCP-enabled model catalog
-- `lib/cm_admin/mcp/filters.rb` — MCP filter arguments → `Catalyst::Models::Filter` queries
-- `lib/cm_admin/mcp/tools/base.rb` — `MCP::Tool` base class (build, naming, response + error handling)
-- `lib/cm_admin/mcp/tools/global/list_models_tool.rb` — discovery tool
-- `lib/cm_admin/mcp/tools/global/fetch_options_tool.rb` — select filter options fetcher
-- `lib/cm_admin/mcp/tools/global/current_user_tool.rb` — whoami tool (`Current.user` via `show`)
-- `lib/cm_admin/mcp/tools/models/` — per-model `list`, `get`, `aggregate` tool classes
-- `lib/cm_admin/authorization.rb` — shared `Catalyst::Authorization` (permission loading, `policy_scope`, `authorize!`)
-- `lib/cm_admin/mcp/tool_schema.rb` — cm_admin fields/filters → tool input/output schemas
-- `lib/cm_admin/mcp/record_serializer.rb` — record → field-values hash (`fields`) and full show response (`show`)
+- `lib/catalyst/mcp/server.rb` — builds `MCP::Server` instance
+- `lib/catalyst/mcp/registry.rb` — MCP-enabled model catalog
+- `lib/catalyst/mcp/filters.rb` — MCP filter arguments → `Catalyst::Models::Filter` queries
+- `lib/catalyst/mcp/tools/base.rb` — `MCP::Tool` base class (build, naming, response + error handling)
+- `lib/catalyst/mcp/tools/global/list_models_tool.rb` — discovery tool
+- `lib/catalyst/mcp/tools/global/fetch_options_tool.rb` — select filter options fetcher
+- `lib/catalyst/mcp/tools/global/current_user_tool.rb` — whoami tool (`Current.user` via `show`)
+- `lib/catalyst/mcp/tools/models/` — per-model `list`, `get`, `aggregate` tool classes
+- `lib/catalyst/authorization.rb` — shared `Catalyst::Authorization` (permission loading, `policy_scope`, `authorize!`)
+- `lib/catalyst/mcp/tool_schema.rb` — Catalyst fields/filters → tool input/output schemas
+- `lib/catalyst/mcp/record_serializer.rb` — record → field-values hash (`fields`) and full show response (`show`)
 
 ## Related
 

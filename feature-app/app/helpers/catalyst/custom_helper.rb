@@ -75,7 +75,7 @@ module Catalyst
     end
 
     def blog_post_preview_link(record, _field_name)
-      content_tag(:a, href: "/cm_admin/blog_posts/#{record.id}/preview") do
+      content_tag(:a, href: "#{Catalyst::Engine.mount_path}/blog_posts/#{record.id}/preview") do
         content_tag(:span, "Preview") +
           content_tag(:i, "", class: "fa-regular fa-eye", style: "margin-left: 5px;")
       end.html_safe

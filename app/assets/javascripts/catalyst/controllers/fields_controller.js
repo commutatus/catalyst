@@ -217,7 +217,7 @@ export default class extends Controller {
       url = new URL(targetUrl, window.location.origin);
     } else {
       url = new URL(
-        `${window.cmAdminConfig.mountPath}/requests/options`,
+        `${window.catalystConfig.mountPath}/requests/options`,
         window.location.origin,
       );
     }

@@ -10,7 +10,7 @@ module Catalyst
         template "migrations/create_cm_email_logs.tt", "db/migrate/#{timestamp}_create_cm_email_logs.rb"
 
         say "\n✅ Email Logs setup complete!"
-        say "⚙️  Run `rails db:migrate` to create the cm_email_logs table.\n"
+        say "⚙️  Run `rails db:migrate` to create the ct_email_logs table.\n"
       end
     end
   end

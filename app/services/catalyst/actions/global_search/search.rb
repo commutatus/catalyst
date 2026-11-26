@@ -17,23 +17,23 @@ module Catalyst
                 ::Current.user = current_user
                 Catalyst::Current.user_permissions = current_permissions
 
-                cm_admin_model = Catalyst::Model.find_by(name: model.name)
-                next unless searchable?(cm_admin_model)
+                catalyst_model = Catalyst::Model.find_by(name: model.name)
+                next unless searchable?(catalyst_model)
 
-                records = scoped_records(cm_admin_model)
-                action = Catalyst::Models::Action.find_by(cm_admin_model, name: "index")
+                records = scoped_records(catalyst_model)
+                action = Catalyst::Models::Action.find_by(catalyst_model, name: "index")
                 records = Catalyst::Models::Filter.cm_search_filter(query, records, action&.filters)
                 records = records.limit(5)
                 next if records.empty?
 
                 result = {
-                  model_name: cm_admin_model.formatted_name.pluralize,
+                  model_name: catalyst_model.formatted_name.pluralize,
                   records: records.map do |record|
                     {
-                      title: format_record_title(record, cm_admin_model),
-                      subtitle_fields: format_subtitle_fields(record, cm_admin_model),
-                      url: record_path(cm_admin_model, record),
-                      icon: cm_admin_model.icon_name
+                      title: format_record_title(record, catalyst_model),
+                      subtitle_fields: format_subtitle_fields(record, catalyst_model),
+                      url: record_path(catalyst_model, record),
+                      icon: catalyst_model.icon_name
                     }
                   end,
                   order_index: index
@@ -118,7 +118,7 @@ module Catalyst
         def find_matching_models(query)
           sidebar_links = searchable_sidebar_links(Catalyst.config.sidebar)
           sidebar_links_by_url = sidebar_links.index_by { |link| link[:url] }
-          model_links = Catalyst.config.cm_admin_models.filter_map do |model|
+          model_links = Catalyst.config.catalyst_models.filter_map do |model|
             next unless model.visible_on_sidebar
 
             model_name = controller.send(:translate_name, model.formatted_name.pluralize)

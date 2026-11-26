@@ -47,7 +47,7 @@ rails db:migrate
 (`ruby_llm_models`, `ruby_llm_tool_calls`, `ruby_llm_usages`,
 `ruby_llm_queued_messages`, `ruby_llm_mcp_credentials`, `ruby_llm_chat_files`,
 `ruby_llm_batches`, `ruby_llm_provider_files`), and adds
-`is_catalyst_ai_enabled` to `cm_roles`. `add_bot_transcriptions` (added in
+`is_catalyst_ai_enabled` to `ct_roles`. `add_bot_transcriptions` (added in
 v8.4.1) creates `ct_bot_transcriptions` for voice input. See the generator
 reference for
 [Add Bot Conversations](../reference/generators.md#add-bot-conversations-generator)

@@ -133,7 +133,7 @@ Use the helpers below whenever you read or build this param in Ruby. The legacy 
 ```ruby
 filters = Catalyst::Utils.decode_filter_params(params[:filters]) || {}
 
-cm_admin.cm_index_user_path(filters: Catalyst::Utils.encode_filter_params(filters))
+catalyst.cm_index_user_path(filters: Catalyst::Utils.encode_filter_params(filters))
 ```
 
 To save a set of advanced filters and reuse it later, see [Saved Views](./saved-views.md).

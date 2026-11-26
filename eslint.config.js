@@ -9,7 +9,7 @@ import globals from "globals";
 
 // Globals provided by importmap-pinned or vendored dependencies, or set on
 // `window` by host apps / Slim templates at runtime.
-const cmAdminGlobals = {
+const catalystGlobals = {
   $: "readonly",
   jQuery: "readonly",
   bootstrap: "readonly",
@@ -51,7 +51,7 @@ export default defineConfig([
       globals: {
         ...globals.browser,
         ...globals.es2024,
-        ...cmAdminGlobals,
+        ...catalystGlobals,
       },
     },
     linterOptions: {
