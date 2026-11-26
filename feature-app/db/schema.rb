@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_20_132022) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_25_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -669,6 +669,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_132022) do
     t.text "question", null: false
     t.datetime "updated_at", null: false
     t.bigint "updated_by_id"
+    t.string "question_type", default: "text", null: false
+    t.integer "rating_scale"
     t.index ["created_by_id"], name: "index_job_questions_on_created_by_id"
     t.index ["job_id"], name: "index_job_questions_on_job_id"
     t.index ["updated_by_id"], name: "index_job_questions_on_updated_by_id"

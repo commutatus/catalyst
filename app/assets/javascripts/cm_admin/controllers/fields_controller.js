@@ -85,33 +85,42 @@ export default class extends Controller {
   }
 
   handleElementToggle(element, showElement) {
-    if (showElement) {
-      this.showCmElement(element);
-      this.updateRequiredStatus(element, true);
-    } else {
-      this.hideCmElement(element);
-      this.updateRequiredStatus(element, false);
-    }
+    const container = this.fieldContainer(element);
+    container.classList.toggle("hidden", !showElement);
+    this.updateRequiredStatus(element, container, showElement);
+  }
+
+  // In table-view nested forms the field lives inside a <td>, so the
+  // enclosing ".row" belongs to the section outside the row — hiding it would
+  // collapse the whole nested form. Scope the lookup to this controller's
+  // element and fall back to the field content inside the cell, keeping the
+  // table columns aligned.
+  fieldContainer(element) {
+    const className = element.dataset.toggleCmClass || "row";
+    const container = element.closest(`.${className}`);
+    if (container && this.element.contains(container)) return container;
+    return (
+      element.closest(".nested-field-content") ||
+      element.closest("td") ||
+      element
+    );
   }
 
   hideCmElement(element) {
-    const hideClass = element.dataset.toggleCmClass || "row";
-    element.closest(`.${hideClass}`)?.classList?.add("hidden");
+    this.fieldContainer(element).classList.add("hidden");
   }
 
   showCmElement(element) {
-    const showClass = element.dataset.toggleCmClass || "row";
-    element.closest(`.${showClass}`)?.classList?.remove("hidden");
+    this.fieldContainer(element).classList.remove("hidden");
   }
 
-  updateRequiredStatus(element, isVisible) {
+  updateRequiredStatus(element, container, isVisible) {
     const inputs = element.matches("input, select, textarea")
       ? [element]
       : Array.from(element.querySelectorAll("input, select, textarea"));
     if (inputs.length === 0) inputs.push(element);
 
-    const row = element.closest(".row");
-    const label = row ? row.querySelector("label") : null;
+    const label = container.querySelector("label");
     let anyRequired = false;
 
     inputs.forEach((input) => {
