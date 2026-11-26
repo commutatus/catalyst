@@ -4,4 +4,4 @@ lexxy-prompt-item sgid=mention_model_record.attachable_sgid search=name
   template type="menu"
     = name
   template type="editor"
-    a target="_blank" data-mentioned-id="#{mention_model_record&.id}" href="/cm_admin/#{comment_model}/#{mention_model_record&.id}" @#{name}
+    a target="_blank" data-mentioned-id="#{mention_model_record&.id}" href="#{Catalyst::Engine.mount_path}/#{comment_model}/#{mention_model_record&.id}" @#{name}

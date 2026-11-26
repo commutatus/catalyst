@@ -1,7 +1,7 @@
 /* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
 @import "../helpers/index";
 
-.cm-admin .accordion {
+.catalyst .accordion {
   @extend .accordion;
 
   --accordion-active-bg: #{$gray-100} !important;

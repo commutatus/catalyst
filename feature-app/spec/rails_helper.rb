@@ -3,7 +3,7 @@ require "spec_helper"
 require "capybara/rspec"
 require_relative "support/datepicker_helpers"
 require_relative "support/capybara"
-require_relative "support/cm_admin_helpers"
+require_relative "support/catalyst_helpers"
 require_relative "support/screenshot_helper"
 require_relative "support/mcp_helpers"
 require_relative "support/error_reporting_helpers"
@@ -52,7 +52,7 @@ RSpec.configure do |config|
 
   config.include DatepickerHelpers, type: :feature
   config.include DatepickerHelpers, type: :system
-  config.include CmAdminHelpers
+  config.include CatalystHelpers
   config.include ViewComponent::TestHelpers, type: :component
   config.include Capybara::RSpecMatchers, type: :component
   config.include ErrorReportingHelpers

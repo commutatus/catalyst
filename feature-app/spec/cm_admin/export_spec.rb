@@ -454,7 +454,7 @@ RSpec.describe "Export Feature", type: :system do
         double("Attachment", attach: true, url: "http://fake-url.com/export.xlsx")
       )
 
-      allow(SendCmAdminEmailJob).to receive(:perform_later)
+      allow(Catalyst::SendEmailJob).to receive(:perform_later)
     end
 
     describe "Parameter validation and storage" do

@@ -35,13 +35,13 @@ class RenameCmTablesToCatalyst < ActiveRecord::Migration[<%= ActiveRecord::VERSI
       end
     end
     renamed_tables.each_value { |table| rename_indexes(table) }
-    Catalyst::ClassNameBackfill.run(connection)
-    Catalyst::CompatibilityViews.create(connection)
+    backfill_class_names
+    create_compatibility_views
   end
 
   def down
-    Catalyst::CompatibilityViews.drop(connection)
-    Catalyst::ClassNameBackfill.run(connection, Catalyst::Upgrade::Names::MODELS.invert)
+    drop_compatibility_views
+    restore_class_names
     COLUMNS.each do |table, columns|
       columns.each do |old_column, new_column|
         rename_column table, new_column, old_column if rename_column?(table, new_column, old_column)
@@ -85,5 +85,32 @@ class RenameCmTablesToCatalyst < ActiveRecord::Migration[<%= ActiveRecord::VERSI
 
   def index_name_renames
     (renamed_tables.to_a + COLUMNS.values.flat_map(&:to_a)).map { |old, new| [old.to_s, new.to_s] }.uniq.sort_by { |old, _| -old.length }
+  end
+
+  # Host apps keep this file after the engine removes Catalyst::Upgrade, so its constants are
+  # checked before use.
+  def backfill_class_names
+    return unless defined?(Catalyst::Upgrade::ClassNameBackfill) && Catalyst::Upgrade::ClassNameBackfill.respond_to?(:run)
+
+    Catalyst::Upgrade::ClassNameBackfill.run(connection)
+  end
+
+  def restore_class_names
+    return unless defined?(Catalyst::Upgrade::ClassNameBackfill) && Catalyst::Upgrade::ClassNameBackfill.respond_to?(:run)
+    return unless defined?(Catalyst::Upgrade::Names::MODELS)
+
+    Catalyst::Upgrade::ClassNameBackfill.run(connection, Catalyst::Upgrade::Names::MODELS.invert)
+  end
+
+  def create_compatibility_views
+    return unless defined?(Catalyst::Upgrade::CompatibilityViews) && Catalyst::Upgrade::CompatibilityViews.respond_to?(:create)
+
+    Catalyst::Upgrade::CompatibilityViews.create(connection)
+  end
+
+  def drop_compatibility_views
+    return unless defined?(Catalyst::Upgrade::CompatibilityViews) && Catalyst::Upgrade::CompatibilityViews.respond_to?(:drop)
+
+    Catalyst::Upgrade::CompatibilityViews.drop(connection)
   end
 end

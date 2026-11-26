@@ -89,7 +89,7 @@ RSpec.describe "DemoForm custom actions", type: :request do
 
     it "creates a sub form record for each uploaded media file" do
       expect do
-        patch cm_admin_path(DemoForm, :bulk_upload_media, demo_form),
+        patch catalyst_path(DemoForm, :bulk_upload_media, demo_form),
           params: {demo_form: {attachments: [blob.signed_id, png_blob.signed_id]}},
           headers: turbo_stream
       end.to change { demo_form.sub_forms.reload.count }.by(2)
@@ -103,7 +103,7 @@ RSpec.describe "DemoForm custom actions", type: :request do
       FactoryBot.create(:sub_form, :with_attachment, demo_form:, name: "existing.jpg")
 
       expect do
-        patch cm_admin_path(DemoForm, :bulk_upload_media, demo_form),
+        patch catalyst_path(DemoForm, :bulk_upload_media, demo_form),
           params: {demo_form: {attachments: [blob.signed_id]}},
           headers: turbo_stream
       end.to change { demo_form.sub_forms.reload.count }.from(1).to(2)
@@ -112,7 +112,7 @@ RSpec.describe "DemoForm custom actions", type: :request do
     context "when a file fails to attach partway through" do
       it "rolls back the media records created earlier in the loop" do
         expect do
-          patch cm_admin_path(DemoForm, :bulk_upload_media, demo_form),
+          patch catalyst_path(DemoForm, :bulk_upload_media, demo_form),
             params: {demo_form: {attachments: [blob.signed_id, "invalid-signed-id"]}},
             headers: turbo_stream
         end.not_to change(SubForm, :count)

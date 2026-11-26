@@ -23,7 +23,7 @@ RSpec.describe "DemoForm pages", type: :request do
   describe "create" do
     it "creates the demo form and redirects to its show page" do
       attributes = FactoryBot.attributes_for(:demo_form, user_id: user.id).slice(:name, :age, :user_id)
-      result = cm_admin_create(DemoForm, attributes)
+      result = catalyst_create(DemoForm, attributes)
 
       expect(result).to create_record(DemoForm).with(name: attributes[:name], age: attributes[:age], user:)
       expect(result.response).to redirect_to(catalyst_path(DemoForm, :show, result.record))
@@ -51,7 +51,7 @@ RSpec.describe "DemoForm pages", type: :request do
 
   describe "destroy" do
     it "deletes the demo form" do
-      expect { delete cm_admin_path(DemoForm, :destroy, demo_form) }.to change(DemoForm, :count).by(-1)
+      expect { delete catalyst_path(DemoForm, :destroy, demo_form) }.to change(DemoForm, :count).by(-1)
 
       expect(response).to have_http_status(:found)
       expect(DemoForm.exists?(demo_form.id)).to be_falsey

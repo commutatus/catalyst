@@ -25,14 +25,14 @@ RSpec.describe "DemoForm authorization", type: :request do
 
     it "creates a record" do
       attributes = FactoryBot.attributes_for(:demo_form, user_id: owner.id).slice(:name, :age, :user_id)
-      result = cm_admin_create(DemoForm, attributes)
+      result = catalyst_create(DemoForm, attributes)
 
       expect(result).to create_record(DemoForm).with(name: attributes[:name], user: owner)
       expect(result.response).to have_http_status(:found)
     end
 
     it "updates the record" do
-      result = cm_admin_update(demo_form, name: "Updated Name")
+      result = catalyst_update(demo_form, name: "Updated Name")
 
       expect(result).to succeed
       expect(result.response).to have_http_status(:found)

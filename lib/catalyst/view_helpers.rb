@@ -63,7 +63,7 @@ module Catalyst
     def modal_body(klass, action_name, associated_klass, columns = nil, table_source_method = nil)
       form_id = "export-to-file-form-#{action_name.to_s.gsub(/[^a-zA-Z0-9]/, "")}"
       tag.div class: "dialog-body", data: {behaviour: "export-modal-body-form"} do
-        form_tag catalyst.send_export_email_path, id: form_id, style: "width: 100%;", class: "cm-admin-csv-export-form",
+        form_tag catalyst.send_export_email_path, id: form_id, style: "width: 100%;", class: "catalyst-csv-export-form",
           data: {turbo: false, behaviour: "export-form-submit"} do
           concat export_scope_alert
           concat tag.p "You'll receive the exported file in your email soon.", class: "hidden", data: {behaviour: "export-processing"}

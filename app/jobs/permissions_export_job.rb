@@ -28,7 +28,7 @@ class PermissionsExportJob < ApplicationJob
 
   def generate_xlsx_content(role_ids)
     roles_to_export = Catalyst::Role.where(id: role_ids).order(:name)
-    cm_models = Catalyst.config.cm_admin_models.sort_by(&:display_name)
+    cm_models = Catalyst.config.catalyst_models.sort_by(&:display_name)
       .reject { |model| model.override_policy == true }
     all_scopes = (cm_models.flat_map(&:policy_scopes).pluck(:scope_name).compact.map(&:to_s).uniq.sort + [Catalyst::NO_ACCESS]).uniq
 

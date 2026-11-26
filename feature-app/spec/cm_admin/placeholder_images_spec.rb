@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "cm-admin placeholder images" do
+RSpec.describe "Catalyst placeholder images" do
   let(:display_view) { ActionView::Base.empty.extend(Catalyst::ViewHelpers::FieldDisplayHelper) }
   let(:form_view) { ActionView::Base.empty.extend(Catalyst::ViewHelpers::FormFieldHelper) }
 

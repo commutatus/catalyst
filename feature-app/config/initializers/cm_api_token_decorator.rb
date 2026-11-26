@@ -28,9 +28,9 @@ end
 Rails.application.config.to_prepare do
   next unless defined?(Catalyst::ApiToken)
 
-  cm_model = Catalyst.config.cm_admin_models.find { |m| m.ar_model == Catalyst::ApiToken }
-  next unless cm_model
+  admin_model = Catalyst.config.catalyst_models.find { |m| m.ar_model == Catalyst::ApiToken }
+  next unless admin_model
 
-  index_action = cm_model.available_actions.find { |a| a.name == "index" }
+  index_action = admin_model.available_actions.find { |a| a.name == "index" }
   index_action&.page_description = Catalyst::ApiTokenDecorator::INDEX_DESCRIPTION
 end

@@ -82,11 +82,11 @@ end
 `fetch_config` queries a scope on another model for the options, so large tables don't have to render every option up front:
 
 ```ruby
-filter :user_id, :single_select, fetch_config: { model: "User", scope_name: "cm_admin_search" }
+filter :user_id, :single_select, fetch_config: { model: "User", scope_name: "catalyst_search" }
 ```
 
 ```ruby title="app/models/user.rb"
-scope :cm_admin_search, ->(search:) {
+scope :catalyst_search, ->(search:) {
   where("first_name ILIKE :q OR last_name ILIKE :q OR email ILIKE :q", q: "%#{search}%")
 }
 ```
@@ -94,13 +94,13 @@ scope :cm_admin_search, ->(search:) {
 `dependent_fields` names other filters' `db_column_name`s; the scope gets one keyword per entry holding the other filter's current selection — a scalar for `:single_select`, an array for `:multi_select` — and when it changes this filter clears its selection and reloads the options:
 
 ```ruby
-filter :state_id, :single_select, fetch_config: { model: "State", scope_name: "cm_admin_search" }
-filter :city_id, :single_select, fetch_config: { model: "City", scope_name: "cm_admin_search",
+filter :state_id, :single_select, fetch_config: { model: "State", scope_name: "catalyst_search" }
+filter :city_id, :single_select, fetch_config: { model: "City", scope_name: "catalyst_search",
                                                  dependent_fields: [:state_id] }
 ```
 
 ```ruby title="app/models/city.rb"
-scope :cm_admin_search, ->(search:, state_id: nil) {
+scope :catalyst_search, ->(search:, state_id: nil) {
   cities = where("name ILIKE ?", "%#{search}%")
   state_id.present? ? cities.where(state_id:) : cities.none
 }
@@ -112,7 +112,7 @@ A lambda returns the config per user — it is called with `Current.user`:
 
 ```ruby
 filter :user_id, :single_select,
-  fetch_config: ->(user) { { model: "User", scope_name: user.admin? ? "cm_admin_search" : "cm_admin_search_team" } }
+  fetch_config: ->(user) { { model: "User", scope_name: user.admin? ? "catalyst_search" : "catalyst_search_team" } }
 ```
 
 See [Remote options](../fields/select-options.md#remote-options) for all the config keys.

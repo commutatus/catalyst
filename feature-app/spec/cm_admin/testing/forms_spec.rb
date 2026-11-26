@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "cm-admin form helpers", type: :request do
+RSpec.describe "Catalyst form helpers", type: :request do
   let!(:user) { catalyst_sign_in }
   let(:leave_type) { FactoryBot.create(:leave_type, name: "Casual") }
 
@@ -46,7 +46,7 @@ RSpec.describe "cm-admin form helpers", type: :request do
     it "submits a progressive form as its last step" do
       result = catalyst_create(DemoForm, name: "Wizard", age: 30, user_id: user.id)
 
-      last_step = CmAdmin::Model.find_by(name: "DemoForm").find_action("new").steps.size - 1
+      last_step = Catalyst::Model.find_by(name: "DemoForm").find_action("new").steps.size - 1
       expect(request.request_parameters["step"]).to eq(last_step.to_s)
       expect(result).to create_record(DemoForm).with(name: "Wizard", age: 30, user: user)
     end

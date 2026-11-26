@@ -31,7 +31,7 @@ module Catalyst
     GENERATOR_COMMANDS = %w[Rails::Command::GenerateCommand Rails::Command::DestroyCommand].freeze
 
     # True for processes that never serve a request: db:/assets: rake tasks and
-    # `rails generate` / `rails destroy`. In these processes cm-admin must not
+    # `rails generate` / `rails destroy`. In these processes Catalyst must not
     # build Catalyst::Model wrappers or otherwise touch the database.
     def self.excluded_process_running?
       rake_task_excluded? || generator_running?
@@ -76,7 +76,7 @@ module Catalyst
       end
     end
 
-    # Evaluate each model's cm_admin block once its file has finished loading,
+    # Evaluate each model's catalyst block once its file has finished loading,
     # after any enums declared below the Catalyst concern (see Catalyst.defer_model_initialization).
     initializer "catalyst.deferred_model_initialization" do
       Rails.autoloaders.each do |loader|
@@ -100,7 +100,7 @@ module Catalyst
     end
 
     initializer "catalyst.otp_auth" do
-      Devise::Models.autoload(:CmAdminAuthenticatable, "devise/models/cm_admin_authenticatable")
+      Devise::Models.autoload(:CatalystAuthenticatable, "devise/models/catalyst_authenticatable")
     end
 
     config.to_prepare do
@@ -108,15 +108,15 @@ module Catalyst
 
       next unless Catalyst.config.use_catalyst_otp
 
-      require "devise/strategies/cm_admin_authenticatable"
-      require "devise/models/cm_admin_authenticatable"
-      Warden::Strategies.add(:cm_admin_authenticatable, Devise::Strategies::CmAdminAuthenticatable)
-      next if Devise::ALL.include?(:cm_admin_authenticatable)
+      require "devise/strategies/catalyst_authenticatable"
+      require "devise/models/catalyst_authenticatable"
+      Warden::Strategies.add(:catalyst_authenticatable, Devise::Strategies::CatalystAuthenticatable)
+      next if Devise::ALL.include?(:catalyst_authenticatable)
 
-      Devise.add_module(:cm_admin_authenticatable, {
+      Devise.add_module(:catalyst_authenticatable, {
         strategy: true,
         controller: :sessions,
-        model: "devise/models/cm_admin_authenticatable",
+        model: "devise/models/catalyst_authenticatable",
         route: :session
       })
     end
@@ -163,7 +163,7 @@ module Catalyst
 
     initializer "RailsAdmin precompile hook", group: :all do |app|
       app.config.assets.precompile += %w[
-        catalyst/cm_admin.css
+        catalyst/application.css
         catalyst/cm_session.css
         catalyst/custom.js
         catalyst/custom.css
@@ -193,7 +193,7 @@ module Catalyst
 
     initializer "catalyst.sidekiq" do |_app|
       Sidekiq.configure_server do |config|
-        config.capsule("cm_admin") do |cap|
+        config.capsule("catalyst") do |cap|
           cap.concurrency = 1
           cap.queues = %w[cm_cron]
         end
@@ -240,7 +240,7 @@ module Catalyst
     end
 
     initializer "catalyst.deprecator" do |app|
-      app.deprecators[:cm_admin] = Catalyst.deprecator
+      app.deprecators[:catalyst] = Catalyst.deprecator
     end
 
     initializer "catalyst.action_text" do

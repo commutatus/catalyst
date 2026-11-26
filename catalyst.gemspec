@@ -11,7 +11,7 @@ Gem::Specification.new do |spec|
   spec.summary = "Catalyst is a robust gem designed to assist in creating admin panels for Rails applications"
   spec.description = "Catalyst provides a streamlined and efficient solution for building customized admin panels within the context of Rails applications. " \
                      "Its robust features empower developers to effortlessly generate and manage administrative interfaces with precision and ease."
-  spec.homepage = "https://github.com/commutatus/cm-admin"
+  spec.homepage = "https://github.com/commutatus/catalyst"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.3.0"
 
@@ -19,8 +19,8 @@ Gem::Specification.new do |spec|
     # Another gem named catalyst is on rubygems.org, so this one must never be pushed there.
     "allowed_push_host" => "https://cm-gems.commutatus.com",
     "homepage_uri" => spec.homepage,
-    "source_code_uri" => "https://github.com/commutatus/cm-admin",
-    "github_repo" => "ssh://github.com/commutatus/cm-admin",
+    "source_code_uri" => "https://github.com/commutatus/catalyst",
+    "github_repo" => "ssh://github.com/commutatus/catalyst",
     "rubygems_mfa_required" => "true"
   }
   # spec.metadata["changelog_uri"] = "TODO: Put your gem's CHANGELOG.md URL here."

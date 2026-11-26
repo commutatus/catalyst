@@ -8,13 +8,13 @@ doc_type: guide
 
 # UI
 
-Catalyst uses **Bootstrap 6** (loaded from the `bootstrap` npm package and compiled with Dart Sass) as its CSS foundation, wrapped inside a `.cm-admin` root class to ensure style isolation and prevent conflicts with the host application's styles.
+Catalyst uses **Bootstrap 6** (loaded from the `bootstrap` npm package and compiled with Dart Sass) as its CSS foundation, wrapped inside a `.catalyst` root class to ensure style isolation and prevent conflicts with the host application's styles.
 
 **Design System:** [CM-Admin Design System (Figma)](https://www.figma.com/design/YJpnOd589W7vQRnrgbFqFJ/CM-Admin---Design-System?node-id=7107-38569&t=Oi3PCol1zOd7br9t-0)
 
 ## Core Concept: Scoped Bootstrap
 
-All Catalyst styles are scoped under the `.cm-admin` class. When creating custom components, we use SCSS `@extend` to inherit Bootstrap classes while keeping them namespaced:
+All Catalyst styles are scoped under the `.catalyst` class. When creating custom components, we use SCSS `@extend` to inherit Bootstrap classes while keeping them namespaced:
 
 ```scss
 // Don't use Bootstrap classes directly in markup
@@ -30,11 +30,11 @@ All Catalyst styles are scoped under the `.cm-admin` class. When creating custom
 @import "../helpers/index.scss";
 
 // Custom buttons composed from Bootstrap 6 variant + theme classes
-.cm-admin .btn-cta {
+.catalyst .btn-cta {
   @extend .btn-solid, .theme-primary, .btn-sm;
 }
 
-.cm-admin .btn-primary {
+.catalyst .btn-primary {
   @extend .btn-outline, .theme-primary, .btn-sm;
 }
 ```

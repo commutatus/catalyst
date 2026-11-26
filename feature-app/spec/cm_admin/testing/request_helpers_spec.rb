@@ -36,7 +36,7 @@ RSpec.describe Catalyst::Testing::RequestHelpers do
   end
 
   describe "the error check" do
-    it "fails an example in which cm-admin reported a rescued error" do
+    it "fails an example in which Catalyst reported a rescued error" do
       result = run_sandboxed_example(type: :request) { Catalyst.report_error(StandardError.new("column blew up")) }
 
       expect(result.status).to eq(:failed)

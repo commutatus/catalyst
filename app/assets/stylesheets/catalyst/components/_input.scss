@@ -269,8 +269,12 @@ input.cm-radio[type="radio"] {
 
   .datepicker-clear-btn {
     position: absolute;
-    top: 12px;
+    top: 50%;
     right: 8px;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: 0;
     border: none;
     background: transparent;
@@ -288,7 +292,6 @@ input.cm-radio[type="radio"] {
   input.is-invalid ~ .datepicker-clear-btn {
     width: 16px;
     height: 16px;
-    top: 10px;
     background: $white;
   }
 }
@@ -356,11 +359,6 @@ input.cm-radio[type="radio"] {
       &:focus::placeholder {
         color: var(--control-placeholder-color);
       }
-    }
-
-    .datepicker-clear-btn {
-      top: 50%;
-      transform: translateY(-50%);
     }
   }
 

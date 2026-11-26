@@ -82,8 +82,8 @@ class Catalyst::Role < ApplicationRecord
 
     # `db:setup` and `db:prepare` run seeds internally, so `db_task_running?`
     # is true for the whole process (top_level_tasks is ['db:setup'], not
-    # ['db:seed']). That skips `cm_admin` model registration, leaving
-    # `cm_admin_models` empty, so the per-model admin routes in
+    # ['db:seed']). That skips `catalyst` model registration, leaving
+    # `catalyst_models` empty, so the per-model admin routes in
     # `config/routes.rb` are never drawn. `recognize_path` would then fail on
     # the default `default_redirect_path` (e.g. '/cm_admin/users') and break
     # the seed. Standalone `db:seed` is unaffected — `db_task_running?`

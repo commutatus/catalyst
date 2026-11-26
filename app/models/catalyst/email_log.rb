@@ -54,7 +54,7 @@ class Catalyst::EmailLog < ApplicationRecord
   }
 
   def message_id_display
-    return "-" if message_id.blank? || message_id.starts_with?("/cm_admin/cm_email_logs/")
+    return "-" if message_id.blank? || message_id.starts_with?("#{Catalyst::Engine.mount_path}/cm_email_logs/")
 
     message_id
   end

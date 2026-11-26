@@ -58,7 +58,7 @@ Catalyst::Engine.routes.draw do
   get "fetch_options", to: "fetch_options#index", as: "fetch_options"
 
   # Defining action routes for each model
-  Catalyst.config.cm_admin_models.each do |model|
+  Catalyst.config.catalyst_models.each do |model|
     scope model.route_key do
       send(:get, "ct_page_views", to: "#{model.singular_route_key}#list_ct_page_view",
         as: "ct_page_view_#{model.singular_route_key}")

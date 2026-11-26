@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "cm-admin error reporting" do
+RSpec.describe "Catalyst error reporting" do
   def single_cm_admin_report(reports)
     cm_admin_reports = reports.select { |report| report.source == "catalyst" }
     expect(cm_admin_reports.size).to eq(1)
@@ -108,11 +108,11 @@ RSpec.describe "cm-admin error reporting" do
     end
   end
 
-  describe SendCmAdminEmailJob do
+  describe Catalyst::SendEmailJob do
     before do
       allow(Catalyst.config).to receive(:enable_email_logging).and_return(false)
       allow(Resolv::DNS).to receive(:open).and_return(true)
-      allow(Catalyst::Mailer).to receive(:cm_admin_mail).and_raise(StandardError, "smtp down")
+      allow(Catalyst::Mailer).to receive(:catalyst_email).and_raise(StandardError, "smtp down")
     end
 
     it "reports delivery failures without an email log" do

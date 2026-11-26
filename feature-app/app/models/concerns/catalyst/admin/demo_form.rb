@@ -10,7 +10,7 @@ module Catalyst
         mcp_actions only: %i[list get aggregate create update approve activate assign_user
           quick_edit bulk_approve bulk_status_update bulk_delete export_all filtered_count]
         icon_name "fa fa-database"
-        description "Demo forms for testing all cm-admin field types and features."
+        description "Demo forms for testing all Catalyst field types and features."
 
         index view_type: :kanban do
           page_title "Demo Form"
@@ -147,7 +147,7 @@ module Catalyst
           end
 
           step "Sub Forms" do
-            cm_section "Sub Forms" do
+            section "Sub Forms" do
               nested_form_field :sub_forms, display_type: :table_with_grid, default_view_type: :grid,
                 is_positionable: ->(_) { true }, allowed_grid_fields: %i[attachment name],
                 grid_column_count: 4, submit_text: "+ Add Sub Form" do
@@ -243,7 +243,7 @@ module Catalyst
           end
 
           step "Sub Forms" do
-            cm_section "Sub Forms" do
+            section "Sub Forms" do
               nested_form_field :sub_forms, display_type: :table_with_grid, default_view_type: :grid,
                 is_positionable: ->(_) { true }, allowed_grid_fields: %i[attachment name],
                 grid_column_count: 4, submit_text: "+ Add Sub Form" do
@@ -404,7 +404,7 @@ module Catalyst
           modal_configuration: {title: "Bulk Upload Media", confirmation_text: "Upload Media"},
           success_message: ->(_obj) { {header: "Media items uploaded successfully."} } do
           form do
-            cm_section "" do
+            section "" do
               alert_box body: "Upload multiple media files at once.", type: :info
               form_field :attachments, input_type: :multi_file_upload, label: "Media Items", is_required: true,
                 helper_text: "Select one or more files to add to this record."
@@ -431,7 +431,7 @@ module Catalyst
         end
 
         bulk_action name: "bulk_publish_with_banner", display_name: "Bulk Publish with Banner",
-          redirection_url: "/cm_admin/demo_forms", icon_name: "fa-regular fa-paper-plane",
+          redirection_url: "#{Catalyst::Engine.mount_path}/demo_forms", icon_name: "fa-regular fa-paper-plane",
           verb: :post, display_type: :button, alert_type: :banner,
           success_message: lambda { |_records|
             {header: "Bulk Publish Successful",
@@ -443,7 +443,7 @@ module Catalyst
         end
 
         bulk_action name: "bulk_approve", display_name: "Approve",
-          redirection_url: "/cm_admin/demo_forms", icon_name: "fa-regular fa-circle-check",
+          redirection_url: "#{Catalyst::Engine.mount_path}/demo_forms", icon_name: "fa-regular fa-circle-check",
           verb: :patch, display_type: :modal,
           modal_configuration: {title: "Approve Demo Forms", description: "Are you sure you want to approve these demo forms?", confirmation_text: "Approve"},
           execution_mode: :individual do |ids|

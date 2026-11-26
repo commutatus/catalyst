@@ -27,7 +27,7 @@ RSpec.describe "Catalyst table rename" do
   end
 
   describe "the migration" do
-    it "puts back the cm-admin names when run down" do
+    it "puts back the Catalyst names when run down" do
       migration.migrate(:down)
 
       expect(connection.table_exists?(:cm_roles)).to be(true)
@@ -65,7 +65,7 @@ RSpec.describe "Catalyst table rename" do
       expect(connection.select_value("SELECT is_catalyst_ai_enabled FROM cm_roles WHERE id = #{role_id}")).to be(false)
     end
 
-    it "rewrites stored cm-admin class names" do
+    it "rewrites stored Catalyst class names" do
       migration.migrate(:down)
       role_id = connection.select_value("INSERT INTO cm_roles (name, created_at, updated_at) VALUES ('Admin 2', now(), now()) RETURNING id")
       connection.execute(<<~SQL)
@@ -89,7 +89,7 @@ RSpec.describe "Catalyst table rename" do
       expect(described_class.pending_migrations(migrate_dir: migrate_dir, strict: true)).to be_empty
     end
 
-    it "installs only the rename, and first, for an app with the cm-admin names" do
+    it "installs only the rename, and first, for an app with the Catalyst names" do
       migration.migrate(:down)
       reset_schema_cache
 
@@ -123,12 +123,12 @@ RSpec.describe "Catalyst table rename" do
 
     it "is offered from Catalyst 11 while the views exist, and drops them" do
       stub_const("Catalyst::VERSION", "11.0.0")
-      Catalyst::CompatibilityViews.create(connection)
+      Catalyst::Upgrade::CompatibilityViews.create(connection)
       expect(pending).to eq(["drop_cm_compatibility_views"])
 
       drop_migration.migrate(:up)
 
-      expect(connection.views & Catalyst::CompatibilityViews::TABLES.keys).to be_empty
+      expect(connection.views & Catalyst::Upgrade::CompatibilityViews::TABLES.keys).to be_empty
       expect(pending).to be_empty
     end
 
@@ -142,7 +142,7 @@ RSpec.describe "Catalyst table rename" do
     end
   end
 
-  describe Catalyst::ClassNameBackfill do
+  describe Catalyst::Upgrade::ClassNameBackfill do
     it "rewrites class names written by servers on the previous release, and reports what it changed" do
       role = FactoryBot.create(:cm_role)
       connection.execute("UPDATE versions SET item_type = 'CmRole' WHERE item_type = 'Catalyst::Role' AND item_id = #{role.id}")
@@ -162,7 +162,7 @@ RSpec.describe "Catalyst table rename" do
       expect(connection.select_value("SELECT ar_model_name FROM ct_permissions WHERE ct_role_id = #{role.id}")).to eq("Catalyst::Role")
     end
 
-    it "still reads cm-admin names" do
+    it "still reads Catalyst names" do
       role = FactoryBot.create(:cm_role)
       connection.execute(<<~SQL)
         INSERT INTO ct_permissions (ct_role_id, ar_model_name, action_name, created_at, updated_at)

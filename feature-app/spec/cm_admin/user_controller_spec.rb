@@ -88,7 +88,7 @@ RSpec.describe "User pages", type: :request do
     it "draws charts from the record's own methods" do
       get catalyst_path(User, :show, user)
 
-      chart = Nokogiri::HTML.fragment(response.body).at_css("[data-controller='chart'][data-chart-theme-value='cm_admin']")
+      chart = Nokogiri::HTML.fragment(response.body).at_css("[data-controller='chart'][data-chart-theme-value='catalyst']")
       gauge = JSON.parse(chart["data-chart-option-value"])["series"].first
       expect(gauge).to include("type" => "gauge")
       expect(gauge["data"].first).to include("value" => 100)

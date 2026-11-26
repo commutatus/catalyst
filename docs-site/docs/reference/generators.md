@@ -190,7 +190,7 @@ rails generate catalyst:add_scheduler
 
 **Next steps:**
 
-- Add `Catalyst::CronJob, Catalyst::CronJobLog` to `config.included_models` in `cm_admin.rb`
+- Add `Catalyst::CronJob, Catalyst::CronJobLog` to `config.included_models` in `catalyst.rb`
 - Run `rails db:migrate`
 - Start Sidekiq for background job processing
 
@@ -237,7 +237,7 @@ rails generate catalyst:add_cm_support_ticket
 
 **Next steps:**
 
-- Add `Catalyst::SupportTicket` to `config.included_models` in `cm_admin.rb`
+- Add `Catalyst::SupportTicket` to `config.included_models` in `catalyst.rb`
 - Run `rails db:migrate`
 
 **Why you need it:**
@@ -331,7 +331,7 @@ rails generate catalyst:add_prompts_with_constants
 
 **Next steps:**
 
-- Add `Catalyst::Prompt` to `config.included_models` in `cm_admin.rb`
+- Add `Catalyst::Prompt` to `config.included_models` in `catalyst.rb`
 - Run `rails db:migrate`
 - Ensure Lexxy gem is installed (~> 0.8)
 
@@ -462,7 +462,7 @@ rails generate catalyst:add_otp_requests
   has_many :otp_requests, dependent: :destroy
   include OtpAuthenticatable
   ```
-- Enable in `cm_admin.rb`:
+- Enable in `catalyst.rb`:
   ```ruby
   config.use_catalyst_otp = true
   config.auth_method = :otp  # or :password, :custom
@@ -520,7 +520,7 @@ rails generate catalyst:add_email_logs
 
 **Why you need it:**
 
-Enable **email delivery logging** for your admin panel. This stores delivery status, recipients, failure reasons, and record associations, which is useful for auditing and debugging outgoing emails. See [CmAdminEmail](../features/email.md) for the full email sending API.
+Enable **email delivery logging** for your admin panel. This stores delivery status, recipients, failure reasons, and record associations, which is useful for auditing and debugging outgoing emails. See [Email](../features/email.md) for the full email sending API.
 
 ---
 
@@ -569,7 +569,7 @@ rails generate catalyst:add_webhook_events
 
 **Why you need it:**
 
-Enable **webhook logging** for your admin panel. Incoming webhooks are persisted with their payload, status, and error information, and processed asynchronously via `ProcessWebhookEventJob`. See [CmAdminWebhooks](../features/webhooks.md) for the full webhook setup guide.
+Enable **webhook logging** for your admin panel. Incoming webhooks are persisted with their payload, status, and error information, and processed asynchronously via `ProcessWebhookEventJob`. See [Webhooks](../features/webhooks.md) for the full webhook setup guide.
 
 ---
 
@@ -638,7 +638,7 @@ rails generate catalyst:add_bot_conversations
 
 **Next steps:**
 
-- Add `Catalyst::BotConversation, Catalyst::BotMessage, RubyLlmUsage` to `config.included_models` in `zcm_admin.rb`
+- Add `Catalyst::BotConversation, Catalyst::BotMessage, RubyLlmUsage` to `config.included_models` in `catalyst.rb`
 - Upgrading an existing Catalyst AI install? Don't rerun this generator — run `catalyst:add_ruby_llm_persistence` instead (below)
 - Run `rails db:migrate`
 - Add your OpenRouter key to credentials: `catalyst_ai.openrouter_api_key`
@@ -666,7 +666,7 @@ rails generate catalyst:add_bot_transcriptions
 
 **Next steps:**
 
-- Add `Catalyst::BotTranscription` to `config.included_models` in `zcm_admin.rb`
+- Add `Catalyst::BotTranscription` to `config.included_models` in `catalyst.rb`
 - Run `rails db:migrate`
 
 **Why you need it:**
@@ -842,7 +842,7 @@ For new projects, run generators in this order:
 
 ## Troubleshooting
 
-**Missing models:** After running feature generators, remember to add the new models to `config.included_models` in `cm_admin.rb`.
+**Missing models:** After running feature generators, remember to add the new models to `config.included_models` in `catalyst.rb`.
 
 ## Related
 

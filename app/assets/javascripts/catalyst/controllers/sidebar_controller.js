@@ -35,7 +35,7 @@ export default class extends Controller {
   }
 
   get adminContainer() {
-    return document.querySelector(".cm-admin");
+    return document.querySelector(".catalyst");
   }
 
   // Mobile toggle - slide in/out

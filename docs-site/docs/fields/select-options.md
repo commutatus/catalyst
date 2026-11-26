@@ -16,7 +16,7 @@ cm_section "Mode Of Transport" do
   form_field :status, input_type: :single_select, collection: [["Vehicle", "vehicle"], ["Bike", "bike"]]
   form_field :transport_type_id, input_type: :single_select, helper_method: :transport_type_options
   form_field :route_id, input_type: :single_select,
-             fetch_config: { model: "Route", scope_name: "cm_admin_search" }
+             fetch_config: { model: "Route", scope_name: "catalyst_search" }
 end
 ```
 
@@ -39,7 +39,7 @@ The first match wins:
 
 ## Remote options
 
-`fetch_config` loads options remotely, keeping the list out of the page. The select queries cm-admin's `fetch_options` endpoint with what the user typed and loads results in pages of 10. The config travels as a signed payload, so only the declared model, scope and methods are reachable.
+`fetch_config` loads options remotely, keeping the list out of the page. The select queries Catalyst's `fetch_options` endpoint with what the user typed and loads results in pages of 10. The config travels as a signed payload, so only the declared model, scope and methods are reachable.
 
 `fetch_config` works the same way on `:single_select` and `:multi_select` [filters](../filters-search/filters.md).
 
@@ -80,7 +80,7 @@ The scope is called as `Model.<scope_name>(**args)` with these keywords:
 - `object_class:`/`object_id:` let a scope load the record being edited and tailor options to it — see [Scope options to the record being edited](#scope-options-to-the-record-being-edited).
 
 ```ruby title="app/models/user.rb"
-scope :cm_admin_search, ->(search:, cm_role_id: nil, object_class: nil, object_id: nil) {
+scope :catalyst_search, ->(search:, cm_role_id: nil, object_class: nil, object_id: nil) {
   records = where("first_name ILIKE :q OR last_name ILIKE :q OR email ILIKE :q", q: "%#{search}%")
   records = records.where(cm_role_id:) if cm_role_id.present?
   records
@@ -114,13 +114,13 @@ Labels for already-selected values are looked up with `value_method` when it nam
 cm_section "Vehicle" do
   form_field :brand_id, input_type: :single_select, fetch_config: { model: "Brand" }
   form_field :product_id, input_type: :single_select,
-             fetch_config: { model: "Product", scope_name: "cm_admin_search",
+             fetch_config: { model: "Product", scope_name: "catalyst_search",
                              dependent_fields: [:brand_id] }
 end
 ```
 
 ```ruby title="app/models/product.rb"
-scope :cm_admin_search, ->(search:, brand_id: nil) {
+scope :catalyst_search, ->(search:, brand_id: nil) {
   products = where("name ILIKE ?", "%#{search}%")
   brand_id.present? ? products.where(brand_id:) : products.none
 }
@@ -137,7 +137,7 @@ cm_section "Order" do
   form_field :vendor_id, input_type: :single_select, fetch_config: { model: "Vendor" }
   nested_form_field :line_items do
     form_field :product_id, input_type: :single_select,
-               fetch_config: { model: "Product", scope_name: "cm_admin_search",
+               fetch_config: { model: "Product", scope_name: "catalyst_search",
                                dependent_fields: ["parent.vendor_id"] }
     form_field :quantity
   end
@@ -145,7 +145,7 @@ end
 ```
 
 ```ruby title="app/models/product.rb"
-scope :cm_admin_search, ->(search:, parent_vendor_id: nil) {
+scope :catalyst_search, ->(search:, parent_vendor_id: nil) {
   products = where("name ILIKE ?", "%#{search}%")
   parent_vendor_id.present? ? products.where(vendor_id: parent_vendor_id) : products
 }
@@ -157,11 +157,11 @@ scope :cm_admin_search, ->(search:, parent_vendor_id: nil) {
 
 ```ruby
 form_field :assignee_id, input_type: :single_select,
-  fetch_config: { model: "User", scope_name: "cm_admin_search_assignable", override_search: true }
+  fetch_config: { model: "User", scope_name: "catalyst_search_assignable", override_search: true }
 ```
 
 ```ruby title="app/models/user.rb"
-scope :cm_admin_search_assignable, ->(search:) {
+scope :catalyst_search_assignable, ->(search:) {
   joins(:profile).where(active: true)
                  .where("profiles.display_name ILIKE :q OR users.email ILIKE :q", q: "%#{search}%")
 }
@@ -173,11 +173,11 @@ On forms the scope also receives `object_class:` and `object_id:` — the class 
 
 ```ruby
 form_field :hub_id, input_type: :single_select,
-             fetch_config: { model: "Hub", scope_name: "cm_admin_search" }
+             fetch_config: { model: "Hub", scope_name: "catalyst_search" }
 ```
 
 ```ruby title="app/models/hub.rb"
-scope :cm_admin_search, ->(search:, object_class: nil, object_id: nil) {
+scope :catalyst_search, ->(search:, object_class: nil, object_id: nil) {
   hubs = where("name ILIKE ?", "%#{search}%")
   if object_class == "Shipment" && object_id.present?
     hubs = hubs.where(region_id: ::Shipment.find(object_id).region_id)
@@ -192,7 +192,7 @@ scope :cm_admin_search, ->(search:, object_class: nil, object_id: nil) {
 
 ```ruby
 form_field :country_id, input_type: :single_select,
-  fetch_config: { model: "Country", scope_name: "cm_admin_search",
+  fetch_config: { model: "Country", scope_name: "catalyst_search",
                   title_method: :name_with_flag }
 ```
 
@@ -208,7 +208,7 @@ Pass a lambda instead of a hash — it receives the form's record and returns th
 
 ```ruby
 form_field :category_id, input_type: :single_select,
-  fetch_config: ->(record) { { model: "Category", scope_name: record.published? ? "published_categories" : "cm_admin_search" } }
+  fetch_config: ->(record) { { model: "Category", scope_name: record.published? ? "published_categories" : "catalyst_search" } }
 ```
 
 ## Related

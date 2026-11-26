@@ -4,8 +4,8 @@ require "ar_lazy_preload"
 require "view_component"
 require "catalyst/version"
 require "catalyst/legacy_names"
-require "catalyst/class_name_backfill"
-require "catalyst/compatibility_views"
+require "catalyst/upgrade/class_name_backfill"
+require "catalyst/upgrade/compatibility_views"
 require "catalyst/engine"
 require "catalyst/authorization"
 require "catalyst/model"
@@ -42,7 +42,7 @@ ActiveSupport.on_load(:active_record) do
   ActiveRecord::Base.class_eval do
     extend Catalyst::FilterConditions
 
-    # Wrap PaperTrail's `has_paper_trail` so cm-admin can automatically
+    # Wrap PaperTrail's `has_paper_trail` so Catalyst can automatically
     # attach `action_type` and `action_name` audit metadata sourced from
     # `Catalyst::Current`. This lets every CRUD and custom-action mutation be
     # queried as a first-class dimension on the `versions` table without
@@ -55,7 +55,7 @@ ActiveSupport.on_load(:active_record) do
     # `action_type` / `action_name` are always respected.
     def self.has_paper_trail(options = {}, **keyword_options, &block)
       options = options.merge(keyword_options)
-      if cm_admin_audit_metadata_available?
+      if catalyst_audit_metadata_available?
         existing_meta = options[:meta] || {}
         injected_meta = {
           action_type: ->(_record) { ::Catalyst::Current.action_type },
@@ -66,7 +66,7 @@ ActiveSupport.on_load(:active_record) do
       super(options, &block)
     end
 
-    def self.cm_admin_audit_metadata_available?
+    def self.catalyst_audit_metadata_available?
       return false unless defined?(::PaperTrail::Version)
       return false unless ::PaperTrail::Version.table_exists?
 
@@ -155,7 +155,7 @@ module Catalyst
       @config ||= Configuration.new
     end
 
-    # The cm_admin block is evaluated once the model's class body has finished
+    # The catalyst block is evaluated once the model's class body has finished
     # loading, so it sees enums and other macros declared after the Catalyst
     # concern is included. Autoloaded models are initialized from the Zeitwerk
     # on_load hook (see engine.rb); anything still pending is initialized the
@@ -187,7 +187,7 @@ module Catalyst
       Catalyst::Model.delete_entity(entity.name) if Catalyst::Model.find_by({name: entity.name})
       ensure_unique_singular_route_key!(entity)
 
-      config.cm_admin_models << Catalyst::Model.new(entity, &)
+      config.catalyst_models << Catalyst::Model.new(entity, &)
     end
 
     def ensure_unique_singular_route_key!(entity)
@@ -284,7 +284,7 @@ module Catalyst
         {triggered_by_type: "system"}
       end
 
-      SendCmAdminEmailJob.perform_later(
+      Catalyst::SendEmailJob.perform_later(
         to: to,
         cc: cc,
         bcc: bcc,

@@ -9,7 +9,7 @@ module Catalyst
     end
 
     def ct_file_export_model_options(_ = nil, _ = nil)
-      ::Catalyst.config.cm_admin_models.map { |model| [model.name.titleize, model.name] }
+      ::Catalyst.config.catalyst_models.map { |model| [model.name.titleize, model.name] }
     end
 
     def ct_file_import_status_options(_ = nil, _ = nil)

@@ -8,7 +8,7 @@ tmp/
 node_modules/
 app/assets/builds/*
 !app/assets/builds/.keep
-public/cm-admin-packs/
+public/catalyst-packs/
 .rubocop-*
 **/.DS_Store
 .idea

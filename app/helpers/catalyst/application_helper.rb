@@ -10,11 +10,11 @@ module Catalyst
     # Allow if policy is not defined.
     DISPLAY_NAME_KEYS = %i[cm_display_name name].freeze
 
-    def cm_recognize_path(path_helper)
+    def catalyst_recognize_path(path_helper)
       http_methods = %i[get post patch delete put options]
-      cm_admin_path = catalyst.send(path_helper)
+      catalyst_path = catalyst.send(path_helper)
       http_methods.each do |method|
-        recognized_path = Rails.application.routes.recognize_path(cm_admin_path, method: method)
+        recognized_path = Rails.application.routes.recognize_path(catalyst_path, method: method)
         return recognized_path if recognized_path.present?
       rescue ActionController::RoutingError
         next
@@ -22,7 +22,7 @@ module Catalyst
     end
 
     def validate_cm_path_policy(path_helper)
-      recognized_path = cm_recognize_path(path_helper)
+      recognized_path = catalyst_recognize_path(path_helper)
 
       model_name = recognized_path[:controller].split("/").last.singularize.classify
       action_name = action(recognized_path[:action])

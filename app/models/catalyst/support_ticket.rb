@@ -78,7 +78,7 @@ class Catalyst::SupportTicket < ApplicationRecord
   end
 
   def cm_link
-    "#{Rails.application.credentials[:be_url]}/cm_admin/cm_support_tickets/#{id}"
+    "#{Rails.application.credentials[:be_url]}#{Catalyst::Engine.mount_path}/cm_support_tickets/#{id}"
   end
 
   def move_to_investigating

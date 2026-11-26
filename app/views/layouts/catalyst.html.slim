@@ -11,13 +11,13 @@ html data-bs-theme="light"
     = javascript_importmap_tags
     = javascript_import_module_tag "catalyst/application"
 
-    = stylesheet_link_tag 'catalyst/cm_admin', media: 'all', 'data-turbo-track': 'reload'
+    = stylesheet_link_tag 'catalyst/application', media: 'all', 'data-turbo-track': 'reload'
     = stylesheet_link_tag 'catalyst/custom', media: 'all', 'data-turbo-track': 'reload'
     = stylesheet_link_tag 'lexxy'
 
     script src="https://kit.fontawesome.com/9c93dde7a7.js" data-mutate-approach="sync"
     script
-      | window.cmAdminConfig = {
+      | window.catalystConfig = {
       |   displayDateFormat: "#{j Catalyst.config.display_date_format}",
       |   displayDateTimeFormat: "#{j Catalyst.config.display_datetime_format}",
       |   mountPath: "#{j Catalyst::Engine.mount_path}",
@@ -31,7 +31,7 @@ html data-bs-theme="light"
   body
     = render 'layouts/shared/gtm_body'
       / End Google Tag Manager (noscript)
-    .cm-admin
+    .catalyst
       = render 'layouts/left_sidebar_nav'
       .panel-area
         - if defined?(@action) && (@action&.layout_type.to_s == 'cm_association_show' || (@action.parent == "show" && @action.display_type != :form_page))

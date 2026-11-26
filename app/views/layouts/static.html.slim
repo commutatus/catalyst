@@ -6,11 +6,11 @@ html data-bs-theme="light"
     meta[name="viewport" content="width=device-width,initial-scale=1"]
     = csrf_meta_tags
     = csp_meta_tag
-    = stylesheet_link_tag 'catalyst/cm_admin', media: 'all', 'data-turbo-track': 'reload'
+    = stylesheet_link_tag 'catalyst/application', media: 'all', 'data-turbo-track': 'reload'
   body
     - flash.each do |type, msg|
       .alert.m-5 class="theme-#{%w[alert error].include?(type.to_s) ? 'danger' : 'success'}" role="alert"
         p = msg
-    .cm-admin-static
+    .catalyst-static
       .d-flex.flex-column.h-100
         = yield

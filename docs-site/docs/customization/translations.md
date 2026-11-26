@@ -39,7 +39,7 @@ I18n.backend = I18n::Backend::Chain.new(
 
 I18n::Backend::ActiveRecord.configure do |config|
   config.cache_translations = true # defaults to false
-  config.scope = "cm_admin"        # defaults to nil
+  config.scope = "catalyst"        # defaults to nil
 end
 ```
 
@@ -58,7 +58,7 @@ end
 
 ## How it works
 
-The `I18n::Backend::Chain` checks the database first — anything an admin saved on the Translations page wins — then falls back to the bundled locale files. `config.scope = "cm_admin"` keeps these keys separate from your app's own translations.
+The `I18n::Backend::Chain` checks the database first — anything an admin saved on the Translations page wins — then falls back to the bundled locale files. `config.scope = "catalyst"` keeps these keys separate from your app's own translations.
 
 ## Recipes
 

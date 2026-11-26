@@ -1,6 +1,6 @@
 .form-page.permission-form
   = form_for Catalyst::Permission.new, url: catalyst.cm_create_role_permission_cm_role_path(@ar_object), method: :post, html: { data: { controller: 'form-validation' } } do |f|
-    - cm_models = Catalyst.config.cm_admin_models.sort_by{|k, v| k.display_name}
+    - cm_models = Catalyst.config.catalyst_models.sort_by{|k, v| k.display_name}
     .permission-search-wrapper
       .input-group
         span.input-group-text

@@ -376,7 +376,7 @@ end
 
 A chart theme is an [ECharts theme](https://echarts.apache.org/en/theme-builder.html) saved as a JSON file. Catalyst ships with one:
 
-- `cm_admin`, used by every chart that names no theme: the admin's brand purple with its positive, warning, informative and error colours, Bootstrap's greys for axes and grid lines, and the admin font.
+- `catalyst`, used by every chart that names no theme: the admin's brand purple with its positive, warning, informative and error colours, Bootstrap's greys for axes and grid lines, and the admin font.
 
 To add your own:
 
@@ -389,7 +389,7 @@ Name the theme on the chart:
 chart :signups_by_role, chart_type: :stacked_bar, chart_attrs: {theme: :brand}
 ```
 
-`theme: false` draws a chart in ECharts' own default look. A host app theme replaces a bundled theme of the same name, so saving your own `cm_admin.json` restyles every chart at once. Naming a theme that has no file raises an error listing the themes that exist.
+`theme: false` draws a chart in ECharts' own default look. A host app theme replaces a bundled theme of the same name, so saving your own `catalyst.json` restyles every chart at once. Naming a theme that has no file raises an error listing the themes that exist.
 
 A colour in a theme may be written as `var(--token, fallback)` to take its value from a CSS variable — the bundled theme reads Bootstrap's `--fg-body`, `--fg-1`, `--fg-3`, `--fg-4`, `--bg-body`, `--border-body`, `--border-muted` and `--border-emphasized` for its text and line colours this way. The variable is resolved in the browser, so dark-mode aware declarations such as `light-dark()` work, and the fallback applies where the variable is not defined.
 

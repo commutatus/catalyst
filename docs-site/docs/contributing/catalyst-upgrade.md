@@ -1,7 +1,7 @@
 ---
 title: Catalyst Upgrade Codemod
 sidebar_label: 🔁 Catalyst Upgrade Codemod
-description: How rails catalyst:upgrade rewrites a host app from cm-admin names to Catalyst names, and the names the rename must use.
+description: How rails catalyst:upgrade rewrites a host app from Catalyst names to Catalyst names, and the names the rename must use.
 sidebar_position: 7
 ---
 
@@ -55,6 +55,9 @@ Host teams follow the [v10.0.0 upgrade guide](../upgrading/v10.0.0.md); in short
 | Renames the spec helpers, the hooks hosts define for them, shared examples and metadata, in `spec/` and `test/` only | `cm_admin_sign_in` → `catalyst_sign_in`, `"cm_admin pages render"` → `"catalyst pages render"` |
 | Renames calls to the engine's route proxy, and lookups of the renamed locale key | `cm_admin.cm_index_user_path` → `catalyst.cm_index_user_path`, `t("cm_admin.back")` → `t("catalyst.back")` |
 | Renames the action notification | `"action.cm_admin"` → `"action.catalyst"` |
+| Renames the engine's stylesheet, root CSS classes, JS config and DOM event in templates and assets | `"cm_admin/cm_admin"` → `"catalyst/application"`, `.cm-admin` → `.catalyst`, `window.cmAdminConfig` → `window.catalystConfig` |
+| Renames the Devise module and strategy | `devise :cm_admin_authenticatable` → `devise :catalyst_authenticatable` |
+| Renames methods renamed in this release | `cm_admin_models` → `catalyst_models`, `cm_admin_mail` → `send_email`, `cm_recognize_path` → `catalyst_recognize_path` |
 | Inside `module Catalyst`, qualifies bare references to names the engine now defines there                                                                                    | `Current.user` → `::Current.user`                                                                         |
 
 URLs such as `"/cm_admin/users"` keep their path. Lower-case names (`cm_role`, `cm_role_id`, factory names) are
@@ -66,7 +69,7 @@ module (`Auth::OtpRequest`), associations to an engine model whose options conti
 
 ## Names the rename must use
 
-`CmAdmin::Upgrade::Names` (`lib/cm_admin/upgrade/names.rb`) is the single source of truth for the new names:
+`Catalyst::Upgrade::Names` (`lib/catalyst/upgrade/names.rb`) is the single source of truth for the new names:
 the codemod rewrites host code to exactly these constants, so the rename must define them. It also assumes
 that engine views and assets keep their file names when their folder moves from `cm_admin/` to `catalyst/`
 (`cm_admin/main/_table` → `catalyst/main/_table`). Change the table and the rename together.

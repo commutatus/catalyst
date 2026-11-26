@@ -7,7 +7,7 @@ doc_type: index
 
 # Upgrade Guide
 
-This guide helps you upgrade between versions of Catalyst (formerly cm-admin). Each version has its own guide listing breaking changes, method renames, and migration steps.
+This guide helps you upgrade between versions of Catalyst (formerly Catalyst). Each version has its own guide listing breaking changes, method renames, and migration steps.
 
 A guide is published for every release that needs action from the host app, such as new generators or migrations, breaking or deprecated APIs, and configuration changes. Releases without a guide can be upgraded by bumping the gem version. When you skip several versions, apply each guide in order, oldest first. Every release, with or without a guide, is listed in the [Changelog](../release-notes/index.md).
 

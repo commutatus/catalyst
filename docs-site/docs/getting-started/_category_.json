@@ -3,7 +3,7 @@
   "position": 1,
   "link": {
     "type": "generated-index",
-    "description": "Install cm-admin and build your first admin page.",
+    "description": "Install Catalyst and build your first admin page.",
     "slug": "/getting-started"
   }
 }

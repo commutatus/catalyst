@@ -95,5 +95,5 @@ Used inside a page block or the `catalyst` block. See [Actions](../actions/custo
 
 ## Related
 
-- [Generators](./generators.md) — every `cm_admin:*` generator
+- [Generators](./generators.md) — every `catalyst:*` generator
 - [Configuration](../customization/configuration.md) — global `Catalyst.configure` options

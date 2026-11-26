@@ -608,8 +608,8 @@ module Catalyst
       #  filter('is_active', :single_select, helper_method: :cm_boolean_filter_options)
       #  filter('age', :range)
       #  filter('email', :string)
-      #  filter('user_id', :single_select, fetch_config: { model: 'User', scope_name: 'cm_admin_search' })
-      #  filter('user_id', :single_select, fetch_config: ->(user) { { model: 'User', scope_name: user.admin? ? 'cm_admin_search' : 'cm_admin_search_team' } })
+      #  filter('user_id', :single_select, fetch_config: { model: 'User', scope_name: 'catalyst_search' })
+      #  filter('user_id', :single_select, fetch_config: ->(user) { { model: 'User', scope_name: user.admin? ? 'catalyst_search' : 'catalyst_search_team' } })
       # @example Creating a filter with default value lambda
       #  filter('status', :single_select, helper_method: :status_collection, default_value: -> { 'draft' })
       #  filter('category', :multi_select, helper_method: :category_collection, default_value: -> { ['A', 'B'] })
