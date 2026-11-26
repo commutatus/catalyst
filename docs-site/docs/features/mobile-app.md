@@ -12,7 +12,7 @@ cm-admin can back a [Hotwire Native](https://native.hotwired.dev) app for iOS an
 - **A path configuration endpoint** that tells the app which models go in its tab bar and which pages open as native modals (every new, edit, import and `form_page` custom action).
 - **A native layout**: when a page is loaded inside the app, the sidebar and page title are hidden (the native tab bar and navigation bar replace them) and index tables are shown as cards.
 
-The native shell apps themselves are not part of the gem.
+The native shell apps aren't part of the gem. The cm-admin repository has iOS and Android shells you can copy in [`mobile/`](https://github.com/commutatus/cm-admin/tree/main/mobile): they build their tab bar from this endpoint and only need your server's URL.
 
 ## Quick example
 
@@ -66,4 +66,5 @@ Each tab opens the model's index page.
 - **The endpoint is public.** The app fetches it before anyone signs in, so it needs no session. It only reveals the models you gave a `mobile_tab` and the form page URLs, and every page it points to still goes through cm-admin's permissions.
 - **Tabs are the same for every user.** A user who cannot open a tab's model sees the access denied page there, as in the browser.
 - **Detecting the app.** cm-admin uses turbo-rails' `hotwire_native_app?` (the `Hotwire Native` user agent). The layout sets a `data-hotwire-native` attribute on `<html>`, so your own styles can target the app with `[data-hotwire-native]`.
+- **Error pages work in the app.** The 401 and 403 pages load Turbo when opened inside the app, which Hotwire Native needs before it shows a page.
 - **Bulk actions** are not available inside the app yet: the row checkboxes are hidden on the card view.

@@ -26,6 +26,21 @@ RSpec.describe "Hotwire Native layout", type: :system do
       expect(card).to have_css("td[data-label='Name']", text: "Native Card Form")
       expect(page).to have_css(".index-table thead", visible: :hidden)
     end
+
+    it "doesn't pin any card cell, which would send taps on the record link to other cells" do
+      visit "/cm_admin/demo_forms"
+
+      positions = evaluate_script("[...document.querySelectorAll('tr#row-#{demo_form.id} td:not(.row-action-cell)')].map(td => getComputedStyle(td).position)")
+      expect(positions.uniq).to eq(["static"])
+    end
+
+    it "scrolls index and show pages as a whole page" do
+      visit "/cm_admin/demo_forms"
+      expect(evaluate_script("getComputedStyle(document.querySelector('#index_records')).overflowY")).to eq("visible")
+
+      visit "/cm_admin/demo_forms/#{demo_form.id}"
+      expect(evaluate_script("getComputedStyle(document.querySelector('.show-page')).overflowY")).to eq("visible")
+    end
   end
 
   context "in a browser" do

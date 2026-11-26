@@ -7,9 +7,28 @@
     display: none;
   }
 
+  // The web layout scrolls index records and show pages inside full-height containers. In the app
+  // the page itself scrolls, so pull-to-refresh and the native navigation bar follow it and the
+  // end of the page isn't left under the tab bar.
   .panel-area {
     width: 100%;
+    height: auto;
     margin-left: 0;
+    overflow: visible;
+  }
+
+  .cm-page-container,
+  .cm-index-page,
+  .cm-index-page turbo-frame,
+  .show-page,
+  .show-page__inner {
+    height: auto;
+    overflow: visible;
+  }
+
+  .cm-index-page__table-container,
+  .cm-index-page .sticky-container .cm-filters-v2 {
+    padding-inline: 16px;
   }
 
   // The header's padding comes from Bootstrap's `.p-7` utility, whose layer outranks this one.
@@ -51,8 +70,11 @@
           border-radius: $radius-8;
         }
 
+        // The web table pins its first columns (`position: sticky`, and the second one too when the model
+        // has bulk actions). Left pinned inside a card, WebKit sends taps on the record link to other cells.
         td,
-        td:nth-child(1) {
+        td:nth-child(1),
+        td:nth-child(2) {
           position: static;
           display: flex;
           align-items: baseline;
