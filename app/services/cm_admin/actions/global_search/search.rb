@@ -23,7 +23,7 @@ module CmAdmin
                 records = scoped_records(cm_admin_model)
                 action = CmAdmin::Models::Action.find_by(cm_admin_model, name: "index")
                 records = CmAdmin::Models::Filter.cm_search_filter(query, records, action&.filters)
-                records = records.limit(5)
+                records = records.limit(5).to_a
                 next if records.empty?
 
                 result = {
@@ -73,6 +73,7 @@ module CmAdmin
         def scoped_records(model)
           records = CmAdmin::Authorization.policy_scope(model.name, :index)
           action = CmAdmin::Models::Action.find_by(model, name: "index")
+          records = records.lazy_preload(*action.eager_load_associations) if action&.eager_load_associations.present?
           (Array(model.default_scopes) + Array(action&.scopes)).compact.uniq.each { |s| records = records.send(s) }
           records
         end

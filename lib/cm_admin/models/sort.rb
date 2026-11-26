@@ -6,6 +6,13 @@ module CmAdmin
       VALID_DIRECTIONS = %w[asc desc].freeze
       VALID_DATATYPES = %w[STRING INTEGER NUMERIC DATE TIMESTAMP].freeze
       DEFAULT_DIRECTION = "desc".freeze
+      CAST_DATATYPES = {
+        "STRING" => "TEXT",
+        "INTEGER" => "INTEGER",
+        "NUMERIC" => "NUMERIC",
+        "DATE" => "DATE",
+        "TIMESTAMP" => "TIMESTAMP"
+      }.freeze
 
       def initialize(column:, display_name: nil, default: false, default_direction: nil,
         datatype: nil, sort_with: nil, display_if: nil)
@@ -79,31 +86,38 @@ module CmAdmin
           datatype = normalized_datatype(sort.datatype || datatype)
           jsonb_column = find_jsonb_column(cm_model, sort.column)
           if jsonb_column.present?
-            return records.order(
-              Arel.sql("CAST(#{cm_model.ar_model.table_name}.#{jsonb_column}->>'#{sort.column}' AS #{datatype}) #{direction} NULLS LAST")
-            )
+            value_node = jsonb_cast_node(cm_model.ar_model.arel_table[jsonb_column], sort.column, datatype)
+            return records.order(nulls_last(value_node, direction))
           end
 
           reflection = find_sortable_association(cm_model, sort.column)
           if reflection.present?
             association_column = sort.column.sub("#{reflection.name}_", "")
-            records = records.joins(reflection.name)
+            records = records.left_joins(reflection.name)
+            associated_table = reflection.klass.arel_table
             associated_model = CmAdmin::Model.find_by(name: reflection.class_name)
-            associated_jsonb_column = find_jsonb_column(associated_model, association_column)
-            if associated_jsonb_column.present?
-              return records.order(
-                Arel.sql("CAST(#{reflection.table_name}.#{associated_jsonb_column}->>'#{association_column}' AS #{datatype}) #{direction} NULLS LAST")
-              )
+            associated_jsonb_column = find_jsonb_column(associated_model, association_column) if associated_model.present?
+            value_node = if associated_jsonb_column.present?
+              jsonb_cast_node(associated_table[associated_jsonb_column], association_column, datatype)
+            else
+              associated_table[association_column]
             end
 
+            # One row per parent: order by the most relevant child value (MIN for
+            # asc, MAX for desc) instead of DISTINCT(table.*), which duplicated
+            # parents and broke counts. left_joins keeps rows without a
+            # matching child (NULLS LAST) for every macro.
             if reflection.macro == :has_many
-              records = records.select("DISTINCT(#{cm_model.ar_model.table_name}.*), #{reflection.table_name}.#{association_column}")
+              aggregate = (direction == "desc") ? Arel::Nodes::Max : Arel::Nodes::Min
+              return records
+                  .group(cm_model.ar_model.arel_table[cm_model.ar_model.primary_key])
+                  .order(nulls_last(aggregate.new([value_node]), direction))
             end
 
-            return records.order("#{reflection.table_name}.#{association_column} #{direction} NULLS LAST")
+            return records.order(nulls_last(value_node, direction))
           end
 
-          records.order("#{cm_model.ar_model.table_name}.#{sort.column} #{direction} NULLS LAST")
+          records.order(nulls_last(cm_model.ar_model.arel_table[sort.column], direction))
         end
 
         private
@@ -118,11 +132,26 @@ module CmAdmin
           VALID_DATATYPES.include?(datatype) ? datatype : "STRING"
         end
 
+        def nulls_last(node, direction)
+          ordering = (direction == "desc") ? Arel::Nodes::Descending.new(node) : Arel::Nodes::Ascending.new(node)
+          Arel::Nodes::NullsLast.new(ordering)
+        end
+
+        def jsonb_cast_node(jsonb_attribute, key, datatype)
+          # Grouping parenthesizes the extraction: without it `::` binds tighter
+          # than `->>`, so Postgres would cast the key literal, not the value.
+          extracted = Arel::Nodes::Grouping.new(
+            Arel::Nodes::InfixOperation.new(:"->>", jsonb_attribute, Arel::Nodes.build_quoted(key))
+          )
+          Arel::Nodes::InfixOperation.new(:"::", extracted, Arel::Nodes::SqlLiteral.new(CAST_DATATYPES.fetch(datatype)))
+        end
+
         def find_jsonb_column(cm_model, column_name)
           return unless cm_model.ar_model.column_for_attribute(column_name).present?
 
           cm_model.ar_model.columns.find do |column|
-            column.type == :jsonb && cm_model.ar_model.store_accessor(column.name.to_sym)&.include?(column_name.to_sym)
+            column.type == :jsonb &&
+              cm_model.ar_model.store_accessor(column.name.to_sym)&.any? { |key| key.to_s == column_name.to_s }
           end&.name
         end
 

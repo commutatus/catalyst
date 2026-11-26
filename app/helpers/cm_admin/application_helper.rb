@@ -90,6 +90,16 @@ module CmAdmin
       end
     end
 
+    def history_whodunnit_users(versions)
+      user_ids = versions.filter_map(&:whodunnit).uniq
+      CmAdmin.config.user_class.where(id: user_ids).index_by { |user| user.id.to_s }
+    end
+
+    def preload_history_items(versions)
+      ActiveRecord::Associations::Preloader.new(records: versions, associations: :item).call
+      versions
+    end
+
     def format_history_values(ar_object, key, value)
       if value.is_a?(ActiveSupport::TimeWithZone)
         local_time(value, "%B %d, %Y, %I:%M %p %Z")
@@ -340,10 +350,13 @@ module CmAdmin
       association_class = association_reflection.class_name.safe_constantize
       return value.to_s if association_class.nil?
 
-      historical_record = association_class.find_by(id: value)
-      return value.to_s if historical_record.nil?
+      @_association_label_cache ||= {}
+      cache_key = [association_class.name, value.to_s]
+      return @_association_label_cache[cache_key] if @_association_label_cache.key?(cache_key)
 
-      find_display_label(historical_record) || fallback_label(historical_record)
+      historical_record = association_class.find_by(id: value)
+      @_association_label_cache[cache_key] =
+        historical_record.present? ? (find_display_label(historical_record) || fallback_label(historical_record)) : value.to_s
     end
 
     def display_name(ar_model)

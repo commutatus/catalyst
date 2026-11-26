@@ -7,6 +7,7 @@ require_relative "support/cm_admin_helpers"
 require_relative "support/screenshot_helper"
 require_relative "support/mcp_helpers"
 require_relative "support/error_reporting_helpers"
+require_relative "support/query_counter"
 
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
@@ -56,7 +57,10 @@ RSpec.configure do |config|
   config.include ViewComponent::TestHelpers, type: :component
   config.include Capybara::RSpecMatchers, type: :component
   config.include ErrorReportingHelpers
+  config.include QueryCounterHelper
   config.define_derived_metadata(file_path: %r{/spec/components/}) { |metadata| metadata[:type] ||= :component }
+
+  config.before { CmCurrent.reset }
 
   # If you're not using ActiveRecord, or you'd prefer not to run each of your
   # examples within a transaction, remove the following line or assign false

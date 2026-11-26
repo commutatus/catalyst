@@ -18,6 +18,22 @@ RSpec.describe "DemoForm pages", type: :request do
     it "filters them by search" do
       expect(cm_admin_index(DemoForm, search: demo_form.name)).to list_records(demo_form)
     end
+
+    context "query counts", :render_views do
+      render_views
+
+      it "issues at most one cm_permissions query and no per-row scope checks" do
+        queries = count_queries { get :index, params: default_params }
+
+        permission_queries = queries.count { |payload| payload[:sql] =~ /cm_permissions/i }
+        row_scope_queries = queries.count do |payload|
+          payload[:sql] =~ /SELECT 1 AS one.*"demo_forms"\."id" =/i
+        end
+
+        expect(permission_queries).to be <= 1
+        expect(row_scope_queries).to eq(0)
+      end
+    end
   end
 
   describe "create" do

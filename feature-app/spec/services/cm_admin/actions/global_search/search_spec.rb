@@ -5,7 +5,7 @@ RSpec.describe CmAdmin::Actions::GlobalSearch::Search do
   let(:params) { ActionController::Parameters.new(q: "web") }
   let(:index_filter) { instance_double(CmAdmin::Models::Filter, filter_type: :search) }
   let(:index_action) do
-    instance_double(CmAdmin::Models::Action, filters: [index_filter], scopes: [])
+    instance_double(CmAdmin::Models::Action, filters: [index_filter], scopes: [], eager_load_associations: [])
   end
   let(:cm_admin_model) do
     instance_double(

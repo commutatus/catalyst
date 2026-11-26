@@ -153,15 +153,24 @@ module CmAdmin
             sql.concat(" OR ") unless query_variables.size.eql?(i + 1)
           end
 
-          if filter.db_column_name.map { |x| x.is_a?(Hash) }.include?(true)
-            associations_hash = filter.db_column_name.reverse.find { |x| x if x.is_a?(Hash) }
-            records = records.left_joins(associations_hash.keys).distinct
+          where_sql = terms.map { |_term| "(#{sql})" }.join(" AND ")
+          binds = terms.map { |e| [e] * query_variables.size }.flatten
+
+          # Searching across associations used to force `SELECT DISTINCT table.*`
+          # on the outer query — a matched_id subquery keeps the same rows
+          # (a record matches iff any joined row matches) without the dedup.
+          # left_joins keeps the old match semantics: a record whose own column
+          # matches still shows up even when it has no associated row.
+          associations_hash = filter.db_column_name.reverse.find { |x| x.is_a?(Hash) } # rubocop:disable Style/ReverseFind -- rfind requires Ruby >= 4.0; the gemspec supports >= 3.3
+          if associations_hash.present?
+            matched_ids = records.left_joins(associations_hash.keys)
+              .where(where_sql, *binds)
+              .unscope(:order)
+              .reselect(records.klass.arel_table[records.klass.primary_key])
+            return records.where(records.klass.primary_key => matched_ids)
           end
 
-          records.where(
-            terms.map { |_term| "(#{sql})" }.join(" AND "),
-            *terms.map { |e| [e] * query_variables.size }.flatten
-          )
+          records.where(where_sql, *binds)
         end
 
         def cm_date_and_range_filter(scope_value, records, filters, condition = nil)
