@@ -1,5 +1,5 @@
-require "rails_helper"
-require CmAdmin::Engine.root.join("deploy-config/.hatchbox/lib/config")
+require "spec_helper"
+require_relative "../../../deploy-config/.hatchbox/lib/config"
 
 RSpec.describe Hatchbox::Config do
   def with_env(vars)

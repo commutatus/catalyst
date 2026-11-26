@@ -1,5 +1,5 @@
-require "rails_helper"
-require CmAdmin::Engine.root.join("deploy-config/.hatchbox/lib/hatchbox_notification")
+require "spec_helper"
+require_relative "../../../deploy-config/.hatchbox/lib/hatchbox_notification"
 
 RSpec.describe Hatchbox::Notification do
   def with_env(vars)
