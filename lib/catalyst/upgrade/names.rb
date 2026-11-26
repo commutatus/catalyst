@@ -1,6 +1,6 @@
 module Catalyst
   module Upgrade
-    # The Catalyst name for every cm-admin name a host app can reference. The rename must use exactly
+    # The Catalyst name for every Catalyst name a host app can reference. The rename must use exactly
     # these names, since this table is what the codemod rewrites host code to.
     module Names
       MODELS = {
@@ -47,7 +47,8 @@ module Catalyst
         "CtBotAgent" => "Catalyst::BotAgent",
         "CtBotMcp" => "Catalyst::BotMcp",
         "CtBotReplyJob" => "Catalyst::BotReplyJob",
-        "CtBotTranscriptionJob" => "Catalyst::BotTranscriptionJob"
+        "CtBotTranscriptionJob" => "Catalyst::BotTranscriptionJob",
+        "SendCmAdminEmailJob" => "Catalyst::SendEmailJob"
       }.freeze
 
       # Names that are also ordinary words or common class names, so they are only rewritten where

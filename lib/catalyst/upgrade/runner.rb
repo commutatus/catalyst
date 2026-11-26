@@ -206,7 +206,7 @@ module Catalyst
         CHECKED_ONLY.flat_map { |entry| expand(entry) }.select { |path| root.join(path).file? }.flat_map do |path|
           content = read(path)
           matches(path, content, /\bcm_admin:[a-z_]+/, "runs a cm_admin: rake task; rename it to catalyst:") +
-            matches(path, content, /\bgem\s+["']cm-admin["']/, "still installs cm-admin; switch to gem \"catalyst\" in a source block")
+            matches(path, content, /\bgem\s+["']Catalyst["']/, "still installs Catalyst; switch to gem \"catalyst\" in a source block")
         rescue ArgumentError
           []
         end

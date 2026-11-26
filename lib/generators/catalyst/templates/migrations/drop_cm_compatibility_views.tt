@@ -21,12 +21,20 @@ class DropCmCompatibilityViews < ActiveRecord::Migration[<%= ActiveRecord::VERSI
   end
 
   def down
-    Catalyst::CompatibilityViews.create(connection)
+    create_compatibility_views
   end
 
   private
 
   def drop_compatibility_view(name)
     execute "DROP VIEW #{connection.quote_table_name(name)}" if connection.view_exists?(name)
+  end
+
+  # Host apps keep this file after the engine removes Catalyst::Upgrade, so its constants are
+  # checked before use.
+  def create_compatibility_views
+    return unless defined?(Catalyst::Upgrade::CompatibilityViews) && Catalyst::Upgrade::CompatibilityViews.respond_to?(:create)
+
+    Catalyst::Upgrade::CompatibilityViews.create(connection)
   end
 end

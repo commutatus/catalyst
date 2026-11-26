@@ -52,7 +52,7 @@ module Catalyst
             end
 
             def tool_description(cm_model)
-              "Create a #{cm_model.name} using the fields of its cm-admin form. " \
+              "Create a #{cm_model.name} using the fields of its Catalyst form. " \
                 "For fields with x-helper-method, call fetch_options first to get valid values. " \
                 "Values outside a select field's options are rejected. " \
                 "#{cm_model.name} is defined as #{cm_model.description}"

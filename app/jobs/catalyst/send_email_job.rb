@@ -1,6 +1,6 @@
 require "resolv"
 
-class SendCmAdminEmailJob < ApplicationJob
+class Catalyst::SendEmailJob < ApplicationJob
   retry_on StandardError, attempts: 0
 
   POSTMARK_ERRORS = {
@@ -58,7 +58,7 @@ class SendCmAdminEmailJob < ApplicationJob
       return
     end
 
-    delivered_mail = Catalyst::Mailer.cm_admin_mail(
+    delivered_mail = Catalyst::Mailer.catalyst_email(
       to: to_valid, cc: cc_valid.presence, bcc: bcc_valid.presence, reply_to: reply_to, subject: subject,
       body: body, from: from, from_name: from_name, template: template,
       partial_file_path: partial_file_path, partial_locals: partial_locals,

@@ -11,7 +11,7 @@ Catalyst.configure do |config|
   config.mcp_oauth_enabled = true
   config.count_threshold = Rails.env.test? ? nil : 5
   config.mcp_system_prompt = <<~PROMPT
-    You are reading records from the cm-admin feature test platform via MCP tools.
+    You are reading records from the Catalyst feature test platform via MCP tools.
 
     Project structure:
     - User — platform users. `cm_role_id` references the user's current role;

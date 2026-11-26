@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "cm-admin form helpers", type: :request do
+RSpec.describe "Catalyst form helpers", type: :request do
   let!(:user) { catalyst_sign_in }
   let(:leave_type) { FactoryBot.create(:leave_type, name: "Casual") }
 

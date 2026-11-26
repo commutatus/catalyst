@@ -9,7 +9,7 @@ module Catalyst
         # A model's catalyst block only registers once its class has loaded.
         Rails.application.eager_load!
         Catalyst.initialize_pending_models
-        Catalyst.config.cm_admin_models.sort_by(&:name)
+        Catalyst.config.catalyst_models.sort_by(&:name)
       end
 
       def verify(cm_model, **)

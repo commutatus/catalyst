@@ -128,7 +128,7 @@ $text-decorations: (underline, overline, line-through, none);
   @include text-truncate(3);
 }
 
-// ===== cm-admin design system CLASSES =====
+// ===== Catalyst design system CLASSES =====
 
 .field-label {
   @include typography(14, "bold", $primary-text-clr);

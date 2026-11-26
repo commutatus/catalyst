@@ -57,7 +57,7 @@ class CronJobWorker
     base_url = Rails.application.credentials[:be_url]
     return nil unless base_url.present?
 
-    "#{base_url}/cm_admin/cm_cron_job_logs/#{cron_job_log.id}"
+    "#{base_url}#{Catalyst::Engine.mount_path}/cm_cron_job_logs/#{cron_job_log.id}"
   end
 
   def execute_command(command)

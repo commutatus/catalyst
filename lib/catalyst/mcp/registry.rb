@@ -3,7 +3,7 @@ module Catalyst
     class Registry
       class << self
         def mcp_models
-          ::Catalyst.config.cm_admin_models.select(&:mcp_enabled?)
+          ::Catalyst.config.catalyst_models.select(&:mcp_enabled?)
         end
 
         def find_model!(model_name)

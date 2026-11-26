@@ -26,7 +26,7 @@ end
 | ------------------------------------- | ----------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `layout`                              | `String`                | `'admin'`                                       | Name of the Rails layout used to render Catalyst pages.                                                                                                  |
 | `included_models`                     | `Array<Class>`          | `[]`                                            | Models registered with Catalyst (the ones that appear in the sidebar and routes).                                                                        |
-| `cm_admin_models`                     | `Array<Catalyst::Model>` | `[]`                                            | Resolved `Catalyst::Model` wrappers. Populated automatically — do not set manually.                                                                       |
+| `catalyst_models`                     | `Array<Catalyst::Model>` | `[]`                                            | Resolved `Catalyst::Model` wrappers. Populated automatically — do not set manually.                                                                       |
 | `project_name`                        | `String`                | `''`                                            | Display name shown in the browser title and header.                                                                                                      |
 | `sidebar`                             | `Array`                 | `[]`                                            | Custom sidebar navigation entries. When empty, the sidebar is auto-generated from `included_models`.                                                     |
 | `auth_method`                         | `Symbol`                | `:otp`                                          | Authentication strategy. Valid values: `:otp`, `:password`, `:custom`.                                                                                   |
@@ -92,7 +92,7 @@ config.display_role_on_sidebar = false
 
 ### `included_models`
 
-The list of ActiveRecord models that Catalyst should register. Each model must have a corresponding `Catalyst::<Model>` concern with a `cm_admin` DSL block. Only models listed here appear in the sidebar, routes, and MCP tool discovery.
+The list of ActiveRecord models that Catalyst should register. Each model must have a corresponding `Catalyst::<Model>` concern with a `catalyst` DSL block. Only models listed here appear in the sidebar, routes, and MCP tool discovery.
 
 ```ruby
 config.included_models = [User, Post, Catalyst::Role, ApiToken]
@@ -100,7 +100,7 @@ config.included_models = [User, Post, Catalyst::Role, ApiToken]
 
 > Generator-based features (scheduler, support tickets, etc.) will prompt you to add their models here.
 
-### `cm_admin_models`
+### `catalyst_models`
 
 This is a runtime-populated collection of `Catalyst::Model` wrappers built from `included_models`. **Do not set this manually** — it is managed by Catalyst during boot.
 
@@ -132,7 +132,7 @@ See [OtpAndAuth](../access-control/authentication-otp.md) for the full setup gui
 
 ### `use_catalyst_otp`
 
-Opt-in flag that registers the gem's Devise strategy (`CmAdminAuthenticatable`) and model module. When `false` (default), the gem does not interfere with the host app's Devise setup. When `true`, the gem registers a Warden strategy and Devise module via `ActiveSupport::Reloader.to_prepare` so it runs after app initializers but before eager load.
+Opt-in flag that registers the gem's Devise strategy (`CatalystAuthenticatable`) and model module. When `false` (default), the gem does not interfere with the host app's Devise setup. When `true`, the gem registers a Warden strategy and Devise module via `ActiveSupport::Reloader.to_prepare` so it runs after app initializers but before eager load.
 
 ```ruby
 config.use_catalyst_otp = true
@@ -227,7 +227,7 @@ rails g catalyst:add_email_logs
 rails db:migrate
 ```
 
-See [CmAdminEmail](../features/email.md) for the full email sending API.
+See [Email](../features/email.md) for the full email sending API.
 
 ### `email_template_settings`
 
@@ -270,7 +270,7 @@ Catalyst ships with a built-in [Model Context Protocol](https://modelcontextprot
 
 ### `mcp_enabled`
 
-When `true`, the MCP Rack endpoint is mounted at `<cm_admin_engine_mount_path>/mcp` and models with `mcp_actions` in their DSL block become available as `list`/`show` tools. Defaults to `false`.
+When `true`, the MCP Rack endpoint is mounted at `<catalyst_engine_mount_path>/mcp` and models with `mcp_actions` in their DSL block become available as `list`/`show` tools. Defaults to `false`.
 
 ```ruby
 config.mcp_enabled = true

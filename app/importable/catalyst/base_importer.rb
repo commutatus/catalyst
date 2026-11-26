@@ -99,7 +99,7 @@ module Catalyst
     def with_downloaded_file
       content = file_import.import_file.download
       extension = detect_extension(content)
-      Tempfile.create(["cm_admin_import_#{file_import.id}", ".#{extension}"], binmode: true) do |tempfile|
+      Tempfile.create(["catalyst_import_#{file_import.id}", ".#{extension}"], binmode: true) do |tempfile|
         tempfile.write((extension == :csv) ? normalize_to_utf8(content) : content)
         tempfile.flush
         yield tempfile.path, extension

@@ -1,11 +1,11 @@
 module Catalyst
   module Charts
-    # ECharts theme-builder JSON files from the host app's config/cm_admin/chart_themes/,
+    # ECharts theme-builder JSON files from the host app's config/catalyst/chart_themes/,
     # falling back to the bundled ones.
     class Theme
       BUNDLED_PATH = Catalyst::Engine.root.join("config/chart_themes")
       HOST_DIRECTORY = "config/catalyst/chart_themes".freeze
-      DEFAULT = "cm_admin".freeze
+      DEFAULT = "catalyst".freeze
 
       class << self
         def name_for(theme)

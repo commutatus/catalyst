@@ -27,7 +27,7 @@ RSpec.describe Catalyst::UI::Chart::ComponentPreview do
       expect(option["xAxis"]).to include("name" => "Month")
       expect(option["yAxis"]).to include("name" => "Hours")
       expect(option["legend"]).to eq("top" => 0)
-      expect(page).to have_css("[data-chart-unit-value='h'][data-chart-theme-value='cm_admin']")
+      expect(page).to have_css("[data-chart-unit-value='h'][data-chart-theme-value='catalyst']")
     end
 
     it "reads grades and gauge values" do

@@ -62,8 +62,24 @@ RSpec.describe "catalyst:upgrade codemod" do
         )
       end
 
-      it "leaves names that only start with a cm-admin name alone" do
-        expect(rewrite("CmRoleReport\nMyCmRole\nCmAdminAuthenticatable\n")).to eq("CmRoleReport\nMyCmRole\nCmAdminAuthenticatable\n")
+      it "leaves names that only start with a Catalyst name alone" do
+        expect(rewrite("CmRoleReport\nMyCmRole\nCmAdminReport\n")).to eq("CmRoleReport\nMyCmRole\nCmAdminReport\n")
+      end
+
+      it "renames the Devise module, the email job and the renamed methods" do
+        source = %(devise :database_authenticatable, :cm_admin_authenticatable\nDevise::Strategies::CmAdminAuthenticatable\nSendCmAdminEmailJob.perform_later\n)
+
+        expect(rewrite(source)).to eq(
+          %(devise :database_authenticatable, :catalyst_authenticatable\nDevise::Strategies::CatalystAuthenticatable\nCatalyst::SendEmailJob.perform_later\n)
+        )
+      end
+
+      it "renames methods renamed in Catalyst 10" do
+        source = %(Catalyst.config.cm_admin_models\nCatalyst::Mailer.cm_admin_mail(to: x)\ncm_recognize_path(:show)\napp.deprecators[:cm_admin]\n)
+
+        expect(rewrite(source)).to eq(
+          %(Catalyst.config.catalyst_models\nCatalyst::Mailer.send_email(to: x)\ncatalyst_recognize_path(:show)\napp.deprecators[:catalyst]\n)
+        )
       end
 
       it "renames plain names only where Ruby sees a top-level constant" do
@@ -269,6 +285,16 @@ end
           .to eq("//= link_tree ../images/catalyst\n//= link catalyst/custom.css\n")
       end
 
+      it "renames the engine's stylesheet, root CSS class, JS config and DOM event" do
+        expect(rewrite(%(= stylesheet_link_tag 'cm_admin/cm_admin', media: 'all'\n.cm-admin.auth-wrapper\n.cm-admin-static\n), path: "app/views/layouts/a.html.slim"))
+          .to eq(%(= stylesheet_link_tag 'catalyst/application', media: 'all'\n.catalyst.auth-wrapper\n.catalyst-static\n))
+        expect(rewrite(".cm-admin .btn, .cm-admin-card { color: red; }\n", path: "app/assets/stylesheets/a.scss"))
+          .to eq(".catalyst .btn, .cm-admin-card { color: red; }\n")
+        expect(rewrite(%(window.cmAdminConfig.mountPath\ndocument.addEventListener("Catalyst:view-changed", f)\n), path: "app/javascript/a.js"))
+          .to eq(%(window.catalystConfig.mountPath\ndocument.addEventListener("catalyst:view-changed", f)\n))
+        expect(rewrite("//= link cm_admin/cm_admin.css\n", path: "app/assets/config/manifest.js")).to eq("//= link catalyst/application.css\n")
+      end
+
       it "renames the top-level cm_admin key in locale files" do
         expect(rewrite("en:\n  cm_admin:\n    actions: Actions\n", path: "config/locales/en.yml"))
           .to eq("en:\n  catalyst:\n    actions: Actions\n")
@@ -376,7 +402,7 @@ end
       write("config/initializers/cm_admin.rb", "CmAdmin.configure do |config|\n  config.included_models = [BlogPost, CmRole]\nend\n")
       write(".github/workflows/ci.yml", "run: bin/rails cm_admin:verify\n")
       write("app/models/user.rb", "class User < ApplicationRecord\n  has_many :api_tokens,\n    dependent: :destroy\nend\n")
-      write("Gemfile", "gem \"cm-admin\"\n")
+      write("Gemfile", "gem \"Catalyst\"\n")
     end
 
     it "plans the moves and edits without writing anything" do
@@ -390,7 +416,7 @@ end
         "config/initializers/cm_admin.rb -> config/initializers/catalyst.rb",
         ".github/workflows/ci.yml:1 runs a cm_admin: rake task",
         "app/models/user.rb:2 association :api_tokens continues on the next line",
-        "Gemfile:1 still installs cm-admin"
+        "Gemfile:1 still installs Catalyst"
       )
       expect(@root.join("app/models/concerns/cm_admin/blog_post.rb")).to exist
     end

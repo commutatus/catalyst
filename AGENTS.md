@@ -49,7 +49,7 @@ sudo apt-get update && sudo apt-get install -y build-essential libpq-dev libyaml
 Either a container (same as the CI service):
 
 ```bash
-docker run -d --name cm-admin-pg -p 5432:5432 \
+docker run -d --name catalyst-pg -p 5432:5432 \
   -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres postgres:17
 ```
 
@@ -182,7 +182,7 @@ important because the engine ships untranspiled ESM via importmap), and a few ad
 `eslint-plugin-unicorn` modern-DOM rules plus `no-alert`/`max-depth` at `warn`. jQuery imports are banned inside
 `controllers/` (`no-restricted-imports`); the legacy jQuery modules in `modules/` are the
 allowed exception. Runtime globals (`$`, `Turbo`, `Stimulus`, `bootstrap`, `flatpickr`,
-`TomSelect`, …) are declared in `cmAdminGlobals` — add to that object when a new
+`TomSelect`, …) are declared in `catalystGlobals` — add to that object when a new
 importmap pin or `window.*` global appears. Prettier is enabled with stock defaults
 (`{}`); `eslint-config-prettier` turns off conflicting rules, so never enable formatting
 rules in ESLint. Vendored code (`vendor/`, `app/assets/stylesheets/catalyst/dependency/`,

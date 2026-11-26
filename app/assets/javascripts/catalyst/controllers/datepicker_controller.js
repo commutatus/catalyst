@@ -111,7 +111,7 @@ export default class extends Controller {
   }
 
   get displayFormat() {
-    const config = window.cmAdminConfig || {};
+    const config = window.catalystConfig || {};
     return this.datetime
       ? config.displayDateTimeFormat || DEFAULT_DATETIME_FORMAT
       : config.displayDateFormat || DEFAULT_DATE_FORMAT;

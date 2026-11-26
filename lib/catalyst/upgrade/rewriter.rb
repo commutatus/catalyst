@@ -39,6 +39,9 @@ module Catalyst
         end
         content = rewrite_paths(content) if ruby || TEMPLATE_EXTENSIONS.include?(extension) || ASSET_EXTENSIONS.include?(extension)
         content = rewrite_route_proxy_and_translation_keys(content) if ruby || TEMPLATE_EXTENSIONS.include?(extension)
+        content = rewrite_frontend_names(content) if TEMPLATE_EXTENSIONS.include?(extension) || ASSET_EXTENSIONS.include?(extension)
+        content = rewrite_devise_module(content) if ruby
+        content = rewrite_renamed_methods(content) if ruby
         content = content.gsub(/^(\s*)cm_admin:(?=\s*(#.*)?$)/, '\1catalyst:') if LOCALE_EXTENSIONS.include?(extension)
         content = rewrite_table_references(qualify_top_level_constants(rewrite_factories(content))) if ruby
         content = content.gsub(/(["'])#{Regexp.escape(Names::ACTION_NOTIFICATION.first)}\1/) { "#{$1}#{Names::ACTION_NOTIFICATION.last}#{$1}" } if ruby
@@ -273,7 +276,26 @@ module Catalyst
       def rewrite_paths(content)
         content = content.gsub(%r{(["'`])cm_admin/}, '\1catalyst/')
         content = content.gsub(%r{\b((?:render|partial|template|layout):?[ \t]*\(?[ \t]*(?:partial:[ \t]*)?)(["'])/cm_admin/}, '\1\2/catalyst/')
-        content.gsub(%r{^(\s*(?://|\*)=\s*\w+\s+.*)$}) { $1.gsub(%r{(?<![\w-])cm_admin(?=/|\s|$)}, "catalyst") }
+        content = content.gsub(%r{^(\s*(?://|\*)=\s*\w+\s+.*)$}) { $1.gsub(%r{(?<![\w-])cm_admin(?=/|\s|$)}, "catalyst").sub(%r{catalyst/cm_admin\.css\b}, "catalyst/application.css") }
+        content.gsub(%r{(["'])catalyst/cm_admin(\.css)?\1}) { "#{$1}catalyst/application#{$2}#{$1}" }
+      end
+
+      def rewrite_frontend_names(content)
+        content = content.gsub(/\bcmAdminConfig\b/, "catalystConfig")
+        content = content.gsub(/(?<![\w-])Catalyst:view-changed\b/, "catalyst:view-changed")
+        content.gsub(/\.cm-admin(?=-static(?![\w-])|(?![\w-]))/, ".catalyst")
+      end
+
+      def rewrite_devise_module(content)
+        content = content.gsub(/(?<!\w)cm_admin_authenticatable(?!\w)/, "catalyst_authenticatable")
+        content.gsub(/(?<!\w)CmAdminAuthenticatable(?!\w)/, "CatalystAuthenticatable")
+      end
+
+      def rewrite_renamed_methods(content)
+        content = content.gsub(/\bcm_admin_models\b/, "catalyst_models")
+        content = content.gsub(/\bcm_admin_mail\b/, "send_email")
+        content = content.gsub(/\bcm_recognize_path\b/, "catalyst_recognize_path")
+        content.gsub("deprecators[:cm_admin]", "deprecators[:catalyst]")
       end
     end
   end

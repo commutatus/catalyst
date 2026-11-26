@@ -38,7 +38,7 @@ Catalyst.configure do |config|
 end
 ```
 
-`use_catalyst_otp = true` registers the gem's `CmAdminAuthenticatable` Devise strategy and model module via `ActiveSupport::Reloader.to_prepare`. This runs after app initializers (where the flag is set) but before eager load (where the User model needs the module). Host apps that don't opt in are unaffected.
+`use_catalyst_otp = true` registers the gem's `CatalystAuthenticatable` Devise strategy and model module via `ActiveSupport::Reloader.to_prepare`. This runs after app initializers (where the flag is set) but before eager load (where the User model needs the module). Host apps that don't opt in are unaffected.
 
 ### 2. Generate the OTP requests migration
 
@@ -60,7 +60,7 @@ class User < ApplicationRecord
   has_many :otp_requests, dependent: :destroy
 
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable, :cm_admin_authenticatable
+         :recoverable, :rememberable, :validatable, :catalyst_authenticatable
 
   def can_access_admin_panel?
     true # or your own authorization logic
@@ -124,7 +124,7 @@ end
 
 ### Devise Strategy
 
-The `CmAdminAuthenticatable` strategy (`lib/devise/strategies/cm_admin_authenticatable.rb`) intercepts the `validate_email` action:
+The `CatalystAuthenticatable` strategy (`lib/devise/strategies/catalyst_authenticatable.rb`) intercepts the `validate_email` action:
 
 1. Extracts the `identifier` from params (supports both `identifier` and legacy `email` param names)
 2. Calls `Catalyst.config.user_lookup` to find the user
@@ -161,7 +161,7 @@ The auth system supports three methods configured via `Catalyst.config.auth_meth
 | `:password` | User enters email or phone → enters password to sign in                         |
 | `:custom`   | Host app provides its own flow — the Devise strategy signs the user in directly |
 
-OTP delivery can go through email, phone (WhatsApp via Gupshup), or both. See [CmAdminConfiguration](../customization/configuration.md) for all config options.
+OTP delivery can go through email, phone (WhatsApp via Gupshup), or both. See [Configuration](../customization/configuration.md) for all config options.
 
 ## Views
 
@@ -258,11 +258,11 @@ If your host app previously had its own copies of these files, you can remove th
 
 ### Files to remove from the host app
 
-1. **`lib/devise/strategies/cm_admin_authenticatable.rb`** — The gem now provides this at `lib/devise/strategies/cm_admin_authenticatable.rb`. It's auto-registered when `use_catalyst_otp = true`.
+1. **`lib/devise/strategies/catalyst_authenticatable.rb`** — The gem now provides this at `lib/devise/strategies/catalyst_authenticatable.rb`. It's auto-registered when `use_catalyst_otp = true`.
 
-2. **`lib/devise/models/cm_admin_authenticatable.rb`** — The gem provides this at `lib/devise/models/cm_admin_authenticatable.rb`.
+2. **`lib/devise/models/catalyst_authenticatable.rb`** — The gem provides this at `lib/devise/models/catalyst_authenticatable.rb`.
 
-3. **Devise module registration in `config/initializers/devise.rb`** — Remove the manual `Devise.add_module(:cm_admin_authenticatable, ...)` block. The gem's engine initializer handles this automatically when `use_catalyst_otp = true`.
+3. **Devise module registration in `config/initializers/devise.rb`** — Remove the manual `Devise.add_module(:catalyst_authenticatable, ...)` block. The gem's engine initializer handles this automatically when `use_catalyst_otp = true`.
 
 4. **OTP methods from User model concern** — If your User model had inline `create_otp_request`, `verify_otp?`, etc. (e.g. in an `Auth::User` concern), replace them with `include OtpAuthenticatable`.
 
@@ -273,7 +273,7 @@ If your host app previously had its own copies of these files, you can remove th
 - `Users::SessionsController` — slim controller that includes `Catalyst::OtpSessions` and adds password reset actions
 - `Users::PasswordsController` — Devise password reset controller (the gem doesn't provide this)
 - Routes — the devise scope routes must remain in the host app's `config/routes.rb`
-- `User` model — must include `OtpAuthenticatable` and `devise :cm_admin_authenticatable`
+- `User` model — must include `OtpAuthenticatable` and `devise :catalyst_authenticatable`
 
 ## Related
 

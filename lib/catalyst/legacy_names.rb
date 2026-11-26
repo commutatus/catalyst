@@ -1,7 +1,7 @@
 require_relative "upgrade/names"
 
 module Catalyst
-  # Renamed engine models keep their cm-admin names in URLs, route helpers and model_name. Class names
+  # Renamed engine models keep their Catalyst names in URLs, route helpers and model_name. Class names
   # stored in the database, queued jobs and GlobalIDs are written with the new names, and old ones are
   # still read: servers on the previous release can write them during a rolling deploy, until
   # `rails catalyst:backfill_class_names` rewrites them.
@@ -15,7 +15,7 @@ module Catalyst
 
     def current_name(stored_name) = CURRENT[stored_name.to_s]
 
-    # The name kept in URLs, route helpers and model_name: the cm-admin one for renamed engine models.
+    # The name kept in URLs, route helpers and model_name: the Catalyst one for renamed engine models.
     def kept_name(class_name) = legacy_name(class_name) || class_name
 
     def class_name(stored_name) = current_name(stored_name) || stored_name
@@ -41,7 +41,7 @@ module Catalyst
     end
 
     # Form params, DOM ids and the host's translation keys (activerecord.models.cm_role) come from
-    # model_name, so renamed engine models keep their cm-admin one.
+    # model_name, so renamed engine models keep their Catalyst one.
     module ModelName
       def model_name
         legacy = LegacyNames.legacy_name(name)

@@ -11,7 +11,7 @@ RSpec.describe "History action and PaperTrail", type: :request do
 
   describe "registered models" do
     it "offers history only on models that declare has_paper_trail" do
-      models_without_versions = Catalyst.config.cm_admin_models.select do |model|
+      models_without_versions = Catalyst.config.catalyst_models.select do |model|
         history_action?(model.name) && !model.ar_model.method_defined?(:versions)
       end
 

@@ -16,7 +16,7 @@ module Catalyst
     }.freeze
 
     # Templates name engine tables and columns by their Catalyst names. Until RenameCmTablesToCatalyst
-    # has run they still have their cm-admin names, which count as the same table or column.
+    # has run they still have their Catalyst names, which count as the same table or column.
     LEGACY_TABLES = Upgrade::Names::TABLES.invert.freeze
     LEGACY_COLUMNS = Upgrade::Names::COLUMNS.invert.freeze
 

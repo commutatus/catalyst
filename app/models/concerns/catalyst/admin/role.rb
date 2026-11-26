@@ -25,7 +25,7 @@ module Catalyst::Admin::Role
           success_message: lambda { |_|
             {
               body: "Your Export Permission request is being processed. " \
-                    "<a href='/cm_admin/ct_file_exports/#{Catalyst::FileExport.last.id}'>View the File Export record for more details.</a>"
+                    "<a href='#{Catalyst::Engine.mount_path}/ct_file_exports/#{Catalyst::FileExport.last.id}'>View the File Export record for more details.</a>"
             }
           },
           icon_name: "fa-solid fa-file-excel",
@@ -84,7 +84,7 @@ module Catalyst::Admin::Role
         section "Details" do
           form_field :name, input_type: :string
           form_field :default_redirect_path, input_type: :string,
-            helper_text: "Enter a correct path to have default redirect path for this role. Usually it will be /cm_admin/<model name in plural>. Example: /cm_admin/users"
+            helper_text: "Enter a correct path to have default redirect path for this role. Usually it will be #{Catalyst::Engine.mount_path}/<model name in plural>. Example: #{Catalyst::Engine.mount_path}/users"
           form_field :is_catalyst_ai_enabled, input_type: :switch, label: "Catalyst AI",
             helper_text: "Enable the Catalyst AI chat widget for users with this role"
           form_field :ct_user_group_ids, input_type: :multi_select, helper_method: :select_options_for_ct_user_groups,
@@ -98,7 +98,7 @@ module Catalyst::Admin::Role
         section "Details" do
           form_field :name, input_type: :string
           form_field :default_redirect_path, input_type: :string,
-            helper_text: "Enter a correct path to have default redirect path for this role. Usually it will be /cm_admin/<model name in plural>. Example: /cm_admin/users"
+            helper_text: "Enter a correct path to have default redirect path for this role. Usually it will be #{Catalyst::Engine.mount_path}/<model name in plural>. Example: #{Catalyst::Engine.mount_path}/users"
           form_field :is_catalyst_ai_enabled, input_type: :switch, label: "Catalyst AI",
             helper_text: "Enable the Catalyst AI chat widget for users with this role"
           form_field :ct_user_group_ids, input_type: :multi_select, helper_method: :select_options_for_ct_user_groups,

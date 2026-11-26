@@ -31,7 +31,7 @@ class GenerateExportFileJob < ApplicationJob
     html_body = ::Catalyst::FileExport.email_html_body(model, expires_at)
     subject = "#{model} Export is ready for download"
 
-    SendCmAdminEmailJob.perform_later(to: file_export.exported_by.email, subject: subject, body: html_body,
+    Catalyst::SendEmailJob.perform_later(to: file_export.exported_by.email, subject: subject, body: html_body,
       button_text: "Download Excel", button_link: link)
   end
 

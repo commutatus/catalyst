@@ -10,7 +10,7 @@ module Catalyst
         mcp_actions only: %i[list get aggregate create update approve activate assign_user
           quick_edit bulk_approve bulk_status_update bulk_delete export_all filtered_count]
         icon_name "fa fa-database"
-        description "Demo forms for testing all cm-admin field types and features."
+        description "Demo forms for testing all Catalyst field types and features."
 
         index view_type: :kanban do
           page_title "Demo Form"
@@ -377,7 +377,7 @@ module Catalyst
         end
 
         bulk_action name: "bulk_publish_with_banner", display_name: "Bulk Publish with Banner",
-          redirection_url: "/cm_admin/demo_forms", icon_name: "fa-regular fa-paper-plane",
+          redirection_url: "#{Catalyst::Engine.mount_path}/demo_forms", icon_name: "fa-regular fa-paper-plane",
           verb: :post, display_type: :button, alert_type: :banner,
           success_message: lambda { |_records|
             {header: "Bulk Publish Successful",
@@ -389,7 +389,7 @@ module Catalyst
         end
 
         bulk_action name: "bulk_approve", display_name: "Approve",
-          redirection_url: "/cm_admin/demo_forms", icon_name: "fa-regular fa-circle-check",
+          redirection_url: "#{Catalyst::Engine.mount_path}/demo_forms", icon_name: "fa-regular fa-circle-check",
           verb: :patch, display_type: :modal,
           modal_configuration: {title: "Approve Demo Forms", description: "Are you sure you want to approve these demo forms?", confirmation_text: "Approve"},
           execution_mode: :individual do |ids|

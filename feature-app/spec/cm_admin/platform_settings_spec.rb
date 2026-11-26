@@ -106,7 +106,7 @@ RSpec.describe Catalyst::PlatformSettings do
     Catalyst::PlatformSetting.create!(name: "Project Name", value: "From Database")
     described_class["project-name"]
 
-    expect(Rails.configuration.x.project_settings.name).to eq("CM Admin - Feature Test App")
+    expect(Rails.configuration.x.project_settings.name).to eq("Catalyst - Feature Test App")
   end
 
   it "caches each setting under its own key" do
@@ -143,7 +143,7 @@ RSpec.describe Catalyst::PlatformSettings do
   describe "PLATFORM_SETTINGS" do
     before { Catalyst::PlatformSetting.create!(name: "CT Bot Queue", value: "ai") }
 
-    it "keeps working and reports a cm-admin deprecation" do
+    it "keeps working and reports a Catalyst deprecation" do
       allow(Catalyst.deprecator).to receive(:warn)
 
       expect(PLATFORM_SETTINGS["ct-bot-queue"]).to eq("ai")
@@ -180,7 +180,7 @@ RSpec.describe Catalyst::PlatformSettings do
     end
 
     it "is registered with the app's deprecators" do
-      expect(Rails.application.deprecators[:cm_admin]).to be(Catalyst.deprecator)
+      expect(Rails.application.deprecators[:catalyst]).to be(Catalyst.deprecator)
     end
   end
 end

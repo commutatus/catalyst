@@ -15,7 +15,7 @@ module Catalyst
 
       def create_default_role
         ::Catalyst::Role.create(name: "Admin")
-        Catalyst.config.cm_admin_models.each do |model|
+        Catalyst.config.catalyst_models.each do |model|
           model.available_actions.each do |action|
             next if %w[custom_action_modal custom_action create update].include?(action.name)
 

@@ -51,6 +51,6 @@ class EmailJobNotificationService
     base_url = Rails.application.credentials[:be_url].presence
     return unless base_url
 
-    "#{base_url}/cm_admin/cm_email_logs/#{email_log.id}"
+    "#{base_url}#{Catalyst::Engine.mount_path}/cm_email_logs/#{email_log.id}"
   end
 end

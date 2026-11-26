@@ -33,7 +33,7 @@ build (main branch only)
 
 release (needs: build)
   ├─ Checkout + git pull
-  ├─ gem build cm_admin.gemspec
+  ├─ gem build catalyst.gemspec
   ├─ Read version from Catalyst::VERSION → exposed as job output
   └─ ./upload.sh $CM_GEMS_PASSWORD $CM_GEMS_HOST
 

@@ -78,7 +78,7 @@ export default class extends Controller {
       if (!string.startsWith("@")) return string;
       const formatter = chartFormatter(string.slice(1));
       if (formatter) return formatter;
-      console.warn(`cm-admin chart: "${string}" has no registered formatter`);
+      console.warn(`catalyst chart: "${string}" has no registered formatter`);
       return string;
     });
   }

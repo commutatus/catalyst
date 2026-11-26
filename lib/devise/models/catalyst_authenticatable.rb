@@ -1,6 +1,6 @@
 module Devise
   module Models
-    module CmAdminAuthenticatable
+    module CatalystAuthenticatable
       extend ActiveSupport::Concern
     end
   end

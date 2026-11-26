@@ -17,7 +17,7 @@ module Catalyst
       private
 
       def default_navigation_links(navigation_type)
-        Catalyst.config.cm_admin_models.map do |model|
+        Catalyst.config.catalyst_models.map do |model|
           next unless model.visible_on_sidebar
 
           path = "#{Catalyst::Engine.mount_path}/#{model.route_key}"

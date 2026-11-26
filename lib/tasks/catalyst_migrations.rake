@@ -19,15 +19,3 @@ namespace :catalyst do
     end
   end
 end
-
-namespace :catalyst do
-  desc "Rewrite stored cm-admin class names (CmRole) to Catalyst ones; run after deploying the Catalyst upgrade"
-  task backfill_class_names: :environment do
-    updated = Catalyst::ClassNameBackfill.run
-    if updated.empty?
-      puts "✅ No cm-admin class names left to rewrite."
-    else
-      updated.each { |column, count| puts "  #{column}: #{count} row(s)" }
-    end
-  end
-end

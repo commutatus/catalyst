@@ -2,4 +2,4 @@
   - mentioned = local_assigns.values.find { |value| value.is_a?(ActionText::Attachment) }
   - comment_model = Catalyst::Model.route_key_for(mentioned.attachable.class.name)
   - name = display_name(mentioned)
-a target="_blank" data-mentioned-id="#{mentioned&.id}" href="/cm_admin/#{comment_model}/#{mentioned&.id}" @#{name}
+a target="_blank" data-mentioned-id="#{mentioned&.id}" href="#{Catalyst::Engine.mount_path}/#{comment_model}/#{mentioned&.id}" @#{name}
