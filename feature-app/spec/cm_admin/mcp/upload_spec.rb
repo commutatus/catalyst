@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Mcp::Upload do
+RSpec.describe Catalyst::Mcp::Upload do
   describe ".attachable" do
     it "decodes base64 and ignores a data URL prefix" do
       attachable = described_class.attachable("base64" => "data:image/png;base64,#{Base64.strict_encode64("png")}", "filename" => "a.png")
@@ -43,7 +43,7 @@ RSpec.describe CmAdmin::Mcp::Upload do
     end
 
     it "stops reading url downloads at the size limit" do
-      stub_const("CmAdmin::Mcp::Upload::MAX_UPLOAD_BYTES", 3)
+      stub_const("Catalyst::Mcp::Upload::MAX_UPLOAD_BYTES", 3)
       response = Net::HTTPOK.new("1.1", "200", "OK")
       allow(response).to receive(:read_body).and_yield("abcd")
       stub_remote_response(response)
@@ -52,7 +52,7 @@ RSpec.describe CmAdmin::Mcp::Upload do
     end
 
     it "rejects base64 payloads over the size limit before decoding" do
-      stub_const("CmAdmin::Mcp::Upload::MAX_UPLOAD_BYTES", 3)
+      stub_const("Catalyst::Mcp::Upload::MAX_UPLOAD_BYTES", 3)
 
       expect { described_class.attachable("base64" => "YWJjZA==", "filename" => "a.png") }.to raise_error(ArgumentError, "file exceeds the upload size limit")
     end
@@ -102,7 +102,7 @@ RSpec.describe CmAdmin::Mcp::Upload do
       end
 
       it "rejects requests over the size limit" do
-        stub_const("CmAdmin::Mcp::Upload::MAX_UPLOAD_BYTES", 2)
+        stub_const("Catalyst::Mcp::Upload::MAX_UPLOAD_BYTES", 2)
 
         expect { described_class.request_upload(filename: "a.png", byte_size: 3, checksum:) }.to raise_error(ArgumentError, "file exceeds the upload size limit")
       end

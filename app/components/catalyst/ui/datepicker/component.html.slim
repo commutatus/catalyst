@@ -1,0 +1,6 @@
+.datepicker-wrapper data-controller="datepicker" data-datepicker-mode-value=@mode
+  = tag.input(**visible_input_attributes)
+  = tag.input(**hidden_input_attributes)
+  - if @clearable
+    = content_tag :button, **clear_button_attributes do
+      i.fa-regular.fa-xmark

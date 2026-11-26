@@ -12,18 +12,18 @@ sidebar_position: 4
 ## Quick example
 
 ```bash
-rails g cm_admin:add_comments_with_mentions
+rails g catalyst:add_comments_with_mentions
 rails db:migrate
 ```
 
 ```ruby
 class Order < ApplicationRecord
-  has_many :comments, as: :commentable, dependent: :destroy, class_name: "CmComment"
+  has_many :comments, as: :commentable, dependent: :destroy, class_name: "Catalyst::Comment"
 end
 ```
 
 ```ruby
-cm_admin do
+catalyst do
   comments_tab mentions_model: ::User
 end
 ```
@@ -33,14 +33,14 @@ end
 ### 1. Generate Migrations
 
 ```bash
-rails g cm_admin:add_comments_with_mentions
+rails g catalyst:add_comments_with_mentions
 rails db:migrate
 ```
 
 Creates two tables:
 
-- `cm_comments` - Stores comments
-- `cm_user_mentions` - Tracks mentions
+- `ct_comments` - Stores comments
+- `ct_user_mentions` - Tracks mentions
 
 ### 2. Set Up Commentable Model
 
@@ -48,17 +48,17 @@ Add the comments association to any model:
 
 ```ruby
 class Order < ApplicationRecord
-  has_many :comments, as: :commentable, dependent: :destroy, class_name: 'CmComment'
+  has_many :comments, as: :commentable, dependent: :destroy, class_name: 'Catalyst::Comment'
 end
 ```
 
 ### 3. Configure Comments Tab
 
 ```ruby
-cm_admin do
+catalyst do
   comments_tab mentions_model: ::User
 
-  cm_index do
+  index do
     column :id
     # other columns
   end
@@ -108,12 +108,12 @@ Lexxy provides the @-mention functionality:
 When a user is mentioned:
 
 1. Mention renders as a clickable link in the comment
-2. `CmUserMention` record is created
+2. `Catalyst::UserMention` record is created
 3. Email notification sent (if not overridden)
 
 ## Models
 
-### CmComment
+### Catalyst::Comment
 
 | Association   | Type        | Description                  |
 | ------------- | ----------- | ---------------------------- |
@@ -121,7 +121,7 @@ When a user is mentioned:
 | `commentable` | Polymorphic | Model being commented on     |
 | `content`     | Rich Text   | Comment content (ActionText) |
 
-### CmUserMention
+### Catalyst::UserMention
 
 | Association   | Type        | Description                    |
 | ------------- | ----------- | ------------------------------ |
@@ -136,7 +136,7 @@ Override `to_attachable_partial_path` to change how a mention renders inside a c
 
 ```ruby
 class User < ApplicationRecord
-  include CmActionTextAttachable
+  include Catalyst::ActionTextAttachable
 
   def to_attachable_partial_path
     "users/mentioned"  # renders app/views/users/_mentioned.html.slim
@@ -144,11 +144,11 @@ class User < ApplicationRecord
 end
 ```
 
-Default partial path: `cm_admin/main/mentioned`.
+Default partial path: `catalyst/main/mentioned`.
 
 ### Override email notifications
 
-When a user is mentioned, `MentionNotifiable#send_email_to_mentioned_user` (on `CmUserMention`) sends an email with subject "💬 New Comment on Model-Name" and a link to the comment. To customize it, define your own `MentionNotifiable` concern in the host app and override the method:
+When a user is mentioned, `MentionNotifiable#send_email_to_mentioned_user` (on `Catalyst::UserMention`) sends an email with subject "💬 New Comment on Model-Name" and a link to the comment. To customize it, define your own `MentionNotifiable` concern in the host app and override the method:
 
 ```ruby
 module MentionNotifiable
@@ -157,10 +157,10 @@ module MentionNotifiable
   included do
     def send_email_to_mentioned_user
       subject = "💬 New Comment on Task [#{mentionable.commentable.formatted_id}]"
-      CmAdmin.send_email(
+      Catalyst.send_email(
         to: [mentioned.email, mentionable.commentable.assignees.map(&:email)].flatten.uniq,
         subject: subject,
-        partial_file_path: 'cm_admin/mailers/comments/mention_notification',
+        partial_file_path: 'catalyst/mailers/comments/mention_notification',
         partial_locals: { comment: mentionable },
         button_text: 'View Comments',
         button_link: mentionable.cm_link
@@ -188,7 +188,7 @@ end
 ### Custom email template
 
 Override the default partial in the host app:
-`app/views/cm_admin/mailers/comments/mention_notification.html.slim`
+`app/views/catalyst/mailers/comments/mention_notification.html.slim`
 
 ## Requirements
 

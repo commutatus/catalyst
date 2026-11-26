@@ -1,14 +1,14 @@
 require "rails_helper"
 
 RSpec.describe "DemoForm bulk actions", type: :request do
-  let(:user) { cm_admin_sign_in }
+  let(:user) { catalyst_sign_in }
   let(:turbo_stream) { {"Accept" => "text/vnd.turbo-stream.html", "Referer" => "/cm_admin/demo_forms"} }
   let!(:draft_form) { FactoryBot.create(:demo_form, :draft, user:) }
   let!(:rejected_form) { FactoryBot.create(:demo_form, status: :rejected, user:) }
   let(:rejection) { "#{rejected_form.id} - Status can publish only from draft status" }
 
   def post_bulk(action, records, headers: turbo_stream, **params)
-    post cm_admin_path(DemoForm, action), params: {selected_ids: records.map(&:id).join(","), **params}, headers:
+    post catalyst_path(DemoForm, action), params: {selected_ids: records.map(&:id).join(","), **params}, headers:
   end
 
   describe "bulk_approve" do
@@ -16,7 +16,7 @@ RSpec.describe "DemoForm bulk actions", type: :request do
       it "publishes them" do
         other_draft = FactoryBot.create(:demo_form, :draft, user:)
 
-        expect(cm_admin_run_bulk(DemoForm, :bulk_approve, [draft_form, other_draft])).to succeed
+        expect(catalyst_run_bulk(DemoForm, :bulk_approve, [draft_form, other_draft])).to succeed
         expect([draft_form.reload, other_draft.reload]).to all(be_published)
       end
 
@@ -30,7 +30,7 @@ RSpec.describe "DemoForm bulk actions", type: :request do
 
     context "when all records fail" do
       it "fails for each record" do
-        result = cm_admin_run_bulk(DemoForm, :bulk_approve, [rejected_form])
+        result = catalyst_run_bulk(DemoForm, :bulk_approve, [rejected_form])
 
         expect(result).to fail_for(rejected_form).with_message("Status can publish only from draft status")
         expect(rejected_form.reload).to be_rejected
@@ -51,7 +51,7 @@ RSpec.describe "DemoForm bulk actions", type: :request do
 
     context "when some records succeed and some fail" do
       it "reports each outcome" do
-        result = cm_admin_run_bulk(DemoForm, :bulk_approve, [draft_form, rejected_form])
+        result = catalyst_run_bulk(DemoForm, :bulk_approve, [draft_form, rejected_form])
 
         expect(result).to fail_for(rejected_form)
         expect(result).not_to fail_for(draft_form)
@@ -79,7 +79,7 @@ RSpec.describe "DemoForm bulk actions", type: :request do
 
     context "in bulk execution mode" do
       before do
-        action = CmAdmin::Model.find_by(name: "DemoForm").find_action(:bulk_approve)
+        action = Catalyst::Model.find_by(name: "DemoForm").find_action(:bulk_approve)
         allow(action).to receive_messages(execution_mode: :bulk, code_block: ->(_ids) { raise "All records failed" })
       end
 

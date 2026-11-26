@@ -1,7 +1,7 @@
 require "rails_helper"
 
-RSpec.describe "cm-admin form helpers", type: :request do
-  let!(:user) { cm_admin_sign_in }
+RSpec.describe "Catalyst form helpers", type: :request do
+  let!(:user) { catalyst_sign_in }
   let(:leave_type) { FactoryBot.create(:leave_type, name: "Casual") }
 
   def failure_message
@@ -11,9 +11,9 @@ RSpec.describe "cm-admin form helpers", type: :request do
     e.message
   end
 
-  describe "cm_admin_create" do
+  describe "catalyst_create" do
     it "posts the attributes under the model's param key and returns the created record" do
-      result = cm_admin_create(LeaveType, name: "Sabbatical", annual_quota: 3, apply_before_days: 1)
+      result = catalyst_create(LeaveType, name: "Sabbatical", annual_quota: 3, apply_before_days: 1)
 
       expect(request.method).to eq("POST")
       expect(request.path).to eq("/cm_admin/leave_types")
@@ -23,7 +23,7 @@ RSpec.describe "cm-admin form helpers", type: :request do
     end
 
     it "reads the validation errors of a form that was rendered again" do
-      result = cm_admin_create(LeaveType, name: "", annual_quota: 500)
+      result = catalyst_create(LeaveType, name: "", annual_quota: 500)
 
       expect(result.record).to be_nil
       expect(result).not_to create_record(LeaveType)
@@ -33,7 +33,7 @@ RSpec.describe "cm-admin form helpers", type: :request do
     end
 
     it "maps nested fields to _attributes" do
-      result = cm_admin_create(Job, title: "Engineer", status: "open",
+      result = catalyst_create(Job, title: "Engineer", status: "open",
         job_questions: [{question: "Why us?", is_required: true}, {question: "Notice period?"}])
 
       expect(request.request_parameters.dig("job", "job_questions_attributes")).to eq(
@@ -44,16 +44,16 @@ RSpec.describe "cm-admin form helpers", type: :request do
     end
 
     it "submits a progressive form as its last step" do
-      result = cm_admin_create(DemoForm, name: "Wizard", age: 30, user_id: user.id)
+      result = catalyst_create(DemoForm, name: "Wizard", age: 30, user_id: user.id)
 
       expect(request.request_parameters["step"]).to eq("7")
       expect(result).to create_record(DemoForm).with(name: "Wizard", age: 30, user: user)
     end
 
     it "is denied without the permission" do
-      cm_admin_sign_in(role: cm_admin_role(LeaveType => %i[index show]))
+      catalyst_sign_in(role: catalyst_role(LeaveType => %i[index show]))
 
-      result = cm_admin_create(LeaveType, name: "Sabbatical", annual_quota: 3)
+      result = catalyst_create(LeaveType, name: "Sabbatical", annual_quota: 3)
 
       expect(result).to be_denied
       expect(result).not_to create_record(LeaveType)
@@ -61,28 +61,28 @@ RSpec.describe "cm-admin form helpers", type: :request do
 
     describe "strictness" do
       it "raises on an attribute that is not a form field of cm_new" do
-        expect { cm_admin_create(LeaveType, name: "x", status: "inactive") }.to raise_error(
-          ArgumentError, /\ALeaveType has no cm_admin form field on :new :status\. Declared: :annual_quota, :apply_before_days, .*:name\z/
+        expect { catalyst_create(LeaveType, name: "x", status: "inactive") }.to raise_error(
+          ArgumentError, /\ALeaveType has no catalyst form field on :new :status\. Declared: :annual_quota, :apply_before_days, .*:name\z/
         )
       end
 
       it "raises on an attribute that is not a field of the nested form" do
-        expect { cm_admin_create(Job, title: "x", job_questions: [{position: 1}]) }.to raise_error(
-          ArgumentError, "Job has no cm_admin form field in :job_questions on :new :position. Declared: :is_required, :question"
+        expect { catalyst_create(Job, title: "x", job_questions: [{position: 1}]) }.to raise_error(
+          ArgumentError, "Job has no catalyst form field in :job_questions on :new :position. Declared: :is_required, :question"
         )
       end
 
       it "accepts the fields of a form that declares them while it renders" do
         job = FactoryBot.create(:job, status: :open)
 
-        expect(cm_admin_create(JobApplication, job_id: job.id)).to create_record(JobApplication).with(job:)
+        expect(catalyst_create(JobApplication, job_id: job.id)).to create_record(JobApplication).with(job:)
       end
     end
   end
 
-  describe "cm_admin_update" do
+  describe "catalyst_update" do
     it "patches the record and returns it reloaded" do
-      result = cm_admin_update(leave_type, name: "Earned", annual_quota: 12)
+      result = catalyst_update(leave_type, name: "Earned", annual_quota: 12)
 
       expect(request.method).to eq("PATCH")
       expect(request.path).to eq("/cm_admin/leave_types/#{leave_type.id}")
@@ -91,7 +91,7 @@ RSpec.describe "cm-admin form helpers", type: :request do
     end
 
     it "reads the validation errors and leaves the record unchanged" do
-      result = cm_admin_update(leave_type, name: "")
+      result = catalyst_update(leave_type, name: "")
 
       expect(result).not_to succeed
       expect(result).to have_validation_error(:name, "can't be blank")
@@ -103,7 +103,7 @@ RSpec.describe "cm-admin form helpers", type: :request do
       kept = FactoryBot.create(:job_question, job:, question: "Old wording?")
       removed = FactoryBot.create(:job_question, job:)
 
-      result = cm_admin_update(job, job_questions: [{id: kept.id, question: "New wording?"}, {id: removed.id, _destroy: "1"}])
+      result = catalyst_update(job, job_questions: [{id: kept.id, question: "New wording?"}, {id: removed.id, _destroy: "1"}])
 
       expect(result).to succeed
       expect(job.job_questions.reload.pluck(:question)).to eq(["New wording?"])
@@ -112,25 +112,25 @@ RSpec.describe "cm-admin form helpers", type: :request do
     it "raises on a model without an edit action" do
       application = JobApplication.create!(job: FactoryBot.create(:job, status: :open), user:)
 
-      expect { cm_admin_update(application, {}) }.to raise_error(ArgumentError, /JobApplication has no cm_admin action :edit/)
+      expect { catalyst_update(application, {}) }.to raise_error(ArgumentError, /JobApplication has no catalyst action :edit/)
     end
 
     it "raises on an attribute that is not a form field of cm_edit" do
-      expect { cm_admin_update(leave_type, expiry_days: 3, status: "x") }.to raise_error(
-        ArgumentError, /LeaveType has no cm_admin form field on :edit :status\. Declared: /
+      expect { catalyst_update(leave_type, expiry_days: 3, status: "x") }.to raise_error(
+        ArgumentError, /LeaveType has no catalyst form field on :edit :status\. Declared: /
       )
     end
   end
 
   describe "create_record" do
     it "fails with the outcome when nothing was created" do
-      message = failure_message { expect(cm_admin_create(LeaveType, name: "")).to create_record(LeaveType) }
+      message = failure_message { expect(catalyst_create(LeaveType, name: "")).to create_record(LeaveType) }
 
       expect(message).to eq(%(expected a LeaveType to be created, but it failed with "Name can't be blank"))
     end
 
     it "fails with the attributes that differ" do
-      result = cm_admin_create(LeaveType, name: "Sabbatical", annual_quota: 3)
+      result = catalyst_create(LeaveType, name: "Sabbatical", annual_quota: 3)
 
       message = failure_message { expect(result).to create_record(LeaveType).with(name: "Sabbatical", annual_quota: 5) }
 
@@ -138,11 +138,11 @@ RSpec.describe "cm-admin form helpers", type: :request do
     end
 
     it "accepts matchers as attribute values" do
-      expect(cm_admin_create(LeaveType, name: "Sabbatical", annual_quota: 3)).to create_record(LeaveType).with(name: a_string_starting_with("Sab"))
+      expect(catalyst_create(LeaveType, name: "Sabbatical", annual_quota: 3)).to create_record(LeaveType).with(name: a_string_starting_with("Sab"))
     end
 
     it "fails negated when a record was created" do
-      result = cm_admin_create(LeaveType, name: "Sabbatical", annual_quota: 3)
+      result = catalyst_create(LeaveType, name: "Sabbatical", annual_quota: 3)
 
       expect(failure_message { expect(result).not_to create_record(LeaveType) })
         .to eq("expected no LeaveType to be created, but record #{result.record.id} was")
@@ -150,7 +150,7 @@ RSpec.describe "cm-admin form helpers", type: :request do
   end
 
   describe "have_validation_error" do
-    let(:result) { cm_admin_create(LeaveType, name: "", annual_quota: 3) }
+    let(:result) { catalyst_create(LeaveType, name: "", annual_quota: 3) }
 
     it "fails with the errors the form showed" do
       message = failure_message { expect(result).to have_validation_error(:annual_quota, "must be greater than 0") }
@@ -161,7 +161,7 @@ RSpec.describe "cm-admin form helpers", type: :request do
     end
 
     it "fails with the outcome when the form was saved" do
-      saved = cm_admin_create(LeaveType, name: "Sabbatical", annual_quota: 3)
+      saved = catalyst_create(LeaveType, name: "Sabbatical", annual_quota: 3)
 
       expect(failure_message { expect(saved).to have_validation_error(:name) })
         .to eq("expected a validation error on :name, but it was saved")
@@ -173,35 +173,35 @@ RSpec.describe "cm-admin form helpers", type: :request do
     end
 
     it "finds an error reported on an association by its foreign key field" do
-      invalid = cm_admin_create(DemoForm, name: "Wizard", age: 30)
+      invalid = catalyst_create(DemoForm, name: "Wizard", age: 30)
 
       expect(invalid).to have_validation_error(:user_id, "must exist")
     end
   end
 
-  describe "cm_admin_form" do
+  describe "catalyst_form" do
     it "opens the new form of a model" do
-      form = cm_admin_form(LeaveType, :new)
+      form = catalyst_form(LeaveType, :new)
 
       expect(request.path).to eq("/cm_admin/leave_types/new")
       expect(form).to have_form_field(:name).and have_form_field(:expiry_days)
     end
 
     it "opens the edit form of a record" do
-      form = cm_admin_form(leave_type)
+      form = catalyst_form(leave_type)
 
       expect(request.path).to eq("/cm_admin/leave_types/#{leave_type.id}/edit")
       expect(form).to have_form_field(:name)
     end
 
     it "does not match a field its display_if hides" do
-      expect(cm_admin_form(leave_type)).not_to have_form_field(:expiry_days)
+      expect(catalyst_form(leave_type)).not_to have_form_field(:expiry_days)
       compensatory = LeaveType.find_by(is_compensatory: true) || FactoryBot.create(:leave_type, :compensatory)
-      expect(cm_admin_form(compensatory)).to have_form_field(:expiry_days)
+      expect(catalyst_form(compensatory)).to have_form_field(:expiry_days)
     end
 
     it "matches disabled fields with disabled" do
-      form = cm_admin_form(leave_type)
+      form = catalyst_form(leave_type)
 
       expect(form).to have_form_field(:is_compensatory).disabled
       expect(form).not_to have_form_field(:name).disabled
@@ -209,7 +209,7 @@ RSpec.describe "cm-admin form helpers", type: :request do
 
     it "matches hidden fields with hidden only" do
       job = FactoryBot.create(:job, status: :open)
-      form = cm_admin_form(JobApplication, :new, params: {associated_class: "job", associated_id: job.id.to_s})
+      form = catalyst_form(JobApplication, :new, params: {associated_class: "job", associated_id: job.id.to_s})
 
       expect(form).to have_form_field(:job_id).hidden
       expect(form).not_to have_form_field(:job_id)
@@ -218,26 +218,26 @@ RSpec.describe "cm-admin form helpers", type: :request do
     end
 
     it "fails with the fields the form renders" do
-      message = failure_message { expect(cm_admin_form(leave_type)).to have_form_field(:expiry_days) }
+      message = failure_message { expect(catalyst_form(leave_type)).to have_form_field(:expiry_days) }
 
       expect(message).to start_with("expected the LeaveType edit form to have field :expiry_days, but it renders :name, :annual_quota")
     end
 
     it "fails negated" do
-      message = failure_message { expect(cm_admin_form(leave_type)).not_to have_form_field(:is_compensatory).disabled }
+      message = failure_message { expect(catalyst_form(leave_type)).not_to have_form_field(:is_compensatory).disabled }
 
       expect(message).to eq("expected the LeaveType edit form not to have disabled field :is_compensatory, but it does")
     end
 
     it "raises on a field the form does not declare" do
-      expect { expect(cm_admin_form(leave_type)).to have_form_field(:status) }.to raise_error(
-        ArgumentError, /LeaveType has no cm_admin form field on :edit :status/
+      expect { expect(catalyst_form(leave_type)).to have_form_field(:status) }.to raise_error(
+        ArgumentError, /LeaveType has no catalyst form field on :edit :status/
       )
     end
 
     it "raises for other actions" do
-      expect { cm_admin_form(leave_type, :show) }.to raise_error(
-        ArgumentError, "cm_admin_form opens the new and edit forms; use cm_admin_open for the form of action :show"
+      expect { catalyst_form(leave_type, :show) }.to raise_error(
+        ArgumentError, "catalyst_form opens the new and edit forms; use catalyst_open for the form of action :show"
       )
     end
   end

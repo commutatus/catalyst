@@ -1,4 +1,4 @@
-CmAdmin::Engine.routes.draw do
+Catalyst::Engine.routes.draw do
   controller "static" do
     get "/", action: "index"
     get "/access-denied", action: "error_403"
@@ -9,8 +9,8 @@ CmAdmin::Engine.routes.draw do
   end
 
   scope :webhooks do
-    post ":service/:event_id", to: CmAdmin::WebhookRouter, as: :webhook_event
-    post ":service", to: CmAdmin::WebhookRouter, as: :webhook
+    post ":service/:event_id", to: Catalyst::WebhookRouter, as: :webhook_event
+    post ":service", to: Catalyst::WebhookRouter, as: :webhook
   end
 
   scope :cm_api, as: :cm_api do
@@ -24,9 +24,9 @@ CmAdmin::Engine.routes.draw do
     get "/global_search", action: "search", as: "global_search"
   end
 
-  match "/mcp", to: "mcp#handle", via: %i[get post delete], as: :mcp if CmAdmin.config.mcp_enabled
+  match "/mcp", to: "mcp#handle", via: %i[get post delete], as: :mcp if Catalyst.config.mcp_enabled
 
-  if CmAdmin::Mcp::Oauth.enabled?
+  if Catalyst::Mcp::Oauth.enabled?
     get "/.well-known/oauth-protected-resource(/mcp)", to: "oauth_metadata#protected_resource",
       as: :oauth_protected_resource, format: false
     get "/.well-known/oauth-authorization-server", to: "oauth_metadata#authorization_server",
@@ -58,7 +58,7 @@ CmAdmin::Engine.routes.draw do
   get "fetch_options", to: "fetch_options#index", as: "fetch_options"
 
   # Defining action routes for each model
-  CmAdmin.config.cm_admin_models.each do |model|
+  Catalyst.config.catalyst_models.each do |model|
     scope model.route_key do
       send(:get, "ct_page_views", to: "#{model.singular_route_key}#list_ct_page_view",
         as: "ct_page_view_#{model.singular_route_key}")

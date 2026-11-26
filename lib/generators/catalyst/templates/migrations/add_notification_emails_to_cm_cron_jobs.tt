@@ -1,0 +1,5 @@
+class AddNotificationEmailsToCmCronJobs < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
+  def change
+    add_column :ct_cron_jobs, :notification_emails, :text
+  end
+end

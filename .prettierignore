@@ -14,4 +14,4 @@ tmp/
 *.yml
 *.yaml
 package-lock.json
-app/assets/stylesheets/cm_admin/dependency/
+app/assets/stylesheets/catalyst/dependency/

@@ -3,9 +3,9 @@
 module Users
   class SessionsController < Devise::SessionsController
     layout "cm_session"
-    helper CmAdmin::ViewHelpers
+    helper Catalyst::ViewHelpers
 
-    include CmAdmin::OtpSessions
+    include Catalyst::OtpSessions
 
     rate_limit to: 60, within: 1.minute
 
@@ -17,7 +17,7 @@ module Users
 
     def send_reset_password_email
       redirect_path = current_user.present? ? request.referer : new_user_session_path
-      result = CmAdmin::Auth::RequestPasswordReset.call(identifier: identifier_value)
+      result = Catalyst::Auth::RequestPasswordReset.call(identifier: identifier_value)
 
       case result[:reason]
       when :issued
@@ -33,7 +33,7 @@ module Users
     end
 
     def update_password
-      result = CmAdmin::Auth::ChangePassword.call(
+      result = Catalyst::Auth::ChangePassword.call(
         user: current_user,
         current_password: params[:current_password],
         password: params[:password],
@@ -61,7 +61,7 @@ module Users
         <p>This link will expire in <strong>30 minutes</strong> for your security.</p>
         <p>If you didn't request this change, you can safely ignore this email — your password will remain the same.</p>
       HTML
-      CmAdmin.send_email(
+      Catalyst.send_email(
         to: user.email,
         subject: "Reset your password",
         body:

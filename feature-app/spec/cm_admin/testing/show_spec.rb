@@ -1,7 +1,7 @@
 require "rails_helper"
 
-RSpec.describe "cm_admin_show", type: :request do
-  let!(:user) { cm_admin_sign_in }
+RSpec.describe "catalyst_show", type: :request do
+  let!(:user) { catalyst_sign_in }
   let(:leave_type) { FactoryBot.create(:leave_type, name: "Casual", annual_quota: 12) }
 
   def failure_message
@@ -12,7 +12,7 @@ RSpec.describe "cm_admin_show", type: :request do
   end
 
   it "opens the record's show page" do
-    show = cm_admin_show(leave_type)
+    show = catalyst_show(leave_type)
 
     expect(request.path).to eq("/cm_admin/leave_types/#{leave_type.id}")
     expect(show.response).to have_http_status(:ok)
@@ -24,31 +24,31 @@ RSpec.describe "cm_admin_show", type: :request do
       <div class="card-info" data-ct-field-name="name"><p class="card-info__description">Casual</p></div>
       <div class="col" data-ct-field-name="status" data-ct-field-type="single_select"><select></select></div>
     HTML
-    show = CmAdmin::Testing::ShowPage.new(CmAdmin::Model.find_by(name: "LeaveType"), leave_type, Struct.new(:body).new(body))
+    show = Catalyst::Testing::ShowPage.new(Catalyst::Model.find_by(name: "LeaveType"), leave_type, Struct.new(:body).new(body))
 
     expect(show.field_names).to eq(["name"])
   end
 
   it "opens a tab" do
-    cm_admin_show(user, tab: :user_tokens)
+    catalyst_show(user, tab: :user_tokens)
 
     expect(request.path).to eq("/cm_admin/users/#{user.id}/user_tokens")
   end
 
   it "opens the page as the user given in as:" do
-    viewer = FactoryBot.create(:user, cm_role: cm_admin_role(LeaveType => %i[index]))
+    viewer = FactoryBot.create(:user, cm_role: catalyst_role(LeaveType => %i[index]))
 
-    expect(cm_admin_show(leave_type, as: viewer)).to be_denied
+    expect(catalyst_show(leave_type, as: viewer)).to be_denied
   end
 
   it "raises on a tab the model does not declare" do
-    expect { cm_admin_show(user, tab: :payments) }.to raise_error(
-      ArgumentError, "User has no cm_admin tab :payments. Declared: :employee_leave_balances, :show, :user_tokens"
+    expect { catalyst_show(user, tab: :payments) }.to raise_error(
+      ArgumentError, "User has no catalyst tab :payments. Declared: :employee_leave_balances, :show, :user_tokens"
     )
   end
 
   describe "have_field" do
-    let(:show) { cm_admin_show(leave_type) }
+    let(:show) { catalyst_show(leave_type) }
 
     it "matches a shown field, optionally with its value" do
       expect(show).to have_field(:name)
@@ -58,7 +58,7 @@ RSpec.describe "cm_admin_show", type: :request do
 
     it "does not match a field its display_if hides" do
       expect(show).not_to have_field(:maximum_carry_forward_quota)
-      expect(cm_admin_show(FactoryBot.create(:leave_type, :carry_forward))).to have_field(:maximum_carry_forward_quota).with_value("5")
+      expect(catalyst_show(FactoryBot.create(:leave_type, :carry_forward))).to have_field(:maximum_carry_forward_quota).with_value("5")
     end
 
     it "fails with the value shown" do
@@ -81,38 +81,38 @@ RSpec.describe "cm_admin_show", type: :request do
 
     it "raises on a field the show page does not declare" do
       expect { expect(show).to have_field(:total) }.to raise_error(
-        ArgumentError, /LeaveType has no cm_admin show field :total\. Declared: .*:name.*:status/
+        ArgumentError, /LeaveType has no catalyst show field :total\. Declared: .*:name.*:status/
       )
     end
   end
 
   describe "have_tab" do
     it "matches the tabs shown for the record" do
-      expect(cm_admin_show(user)).to have_tab(:user_tokens).and have_tab(:employee_leave_balances).and have_tab(:show)
+      expect(catalyst_show(user)).to have_tab(:user_tokens).and have_tab(:employee_leave_balances).and have_tab(:show)
     end
 
     it "does not match a tab its display_if hides" do
       inactive = FactoryBot.create(:demo_form, is_active: false, user:)
 
-      expect(cm_admin_show(inactive)).not_to have_tab(:constant_maps)
+      expect(catalyst_show(inactive)).not_to have_tab(:constant_maps)
     end
 
     it "fails with the tabs shown" do
       inactive = FactoryBot.create(:demo_form, is_active: false, user:)
 
-      message = failure_message { expect(cm_admin_show(inactive)).to have_tab(:constant_maps) }
+      message = failure_message { expect(catalyst_show(inactive)).to have_tab(:constant_maps) }
 
       expect(message).to eq("expected the DemoForm page to have tab :constant_maps, but it has :show")
     end
 
     it "fails negated" do
-      message = failure_message { expect(cm_admin_show(user)).not_to have_tab(:user_tokens) }
+      message = failure_message { expect(catalyst_show(user)).not_to have_tab(:user_tokens) }
 
       expect(message).to eq("expected the User page not to have tab :user_tokens, but it does")
     end
 
     it "raises on an undeclared tab" do
-      expect { expect(cm_admin_show(user)).to have_tab(:payments) }.to raise_error(ArgumentError, /User has no cm_admin tab :payments/)
+      expect { expect(catalyst_show(user)).to have_tab(:payments) }.to raise_error(ArgumentError, /User has no catalyst tab :payments/)
     end
   end
 
@@ -121,7 +121,7 @@ RSpec.describe "cm_admin_show", type: :request do
     let(:calendar_year) { Constant.find_or_create_by!(name: Date.current.year.to_s, constant_type: :calendar_year) }
     let!(:balance) { FactoryBot.create(:employee_leave_balance, user: employee, leave_type:, calendar_year:, total_credited: 20) }
     let!(:other_balance) { FactoryBot.create(:employee_leave_balance, user:, leave_type:, calendar_year:, total_credited: 5) }
-    let(:tab) { cm_admin_show(employee, tab: :employee_leave_balances) }
+    let(:tab) { catalyst_show(employee, tab: :employee_leave_balances) }
 
     it "lists the associated records" do
       expect(tab).to list_records(balance)
@@ -141,7 +141,7 @@ RSpec.describe "cm_admin_show", type: :request do
 
     it "raises on a column the tab does not declare" do
       expect { expect(tab).to have_column(:secret) }.to raise_error(
-        ArgumentError, /User has no cm_admin employee_leave_balances column :secret\. Declared: /
+        ArgumentError, /User has no catalyst employee_leave_balances column :secret\. Declared: /
       )
     end
   end

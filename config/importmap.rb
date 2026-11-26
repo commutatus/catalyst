@@ -1,5 +1,5 @@
-pin "cm_admin/application"
-pin "cm_admin/custom"
+pin "catalyst/application"
+pin "catalyst/custom"
 pin "jquery", to: "https://ga.jspm.io/npm:jquery@3.6.0/dist/jquery.js", preload: true
 # Bootstrap 6 ships ESM only; the bundle includes its Floating UI and Vanilla Calendar Pro peer dependencies.
 pin "bootstrap", to: "bootstrap.bundle.min.js", preload: true # 6.0.0-alpha.1
@@ -20,6 +20,6 @@ pin "echarts", to: "echarts.min.js", preload: false # 6.0.0, loaded on demand by
 pin "turndown", to: "https://ga.jspm.io/npm:turndown@7.2.5/lib/turndown.browser.es.js"
 pin "@joplin/turndown-plugin-gfm", to: "https://ga.jspm.io/npm:@joplin/turndown-plugin-gfm@1.0.71/lib/turndown-plugin-gfm.cjs.js"
 
-pin_all_from CmAdmin::Engine.root.join("app/assets/javascripts/cm_admin/modules"), under: "cm_admin/modules"
-pin_all_from CmAdmin::Engine.root.join("app/assets/javascripts/cm_admin/controllers"), under: "cm_admin/controllers"
-pin_all_from CmAdmin::Engine.root.join("app/assets/javascripts/cm_admin/utils"), under: "cm_admin/utils"
+pin_all_from Catalyst::Engine.root.join("app/assets/javascripts/catalyst/modules"), under: "catalyst/modules"
+pin_all_from Catalyst::Engine.root.join("app/assets/javascripts/catalyst/controllers"), under: "catalyst/controllers"
+pin_all_from Catalyst::Engine.root.join("app/assets/javascripts/catalyst/utils"), under: "catalyst/utils"

@@ -1,7 +1,7 @@
 require "rails_helper"
 require "tmpdir"
 
-RSpec.describe CmAdmin::MigrationChecker do
+RSpec.describe Catalyst::MigrationChecker do
   describe ".pending_migrations" do
     let(:migrate_dir) { Dir.mktmpdir }
 
@@ -46,7 +46,7 @@ RSpec.describe CmAdmin::MigrationChecker do
       it "reports a template whose columns are missing" do
         allow(ActiveRecord::Base.connection).to receive(:column_exists?).and_call_original
         allow(ActiveRecord::Base.connection).to receive(:column_exists?)
-          .with("cm_webhook_events", "recipient_type").and_return(false)
+          .with("ct_webhook_events", "recipient_type").and_return(false)
 
         expect(described_class.pending_migrations(migrate_dir: migrate_dir))
           .to include("add_recipient_to_cm_webhook_events")
@@ -137,7 +137,7 @@ RSpec.describe CmAdmin::MigrationChecker do
       allow(described_class).to receive(:pending_migrations).and_return(["create_otp_requests"])
 
       expect { described_class.check_pending_migrations! }
-        .to output(/- create_otp_requests.*rails cm_admin:install_migrations/m).to_stdout
+        .to output(/- create_otp_requests.*rails catalyst:install_migrations/m).to_stdout
     end
 
     it "stays silent outside development" do

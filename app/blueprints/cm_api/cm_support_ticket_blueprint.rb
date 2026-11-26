@@ -31,7 +31,7 @@ module Blueprints
         end
 
         field :project_key do |_ticket|
-          CmAdmin.bridge_project_key
+          Catalyst.bridge_project_key
         end
       end
     end

@@ -1,10 +1,10 @@
 require "rails_helper"
 
-RSpec.describe CtBotMessage, type: :model do
+RSpec.describe Catalyst::BotMessage, type: :model do
   let(:conversation) { FactoryBot.create(:ct_bot_conversation) }
 
   before do
-    allow(CtBotReplyJob).to receive(:perform_later)
+    allow(Catalyst::BotReplyJob).to receive(:perform_later)
   end
 
   describe "validations" do
@@ -44,7 +44,7 @@ RSpec.describe CtBotMessage, type: :model do
 
     it "rejects files larger than the size limit" do
       message = FactoryBot.build(:ct_bot_message, :from_user, ct_bot_conversation: conversation, content: nil)
-      message.attachments.attach(io: StringIO.new("x" * (CtBotMessage::MAX_FILE_SIZE + 1)),
+      message.attachments.attach(io: StringIO.new("x" * (Catalyst::BotMessage::MAX_FILE_SIZE + 1)),
         filename: "too_big.txt", content_type: "text/plain")
 
       expect(message).not_to be_valid
@@ -114,13 +114,13 @@ RSpec.describe CtBotMessage, type: :model do
     it "enqueues the reply job for a user message" do
       FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
 
-      expect(CtBotReplyJob).to have_received(:perform_later).with(conversation.id)
+      expect(Catalyst::BotReplyJob).to have_received(:perform_later).with(conversation.id)
     end
 
     it "does not request a reply for an assistant message" do
       FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
 
-      expect(CtBotReplyJob).not_to have_received(:perform_later)
+      expect(Catalyst::BotReplyJob).not_to have_received(:perform_later)
     end
 
     it "closes open question artifacts when a user message is created" do
@@ -139,8 +139,8 @@ RSpec.describe CtBotMessage, type: :model do
       let!(:read_message) { FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation) }
 
       it "returns only unread messages" do
-        expect(CtBotMessage.unread).to include(unread_message)
-        expect(CtBotMessage.unread).not_to include(read_message)
+        expect(Catalyst::BotMessage.unread).to include(unread_message)
+        expect(Catalyst::BotMessage.unread).not_to include(read_message)
       end
     end
 
@@ -155,8 +155,8 @@ RSpec.describe CtBotMessage, type: :model do
       it "returns only messages from the current user's conversations" do
         allow(Current).to receive(:user).and_return(current_user)
 
-        expect(CtBotMessage.only_current_user).to include(own_message)
-        expect(CtBotMessage.only_current_user).not_to include(other_message)
+        expect(Catalyst::BotMessage.only_current_user).to include(own_message)
+        expect(Catalyst::BotMessage.only_current_user).not_to include(other_message)
       end
     end
   end
@@ -174,9 +174,9 @@ RSpec.describe CtBotMessage, type: :model do
   describe "#refresh_total_cost!" do
     it "sums the message usage ledger and refreshes the conversation total" do
       message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
-      RubyLlmUsage.create!(message:, operation: "chat", provider: "openrouter", model: "test",
+      Catalyst::RubyLlmUsage.create!(message:, operation: "chat", provider: "openrouter", model: "test",
         status: "succeeded", total_cost: 1.5)
-      RubyLlmUsage.create!(message:, operation: "chat", provider: "openrouter", model: "test",
+      Catalyst::RubyLlmUsage.create!(message:, operation: "chat", provider: "openrouter", model: "test",
         status: "succeeded", total_cost: 0.5)
 
       expect(message.reload.total_cost_cents).to eq(200)

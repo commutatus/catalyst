@@ -1,18 +1,18 @@
 ---
 title: "Configuration"
 sidebar_label: ⚙️ Configuration
-description: "Every CmAdmin.configure option \u2014 layout, models, auth, email, MCP, CSS and pagination."
+description: "Every Catalyst.configure option \u2014 layout, models, auth, email, MCP, CSS and pagination."
 sidebar_position: 1
 doc_type: reference
 ---
 
 # Configuration
 
-All cm-admin global settings live in the initializer file (`config/initializers/cm_admin.rb` by default) and are exposed through the `CmAdmin.configure` block. The block is applied once every app initializer has run, so the file can have any name and the models it references can rely on your other initializers (Devise, constants, etc.). Changes to the block need a server restart, but model references in it are refreshed on every code reload in development.
+All Catalyst global settings live in the initializer file (`config/initializers/catalyst.rb` by default) and are exposed through the `Catalyst.configure` block. The block is applied once every app initializer has run, so the file can have any name and the models it references can rely on your other initializers (Devise, constants, etc.). Changes to the block need a server restart, but model references in it are refreshed on every code reload in development.
 
 ```ruby
-# config/initializers/cm_admin.rb
-CmAdmin.configure do |config|
+# config/initializers/catalyst.rb
+Catalyst.configure do |config|
   config.layout = 'admin'
   config.included_models = [User, Post]
   config.project_name = 'My App'
@@ -24,9 +24,9 @@ end
 
 | Option                                | Type                    | Default                                         | Description                                                                                                                                              |
 | ------------------------------------- | ----------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `layout`                              | `String`                | `'admin'`                                       | Name of the Rails layout used to render cm-admin pages.                                                                                                  |
-| `included_models`                     | `Array<Class>`          | `[]`                                            | Models registered with cm-admin (the ones that appear in the sidebar and routes).                                                                        |
-| `cm_admin_models`                     | `Array<CmAdmin::Model>` | `[]`                                            | Resolved `CmAdmin::Model` wrappers. Populated automatically — do not set manually.                                                                       |
+| `layout`                              | `String`                | `'admin'`                                       | Name of the Rails layout used to render Catalyst pages.                                                                                                  |
+| `included_models`                     | `Array<Class>`          | `[]`                                            | Models registered with Catalyst (the ones that appear in the sidebar and routes).                                                                        |
+| `catalyst_models`                     | `Array<Catalyst::Model>` | `[]`                                            | Resolved `Catalyst::Model` wrappers. Populated automatically — do not set manually.                                                                       |
 | `project_name`                        | `String`                | `''`                                            | Display name shown in the browser title and header.                                                                                                      |
 | `sidebar`                             | `Array`                 | `[]`                                            | Custom sidebar navigation entries. When empty, the sidebar is auto-generated from `included_models`.                                                     |
 | `auth_method`                         | `Symbol`                | `:otp`                                          | Authentication strategy. Valid values: `:otp`, `:password`, `:custom`.                                                                                   |
@@ -40,14 +40,14 @@ end
 | `display_datetime_format`             | `String`                | `'%b %-d, %Y, %-I:%M %p'`                       | `strftime` format date-time pickers show values in. See [Date Format](../fields/date-format.md).                                                         |
 | `global_search_models`                | `Array<Class>`          | `[]`                                            | Models searchable from the global search bar.                                                                                                            |
 | `enable_tracking`                     | `Boolean`               | `false`                                         | Enables Google Tag Manager / tracking snippets in the layout.                                                                                            |
-| `enable_email_logging`                | `Boolean`               | `false`                                         | Logs every `CmAdmin.send_email` delivery to the `cm_email_logs` table.                                                                                   |
+| `enable_email_logging`                | `Boolean`               | `false`                                         | Logs every `Catalyst.send_email` delivery to the `cm_email_logs` table.                                                                                   |
 | `enable_webhook_processing`           | `Boolean`               | `false`                                         | Logs incoming webhooks to `cm_webhook_events` and processes them asynchronously.                                                                         |
 | `email_template_settings`             | `Hash`                  | `{ show_copyright: true, footer_content: nil }` | Default email template options (copyright footer, custom footer content).                                                                                |
 | `mcp_enabled`                         | `Boolean`               | `false`                                         | Mounts the built-in MCP server endpoint at `<mount_path>/mcp`.                                                                                           |
 | `mcp_oauth_enabled`                   | `Boolean`               | `false`                                         | Lets MCP clients such as Claude sign in through OAuth instead of a PAT. Needs `mcp_enabled`.                                                             |
 | `mcp_oauth_client_metadata_documents` | `Boolean`               | `true`                                          | Lets OAuth clients identify themselves with a Client ID Metadata Document instead of registering.                                                        |
 | `mcp_system_prompt`                   | `String\|nil`           | `nil`                                           | Custom system prompt sent to MCP AI clients during the `initialize` handshake.                                                                           |
-| `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the cm-admin CSS bundle.                                                                                         |
+| `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the Catalyst CSS bundle.                                                                                         |
 | `stylesheet_import_paths`             | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
 | `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
 
@@ -55,7 +55,7 @@ end
 
 ### `layout`
 
-Name of the Rails layout used to render cm-admin pages. Defaults to `'admin'`.
+Name of the Rails layout used to render Catalyst pages. Defaults to `'admin'`.
 
 ```ruby
 config.layout = 'admin'
@@ -63,7 +63,7 @@ config.layout = 'admin'
 
 ### `project_name`
 
-Shown in the browser title and the cm-admin header. Commonly wired to your Rails project settings:
+Shown in the browser title and the Catalyst header. Commonly wired to your Rails project settings:
 
 ```ruby
 config.project_name = Rails.configuration.x.project_settings.name
@@ -71,7 +71,7 @@ config.project_name = Rails.configuration.x.project_settings.name
 
 ### `sidebar`
 
-When provided, replaces the auto-generated sidebar with custom navigation entries. When left empty (default), cm-admin builds the sidebar from `included_models`, filtered by the current user's policies.
+When provided, replaces the auto-generated sidebar with custom navigation entries. When left empty (default), Catalyst builds the sidebar from `included_models`, filtered by the current user's policies.
 
 ```ruby
 config.sidebar = [
@@ -92,17 +92,17 @@ config.display_role_on_sidebar = false
 
 ### `included_models`
 
-The list of ActiveRecord models that cm-admin should register. Each model must have a corresponding `CmAdmin::<Model>` concern with a `cm_admin` DSL block. Only models listed here appear in the sidebar, routes, and MCP tool discovery.
+The list of ActiveRecord models that Catalyst should register. Each model must have a corresponding `Catalyst::<Model>` concern with a `catalyst` DSL block. Only models listed here appear in the sidebar, routes, and MCP tool discovery.
 
 ```ruby
-config.included_models = [User, Post, CmRole, ApiToken]
+config.included_models = [User, Post, Catalyst::Role, ApiToken]
 ```
 
 > Generator-based features (scheduler, support tickets, etc.) will prompt you to add their models here.
 
-### `cm_admin_models`
+### `catalyst_models`
 
-This is a runtime-populated collection of `CmAdmin::Model` wrappers built from `included_models`. **Do not set this manually** — it is managed by cm-admin during boot.
+This is a runtime-populated collection of `Catalyst::Model` wrappers built from `included_models`. **Do not set this manually** — it is managed by Catalyst during boot.
 
 ### `global_search_models`
 
@@ -116,7 +116,7 @@ config.global_search_models = [User, Post]
 
 ### `auth_method`
 
-Controls which login flow cm-admin renders. Valid values are `:otp` (default), `:password`, and `:custom`. Setting an invalid value raises `ArgumentError`.
+Controls which login flow Catalyst renders. Valid values are `:otp` (default), `:password`, and `:custom`. Setting an invalid value raises `ArgumentError`.
 
 ```ruby
 config.auth_method = :password
@@ -132,7 +132,7 @@ See [OtpAndAuth](../access-control/authentication-otp.md) for the full setup gui
 
 ### `use_catalyst_otp`
 
-Opt-in flag that registers the gem's Devise strategy (`CmAdminAuthenticatable`) and model module. When `false` (default), the gem does not interfere with the host app's Devise setup. When `true`, the gem registers a Warden strategy and Devise module via `ActiveSupport::Reloader.to_prepare` so it runs after app initializers but before eager load.
+Opt-in flag that registers the gem's Devise strategy (`CatalystAuthenticatable`) and model module. When `false` (default), the gem does not interfere with the host app's Devise setup. When `true`, the gem registers a Warden strategy and Devise module via `ActiveSupport::Reloader.to_prepare` so it runs after app initializers but before eager load.
 
 ```ruby
 config.use_catalyst_otp = true
@@ -148,7 +148,7 @@ config.user_class = 'AdminUser'
 config.user_class = AdminUser
 ```
 
-This value is used by the default `user_lookup`, the support-ticket @mentions model, the history page (`whodunnit` resolution), and any other cm-admin feature that needs to talk to the user table. Changing it avoids hardcoded `::User` references.
+This value is used by the default `user_lookup`, the support-ticket @mentions model, the history page (`whodunnit` resolution), and any other Catalyst feature that needs to talk to the user table. Changing it avoids hardcoded `::User` references.
 
 ### `user_lookup`
 
@@ -170,20 +170,20 @@ Controls how OTP codes are delivered. Valid values: `:email` (default), `:phone`
 config.otp_delivery_channel = :phone_or_email
 ```
 
-- `:email` — sends OTP via email only (using `CmAdmin::DeliveryProviders::Email`).
+- `:email` — sends OTP via email only (using `Catalyst::DeliveryProviders::Email`).
 - `:phone` — sends OTP via the configured `otp_delivery_provider` only.
 - `:phone_or_email` — the login screen shows a toggle between phone and email login. A phone field (with country-code selector) is shown by default, with a "Use email instead" link to switch to an email field (and a "Use phone instead" link to switch back). OTP delivery follows the chosen identifier: phone numbers are sent via the phone provider only, emails via email only.
 
 ### `otp_delivery_provider`
 
-The provider used for phone-based OTP delivery. Accepts a Symbol (resolved to a class under `CmAdmin::DeliveryProviders`) or any object responding to `#deliver(user:, otp:, template:)`.
+The provider used for phone-based OTP delivery. Accepts a Symbol (resolved to a class under `Catalyst::DeliveryProviders`) or any object responding to `#deliver(user:, otp:, template:)`.
 
 ```ruby
 # Using the built-in Gupshup provider
 config.otp_delivery_provider = :gupshup
 ```
 
-The gem ships with `CmAdmin::DeliveryProviders::Gupshup` for WhatsApp OTP delivery. Gupshup credentials are read from `Rails.application.credentials[:gupshup]` and should include `:api_key`, `:source_number`, and `:templates` (a hash mapping template names to Gupshup template IDs).
+The gem ships with `Catalyst::DeliveryProviders::Gupshup` for WhatsApp OTP delivery. Gupshup credentials are read from `Rails.application.credentials[:gupshup]` and should include `:api_key`, `:source_number`, and `:templates` (a hash mapping template names to Gupshup template IDs).
 
 To use a custom provider, pass any object that responds to `#deliver`:
 
@@ -214,7 +214,7 @@ config.display_datetime_format = "%b %-d, %Y %I:%M %p"   # e.g. "Aug 6, 2026 02:
 
 ### `enable_email_logging`
 
-When `true`, every email sent via `CmAdmin.send_email` is recorded in the `cm_email_logs` table with delivery status, recipients, failure reasons, and record association. Disabled by default.
+When `true`, every email sent via `Catalyst.send_email` is recorded in the `ct_email_logs` table with delivery status, recipients, failure reasons, and record association. Disabled by default.
 
 ```ruby
 config.enable_email_logging = true
@@ -223,11 +223,11 @@ config.enable_email_logging = true
 To set up the required table:
 
 ```bash
-rails g cm_admin:add_email_logs
+rails g catalyst:add_email_logs
 rails db:migrate
 ```
 
-See [CmAdminEmail](../features/email.md) for the full email sending API.
+See [Email](../features/email.md) for the full email sending API.
 
 ### `email_template_settings`
 
@@ -240,13 +240,13 @@ config.email_template_settings = {
 }
 ```
 
-Both keys can be overridden on individual `CmAdmin.send_email` calls via the `email_template_settings:` argument.
+Both keys can be overridden on individual `Catalyst.send_email` calls via the `email_template_settings:` argument.
 
 ## Webhooks
 
 ### `enable_webhook_processing`
 
-When `true`, every webhook received by a `CmAdmin::WebhooksController` subclass is logged to the `cm_webhook_events` table and processed asynchronously. When `false` (default), requests are authenticated and processed but no event record is created.
+When `true`, every webhook received by a `Catalyst::WebhooksController` subclass is logged to the `ct_webhook_events` table and processed asynchronously. When `false` (default), requests are authenticated and processed but no event record is created.
 
 ```ruby
 config.enable_webhook_processing = true
@@ -258,7 +258,7 @@ See [Webhooks](../features/webhooks.md) for the full pipeline, including dedupli
 
 ### `enable_tracking`
 
-When `true`, cm-admin injects Google Tag Manager snippets into the layout head and body. Use this only in environments where GTM is configured.
+When `true`, Catalyst injects Google Tag Manager snippets into the layout head and body. Use this only in environments where GTM is configured.
 
 ```ruby
 config.enable_tracking = true
@@ -266,11 +266,11 @@ config.enable_tracking = true
 
 ## MCP Server
 
-cm-admin ships with a built-in [Model Context Protocol](https://modelcontextprotocol.io) server that exposes your admin-registered models to AI clients. See [McpServer](../features/mcp-server.md) for the full setup guide.
+Catalyst ships with a built-in [Model Context Protocol](https://modelcontextprotocol.io) server that exposes your admin-registered models to AI clients. See [McpServer](../features/mcp-server.md) for the full setup guide.
 
 ### `mcp_enabled`
 
-When `true`, the MCP Rack endpoint is mounted at `<cm_admin_engine_mount_path>/mcp` and models with `mcp_actions` in their DSL block become available as `list`/`show` tools. Defaults to `false`.
+When `true`, the MCP Rack endpoint is mounted at `<catalyst_engine_mount_path>/mcp` and models with `mcp_actions` in their DSL block become available as `list`/`show` tools. Defaults to `false`.
 
 ```ruby
 config.mcp_enabled = true
@@ -278,7 +278,7 @@ config.mcp_enabled = true
 
 ### `mcp_oauth_enabled`
 
-When `true` (and `mcp_enabled` is `true`), cm-admin serves the OAuth 2.1 endpoints that let MCP clients such as Claude connect by signing in through the browser. Run `rails generate cm_admin:add_mcp_oauth` first. See [Let clients sign in with OAuth](../features/mcp-server.md#6-optional-let-clients-sign-in-with-oauth). Defaults to `false`.
+When `true` (and `mcp_enabled` is `true`), Catalyst serves the OAuth 2.1 endpoints that let MCP clients such as Claude connect by signing in through the browser. Run `rails generate catalyst:add_mcp_oauth` first. See [Let clients sign in with OAuth](../features/mcp-server.md#6-optional-let-clients-sign-in-with-oauth). Defaults to `false`.
 
 ```ruby
 config.mcp_oauth_enabled = true
@@ -286,7 +286,7 @@ config.mcp_oauth_enabled = true
 
 ### `mcp_oauth_client_metadata_documents`
 
-When `true`, the OAuth server advertises Client ID Metadata Document (CIMD) support, so clients such as Claude use an `https` URL as their `client_id` instead of registering a new client on every connection. cm-admin fetches those documents directly, without a proxy. Set it to `false` if your servers can't make outbound `https` requests; clients then fall back to Dynamic Client Registration. See [Let clients sign in with OAuth](../features/mcp-server.md#6-optional-let-clients-sign-in-with-oauth). Defaults to `true`.
+When `true`, the OAuth server advertises Client ID Metadata Document (CIMD) support, so clients such as Claude use an `https` URL as their `client_id` instead of registering a new client on every connection. Catalyst fetches those documents directly, without a proxy. Set it to `false` if your servers can't make outbound `https` requests; clients then fall back to Dynamic Client Registration. See [Let clients sign in with OAuth](../features/mcp-server.md#6-optional-let-clients-sign-in-with-oauth). Defaults to `true`.
 
 ```ruby
 config.mcp_oauth_client_metadata_documents = false
@@ -317,13 +317,13 @@ When left `nil` (default), the server falls back to a generic one-line instructi
 
 ### `layout_css_files`
 
-Extra SCSS files from the host app (`app/assets/stylesheets/`) that should be compiled into the cm-admin CSS bundle. Each entry is a filename relative to `app/assets/stylesheets/`.
+Extra SCSS files from the host app (`app/assets/stylesheets/`) that should be compiled into the Catalyst CSS bundle. Each entry is a filename relative to `app/assets/stylesheets/`.
 
 ```ruby
 config.layout_css_files = ['application.scss', 'theme_overrides.scss']
 ```
 
-This is used by the cm-admin CSS bundler (`CmAdminCssBundler`) when building the Tailwind/Sass output. Each file is compiled to `app/assets/builds/<name>.css`.
+This is used by the Catalyst CSS bundler (`Catalyst::CssBundler`) when building the Tailwind/Sass output. Each file is compiled to `app/assets/builds/<name>.css`.
 
 ### `stylesheet_import_paths`
 
@@ -352,7 +352,7 @@ config.count_threshold = nil
 
 ### `fast_count`
 
-cm-admin adds `fast_count` to every ActiveRecord relation and model. It returns the PostgreSQL planner's row estimate from `EXPLAIN` without running the query, or `nil` when there is no estimate (for example on other databases). It ignores `count_threshold`, so apps can use it anywhere an approximate total is enough.
+Catalyst adds `fast_count` to every ActiveRecord relation and model. It returns the PostgreSQL planner's row estimate from `EXPLAIN` without running the query, or `nil` when there is no estimate (for example on other databases). It ignores `count_threshold`, so apps can use it anywhere an approximate total is enough.
 
 ```ruby
 Trip.fast_count                          # => 306_655 (estimate for the whole table)

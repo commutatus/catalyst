@@ -1,17 +1,17 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Authorization do
+RSpec.describe Catalyst::Authorization do
   describe ".authorize!" do
     let(:record) { FactoryBot.create(:demo_form) }
 
     it "raises when the model has no policy" do
-      hide_const("CmAdmin::DemoFormPolicy")
+      hide_const("Catalyst::DemoFormPolicy")
 
       expect { described_class.authorize!("DemoForm", record, :show, missing: :deny) }.to raise_error(Pundit::NotAuthorizedError)
     end
 
     it "skips the check for a model without a policy by default" do
-      hide_const("CmAdmin::DemoFormPolicy")
+      hide_const("Catalyst::DemoFormPolicy")
 
       expect { described_class.authorize!("DemoForm", record, :show) }.not_to raise_error
     end
@@ -24,7 +24,7 @@ RSpec.describe CmAdmin::Authorization do
     end
 
     it "returns no records when the model has no policy scope" do
-      hide_const("CmAdmin::DemoFormPolicyIndexScope")
+      hide_const("Catalyst::DemoFormPolicyIndexScope")
 
       expect(described_class.policy_scope("DemoForm", :index, missing: :none)).to be_empty
     end

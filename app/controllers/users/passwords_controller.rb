@@ -3,7 +3,7 @@
 module Users
   class PasswordsController < Devise::PasswordsController
     layout "cm_session"
-    helper CmAdmin::ViewHelpers
+    helper Catalyst::ViewHelpers
 
     rate_limit to: 60, within: 1.minute
 
@@ -15,7 +15,7 @@ module Users
     end
 
     def update
-      result = CmAdmin::Auth::ResetPassword.call(
+      result = Catalyst::Auth::ResetPassword.call(
         user: @resource,
         password: params[:password],
         password_confirmation: params[:password_confirmation]
@@ -35,7 +35,7 @@ module Users
     def validate_reset_password_token
       sign_out(current_user) if current_user.present?
 
-      result = CmAdmin::Auth::ValidatePasswordResetToken.call(token: params[:reset_password_token], resource_class:)
+      result = Catalyst::Auth::ValidatePasswordResetToken.call(token: params[:reset_password_token], resource_class:)
       if result[:success]
         @resource = result[:user]
       else

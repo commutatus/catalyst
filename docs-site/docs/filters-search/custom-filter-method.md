@@ -102,7 +102,7 @@ filter :company_size, :range, filter_with: :by_company_size
 
 ### Condition helpers
 
-These helpers are available on every ActiveRecord model through `CmAdmin::FilterConditions`. `table:` defaults to the model's own table.
+These helpers are available on every ActiveRecord model through `Catalyst::FilterConditions`. `table:` defaults to the model's own table.
 
 | Helper                                                              | Handles                                                                                                                                                         |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |

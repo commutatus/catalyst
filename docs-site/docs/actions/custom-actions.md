@@ -56,7 +56,7 @@ custom_action(name: nil, page_title: nil, page_description: nil, display_name: n
 | `error_message`       | Proc    | Lambda receiving the record and its errors; returns an alert Hash `{ header:, body:, icon: }`. |
 | `alert_type`          | Symbol  | Success alert style: `:flash` (default) or `:banner`.                                          |
 | `layout_type`         | String  | `cm_association_index` or `cm_association_show` for pages that list associated records.        |
-| `layout`              | String  | Layout used by `:page` actions. Defaults to `cm_admin`.                                        |
+| `layout`              | String  | Layout used by `:page` actions. Defaults to `catalyst`.                                        |
 | `partial`             | String  | Partial rendered by `:page` actions.                                                           |
 | `url_params`          | Hash    | Extra URL parameters added to the action link.                                                 |
 
@@ -222,10 +222,10 @@ end
 
 ### Observing action outcomes
 
-Each time a custom or bulk action's block runs, cm-admin publishes an `action.cm_admin` event through `ActiveSupport::Notifications`. Subscribe to it to log or measure actions; the [spec helpers](../getting-started/testing.md) use it to tell whether an action succeeded.
+Each time a custom or bulk action's block runs, Catalyst publishes an `action.catalyst` event through `ActiveSupport::Notifications`. Subscribe to it to log or measure actions; the [spec helpers](../getting-started/testing.md) use it to tell whether an action succeeded.
 
 ```ruby
-ActiveSupport::Notifications.subscribe("action.cm_admin") do |*, payload|
+ActiveSupport::Notifications.subscribe("action.catalyst") do |*, payload|
   Rails.logger.info("#{payload[:model]}##{payload[:action]} failed for #{payload[:failed_ids]}") if payload[:failed_ids].any?
 end
 ```

@@ -2,12 +2,12 @@ class User < ApplicationRecord
   has_paper_trail
 
   include Auth::User
-  include CmAdmin::User
+  include Catalyst::Admin::User
 
-  belongs_to :cm_role
-  has_many :otp_requests, dependent: :destroy
-  has_many :api_tokens, dependent: :destroy
-  has_many :user_pat_tokens, -> { where(token_type: :pat) }, class_name: "ApiToken", foreign_key: "user_id", dependent: :destroy, inverse_of: :user
+  belongs_to :cm_role, class_name: "Catalyst::Role"
+  has_many :otp_requests, dependent: :destroy, class_name: "Catalyst::OtpRequest"
+  has_many :api_tokens, dependent: :destroy, class_name: "Catalyst::ApiToken"
+  has_many :user_pat_tokens, -> { where(token_type: :pat) }, class_name: "Catalyst::ApiToken", foreign_key: "user_id", dependent: :destroy, inverse_of: :user
   has_many :leave_requests, dependent: :destroy
   has_many :employee_leave_balances, dependent: :destroy
   has_many :compensatory_leave_credits, dependent: :destroy
@@ -21,7 +21,7 @@ class User < ApplicationRecord
   # Example scopes for table widget
   scope :recent, -> { where("created_at >= ?", 30.days.ago) }
   scope :with_role, -> { joins(:cm_role) }
-  scope :admin_role, -> { joins(:cm_role).where(cm_roles: {name: "Admin"}) }
+  scope :admin_role, -> { joins(:cm_role).where(ct_roles: {name: "Admin"}) }
   scope :user_only, -> { where(id: Current.user&.id) }
 
   def full_name
@@ -68,7 +68,7 @@ class User < ApplicationRecord
 
   def send_user_invite
     update_columns(reset_password_token: Devise.friendly_token(20), reset_password_sent_at: Time.current)
-    button_link = if ::CmAdmin.config.auth_method == :password
+    button_link = if ::Catalyst.config.auth_method == :password
       "#{Rails.application.credentials[:be_url]}/users/password/edit?reset_password_token=#{reset_password_token}"
     else
       "#{Rails.application.credentials[:be_url]}/cm_admin/users/#{id}"
@@ -77,7 +77,7 @@ class User < ApplicationRecord
       <p>Hi,</p>
       <p>Feature App has invited you to collaborate with them on their Portal. Use the button below to get started:</p>
     HTML
-    CmAdmin.send_email(
+    Catalyst.send_email(
       to: email,
       subject: "Invitation to Feature App",
       body:,

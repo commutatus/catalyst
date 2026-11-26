@@ -48,7 +48,7 @@ jobs:
       - name: Compute beta version
         id: beta_version
         run: |
-          BASE_VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
+          BASE_VERSION=$(ruby -r './lib/catalyst/version.rb' -e 'puts Catalyst::VERSION')
 
           CLEAN_VERSION=$(echo "$BASE_VERSION" | sed 's/\.beta.*//')
 
@@ -62,13 +62,13 @@ jobs:
 
       - name: Update version.rb with beta version
         run: |
-          cat > lib/cm_admin/version.rb <<EOF
-          module CmAdmin
+          cat > lib/catalyst/version.rb <<EOF
+          module Catalyst
             VERSION = '${{ steps.beta_version.outputs.version }}'
           end
           EOF
           # Remove leading spaces introduced by heredoc indentation
-          sed -i 's/^          //' lib/cm_admin/version.rb
+          sed -i 's/^          //' lib/catalyst/version.rb
 
       - name: Remove lock on bundle
         run: bundle config set frozen false
@@ -78,13 +78,13 @@ jobs:
 
       - name: Commit beta version
         run: |
-          git add lib/cm_admin/version.rb Gemfile.lock
+          git add lib/catalyst/version.rb Gemfile.lock
           git commit -m "Bump to beta version ${{ steps.beta_version.outputs.version }}"
           git push origin beta
 
       - name: Build gem
         run: |
-          gem build cm_admin.gemspec
+          gem build catalyst.gemspec
           GEM_FILE=$(ls *.gem | tail -n 1)
           echo "GEM_FILE=$GEM_FILE" >> $GITHUB_ENV
 

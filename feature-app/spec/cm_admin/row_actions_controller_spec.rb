@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "DemoForm row actions", type: :request do
-  let(:user) { cm_admin_sign_in }
+  let(:user) { catalyst_sign_in }
   let!(:demo_form) { FactoryBot.create(:demo_form, :draft, name: "Draft Record", age: 25, user:) }
 
   def get_row_actions(id: demo_form.id, referrer: "/cm_admin/demo_forms")
@@ -9,7 +9,7 @@ RSpec.describe "DemoForm row actions", type: :request do
   end
 
   it "offers the actions the record's state and the user's permissions allow" do
-    viewer = FactoryBot.create(:user, cm_role: cm_admin_role(DemoForm => %i[index show approve]))
+    viewer = FactoryBot.create(:user, cm_role: catalyst_role(DemoForm => %i[index show approve]))
 
     expect(demo_form).to offer_action(:edit).and offer_action(:destroy).and offer_action(:approve)
     expect(demo_form).not_to offer_action(:archive)

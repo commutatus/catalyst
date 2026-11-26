@@ -206,7 +206,7 @@ RSpec.describe "Export Feature", type: :system do
 
   context "Export Success Banner" do
     describe "Banner display and navigation" do
-      it "displays export success banner with link to CtFileExport record" do
+      it "displays export success banner with link to Catalyst::FileExport record" do
         visit "/cm_admin/demo_forms"
         find(".export-container button").click
 
@@ -221,7 +221,7 @@ RSpec.describe "Export Feature", type: :system do
 
         expect(page).to have_link("View the File Export record.")
 
-        latest_export = CtFileExport.where(exported_by: user, associated_model_name: "DemoForm").order(created_at: :desc).first
+        latest_export = Catalyst::FileExport.where(exported_by: user, associated_model_name: "DemoForm").order(created_at: :desc).first
         click_link "View the File Export record."
 
         expect(page).to have_current_path("/cm_admin/ct_file_exports/#{latest_export.id}")
@@ -232,8 +232,8 @@ RSpec.describe "Export Feature", type: :system do
     end
   end
 
-  context "CtFileExport Management UI" do
-    describe "CtFileExport index page" do
+  context "Catalyst::FileExport Management UI" do
+    describe "Catalyst::FileExport index page" do
       it "displays the page title and basic structure" do
         visit "/cm_admin/ct_file_exports"
         expect(page).to have_content("File Exports")
@@ -339,7 +339,7 @@ RSpec.describe "Export Feature", type: :system do
           role = user.cm_role&.reload || FactoryBot.create(:cm_role, user: user)
           permission = role.cm_permissions.find_or_create_by(
             action_name: "index",
-            ar_model_name: "CtFileExport"
+            ar_model_name: "Catalyst::FileExport"
           )
           permission.update(scope_name: "only_current_user")
           visit "/cm_admin/ct_file_exports"
@@ -359,14 +359,14 @@ RSpec.describe "Export Feature", type: :system do
 
       describe "Empty and edge cases" do
         it "shows zero results message when no exports match" do
-          CtFileExport.destroy_all
+          Catalyst::FileExport.destroy_all
           visit "/cm_admin/ct_file_exports"
           expect(page).to have_content("0 file exports found")
         end
       end
     end
 
-    describe "CtFileExport show page" do
+    describe "Catalyst::FileExport show page" do
       it "displays the basic page structure" do
         visit "/cm_admin/ct_file_exports/#{queued_export.id}"
         expect(page).to have_content("Export Details")
@@ -404,7 +404,7 @@ RSpec.describe "Export Feature", type: :system do
 
   context "Export Form Submission" do
     describe "Basic export creation" do
-      it "creates a CtFileExport record and shows success flash" do
+      it "creates a Catalyst::FileExport record and shows success flash" do
         visit "/cm_admin/demo_forms"
         find(".export-container button").click
 
@@ -417,7 +417,7 @@ RSpec.describe "Export Feature", type: :system do
         expect(page).to have_content("Export Queued")
       end
 
-      it "increments the CtFileExport count after submission" do
+      it "increments the Catalyst::FileExport count after submission" do
         visit "/cm_admin/demo_forms"
         find(".export-container button").click
 
@@ -427,7 +427,7 @@ RSpec.describe "Export Feature", type: :system do
         end
 
         expect(page).to have_content("Export Queued")
-        expect(CtFileExport.where(exported_by: user, associated_model_name: "DemoForm").count).to be >= 1
+        expect(Catalyst::FileExport.where(exported_by: user, associated_model_name: "DemoForm").count).to be >= 1
       end
     end
   end
@@ -450,15 +450,15 @@ RSpec.describe "Export Feature", type: :system do
       end
       allow(Axlsx::Package).to receive(:new).and_return(double("Package", serialize: true))
 
-      allow_any_instance_of(CtFileExport).to receive(:export_file).and_return(
+      allow_any_instance_of(Catalyst::FileExport).to receive(:export_file).and_return(
         double("Attachment", attach: true, url: "http://fake-url.com/export.xlsx")
       )
 
-      allow(SendCmAdminEmailJob).to receive(:perform_later)
+      allow(Catalyst::SendEmailJob).to receive(:perform_later)
     end
 
     describe "Parameter validation and storage" do
-      it "creates CtFileExport with correct parameters when export is submitted" do
+      it "creates Catalyst::FileExport with correct parameters when export is submitted" do
         visit "/cm_admin/demo_forms"
         find(".export-container button").click
 
@@ -470,7 +470,7 @@ RSpec.describe "Export Feature", type: :system do
 
         expect(page).to have_content("Export Queued", wait: 10)
 
-        latest_export = CtFileExport.where(exported_by: user, associated_model_name: "DemoForm").order(created_at: :desc).first
+        latest_export = Catalyst::FileExport.where(exported_by: user, associated_model_name: "DemoForm").order(created_at: :desc).first
         expect(latest_export).not_to be_nil
         expect(latest_export.associated_model_name).to eq("DemoForm")
         expect(latest_export.exported_by).to eq(user)
@@ -494,7 +494,7 @@ RSpec.describe "Export Feature", type: :system do
         end
         expect(page).to have_content("Export Queued", wait: 10)
 
-        latest_export = CtFileExport.where(exported_by: user, associated_model_name: "DemoForm").order(created_at: :desc).first
+        latest_export = Catalyst::FileExport.where(exported_by: user, associated_model_name: "DemoForm").order(created_at: :desc).first
         expect(latest_export).not_to be_nil
         expect(latest_export).not_to eq(queued_export)
 
@@ -513,7 +513,7 @@ RSpec.describe "Export Feature", type: :system do
 
         expect(page).to have_content("Export Queued", wait: 10)
 
-        latest_export = CtFileExport.where(exported_by: user, associated_model_name: "DemoForm").order(created_at: :desc).first
+        latest_export = Catalyst::FileExport.where(exported_by: user, associated_model_name: "DemoForm").order(created_at: :desc).first
         expect(latest_export).not_to be_nil
         expect(latest_export.persisted?).to be true
 
@@ -533,7 +533,7 @@ RSpec.describe "Export Feature", type: :system do
           click_button "Export"
         end
 
-        latest_export = CtFileExport.where(exported_by: user, associated_model_name: "DemoForm").order(created_at: :desc).first
+        latest_export = Catalyst::FileExport.where(exported_by: user, associated_model_name: "DemoForm").order(created_at: :desc).first
 
         expect(latest_export).not_to be_nil
         expect(latest_export.persisted?).to be true
@@ -549,7 +549,7 @@ RSpec.describe "Export Feature", type: :system do
 
     describe "Error handling and failure scenarios" do
       it "handles export failure gracefully" do
-        allow(CtFileExport).to receive(:create!).and_raise(StandardError, "Database error")
+        allow(Catalyst::FileExport).to receive(:create!).and_raise(StandardError, "Database error")
 
         visit "/cm_admin/demo_forms"
         find(".export-container button").click
@@ -563,8 +563,8 @@ RSpec.describe "Export Feature", type: :system do
         expect(page).to have_content("There was an error creating your export request")
       end
 
-      it "does not queue job when CtFileExport creation fails" do
-        allow(CtFileExport).to receive(:create!).and_raise(StandardError, "Database error")
+      it "does not queue job when Catalyst::FileExport creation fails" do
+        allow(Catalyst::FileExport).to receive(:create!).and_raise(StandardError, "Database error")
 
         visit "/cm_admin/demo_forms"
         find(".export-container button").click

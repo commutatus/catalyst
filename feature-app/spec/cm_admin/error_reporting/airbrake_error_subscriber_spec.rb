@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::AirbrakeErrorSubscriber do
+RSpec.describe Catalyst::AirbrakeErrorSubscriber do
   def airbrake_subscribers
     Rails.error.instance_variable_get(:@subscribers).grep(described_class)
   end
@@ -8,10 +8,10 @@ RSpec.describe CmAdmin::AirbrakeErrorSubscriber do
   describe "#report" do
     let(:error) { StandardError.new("boom") }
 
-    it "forwards cm-admin errors to Airbrake with their context" do
+    it "forwards Catalyst errors to Airbrake with their context" do
       allow(Airbrake).to receive(:notify)
 
-      described_class.new.report(error, handled: true, severity: :warning, context: {params: {id: 1}}, source: "cm_admin")
+      described_class.new.report(error, handled: true, severity: :warning, context: {params: {id: 1}}, source: "catalyst")
 
       expect(Airbrake).to have_received(:notify).with(error, {params: {id: 1}})
     end
@@ -28,14 +28,14 @@ RSpec.describe CmAdmin::AirbrakeErrorSubscriber do
       allow(Airbrake).to receive(:notify)
 
       expect {
-        described_class.new.report(error, handled: true, severity: :warning, context: {}, source: "cm_admin", future: true)
+        described_class.new.report(error, handled: true, severity: :warning, context: {}, source: "catalyst", future: true)
       }.not_to raise_error
     end
 
     it "receives Rails.error reports end to end" do
       allow(Airbrake).to receive(:notify)
 
-      Rails.error.report(error, handled: true, source: "cm_admin", context: {model: "User"})
+      Rails.error.report(error, handled: true, source: "catalyst", context: {model: "User"})
 
       expect(Airbrake).to have_received(:notify).with(error, hash_including(model: "User")).once
     end

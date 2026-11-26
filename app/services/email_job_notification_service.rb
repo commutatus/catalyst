@@ -7,14 +7,14 @@ class EmailJobNotificationService
 
     send_failure_notification(email_log, recipients)
   rescue => e
-    CmAdmin.report_error(e, message: "Failed to send email job failure notification")
+    Catalyst.report_error(e, message: "Failed to send email job failure notification")
   end
 
   private
 
   def notification_recipients
-    CmPermission
-      .where(ar_model_name: "CmEmailLog", action_name: "receive_email_notifications")
+    Catalyst::Permission
+      .where(ar_model_name: "Catalyst::EmailLog", action_name: "receive_email_notifications")
       .joins(cm_role: :users)
       .pluck("users.email")
       .uniq
@@ -25,7 +25,7 @@ class EmailJobNotificationService
     email_log_url = build_email_log_url(email_log)
     module_name = email_log.module_name.presence || "Unknown Module"
 
-    CmAdmin.send_email(
+    Catalyst.send_email(
       to: recipients,
       subject: "#{EnvironmentHelper.env_prefix}⚠️ Email Delivery Failure Detected for #{module_name}",
       partial_file_path: "layouts/email_templates/email_job_alerts/failure_alert",
@@ -44,13 +44,13 @@ class EmailJobNotificationService
       notify_on_failure: false
     )
   rescue => e
-    CmAdmin.report_error(e, message: "Failed to send email job failure notification email")
+    Catalyst.report_error(e, message: "Failed to send email job failure notification email")
   end
 
   def build_email_log_url(email_log)
     base_url = Rails.application.credentials[:be_url].presence
     return unless base_url
 
-    "#{base_url}/cm_admin/cm_email_logs/#{email_log.id}"
+    "#{base_url}#{Catalyst::Engine.mount_path}/cm_email_logs/#{email_log.id}"
   end
 end

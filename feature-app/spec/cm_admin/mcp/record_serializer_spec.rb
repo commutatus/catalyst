@@ -1,9 +1,9 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Mcp::RecordSerializer do
+RSpec.describe Catalyst::Mcp::RecordSerializer do
   include McpHelpers
 
-  let(:cm_model) { CmAdmin::Mcp::Registry.find_model!("demo_form") }
+  let(:cm_model) { Catalyst::Mcp::Registry.find_model!("demo_form") }
   let(:demo_form) { FactoryBot.create(:demo_form, :with_currency, price: 12.5, budget_cents: 2500) }
 
   describe ".fields" do
@@ -12,8 +12,8 @@ RSpec.describe CmAdmin::Mcp::RecordSerializer do
     end
 
     it "adds the id when it is not a declared field" do
-      name_field = CmAdmin::Mcp::ToolSchema.action_fields(cm_model, :index).find { |field| field.field_name == :name }
-      allow(CmAdmin::Mcp::ToolSchema).to receive(:action_fields).and_return([name_field])
+      name_field = Catalyst::Mcp::ToolSchema.action_fields(cm_model, :index).find { |field| field.field_name == :name }
+      allow(Catalyst::Mcp::ToolSchema).to receive(:action_fields).and_return([name_field])
 
       expect(described_class.fields(demo_form, cm_model, :index)).to eq("name" => demo_form.name, "id" => demo_form.id)
     end

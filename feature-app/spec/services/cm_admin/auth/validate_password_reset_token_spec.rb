@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Auth::ValidatePasswordResetToken do
+RSpec.describe Catalyst::Auth::ValidatePasswordResetToken do
   let(:user) { FactoryBot.create(:user) }
 
   def call(token)

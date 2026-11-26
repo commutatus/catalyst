@@ -1,6 +1,6 @@
-- is_password_based = CmAdmin.config.auth_method == :password
+- is_password_based = Catalyst.config.auth_method == :password
 
-.cm-admin.auth-wrapper
+.catalyst.auth-wrapper
   .auth-card
     .auth-card__header
       - if Rails.configuration.x.project_settings.logo_url
@@ -11,7 +11,7 @@
           | Create a password for 
           strong
             | #{@email}
-    = render CmAdmin::UI::Alert::Component.new(header: "Password Requirements", type: :info, icon: "fa fa-circle-info", class: "custom-auth-alert", role: "note") do
+    = render Catalyst::UI::Alert::Component.new(header: "Password Requirements", type: :info, icon: "fa fa-circle-info", class: "custom-auth-alert", role: "note") do
       p To keep your account secure, your password must meet the following minimum requirements:
       ul
         li At least 8 characters long

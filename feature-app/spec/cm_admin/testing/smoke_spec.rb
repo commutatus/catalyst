@@ -1,9 +1,9 @@
 require "rails_helper"
 require_relative "../../support/sandboxed_example_groups"
 
-RSpec.describe CmAdmin::Testing::Smoke do
+RSpec.describe Catalyst::Testing::Smoke do
   def pages(model_name)
-    described_class.pages_for(CmAdmin::Model.find_by(name: model_name))
+    described_class.pages_for(Catalyst::Model.find_by(name: model_name))
   end
 
   def page(model_name, id)
@@ -49,7 +49,7 @@ RSpec.describe CmAdmin::Testing::Smoke do
   end
 
   it "lists the import form of importable models only" do
-    expect(page("CmRole", "CmRole#import").path).to eq("/cm_admin/cm_roles/import")
+    expect(page("Catalyst::Role", "Catalyst::Role#import").path).to eq("/cm_admin/cm_roles/import")
     expect(pages("DemoForm").map(&:id)).not_to include("DemoForm#import")
   end
 
@@ -70,17 +70,17 @@ RSpec.describe CmAdmin::Testing::Smoke do
   end
 end
 
-RSpec.describe "cm_admin pages render options", type: :request do
+RSpec.describe "catalyst pages render options", type: :request do
   include SandboxedExampleGroups
 
   def example_ids(**options)
-    group = sandboxed_group { it_behaves_like "cm_admin pages render", **options }
+    group = sandboxed_group { it_behaves_like "catalyst pages render", **options }
     group.descendant_filtered_examples.map { |example| example.description.delete_prefix("renders ") }
   end
 
   it "only: keeps the named models and pages" do
-    expect(example_ids(only: ["CmRole#import", "LeaveType"])).to contain_exactly(
-      "CmRole#import", "LeaveType#index", "LeaveType#new", "LeaveType#show", "LeaveType#edit", "LeaveType#history"
+    expect(example_ids(only: ["Catalyst::Role#import", "LeaveType"])).to contain_exactly(
+      "Catalyst::Role#import", "LeaveType#index", "LeaveType#new", "LeaveType#show", "LeaveType#edit", "LeaveType#history"
     )
   end
 

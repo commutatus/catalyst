@@ -122,7 +122,7 @@ column :applicant, custom_method: :user_full_name
 column :amount, field_type: :custom, helper_method: :format_currency
 ```
 
-```ruby title="app/helpers/cm_admin/custom_helper.rb"
+```ruby title="app/helpers/catalyst/custom_helper.rb"
 def format_currency(record, field_name)
   number_to_currency(record.send(field_name))
 end

@@ -1,9 +1,9 @@
 require "rails_helper"
-require "cm_admin/upgrade"
+require "catalyst/upgrade"
 require "rake"
 
 RSpec.describe "catalyst:upgrade codemod" do
-  describe CmAdmin::Upgrade::Rewriter do
+  describe Catalyst::Upgrade::Rewriter do
     subject(:rewriter) { described_class.new(host_concerns: %w[CmAdmin::BlogPost CmAdmin::Billing CmAdmin::Billing::Invoice]) }
 
     def rewrite(content, path: "app/models/thing.rb", admin_concern: false)
@@ -62,8 +62,24 @@ RSpec.describe "catalyst:upgrade codemod" do
         )
       end
 
-      it "leaves names that only start with a cm-admin name alone" do
-        expect(rewrite("CmRoleReport\nMyCmRole\nCmAdminAuthenticatable\n")).to eq("CmRoleReport\nMyCmRole\nCmAdminAuthenticatable\n")
+      it "leaves names that only start with a Catalyst name alone" do
+        expect(rewrite("CmRoleReport\nMyCmRole\nCmAdminReport\n")).to eq("CmRoleReport\nMyCmRole\nCmAdminReport\n")
+      end
+
+      it "renames the Devise module, the email job and the renamed methods" do
+        source = %(devise :database_authenticatable, :cm_admin_authenticatable\nDevise::Strategies::CmAdminAuthenticatable\nSendCmAdminEmailJob.perform_later\n)
+
+        expect(rewrite(source)).to eq(
+          %(devise :database_authenticatable, :catalyst_authenticatable\nDevise::Strategies::CatalystAuthenticatable\nCatalyst::SendEmailJob.perform_later\n)
+        )
+      end
+
+      it "renames methods renamed in Catalyst 10" do
+        source = %(Catalyst.config.cm_admin_models\nCatalyst::Mailer.cm_admin_mail(to: x)\ncm_recognize_path(:show)\napp.deprecators[:cm_admin]\n)
+
+        expect(rewrite(source)).to eq(
+          %(Catalyst.config.catalyst_models\nCatalyst::Mailer.send_email(to: x)\ncatalyst_recognize_path(:show)\napp.deprecators[:catalyst]\n)
+        )
       end
 
       it "renames plain names only where Ruby sees a top-level constant" do
@@ -184,6 +200,25 @@ end
 ")
       end
 
+      it "renames engine table names in SQL strings and where hashes, but not associations or URLs" do
+        source = <<~RUBY
+          scope :admins, -> { joins(:cm_role).where(cm_roles: {name: "Admin"}) }
+          def by_role = joins(:cm_role).group("cm_roles.name")
+          def raw = execute("SELECT * FROM cm_permissions JOIN cm_roles ON cm_roles.id = cm_role_id")
+          def roles = cm_roles.where(active: true)
+          def url = "/cm_admin/cm_roles/1"
+        RUBY
+
+        expect(rewrite(source)).to eq(<<~RUBY)
+          scope :admins, -> { joins(:cm_role).where(ct_roles: {name: "Admin"}) }
+          def by_role = joins(:cm_role).group("ct_roles.name")
+          def raw = execute("SELECT * FROM ct_permissions JOIN ct_roles ON ct_roles.id = cm_role_id")
+          def roles = cm_roles.where(active: true)
+          def url = "/cm_admin/cm_roles/1"
+        RUBY
+        expect(rewriter.bare_table_names(%(truncate("cm_roles")\nlink("/cm_admin/cm_roles")\n))).to eq([[1, "cm_roles"]])
+      end
+
       it "renames a host override of an engine model" do
         expect(rewrite("class ApiToken < ApplicationRecord\nend\n")).to eq("class Catalyst::ApiToken < ApplicationRecord\nend\n")
       end
@@ -248,6 +283,16 @@ end
           .to eq(%(- x = ::Catalyst::OtpRequest.count + Catalyst::ApiToken.count\np Translation saved\n))
         expect(rewrite("//= link_tree ../images/cm_admin\n//= link cm_admin/custom.css\n", path: "app/assets/config/manifest.js"))
           .to eq("//= link_tree ../images/catalyst\n//= link catalyst/custom.css\n")
+      end
+
+      it "renames the engine's stylesheet, root CSS class, JS config and DOM event" do
+        expect(rewrite(%(= stylesheet_link_tag 'cm_admin/cm_admin', media: 'all'\n.cm-admin.auth-wrapper\n.cm-admin-static\n), path: "app/views/layouts/a.html.slim"))
+          .to eq(%(= stylesheet_link_tag 'catalyst/application', media: 'all'\n.catalyst.auth-wrapper\n.catalyst-static\n))
+        expect(rewrite(".cm-admin .btn, .cm-admin-card { color: red; }\n", path: "app/assets/stylesheets/a.scss"))
+          .to eq(".catalyst .btn, .cm-admin-card { color: red; }\n")
+        expect(rewrite(%(window.cmAdminConfig.mountPath\ndocument.addEventListener("Catalyst:view-changed", f)\n), path: "app/javascript/a.js"))
+          .to eq(%(window.catalystConfig.mountPath\ndocument.addEventListener("catalyst:view-changed", f)\n))
+        expect(rewrite("//= link cm_admin/cm_admin.css\n", path: "app/assets/config/manifest.js")).to eq("//= link catalyst/application.css\n")
       end
 
       it "renames the top-level cm_admin key in locale files" do
@@ -332,7 +377,7 @@ end
     end
   end
 
-  describe CmAdmin::Upgrade::Runner do
+  describe Catalyst::Upgrade::Runner do
     around do |example|
       Dir.mktmpdir do |dir|
         @root = Pathname(dir)
@@ -357,7 +402,7 @@ end
       write("config/initializers/cm_admin.rb", "CmAdmin.configure do |config|\n  config.included_models = [BlogPost, CmRole]\nend\n")
       write(".github/workflows/ci.yml", "run: bin/rails cm_admin:verify\n")
       write("app/models/user.rb", "class User < ApplicationRecord\n  has_many :api_tokens,\n    dependent: :destroy\nend\n")
-      write("Gemfile", "gem \"cm-admin\"\n")
+      write("Gemfile", "gem \"Catalyst\"\n")
     end
 
     it "plans the moves and edits without writing anything" do
@@ -371,7 +416,7 @@ end
         "config/initializers/cm_admin.rb -> config/initializers/catalyst.rb",
         ".github/workflows/ci.yml:1 runs a cm_admin: rake task",
         "app/models/user.rb:2 association :api_tokens continues on the next line",
-        "Gemfile:1 still installs cm-admin"
+        "Gemfile:1 still installs Catalyst"
       )
       expect(@root.join("app/models/concerns/cm_admin/blog_post.rb")).to exist
     end
@@ -403,6 +448,7 @@ end
     end
 
     it "upgrades a copy of the feature app into code that still parses" do
+      @root.children.each(&:rmtree)
       FileUtils.cp_r(%w[app config lib db].map { |dir| Rails.root.join(dir) }, @root)
       FileUtils.rm_rf(@root.join("app/assets/builds"))
 
@@ -444,8 +490,10 @@ end
       expect(@root.join("config/initializers/cm_admin.rb")).to exist
     end
 
-    it "refuses to apply before the Catalyst engine is installed" do
-      expect { run_task("APPLY" => "1") }.to raise_error(SystemExit).and output(/not installed yet/).to_stderr
+    it "refuses to apply with uncommitted changes" do
+      system("git", "-C", @root.to_s, "init", "-q", exception: true)
+
+      expect { run_task("APPLY" => "1") }.to raise_error(SystemExit).and output(/Commit or stash/).to_stderr
       expect(@root.join("config/initializers/cm_admin.rb")).to exist
     end
   end

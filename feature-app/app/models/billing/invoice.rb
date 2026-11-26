@@ -2,7 +2,7 @@ module Billing
   class Invoice < ApplicationRecord
     has_paper_trail
 
-    include CmAdmin::Billing::Invoice
+    include Catalyst::Admin::Billing::Invoice
 
     enum :status, {draft: 0, sent: 1, paid: 2}
 

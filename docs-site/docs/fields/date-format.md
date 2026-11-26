@@ -1,18 +1,18 @@
 ---
 title: Date Format
 sidebar_label: 📅 Date Format
-description: Set how dates and date-times are shown in date pickers across cm-admin.
+description: Set how dates and date-times are shown in date pickers across Catalyst.
 sidebar_position: 7
 ---
 
 # Date Format
 
-Set how the date and date-time pickers across cm-admin show their values. Formats are Ruby [`strftime`](https://ruby-doc.org/3.4/Time.html#method-i-strftime) strings — the same notation used for the `format:` option on columns and fields — and default to `Dec 13, 2026` / `Dec 13, 2026, 2:29 PM` style output.
+Set how the date and date-time pickers across Catalyst show their values. Formats are Ruby [`strftime`](https://ruby-doc.org/3.4/Time.html#method-i-strftime) strings — the same notation used for the `format:` option on columns and fields — and default to `Dec 13, 2026` / `Dec 13, 2026, 2:29 PM` style output.
 
 ## Quick example
 
-```ruby title="config/initializers/cm_admin.rb"
-CmAdmin.configure do |config|
+```ruby title="config/initializers/catalyst.rb"
+Catalyst.configure do |config|
   config.display_date_format = "%d/%m/%Y"                # 06/08/2026
   config.display_datetime_format = "%b %-d, %Y %I:%M %p" # Aug 6, 2026 02:30 PM
 end
@@ -46,7 +46,7 @@ Date-time pickers always offer a 12-hour time control with an AM/PM toggle; use 
 
 The `-` and `_` flags work on the numeric directives (`%-d` → `6`, `%_d` → ` 6`). Typed values are read back with the same format; ISO values (`2026-08-06`) are always accepted too.
 
-The formats are exposed to JavaScript as `window.cmAdminConfig.displayDateFormat` and `window.cmAdminConfig.displayDateTimeFormat`. They only change what the picker shows: forms still submit ISO values (see below).
+The formats are exposed to JavaScript as `window.catalystConfig.displayDateFormat` and `window.catalystConfig.displayDateTimeFormat`. They only change what the picker shows: forms still submit ISO values (see below).
 
 ## Submitted values
 
@@ -92,7 +92,7 @@ wrapper.addEventListener("change", (event) => {
 });
 ```
 
-The event fires once per committed value — on each pick for date and date-time fields, and when the calendar closes for date range filters — and does not re-fire when the same value is picked again. This is the mechanism cm-admin's own date filters use: their hidden input carries the `change` listener that submits the filter.
+The event fires once per committed value — on each pick for date and date-time fields, and when the calendar closes for date range filters — and does not re-fire when the same value is picked again. This is the mechanism Catalyst's own date filters use: their hidden input carries the `change` listener that submits the filter.
 
 ## Recipes
 

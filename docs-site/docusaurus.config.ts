@@ -22,7 +22,7 @@ const config: Config = {
   baseUrl: "/",
 
   organizationName: "commutatus",
-  projectName: "cm-admin",
+  projectName: "Catalyst",
   deploymentBranch: "main",
   trailingSlash: false,
 
@@ -83,7 +83,7 @@ const config: Config = {
       {
         title: "CM Admin (Catalyst)",
         description:
-          "Ruby on Rails admin panel gem. These docs also ship inside the gem: run `bundle show cm-admin` and read `docs-site/docs/` for docs matching the installed version.",
+          "Ruby on Rails admin panel gem. These docs also ship inside the gem: run `bundle show Catalyst` and read `docs-site/docs/` for docs matching the installed version.",
         generateMarkdownFiles: true
       }
     ]

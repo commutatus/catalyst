@@ -19,7 +19,7 @@ RSpec.describe "MCP output schemas" do
   end
 
   def output_schema(cm_model, action)
-    json(mcp_tool(cm_model.singular_route_key, action).output_schema.to_h)
+    json(mcp_tool(cm_model.mcp_name, action).output_schema.to_h)
   end
 
   def populated_traits(model)
@@ -33,14 +33,14 @@ RSpec.describe "MCP output schemas" do
     record.reload
   end
 
-  CmAdmin::Mcp::Registry.mcp_models.each do |cm_model|
+  Catalyst::Mcp::Registry.mcp_models.each do |cm_model|
     describe cm_model.name do
       let(:model) { cm_model.name.constantize }
       let(:records) { [FactoryBot.create(cm_model.singular_route_key.to_sym, *populated_traits(model)), sparse_record(cm_model, model)] }
 
       it "matches the list output schema for populated and nil-heavy records" do
         schema = output_schema(cm_model, "list")
-        rows = records.map { |record| CmAdmin::Mcp::RecordSerializer.fields(record, cm_model, :index) }
+        rows = records.map { |record| Catalyst::Mcp::RecordSerializer.fields(record, cm_model, :index) }
         response = {data: rows, pagination: {current_page: 1, per_page: 20, total_count: rows.size, total_pages: 1, has_more: false}}
 
         expect(schema_errors(schema, response)).to be_empty
@@ -51,7 +51,7 @@ RSpec.describe "MCP output schemas" do
         schema = output_schema(cm_model, "get")
 
         records.each do |record|
-          response = CmAdmin::Mcp::RecordSerializer.show(record, cm_model)
+          response = Catalyst::Mcp::RecordSerializer.show(record, cm_model)
 
           expect(schema_errors(schema, response)).to be_empty
           expect(undeclared_keys(schema, response)).to be_empty
@@ -85,14 +85,14 @@ RSpec.describe "MCP output schemas" do
     end
 
     it "matches the list_models output schema" do
-      schema, response = global_output(CmAdmin::Mcp::Tools::Global::ListModelsTool)
+      schema, response = global_output(Catalyst::Mcp::Tools::Global::ListModelsTool)
 
       expect(schema_errors(schema, response)).to be_empty
     end
 
     it "matches the fetch_options output schema" do
       allow(::Current).to receive(:user).and_return(FactoryBot.build(:user, cm_role: FactoryBot.build(:cm_role)))
-      schema, response = global_output(CmAdmin::Mcp::Tools::Global::FetchOptionsTool, helper_method: "select_options_for_demo_form_status")
+      schema, response = global_output(Catalyst::Mcp::Tools::Global::FetchOptionsTool, helper_method: "select_options_for_demo_form_status")
 
       expect(response["options"]).not_to be_empty
       expect(schema_errors(schema, response)).to be_empty
@@ -100,11 +100,11 @@ RSpec.describe "MCP output schemas" do
   end
 
   describe "DemoForm populated record" do
-    let(:cm_model) { CmAdmin::Mcp::Registry.find_model!("demo_form") }
+    let(:cm_model) { Catalyst::Mcp::Registry.find_model!("demo_form") }
     let(:record) { FactoryBot.create(:demo_form, *populated_traits(DemoForm)) }
 
     it "serializes attachments as URLs" do
-      show = json(CmAdmin::Mcp::RecordSerializer.show(record, cm_model))
+      show = json(Catalyst::Mcp::RecordSerializer.show(record, cm_model))
 
       expect(show).to include("image" => start_with("https://www.example.com"), "documents" => be_a(String))
     end

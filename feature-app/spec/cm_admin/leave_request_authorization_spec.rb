@@ -2,15 +2,15 @@ require "rails_helper"
 
 RSpec.describe "LeaveRequest authorization", type: :request do
   context "when the role has no permissions" do
-    it_behaves_like "cm_admin access", LeaveRequest, allowed: []
+    it_behaves_like "catalyst access", LeaveRequest, allowed: []
   end
 
   context "when the role manages leave requests but cannot approve them" do
-    it_behaves_like "cm_admin access", LeaveRequest, allowed: %i[index show new edit destroy cancel]
+    it_behaves_like "catalyst access", LeaveRequest, allowed: %i[index show new edit destroy cancel]
   end
 
   context "when the role has every permission" do
-    it_behaves_like "cm_admin access", LeaveRequest, allowed: :all
+    it_behaves_like "catalyst access", LeaveRequest, allowed: :all
   end
 end
 
@@ -18,9 +18,9 @@ RSpec.describe "LeaveRequest policy scopes", type: :request do
   let(:monday) { Date.current.next_occurring(:monday) }
 
   let(:managed_actions) { %i[index show new edit destroy cancel] }
-  let!(:admin_role) { cm_admin_role(LeaveRequest => managed_actions) }
-  let!(:employee_role) { cm_admin_role(LeaveRequest => managed_actions.index_with(:user_only)) }
-  let!(:no_access_role) { cm_admin_role }
+  let!(:admin_role) { catalyst_role(LeaveRequest => managed_actions) }
+  let!(:employee_role) { catalyst_role(LeaveRequest => managed_actions.index_with(:user_only)) }
+  let!(:no_access_role) { catalyst_role }
 
   let!(:admin_user) { FactoryBot.create(:user, cm_role: admin_role) }
   let!(:employee) { FactoryBot.create(:user, cm_role: employee_role) }
@@ -56,10 +56,10 @@ RSpec.describe "LeaveRequest policy scopes", type: :request do
   end
 
   describe "scoped permission enforcement (user_only)" do
-    before { cm_admin_sign_in(employee) }
+    before { catalyst_sign_in(employee) }
 
     it "lists only the employee's own leave requests on index" do
-      expect(cm_admin_index(LeaveRequest)).to list_records(own_request)
+      expect(catalyst_index(LeaveRequest)).to list_records(own_request)
     end
 
     it "allows show and edit on the employee's own record" do
@@ -68,8 +68,8 @@ RSpec.describe "LeaveRequest policy scopes", type: :request do
     end
 
     it "does not expose another user's record on show or edit" do
-      expect(cm_admin_access(other_request, :show)).to eq(:not_found)
-      expect(cm_admin_access(other_request, :edit)).to eq(:not_found)
+      expect(catalyst_access(other_request, :show)).to eq(:not_found)
+      expect(catalyst_access(other_request, :edit)).to eq(:not_found)
     end
 
     it "does not offer actions on another user's record" do
@@ -78,7 +78,7 @@ RSpec.describe "LeaveRequest policy scopes", type: :request do
     end
 
     it "does not update another user's record" do
-      patch cm_admin_path(LeaveRequest, :update, other_request), params: {leave_request: {reason: "Changed by out-of-scope user"}}
+      patch catalyst_path(LeaveRequest, :update, other_request), params: {leave_request: {reason: "Changed by out-of-scope user"}}
 
       expect(response).to have_http_status(:not_found)
 
@@ -87,26 +87,26 @@ RSpec.describe "LeaveRequest policy scopes", type: :request do
 
     it "does not move an in-scope record outside the scope via update" do
       expect {
-        patch cm_admin_path(LeaveRequest, :update, own_request), params: {leave_request: {user_id: other_user.id}}
+        patch catalyst_path(LeaveRequest, :update, own_request), params: {leave_request: {user_id: other_user.id}}
       }.not_to change { own_request.reload.user_id }
     end
 
     it "does not move an in-scope record out of scope by nulling the scoped attribute" do
       expect {
-        patch cm_admin_path(LeaveRequest, :update, own_request), params: {leave_request: {user_id: nil}}
+        patch catalyst_path(LeaveRequest, :update, own_request), params: {leave_request: {user_id: nil}}
       }.not_to change { own_request.reload.user_id }
     end
 
     it "does not destroy another user's record" do
       expect {
-        delete cm_admin_path(LeaveRequest, :destroy, other_request)
+        delete catalyst_path(LeaveRequest, :destroy, other_request)
 
         expect(response).to have_http_status(:not_found)
       }.not_to change(LeaveRequest, :count)
     end
 
     it "does not run member custom actions on another user's record" do
-      result = cm_admin_run(other_request, :cancel)
+      result = catalyst_run(other_request, :cancel)
 
       expect(result).not_to succeed
       expect(response).to have_http_status(:not_found)
@@ -120,25 +120,25 @@ RSpec.describe "LeaveRequest policy scopes", type: :request do
       )
 
       expect {
-        post cm_admin_path(LeaveRequest, :create), params: {leave_request: leave_params}
+        post catalyst_path(LeaveRequest, :create), params: {leave_request: leave_params}
       }.not_to change(LeaveRequest, :count)
     end
 
     it "allows the employee to manage their own record" do
-      patch cm_admin_path(LeaveRequest, :update, own_request), params: {leave_request: {reason: "Updated my own request"}}
+      patch catalyst_path(LeaveRequest, :update, own_request), params: {leave_request: {reason: "Updated my own request"}}
 
       expect(response).to have_http_status(:found)
       expect(own_request.reload.reason).to eq("Updated my own request")
     end
 
     it "allows the employee to run custom actions on their own record" do
-      expect(cm_admin_run(own_request, :cancel)).to succeed
+      expect(catalyst_run(own_request, :cancel)).to succeed
       expect(own_request.reload.status).to eq("cancelled")
     end
   end
 
   describe "non-verifiable scope enforcement (approved_or_availed)" do
-    let!(:scoped_role) { cm_admin_role(LeaveRequest => %i[index show new edit destroy].index_with(:approved_or_availed)) }
+    let!(:scoped_role) { catalyst_role(LeaveRequest => %i[index show new edit destroy].index_with(:approved_or_availed)) }
     let!(:scoped_user) { FactoryBot.create(:user, cm_role: scoped_role) }
     let!(:scoped_balance) do
       calendar_years.map do |calendar_year|
@@ -150,23 +150,23 @@ RSpec.describe "LeaveRequest policy scopes", type: :request do
         start_date: monday + 6.weeks, end_date: monday + 6.weeks)
     end
 
-    before { cm_admin_sign_in(scoped_user) }
+    before { catalyst_sign_in(scoped_user) }
 
     it "allows an update that keeps the request in scope" do
-      patch cm_admin_path(LeaveRequest, :update, scoped_request), params: {leave_request: {reason: "Updated while approved"}}
+      patch catalyst_path(LeaveRequest, :update, scoped_request), params: {leave_request: {reason: "Updated while approved"}}
 
       expect(scoped_request.reload.reason).to eq("Updated while approved")
     end
 
     it "allows a status change that stays in scope" do
-      patch cm_admin_path(LeaveRequest, :update, scoped_request), params: {leave_request: {status: "availed"}}
+      patch catalyst_path(LeaveRequest, :update, scoped_request), params: {leave_request: {status: "availed"}}
 
       expect(scoped_request.reload.status).to eq("availed")
     end
 
     it "rejects a status change that moves the request out of scope" do
       expect {
-        patch cm_admin_path(LeaveRequest, :update, scoped_request), params: {leave_request: {status: "pending"}}
+        patch catalyst_path(LeaveRequest, :update, scoped_request), params: {leave_request: {status: "pending"}}
       }.not_to change { scoped_request.reload.status }
     end
 
@@ -177,29 +177,29 @@ RSpec.describe "LeaveRequest policy scopes", type: :request do
       )
 
       expect {
-        post cm_admin_path(LeaveRequest, :create), params: {leave_request: leave_params}
+        post catalyst_path(LeaveRequest, :create), params: {leave_request: leave_params}
       }.not_to change(LeaveRequest, :count)
     end
   end
 
   describe "full access (scope: all)" do
-    before { cm_admin_sign_in(admin_user) }
+    before { catalyst_sign_in(admin_user) }
 
     it "updates another user's record" do
-      patch cm_admin_path(LeaveRequest, :update, other_request), params: {leave_request: {reason: "Updated by admin"}}
+      patch catalyst_path(LeaveRequest, :update, other_request), params: {leave_request: {reason: "Updated by admin"}}
 
       expect(response).to have_http_status(:found)
       expect(other_request.reload.reason).to eq("Updated by admin")
     end
 
     it "runs member custom actions on another user's record" do
-      expect(cm_admin_run(other_request, :cancel)).to succeed
+      expect(catalyst_run(other_request, :cancel)).to succeed
       expect(other_request.reload.status).to eq("cancelled")
     end
 
     it "destroys another user's record" do
       expect {
-        delete cm_admin_path(LeaveRequest, :destroy, other_request)
+        delete catalyst_path(LeaveRequest, :destroy, other_request)
       }.to change(LeaveRequest, :count).by(-1)
     end
   end

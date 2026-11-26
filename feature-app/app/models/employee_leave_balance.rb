@@ -1,7 +1,7 @@
 class EmployeeLeaveBalance < ApplicationRecord
   has_paper_trail
 
-  include CmAdmin::EmployeeLeaveBalance
+  include Catalyst::Admin::EmployeeLeaveBalance
 
   belongs_to :user
   belongs_to :leave_type

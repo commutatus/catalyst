@@ -12,7 +12,7 @@ RSpec.describe "Estimated count on index pages", type: :system do
 
   before do
     login_as(user)
-    allow(CmAdmin.config).to receive(:count_threshold).and_return(5)
+    allow(Catalyst.config).to receive(:count_threshold).and_return(5)
   end
 
   context "when the planner estimate meets the threshold" do
@@ -63,7 +63,7 @@ RSpec.describe "Estimated count on index pages", type: :system do
 
   context "when count_threshold is disabled" do
     before do
-      allow(CmAdmin.config).to receive(:count_threshold).and_return(nil)
+      allow(Catalyst.config).to receive(:count_threshold).and_return(nil)
     end
 
     it "never asks for an estimate and shows the exact count" do

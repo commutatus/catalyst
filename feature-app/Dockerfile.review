@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Image for PR review apps of feature-app/ (see fly.review.toml).
-# The build context is the repo root so feature-app's `gem 'cm-admin', path: '../'` uses this checkout:
+# The build context is the repo root so feature-app's `gem 'catalyst', path: '../'` uses this checkout:
 #   docker build -f feature-app/Dockerfile.review .
 
 ARG RUBY_VERSION=3.4.2
@@ -34,7 +34,7 @@ RUN cp config/database.review.yml config/database.yml
 RUN bundle install && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git
 
-# Also runs cm_admin:scss:build, which needs npm in the repo root.
+# Also runs catalyst:scss:build, which needs npm in the repo root.
 RUN SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile && \
     rm -rf /app/node_modules tmp/cache
 

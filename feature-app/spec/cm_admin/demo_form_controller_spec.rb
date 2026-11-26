@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "DemoForm pages", type: :request do
-  let!(:user) { cm_admin_sign_in }
+  let!(:user) { catalyst_sign_in }
   let!(:demo_forms) do
     %w[Alpha Bravo Charlie Delta Echo].map { |prefix| FactoryBot.create(:demo_form, name: "#{prefix} Record") }
   end
@@ -9,14 +9,14 @@ RSpec.describe "DemoForm pages", type: :request do
 
   describe "index" do
     it "lists the demo forms" do
-      index = cm_admin_index(DemoForm)
+      index = catalyst_index(DemoForm)
 
       expect(index.response).to have_http_status(:ok)
       expect(index).to include_records(demo_forms)
     end
 
     it "filters them by search" do
-      expect(cm_admin_index(DemoForm, search: demo_form.name)).to list_records(demo_form)
+      expect(catalyst_index(DemoForm, search: demo_form.name)).to list_records(demo_form)
     end
   end
 
@@ -24,16 +24,16 @@ RSpec.describe "DemoForm pages", type: :request do
     it "creates a demo form and redirects to it" do
       attributes = FactoryBot.attributes_for(:demo_form, user_id: user.id).slice(:name, :age, :status, :user_id)
 
-      result = cm_admin_create(DemoForm, attributes)
+      result = catalyst_create(DemoForm, attributes)
 
       expect(result).to create_record(DemoForm).with(name: attributes[:name], age: attributes[:age], user:)
-      expect(result.response).to redirect_to(cm_admin_path(DemoForm, :show, result.record))
+      expect(result.response).to redirect_to(catalyst_path(DemoForm, :show, result.record))
     end
   end
 
   describe "update" do
     it "updates the demo form" do
-      result = cm_admin_update(demo_form, name: "New Name")
+      result = catalyst_update(demo_form, name: "New Name")
 
       expect(result).to succeed
       expect(result.response).to have_http_status(:found)
@@ -43,7 +43,7 @@ RSpec.describe "DemoForm pages", type: :request do
 
   describe "show" do
     it "shows the demo form" do
-      show = cm_admin_show(demo_form)
+      show = catalyst_show(demo_form)
 
       expect(show.response).to have_http_status(:ok)
       expect(show).to have_field(:name).with_value(demo_form.name)
@@ -52,7 +52,7 @@ RSpec.describe "DemoForm pages", type: :request do
 
   describe "destroy" do
     it "deletes the demo form" do
-      delete cm_admin_path(DemoForm, :destroy, demo_form)
+      delete catalyst_path(DemoForm, :destroy, demo_form)
 
       expect(response).to have_http_status(:found)
       expect(DemoForm.exists?(demo_form.id)).to be(false)

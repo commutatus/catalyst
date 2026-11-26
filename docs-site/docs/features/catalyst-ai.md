@@ -13,15 +13,15 @@ Catalyst AI (CT Bot) is an opt-in chat assistant inside the admin panel. It answ
 - **Streaming replies** over ActionCable
 - **Clarifying questions** — the assistant asks before guessing, on a card the user answers
 - **Confirmed writes** — tools that change data never run until the user confirms
-- **Per-role opt-in** — the `is_catalyst_ai_enabled` flag on `CmRole`
+- **Per-role opt-in** — the `is_catalyst_ai_enabled` flag on `Catalyst::Role`
 - **Cost tracking** — every LLM call recorded with tokens, cost and raw payload
 - **Permission-scoped answers** — the same Pundit scopes as the web UI, for the asking user
 
 ## Quick example
 
 ```bash
-rails generate cm_admin:add_bot_conversations
-rails generate cm_admin:add_bot_transcriptions
+rails generate catalyst:add_bot_conversations
+rails generate catalyst:add_bot_transcriptions
 rails db:migrate
 ```
 
@@ -37,8 +37,8 @@ Then register the models, declare `mcp_actions` on the models it may query and e
 ### 1. Generate and run the migrations
 
 ```bash
-rails generate cm_admin:add_bot_conversations
-rails generate cm_admin:add_bot_transcriptions
+rails generate catalyst:add_bot_conversations
+rails generate catalyst:add_bot_transcriptions
 rails db:migrate
 ```
 
@@ -47,7 +47,7 @@ rails db:migrate
 (`ruby_llm_models`, `ruby_llm_tool_calls`, `ruby_llm_usages`,
 `ruby_llm_queued_messages`, `ruby_llm_mcp_credentials`, `ruby_llm_chat_files`,
 `ruby_llm_batches`, `ruby_llm_provider_files`), and adds
-`is_catalyst_ai_enabled` to `cm_roles`. `add_bot_transcriptions` (added in
+`is_catalyst_ai_enabled` to `ct_roles`. `add_bot_transcriptions` (added in
 v8.4.1) creates `ct_bot_transcriptions` for voice input. See the generator
 reference for
 [Add Bot Conversations](../reference/generators.md#add-bot-conversations-generator)
@@ -55,7 +55,7 @@ and [Add Bot Transcriptions](../reference/generators.md#add-bot-transcriptions-g
 
 **Already running Catalyst AI from an earlier version?** Don't rerun
 `add_bot_conversations` — run
-`rails generate cm_admin:add_ruby_llm_persistence && rails db:migrate`
+`rails generate catalyst:add_ruby_llm_persistence && rails db:migrate`
 instead. It adds the same `ruby_llm_*` tables, converts
 `ct_bot_messages.role` to a string, backfills the default bot model and
 links existing conversations to it, and renames message attachments from
@@ -66,8 +66,8 @@ or association accordingly. See
 ### 2. Register the models
 
 ```ruby
-# config/initializers/zcm_admin.rb
-config.included_models = [..., CtBotConversation, CtBotMessage, CtBotTranscription, RubyLlmUsage]
+# config/initializers/catalyst.rb
+config.included_models = [..., Catalyst::BotConversation, Catalyst::BotMessage, Catalyst::BotTranscription, RubyLlmUsage]
 ```
 
 ### 3. Add your OpenRouter API key
@@ -83,7 +83,7 @@ catalyst_ai:
 
 ### 4. Configure ActionCable
 
-Replies stream over `CmAdmin::CtBotChannel`. Make sure `config/cable.yml`
+Replies stream over `Catalyst::CtBotChannel`. Make sure `config/cable.yml`
 exists — Redis is recommended outside development:
 
 ```yaml
@@ -94,7 +94,7 @@ production:
 
 ### 5. Enable the assistant on roles
 
-Edit each `CmRole` in the admin panel and switch on **Catalyst AI**. The
+Edit each `Catalyst::Role` in the admin panel and switch on **Catalyst AI**. The
 widget renders only for users whose role has the flag — and the chat
 endpoints return `404` without it.
 
@@ -105,7 +105,7 @@ mechanism as the external [MCP Server](./mcp-server.md)):
 
 ```ruby
 class Article < ApplicationRecord
-  cm_admin do
+  catalyst do
     mcp_actions
   end
 end
@@ -119,8 +119,8 @@ Models without `mcp_actions` are invisible to the assistant.
 explain your data model and business semantics:
 
 ```ruby
-# config/initializers/zcm_admin.rb
-CmAdmin.configure do |config|
+# config/initializers/catalyst.rb
+Catalyst.configure do |config|
   config.mcp_system_prompt = <<~PROMPT
     You are the Acme Platform admin assistant.
     - `assignee` is the current owner of a work item.
@@ -131,40 +131,40 @@ end
 
 ## How it works
 
-1. The widget renders in `layouts/cm_admin` when
+1. The widget renders in `layouts/catalyst` when
    `Current.user.cm_role.catalyst_ai_enabled?`. It opens on the user's most
    recent conversation (or a fresh one) inside a lazy turbo frame.
-2. Sending a message creates a `CtBotMessage` (`role: :user`), which triggers
-   `request_reply`: open artifacts are closed and `CtBotReplyJob` is enqueued
+2. Sending a message creates a `Catalyst::BotMessage` (`role: :user`), which triggers
+   `request_reply`: open artifacts are closed and `Catalyst::BotReplyJob` is enqueued
    for the conversation. If the conversation still has a live run claim
    (`running?`, backed by `claim_token`/`claimed_until`), the job retries
-   after `CtBotReplyJob::RUN_WAIT` (15s) instead of starting a second run —
+   after `Catalyst::BotReplyJob::RUN_WAIT` (15s) instead of starting a second run —
    the new message is included when the reply continues. Input queued while a
    run is in flight lives in `ruby_llm_queued_messages`; the agent's
    `around_join` hook joins those records as normal `success`/`read` user
    messages.
-3. The job hands the conversation to `CmAdmin::CtBotReplyService`.
-   `CtBotAgent.find(conversation.id)` returns the `acts_as_chat` record with
+3. The job hands the conversation to `Catalyst::CtBotReplyService`.
+   `Catalyst::BotAgent.find(conversation.id)` returns the `acts_as_chat` record with
    the agent's configuration applied — a `ruby_llm` agent connected
-   in-process to `CmAdmin::Mcp::Server` — so message history, pending tool
+   in-process to `Catalyst::Mcp::Server` — so message history, pending tool
    calls and usage are read from the `ct_bot_*`/`ruby_llm_*` tables rather
    than replayed by hand. `Current.user` is set to the conversation owner, so
-   every MCP tool call is scoped by `CmAdmin::<Model>PolicyIndexScope` for
+   every MCP tool call is scoped by `Catalyst::<Model>PolicyIndexScope` for
    that user. Leftover pending questions (e.g. a confirmation card the user
    never answered) are declined, then `chat.complete` continues the run.
 4. Streamed chunks carry the persisted assistant record (`chunk.message`);
    its markdown is rendered and broadcast over the signed
-   `CmAdmin::CtBotChannel` stream (throttled to ~4/second), and the message
+   `Catalyst::CtBotChannel` stream (throttled to ~4/second), and the message
    partial re-renders live until the reply finishes. `role` is a string enum
-   — the widget lists only `CtBotMessage.visible` rows (`user` and
+   — the widget lists only `Catalyst::BotMessage.visible` rows (`user` and
    `assistant`); internal `system` and `tool` messages appear only in the
    admin indexes, with their own badge colors.
 5. If the agent calls `ask_user_question`, the pending tool call is mirrored
-   on a `question` `CtBotArtifact` (its `tool_call_id` points at the
+   on a `question` `Catalyst::BotArtifact` (its `tool_call_id` points at the
    `ruby_llm_tool_calls` row). The tool takes a `questions` array so related
    questions
    are asked together; each question's `type` must be one of
-   `CtBotArtifact::QUESTION_TYPES`:
+   `Catalyst::BotArtifact::QUESTION_TYPES`:
    - `single_select` — radio options plus an **Other** text box (one answer)
    - `multi_select` — checkbox options plus an optional **Other** text box
    - `text` — a text box only, for open-ended answers
@@ -178,16 +178,16 @@ end
    on the last step; **Next** (or Enter in a text box — Shift+Enter adds a
    new line) moves to the next step. Every required
    question must be answered before submitting. Submitting settles the stored
-   `ask_user_question` tool call — `CtBotArtifact#settle_tool_calls` approves
+   `ask_user_question` tool call — `Catalyst::BotArtifact#settle_tool_calls` approves
    it on the rehydrated chat so the answers become its tool result — and
    posts the answers together as one user message (`Question — answer` per
    line when there is more than one question), which triggers a fresh reply.
 
-6. `CtBotMcp` marks every MCP tool that is not read-only (`readOnlyHint: false`,
+6. `Catalyst::BotMcp` marks every MCP tool that is not read-only (`readOnlyHint: false`,
    such as create tools) with `requires_approval`. When the agent calls one,
    the run pauses: the calls (name, arguments, id) persist as
    `ruby_llm_tool_calls` rows and are mirrored on a `confirmation`
-   `CtBotArtifact`, rendered as a card listing the fields with **Confirm** /
+   `Catalyst::BotArtifact`, rendered as a card listing the fields with **Confirm** /
    **Cancel** buttons. `decide!` settles them via `settle_tool_calls` — each
    stored call is approved or declined on the chat and `chat.run_tools`
    executes or rejects it immediately, so a confirmed create happens on click
@@ -204,29 +204,29 @@ end
    conversation's `total_cost` — visible per message and in the LLM Usages
    index.
 8. On failure the reply is marked `failed` with a friendly error message and
-   the exception is reported through `CmAdmin.report_error` (`Rails.error`
-   with `source: "cm_admin"` — Airbrake and friends still work via their
+   the exception is reported through `Catalyst.report_error` (`Rails.error`
+   with `source: "catalyst"` — Airbrake and friends still work via their
    error subscribers).
-9. Voice input uploads the recording as a `CtBotTranscription` (audio
+9. Voice input uploads the recording as a `Catalyst::BotTranscription` (audio
    attached, linked to the open conversation if any) and enqueues
-   `CtBotTranscriptionJob`. The job stores the transcribed text and status;
+   `Catalyst::BotTranscriptionJob`. The job stores the transcribed text and status;
    each provider attempt is attributed to the transcription in
    `ruby_llm_usages` (via `owner:`), then the result is broadcast over the
-   signed `CmAdmin::CtBotTranscriptionChannel` stream. When a message is sent in that
-   conversation, the transcription is linked to the `CtBotMessage`.
+   signed `Catalyst::CtBotTranscriptionChannel` stream. When a message is sent in that
+   conversation, the transcription is linked to the `Catalyst::BotMessage`.
 
 ## Platform settings
 
 Four admin-managed settings under the **Catalyst AI** category configure
 runtime behavior (create them via
-`CmPlatformSetting.add_cm_default_settings` or the Platform Settings page):
+`Catalyst::PlatformSetting.add_cm_default_settings` or the Platform Settings page):
 
-| Setting                    | Slug                         | Purpose                                                            | Default                         |
-| -------------------------- | ---------------------------- | ------------------------------------------------------------------ | ------------------------------- |
-| CT Bot Greeting            | `ct-bot-greeting`            | Message shown at the start of every new chat                       | `Hi! How can I help you today?` |
-| CT Bot Model               | `ct-bot-model`               | OpenRouter model ID (e.g. `openai/gpt-5.6`)                        | `openai/gpt-5.6-sol`            |
-| CT Bot Queue               | `ct-bot-queue`               | Sidekiq queue used for `CtBotReplyJob` and `CtBotTranscriptionJob` | `default`                       |
-| CT Bot Transcription Model | `ct-bot-transcription-model` | OpenRouter model ID used to transcribe voice input                 | `openai/gpt-transcribe`         |
+| Setting                    | Slug                         | Purpose                                                                            | Default                         |
+| -------------------------- | ---------------------------- | ---------------------------------------------------------------------------------- | ------------------------------- |
+| CT Bot Greeting            | `ct-bot-greeting`            | Message shown at the start of every new chat                                       | `Hi! How can I help you today?` |
+| CT Bot Model               | `ct-bot-model`               | OpenRouter model ID (e.g. `openai/gpt-5.6`)                                        | `openai/gpt-5.6-sol`            |
+| CT Bot Queue               | `ct-bot-queue`               | Sidekiq queue used for `Catalyst::BotReplyJob` and `Catalyst::BotTranscriptionJob` | `default`                       |
+| CT Bot Transcription Model | `ct-bot-transcription-model` | OpenRouter model ID used to transcribe voice input                                 | `openai/gpt-transcribe`         |
 
 ## Admin views
 
@@ -239,7 +239,7 @@ runtime behavior (create them via
   text, status and Total Cost, including a Cost Trackings tab
 - **Cost Trackings** — global index with provider/model filters
 
-Permission rows for `CtBotConversation`/`CtBotMessage` appear on a role only
+Permission rows for `Catalyst::BotConversation`/`Catalyst::BotMessage` appear on a role only
 while Catalyst AI is enabled; disabling the flag removes them.
 
 ## Security notes

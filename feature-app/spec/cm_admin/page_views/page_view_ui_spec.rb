@@ -26,7 +26,7 @@ RSpec.describe "Page Views - UI", type: :system do
   end
 
   def create_default_view(**attributes)
-    CtPageView.create!(
+    Catalyst::PageView.create!(
       owner: user,
       name: "My View",
       ar_model_name: "DemoForm",

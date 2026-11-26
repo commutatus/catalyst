@@ -1,7 +1,7 @@
 class BlogCategory < ApplicationRecord
   has_paper_trail
 
-  include CmAdmin::BlogCategory
+  include Catalyst::Admin::BlogCategory
 
   validates :name, presence: true
 

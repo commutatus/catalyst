@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
   include Warden::Test::Helpers
 
-  let(:invoice_model) { CmAdmin::Model.find_by(name: "Billing::Invoice") }
+  let(:invoice_model) { Catalyst::Model.find_by(name: "Billing::Invoice") }
   let(:cm_role) { FactoryBot.create(:cm_role) }
   let(:user) { FactoryBot.create(:user, cm_role:) }
   let!(:invoice) { FactoryBot.create(:billing_invoice, number: "INV-0001", customer_name: "Acme Ltd") }
@@ -19,24 +19,31 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     it "folds the namespace into route, route helper and generated class names" do
       expect(invoice_model).to have_attributes(singular_route_key: "billing_invoice", route_key: "billing_invoices",
         constant_name: "BillingInvoice")
-      expect(CmAdmin::BillingInvoiceController.superclass).to eq(CmAdmin::ResourceController)
-      expect(CmAdmin::BillingInvoicePolicy).to be < ApplicationPolicy
-      expect(CmAdmin::Engine.routes.url_helpers.cm_index_billing_invoice_path).to eq("/cm_admin/billing_invoices")
+      expect(Catalyst::BillingInvoiceController.superclass).to eq(Catalyst::ResourceController)
+      expect(Catalyst::BillingInvoicePolicy).to be < ApplicationPolicy
+      expect(Catalyst::Engine.routes.url_helpers.cm_index_billing_invoice_path).to eq("/cm_admin/billing_invoices")
     end
 
     it "leaves the names of models without a namespace unchanged" do
-      cm_role_model = CmAdmin::Model.find_by(name: "CmRole")
+      cm_role_model = Catalyst::Model.find_by(name: "Catalyst::Role")
 
       expect(cm_role_model).to have_attributes(singular_route_key: "cm_role", route_key: "cm_roles", constant_name: "CmRole")
-      expect(CmAdmin::Engine.routes.url_helpers.cm_index_cm_role_path).to eq("/cm_admin/cm_roles")
-      expect(CmAdmin::CmRolePolicy).to be < ApplicationPolicy
+      expect(Catalyst::Engine.routes.url_helpers.cm_index_cm_role_path).to eq("/cm_admin/cm_roles")
+      expect(Catalyst::CmRolePolicy).to be < ApplicationPolicy
     end
   end
 
   describe "naming rules" do
     it "keeps the URL of uncountable names, without Rails' _index suffix" do
-      expect(CmAdmin::Model.route_key_for("Equipment")).to eq("equipment")
-      expect(CmAdmin::Model.singular_route_key_for("Equipment")).to eq("equipment")
+      expect(Catalyst::Model.route_key_for("Equipment")).to eq("equipment")
+      expect(Catalyst::Model.singular_route_key_for("Equipment")).to eq("equipment")
+    end
+  end
+
+  describe "naming rules" do
+    it "keeps the URL of uncountable names, without Rails' _index suffix" do
+      expect(Catalyst::Model.route_key_for("Equipment")).to eq("equipment")
+      expect(Catalyst::Model.singular_route_key_for("Equipment")).to eq("equipment")
     end
   end
 
@@ -53,7 +60,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     it "filters by search" do
       FactoryBot.create(:billing_invoice, number: "INV-0002", customer_name: "Globex")
 
-      get "/cm_admin/billing_invoices", params: {filters: CmAdmin::Utils.encode_filter_params({search: "Globex"})}
+      get "/cm_admin/billing_invoices", params: {filters: Catalyst::Utils.encode_filter_params({search: "Globex"})}
 
       expect(response.body).to include("INV-0002")
       expect(response.body).not_to include("INV-0001")
@@ -140,7 +147,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     end
 
     it "lists the model on the role permissions page" do
-      grant("CmRole", "index", "show", "permissions")
+      grant("Catalyst::Role", "index", "show", "permissions")
 
       get "/cm_admin/cm_roles/#{cm_role.id}/permissions"
 
@@ -170,7 +177,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
       post "/cm_admin/billing_invoices/ct_page_views", params: {ct_page_view:},
         headers: {"Referer" => "http://www.example.com/cm_admin/billing_invoices"}
 
-      page_view = CtPageView.find_by!(ar_model_name: "Billing::Invoice", name: "Unpaid")
+      page_view = Catalyst::PageView.find_by!(ar_model_name: "Billing::Invoice", name: "Unpaid")
       expect(response).to redirect_to(%r{/cm_admin/billing_invoices\?.*current_ct_page_view_id=#{page_view.id}})
 
       get "/cm_admin/billing_invoices", params: {current_ct_page_view_id: page_view.id}
@@ -183,7 +190,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
   describe "global search" do
     before do
       grant("Billing::Invoice", "index", "show")
-      allow(CmAdmin.config).to receive(:global_search_models).and_return([Billing::Invoice])
+      allow(Catalyst.config).to receive(:global_search_models).and_return([Billing::Invoice])
     end
 
     it "links matching records to their pages" do
@@ -206,7 +213,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
       allow(Rails.application.credentials).to receive(:[]).and_call_original
       allow(Rails.application.credentials).to receive(:[]).with(:be_url).and_return("https://admin.example.com")
       Current.user = user
-      CmAdmin::Authorization.load_permissions(user)
+      Catalyst::Authorization.load_permissions(user)
     end
 
     it "writes the records to a spreadsheet" do
@@ -228,12 +235,12 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     include McpHelpers
 
     before do
-      allow(CmAdmin::Authorization).to receive(:policy_scope) { |name, _action, relation = nil, **| (relation || name.constantize).all }
-      allow(CmAdmin::Authorization).to receive(:authorize!)
+      allow(Catalyst::Authorization).to receive(:policy_scope) { |name, _action, relation = nil, **| (relation || name.constantize).all }
+      allow(Catalyst::Authorization).to receive(:authorize!)
     end
 
     it "names the tools after the folded model name" do
-      names = CmAdmin::Mcp::Tools::Base.build_for(invoice_model).map(&:tool_name)
+      names = Catalyst::Mcp::Tools::Base.build_for(invoice_model).map(&:tool_name)
 
       expect(names).to contain_exactly("billing_invoice_list", "billing_invoice_get", "billing_invoice_aggregate",
         "billing_invoice_create", "billing_invoice_update")
@@ -252,7 +259,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     end
 
     it "lists the model with its folded slug" do
-      slugs = JSON.parse(CmAdmin::Mcp::Tools::Global::ListModelsTool.call.content.first[:text])["models"].map { |model| model["slug"] }
+      slugs = JSON.parse(Catalyst::Mcp::Tools::Global::ListModelsTool.call.content.first[:text])["models"].map { |model| model["slug"] }
 
       expect(slugs).to include("billing_invoice")
     end
@@ -262,18 +269,18 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     it "refuses a model whose folded name is already taken" do
       stub_const("BillingInvoice", Class.new(ApplicationRecord) { self.table_name = "billing_invoices" })
 
-      expect { CmAdmin.initialize_model(BillingInvoice) {} }
-        .to raise_error(CmAdmin::Error, /BillingInvoice and Billing::Invoice both map to the admin name billing_invoice/)
-      expect(CmAdmin::Model.find_by(name: "BillingInvoice")).to be_nil
+      expect { Catalyst.initialize_model(BillingInvoice) {} }
+        .to raise_error(Catalyst::Error, /BillingInvoice and Billing::Invoice both map to the admin name billing_invoice/)
+      expect(Catalyst::Model.find_by(name: "BillingInvoice")).to be_nil
     end
 
     it "refuses MCP tools with the same name" do
       tool = Struct.new(:tool_name, :cm_model, :name)
-      allow(CmAdmin::Mcp::Tools::Base).to receive(:build_for)
+      allow(Catalyst::Mcp::Tools::Base).to receive(:build_for)
         .and_return([tool.new("billing_invoice_list", invoice_model, nil), tool.new("billing_invoice_list", invoice_model, nil)])
 
-      expect { CmAdmin::Mcp::Server.build_tools! }
-        .to raise_error(CmAdmin::Error, /MCP tool names must be unique: billing_invoice_list/)
+      expect { Catalyst::Mcp::Server.build_tools! }
+        .to raise_error(Catalyst::Error, /MCP tool names must be unique: billing_invoice_list/)
     end
   end
 end

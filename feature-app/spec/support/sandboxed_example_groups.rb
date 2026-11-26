@@ -1,4 +1,4 @@
-# Runs an example group inside an example, to assert on how the cm-admin testing hooks treat it.
+# Runs an example group inside an example, to assert on how the Catalyst testing hooks treat it.
 module SandboxedExampleGroups
   def sandboxed_group(**metadata, &)
     group = RSpec::Core::ExampleGroup.describe("sandboxed group", **metadata, &)

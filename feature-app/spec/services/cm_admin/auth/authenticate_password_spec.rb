@@ -1,10 +1,10 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Auth::AuthenticatePassword do
+RSpec.describe Catalyst::Auth::AuthenticatePassword do
   let(:user) { FactoryBot.create(:user, password: "ValidPass1!", password_confirmation: "ValidPass1!") }
 
   before do
-    allow(CmAdmin.config).to receive(:user_lookup).and_return(->(identifier) { User.find_by(email: identifier) })
+    allow(Catalyst.config).to receive(:user_lookup).and_return(->(identifier) { User.find_by(email: identifier) })
   end
 
   it "authenticates with valid credentials" do

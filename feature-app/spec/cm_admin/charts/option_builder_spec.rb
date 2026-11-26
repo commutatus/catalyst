@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Charts::OptionBuilder do
+RSpec.describe Catalyst::Charts::OptionBuilder do
   def build(type, data, **)
     described_class.new(type:, data:, **).build
   end

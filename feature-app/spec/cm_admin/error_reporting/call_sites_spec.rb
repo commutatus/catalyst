@@ -1,8 +1,8 @@
 require "rails_helper"
 
-RSpec.describe "cm-admin error reporting" do
+RSpec.describe "Catalyst error reporting" do
   def single_cm_admin_report(reports)
-    cm_admin_reports = reports.select { |report| report.source == "cm_admin" }
+    cm_admin_reports = reports.select { |report| report.source == "catalyst" }
     expect(cm_admin_reports.size).to eq(1)
     expect(cm_admin_reports.first.handled).to be(true)
     cm_admin_reports.first
@@ -12,21 +12,21 @@ RSpec.describe "cm-admin error reporting" do
     around do |example|
       example.run
     ensure
-      CmAdmin::AirbrakeErrorSubscriber.register_if_airbrake_loaded!
+      Catalyst::AirbrakeErrorSubscriber.register_if_airbrake_loaded!
     end
 
     before do
       allow_any_instance_of(Airbrake::Rails::ActiveRecordSubscriber).to receive(:call)
-      Rails.error.unsubscribe(CmAdmin::AirbrakeErrorSubscriber)
+      Rails.error.unsubscribe(Catalyst::AirbrakeErrorSubscriber)
       hide_const("Airbrake")
     end
   end
 
-  describe "CmAdmin.report_error" do
-    it "reports a handled error with the cm_admin source and the given context" do
+  describe "Catalyst.report_error" do
+    it "reports a handled error with the catalyst source and the given context" do
       error = StandardError.new("boom")
 
-      reports = capture_error_reports { CmAdmin.report_error(error, model: "User", record_id: 1) }
+      reports = capture_error_reports { Catalyst.report_error(error, model: "User", record_id: 1) }
 
       report = single_cm_admin_report(reports)
       expect(report.error).to be(error)
@@ -34,17 +34,17 @@ RSpec.describe "cm-admin error reporting" do
     end
   end
 
-  it "reports errors only through CmAdmin.report_error" do
-    engine_root = CmAdmin::Engine.root
+  it "reports errors only through Catalyst.report_error" do
+    engine_root = Catalyst::Engine.root
     offenders = Dir[engine_root.join("{app,lib}/**/*.{rb,erb,slim}")]
-      .reject { |path| path == engine_root.join("lib/cm_admin.rb").to_s }
+      .reject { |path| path == engine_root.join("lib/catalyst.rb").to_s }
       .select { |path| File.read(path).include?("Rails.error.report") }
 
     expect(offenders).to be_empty
   end
 
   it "has no direct Airbrake.notify calls left outside the Airbrake subscriber" do
-    engine_root = CmAdmin::Engine.root
+    engine_root = Catalyst::Engine.root
     offenders = Dir[engine_root.join("{app,lib}/**/*.{rb,erb,slim}")]
       .select { |path| File.read(path).include?("Airbrake.notify") }
       .reject { |path| path.end_with?("airbrake_error_subscriber.rb") }
@@ -55,7 +55,7 @@ RSpec.describe "cm-admin error reporting" do
   describe "a failing custom column helper" do
     let(:view) do
       ActionView::Base.empty.tap do |view|
-        view.extend(CmAdmin::ViewHelpers::FieldDisplayHelper)
+        view.extend(Catalyst::ViewHelpers::FieldDisplayHelper)
         view.define_singleton_method(:failing_helper) { |_record, _field_name| raise "helper failed" }
       end
     end
@@ -85,7 +85,7 @@ RSpec.describe "cm-admin error reporting" do
     let(:user) { FactoryBot.create(:user) }
     let!(:file_import) do
       allow(described_class).to receive(:perform_later)
-      CtFileImport.create!(added_by: user, associated_model_name: "User", import_type: :custom_importer,
+      Catalyst::FileImport.create!(added_by: user, associated_model_name: "User", import_type: :custom_importer,
         importer_class_name: "MissingImporterClass", status: :queued)
     end
 
@@ -108,11 +108,11 @@ RSpec.describe "cm-admin error reporting" do
     end
   end
 
-  describe SendCmAdminEmailJob do
+  describe Catalyst::SendEmailJob do
     before do
-      allow(CmAdmin.config).to receive(:enable_email_logging).and_return(false)
+      allow(Catalyst.config).to receive(:enable_email_logging).and_return(false)
       allow(Resolv::DNS).to receive(:open).and_return(true)
-      allow(CmAdminMailer).to receive(:cm_admin_mail).and_raise(StandardError, "smtp down")
+      allow(Catalyst::Mailer).to receive(:catalyst_email).and_raise(StandardError, "smtp down")
     end
 
     it "reports delivery failures without an email log" do
@@ -122,12 +122,12 @@ RSpec.describe "cm-admin error reporting" do
     end
   end
 
-  describe CmAdmin::Actions::Export do
+  describe Catalyst::Actions::Export do
     let(:params) { ActionController::Parameters.new(class_name: "User") }
     let(:action) { described_class.new(action: nil, ar_model: nil, params:, controller: nil) }
 
     it "reports the failure with the request params" do
-      allow(CtFileExport).to receive(:create!).and_raise(StandardError, "export failed")
+      allow(Catalyst::FileExport).to receive(:create!).and_raise(StandardError, "export failed")
 
       result = nil
       reports = capture_error_reports { result = action.call }
@@ -148,7 +148,7 @@ RSpec.describe "cm-admin error reporting" do
     end
   end
 
-  describe CmWebhookEvent do
+  describe Catalyst::WebhookEvent do
     it "reports recipient lookup failures with a message" do
       email_log = double("email_log")
       allow(email_log).to receive(:record).and_raise(StandardError, "record missing")
@@ -157,11 +157,11 @@ RSpec.describe "cm-admin error reporting" do
         expect(described_class.resolve_recipient(email_log, {"Recipient" => "a@example.com"})).to be_nil
       end
 
-      expect(single_cm_admin_report(reports).context).to include(message: "CmWebhookEvent.resolve_recipient failed")
+      expect(single_cm_admin_report(reports).context).to include(message: "Catalyst::WebhookEvent.resolve_recipient failed")
     end
   end
 
-  describe CmAdmin::CmWebhookEventHelper do
+  describe Catalyst::CmWebhookEventHelper do
     let(:view) { ActionView::Base.empty.extend(described_class) }
 
     it "reports eventable formatting failures and falls back to the type" do

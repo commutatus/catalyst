@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe ApiToken, type: :model do
+RSpec.describe Catalyst::ApiToken, type: :model do
   let(:user) { FactoryBot.create(:user) }
 
   describe "validations" do
@@ -67,11 +67,11 @@ RSpec.describe ApiToken, type: :model do
     let!(:past_token) { FactoryBot.create(:api_token, user: user, expires_at: 1.hour.ago) }
 
     it "returns tokens with a future or missing expiry as live" do
-      expect(ApiToken.live).to contain_exactly(future_token, no_expiry_token)
+      expect(Catalyst::ApiToken.live).to contain_exactly(future_token, no_expiry_token)
     end
 
     it "returns tokens whose expiry has passed as expired" do
-      expect(ApiToken.expired).to contain_exactly(past_token)
+      expect(Catalyst::ApiToken.expired).to contain_exactly(past_token)
     end
   end
 
@@ -103,41 +103,41 @@ RSpec.describe ApiToken, type: :model do
 
     after do
       Current.reset
-      CmCurrent.reset
+      Catalyst::Current.reset
     end
 
     describe ".user_only" do
       it "returns only tokens belonging to the current user" do
         Current.user = user
-        expect(ApiToken.user_only).to match_array([own_pat, own_access])
+        expect(Catalyst::ApiToken.user_only).to match_array([own_pat, own_access])
       end
     end
 
     describe ".pat" do
       it "returns only personal access tokens" do
-        expect(ApiToken.pat).to match_array([own_pat, other_pat])
+        expect(Catalyst::ApiToken.pat).to match_array([own_pat, other_pat])
       end
     end
 
     it "resolves the user_only scope through the index policy scope" do
       role = FactoryBot.create(:cm_role)
       scoped_user = FactoryBot.create(:user, cm_role: role)
-      CmPermission.create!(cm_role: role, ar_model_name: "ApiToken", action_name: "index", scope_name: "user_only")
+      Catalyst::Permission.create!(cm_role: role, ar_model_name: "ApiToken", action_name: "index", scope_name: "user_only")
       Current.user = scoped_user
-      CmCurrent.user_permissions = role.cm_permissions
+      Catalyst::Current.user_permissions = role.cm_permissions
 
-      resolved = CmAdmin::ApiTokenPolicyIndexScope.new(scoped_user, ApiToken).resolve
-      expect(resolved).to match_array(ApiToken.where(user: scoped_user))
+      resolved = Catalyst::ApiTokenPolicyIndexScope.new(scoped_user, Catalyst::ApiToken).resolve
+      expect(resolved).to match_array(Catalyst::ApiToken.where(user: scoped_user))
     end
 
     it "resolves the pat scope through the index policy scope" do
       role = FactoryBot.create(:cm_role)
       scoped_user = FactoryBot.create(:user, cm_role: role)
-      CmPermission.create!(cm_role: role, ar_model_name: "ApiToken", action_name: "index", scope_name: "pat")
+      Catalyst::Permission.create!(cm_role: role, ar_model_name: "ApiToken", action_name: "index", scope_name: "pat")
       Current.user = scoped_user
-      CmCurrent.user_permissions = role.cm_permissions
+      Catalyst::Current.user_permissions = role.cm_permissions
 
-      resolved = CmAdmin::ApiTokenPolicyIndexScope.new(scoped_user, ApiToken).resolve
+      resolved = Catalyst::ApiTokenPolicyIndexScope.new(scoped_user, Catalyst::ApiToken).resolve
       expect(resolved).to match_array([own_pat, other_pat])
     end
   end
@@ -170,7 +170,7 @@ RSpec.describe ApiToken, type: :model do
 
     it "ignores non-PAT tokens" do
       api_token = FactoryBot.create(:api_token, user: user)
-      api_token.update_column(:token_type, ApiToken.token_types[:access])
+      api_token.update_column(:token_type, Catalyst::ApiToken.token_types[:access])
 
       expect(described_class.find_live_pat(api_token.token)).to be_nil
     end
@@ -178,7 +178,7 @@ RSpec.describe ApiToken, type: :model do
 
   describe "versioning" do
     it "is paper trail enabled" do
-      expect(ApiToken.new).to respond_to(:versions)
+      expect(Catalyst::ApiToken.new).to respond_to(:versions)
     end
 
     it "creates a version on create" do

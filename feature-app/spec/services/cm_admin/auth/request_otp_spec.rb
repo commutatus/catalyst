@@ -1,11 +1,11 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Auth::RequestOtp do
+RSpec.describe Catalyst::Auth::RequestOtp do
   let(:user) { FactoryBot.create(:user) }
 
   before do
-    allow(CmAdmin.config).to receive(:user_lookup).and_return(->(identifier) { User.find_by(email: identifier) })
-    allow(CmAdmin).to receive(:send_email)
+    allow(Catalyst.config).to receive(:user_lookup).and_return(->(identifier) { User.find_by(email: identifier) })
+    allow(Catalyst).to receive(:send_email)
   end
 
   it "creates an OTP request for a known user" do
@@ -25,10 +25,10 @@ RSpec.describe CmAdmin::Auth::RequestOtp do
   end
 
   it "surfaces OTP request validation errors" do
-    failed_request = OtpRequest.new
+    failed_request = Catalyst::OtpRequest.new
     failed_request.errors.add(:base, "delivery failed")
     allow(user).to receive(:create_otp_request).and_return(failed_request)
-    allow(CmAdmin.config).to receive(:user_lookup).and_return(->(_) { user })
+    allow(Catalyst.config).to receive(:user_lookup).and_return(->(_) { user })
 
     result = described_class.call(identifier: user.email)
 

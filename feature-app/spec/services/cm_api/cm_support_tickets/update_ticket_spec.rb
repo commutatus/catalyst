@@ -1,14 +1,14 @@
 require "rails_helper"
 
-RSpec.describe CmApi::CmSupportTickets::UpdateTicket do
+RSpec.describe Catalyst::Api::CmSupportTickets::UpdateTicket do
   before do
-    allow(CmAdmin).to receive(:bridge_project_key).and_return("project-key")
-    allow(CmAdmin).to receive(:send_email)
-    allow(CmSupportTicket).to receive(:make_request).and_return({"valid" => true})
+    allow(Catalyst).to receive(:bridge_project_key).and_return("project-key")
+    allow(Catalyst).to receive(:send_email)
+    allow(Catalyst::SupportTicket).to receive(:make_request).and_return({"valid" => true})
   end
 
   let!(:ticket) do
-    CmSupportTicket.create!(name: "Ticket", description: "Description", platform_ticket_id: "T-1")
+    Catalyst::SupportTicket.create!(name: "Ticket", description: "Description", platform_ticket_id: "T-1")
   end
 
   it "updates the platform status without bridge sync" do

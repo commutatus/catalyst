@@ -1,11 +1,11 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Auth::AuthenticateOtp do
+RSpec.describe Catalyst::Auth::AuthenticateOtp do
   let(:user) { FactoryBot.create(:user) }
 
   before do
-    allow(CmAdmin.config).to receive(:user_lookup).and_return(->(identifier) { User.find_by(email: identifier) })
-    allow(CmAdmin).to receive(:send_email)
+    allow(Catalyst.config).to receive(:user_lookup).and_return(->(identifier) { User.find_by(email: identifier) })
+    allow(Catalyst).to receive(:send_email)
   end
 
   it "authenticates with a valid active OTP" do

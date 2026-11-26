@@ -2,7 +2,7 @@ require "rails_helper"
 
 # BlogPost#blog_category_id uses can_create_new_entity: true, which opens
 # BlogCategory's new drawer via fetch_drawer.
-RSpec.describe CmAdmin::BlogCategoryController, type: :controller do
+RSpec.describe Catalyst::BlogCategoryController, type: :controller do
   include Devise::Test::ControllerHelpers
 
   render_views
@@ -13,7 +13,7 @@ RSpec.describe CmAdmin::BlogCategoryController, type: :controller do
   before { sign_in user }
 
   def fetch(extra = {})
-    get :fetch_drawer, params: {use_route: "cm_admin/blog_categories"}.merge(extra)
+    get :fetch_drawer, params: {use_route: "catalyst/blog_categories"}.merge(extra)
   end
 
   it "renders the new drawer form" do

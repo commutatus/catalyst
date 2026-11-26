@@ -2,7 +2,7 @@ class BridgeTicketSyncJob < ApplicationJob
   queue_as :default
 
   def perform(support_ticket)
-    if CmAdmin.bridge_platform?
+    if Catalyst.bridge_platform?
       support_ticket.sync_from_bridge("/cm_api/cm_support_tickets/#{support_ticket.platform_ticket_id}/update_ticket",
         {platform_status: support_ticket.platform_status, skip_bridge_sync: true})
     else

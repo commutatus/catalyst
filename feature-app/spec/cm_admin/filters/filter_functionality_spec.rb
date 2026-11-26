@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Filters - Functionality", type: :request do
-  let(:user) { cm_admin_sign_in }
+  let(:user) { catalyst_sign_in }
   let(:other_user) { FactoryBot.create(:admin_user) }
   let(:recent_dates) { 2.days.ago.to_date..Date.current }
 
@@ -10,27 +10,27 @@ RSpec.describe "Filters - Functionality", type: :request do
   shared_examples "the declared filters" do |model|
     context "search filter" do
       it "filters records by name" do
-        index = cm_admin_index(model, search: "Alpha")
+        index = catalyst_index(model, search: "Alpha")
 
         expect(index).to include_records(alpha_form)
         expect(index).not_to list_records(beta_form, gamma_form)
       end
 
       it "returns no results for a non-matching search" do
-        expect(cm_admin_index(model, search: "NonExistentXYZ")).to list_count(0)
+        expect(catalyst_index(model, search: "NonExistentXYZ")).to list_count(0)
       end
     end
 
     context "multi_select filter (status)" do
       it "filters by a single status" do
-        index = cm_admin_index(model, filters: {status: "draft"})
+        index = catalyst_index(model, filters: {status: "draft"})
 
         expect(index).to include_records(beta_form)
         expect(index).not_to list_records(alpha_form, gamma_form)
       end
 
       it "filters by multiple statuses" do
-        index = cm_admin_index(model, filters: {status: %w[draft rejected]})
+        index = catalyst_index(model, filters: {status: %w[draft rejected]})
 
         expect(index).to include_records(beta_form, gamma_form)
         expect(index).not_to list_records(alpha_form)
@@ -39,7 +39,7 @@ RSpec.describe "Filters - Functionality", type: :request do
 
     context "single_select filter (user_id)" do
       it "filters by user" do
-        index = cm_admin_index(model, filters: {user_id: user})
+        index = catalyst_index(model, filters: {user_id: user})
 
         expect(index).to include_records(alpha_form, gamma_form)
         expect(index).not_to list_records(beta_form)
@@ -48,7 +48,7 @@ RSpec.describe "Filters - Functionality", type: :request do
 
     context "range filter (age)" do
       it "filters by age range" do
-        index = cm_admin_index(model, filters: {age: 20..30})
+        index = catalyst_index(model, filters: {age: 20..30})
 
         expect(index).to include_records(alpha_form)
         expect(index).not_to list_records(beta_form, gamma_form)
@@ -57,7 +57,7 @@ RSpec.describe "Filters - Functionality", type: :request do
 
     context "date filter (created_at)" do
       it "filters by created_at date range" do
-        index = cm_admin_index(model, filters: {created_at: recent_dates})
+        index = catalyst_index(model, filters: {created_at: recent_dates})
 
         expect(index).to include_records(alpha_form, gamma_form)
         expect(index).not_to list_records(beta_form)
@@ -66,7 +66,7 @@ RSpec.describe "Filters - Functionality", type: :request do
 
     context "string filter (email)" do
       it "filters records by substring" do
-        index = cm_admin_index(model, filters: {email: "alpha"})
+        index = catalyst_index(model, filters: {email: "alpha"})
 
         expect(index).to include_records(alpha_form)
         expect(index).not_to list_records(beta_form, gamma_form)
@@ -95,14 +95,14 @@ RSpec.describe "Filters - Functionality", type: :request do
 
     context "search filter" do
       it "is case insensitive" do
-        index = cm_admin_index(DemoForm, search: "alpha")
+        index = catalyst_index(DemoForm, search: "alpha")
 
         expect(index).to include_records(alpha_form)
         expect(index).not_to list_records(beta_form)
       end
 
       it "supports partial match" do
-        index = cm_admin_index(DemoForm, search: "Alph")
+        index = catalyst_index(DemoForm, search: "Alph")
 
         expect(index).to include_records(alpha_form)
         expect(index).not_to list_records(beta_form)
@@ -111,13 +111,13 @@ RSpec.describe "Filters - Functionality", type: :request do
 
     context "multi_select filter (status)" do
       it "shows all records when no status filter is applied" do
-        expect(cm_admin_index(DemoForm)).to include_records(alpha_form, beta_form, gamma_form)
+        expect(catalyst_index(DemoForm)).to include_records(alpha_form, beta_form, gamma_form)
       end
     end
 
     context "single_select filter (user_id)" do
       it "shows other user records when filtering by other user" do
-        index = cm_admin_index(DemoForm, filters: {user_id: other_user})
+        index = catalyst_index(DemoForm, filters: {user_id: other_user})
 
         expect(index).to list_records(beta_form)
       end
@@ -125,7 +125,7 @@ RSpec.describe "Filters - Functionality", type: :request do
 
     context "range filter (age)" do
       it "includes records at the boundary values" do
-        index = cm_admin_index(DemoForm, filters: {age: 40..70})
+        index = catalyst_index(DemoForm, filters: {age: 40..70})
 
         expect(index).to include_records(gamma_form, beta_form)
         expect(index).not_to list_records(alpha_form)
@@ -134,7 +134,7 @@ RSpec.describe "Filters - Functionality", type: :request do
 
     context "date filter (updated_at)" do
       it "filters by updated_at date range" do
-        index = cm_admin_index(DemoForm, filters: {updated_at: recent_dates})
+        index = catalyst_index(DemoForm, filters: {updated_at: recent_dates})
 
         expect(index).to include_records(alpha_form, gamma_form)
         expect(index).not_to list_records(beta_form)
@@ -154,29 +154,29 @@ RSpec.describe "Filters - Functionality", type: :request do
       end
 
       def advanced_email(condition, value = nil)
-        cm_admin_index(DemoForm, advanced: [{filter: :email, condition:, value:}])
+        catalyst_index(DemoForm, advanced: [{filter: :email, condition:, value:}])
       end
 
       it "is case insensitive" do
-        index = cm_admin_index(DemoForm, filters: {email: "ALPHA"})
+        index = catalyst_index(DemoForm, filters: {email: "ALPHA"})
 
         expect(index).to include_records(alpha_form)
         expect(index).not_to list_records(beta_form)
       end
 
       it "trims whitespace before applying" do
-        index = cm_admin_index(DemoForm, filters: {email: " alpha "})
+        index = catalyst_index(DemoForm, filters: {email: " alpha "})
 
         expect(index).to include_records(alpha_form)
         expect(index).not_to list_records(beta_form)
       end
 
       it "applies no filter for a whitespace-only value" do
-        expect(cm_admin_index(DemoForm, filters: {email: " "})).to include_records(alpha_form, beta_form, gamma_form)
+        expect(catalyst_index(DemoForm, filters: {email: " "})).to include_records(alpha_form, beta_form, gamma_form)
       end
 
       it "matches wildcard characters literally" do
-        index = cm_admin_index(DemoForm, filters: {email: "%"})
+        index = catalyst_index(DemoForm, filters: {email: "%"})
 
         expect(index).to include_records(percent_form)
         expect(index).not_to list_records(alpha_form)
@@ -227,11 +227,11 @@ RSpec.describe "Filters - Functionality", type: :request do
 
     context "combined filters" do
       it "applies search and multi-select filters together" do
-        expect(cm_admin_index(DemoForm, search: "Record", filters: {status: "published"})).to list_records(alpha_form)
+        expect(catalyst_index(DemoForm, search: "Record", filters: {status: "published"})).to list_records(alpha_form)
       end
 
       it "applies status and range filters together" do
-        index = cm_admin_index(DemoForm, filters: {status: "published", age: 20..30})
+        index = catalyst_index(DemoForm, filters: {status: "published", age: 20..30})
 
         expect(index).to include_records(alpha_form)
         expect(index).not_to list_records(beta_form, gamma_form)
@@ -240,11 +240,11 @@ RSpec.describe "Filters - Functionality", type: :request do
 
     context "empty filter handling" do
       it "returns all records when search filter is empty" do
-        expect(cm_admin_index(DemoForm, search: "")).to include_records(alpha_form, beta_form, gamma_form)
+        expect(catalyst_index(DemoForm, search: "")).to include_records(alpha_form, beta_form, gamma_form)
       end
 
       it "handles invalid filter params gracefully" do
-        get cm_admin_path(DemoForm, :index), params: {filters: {invalid_type: "test"}}
+        get catalyst_path(DemoForm, :index), params: {filters: {invalid_type: "test"}}
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Demo Form")
@@ -273,7 +273,7 @@ RSpec.describe "Filters - Functionality", type: :request do
 
     context "range filter (custom scope)" do
       it "handles a partial range" do
-        index = cm_admin_index(UserForm, filters: {age: "30 to "})
+        index = catalyst_index(UserForm, filters: {age: "30 to "})
 
         expect(index).to include_records(beta_form, gamma_form)
         expect(index).not_to list_records(alpha_form)

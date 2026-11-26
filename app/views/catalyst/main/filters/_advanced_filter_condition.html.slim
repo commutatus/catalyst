@@ -1,0 +1,35 @@
+- condition = local_assigns.fetch(:condition, nil)
+- selected_filter = condition ? filters.find { |f| f.db_column_name.to_s == condition['filter_name'].to_s } : nil
+- filters_options = filters.map { |f| [f.display_name, f.db_column_name, { 'data-filter-type' => f.filter_type }] }
+- operator_options = advanced_filter_operator_options(selected_filter)
+- selected_operator = condition&.dig('condition')
+- selected_operator = Catalyst::Models::Filter.default_operator_for(selected_filter&.filter_type).to_s unless operator_options.any? { |option| option[1] == selected_operator }
+- value_mode = Catalyst::Models::Filter.operator_value_mode(selected_operator)
+- value_disabled = value_mode == :none
+
+.advanced-filters__condition data-advanced-filters-target="condition"
+  .advanced-filters__connector
+    span.advanced-filters__connector-label Where
+    = render Catalyst::UI::Select::Component.new(name: 'advanced_filter_conjunction', options: advanced_filter_conjunction_options,
+      value: advanced_filter_operator(condition), placeholder: 'And', hidden: true, clearable: false,
+      toggle_class: 'form-control form-control-sm advanced-filters__connector-select',
+      aria: { label: 'Condition conjunction' }, data: { 'advanced-filters-target' => 'connector' })
+  = render Catalyst::UI::Select::Component.new(name: 'advanced_filter_field', options: filters_options, value: condition&.dig('filter_name'),
+    placeholder: 'Option', toggle_class: 'form-control form-control-sm advanced-filters__field',
+    aria: { label: 'Filter field' }, data: { 'advanced-filters-target' => 'field' })
+  = render Catalyst::UI::Select::Component.new(name: 'advanced_filter_operator', options: operator_options, value: selected_operator,
+    placeholder: 'Operator', toggle_class: 'form-control form-control-sm advanced-filters__operator', clearable: false,
+    aria: { label: 'Filter operator' }, data: { bs_min_width: 200 })
+  - case selected_filter&.filter_type
+  - when :single_select, :multi_select
+    = render 'catalyst/main/filters/advanced_filter_value_dropdown', filter: selected_filter, value: condition['value']
+  - when :range
+    = render 'catalyst/main/filters/advanced_filter_value_range', filter: selected_filter, value: condition['value'], value_mode: value_mode
+  - when :date
+    = render 'catalyst/main/filters/advanced_filter_value_date', filter: selected_filter, value: condition['value'], value_mode: value_mode
+  - when :string
+    input.advanced-filters__value.form-control.form-control-sm type="text" placeholder="Value" value=(condition['value']) aria-label="Filter value" disabled=value_disabled data={ 'advanced-filters-target' => 'value', 'filter-type' => selected_filter.filter_type }
+  - else
+    input.advanced-filters__value.form-control.form-control-sm type="text" placeholder="Value" value=(condition&.dig('value')) aria-label="Filter value" readonly="readonly" disabled=value_disabled data-advanced-filters-target="value"
+  button.advanced-filters__remove type="button" title="Remove condition" data-action="click->advanced-filters#remove"
+    i.fa-regular.fa-trash-can

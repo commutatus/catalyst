@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::ViewHelpers::FormHelper do
+RSpec.describe Catalyst::ViewHelpers::FormHelper do
   let(:helper) { Object.new.extend(described_class) }
 
   def visible_steps(total, current)

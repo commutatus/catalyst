@@ -27,11 +27,11 @@ RSpec.describe "DemoForm show page", type: :request do
       form_url: "https://example.com/test-form")
   end
 
-  let(:show) { cm_admin_show(demo_form) }
+  let(:show) { catalyst_show(demo_form) }
 
   def field_node(name) = show.document.at_css(".card-info[data-ct-field-name='#{name}']")
 
-  before { cm_admin_sign_in }
+  before { catalyst_sign_in }
 
   describe "basic fields" do
     it "shows the id, string, integer and decimal fields" do

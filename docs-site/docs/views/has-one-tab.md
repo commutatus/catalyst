@@ -12,7 +12,7 @@ A tab with `relationship_type: :has_one` shows a single associated record as a p
 ## Quick example
 
 ```ruby
-cm_show do
+show do
   tab :profile, "profile",
       associated_model: "profile",
       layout_type: "cm_association_show",
@@ -112,12 +112,12 @@ class Profile < ApplicationRecord
 end
 ```
 
-#### 2. cm_admin Configuration
+#### 2. Catalyst Configuration
 
 ```ruby
 # app/models/cm_user.rb
-cm_admin do
-  cm_show do
+catalyst do
+  show do
     tab :profile, 'profile',
         associated_model: 'profile',
         layout_type: 'cm_association_show',
@@ -127,9 +127,9 @@ cm_admin do
 end
 
 # app/models/cm_profile.rb
-cm_admin do
-  cm_show do
-    cm_section 'Personal Details' do
+catalyst do
+  show do
+    section 'Personal Details' do
       field :first_name
       field :last_name
       field :bio
@@ -143,8 +143,8 @@ end
 Add the action to the Pundit policy and policy scope for the associated model. For example:
 
 ```ruby
-# app/policies/cm_admin/profile_policy.rb
-class CmAdmin::ProfilePolicy < CmAdmin::ApplicationPolicy
+# app/policies/catalyst/profile_policy.rb
+class Catalyst::ProfilePolicy < Catalyst::ApplicationPolicy
   class ProfileScope < Scope
     def resolve
       scope.where(user: user)
@@ -157,7 +157,7 @@ class CmAdmin::ProfilePolicy < CmAdmin::ApplicationPolicy
 end
 ```
 
-After adding the tab, update the permissions for the relevant roles in the **Permissions** tab inside cm_admin.
+After adding the tab, update the permissions for the relevant roles in the **Permissions** tab inside Catalyst.
 
 ## Related
 

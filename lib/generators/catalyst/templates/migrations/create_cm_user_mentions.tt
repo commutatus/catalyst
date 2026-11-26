@@ -1,0 +1,10 @@
+class CreateCmUserMentions < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
+  def change
+    create_table :ct_user_mentions do |t|
+      t.references :mentioned, polymorphic: true
+      t.references :mentionable, polymorphic: true
+
+      t.timestamps
+    end
+  end
+end

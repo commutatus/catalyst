@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Mcp::Tools::Models::GetTool do
+RSpec.describe Catalyst::Mcp::Tools::Models::GetTool do
   include_context "with open MCP access"
 
   let(:demo_form) { FactoryBot.create(:demo_form, name: "Quarterly plan", age: 33) }
@@ -38,14 +38,14 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::GetTool do
   end
 
   it "returns a generic message instead of the exception text for unexpected errors" do
-    allow(CmAdmin::Authorization).to receive(:policy_scope).and_raise(ActiveRecord::StatementInvalid, "PG::UndefinedTable: SELECT secret")
+    allow(Catalyst::Authorization).to receive(:policy_scope).and_raise(ActiveRecord::StatementInvalid, "PG::UndefinedTable: SELECT secret")
     result = call_mcp_tool("demo_form", "get", id: demo_form.id.to_s)
 
     expect(result).to eq("error" => "InternalError", "message" => "Something went wrong")
   end
 
   it "reports a record the user may not view" do
-    allow(CmAdmin::Authorization).to receive(:authorize!).and_raise(Pundit::NotAuthorizedError)
+    allow(Catalyst::Authorization).to receive(:authorize!).and_raise(Pundit::NotAuthorizedError)
 
     expect(call_mcp_tool("demo_form", "get", id: demo_form.id.to_s)["error"]).to eq("Forbidden")
   end

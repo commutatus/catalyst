@@ -1,10 +1,10 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Mcp::Tools::Models::CreateTool do
-  let(:cm_model) { CmAdmin::Model.find_by(name: "DemoForm") }
-  let(:tool) { CmAdmin::Mcp::Tools::Base.build_for(cm_model).find { |t| t.tool_name == "demo_form_create" } }
+RSpec.describe Catalyst::Mcp::Tools::Models::CreateTool do
+  let(:cm_model) { Catalyst::Model.find_by(name: "DemoForm") }
+  let(:tool) { Catalyst::Mcp::Tools::Base.build_for(cm_model).find { |t| t.tool_name == "demo_form_create" } }
   let(:role) do
-    CmRole.find_or_create_by(name: "MCP Create Role").tap do |r|
+    Catalyst::Role.find_or_create_by(name: "MCP Create Role").tap do |r|
       r.update!(is_catalyst_ai_enabled: true)
     end
   end
@@ -13,25 +13,25 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::CreateTool do
 
   before do
     Current.reset
-    CmCurrent.reset
-    CmPermission.where(cm_role_id: role.id).destroy_all
+    Catalyst::Current.reset
+    Catalyst::Permission.where(cm_role_id: role.id).destroy_all
     permitted_actions.each do |action|
-      CmPermission.find_or_create_by(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: action) do |permission|
+      Catalyst::Permission.find_or_create_by(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: action) do |permission|
         permission.scope_name = "all"
       end
     end
     %w[index show].each do |action|
-      CmPermission.find_or_create_by(cm_role_id: role.id, ar_model_name: "User", action_name: action) do |permission|
+      Catalyst::Permission.find_or_create_by(cm_role_id: role.id, ar_model_name: "User", action_name: action) do |permission|
         permission.scope_name = "all"
       end
     end
     Current.user = user
-    CmCurrent.user_permissions = role.cm_permissions
+    Catalyst::Current.user_permissions = role.cm_permissions
   end
 
   after do
     Current.reset
-    CmCurrent.reset
+    Catalyst::Current.reset
   end
 
   def call_tool(args)
@@ -42,12 +42,12 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::CreateTool do
   describe "tool registration" do
     it "is only built for models that opt into create" do
       expect(tool).to be_present
-      user_tools = CmAdmin::Mcp::Tools::Base.build_for(CmAdmin::Model.find_by(name: "User")).map(&:tool_name)
+      user_tools = Catalyst::Mcp::Tools::Base.build_for(Catalyst::Model.find_by(name: "User")).map(&:tool_name)
       expect(user_tools).not_to include("user_create")
     end
 
     it "keeps mcp_actions read-only by default" do
-      expect(CmAdmin::Model.find_by(name: "User").available_mcp_actions).to eq(CmAdmin::Model::MCP_DEFAULT_ACTIONS)
+      expect(Catalyst::Model.find_by(name: "User").available_mcp_actions).to eq(Catalyst::Model::MCP_DEFAULT_ACTIONS)
     end
 
     it "is not marked read-only" do
@@ -144,8 +144,8 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::CreateTool do
     end
 
     it "downloads url files and attaches them" do
-      allow(CmAdmin::Mcp::Upload).to receive(:public_address).and_return("93.184.216.34")
-      allow(CmAdmin::Mcp::Upload).to receive(:download).and_return(["remote-bytes", "image/png"])
+      allow(Catalyst::Mcp::Upload).to receive(:public_address).and_return("93.184.216.34")
+      allow(Catalyst::Mcp::Upload).to receive(:download).and_return(["remote-bytes", "image/png"])
 
       _, data = call_tool("name" => "MCP Form", "age" => 30, "user_id" => user.id,
         "image" => {"url" => "https://files.example.com/photos/logo.png"})
@@ -195,7 +195,7 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::CreateTool do
     end
 
     it "rejects a foreign key to a record the caller cannot show" do
-      CmPermission.where(cm_role_id: role.id, ar_model_name: "User", action_name: "show").destroy_all
+      Catalyst::Permission.where(cm_role_id: role.id, ar_model_name: "User", action_name: "show").destroy_all
 
       response, data = nil
       expect {
@@ -208,8 +208,8 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::CreateTool do
 
     it "binds the foreign key to the parent it authorized, not the raw value" do
       other = FactoryBot.create(:user)
-      allow(CmAdmin::Authorization).to receive(:find_record).and_call_original
-      allow(CmAdmin::Authorization).to receive(:find_record).with(anything, "#{user.id}-slug").and_return(other)
+      allow(Catalyst::Authorization).to receive(:find_record).and_call_original
+      allow(Catalyst::Authorization).to receive(:find_record).with(anything, "#{user.id}-slug").and_return(other)
 
       _, data = call_tool("name" => "MCP Form", "age" => 30, "user_id" => "#{user.id}-slug")
 
@@ -228,8 +228,8 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::CreateTool do
 
     it "does not check audit foreign keys the form never assigns" do
       tool_class = Class.new(described_class).tap do |klass|
-        klass.model = CmRole
-        klass.form_input = CmAdmin::Mcp::FormInput.for_new_action(CmAdmin::Model.find_by(name: "CmRole"))
+        klass.model = Catalyst::Role
+        klass.form_input = Catalyst::Mcp::FormInput.for_new_action(Catalyst::Model.find_by(name: "Catalyst::Role"))
       end
 
       expect { tool_class.send(:ensure_foreign_keys_visible!, {"created_by_id" => 999_999}) }.not_to raise_error

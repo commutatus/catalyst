@@ -1,7 +1,0 @@
-- disabled = local_assigns[:value_mode] == :none
-.advanced-filters__value data={ 'advanced-filters-target' => 'value', 'filter-type' => filter.filter_type }
-  div data-controller="datepicker" data-datepicker-mode-value="range"
-    = tag.input type: 'text', class: 'form-control form-control-sm', autocomplete: 'off', placeholder: filter.placeholder,
-                aria: { label: 'Filter value' }, disabled: disabled, data: { datepicker_target: 'input' }
-    = tag.input type: 'hidden', name: 'advanced_filter_value', value: local_assigns[:value], disabled: disabled,
-                data: { behaviour: 'value-input', datepicker_target: 'value' }

@@ -1,12 +1,12 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::RouteHelper do
+RSpec.describe Catalyst::RouteHelper do
   let(:blog_post) { BlogPost.new(id: 42) }
-  let(:url_helpers) { CmAdmin::Engine.routes.url_helpers }
+  let(:url_helpers) { Catalyst::Engine.routes.url_helpers }
 
   describe ".ct_path" do
-    it "builds the route for a CmAdmin::Model" do
-      cm_model = CmAdmin::Model.find_by(name: "BlogPost")
+    it "builds the route for a Catalyst::Model" do
+      cm_model = Catalyst::Model.find_by(name: "BlogPost")
 
       expect(described_class.ct_path(:index, cm_model)).to eq(url_helpers.cm_index_blog_post_path)
     end
@@ -26,12 +26,12 @@ RSpec.describe CmAdmin::RouteHelper do
   end
 
   describe "#ct_path" do
-    it "uses the cm_admin route proxy when one is available" do
+    it "uses the catalyst route proxy when one is available" do
       routes = double(cm_show_blog_post_path: "/proxied/blog_posts/42")
       helper = Class.new {
-        include CmAdmin::RouteHelper
+        include Catalyst::RouteHelper
 
-        define_method(:cm_admin) { routes }
+        define_method(:catalyst) { routes }
       }.new
 
       expect(helper.ct_path(:show, blog_post, 42)).to eq("/proxied/blog_posts/42")

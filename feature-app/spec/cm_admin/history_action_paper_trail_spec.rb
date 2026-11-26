@@ -6,12 +6,12 @@ RSpec.describe "History action and PaperTrail", type: :request do
   let(:user) { FactoryBot.create(:admin_user) }
 
   def history_action?(model_name)
-    CmAdmin::Model.find_by(name: model_name).available_actions.any? { |action| action.name == "history" }
+    Catalyst::Model.find_by(name: model_name).available_actions.any? { |action| action.name == "history" }
   end
 
   describe "registered models" do
     it "offers history only on models that declare has_paper_trail" do
-      models_without_versions = CmAdmin.config.cm_admin_models.select do |model|
+      models_without_versions = Catalyst.config.catalyst_models.select do |model|
         history_action?(model.name) && !model.ar_model.method_defined?(:versions)
       end
 
@@ -21,19 +21,19 @@ RSpec.describe "History action and PaperTrail", type: :request do
     it "does not offer history on a model without PaperTrail" do
       expect(Job.method_defined?(:versions)).to be(false)
       expect(history_action?("Job")).to be(false)
-      expect(CmAdmin::Engine.routes.url_helpers).not_to respond_to(:cm_history_job_path)
+      expect(Catalyst::Engine.routes.url_helpers).not_to respond_to(:cm_history_job_path)
     end
 
     it "sees has_paper_trail declared after the cm_admin concern is included" do
-      model_source = CmAdmin::Engine.root.join("app/models/cm_role.rb").read
-      expect(model_source.index("include CmAdmin::CmRole")).to be < model_source.index("has_paper_trail")
+      model_source = Catalyst::Engine.root.join("app/models/catalyst/role.rb").read
+      expect(model_source.index("include Catalyst::Admin::Role")).to be < model_source.index("has_paper_trail")
 
-      expect(history_action?("CmRole")).to be(true)
-      expect(CmAdmin::Engine.routes.url_helpers).to respond_to(:cm_history_cm_role_path)
+      expect(history_action?("Catalyst::Role")).to be(true)
+      expect(Catalyst::Engine.routes.url_helpers).to respond_to(:cm_history_cm_role_path)
     end
 
     it "keeps history for models whose concern requests it explicitly with PaperTrail" do
-      expect(history_action?("CtBotConversation")).to be(true)
+      expect(history_action?("Catalyst::BotConversation")).to be(true)
     end
   end
 
@@ -62,7 +62,7 @@ RSpec.describe "History action and PaperTrail", type: :request do
 
       context "with a stale history permission row" do
         before do
-          CmPermission.create!(cm_role: user.cm_role, ar_model_name: "Job", action_name: "history", scope_name: "all")
+          Catalyst::Permission.create!(cm_role: user.cm_role, ar_model_name: "Job", action_name: "history", scope_name: "all")
           user.cm_role.touch
         end
 
@@ -78,7 +78,7 @@ RSpec.describe "History action and PaperTrail", type: :request do
 
           expect(response).to have_http_status(:ok)
           expect(response.body).not_to include("role_permission[Job][history]")
-          expect(response.body).to include("role_permission[CmRole][history]")
+          expect(response.body).to include("role_permission[Catalyst::Role][history]")
         end
       end
     end

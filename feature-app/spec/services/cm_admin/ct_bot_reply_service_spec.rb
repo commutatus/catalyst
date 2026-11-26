@@ -1,7 +1,7 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::CtBotReplyService do
-  let(:role) { CmRole.find_or_create_by(name: "CT Bot Create Role") }
+RSpec.describe Catalyst::CtBotReplyService do
+  let(:role) { Catalyst::Role.find_or_create_by(name: "CT Bot Create Role") }
   let(:user) { FactoryBot.create(:user, cm_role: role) }
   let(:conversation) { FactoryBot.create(:ct_bot_conversation, user:) }
   let(:create_args) { {"name" => "Bot Form", "age" => 30, "user_id" => user.id} }
@@ -10,18 +10,18 @@ RSpec.describe CmAdmin::CtBotReplyService do
 
   before do
     %w[index show new create].each do |action|
-      CmPermission.find_or_create_by(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: action) do |permission|
+      Catalyst::Permission.find_or_create_by(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: action) do |permission|
         permission.scope_name = "all"
       end
     end
     %w[index show].each do |action|
-      CmPermission.find_or_create_by(cm_role_id: role.id, ar_model_name: "User", action_name: action) do |permission|
+      Catalyst::Permission.find_or_create_by(cm_role_id: role.id, ar_model_name: "User", action_name: action) do |permission|
         permission.scope_name = "all"
       end
     end
     @openrouter_api_key = RubyLLM.config.openrouter_api_key
     RubyLLM.config.openrouter_api_key = "test"
-    allow(CtBotReplyJob).to receive(:perform_later)
+    allow(Catalyst::BotReplyJob).to receive(:perform_later)
     allow_any_instance_of(RubyLLM::Chat).to receive(:generate_once) do |chat|
       sent_messages.replace(chat.messages.dup)
       chat.send(:run_callbacks, :before_message)
@@ -34,7 +34,7 @@ RSpec.describe CmAdmin::CtBotReplyService do
   after do
     RubyLLM.config.openrouter_api_key = @openrouter_api_key
     Current.reset
-    CmCurrent.reset
+    Catalyst::Current.reset
   end
 
   def assistant_message(content: nil, tool_calls: nil)
@@ -140,14 +140,14 @@ RSpec.describe CmAdmin::CtBotReplyService do
 
   it "posts a new failed message without touching earlier messages when the run fails" do
     greeting = conversation.ct_bot_messages.create!(role: :assistant, status: :success,
-      content: CtBotConversation.greeting)
+      content: Catalyst::BotConversation.greeting)
     conversation.ct_bot_messages.create!(role: :user, status: :success, content: "hello")
     allow_any_instance_of(RubyLLM::Chat).to receive(:generate_once).and_raise(RubyLLM::Error, "boom")
 
     described_class.call(conversation)
 
     expect(greeting.reload).to have_attributes(status: "success")
-    expect(greeting.content.to_plain_text).to eq(CtBotConversation.greeting)
+    expect(greeting.content.to_plain_text).to eq(Catalyst::BotConversation.greeting)
     reply = conversation.ct_bot_messages.assistant.order(:id).last
     expect(reply).not_to eq(greeting)
     expect(reply).to have_attributes(status: "failed", read: false)

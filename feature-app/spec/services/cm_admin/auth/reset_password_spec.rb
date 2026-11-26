@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Auth::ResetPassword do
+RSpec.describe Catalyst::Auth::ResetPassword do
   let(:user) do
     FactoryBot.create(:user, password: "OldPass1!", password_confirmation: "OldPass1!")
   end

@@ -1,10 +1,10 @@
 require "rails_helper"
 
 RSpec.describe "MCP custom and bulk action tools" do
-  let(:cm_model) { CmAdmin::Model.find_by(name: "DemoForm") }
-  let(:tools) { CmAdmin::Mcp::Tools::Base.build_for(cm_model) }
+  let(:cm_model) { Catalyst::Model.find_by(name: "DemoForm") }
+  let(:tools) { Catalyst::Mcp::Tools::Base.build_for(cm_model) }
   let(:role) do
-    CmRole.find_or_create_by(name: "MCP Action Role").tap do |r|
+    Catalyst::Role.find_or_create_by(name: "MCP Action Role").tap do |r|
       r.update!(is_catalyst_ai_enabled: true)
     end
   end
@@ -13,20 +13,20 @@ RSpec.describe "MCP custom and bulk action tools" do
 
   before do
     Current.reset
-    CmCurrent.reset
-    CmPermission.where(cm_role_id: role.id).destroy_all
+    Catalyst::Current.reset
+    Catalyst::Permission.where(cm_role_id: role.id).destroy_all
     permitted_actions.each do |action|
-      CmPermission.find_or_create_by(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: action) do |permission|
+      Catalyst::Permission.find_or_create_by(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: action) do |permission|
         permission.scope_name = "all"
       end
     end
     Current.user = user
-    CmCurrent.user_permissions = role.cm_permissions
+    Catalyst::Current.user_permissions = role.cm_permissions
   end
 
   after do
     Current.reset
-    CmCurrent.reset
+    Catalyst::Current.reset
   end
 
   def call_tool(tool_name, args)
@@ -113,7 +113,7 @@ RSpec.describe "MCP custom and bulk action tools" do
     end
 
     it "is forbidden when the role lacks the action permission" do
-      CmPermission.where(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: "approve").destroy_all
+      Catalyst::Permission.where(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: "approve").destroy_all
 
       response, data = call_tool("demo_form_approve", "id" => record.id)
 
@@ -132,7 +132,7 @@ RSpec.describe "MCP custom and bulk action tools" do
     end
 
     it "is not found when the record is outside the permission scope" do
-      CmPermission.where(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: "approve")
+      Catalyst::Permission.where(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: "approve")
         .update_all(scope_name: "own_scope")
       without_partial_double_verification do
         allow(DemoForm).to receive(:own_scope).and_return(DemoForm.none)
@@ -165,7 +165,7 @@ RSpec.describe "MCP custom and bulk action tools" do
     end
 
     it "is forbidden when the role lacks the action permission" do
-      CmPermission.where(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: "export_all").destroy_all
+      Catalyst::Permission.where(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: "export_all").destroy_all
 
       response, data = call_tool("demo_form_export_all", {})
 
@@ -225,7 +225,7 @@ RSpec.describe "MCP custom and bulk action tools" do
     end
 
     context "with display_if and alert callbacks" do
-      let(:bulk_approve) { CmAdmin::Models::Action.find_by(cm_model, name: "bulk_approve") }
+      let(:bulk_approve) { Catalyst::Models::Action.find_by(cm_model, name: "bulk_approve") }
 
       it "checks display_if once without a record, like the index page" do
         seen = []
@@ -296,7 +296,7 @@ RSpec.describe "MCP custom and bulk action tools" do
     end
 
     it "does not run the action when no record can be processed" do
-      expect(CmAdmin::BulkActionProcessor).not_to receive(:new)
+      expect(Catalyst::BulkActionProcessor).not_to receive(:new)
 
       _, data = call_tool("demo_form_bulk_approve", "record_ids" => [999_999])
 
@@ -304,7 +304,7 @@ RSpec.describe "MCP custom and bulk action tools" do
     end
 
     it "reports when the filters match no records" do
-      expect(CmAdmin::BulkActionProcessor).not_to receive(:new)
+      expect(Catalyst::BulkActionProcessor).not_to receive(:new)
 
       _, data = call_tool("demo_form_bulk_approve", "filters" => {"status" => ["archived"], "user_id" => [user.id]})
 
@@ -312,7 +312,7 @@ RSpec.describe "MCP custom and bulk action tools" do
     end
 
     it "rejects unknown filters without running the action" do
-      expect(CmAdmin::BulkActionProcessor).not_to receive(:new)
+      expect(Catalyst::BulkActionProcessor).not_to receive(:new)
 
       response, data = call_tool("demo_form_bulk_approve", "filters" => {"stauts" => ["draft"]})
 
@@ -323,7 +323,7 @@ RSpec.describe "MCP custom and bulk action tools" do
     end
 
     it "rejects filters with empty values without running the action" do
-      expect(CmAdmin::BulkActionProcessor).not_to receive(:new)
+      expect(Catalyst::BulkActionProcessor).not_to receive(:new)
 
       response, data = call_tool("demo_form_bulk_approve", "filters" => {"status" => []})
 
@@ -351,11 +351,11 @@ RSpec.describe "MCP custom and bulk action tools" do
 
   describe "tool offering" do
     def advertised_tool_names
-      CmAdmin::Mcp::Server.build.send(:list_tools, {})[:tools].pluck(:name)
+      Catalyst::Mcp::Server.build.send(:list_tools, {})[:tools].pluck(:name)
     end
 
     it "advertises only the actions the role has permission for" do
-      CmPermission.where(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: "approve").destroy_all
+      Catalyst::Permission.where(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: "approve").destroy_all
 
       names = advertised_tool_names
       expect(names).not_to include("demo_form_approve")
@@ -378,7 +378,7 @@ RSpec.describe "MCP custom and bulk action tools" do
       call_tool("demo_form_approve", "id" => record.id)
 
       version = record.versions.reorder(created_at: :desc).first
-      expect(version.action_type).to eq("custom#{CmAdmin::Mcp::AUDIT_MARKER}")
+      expect(version.action_type).to eq("custom#{Catalyst::Mcp::AUDIT_MARKER}")
       expect(version.action_name).to eq("approve")
       expect(version.whodunnit).to eq(user.id.to_s)
     end

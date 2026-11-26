@@ -10,10 +10,10 @@ module Blueprints
       end
       view :with_payload do
         field :cm_support_ticket_id do |comment|
-          CmAdmin.bridge_platform? ? comment.commentable.platform_ticket_id : comment.commentable_id
+          Catalyst.bridge_platform? ? comment.commentable.platform_ticket_id : comment.commentable_id
         end
         field :project_key do |comment|
-          CmAdmin.bridge_platform? ? comment.commentable.cm_admin_installation.project_key : CmAdmin.bridge_project_key
+          Catalyst.bridge_platform? ? comment.commentable.cm_admin_installation.project_key : Catalyst.bridge_project_key
         end
       end
     end

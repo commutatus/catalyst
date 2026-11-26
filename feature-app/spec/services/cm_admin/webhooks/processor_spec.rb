@@ -1,8 +1,8 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Webhooks::Processor do
+RSpec.describe Catalyst::Webhooks::Processor do
   it "enqueues the processing job for processable events" do
-    event = CmWebhookEvent.create!(event_type: "Open", cm_service: :postmark)
+    event = Catalyst::WebhookEvent.create!(event_type: "Open", cm_service: :postmark)
     expect(ProcessWebhookEventJob).to receive(:perform_later).with(event.id)
 
     result = described_class.call(event:)
@@ -12,7 +12,7 @@ RSpec.describe CmAdmin::Webhooks::Processor do
   end
 
   it "skips log-only events" do
-    event = CmWebhookEvent.create!(event_type: "Open")
+    event = Catalyst::WebhookEvent.create!(event_type: "Open")
     expect(ProcessWebhookEventJob).not_to receive(:perform_later)
 
     result = described_class.call(event:)

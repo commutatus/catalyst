@@ -1,13 +1,13 @@
 ---
 title: "Releasing the Gem"
 sidebar_label: 💎 Releasing the Gem
-description: "How cm-admin is published to the private CM Gems registry."
+description: "How Catalyst is published to the private CM Gems registry."
 sidebar_position: 3
 ---
 
 # Releasing the Gem
 
-cm-admin is published to the private **CM Gems** registry via two manually dispatched GitHub workflows: a stable release from `main` and a beta release from `beta`.
+Catalyst is published to the private **CM Gems** registry via two manually dispatched GitHub workflows: a stable release from `main` and a beta release from `beta`.
 
 ## Stable Release — `release-cm-gem.yml`
 
@@ -33,8 +33,8 @@ build (main branch only)
 
 release (needs: build)
   ├─ Checkout + git pull
-  ├─ gem build cm_admin.gemspec
-  ├─ Read version from CmAdmin::VERSION → exposed as job output
+  ├─ gem build catalyst.gemspec
+  ├─ Read version from Catalyst::VERSION → exposed as job output
   └─ ./upload.sh $CM_GEMS_PASSWORD $CM_GEMS_HOST
 
 changelog (needs: release)
@@ -59,7 +59,7 @@ changelog (needs: release)
 
 ### How Beta Versioning Works
 
-1. Reads the base version from `CmAdmin::VERSION` and strips any existing `.beta` suffix
+1. Reads the base version from `Catalyst::VERSION` and strips any existing `.beta` suffix
 2. Counts existing git tags matching `v<base>.beta*` to determine the next beta number
 3. Writes `<base>.beta<N>` into `lib/cm_admin/version.rb` (e.g. `7.2.26.beta1`, `7.2.26.beta2`, …)
 4. Commits the version bump to `beta`, builds the gem, and pushes to CM Gems

@@ -1,0 +1,10 @@
+- value = filter_param_value(filter.filter_type, filter.db_column_name)
+
+.position-relative class=(filter_active?(filter) ? '' : 'hidden')
+  = render 'catalyst/main/filters/filter_chip', filter: filter, value: value
+  .date-filter-wrapper.w-100
+    = render Catalyst::UI::Datepicker::Component.new(mode: :date_range, value: value,
+      visible_input_attrs: { class: 'w-100 pb-1', tabindex: -1 },
+      hidden_input_attrs: { data: { 'filter-target' => 'filter', action: 'change->filter#filterChanged',
+                                    filter_type: filter.filter_type, db_column: filter.db_column_name } },
+      clearable: false)

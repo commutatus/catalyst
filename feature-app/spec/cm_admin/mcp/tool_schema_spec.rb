@@ -1,9 +1,9 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Mcp::ToolSchema do
+RSpec.describe Catalyst::Mcp::ToolSchema do
   include McpHelpers
 
-  let(:cm_model) { CmAdmin::Mcp::Registry.find_model!("demo_form") }
+  let(:cm_model) { Catalyst::Mcp::Registry.find_model!("demo_form") }
 
   describe ".show_properties" do
     let(:properties) { json(described_class.show_properties(cm_model)) }
@@ -47,19 +47,19 @@ RSpec.describe CmAdmin::Mcp::ToolSchema do
     end
 
     it "declares a date field as a nullable string, since its value may be a timestamp" do
-      field = CmAdmin::Models::Field.new(:submitted_at, field_type: :date)
+      field = Catalyst::Models::Field.new(:submitted_at, field_type: :date)
 
       expect(properties_for(field)["submitted_at"]).to eq("type" => %w[string null])
     end
 
     it "does not declare a type for a computed field without one" do
-      field = CmAdmin::Models::Field.new(:hourly_rate)
+      field = Catalyst::Models::Field.new(:hourly_rate)
 
       expect(properties_for(field)["hourly_rate"]).to eq({})
     end
 
     it "declares a money field as a nullable money object" do
-      field = CmAdmin::Models::Field.new(:total, field_type: :money)
+      field = Catalyst::Models::Field.new(:total, field_type: :money)
 
       expect(properties_for(field)["total"]).to include("type" => %w[object null])
     end

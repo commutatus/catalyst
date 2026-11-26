@@ -6,11 +6,11 @@
 #   movies = Movie.create([{ name: "Star Wars" }, { name: "Lord of the Rings" }])
 #   Character.create(name: "Luke", movie: movies.first)
 
-cm_role = CmRole.find_or_create_by!(name: "Admin")
-models = %w[User CmRole Constant DemoForm LeaveRequest LeaveType Holiday EmployeeLeaveBalance
+cm_role = Catalyst::Role.find_or_create_by!(name: "Admin")
+models = %w[User Catalyst::Role Constant DemoForm LeaveRequest LeaveType Holiday EmployeeLeaveBalance
   CompensatoryLeaveCredit Job JobApplication].freeze
 models.each do |model|
-  cm_model = CmAdmin::Model.find_by(name: model)
+  cm_model = Catalyst::Model.find_by(name: model)
   next if cm_model.blank?
 
   available_actions = cm_model.available_actions.map(&:name)
@@ -21,7 +21,7 @@ models.each do |model|
   end
 end
 
-employee_role = CmRole.find_or_create_by!(name: "Employee") do |role|
+employee_role = Catalyst::Role.find_or_create_by!(name: "Employee") do |role|
   role.default_redirect_path = "/cm_admin/leave_requests"
 end
 employee_role.update!(default_redirect_path: "/cm_admin/leave_requests") unless
@@ -33,7 +33,7 @@ employee_access = {
   "CompensatoryLeaveCredit" => {actions: %w[index show new], scope: "user_only"}
 }
 employee_permissions = employee_access.each_with_object({}) do |(model, access), permissions|
-  cm_model = CmAdmin::Model.find_by(name: model)
+  cm_model = Catalyst::Model.find_by(name: model)
   next if cm_model.blank?
 
   actions = cm_model.available_actions.map(&:name) - %w[create update]

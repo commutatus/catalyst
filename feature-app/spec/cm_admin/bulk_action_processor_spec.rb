@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::BulkActionProcessor do
+RSpec.describe Catalyst::BulkActionProcessor do
   let(:user) { FactoryBot.create(:admin_user) }
   let(:index_field) { double("index_field", field_name: :name) }
   let(:model) { double("model", ar_model: DemoForm, available_fields: {index: [index_field]}) }

@@ -1,13 +1,13 @@
-- is_password_based = CmAdmin.config.auth_method == :password
-- is_phone_or_email = CmAdmin.config.otp_delivery_channel == :phone_or_email
-- auth_opts = CmAdmin::ViewHelpers::CM_AUTH_IDENTIFIER_OPTIONS[CmAdmin.config.otp_delivery_channel] || CmAdmin::ViewHelpers::CM_AUTH_IDENTIFIER_OPTIONS[:email]
-- identifier_field_type = CmAdmin.config.otp_delivery_channel == :phone ? 'phone' : 'email'
+- is_password_based = Catalyst.config.auth_method == :password
+- is_phone_or_email = Catalyst.config.otp_delivery_channel == :phone_or_email
+- auth_opts = Catalyst::ViewHelpers::CM_AUTH_IDENTIFIER_OPTIONS[Catalyst.config.otp_delivery_channel] || Catalyst::ViewHelpers::CM_AUTH_IDENTIFIER_OPTIONS[:email]
+- identifier_field_type = Catalyst.config.otp_delivery_channel == :phone ? 'phone' : 'email'
 - if is_phone_or_email
   - sub_heading_text = is_password_based ? 'Enter your mobile number to get started' : "Enter your mobile number to continue. You'll receive an OTP to log in."
 - else
   - sub_heading_text = is_password_based ? "#{auth_opts[:placeholder]} to get started" : "#{auth_opts[:placeholder]} to continue. You'll receive an OTP to log in."
 
-.cm-admin.auth-wrapper#authWrapper class="#{cm_auth_layout_class}" style="#{cm_auth_style_for('background_image')}"
+.catalyst.auth-wrapper#authWrapper class="#{cm_auth_layout_class}" style="#{cm_auth_style_for('background_image')}"
   .auth-image-side style="#{cm_auth_style_for('split_screen')}"
   .auth-content-side
     .auth-card
@@ -53,4 +53,4 @@
             = hidden_field_tag "user[#{identifier_field_type == 'phone' ? 'phone_number' : 'email'}]", '', data: { auth_mirror: identifier_field_type }
           .form-actions
             = f.submit 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta', data: { submit_loading_target: 'submit' }
-            = render CmAdmin::UI::Loading::Component.new(class: 'btn-loading auth-btn-cta visually-hidden', data: { submit_loading_target: 'loading' })
+            = render Catalyst::UI::Loading::Component.new(class: 'btn-loading auth-btn-cta visually-hidden', data: { submit_loading_target: 'loading' })

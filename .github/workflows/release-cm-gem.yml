@@ -65,9 +65,9 @@ jobs:
 
       - name: Commit version bump
         run: |
-          VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
-          git add lib/cm_admin/version.rb Gemfile.lock
-          git commit -m "Bump cm_admin to $VERSION"
+          VERSION=$(ruby -r './lib/catalyst/version.rb' -e 'puts Catalyst::VERSION')
+          git add lib/catalyst/version.rb Gemfile.lock
+          git commit -m "Bump catalyst to $VERSION"
 
       - name: Push the new version
         run: |
@@ -100,14 +100,14 @@ jobs:
 
       - name: Build gem
         run: |
-          gem build cm_admin.gemspec
+          gem build catalyst.gemspec
           GEM_FILE=$(ls *.gem | tail -n 1)
           echo "GEM_FILE=$GEM_FILE" >> $GITHUB_ENV
 
       - name: Get version from gem
         id: version
         run: |
-          VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
+          VERSION=$(ruby -r './lib/catalyst/version.rb' -e 'puts Catalyst::VERSION')
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Push gem

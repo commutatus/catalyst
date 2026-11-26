@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :ct_bot_message do
+  factory :ct_bot_message, class: "Catalyst::BotMessage" do
     association :ct_bot_conversation
     role { :assistant }
     status { :success }

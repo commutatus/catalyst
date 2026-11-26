@@ -1,0 +1,12 @@
+- cm_model = local_assigns.fetch(:cm_model, @model)
+- object = local_assigns.fetch(:ar_object, @ar_object)
+- action_key = local_assigns.fetch(:action_key, :show)
+- cm_model.available_fields[action_key].each do |entity|
+  .row
+    - if entity.class == Catalyst::Models::Table
+      = render partial: 'catalyst/main/show_table', locals: { table: entity }
+    - elsif entity.class == Catalyst::Models::Row
+      - entity.sections.each do |section|
+        = render partial: 'catalyst/main/show_section', locals: { section: section, ar_object: object }
+    - elsif entity.class == Catalyst::Models::Section
+      = render partial: 'catalyst/main/show_section', locals: { section: entity, ar_object: object }

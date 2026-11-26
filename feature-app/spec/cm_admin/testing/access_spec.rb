@@ -1,12 +1,12 @@
 require "rails_helper"
 require_relative "../../support/sandboxed_example_groups"
 
-RSpec.describe "cm-admin access helpers", type: :request do
+RSpec.describe "Catalyst access helpers", type: :request do
   include SandboxedExampleGroups
 
   let(:owner) { FactoryBot.create(:user) }
   let!(:demo_form) { FactoryBot.create(:demo_form, :draft, user: owner) }
-  let(:viewer) { FactoryBot.create(:user, cm_role: cm_admin_role(DemoForm => %i[index show])) }
+  let(:viewer) { FactoryBot.create(:user, cm_role: catalyst_role(DemoForm => %i[index show])) }
 
   def failure_message
     yield
@@ -15,72 +15,72 @@ RSpec.describe "cm-admin access helpers", type: :request do
     e.message
   end
 
-  describe "cm_admin_access" do
-    before { cm_admin_sign_in(viewer) }
+  describe "catalyst_access" do
+    before { catalyst_sign_in(viewer) }
 
     it "is :allowed for a permitted page" do
-      expect(cm_admin_access(DemoForm, :index)).to eq(:allowed)
-      expect(cm_admin_access(demo_form, :show)).to eq(:allowed)
+      expect(catalyst_access(DemoForm, :index)).to eq(:allowed)
+      expect(catalyst_access(demo_form, :show)).to eq(:allowed)
     end
 
     it "is :denied for an action the role lacks, and the action does not run" do
-      expect(cm_admin_access(demo_form, :edit)).to eq(:denied)
-      expect(cm_admin_access(demo_form, :update)).to eq(:denied)
-      expect(cm_admin_access(demo_form, :approve)).to eq(:denied)
-      expect(cm_admin_access(demo_form, :destroy)).to eq(:denied)
-      expect(cm_admin_access(demo_form, :bulk_approve)).to eq(:denied)
+      expect(catalyst_access(demo_form, :edit)).to eq(:denied)
+      expect(catalyst_access(demo_form, :update)).to eq(:denied)
+      expect(catalyst_access(demo_form, :approve)).to eq(:denied)
+      expect(catalyst_access(demo_form, :destroy)).to eq(:denied)
+      expect(catalyst_access(demo_form, :bulk_approve)).to eq(:denied)
       expect(demo_form.reload).to be_draft
     end
 
     it "is :not_found for a record outside the user's policy scope" do
       leave_request = FactoryBot.create(:leave_request)
-      cm_admin_sign_in(role: cm_admin_role(LeaveRequest => {show: :user_only}))
+      catalyst_sign_in(role: catalyst_role(LeaveRequest => {show: :user_only}))
 
-      expect(cm_admin_access(leave_request, :show)).to eq(:not_found)
+      expect(catalyst_access(leave_request, :show)).to eq(:not_found)
     end
 
     it "keeps checking as the same user after a record that was not found" do
       leave_request = FactoryBot.create(:leave_request)
-      cm_admin_sign_in(role: cm_admin_role(LeaveRequest => %i[index show edit].index_with(:user_only)))
+      catalyst_sign_in(role: catalyst_role(LeaveRequest => %i[index show edit].index_with(:user_only)))
 
-      expect(cm_admin_access(leave_request, :show)).to eq(:not_found)
-      expect(cm_admin_access(leave_request, :edit)).to eq(:not_found)
-      expect(cm_admin_access(LeaveRequest, :index)).to eq(:allowed)
+      expect(catalyst_access(leave_request, :show)).to eq(:not_found)
+      expect(catalyst_access(leave_request, :edit)).to eq(:not_found)
+      expect(catalyst_access(LeaveRequest, :index)).to eq(:allowed)
     end
 
     it "is :unauthenticated when nobody is signed in" do
       Warden.test_reset!
-      @cm_admin_signed_in_user = nil
+      @catalyst_signed_in_user = nil
 
-      expect(cm_admin_access(DemoForm, :index)).to eq(:unauthenticated)
+      expect(catalyst_access(DemoForm, :index)).to eq(:unauthenticated)
     end
 
     it "signs in the user given in as:" do
-      expect(cm_admin_access(demo_form, :edit, as: FactoryBot.create(:admin_user))).to eq(:allowed)
+      expect(catalyst_access(demo_form, :edit, as: FactoryBot.create(:admin_user))).to eq(:allowed)
     end
 
     it "takes the model and the record separately" do
-      expect(cm_admin_access(DemoForm, :show, demo_form)).to eq(:allowed)
+      expect(catalyst_access(DemoForm, :show, demo_form)).to eq(:allowed)
     end
 
     it "sends placeholder params to create and update, which read the model's params before authorising" do
-      cm_admin_access(DemoForm, :create)
+      catalyst_access(DemoForm, :create)
 
-      expect(request.request_parameters).to eq("demo_form" => {"cm_admin_access_probe" => "1"})
+      expect(request.request_parameters).to eq("demo_form" => {"catalyst_access_probe" => "1"})
     end
 
     it "raises on an undeclared action" do
-      expect { cm_admin_access(demo_form, :publish) }.to raise_error(ArgumentError, /DemoForm has no cm_admin action :publish/)
+      expect { catalyst_access(demo_form, :publish) }.to raise_error(ArgumentError, /DemoForm has no catalyst action :publish/)
     end
 
     it "raises on a built-in endpoint it does not cover" do
-      expect { cm_admin_access(DemoForm, :export) }.to raise_error(
+      expect { catalyst_access(DemoForm, :export) }.to raise_error(
         ArgumentError, "DemoForm action :export is a built-in endpoint that access checks do not cover"
       )
     end
 
     it "raises when a member action gets no record" do
-      expect { cm_admin_access(DemoForm, :show) }.to raise_error(ArgumentError, "DemoForm action :show is a member action: pass a record")
+      expect { catalyst_access(DemoForm, :show) }.to raise_error(ArgumentError, "DemoForm action :show is a member action: pass a record")
     end
   end
 
@@ -102,7 +102,7 @@ RSpec.describe "cm-admin access helpers", type: :request do
 
     it "says when the record is outside the policy scope" do
       leave_request = FactoryBot.create(:leave_request)
-      employee = FactoryBot.create(:user, cm_role: cm_admin_role(LeaveRequest => {show: :user_only}))
+      employee = FactoryBot.create(:user, cm_role: catalyst_role(LeaveRequest => {show: :user_only}))
 
       message = failure_message { expect(employee).to be_allowed_to(:show, leave_request) }
 
@@ -122,23 +122,23 @@ RSpec.describe "cm-admin access helpers", type: :request do
 
   describe "be_denied" do
     it "matches a helper result or a response sent to the access-denied page" do
-      expect(cm_admin_index(BlogPost, as: viewer)).to be_denied
-      expect(cm_admin_run(demo_form, :approve)).to be_denied
+      expect(catalyst_index(BlogPost, as: viewer)).to be_denied
+      expect(catalyst_run(demo_form, :approve)).to be_denied
       expect(response).to be_denied
     end
 
     it "passes negated for a request that went through" do
-      expect(cm_admin_index(DemoForm, as: viewer)).not_to be_denied
+      expect(catalyst_index(DemoForm, as: viewer)).not_to be_denied
     end
 
     it "fails with what the request returned" do
-      message = failure_message { expect(cm_admin_index(DemoForm, as: viewer)).to be_denied }
+      message = failure_message { expect(catalyst_index(DemoForm, as: viewer)).to be_denied }
 
       expect(message).to eq("expected the request to be denied, but it returned 200")
     end
 
     it "fails negated" do
-      message = failure_message { expect(cm_admin_index(BlogPost, as: viewer)).not_to be_denied }
+      message = failure_message { expect(catalyst_index(BlogPost, as: viewer)).not_to be_denied }
 
       expect(message).to eq("expected the request not to be denied, but it was sent to the access-denied page")
     end
@@ -146,13 +146,13 @@ RSpec.describe "cm-admin access helpers", type: :request do
 
   describe "the cm_admin access shared example" do
     def run_group(model, **options)
-      group = sandboxed_group(type: :request) { it_behaves_like "cm_admin access", model, **options }
+      group = sandboxed_group(type: :request) { it_behaves_like "catalyst access", model, **options }
       group.run(RSpec::Core::NullReporter)
       group.descendant_filtered_examples.to_h { |example| [example.description, example.execution_result] }
     end
 
     it "defines one example per action, expecting the allowed ones and their pairs to go through" do
-      group = sandboxed_group { it_behaves_like "cm_admin access", LeaveRequest, allowed: %i[index new] }
+      group = sandboxed_group { it_behaves_like "catalyst access", LeaveRequest, allowed: %i[index new] }
 
       expect(group.descendant_filtered_examples.map(&:description)).to eq([
         "allows LeaveRequest#index", "allows LeaveRequest#new", "denies LeaveRequest#show", "allows LeaveRequest#create",
@@ -162,7 +162,7 @@ RSpec.describe "cm-admin access helpers", type: :request do
     end
 
     it "leaves out the actions named in skip:" do
-      group = sandboxed_group { it_behaves_like "cm_admin access", LeaveRequest, allowed: :all, skip: %i[approve reject cancel history] }
+      group = sandboxed_group { it_behaves_like "catalyst access", LeaveRequest, allowed: :all, skip: %i[approve reject cancel history] }
 
       expect(group.descendant_filtered_examples.map(&:description)).to eq(
         %w[index new show create edit update destroy].map { |name| "allows LeaveRequest##{name}" }
@@ -176,7 +176,7 @@ RSpec.describe "cm-admin access helpers", type: :request do
     end
 
     it "fails for an action the role can use but the declaration does not allow" do
-      results = run_group(LeaveRequest, allowed: %i[index], role: -> { cm_admin_role(LeaveRequest => %i[index show]) })
+      results = run_group(LeaveRequest, allowed: %i[index], role: -> { catalyst_role(LeaveRequest => %i[index show]) })
 
       expect(results["denies LeaveRequest#show"].status).to eq(:failed)
       expect(results["denies LeaveRequest#show"].exception.message)
@@ -185,15 +185,15 @@ RSpec.describe "cm-admin access helpers", type: :request do
     end
 
     it "fails for a declared action the role cannot use" do
-      results = run_group(LeaveRequest, allowed: %i[index show], role: -> { cm_admin_role(LeaveRequest => %i[index]) })
+      results = run_group(LeaveRequest, allowed: %i[index show], role: -> { catalyst_role(LeaveRequest => %i[index]) })
 
       expect(results["allows LeaveRequest#show"].exception.message)
         .to start_with("expected LeaveRequest#show to be allowed to this role, but it was denied")
     end
 
     it "raises on an undeclared action in allowed:" do
-      expect { sandboxed_group { it_behaves_like "cm_admin access", LeaveRequest, allowed: %i[aprove] } }
-        .to raise_error(ArgumentError, /LeaveRequest has no cm_admin action :aprove/)
+      expect { sandboxed_group { it_behaves_like "catalyst access", LeaveRequest, allowed: %i[aprove] } }
+        .to raise_error(ArgumentError, /LeaveRequest has no catalyst action :aprove/)
     end
   end
 end

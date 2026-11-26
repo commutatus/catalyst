@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Charts::Normalizer do
+RSpec.describe Catalyst::Charts::Normalizer do
   def rows(data, **)
     described_class.rows(data, **)
   end

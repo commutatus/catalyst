@@ -14,7 +14,7 @@ RSpec.describe "Fetch options", type: :request do
     end
   end
 
-  let(:config) { CmAdmin::Models::FetchConfig.new(model: "FetchUser", scope_name: :cm_admin_search) }
+  let(:config) { Catalyst::Models::FetchConfig.new(model: "FetchUser", scope_name: :cm_admin_search) }
 
   before { truncate_tables!(:users) }
 
@@ -38,7 +38,7 @@ RSpec.describe "Fetch options", type: :request do
       role = FactoryBot.create(:cm_role, :with_full_permissions)
       matching = FactoryBot.create(:admin_user, first_name: "Alice", cm_role: role)
       FactoryBot.create(:admin_user, first_name: "Alice")
-      config = CmAdmin::Models::FetchConfig.new(model: "FetchUser", scope_name: :cm_admin_search,
+      config = Catalyst::Models::FetchConfig.new(model: "FetchUser", scope_name: :cm_admin_search,
         dependent_fields: [:cm_role_id])
 
       get "/cm_admin/fetch_options", params: {config: config.signed_payload, cm_role_id: role.id}
@@ -52,7 +52,7 @@ RSpec.describe "Fetch options", type: :request do
       end
       alice = FactoryBot.create(:admin_user, first_name: "Aliceinchainz")
       FactoryBot.create(:admin_user, first_name: "Bobsledder")
-      config = CmAdmin::Models::FetchConfig.new(model: "User", scope_name: :cm_admin_fetch_all)
+      config = Catalyst::Models::FetchConfig.new(model: "User", scope_name: :cm_admin_fetch_all)
 
       get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "aliceinchainz"}
 
@@ -66,7 +66,7 @@ RSpec.describe "Fetch options", type: :request do
       end
       alice = FactoryBot.create(:admin_user, first_name: "Aliceinchainz")
       other = FactoryBot.create(:admin_user, first_name: "Bobsledder")
-      config = CmAdmin::Models::FetchConfig.new(model: "User", scope_name: :cm_admin_fetch_all,
+      config = Catalyst::Models::FetchConfig.new(model: "User", scope_name: :cm_admin_fetch_all,
         override_search: true)
 
       get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "aliceinchainz"}
@@ -86,7 +86,7 @@ RSpec.describe "Fetch options", type: :request do
 
     it "does not paginate array scope results" do
       searchable_class.scope :cm_admin_search_array, ->(search:) { where("first_name ILIKE ?", "%#{search}%").to_a }
-      config = CmAdmin::Models::FetchConfig.new(model: "FetchUser", scope_name: :cm_admin_search_array)
+      config = Catalyst::Models::FetchConfig.new(model: "FetchUser", scope_name: :cm_admin_search_array)
       FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
 
       get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "bulk", page: 2}
