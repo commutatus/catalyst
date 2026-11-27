@@ -55,13 +55,13 @@ end
 
 > **Important:** If a model does not have a `:search` filter on its index action, it will be silently skipped during global search.
 
-### Step 3 — Define `cm_display_name`
+### Step 3 — Define `ct_display_name`
 
-By default, search results display as `"ModelName #id"` (e.g., "User #42"). To show a more meaningful title, define `cm_display_name` on your model:
+By default, search results display as `"ModelName #id"` (e.g., "User #42"). To show a more meaningful title, define `ct_display_name` on your model:
 
 ```ruby
 class User < ApplicationRecord
-  def cm_display_name
+  def ct_display_name
     "#{first_name} #{last_name}"
   end
 end
@@ -69,7 +69,7 @@ end
 
 ```ruby
 class Post < ApplicationRecord
-  def cm_display_name
+  def ct_display_name
     title
   end
 end
@@ -139,7 +139,7 @@ end
 ```ruby
 # app/models/user.rb
 class User < ApplicationRecord
-  def cm_display_name
+  def ct_display_name
     "#{first_name} #{last_name}"
   end
 
@@ -161,7 +161,7 @@ end
 ```ruby
 # app/models/post.rb
 class Post < ApplicationRecord
-  def cm_display_name
+  def ct_display_name
     title
   end
 

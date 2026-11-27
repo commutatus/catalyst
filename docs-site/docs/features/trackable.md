@@ -84,7 +84,7 @@ catalyst do
 
   show do
     section do
-      cm_row do
+      ct_row do
         field :created_by_full_name, label: "Created By"
         field :updated_by_full_name, label: "Last Updated By"
       end

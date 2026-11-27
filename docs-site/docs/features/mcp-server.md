@@ -145,7 +145,7 @@ end
 ```
 
 > The controller also sets `Catalyst::Current.user_permissions` (cached on
-> `cm_role.cache_key_with_version`) so `Catalyst::PermissionHelper` and
+> `ct_role.cache_key_with_version`) so `Catalyst::PermissionHelper` and
 > `Pundit::<Model>Policy` work exactly as they do for web requests.
 
 ### 5. (Optional) Manage PATs from the Catalyst UI
@@ -416,7 +416,7 @@ its `show`, plus `id`, `friendly_id` (if supported), `record_url` and `nested_fi
   "first_name": "Ada",
   "last_name": "Lovelace",
   "email": "ada@example.com",
-  "cm_role_name": "Admin",
+  "ct_role_name": "Admin",
   "created_at": "...",
   "updated_at": "...",
   "nested_fields": {}
@@ -477,15 +477,15 @@ always fresh.
 
 | Argument | Type   | Default | Description                                                     |
 | -------- | ------ | ------- | --------------------------------------------------------------- |
-| `id`     | string | —       | Required. Record ID or friendly ID (e.g., "123" or "CMAD-123"). |
+| `id`     | string | —       | Required. Record ID or friendly ID (e.g., "123" or "CT-123"). |
 
 Returns the fields declared on `show` (empty when none are declared), plus:
 
 ```json
 {
   "...": "...record fields...",
-  "friendly_id": "CMAD-123",
-  "record_url": "https://be.example.com/cm_admin/support_tickets/123",
+  "friendly_id": "CT-123",
+  "record_url": "https://be.example.com/cm_admin/ct_support_tickets/123",
   "nested_fields": {
     "<association_name>": [{ "id": 1, "<field>": "..." }]
   }
@@ -494,7 +494,7 @@ Returns the fields declared on `show` (empty when none are declared), plus:
 
 - `friendly_id` — the friendly ID or formatted ID (only present if the model supports friendly_id)
 - `record_url` — the record's admin URL, resolved by `Catalyst.record_url_for`:
-  `record.cm_link` when the record defines it, otherwise
+  `record.ct_link` when the record defines it, otherwise
   `<be_url credential>/<Catalyst mount path>/<pluralized model>/<id>`.
   `null` when the `be_url` credential isn't configured.
 - `nested_fields` — every `nested_form_field` declared inside a `section`
@@ -621,7 +621,7 @@ The MCP server respects the same policy classes used by the web UI:
 | `<model>_update`    | `Catalyst::<Model>PolicyUpdateScope` permission scope + `Catalyst::<Model>Policy#update?` |
 
 MCP fails closed: if a model has no policy scope for the action, or the user has no
-`cm_role`, `list`, `get` and `aggregate` read no records and `create` and `update`
+`ct_role`, `list`, `get` and `aggregate` read no records and `create` and `update`
 are forbidden; every tool raises `Pundit::NotAuthorizedError` when the model has no
 `Policy` class. When
 `Pundit::NotAuthorizedError` is raised, MCP returns a structured `Forbidden`

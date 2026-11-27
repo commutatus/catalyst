@@ -30,32 +30,32 @@ module Catalyst
       attr_reader :ar_model, :entries, :nested_entries, :foreign_keys, :loose_attributes
 
       class << self
-        def for_new_action(cm_model)
-          for_record_form(cm_model, :new)
+        def for_new_action(ct_model)
+          for_record_form(ct_model, :new)
         end
 
-        def for_edit_action(cm_model)
-          for_record_form(cm_model, :edit, editing: true)
+        def for_edit_action(ct_model)
+          for_record_form(ct_model, :edit, editing: true)
         end
 
-        def for_action_fields(cm_model, action_name)
-          entities = Array(cm_model.available_fields[action_name.to_sym])
-          new(cm_model.ar_model, entities, editing: false, expose_foreign_keys: false,
-            loose_attributes: loose_attributes_for(cm_model))
+        def for_action_fields(ct_model, action_name)
+          entities = Array(ct_model.available_fields[action_name.to_sym])
+          new(ct_model.ar_model, entities, editing: false, expose_foreign_keys: false,
+            loose_attributes: loose_attributes_for(ct_model))
         end
 
         private
 
-        def for_record_form(cm_model, action_name, editing: false)
-          entities = Array(cm_model.available_fields[action_name])
-          action = ::Catalyst::Models::Action.find_by(cm_model, name: action_name.to_s)
+        def for_record_form(ct_model, action_name, editing: false)
+          entities = Array(ct_model.available_fields[action_name])
+          action = ::Catalyst::Models::Action.find_by(ct_model, name: action_name.to_s)
           entities += action.steps.flat_map(&:entities) if action&.progressive?
-          new(cm_model.ar_model, entities, editing:, loose_attributes: loose_attributes_for(cm_model))
+          new(ct_model.ar_model, entities, editing:, loose_attributes: loose_attributes_for(ct_model))
         end
       end
 
-      def self.loose_attributes_for(cm_model)
-        Array(cm_model.additional_permitted_fields).each_with_object({}) do |permitted, acc|
+      def self.loose_attributes_for(ct_model)
+        Array(ct_model.additional_permitted_fields).each_with_object({}) do |permitted, acc|
           if permitted.is_a?(Hash)
             permitted.each { |key, value| acc[key.to_s] = value.is_a?(Array) ? :array : :object }
           else

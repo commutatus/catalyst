@@ -51,7 +51,7 @@ class Catalyst::PlatformSetting < ApplicationRecord
     updated_by.respond_to?(:full_name) ? updated_by.full_name : updated_by&.first_name
   end
 
-  def self.add_cm_default_settings
+  def self.add_ct_default_settings
     DEFAULT_SETTINGS.each do |setting|
       Catalyst::PlatformSetting.find_or_create_by(
         name: setting[:name],

@@ -6,21 +6,21 @@ const TEXTUAL_INPUT_SELECTOR =
   'textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"])';
 
 export default class extends Controller {
-  static targets = ["cmHidden", "cmVisible", "cmFilter"];
+  static targets = ["ctHidden", "ctVisible", "ctFilter"];
   static values = {
     url: String,
-    paramPrefix: { type: String, default: "cm_pf" },
+    paramPrefix: { type: String, default: "ct_pf" },
   };
 
   connect() {
-    this.cmFilterTargets.forEach((filterField) => {
+    this.ctFilterTargets.forEach((filterField) => {
       if (filterField.value) {
         this.updateUrlParams(filterField);
       }
     });
 
-    this.cmVisibleTargets.forEach((visibleField) => {
-      this.hideCmElement(visibleField);
+    this.ctVisibleTargets.forEach((visibleField) => {
+      this.hideCtElement(visibleField);
     });
 
     const hideFields = this.element.querySelectorAll(
@@ -72,21 +72,21 @@ export default class extends Controller {
     const inputElement = event.target;
     let targetIds, targetElements;
     if (method === "show") {
-      targetIds = inputElement.dataset.cmVisibleId.split(" ");
-      targetElements = this.cmVisibleTargets;
+      targetIds = inputElement.dataset.ctVisibleId.split(" ");
+      targetElements = this.ctVisibleTargets;
     } else {
-      targetIds = inputElement.dataset.cmHiddenId.split(" ");
-      targetElements = this.cmHiddenTargets;
+      targetIds = inputElement.dataset.ctHiddenId.split(" ");
+      targetElements = this.ctHiddenTargets;
     }
     if (!targetIds) return;
 
-    const toggleValue = inputElement.dataset.cmToggleValue;
+    const toggleValue = inputElement.dataset.ctToggleValue;
     const toggleValues = JSON.parse(
-      inputElement.dataset.cmToggleValues || "{}",
+      inputElement.dataset.ctToggleValues || "{}",
     );
 
     const targetFields = targetElements.filter((targetElement) =>
-      targetIds.includes(targetElement.dataset.cmId),
+      targetIds.includes(targetElement.dataset.ctId),
     );
 
     if (!targetFields || targetFields.length === 0) return;
@@ -95,7 +95,7 @@ export default class extends Controller {
 
     targetFields.forEach((targetField) => {
       const valueToMatch =
-        toggleValues[targetField.dataset.cmId] || toggleValue;
+        toggleValues[targetField.dataset.ctId] || toggleValue;
       let isMatch = null;
       if (isCheckbox) {
         isMatch = inputElement.checked;
@@ -109,21 +109,21 @@ export default class extends Controller {
 
   handleElementToggle(element, showElement) {
     if (showElement) {
-      this.showCmElement(element);
+      this.showCtElement(element);
       this.updateRequiredStatus(element, true);
     } else {
-      this.hideCmElement(element);
+      this.hideCtElement(element);
       this.updateRequiredStatus(element, false);
     }
   }
 
-  hideCmElement(element) {
-    const hideClass = element.dataset.toggleCmClass || "row";
+  hideCtElement(element) {
+    const hideClass = element.dataset.toggleCtClass || "row";
     element.closest(`.${hideClass}`)?.classList?.add("hidden");
   }
 
-  showCmElement(element) {
-    const showClass = element.dataset.toggleCmClass || "row";
+  showCtElement(element) {
+    const showClass = element.dataset.toggleCtClass || "row";
     element.closest(`.${showClass}`)?.classList?.remove("hidden");
   }
 
@@ -138,7 +138,7 @@ export default class extends Controller {
     let anyRequired = false;
 
     inputs.forEach((input) => {
-      const shouldBeRequired = isVisible && input.dataset.cmRequired === "true";
+      const shouldBeRequired = isVisible && input.dataset.ctRequired === "true";
       if (shouldBeRequired) {
         anyRequired = true;
         input.setAttribute("required", "required");
@@ -167,12 +167,12 @@ export default class extends Controller {
   }
 
   getDependentFields(sourceField) {
-    const sourceId = sourceField.dataset.cmId || sourceField.id;
+    const sourceId = sourceField.dataset.ctId || sourceField.id;
 
-    return this.cmFilterTargets.filter((target) => {
+    return this.ctFilterTargets.filter((target) => {
       const hasDependency =
-        target.dataset.cmDependsOn &&
-        target.dataset.cmDependsOn.split(" ").includes(sourceId);
+        target.dataset.ctDependsOn &&
+        target.dataset.ctDependsOn.split(" ").includes(sourceId);
 
       if (target === sourceField) {
         return false;
@@ -185,7 +185,7 @@ export default class extends Controller {
   updateUrlParams(field) {
     const value = field.value;
 
-    let baseName = field.dataset.cmId || field.id || field.getAttribute("name");
+    let baseName = field.dataset.ctId || field.id || field.getAttribute("name");
     if (baseName && baseName.includes("[")) {
       const match = baseName.match(/\[(.*?)\]/);
       if (match && match[1]) {
@@ -207,7 +207,7 @@ export default class extends Controller {
   }
 
   updateDependentField(field, sourceField) {
-    const helperMethod = field.dataset.cmHelperMethod;
+    const helperMethod = field.dataset.ctHelperMethod;
     if (!helperMethod) return;
 
     const targetUrl = field.dataset.targetUrl;
@@ -227,7 +227,7 @@ export default class extends Controller {
       url.searchParams.set(key, value);
     }
 
-    const sourceId = sourceField.dataset.cmId || sourceField.id;
+    const sourceId = sourceField.dataset.ctId || sourceField.id;
     const sourceValue = sourceField.value;
     if (sourceId && sourceValue) {
       url.searchParams.set("parent_field", sourceId);
@@ -238,7 +238,7 @@ export default class extends Controller {
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
-        "X-CM-Helper-Method": helperMethod,
+        "X-CT-Helper-Method": helperMethod,
       },
     })
       .then((response) => {

@@ -113,8 +113,8 @@ module Catalyst
       def should_display_item?(sidebar_item)
         return true if sidebar_item[:children]&.any? { |sub_item| should_display_item?(sub_item) }
 
-        if sidebar_item[:path]&.start_with?("cm_") && (sidebar_item[:display_if].nil? || sidebar_item[:display_if]&.call(current_user))
-          return validate_cm_path_policy(sidebar_item[:path])
+        if sidebar_item[:path]&.start_with?("ct_") && (sidebar_item[:display_if].nil? || sidebar_item[:display_if]&.call(current_user))
+          return validate_ct_path_policy(sidebar_item[:path])
         end
 
         return true if sidebar_item[:display_if].nil? && sidebar_item[:children].nil?
@@ -132,7 +132,7 @@ module Catalyst
           "role" => "button",
           "aria-expanded" => "true",
           "aria-controls" => collapse_id,
-          "data-cm-nav-id" => "##{collapse_id}"
+          "data-ct-nav-id" => "##{collapse_id}"
         }
 
         return path if popover_content.blank?
@@ -147,7 +147,7 @@ module Catalyst
       def generate_sub_menu_content(sidebar_item)
         return nil unless sidebar_item[:children].present?
 
-        content_tag(:div, class: "cm-sidebar-popover-menu") do
+        content_tag(:div, class: "ct-sidebar-popover-menu") do
           sidebar_item[:children].filter_map { |sub_item| sub_menu_link(sub_item) }.join.html_safe
         end
       end
@@ -160,9 +160,9 @@ module Catalyst
           item_id = generate_item_id(sub_item[:path], sub_item[:query])
           current_tab_by_id?(item_id, sub_item) || current_tab_by_url?(sub_item) || current_path_belongs_to_item?(sub_item)
         end
-        sub_menu_state_class = is_visible ? "collapse show cm-sidebar-submenu" : "collapse cm-sidebar-submenu"
+        sub_menu_state_class = is_visible ? "collapse show ct-sidebar-submenu" : "collapse ct-sidebar-submenu"
         sub_menu_div_id = (sidebar_item[:display_name].presence || @policy_model&.formatted_name&.pluralize.to_s).parameterize
-        content_tag(:div, id: "#{sub_menu_div_id}Collapse", "data-cm-nav-id": "#{sub_menu_div_id}Collapse", class: sub_menu_state_class) do
+        content_tag(:div, id: "#{sub_menu_div_id}Collapse", "data-ct-nav-id": "#{sub_menu_div_id}Collapse", class: sub_menu_state_class) do
           sub_menu
         end
       end
@@ -186,7 +186,7 @@ module Catalyst
       def get_route(path, query = nil)
         return "" unless path.present?
 
-        base_url = if path.start_with?("cm_")
+        base_url = if path.start_with?("ct_")
           catalyst.send(path.to_sym)
         elsif Rails.application.routes.url_helpers.method_defined?(path.to_sym)
           send(path.to_sym)
@@ -226,7 +226,7 @@ module Catalyst
       end
 
       def generate_current_request_id(item_path)
-        return nil unless item_path&.start_with?("cm_")
+        return nil unless item_path&.start_with?("ct_")
 
         item_path_result = catalyst.send(item_path.to_sym)
         return nil unless item_path_result == request.path
@@ -256,7 +256,7 @@ module Catalyst
 
       # Check if current path belongs to item (for parent menu expansion)
       def current_path_belongs_to_item?(item)
-        return false unless item[:path].present? && item[:path].start_with?("cm_")
+        return false unless item[:path].present? && item[:path].start_with?("ct_")
 
         begin
           item_base_path = catalyst.send(item[:path].to_sym)

@@ -4,36 +4,36 @@ require "catalyst/testing/error_collector"
 module Catalyst
   module Testing
     module Smoke
-      Page = Struct.new(:cm_model, :action, :kind, :widget_id) do
+      Page = Struct.new(:ct_model, :action, :kind, :widget_id) do
         def needs_record? = kind == :modal || (kind == :action && Paths.member?(action))
 
         alias_method :member?, :needs_record?
 
         def id = [action_id, widget_id].compact.join("/")
 
-        def action_id = "#{cm_model.name}##{action.name}"
+        def action_id = "#{ct_model.name}##{action.name}"
 
         def turbo_stream? = kind == :modal
 
         def path(record = nil)
           case kind
-          when :modal then Paths.modal(cm_model, action, record)
-          when :widget then Paths.dashboard_widget(cm_model, action, widget_id)
-          when :import_form then Paths.import_form(cm_model)
-          else Paths.action(cm_model, action, record)
+          when :modal then Paths.modal(ct_model, action, record)
+          when :widget then Paths.dashboard_widget(ct_model, action, widget_id)
+          when :import_form then Paths.import_form(ct_model)
+          else Paths.action(ct_model, action, record)
           end
         end
 
         def matches?(patterns)
-          Array(patterns).any? { |pattern| [id, action_id, cm_model.name].any? { |name| pattern === name } }
+          Array(patterns).any? { |pattern| [id, action_id, ct_model.name].any? { |name| pattern === name } }
         end
       end
 
       class WidgetIds
         include Catalyst::ViewHelpers::WidgetHelper
 
-        def initialize(cm_model, action)
-          @model = cm_model
+        def initialize(ct_model, action)
+          @model = ct_model
           @current_action = action
         end
 
@@ -45,8 +45,8 @@ module Catalyst
       MODAL_DISPLAY_TYPES = %w[modal form_modal].freeze
 
       class << self
-        def pages_for(cm_model)
-          cm_model.available_actions.flat_map { |action| pages_for_action(cm_model, action) }
+        def pages_for(ct_model)
+          ct_model.available_actions.flat_map { |action| pages_for_action(ct_model, action) }
         end
 
         def capture_errors
@@ -59,16 +59,16 @@ module Catalyst
 
         private
 
-        def pages_for_action(cm_model, action)
+        def pages_for_action(ct_model, action)
           if dashboard?(action)
-            widgets = WidgetIds.new(cm_model, action).ids.map { |widget_id| Page.new(cm_model, action, :widget, widget_id) }
-            [Page.new(cm_model, action, :action), *widgets]
+            widgets = WidgetIds.new(ct_model, action).ids.map { |widget_id| Page.new(ct_model, action, :widget, widget_id) }
+            [Page.new(ct_model, action, :action), *widgets]
           elsif action.name == "import"
-            cm_model.importer ? [Page.new(cm_model, action, :import_form)] : []
+            ct_model.importer ? [Page.new(ct_model, action, :import_form)] : []
           elsif modal?(action)
-            [Page.new(cm_model, action, :modal)]
+            [Page.new(ct_model, action, :modal)]
           elsif page?(action)
-            [Page.new(cm_model, action, :action)]
+            [Page.new(ct_model, action, :action)]
           else
             []
           end

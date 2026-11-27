@@ -264,7 +264,7 @@ export default class extends Controller {
 
   currentPerPage(viewParams) {
     const activePerPage = document.querySelector(
-      '[data-behaviour="cm-per-page"].active',
+      '[data-behaviour="ct-per-page"].active',
     );
     return (
       viewParams.per_page ||

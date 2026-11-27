@@ -1,6 +1,6 @@
 ul.tabs
-  - bc_chain = normalize_cm_bc(params[:cm_bc])
-  - navigation_query = bc_chain.present? ? cm_bc_query_string(bc_chain) : ""
+  - bc_chain = normalize_ct_bc(params[:ct_bc])
+  - navigation_query = bc_chain.present? ? ct_bc_query_string(bc_chain) : ""
   - available_tabs = @model.available_tabs.dup
   - comment_tab = available_tabs.find { |tab| tab.action_name == 'comments' }
   - if comment_tab.present?
@@ -31,6 +31,6 @@ ul.tabs
                     - record_count = number_with_delimiter(associated_records&.count.to_i)
                   span class="#{ nav_item_action_name == action_name ? 'active-badge' : 'in-active-badge' }" = record_count
 
-  - if Catalyst::Authorization.allowed?(@model.name, @model.ar_model, :history) && catalyst.respond_to?("cm_history_#{@model.singular_route_key}_path".to_sym)
+  - if Catalyst::Authorization.allowed?(@model.name, @model.ar_model, :history) && catalyst.respond_to?("ct_history_#{@model.singular_route_key}_path".to_sym)
     li.nav-item
       = link_to I18n.t('History', default: 'History'), append_query_to_url(ct_path(:history, @ar_object, @ar_object), navigation_query), class: "nav-link #{ action_name == 'history' ? 'active' : ''}"

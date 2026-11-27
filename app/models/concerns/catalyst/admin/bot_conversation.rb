@@ -42,7 +42,7 @@ module Catalyst
           end
 
           tab :messages, "ct_bot_messages", associated_model: "ct_bot_messages",
-            layout_type: "cm_association_index" do
+            layout_type: "ct_association_index" do
             column :id
             column :role, field_type: :badge, badge_class: Catalyst::Admin::BotMessage::ROLE_TAG_COLOR
             column :content, field_type: :rich_text
@@ -53,7 +53,7 @@ module Catalyst
           end
 
           tab :transcriptions, "ct_bot_transcriptions", associated_model: "ct_bot_transcriptions",
-            layout_type: "cm_association_index" do
+            layout_type: "ct_association_index" do
             column :id
             column :status, field_type: :badge, badge_class: Catalyst::Admin::BotTranscription::STATUS_TAG_COLOR
             column :text
@@ -62,7 +62,7 @@ module Catalyst
           end
 
           tab :cost_trackings, "cost_trackings", associated_model: "ruby_llm_usages",
-            layout_type: "cm_association_index" do
+            layout_type: "ct_association_index" do
             column :id
             column :operation
             column :provider

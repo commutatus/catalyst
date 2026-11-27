@@ -17,7 +17,7 @@ rails generate catalyst:add_prompts_with_constants
 rails db:migrate
 ```
 
-Add `Catalyst::Prompt` to `config.included_models`, create a template under **Cm Prompts**, then type `/` in any rich text field:
+Add `Catalyst::Prompt` to `config.included_models`, create a template under **CT Prompts**, then type `/` in any rich text field:
 
 ```ruby
 form_field :body, input_type: :rich_text
@@ -32,7 +32,7 @@ rails generate catalyst:add_prompts_with_constants
 rails db:migrate
 ```
 
-Creates two migrations: `create_cm_prompts` (the templates table) and `create_constant_maps` (the polymorphic category association).
+Creates two migrations: `create_ct_prompts` (the templates table) and `create_constant_maps` (the polymorphic category association).
 
 ### 2. Add Catalyst::Prompt to included models
 
@@ -51,7 +51,7 @@ The generator adds a platform setting for the default Lexxy template. Configure 
 
 ### Create a template
 
-1. Open **Cm Prompts** in the admin panel and click **New Cm Prompt**.
+1. Open **CT Prompts** in the admin panel and click **New CT Prompt**.
 2. Fill in **Name** (slug is auto-generated), **Categories** and **Prompt** (rich text).
 3. Save.
 
@@ -76,7 +76,7 @@ The `_only` suffix is added to category names to create scope methods.
 Restrict which templates a role sees with a policy scope:
 
 ```ruby
-class CmPromptPolicy < ApplicationPolicy
+class Catalyst::CtPromptPolicy < ApplicationPolicy
   class RichTextTemplateScope < Scope
     def resolve
       scope.all # your access logic here
@@ -126,7 +126,7 @@ Categories are assigned through the `category_ids` virtual attribute: setting it
 ## Database schema
 
 ```ruby
-create_table :cm_prompts do |t|
+create_table :ct_prompts do |t|
   t.string :name, null: false
   t.citext :slug, null: false
   t.references :created_by, foreign_key: { to_table: :users }
@@ -134,8 +134,8 @@ create_table :cm_prompts do |t|
   t.timestamps
 end
 
-add_index :cm_prompts, :name, unique: true
-add_index :cm_prompts, :slug, unique: true
+add_index :ct_prompts, :name, unique: true
+add_index :ct_prompts, :slug, unique: true
 ```
 
 ```ruby
@@ -156,7 +156,7 @@ add_index :constant_maps, %i[constant_id mappable_id mappable_type], unique: tru
 Catalyst::Prompt.create!(
   name: 'Project Estimation Template',
   prompt: '<h1>Project Estimation</h1><p>Enter your estimation details...</p>',
-  category_ids: [1, 2] # IDs of cm_prompt_category constants
+  category_ids: [1, 2] # IDs of ct_prompt_category constants
 )
 ```
 
@@ -192,7 +192,7 @@ template.category_ids   # => [1, 2]
 
 ### `*_only` scope methods don't work
 
-- Check the category exists in `cm_prompt_category` constants.
+- Check the category exists in `ct_prompt_category` constants.
 - Use the `_only` suffix: `estimation_only`.
 - Check the template is associated with the category.
 

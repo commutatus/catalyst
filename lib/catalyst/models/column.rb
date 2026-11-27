@@ -12,7 +12,7 @@ module Catalyst
       include Utils::ColumnTypeMapper
 
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
-        :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :badge_class,
+        :ct_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :badge_class,
         :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
         :card_image, :card_footer, :card_title, :no_wrap, :display_as_local_time, :field_identifier, :copyable, :copy_format,
         :timezone, :precision, :badge_helper_texts

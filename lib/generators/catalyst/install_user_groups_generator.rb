@@ -7,7 +7,7 @@ module Catalyst
 
       def create_migration
         timestamp = Time.now
-        %w[create_ct_user_groups create_join_table_cm_role_ct_user_group].each do |migration|
+        %w[create_ct_user_groups create_join_table_ct_role_ct_user_group].each do |migration|
           template "migrations/#{migration}.tt", "db/migrate/#{timestamp.strftime("%Y%m%d%H%M%S")}_#{migration}.rb"
           timestamp += 2.seconds
         end
@@ -15,7 +15,7 @@ module Catalyst
       end
 
       def create_default_setting
-        ::Catalyst::PlatformSetting.add_cm_default_settings
+        ::Catalyst::PlatformSetting.add_ct_default_settings
       end
     end
   end

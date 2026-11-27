@@ -2,7 +2,7 @@
   .item-card.kanban-item
     .card-menu
       .row-action-cell
-        == render partial: 'catalyst/main/actions_dropdown', locals: { cm_model: @model, ar_object: ar_object, is_kanban_view: true }
+        == render partial: 'catalyst/main/actions_dropdown', locals: { ct_model: @model, ar_object: ar_object, is_kanban_view: true }
 
     - image_column = nil
     - body_columns = []

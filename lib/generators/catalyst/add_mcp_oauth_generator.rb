@@ -7,7 +7,7 @@ module Catalyst
 
       def add_migrations
         timestamp = Time.now.strftime("%Y%m%d%H%M%S")
-        template "migrations/create_cm_oauth_tables.tt", "db/migrate/#{timestamp}_create_cm_oauth_tables.rb"
+        template "migrations/create_ct_oauth_tables.tt", "db/migrate/#{timestamp}_create_ct_oauth_tables.rb"
 
         puts "\n✅ Migration complete!"
         puts "👉 Set `config.mcp_oauth_enabled = true` in your catalyst initializer"

@@ -4,7 +4,7 @@
 load Rails.root.join("db/seeds.rb")
 
 # Created by db/seeds.rb; its local variables aren't visible here.
-cm_role = Catalyst::Role.find_by!(name: "Admin")
+ct_role = Catalyst::Role.find_by!(name: "Admin")
 
 puts "<------------------- Creating Users -------------------->"
 # Contributors listed in catalyst.gemspec, plus the wider team
@@ -25,6 +25,6 @@ users.each do |attributes|
   User.find_or_create_by!(email: attributes[:email]) do |user|
     user.first_name = attributes[:first_name]
     user.last_name = attributes[:last_name]
-    user.cm_role = cm_role
+    user.ct_role = ct_role
   end
 end

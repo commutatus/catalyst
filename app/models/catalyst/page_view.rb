@@ -1,7 +1,7 @@
 class Catalyst::PageView < ApplicationRecord
   self.table_name = "ct_page_views"
-  attribute :ar_model_name, Catalyst::LegacyNames::Type.new
-  attribute :associated_ar_model_name, Catalyst::LegacyNames::Type.new
+  attribute :ar_model_name, Catalyst::Upgrade::LegacyNames::Type.new
+  attribute :associated_ar_model_name, Catalyst::Upgrade::LegacyNames::Type.new
 
   has_paper_trail
 
@@ -69,7 +69,7 @@ class Catalyst::PageView < ApplicationRecord
 
   def index_base_path
     helpers = Catalyst::Engine.routes.url_helpers
-    helper_name = "cm_index_#{Catalyst::Model.singular_route_key_for(ar_model_name)}_path"
+    helper_name = "ct_index_#{Catalyst::Model.singular_route_key_for(ar_model_name)}_path"
     helpers.respond_to?(helper_name) ? helpers.send(helper_name) : "/"
   end
 

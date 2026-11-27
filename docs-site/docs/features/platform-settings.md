@@ -12,7 +12,7 @@ Platform settings are key-value settings that admins edit on the **Platform Sett
 ## Quick example
 
 ```bash
-rails g catalyst:add_cm_platform_setting
+rails g catalyst:add_ct_platform_setting
 ```
 
 ```ruby
@@ -27,7 +27,7 @@ We can add platform settings with key-value management.
 ### Generate the table
 
 ```ruby
-rails g catalyst:add_cm_platform_setting
+rails g catalyst:add_ct_platform_setting
 ```
 
 ### Add a settings category helper
@@ -43,7 +43,7 @@ def select_options_for_setting_category(_ = nil, _ = nil)
 end
 ```
 
-- We can create a translation by going to `/cm_admin/platform_settings`.
+- We can create a translation by going to `/cm_admin/ct_platform_settings`.
 
 ```
   - setting - The name of the setting. Eg: Project Name

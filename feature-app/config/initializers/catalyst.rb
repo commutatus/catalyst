@@ -13,12 +13,12 @@ Catalyst.configure do |config|
     You are reading records from the Catalyst feature test platform via MCP tools.
 
     Project structure:
-    - User — platform users. `cm_role_id` references the user's current role;
+    - User — platform users. `ct_role_id` references the user's current role;
       users with the Employee role own leave requests, balances, and credits.
     - Catalyst::Role — roles that gate permissions across the admin UI and MCP tools.
     - Catalyst::SupportTicket — support requests raised by users.
     - Catalyst::CronJob / Catalyst::CronJobLog — scheduled jobs and their execution logs.
-      Aggregations on Catalyst::CronJobLog should be grouped by `cm_cron_job_id`.
+      Aggregations on Catalyst::CronJobLog should be grouped by `ct_cron_job_id`.
     - ApiToken — personal access tokens (PATs) used to authenticate MCP calls.
     - Catalyst::PlatformSetting — global platform configuration; usually a single row.
     - Catalyst::Prompt — prompt templates. The `content` field may be large; request

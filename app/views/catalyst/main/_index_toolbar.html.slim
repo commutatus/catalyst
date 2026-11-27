@@ -2,7 +2,7 @@
 - export_info = index_toolbar_export_info
 
 - if (toolbar_filters.present? || export_info[:can_export])
-  .cm-index-page__filters
+  .ct-index-page__filters
     .filters-bar.w-100
       == render partial: 'catalyst/main/filters/filters', locals: { filters: toolbar_filters }
     - if export_info[:can_export]

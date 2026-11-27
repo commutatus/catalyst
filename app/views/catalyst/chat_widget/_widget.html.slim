@@ -1,4 +1,4 @@
-- if Current.user.try(:cm_role)&.catalyst_ai_enabled?
+- if Current.user.try(:ct_role)&.catalyst_ai_enabled?
   - latest_conversation_id = Catalyst::BotConversation.where(user: Current.user).order(updated_at: :desc).pick(:id)
   - frame_src = latest_conversation_id ? catalyst.ct_bot_conversation_path(latest_conversation_id) : catalyst.ct_bot_conversations_path
   - unread_count = Catalyst::CtBotUnreadChannel.unread_count(Current.user.id)

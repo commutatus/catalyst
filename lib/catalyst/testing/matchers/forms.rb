@@ -67,11 +67,11 @@ module Catalyst
 
         failure_message do |form|
           rendered = form.field_names.map { |field| ":#{field}" }.join(", ").presence || "no fields"
-          "expected the #{form.cm_model.name} #{form.action.name} form to have #{[@variant, "field"].compact.join(" ")} :#{name}, but it renders #{rendered}"
+          "expected the #{form.ct_model.name} #{form.action.name} form to have #{[@variant, "field"].compact.join(" ")} :#{name}, but it renders #{rendered}"
         end
 
         failure_message_when_negated do |form|
-          "expected the #{form.cm_model.name} #{form.action.name} form not to have #{[@variant, "field"].compact.join(" ")} :#{name}, but it does"
+          "expected the #{form.ct_model.name} #{form.action.name} form not to have #{[@variant, "field"].compact.join(" ")} :#{name}, but it does"
         end
       end
     end

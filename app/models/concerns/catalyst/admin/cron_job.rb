@@ -4,8 +4,8 @@ module Catalyst
   module Admin::CronJob
     extend ActiveSupport::Concern
 
-    STATUS_TAG_COLOR = {disabled: "cm-badge-yellow", processing: "cm-badge-orange", success: "cm-badge-green", scheduled: "cm-badge-gray",
-                        active: "cm-badge-green", failed: "cm-badge-red"}.freeze
+    STATUS_TAG_COLOR = {disabled: "ct-badge-yellow", processing: "ct-badge-orange", success: "ct-badge-green", scheduled: "ct-badge-gray",
+                        active: "ct-badge-green", failed: "ct-badge-red"}.freeze
     included do
       catalyst do
         actions except: %i[import]
@@ -16,7 +16,7 @@ module Catalyst
           filter :status, :single_select, placeholder: "Status"
           filter :last_run_at, :date, placeholder: "Last Run At"
           filter :last_run_status, :single_select, placeholder: "Last Run Status",
-            helper_method: :cm_cron_job_log_status_options, filter_with: :filter_last_run_status
+            helper_method: :ct_cron_job_log_status_options, filter_with: :filter_last_run_status
 
           sort column: "name", display_name: "Name"
           sort column: "updated_at", display_name: "Updated At"
@@ -80,7 +80,7 @@ module Catalyst
             end
           end
 
-          tab :logs, "cm_cron_job_logs", associated_model: :cron_job_logs, layout_type: "cm_association_index",
+          tab :logs, "ct_cron_job_logs", associated_model: :cron_job_logs, layout_type: "ct_association_index",
             associated_model_name: "Catalyst::CronJobLog" do
             column :started_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
             column :completed_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"

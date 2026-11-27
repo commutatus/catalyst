@@ -16,11 +16,11 @@
           - model = ::Catalyst::Model.find_by(name: 'Catalyst::Comment')
           - delete_action = model.available_actions.find{|act| act if act.action_type == :default && act.name == 'destroy'}
           - if Catalyst::Authorization.display_action?(model.name, delete_action, comment)
-            = button_to catalyst.cm_destroy_cm_comment_path(comment, from_action: nil), method: :delete, class: "btn btn-danger" do
+            = button_to catalyst.ct_destroy_ct_comment_path(comment, from_action: nil), method: :delete, class: "btn btn-danger" do
               i.fa-regular.fa-trash-can
 
   .comment-input-card
-    = simple_form_for(Catalyst::Comment.new(commentable: @ar_object), url: "#{Catalyst::Engine.mount_path}/cm_comments/create", method: :post, html: { data: { controller: "comment" } }) do |f|
+    = simple_form_for(Catalyst::Comment.new(commentable: @ar_object), url: "#{Catalyst::Engine.mount_path}/ct_comments/create", method: :post, html: { data: { controller: "comment" } }) do |f|
       .input-wrapper
         - comment_model = Catalyst::Model.route_key_for(@model.comments_tab&.dig(:mentions_model))
         - src_url = "#{Catalyst::Engine.mount_path}/#{comment_model}/mentions"

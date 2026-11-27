@@ -4,21 +4,21 @@ module Catalyst
       module Models
         class ActionTool < Base
           class << self
-            attr_accessor :cm_action, :exec_action, :form_input
+            attr_accessor :ct_action, :exec_action, :form_input
 
-            def build(cm_model, model, cm_action)
+            def build(ct_model, model, ct_action)
               Class.new(self).tap do |tool|
-                tool.cm_model = cm_model
+                tool.ct_model = ct_model
                 tool.model = model
-                tool.cm_action = cm_action
-                tool.exec_action = cm_model.mcp_submit_action_for(cm_action) || cm_action
-                tool.action_suffix cm_action.name
+                tool.ct_action = ct_action
+                tool.exec_action = ct_model.mcp_submit_action_for(ct_action) || ct_action
+                tool.action_suffix ct_action.name
                 tool.tool_name tool.name_for(model)
-                tool.title cm_action.formatted_name
+                tool.title ct_action.formatted_name
                 tool.annotations DESTRUCTIVE_ANNOTATIONS
-                tool.form_input = FormInput.for_action_fields(cm_model, cm_action.name)
+                tool.form_input = FormInput.for_action_fields(ct_model, ct_action.name)
                 configure(tool)
-                const_name = "#{Catalyst::Model.constant_name_for(model.name)}#{cm_action.name.camelize}"
+                const_name = "#{Catalyst::Model.constant_name_for(model.name)}#{ct_action.name.camelize}"
                 remove_const(const_name) if const_defined?(const_name, false)
                 const_set(const_name, tool)
               end
@@ -41,7 +41,7 @@ module Catalyst
             end
 
             def action_visible?(record)
-              cm_action.display_if.call(record) ? true : false
+              ct_action.display_if.call(record) ? true : false
             rescue
               false
             end
@@ -67,9 +67,9 @@ module Catalyst
             def result_payload(result)
               case result
               when ActiveRecord::Base
-                RecordSerializer.show(result, cm_model)
+                RecordSerializer.show(result, ct_model)
               when ActiveRecord::Relation, Array
-                result.map { |item| item.is_a?(ActiveRecord::Base) ? RecordSerializer.fields(item, cm_model, :show) : item }
+                result.map { |item| item.is_a?(ActiveRecord::Base) ? RecordSerializer.fields(item, ct_model, :show) : item }
               when Hash
                 result
               end
@@ -79,7 +79,7 @@ module Catalyst
             end
 
             def row_identifier(record)
-              column = cm_model.available_fields[:index].first
+              column = ct_model.available_fields[:index].first
               column ? record.send(column.field_name) : record.id
             rescue
               record.id

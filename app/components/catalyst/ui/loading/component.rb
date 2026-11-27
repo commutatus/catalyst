@@ -8,7 +8,7 @@ module Catalyst
         end
 
         def loading_attributes
-          @html_attrs.merge(class: class_names("cm-loading", @html_attrs[:class]), role: "status")
+          @html_attrs.merge(class: class_names("ct-loading", @html_attrs[:class]), role: "status")
         end
       end
     end

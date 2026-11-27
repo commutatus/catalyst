@@ -12,17 +12,17 @@ module Catalyst
         Catalyst.config.catalyst_models.sort_by(&:name)
       end
 
-      def verify(cm_model, **)
-        DslVerifier.new(cm_model, **).issues
+      def verify(ct_model, **)
+        DslVerifier.new(ct_model, **).issues
       end
 
       def verify_all(**)
-        models.flat_map { |cm_model| verify(cm_model, **) }
+        models.flat_map { |ct_model| verify(ct_model, **) }
       end
 
       def create_role(name: nil)
         name ||= "Test role #{SecureRandom.hex(4)}"
-        return FactoryBot.create(:cm_role, name:) if factory?(:cm_role)
+        return FactoryBot.create(:ct_role, name:) if factory?(:ct_role)
 
         ::Catalyst::Role.create!(name:)
       end
@@ -54,14 +54,14 @@ module Catalyst
         defined?(FactoryBot) && FactoryBot.factories.registered?(name)
       end
 
-      def grant_full_access(cm_role)
-        permissions = models.each_with_object({}) do |cm_model, params|
-          actions = cm_model.available_actions.map(&:name) - %w[create update]
-          params[cm_model.name] = actions.index_with { {"is_checked" => "1", "scope_name" => "all"} }
+      def grant_full_access(ct_role)
+        permissions = models.each_with_object({}) do |ct_model, params|
+          actions = ct_model.available_actions.map(&:name) - %w[create update]
+          params[ct_model.name] = actions.index_with { {"is_checked" => "1", "scope_name" => "all"} }
         end
-        cm_role.update_permissions(permissions)
-        cm_role.cm_permissions.reset
-        cm_role
+        ct_role.update_permissions(permissions)
+        ct_role.ct_permissions.reset
+        ct_role
       end
     end
   end

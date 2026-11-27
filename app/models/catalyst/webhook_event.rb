@@ -2,7 +2,7 @@ class Catalyst::WebhookEvent < ApplicationRecord
   self.table_name = "ct_webhook_events"
 
   enum :status, {created: 0, received: 1, processed: 2, failed: 3}
-  enum :cm_service, {postmark: 0}
+  enum :ct_service, {postmark: 0}
 
   include Catalyst::Admin::WebhookEvent
   include Catalyst::WebhookEventHandler
@@ -26,7 +26,7 @@ class Catalyst::WebhookEvent < ApplicationRecord
   }
 
   scope :for_service, lambda { |service, _condition = nil|
-    query = where(cm_service: service)
+    query = where(ct_service: service)
     query = query.or(where(host_service: service)) if defined_enums.key?("host_service")
     query
   }
@@ -74,7 +74,7 @@ class Catalyst::WebhookEvent < ApplicationRecord
   end
 
   def service_name
-    return cm_service.to_s if cm_service.present?
+    return ct_service.to_s if ct_service.present?
     return "unknown" if host_service.blank?
 
     host_service_enum_defined? ? host_service.to_s : "host_service_#{host_service}"
@@ -95,7 +95,7 @@ class Catalyst::WebhookEvent < ApplicationRecord
   end
 
   def log_only?
-    cm_service.blank? && host_service.blank?
+    ct_service.blank? && host_service.blank?
   end
 
   private

@@ -1,14 +1,14 @@
 .form-page.permission-form
-  = form_for Catalyst::Permission.new, url: catalyst.cm_create_role_permission_cm_role_path(@ar_object), method: :post, html: { data: { controller: 'form-validation' } } do |f|
-    - cm_models = Catalyst.config.catalyst_models.sort_by{|k, v| k.display_name}
+  = form_for Catalyst::Permission.new, url: catalyst.ct_create_role_permission_ct_role_path(@ar_object), method: :post, html: { data: { controller: 'form-validation' } } do |f|
+    - ct_models = Catalyst.config.catalyst_models.sort_by{|k, v| k.display_name}
     .permission-search-wrapper
       .input-group
         span.input-group-text
           i.fa-solid.fa-magnifying-glass.search-icon
         input#permission-search.form-control[type="text" placeholder="Search permissions" data-behaviour="permission-search"]
     .form-section-container[data-section="permission-models-wrapper"]
-      - all_permissions = @ar_object.cm_permissions.group_by(&:ar_model_name)
-      - cm_models.each do |model|
+      - all_permissions = @ar_object.ct_permissions.group_by(&:ar_model_name)
+      - ct_models.each do |model|
         - next if model.override_policy == true
         - next if Catalyst::Role::CATALYST_AI_MODELS.include?(model.name) && !@ar_object.catalyst_ai_enabled?
         .form-container[data-section="permission-model-item"]
@@ -27,7 +27,7 @@
                   - available_actions = model.available_actions.reject {|action| unused_actions.include?(action.name)}
                   - is_checked = (saved_permission.count >= available_actions.count)
                   input.check[type="checkbox" value="" data-behaviour="permission-check-all" checked=is_checked title="Select"]
-                  .cm-checkbox-label
+                  .ct-checkbox-label
                     span.action-name
                       | All
               - model.available_actions.each do |action|
@@ -36,12 +36,12 @@
                   .permission-check
                     .permission-form__checkbox-wrapper
                       input.check[type="checkbox" value="#{action.name}" checked=permission.present? name="role_permission[#{model.name}][#{action.name}][is_checked]" data-behaviour="permission-check-box" title="Select"]
-                      .cm-checkbox-label
+                      .ct-checkbox-label
                         span.action-name
                           = action.display_name || action.name.titleize
-                    .cm-select-tag class="#{permission.present? ? '' : 'hidden'}"
+                    .ct-select-tag class="#{permission.present? ? '' : 'hidden'}"
                       - if action.name == 'rich_text_templates'
-                        - scope_options = Constant.cm_prompt_category.map { |category| ["#{category.name} Only", "#{category.name.downcase}_only"] } + [['All', 'all']]
+                        - scope_options = Constant.ct_prompt_category.map { |category| ["#{category.name} Only", "#{category.name.downcase}_only"] } + [['All', 'all']]
                       - else
                         - scope_options = model.policy_scopes.map{ |policy_hash| [policy_hash[:display_name], policy_hash[:scope_name]] }
                         - if action.tab_action?
@@ -57,12 +57,12 @@
                 .permission-check
                   .permission-form__checkbox-wrapper
                     input.check[type="checkbox" value="receive_email_notifications" checked=notify_permission.present? name="role_permission[Catalyst::EmailLog][receive_email_notifications][is_checked]" data-behaviour="permission-check-box" title="Select"]
-                    .cm-checkbox-label
+                    .ct-checkbox-label
                       span.action-name Receive Notifications
                   input[type="hidden" value="all" name="role_permission[Catalyst::EmailLog][receive_email_notifications][scope_name]"]
     .form-submit-button-container
-      = f.submit 'Save Changes', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "new_cm_permission", turbo_submits_with: 'Submitting...' }
+      = f.submit 'Save Changes', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "new_ct_permission", turbo_submits_with: 'Submitting...' }
       = button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }, disabled: true) do
         = content_tag(:span, '', class: 'spinner-border spinner-sm', role: 'status')
         |  Submitting...
-      = link_to 'Discard', catalyst.cm_index_cm_role_path, class: "btn-secondary ml-10"
+      = link_to 'Discard', catalyst.ct_index_ct_role_path, class: "btn-secondary ml-10"

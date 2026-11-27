@@ -30,7 +30,7 @@ module Catalyst
 
       def issue_grant!(user)
         Catalyst::OauthGrant.issue!(
-          cm_oauth_client: client, user:, redirect_uri:, code_challenge: params[:code_challenge],
+          ct_oauth_client: client, user:, redirect_uri:, code_challenge: params[:code_challenge],
           resource:, scope: Catalyst::Mcp::Oauth::SCOPE
         )
       end

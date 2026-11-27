@@ -20,9 +20,9 @@ Catalyst ships Rails generators that create the migrations, initializers and boi
 | `rails generate catalyst:add_graphql`                          | Installs GraphQL API with types, mutations, and queries                      |
 | `rails generate catalyst:add_scheduler`                        | Creates cron job and job log tables for scheduled tasks                      |
 | `rails generate catalyst:add_comments_with_mentions`           | Adds commenting system with @mentions support                                |
-| `rails generate catalyst:add_cm_support_ticket`                | Sets up support ticket system for customer requests                          |
-| `rails generate catalyst:add_cm_platform_setting`              | Creates platform settings table for app configuration                        |
-| `rails generate catalyst:add_cm_index_preference`              | Adds user-customizable column preferences for lists                          |
+| `rails generate catalyst:add_ct_support_ticket`                | Sets up support ticket system for customer requests                          |
+| `rails generate catalyst:add_ct_platform_setting`              | Creates platform settings table for app configuration                        |
+| `rails generate catalyst:add_ct_index_preference`              | Adds user-customizable column preferences for lists                          |
 | `rails generate catalyst:add_cron_job_notifications`           | Creates notification system for cron job alerts                              |
 | `rails generate catalyst:add_prompts_with_constants`           | Adds Lexxy rich text templates with category support                         |
 | `rails generate catalyst:add_token_type_to_api_token`          | Migration to add token types to API tokens                                   |
@@ -42,7 +42,7 @@ Catalyst ships Rails generators that create the migrations, initializers and boi
 | `rails generate catalyst:add_bot_transcriptions`               | Creates the ct_bot_transcriptions table for Catalyst AI voice input          |
 | `rails generate catalyst:add_ruby_llm_persistence`             | Upgrades an existing Catalyst AI install to RubyLLM persistence tables       |
 | `rails generate catalyst:add_trackable_columns`                | Adds `created_by_id` / `updated_by_id` to models that include `Trackable`    |
-| `rails generate catalyst:cm_cron_improvements`                 | Adds `notification_emails` to `ct_cron_jobs`                                 |
+| `rails generate catalyst:ct_cron_improvements`                 | Adds `notification_emails` to `ct_cron_jobs`                                 |
 | `rails generate catalyst:form_draft`                           | Creates the `ct_form_drafts` table used by progressive forms                 |
 | `rails generate catalyst:add_mcp_oauth`                        | Creates the OAuth tables that let MCP clients sign in without a PAT          |
 
@@ -54,9 +54,9 @@ Instead of running each generator by hand, you can copy every Catalyst migration
 rails catalyst:install_migrations
 ```
 
-This detects the same pending migrations the development boot warning lists ("The following Catalyst migrations may not be applied") and generates them into `db/migrate` — it does not run `db:migrate`, so you can review the files and apply them yourself. Migrations the app already has a file for are not reported as pending, templates superseded by a later migration (like `create_cm_index_preferences`, whose table `ct_page_view` drops) are left out, and templates that need generator-specific input are skipped with a hint to run their generator instead.
+This detects the same pending migrations the development boot warning lists ("The following Catalyst migrations may not be applied") and generates them into `db/migrate` — it does not run `db:migrate`, so you can review the files and apply them yourself. Migrations the app already has a file for are not reported as pending, templates superseded by a later migration (like `create_ct_index_preferences`, whose table `ct_page_view` drops) are left out, and templates that need generator-specific input are skipped with a hint to run their generator instead.
 
-The generated files are versioned so that a migration always runs after the migrations creating the tables its foreign keys point at (for example `create_cm_cron_jobs` before `create_cm_cron_job_logs`). Migrations that add columns to a Catalyst table are only reported once that table exists, so on a fresh app run the task again after `rails db:migrate`.
+The generated files are versioned so that a migration always runs after the migrations creating the tables its foreign keys point at (for example `create_ct_cron_jobs` before `create_ct_cron_job_logs`). Migrations that add columns to a Catalyst table are only reported once that table exists, so on a fresh app run the task again after `rails db:migrate`.
 
 ---
 
@@ -73,16 +73,16 @@ rails generate catalyst:install
 **What it does:**
 
 - Installs Action Text for rich text editing
-- Creates the CM Admin initializer (`config/initializers/catalyst.rb`)
+- Creates the Catalyst initializer (`config/initializers/catalyst.rb`)
 - Sets up custom JavaScript and CSS files
 - Creates the application policy for authorization
-- Mounts the CM Admin engine in routes
+- Mounts the Catalyst engine in routes
 - Creates migrations for the `ct_file_imports`, `ct_file_exports` and `ct_index_preferences` tables
 - Installs i18n ActiveRecord for translations
 - Runs database migrations
 
 **Why you need it:**
-This is the **essential first step** when setting up CM Admin. It creates the foundation that all other features depend on.
+This is the **essential first step** when setting up Catalyst. It creates the foundation that all other features depend on.
 
 ---
 
@@ -118,11 +118,11 @@ rails generate catalyst:install_user_groups
 
 - Creates migrations for `ct_user_groups` and the `ct_roles_user_groups` join table
 - Runs the migrations
-- Seeds the default platform settings, including **Enable User Groups** (`Catalyst::PlatformSetting.add_cm_default_settings`)
+- Seeds the default platform settings, including **Enable User Groups** (`Catalyst::PlatformSetting.add_ct_default_settings`)
 
 **Why you need it:**
 
-Group users and assign roles to groups. Requires `install_role` and `add_cm_platform_setting` first.
+Group users and assign roles to groups. Requires `install_role` and `add_ct_platform_setting` first.
 
 ---
 
@@ -146,7 +146,7 @@ rails generate catalyst:add_authentication
 - Adds `super_admin?` method to the user model
 
 **Why you need it:**
-Use this when your application **doesn't have an authentication system** yet. It quickly sets up Devise-based authentication with CM Admin integration.
+Use this when your application **doesn't have an authentication system** yet. It quickly sets up Devise-based authentication with Catalyst integration.
 
 ---
 
@@ -210,7 +210,7 @@ rails generate catalyst:add_comments_with_mentions
 **What it does:**
 
 - Creates migration for Catalyst::Comment (comments table)
-- Creates migration for CmUserMentions (user mentions in comments)
+- Creates migration for Catalyst::UserMention (user mentions in comments)
 
 **Next steps:**
 
@@ -221,12 +221,12 @@ Enable **commenting with @mentions** functionality. Users can comment on records
 
 ---
 
-### Add CM Support Ticket Generator
+### Add CT Support Ticket Generator
 
 **Command:**
 
 ```bash
-rails generate catalyst:add_cm_support_ticket
+rails generate catalyst:add_ct_support_ticket
 ```
 
 **What it does:**
@@ -245,12 +245,12 @@ Set up a **support ticket system** within your admin panel. Manage customer supp
 
 ---
 
-### Add CM Platform Setting Generator
+### Add CT Platform Setting Generator
 
 **Command:**
 
 ```bash
-rails generate catalyst:add_cm_platform_setting
+rails generate catalyst:add_ct_platform_setting
 ```
 
 **What it does:**
@@ -266,17 +266,17 @@ Add **platform settings management** to your admin panel. Store and manage appli
 
 ---
 
-### Add CM Index Preference Generator
+### Add CT Index Preference Generator
 
 **Command:**
 
 ```bash
-rails generate catalyst:add_cm_index_preference
+rails generate catalyst:add_ct_index_preference
 ```
 
 **What it does:**
 
-- Creates migration for CmIndexPreferences (user column preferences)
+- Creates migration for Catalyst::IndexPreference (user column preferences)
 - Creates constants initializer
 
 **Next steps:**
@@ -558,7 +558,7 @@ rails generate catalyst:add_webhook_events
 **What it does:**
 
 - Creates the `ct_webhook_events` table used to log incoming webhook events when `config.enable_webhook_processing` is `true`
-- Adds columns for `cm_service` (gem-managed service enum, e.g. `postmark`), `host_service` (host-app service enum), `event_type`, `status`, `event_id`, `uuid` (auto-assigned via `SecureRandom`, unique index), `error_message`, `processed_at`, and a polymorphic `eventable` association
+- Adds columns for `ct_service` (gem-managed service enum, e.g. `postmark`), `host_service` (host-app service enum), `event_type`, `status`, `event_id`, `uuid` (auto-assigned via `SecureRandom`, unique index), `error_message`, `processed_at`, and a polymorphic `eventable` association
 - Adds indexes on status, both services, event type, event ID, UUID (unique), created date, the `eventable` association, and composite service + event ID + event type lookups
 
 **Next steps:**
@@ -768,7 +768,7 @@ Records which user created and last updated each record. See [Trackable](../feat
 **Command:**
 
 ```bash
-rails generate catalyst:cm_cron_improvements
+rails generate catalyst:ct_cron_improvements
 ```
 
 **What it does:**
@@ -814,7 +814,7 @@ rails generate catalyst:add_mcp_oauth
 
 **What it does:**
 
-- Creates the `create_cm_oauth_tables` migration (`ct_oauth_clients`, `ct_oauth_grants`, `ct_oauth_tokens`)
+- Creates the `create_ct_oauth_tables` migration (`ct_oauth_clients`, `ct_oauth_grants`, `ct_oauth_tokens`)
 - `ct_oauth_clients` holds both registered clients and clients identified by a Client ID Metadata Document, with `metadata_fetched_at` and `metadata_expires_at` tracking when a document was last fetched
 
 **Next steps:**

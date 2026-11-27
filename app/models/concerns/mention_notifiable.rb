@@ -11,7 +11,7 @@ module MentionNotifiable
         partial_file_path: "catalyst/mailers/comments/mention_notification",
         partial_locals: {comment: mentionable},
         button_text: "View Comments",
-        button_link: mentionable.cm_link
+        button_link: mentionable.ct_link
       )
     end
   end

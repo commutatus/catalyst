@@ -16,27 +16,27 @@ RSpec.describe Catalyst::UI::MetricCard::ComponentPreview do
   it "shows several cards in a dashboard grid for the sample rows" do
     render_example(:kpi_row)
 
-    expect(page).to have_css(".cm-dashboard-page__content-container .card .stats-card", count: 4)
-    expect(page).to have_css(".status-tag.cm-badge-red", count: 1)
+    expect(page).to have_css(".ct-dashboard-page__content-container .card .stats-card", count: 4)
+    expect(page).to have_css(".status-tag.ct-badge-red", count: 1)
   end
 
   it "shows the three alignments side by side" do
     render_example(:alignments)
 
-    %w[left center right].each { |align| expect(page).to have_css(".cm-metric-card--#{align}") }
+    %w[left center right].each { |align| expect(page).to have_css(".ct-metric-card--#{align}") }
   end
 
   describe "playground" do
     it "passes the alignment to the card" do
       render_example(:playground, align: "right")
 
-      expect(page).to have_css(".cm-metric-card--right")
+      expect(page).to have_css(".ct-metric-card--right")
     end
 
     it "works the change out from the previous value" do
       render_example(:playground, value: "120", previous: 100, change: nil)
 
-      expect(page).to have_css(".status-tag.cm-badge-green", text: "↑ 20%")
+      expect(page).to have_css(".status-tag.ct-badge-green", text: "↑ 20%")
     end
 
     it "prefers a stated change and prints text values as they are" do

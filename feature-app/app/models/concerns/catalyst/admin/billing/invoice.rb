@@ -3,7 +3,7 @@ module Catalyst
     module Invoice
       extend ActiveSupport::Concern
 
-      STATUS_TAG_COLOR = {draft: "cm-badge-gray", sent: "cm-badge-blue", paid: "cm-badge-green"}.freeze
+      STATUS_TAG_COLOR = {draft: "ct-badge-gray", sent: "ct-badge-blue", paid: "ct-badge-green"}.freeze
 
       included do
         catalyst do
@@ -42,7 +42,7 @@ module Catalyst
               end
             end
 
-            tab :line_items, "line_items", associated_model: :line_items, layout_type: "cm_association_index",
+            tab :line_items, "line_items", associated_model: :line_items, layout_type: "ct_association_index",
               associated_model_name: "Billing::LineItem" do
               column :description
               column :quantity

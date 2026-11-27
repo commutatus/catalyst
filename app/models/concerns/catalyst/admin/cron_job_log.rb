@@ -4,8 +4,8 @@ module Catalyst
   module Admin::CronJobLog
     extend ActiveSupport::Concern
 
-    STATUS_TAG_COLOR = {disabled: "cm-badge-yellow", processing: "cm-badge-orange", success: "cm-badge-green", scheduled: "cm-badge-gray",
-                        active: "cm-badge-green", failed: "cm-badge-red"}.freeze
+    STATUS_TAG_COLOR = {disabled: "ct-badge-yellow", processing: "ct-badge-orange", success: "ct-badge-green", scheduled: "ct-badge-gray",
+                        active: "ct-badge-green", failed: "ct-badge-red"}.freeze
     included do
       catalyst do
         actions only: %i[index show export]
@@ -20,7 +20,7 @@ module Catalyst
           sort column: "created_at", display_name: "Created At"
 
           filter %i[], :search, placeholder: "Search"
-          filter :status, :single_select, placeholder: "Status", helper_method: :cm_cron_job_log_status_options
+          filter :status, :single_select, placeholder: "Status", helper_method: :ct_cron_job_log_status_options
           filter :completed_at, :date, placeholder: "Completed At"
 
           column :cron_job_name, header: "Cron Job"

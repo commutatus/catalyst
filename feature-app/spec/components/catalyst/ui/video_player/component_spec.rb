@@ -11,7 +11,7 @@ RSpec.describe Catalyst::UI::VideoPlayer::Component do
   it "renders an inline video with native controls" do
     render_inline(described_class.new(blob:))
 
-    video = page.find("video.cm-video-player-media[controls][playsinline]")
+    video = page.find("video.ct-video-player-media[controls][playsinline]")
     expect(video[:src]).to match(%r{\A/rails/active_storage/blobs/.+/demo-clip\.mp4\?disposition=inline\z})
     expect(video[:controlslist]).to eq("noplaybackrate")
   end
@@ -31,7 +31,7 @@ RSpec.describe Catalyst::UI::VideoPlayer::Component do
   it "links to the blob download with the filename and size in the tooltip" do
     render_inline(described_class.new(blob:))
 
-    download = page.find("a.attachment__download.cm-video-player-download", text: "Download")
+    download = page.find("a.attachment__download.ct-video-player-download", text: "Download")
     expect(download[:href]).to match(%r{/rails/active_storage/disk/.+/demo-clip\.mp4\z})
     expect(download[:title]).to eq("Download demo-clip.mp4 (5 Bytes)")
   end
@@ -39,6 +39,6 @@ RSpec.describe Catalyst::UI::VideoPlayer::Component do
   it "renders the playground preview" do
     render_preview(:playground)
 
-    expect(page).to have_css(".cm-video-player video[controls]")
+    expect(page).to have_css(".ct-video-player video[controls]")
   end
 end

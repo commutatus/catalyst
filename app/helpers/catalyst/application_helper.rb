@@ -4,11 +4,11 @@ module Catalyst
     include BreadcrumbChainHelper
     include EnvironmentHelper
     include SupportTicketHelper
-    include CmEmailLogHelper
-    include CmWebhookEventHelper
+    include CtEmailLogHelper
+    include CtWebhookEventHelper
 
     # Allow if policy is not defined.
-    DISPLAY_NAME_KEYS = %i[cm_display_name name].freeze
+    DISPLAY_NAME_KEYS = %i[ct_display_name name].freeze
 
     def catalyst_recognize_path(path_helper)
       http_methods = %i[get post patch delete put options]
@@ -21,7 +21,7 @@ module Catalyst
       end
     end
 
-    def validate_cm_path_policy(path_helper)
+    def validate_ct_path_policy(path_helper)
       recognized_path = catalyst_recognize_path(path_helper)
 
       model_name = recognized_path[:controller].split("/").last.singularize.classify
@@ -47,7 +47,7 @@ module Catalyst
       invalid_rows = model_name.send(field_name)
       return unless invalid_rows.present?
 
-      content_tag(:table, class: "cm-error-table") do
+      content_tag(:table, class: "ct-error-table") do
         concat error_header
         concat error_items(invalid_rows)
       end
@@ -106,10 +106,10 @@ module Catalyst
       action_type = version.action_type.to_s.delete_suffix(Catalyst::Mcp::AUDIT_MARKER)
       return if action_type.blank? || action_type == "default"
 
-      cm_model = Catalyst::Model.find_by(name: version.item_type)
+      ct_model = Catalyst::Model.find_by(name: version.item_type)
       action_name = version.action_name&.humanize
-      if cm_model
-        action = Catalyst::Models::Action.find_by(cm_model, name: version.action_name)
+      if ct_model
+        action = Catalyst::Models::Action.find_by(ct_model, name: version.action_name)
         action_name = action.formatted_name if action&.display_name.present?
       end
 
@@ -126,9 +126,9 @@ module Catalyst
     end
 
     def is_show_action_available(model, ar_object)
-      cm_action = model && Catalyst::Models::Action.find_by(model, name: "show")
+      ct_action = model && Catalyst::Models::Action.find_by(model, name: "show")
       model_name = model&.name.presence || @associated_model&.name.presence || @model.name
-      Catalyst::Authorization.display_action?(model_name, cm_action, ar_object)
+      Catalyst::Authorization.display_action?(model_name, ct_action, ar_object)
     rescue
       false
     end
@@ -139,7 +139,7 @@ module Catalyst
       end
     end
 
-    def cm_breadcrumb(model, params, ar_object)
+    def ct_breadcrumb(model, params, ar_object)
       links = []
       begin
         model_name = model.name.underscore
@@ -147,13 +147,13 @@ module Catalyst
         model_key = model.available_actions.find { |a| a.name == "show" }&.page_title
 
         show_path = if %i[custom tab].include?(model.current_action.action_type) &&
-            model.current_action.layout_type != "cm_association_index"
+            model.current_action.layout_type != "ct_association_index"
           model.current_action.path
         else
           ct_path(:show, model_name, params[:id])
         end
 
-        bc_chain = normalize_cm_bc(params[:cm_bc])
+        bc_chain = normalize_ct_bc(params[:ct_bc])
 
         if bc_chain.present?
           bc_chain.each_with_index do |entry, idx|
@@ -181,22 +181,22 @@ module Catalyst
               end
             end
             bc_show_path = ct_path(:show, bc_model, bc_id, view_type: params[:view_type])
-            bc_show_path = append_cm_bc_to_url(bc_show_path, partial_chain) if partial_chain.present?
+            bc_show_path = append_ct_bc_to_url(bc_show_path, partial_chain) if partial_chain.present?
             links << {text: "#{bc_title} /", path: bc_show_path}
 
             next unless bc_assoc.present?
 
-            association_name = if catalyst.respond_to?(:"cm_#{bc_assoc.pluralize}_#{bc_model}_path")
+            association_name = if catalyst.respond_to?(:"ct_#{bc_assoc.pluralize}_#{bc_model}_path")
               bc_assoc.pluralize
             else
               bc_assoc
             end
             path = ct_path(association_name, bc_model, bc_id, view_type: params[:view_type])
-            path = append_cm_bc_to_url(path, partial_chain) if partial_chain.present?
+            path = append_ct_bc_to_url(path, partial_chain) if partial_chain.present?
             links << {text: "#{bc_assoc.titleize} /", path: path}
           end
 
-          show_path = ct_path(:show, model_name, params[:id], cm_bc: bc_chain)
+          show_path = ct_path(:show, model_name, params[:id], ct_bc: bc_chain)
         else
           links << {text: "#{model_plural} /", path: ct_path(:index, model_name, view_type: params[:view_type])}
         end
@@ -233,9 +233,9 @@ module Catalyst
 
       associated_klass = record.associated_model_name.to_s.classify.safe_constantize
       associated_record = associated_klass && fetch_model_record(associated_klass, record.associated_model_id)
-      cm_model = associated_klass && Catalyst::Model.find_by(name: associated_klass.name)
+      ct_model = associated_klass && Catalyst::Model.find_by(name: associated_klass.name)
       return record.associated_model_id.to_s unless associated_record &&
-        is_show_action_available(cm_model, associated_record)
+        is_show_action_available(ct_model, associated_record)
 
       content_tag :a, href: ct_path(:show, record.associated_model_name, record.associated_model_id) do
         record.associated_model_id.to_s

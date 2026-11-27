@@ -23,7 +23,7 @@ module Catalyst
       private
 
       def destroy_redirect_url
-        bc_chain = normalize_cm_bc(cm_bc_from_url(request.referrer))
+        bc_chain = normalize_ct_bc(ct_bc_from_url(request.referrer))
         last_entry = bc_chain.last || {}
 
         if params[:from_action] == "show" && last_entry["model"].present? && last_entry["id"].present? && last_entry["associated"].present?

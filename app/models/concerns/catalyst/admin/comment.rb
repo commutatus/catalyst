@@ -14,9 +14,9 @@ module Catalyst
 
           custom_action name: "comments_create", route_type: "collection", verb: "post", path: "create",
             display_type: :route do
-            content = params.dig("cm_comment", "content")
-            commentable_type = params.dig("cm_comment", "commentable_type")
-            commentable_id = params.dig("cm_comment", "commentable_id")
+            content = params.dig("ct_comment", "content")
+            commentable_type = params.dig("ct_comment", "commentable_type")
+            commentable_id = params.dig("ct_comment", "commentable_id")
 
             comment = ::Catalyst::Comment.new(content:, commentable_type:, commentable_id:)
             comment.commenter = ::Current.user

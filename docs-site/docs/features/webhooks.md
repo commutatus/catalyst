@@ -68,7 +68,7 @@ rails db:migrate
 
 ### Host App Services
 
-The gem defines `cm_service` for gem-managed services (e.g. `postmark`). Host apps can define their own `host_service` enum for their own webhook sources:
+The gem defines `ct_service` for gem-managed services (e.g. `postmark`). Host apps can define their own `host_service` enum for their own webhook sources:
 
 ```ruby
 # config/initializers/catalyst.rb
@@ -79,7 +79,7 @@ Rails.application.reloader.to_prepare do
 end
 ```
 
-Integer values are scoped per-column — `cm_service` and `host_service` are independent and may use overlapping integers (e.g. `cm_service: 0 = postmark`, `host_service: 0 = chatgpt`).
+Integer values are scoped per-column — `ct_service` and `host_service` are independent and may use overlapping integers (e.g. `ct_service: 0 = postmark`, `host_service: 0 = chatgpt`).
 
 ## How it works
 
@@ -108,7 +108,7 @@ Host apps should pre-create webhook events before calling external services (e.g
 The job calls `event.process!` which:
 
 - Returns early if the event is log-only (no service set)
-- Calls `perform_cm_processing` (dispatches to `process_#{cm_service}_event`)
+- Calls `perform_ct_processing` (dispatches to `process_#{ct_service}_event`)
 - Calls `perform_host_processing` (empty by default — override in host app via class_eval)
 - Updates status to `processed` on success (with `error_message` set from `processing_note` when provided) or `failed` with the raised error message on failure
 
@@ -211,11 +211,11 @@ post '/webhook/bright_data/:event_id', to: 'catalyst/bright_data_webhooks#receiv
 
 ### Built-in Postmark Integration
 
-CM Admin includes a `PostmarkWebhooksController` that inherits from `WebhooksController`. It:
+Catalyst includes a `PostmarkWebhooksController` that inherits from `WebhooksController`. It:
 
 - Authenticates using HTTP Basic Auth with credentials from Rails encrypted credentials
 - Validates the presence of `RecordType` parameter
-- Creates the webhook event with `cm_service: :postmark` and `status: :created` (Postmark sends separate webhooks per recipient for the same `MessageID`, so events are not deduped by `MessageID` alone; identical redeliveries — same message, type, recipient and event timestamp — resolve to the original event via `find_existing_webhook_event`, so replayed webhooks don't double-count opens and clicks)
+- Creates the webhook event with `ct_service: :postmark` and `status: :created` (Postmark sends separate webhooks per recipient for the same `MessageID`, so events are not deduped by `MessageID` alone; identical redeliveries — same message, type, recipient and event timestamp — resolve to the original event via `find_existing_webhook_event`, so replayed webhooks don't double-count opens and clicks)
 - Stores `MessageID` as the `event_id`
 - Links to the associated `Catalyst::EmailLog` via polymorphic `eventable` (found by `MessageID`)
 - Links the **recipient** the event belongs to: the log's `record` is used when it responds to `email` and matches the payload's `Recipient`/`Email` — events for CC/BCC recipients of the same message stay unlinked (`recipient: nil`) so they're never attributed to the To recipient
@@ -231,7 +231,7 @@ The `Catalyst::WebhookEvent` model stores the following fields:
 
 | Field           | Type                     | Description                                                                                                                                               |
 | --------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cm_service`    | integer (enum)           | Gem-managed service (e.g. `postmark: 0`)                                                                                                                  |
+| `ct_service`    | integer (enum)           | Gem-managed service (e.g. `postmark: 0`)                                                                                                                  |
 | `host_service`  | integer (enum)           | Host-app service — defined by host app                                                                                                                    |
 | `event_type`    | string                   | Event type from the webhook payload (required)                                                                                                            |
 | `raw_payload`   | ActiveStorage attachment | Full webhook payload stored as a file attachment                                                                                                          |
@@ -256,18 +256,18 @@ There are no unique constraints on incoming webhook events (the only unique inde
 
 When `process!` is called (via `ProcessWebhookEventJob`):
 
-1. Returns early if the event is log-only (neither `cm_service` nor `host_service` set)
-2. **perform_cm_processing** — if `cm_service` is set, calls `process_#{cm_service}_event` (e.g. `process_postmark_event`)
+1. Returns early if the event is log-only (neither `ct_service` nor `host_service` set)
+2. **perform_ct_processing** — if `ct_service` is set, calls `process_#{ct_service}_event` (e.g. `process_postmark_event`)
 3. **perform_host_processing** — empty by default; host apps override via class_eval to add app-specific processing
 4. Updates status to `processed` on success or `failed` on error
 
 ### Log-only Events
 
-Events with neither `cm_service` nor `host_service` set are treated as log-only — they record the webhook receipt and payload without any processing. The `process!` method returns early and the status stays at `received`. This is useful for host apps that handle processing separately and just want the audit trail in the admin UI.
+Events with neither `ct_service` nor `host_service` set are treated as log-only — they record the webhook receipt and payload without any processing. The `process!` method returns early and the status stays at `received`. This is useful for host apps that handle processing separately and just want the audit trail in the admin UI.
 
 ## Admin UI
 
-When webhook logging is enabled, a **Webhook Events** section appears in the CM Admin sidebar with:
+When webhook logging is enabled, a **Webhook Events** section appears in the Catalyst sidebar with:
 
 - **Index view** — filterable by search (ID, UUID, event type, event ID, error), status, service, event type, and created date
 - **Show view** — detailed view with UUID, payload, error information, and processing timestamps

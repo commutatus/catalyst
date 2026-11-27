@@ -37,7 +37,7 @@
 
         input,
         textarea,
-        .cm-file-upload-label,
+        .ct-file-upload-label,
         .field-control {
           width: 100%;
           max-width: 100%;
@@ -76,7 +76,7 @@
         padding-top: 0 !important;
       }
 
-      .cm-file-upload-label {
+      .ct-file-upload-label {
         flex-direction: column;
         height: 200px;
         text-align: center;
@@ -89,7 +89,7 @@
 
           > a,
           > img,
-          > .cm-upload-file-icon {
+          > .ct-upload-file-icon {
             flex: 0 0 100%;
           }
 
@@ -104,7 +104,7 @@
             border-radius: 0 !important;
           }
 
-          .cm-upload-file-info {
+          .ct-upload-file-info {
             flex: 1;
             padding-left: 12px;
           }
@@ -113,7 +113,7 @@
             margin-right: 12px;
           }
 
-          .cm-upload-progress {
+          .ct-upload-progress {
             padding: 0 12px;
           }
         }

@@ -26,7 +26,7 @@ class Catalyst::ApiToken < ApplicationRecord
     pat? ? "PAT" : token_type.to_s.titleize
   end
 
-  def cm_display_name
+  def ct_display_name
     "[#{id}] #{name}"
   end
 

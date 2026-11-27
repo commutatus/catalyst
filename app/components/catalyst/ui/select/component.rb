@@ -31,10 +31,10 @@ module Catalyst
         def pills_in?(placement) = @multiple && @pills_placement == placement
 
         def pills
-          tag.span(class: "cm-combobox-pills") do
+          tag.span(class: "ct-combobox-pills") do
             safe_join(selected_options.map do |label, value|
-              tag.span(class: "cm-combobox-pill", data: {bs_value: value}) do
-                safe_join([label, tag.span("×", class: "cm-combobox-pill-remove")])
+              tag.span(class: "ct-combobox-pill", data: {bs_value: value}) do
+                safe_join([label, tag.span("×", class: "ct-combobox-pill-remove")])
               end
             end)
           end

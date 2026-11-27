@@ -12,7 +12,7 @@ sidebar_position: 2
 ## Quick example
 
 ```ruby
-cm_index do
+index do
   sort column: "name", display_name: "Name"
   sort column: "updated_at", display_name: "Updated At"
   sort column: "created_at", display_name: "Created At", default: true, default_direction: "desc"

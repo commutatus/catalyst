@@ -146,12 +146,12 @@
   }
 }
 
-.cell-content-wrapper:has(.cm-error-table),
-.card-info__description:has(.cm-error-table) {
+.cell-content-wrapper:has(.ct-error-table),
+.card-info__description:has(.ct-error-table) {
   overflow-x: auto;
 }
 
-.cm-error-table {
+.ct-error-table {
   @extend .table, .table-bordered;
 
   width: 100%;

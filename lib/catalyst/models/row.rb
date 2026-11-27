@@ -8,19 +8,19 @@ module Catalyst
 
       attr_accessor :sections, :display_if, :row_fields, :widgets, :html_attrs
 
-      def initialize(current_action, cm_model, display_if, html_attrs, &)
+      def initialize(current_action, ct_model, display_if, html_attrs, &)
         @sections = []
         @row_fields = []
         @widgets = []
         @display_if = display_if || ->(_arg) { true }
         @html_attrs = html_attrs || {}
         @current_action = current_action
-        @cm_model = cm_model
+        @ct_model = ct_model
         instance_eval(&)
       end
 
       def form_field(field_name, options = {}, _arg = nil)
-        options[:ar_model] = @cm_model&.ar_model unless options.key?(:ar_model)
+        options[:ar_model] = @ct_model&.ar_model unless options.key?(:ar_model)
         if @current_action.is_nested_field
           @nested_table_fields[@current_action.nested_table_name] ||= []
           @nested_table_fields[@current_action.nested_table_name] << Catalyst::Models::FormField.new(field_name, options[:input_type], options)
@@ -30,7 +30,7 @@ module Catalyst
       end
 
       def field(field_name, options = {})
-        options[:ar_model] = @cm_model&.ar_model unless options.key?(:ar_model)
+        options[:ar_model] = @ct_model&.ar_model unless options.key?(:ar_model)
         if @current_nested_field
           @current_nested_field.fields << Catalyst::Models::Field.new(field_name, options)
         else
@@ -51,7 +51,7 @@ module Catalyst
       end
 
       def section(section_name, col_size: nil, display_if: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &block)
-        @sections << Catalyst::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs, col_size, partial,
+        @sections << Catalyst::Models::Section.new(section_name, @current_action, @ct_model, display_if, html_attrs, col_size, partial,
           dynamic_fields, &block)
       end
 
@@ -61,7 +61,7 @@ module Catalyst
       end
 
       def nested_form_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &)
-        nested_section = Catalyst::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs, col_size, partial, &)
+        nested_section = Catalyst::Models::Section.new(section_name, @current_action, @ct_model, display_if, html_attrs, col_size, partial, &)
         nested_section.parent_section = self
         @row_fields << nested_section
       end

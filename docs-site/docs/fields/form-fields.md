@@ -7,12 +7,12 @@ sidebar_position: 3
 
 # Form Fields
 
-`form_field` adds an input inside a [`cm_section`](../views/sections.md#cm_section) of a [new](../views/new-page.md) or [edit](../views/edit-page.md) form.
+`form_field` adds an input inside a [`section`](../views/sections.md#section) of a [new](../views/new-page.md) or [edit](../views/edit-page.md) form.
 
 ## Quick example
 
 ```ruby
-cm_section "Details" do
+section "Details" do
   form_field :title, input_type: :string
   form_field :status, input_type: :single_select, collection: ["draft", "published", "archived"]
   form_field :published_at, input_type: :date
@@ -131,7 +131,7 @@ Pair `disabled` with `helper_text` to explain why the field is locked.
 `col_size` puts fields side by side in the 12-column grid:
 
 ```ruby
-cm_section "Duration" do
+section "Duration" do
   form_field :start_date, input_type: :date, col_size: 6
   form_field :end_date, input_type: :date, col_size: 6
 end

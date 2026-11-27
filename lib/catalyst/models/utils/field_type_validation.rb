@@ -28,7 +28,7 @@ module Catalyst
 
         VALID_BADGE_COLORS = %w[blue yellow orange purple cyan green gray red].freeze
 
-        VALID_BADGE_CLASSES = VALID_BADGE_COLORS.map { |color| "cm-badge-#{color}" }.freeze
+        VALID_BADGE_CLASSES = VALID_BADGE_COLORS.map { |color| "ct-badge-#{color}" }.freeze
 
         def validate_field_type
           return if VALID_FIELD_TYPES.include?(field_type&.to_sym)

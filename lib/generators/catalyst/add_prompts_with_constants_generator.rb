@@ -7,7 +7,7 @@ module Catalyst
 
       def add_migrations
         timestamp = Time.now.strftime("%Y%m%d%H%M%S")
-        template "migrations/create_cm_prompts.tt", "db/migrate/#{timestamp}_create_cm_prompts.rb"
+        template "migrations/create_ct_prompts.tt", "db/migrate/#{timestamp}_create_ct_prompts.rb"
         sleep(2)
         timestamp = Time.now.strftime("%Y%m%d%H%M%S")
         template "migrations/create_constant_maps.tt", "db/migrate/#{timestamp}_create_constant_maps.rb"

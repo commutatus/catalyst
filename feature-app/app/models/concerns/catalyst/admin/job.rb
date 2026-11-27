@@ -2,7 +2,7 @@ module Catalyst
   module Admin::Job
     extend ActiveSupport::Concern
 
-    STATUS_TAG_COLOR = {draft: "cm-badge-yellow", open: "cm-badge-green", closed: "cm-badge-gray"}.freeze
+    STATUS_TAG_COLOR = {draft: "ct-badge-yellow", open: "ct-badge-green", closed: "ct-badge-gray"}.freeze
 
     included do
       catalyst do
@@ -42,7 +42,7 @@ module Catalyst
             end
           end
 
-          tab :applications, "job_applications", associated_model: :job_applications, layout_type: "cm_association_index",
+          tab :applications, "job_applications", associated_model: :job_applications, layout_type: "ct_association_index",
             associated_model_name: "JobApplication" do
             column :user_full_name, header: "Applicant"
             column :created_at, field_type: :datetime, format: "%d %b, %Y %H:%M", header: "Applied At"

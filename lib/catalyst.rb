@@ -3,7 +3,7 @@ require "slim"
 require "ar_lazy_preload"
 require "view_component"
 require "catalyst/version"
-require "catalyst/legacy_names"
+require "catalyst/upgrade/legacy_names"
 require "catalyst/upgrade/class_name_backfill"
 require "catalyst/upgrade/compatibility_views"
 require "catalyst/engine"
@@ -14,8 +14,8 @@ require "catalyst/view_helpers"
 require "catalyst/utils"
 require "catalyst/configuration"
 require "catalyst/airbrake_error_subscriber"
-require "catalyst/migration_checker"
-require "catalyst/migration_installer"
+require "catalyst/upgrade/migration_checker"
+require "catalyst/upgrade/migration_installer"
 require "catalyst/config_deploy_sync"
 require "catalyst/platform_settings"
 require "catalyst/filter_conditions"
@@ -24,19 +24,19 @@ require "catalyst/delivery_providers/email"
 require "catalyst/delivery_providers/gupshup"
 
 ActiveSupport.on_load(:active_job) do
-  ActiveJob::Base.singleton_class.prepend Catalyst::LegacyNames::ActiveJobDeserialize
+  ActiveJob::Base.singleton_class.prepend Catalyst::Upgrade::LegacyNames::ActiveJobDeserialize
 end
 
 ActiveSupport.on_load(:action_mailer) do
-  ActionMailer::MailDeliveryJob.prepend Catalyst::LegacyNames::MailDeliveryMailer
+  ActionMailer::MailDeliveryJob.prepend Catalyst::Upgrade::LegacyNames::MailDeliveryMailer
 end
 
-GlobalID.prepend Catalyst::LegacyNames::GlobalIdModelClass if defined?(GlobalID)
+GlobalID.prepend Catalyst::Upgrade::LegacyNames::GlobalIdModelClass if defined?(GlobalID)
 
 ActiveSupport.on_load(:active_record) do
   ActiveRecord::Relation.include Catalyst::RecordRelation
-  ActiveRecord::Base.singleton_class.prepend Catalyst::LegacyNames::PolymorphicNames
-  ActiveRecord::Base.singleton_class.prepend Catalyst::LegacyNames::ModelName
+  ActiveRecord::Base.singleton_class.prepend Catalyst::Upgrade::LegacyNames::PolymorphicNames
+  ActiveRecord::Base.singleton_class.prepend Catalyst::Upgrade::LegacyNames::ModelName
   ActiveRecord::Base.singleton_class.delegate :fast_count, to: :all
 
   ActiveRecord::Base.class_eval do
@@ -314,7 +314,7 @@ module Catalyst
     end
 
     def record_url_for(record)
-      record.try(:cm_link) || default_record_url(record)
+      record.try(:ct_link) || default_record_url(record)
     end
 
     def default_record_url(record)

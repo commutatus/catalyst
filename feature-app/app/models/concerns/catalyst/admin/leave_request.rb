@@ -3,8 +3,8 @@ module Catalyst
     extend ActiveSupport::Concern
 
     STATUS_TAG_CLASS = {
-      pending: "cm-badge-yellow", approved: "cm-badge-green", rejected: "cm-badge-red",
-      cancelled: "cm-badge-gray", availed: "cm-badge-blue", expired: "cm-badge-gray"
+      pending: "ct-badge-yellow", approved: "ct-badge-green", rejected: "ct-badge-red",
+      cancelled: "ct-badge-gray", availed: "ct-badge-blue", expired: "ct-badge-gray"
     }.freeze
 
     included do
@@ -27,7 +27,7 @@ module Catalyst
             display_name: "Leave Type", active_by_default: true
           filter :start_date, :date
           filter :end_date, :date
-          filter :currently_on_leave, :single_select, helper_method: :cm_boolean_filter_options,
+          filter :currently_on_leave, :single_select, helper_method: :ct_boolean_filter_options,
             filter_with: :currently_on_leave
 
           custom_action name: "cancel", route_type: "member", verb: "patch", path: ":id/cancel",
@@ -117,13 +117,13 @@ module Catalyst
             form_field :leave_type_id, input_type: :single_select, helper_method: :select_options_for_active_leave_type
             form_field :duration_type, input_type: :single_select,
               html_attrs: {"data-action": "change->fields#show",
-                           "data-cm-visible-id": "end_date day_session",
-                           "data-cm-toggle-values": '{ "end_date": "multiple_days", "day_session": "half_day" }'}
+                           "data-ct-visible-id": "end_date day_session",
+                           "data-ct-toggle-values": '{ "end_date": "multiple_days", "day_session": "half_day" }'}
             form_field :start_date, input_type: :date
             form_field :end_date, input_type: :date,
-              html_attrs: {"data-fields-target": "cmVisible", "data-cm-required": "true"}
+              html_attrs: {"data-fields-target": "ctVisible", "data-ct-required": "true"}
             form_field :day_session, input_type: :single_select,
-              html_attrs: {"data-fields-target": "cmVisible", "data-cm-required": "true"}
+              html_attrs: {"data-fields-target": "ctVisible", "data-ct-required": "true"}
             form_field :reason, input_type: :text
           end
         end
@@ -140,16 +140,16 @@ module Catalyst
             form_field :duration_type, input_type: :single_select,
               display_if: ->(_) { ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all") },
               html_attrs: {"data-action": "change->fields#show",
-                           "data-cm-visible-id": "end_date day_session",
-                           "data-cm-toggle-values": '{ "end_date": "multiple_days", "day_session": "half_day" }'}
+                           "data-ct-visible-id": "end_date day_session",
+                           "data-ct-toggle-values": '{ "end_date": "multiple_days", "day_session": "half_day" }'}
             form_field :start_date, input_type: :date,
               display_if: ->(_) { ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all") }
             form_field :end_date, input_type: :date,
               display_if: ->(_) { ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all") },
-              html_attrs: {"data-fields-target": "cmVisible", "data-cm-required": "true"}
+              html_attrs: {"data-fields-target": "ctVisible", "data-ct-required": "true"}
             form_field :day_session, input_type: :single_select,
               display_if: ->(_) { ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all") },
-              html_attrs: {"data-fields-target": "cmVisible", "data-cm-required": "true"}
+              html_attrs: {"data-fields-target": "ctVisible", "data-ct-required": "true"}
             form_field :reason, input_type: :text
           end
         end

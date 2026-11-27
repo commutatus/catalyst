@@ -132,7 +132,7 @@ end
 ## How it works
 
 1. The widget renders in `layouts/catalyst` when
-   `Current.user.cm_role.catalyst_ai_enabled?`. It opens on the user's most
+   `Current.user.ct_role.catalyst_ai_enabled?`. It opens on the user's most
    recent conversation (or a fresh one) inside a lazy turbo frame.
 2. Sending a message creates a `Catalyst::BotMessage` (`role: :user`), which triggers
    `request_reply`: open artifacts are closed and `Catalyst::BotReplyJob` is enqueued
@@ -219,7 +219,7 @@ end
 
 Four admin-managed settings under the **Catalyst AI** category configure
 runtime behavior (create them via
-`Catalyst::PlatformSetting.add_cm_default_settings` or the Platform Settings page):
+`Catalyst::PlatformSetting.add_ct_default_settings` or the Platform Settings page):
 
 | Setting                    | Slug                         | Purpose                                                                            | Default                         |
 | -------------------------- | ---------------------------- | ---------------------------------------------------------------------------------- | ------------------------------- |

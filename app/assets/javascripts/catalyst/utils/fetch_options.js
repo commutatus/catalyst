@@ -5,7 +5,7 @@
 // name other filters' db_column_name, and the chip toggle holds the
 // comma-joined selected values.
 export function siblingFilterValues(element, name) {
-  const scope = element.closest(".cm-filters-v2") ?? document;
+  const scope = element.closest(".ct-filters-v2") ?? document;
   return [...scope.querySelectorAll(`[data-db-column="${CSS.escape(name)}"]`)]
     .flatMap((toggle) => (toggle.value || "").split(","))
     .filter(Boolean);
@@ -15,14 +15,14 @@ export function fetchOptionsUrl(
   fetchUrl,
   search,
   dependentFields,
-  resolveValues
+  resolveValues,
 ) {
   const url = new URL(fetchUrl, window.location.origin);
   url.searchParams.set("search", search);
   Object.entries(dependentFields).forEach(([field, name]) => {
     const values = resolveValues(name);
     values.forEach((value) =>
-      url.searchParams.append(values.length > 1 ? `${field}[]` : field, value)
+      url.searchParams.append(values.length > 1 ? `${field}[]` : field, value),
     );
   });
   return url;

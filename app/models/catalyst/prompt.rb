@@ -17,7 +17,7 @@ class Catalyst::Prompt < ApplicationRecord
   after_save :create_category_associations
 
   scope :with_category, lambda { |category_name|
-    category = ::Constant.cm_prompt_category.find_by(name: category_name)
+    category = ::Constant.ct_prompt_category.find_by(name: category_name)
     return none unless category.present?
 
     joins(:categories)
@@ -38,7 +38,7 @@ class Catalyst::Prompt < ApplicationRecord
     end
   }
 
-  # Handle dynamic scope methods for cm_prompt_category filtering (e.g., estimation_only)
+  # Handle dynamic scope methods for ct_prompt_category filtering (e.g., estimation_only)
   def self.method_missing(method_name, *args, &)
     if method_name.to_s.end_with?("_only")
       category_name = method_name.to_s.gsub("_only", "").titleize
@@ -53,7 +53,7 @@ class Catalyst::Prompt < ApplicationRecord
   end
 
   def category_names
-    constants.cm_prompt_category.order(:name).map(&:name).join(", ")
+    constants.ct_prompt_category.order(:name).map(&:name).join(", ")
   end
 
   def category_ids

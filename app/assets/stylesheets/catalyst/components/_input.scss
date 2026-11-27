@@ -118,21 +118,21 @@
 
 // checkbox-style
 
-.cm-checkbox-section {
+.ct-checkbox-section {
   width: 100%;
   float: left;
 
-  .cm-checkbox-label {
+  .ct-checkbox-label {
     float: left;
     padding-left: 10px;
   }
 
-  .cm-checkbox-tag {
+  .ct-checkbox-tag {
     float: left;
   }
 }
 
-input.cm-checkbox[type="checkbox"] {
+input.ct-checkbox[type="checkbox"] {
   position: relative;
 
   // display: block;
@@ -189,21 +189,21 @@ input.cm-checkbox[type="checkbox"] {
 }
 
 // Radio button styles
-.cm-radio-section {
+.ct-radio-section {
   width: 100%;
   float: left;
 
-  .cm-radio-label {
+  .ct-radio-label {
     float: left;
     padding-left: 10px;
   }
 
-  .cm-radio-tag {
+  .ct-radio-tag {
     float: left;
   }
 }
 
-input.cm-radio[type="radio"] {
+input.ct-radio[type="radio"] {
   position: relative;
   display: inline-block;
   width: 16px;
@@ -302,7 +302,7 @@ input.cm-radio[type="radio"] {
   --form-floating-height: 56px;
   --form-floating-padding-x: 10px;
 
-  > .cm-combobox {
+  > .ct-combobox {
     > .combobox-toggle {
       height: auto;
       min-height: var(--form-floating-height);
@@ -326,7 +326,7 @@ input.cm-radio[type="radio"] {
           var(--form-floating-input-padding-b);
       }
 
-      > .cm-combobox-pills {
+      > .ct-combobox-pills {
         padding-block: 24px 8px;
       }
 
@@ -336,12 +336,12 @@ input.cm-radio[type="radio"] {
     }
   }
 
-  > label:has(~ .cm-combobox) {
+  > label:has(~ .ct-combobox) {
     height: var(--form-floating-height);
   }
 
-  > label:has(~ .cm-combobox.show),
-  > label:has(~ .cm-combobox .menu-item.selected:not([data-bs-value=""])) {
+  > label:has(~ .ct-combobox.show),
+  > label:has(~ .ct-combobox .menu-item.selected:not([data-bs-value=""])) {
     transform: var(--form-floating-label-transform);
   }
 
@@ -380,7 +380,7 @@ input.cm-radio[type="radio"] {
 }
 
 // Switch styles
-.cm-switch {
+.ct-switch {
   position: relative;
   display: inline-block;
   width: 36px;

@@ -4,7 +4,7 @@ module Catalyst
       include Pagy::Backend
 
       def render_chart(ar_object, source, title, description, chart_type, chart_attrs)
-        content_tag(:div, class: "cm-chart") do
+        content_tag(:div, class: "ct-chart") do
           data_source = widget_data(ar_object, source)
           concat(content_tag(:h5, title, class: "chart-heading"))
           concat(content_tag(:p, description, class: "card-description")) if description.present?
@@ -17,7 +17,7 @@ module Catalyst
           end
         end
       rescue => e
-        content_tag(:div, chart_alert("Error rendering chart: #{e.message}", :danger), class: "cm-chart")
+        content_tag(:div, chart_alert("Error rendering chart: #{e.message}", :danger), class: "ct-chart")
       end
 
       def render_metric(ar_object, source, title, description, align: nil)

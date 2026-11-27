@@ -2,13 +2,13 @@ require_relative "../catalyst/css_bundler"
 
 namespace :catalyst do
   namespace :scss do
-    desc "Build CM Admin CSS with Sass"
+    desc "Build Catalyst CSS with Sass"
     task build: :environment do
       Catalyst.apply_deferred_configuration!
       Catalyst::CssBundler.run_npm!("build:css", env: {"BUILD_COMMAND" => Catalyst::CssBundler.sass_build_command})
     end
 
-    desc "Watch CM Admin CSS with Sass"
+    desc "Watch Catalyst CSS with Sass"
     task watch: :environment do
       Catalyst.apply_deferred_configuration!
       Catalyst::CssBundler.run_npm!("watch:css", env: {"BUILD_COMMAND" => Catalyst::CssBundler.sass_build_command})

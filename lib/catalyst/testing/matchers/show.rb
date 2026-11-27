@@ -22,7 +22,7 @@ module Catalyst
         end
 
         failure_message do |page|
-          subject = "the #{page.cm_model.name} #{page.action_name} page"
+          subject = "the #{page.ct_model.name} #{page.action_name} page"
           unless page.field_names.include?(name.to_s)
             shown = page.field_names.map { |field| ":#{field}" }.join(", ").presence || "no fields"
             next "expected #{subject} to show field :#{name}, but it shows #{shown}"
@@ -32,7 +32,7 @@ module Catalyst
         end
 
         failure_message_when_negated do |page|
-          "expected the #{page.cm_model.name} #{page.action_name} page not to show field :#{name}#{" as #{@text.inspect}" if @with_value}, but it does"
+          "expected the #{page.ct_model.name} #{page.action_name} page not to show field :#{name}#{" as #{@text.inspect}" if @with_value}, but it does"
         end
       end
 
@@ -42,10 +42,10 @@ module Catalyst
 
         failure_message do |page|
           tabs = page.tab_names.map { |tab| ":#{tab}" }.join(", ").presence || "no tabs"
-          "expected the #{page.cm_model.name} page to have tab :#{name}, but it has #{tabs}"
+          "expected the #{page.ct_model.name} page to have tab :#{name}, but it has #{tabs}"
         end
 
-        failure_message_when_negated { |page| "expected the #{page.cm_model.name} page not to have tab :#{name}, but it does" }
+        failure_message_when_negated { |page| "expected the #{page.ct_model.name} page not to have tab :#{name}, but it does" }
       end
     end
   end

@@ -12,7 +12,7 @@ sidebar_position: 4
 ## Quick example
 
 ```ruby
-cm_section "Mode Of Transport" do
+section "Mode Of Transport" do
   form_field :status, input_type: :single_select, collection: [["Vehicle", "vehicle"], ["Bike", "bike"]]
   form_field :transport_type_id, input_type: :single_select, helper_method: :transport_type_options
   form_field :route_id, input_type: :single_select,
@@ -51,7 +51,7 @@ The first match wins:
 form_field :user_id, input_type: :single_select, fetch_config: { model: "User" }
 ```
 
-Typing narrows the list through `User`'s `cm_index` `:search` filters (see [How search is applied](#how-search-is-applied)) — if the model has none, every option shows regardless of what is typed. The model must define `cm_display_name` for the option labels — or set `title_method`.
+Typing narrows the list through `User`'s `index` `:search` filters (see [How search is applied](#how-search-is-applied)) — if the model has none, every option shows regardless of what is typed. The model must define `ct_display_name` for the option labels — or set `title_method`.
 
 ### Config keys
 
@@ -60,7 +60,7 @@ Typing narrows the list through `User`'s `cm_index` `:search` filters (see [How 
 | `model`            | `String`  | required           | Model that provides the options.                                          |
 | `scope_name`       | `Symbol`  | `"all"`            | Scope called on the model.                                                |
 | `dependent_fields` | `Array`   | `[]`               | Other fields or filters whose current values are passed to the scope.     |
-| `title_method`     | `Symbol`  | `:cm_display_name` | Method called on each record for the option label.                        |
+| `title_method`     | `Symbol`  | `:ct_display_name` | Method called on each record for the option label.                        |
 | `value_method`     | `Symbol`  | `:id`              | Method called on each record for the option value.                        |
 | `override_search`  | `Boolean` | `false`            | Skip the model's index `:search` filters and let the scope own searching. |
 
@@ -73,16 +73,16 @@ The scope is called as `Model.<scope_name>(**args)` with these keywords:
 | `search:`           | yes      | yes        | What the user typed — `""` on first open.                                                                       |
 | `<dependent name>:` | yes      | yes        | One keyword per `dependent_fields` entry: the other control's current value. Always sent, `nil` when empty.     |
 | `object_class:`     | yes      | —          | Class name of the record the form edits (`"Student"`, or the nested record's class inside `nested_form_field`). |
-| `object_id:`        | yes      | —          | The record's id. Only sent when the record is persisted — give it a `nil` default so `cm_new` forms work too.   |
+| `object_id:`        | yes      | —          | The record's id. Only sent when the record is persisted — give it a `nil` default so `new` forms work too.   |
 
 - A dependent value arrives as a scalar for one selection or an array for a `:multi_select` — use `Array()` to normalize.
 - Declare every keyword the config can send (`->(search:, brand_id: nil, object_class: nil, object_id: nil)`) or catch all of them (`->(**args)`). A scope that rejects any keyword is called with **no arguments** — it still works, but loses `search:` too. A scope taking one positional argument receives the whole hash.
 - `object_class:`/`object_id:` let a scope load the record being edited and tailor options to it — see [Scope options to the record being edited](#scope-options-to-the-record-being-edited).
 
 ```ruby title="app/models/user.rb"
-scope :catalyst_search, ->(search:, cm_role_id: nil, object_class: nil, object_id: nil) {
+scope :catalyst_search, ->(search:, ct_role_id: nil, object_class: nil, object_id: nil) {
   records = where("first_name ILIKE :q OR last_name ILIKE :q OR email ILIKE :q", q: "%#{search}%")
-  records = records.where(cm_role_id:) if cm_role_id.present?
+  records = records.where(ct_role_id:) if ct_role_id.present?
   records
 }
 ```
@@ -100,7 +100,7 @@ scope :catalyst_search, ->(search:, cm_role_id: nil, object_class: nil, object_i
 Typed text reaches the records in two places:
 
 1. The scope gets it in `search:` — handle it there or ignore it.
-2. The results are then narrowed through the fetch model's `cm_index` `:search` filters — the same columns its index search uses. A scope that ignores `search:` (`-> { order(:name) }`) still becomes searchable when the model has a `:search` filter.
+2. The results are then narrowed through the fetch model's `index` `:search` filters — the same columns its index search uses. A scope that ignores `search:` (`-> { order(:name) }`) still becomes searchable when the model has a `:search` filter.
 
 Set `override_search: true` to skip step 2 — the scope alone decides what matches. See [Own the search in the scope](#own-the-search-in-the-scope).
 
@@ -111,7 +111,7 @@ Labels for already-selected values are looked up with `value_method` when it nam
 ### Refill options when another field changes
 
 ```ruby
-cm_section "Vehicle" do
+section "Vehicle" do
   form_field :brand_id, input_type: :single_select, fetch_config: { model: "Brand" }
   form_field :product_id, input_type: :single_select,
              fetch_config: { model: "Product", scope_name: "catalyst_search",
@@ -133,7 +133,7 @@ Changing the brand clears the product selection and reloads the list — `produc
 Inside a nested form, `dependent_fields` resolves against the nested row — prefix with `parent.` to read a field of the record the form edits. Here each order line's products are limited to the order's chosen vendor:
 
 ```ruby
-cm_section "Order" do
+section "Order" do
   form_field :vendor_id, input_type: :single_select, fetch_config: { model: "Vendor" }
   nested_form_field :line_items do
     form_field :product_id, input_type: :single_select,
@@ -169,7 +169,7 @@ scope :catalyst_search_assignable, ->(search:) {
 
 ### Scope options to the record being edited
 
-On forms the scope also receives `object_class:` and `object_id:` — the class and id of the record the form edits (`object_id` is absent on `cm_new`). Load the record to tailor options — here a shipment's hubs are limited to its own region:
+On forms the scope also receives `object_class:` and `object_id:` — the class and id of the record the form edits (`object_id` is absent on `new`). Load the record to tailor options — here a shipment's hubs are limited to its own region:
 
 ```ruby
 form_field :hub_id, input_type: :single_select,

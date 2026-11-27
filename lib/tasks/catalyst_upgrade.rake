@@ -22,7 +22,7 @@ namespace :catalyst do
     runner.report($stdout, diff: ENV["DIFF"] == "1", applied: apply)
   end
 
-  desc "Rewrite stored Catalyst class names (CmRole) to Catalyst ones; run after deploying the Catalyst upgrade"
+  desc "Rewrite stored Catalyst class names (CtRole) to Catalyst ones; run after deploying the Catalyst upgrade"
   task backfill_class_names: :environment do
     updated = Catalyst::Upgrade::ClassNameBackfill.run
     if updated.empty?

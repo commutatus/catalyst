@@ -1,4 +1,4 @@
-// CM Admin tweaks to Bootstrap's own components.
+// Catalyst tweaks to Bootstrap's own components.
 // These used to be edits inside the vendored Bootstrap 5 Sass and are kept here now that
 // Bootstrap 6 is loaded from npm.
 
@@ -24,7 +24,7 @@ form .form-control[readonly] {
   pointer-events: none;
 }
 
-form .cm-check > label[readonly] {
+form .ct-check > label[readonly] {
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -43,7 +43,7 @@ form .cm-check > label[readonly] {
   background-color: transparent;
 }
 
-// Bootstrap 6 turns .card-body into a flex column with a gap; CM Admin card layouts
+// Bootstrap 6 turns .card-body into a flex column with a gap; Catalyst card layouts
 // are written for normal block flow.
 .card-body {
   display: block;
@@ -92,7 +92,7 @@ i.btn-ghost {
   vertical-align: middle;
 }
 
-// CM Admin scrolls inside `.panel-area`, not the page, so Bootstrap 6's reserved
+// Catalyst scrolls inside `.panel-area`, not the page, so Bootstrap 6's reserved
 // root scrollbar gutter would only leave an empty strip on the right. Bootstrap declares it
 // outside its cascade layers, hence !important.
 :root {

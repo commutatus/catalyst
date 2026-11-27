@@ -9,7 +9,7 @@ module Catalyst
       FORM_DISPLAY_TYPES = %w[form_modal form_page].freeze
       PAGE_DISPLAY_TYPES = %w[page link].freeze
 
-      attr_reader :cm_model, :action, :record
+      attr_reader :ct_model, :action, :record
 
       def self.custom(target, action_name, params: {})
         new(target, action_name, params:).tap(&:validate_custom!)
@@ -20,19 +20,19 @@ module Catalyst
       end
 
       def initialize(target, action_name, params: {}, records: nil)
-        @cm_model = Dsl.model(target)
+        @ct_model = Dsl.model(target)
         @record = target if target.is_a?(ActiveRecord::Base)
-        @action = Dsl.action(@cm_model, action_name)
+        @action = Dsl.action(@ct_model, action_name)
         @params = (params || {}).to_h
         @records = records
       end
 
       def verb = submit_action.verb.to_s.downcase.to_sym
 
-      def path = Paths.action(cm_model, submit_action, record)
+      def path = Paths.action(ct_model, submit_action, record)
 
       def params
-        request_params = form_params.empty? ? {} : {cm_model.name.underscore => form_params}
+        request_params = form_params.empty? ? {} : {ct_model.name.underscore => form_params}
         request_params[:selected_ids] = @records.map { |record| Paths.record_id(record) }.join(",") if @records
         request_params
       end
@@ -40,7 +40,7 @@ module Catalyst
       # Custom actions redirect back to the Referer, and bulk actions validate the selection against it.
       def headers = {"Referer" => referer}
 
-      def modal_path = Paths.modal(cm_model, action, record)
+      def modal_path = Paths.modal(ct_model, action, record)
 
       def form? = FORM_DISPLAY_TYPES.include?(action.display_type.to_s)
 
@@ -48,7 +48,7 @@ module Catalyst
 
       def validate_custom!
         if action.action_type.to_s == "bulk_action"
-          raise ArgumentError, "#{label} is a bulk action: use catalyst_run_bulk(#{cm_model.name}, :#{action.name}, records)"
+          raise ArgumentError, "#{label} is a bulk action: use catalyst_run_bulk(#{ct_model.name}, :#{action.name}, records)"
         end
         raise ArgumentError, "#{label} is not a custom action" unless action.action_type.to_s == "custom"
         if PAGE_DISPLAY_TYPES.include?(action.display_type.to_s)
@@ -66,14 +66,14 @@ module Catalyst
         validate_form_params!
       end
 
-      def label = "#{cm_model.name} action :#{action.name}"
+      def label = "#{ct_model.name} action :#{action.name}"
 
       private
 
       def submit_action
         return action unless form_page?
 
-        cm_model.find_action("#{action.name}_update") ||
+        ct_model.find_action("#{action.name}_update") ||
           raise(ArgumentError, "#{label} is a form page without an on_submit block, so it cannot be submitted")
       end
 
@@ -83,18 +83,18 @@ module Catalyst
         return if @params.empty?
         raise ArgumentError, "#{label} has no form, so it takes no params" unless form?
 
-        declared = FormFields.names(cm_model, action.name)
+        declared = FormFields.names(ct_model, action.name)
         unknown = @params.keys.map(&:to_s) - declared
         return if unknown.empty?
 
-        raise ArgumentError, Dsl.unknown(cm_model, "form field on :#{action.name}", unknown.first, declared)
+        raise ArgumentError, Dsl.unknown(ct_model, "form field on :#{action.name}", unknown.first, declared)
       end
 
       def referer
-        show = cm_model.find_action("show")
-        return Paths.action(cm_model, show, record) if record && show
+        show = ct_model.find_action("show")
+        return Paths.action(ct_model, show, record) if record && show
 
-        Paths.action(cm_model, Dsl.action(cm_model, :index))
+        Paths.action(ct_model, Dsl.action(ct_model, :index))
       end
     end
   end

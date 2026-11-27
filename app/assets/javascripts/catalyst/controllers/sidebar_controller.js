@@ -5,8 +5,8 @@ import { DESKTOP_BREAKPOINT } from "../constants/global";
 export default class extends Controller {
   static targets = ["mobileToggle", "desktopToggle"];
   static values = {
-    storageKey: { type: String, default: "cm_sidebar_collapsed" },
-    expansionKey: { type: String, default: "cm_sidebar_expanded" },
+    storageKey: { type: String, default: "ct_sidebar_collapsed" },
+    expansionKey: { type: String, default: "ct_sidebar_expanded" },
   };
 
   connect() {
@@ -97,7 +97,7 @@ export default class extends Controller {
       sanitize: false,
       trigger: "manual",
       placement: "right",
-      customClass: "cm-sidebar-popover",
+      customClass: "ct-sidebar-popover",
       content: trigger.dataset.sidebarPopoverContent || "",
     });
   }
@@ -161,7 +161,7 @@ export default class extends Controller {
     this.sidebar
       ?.querySelectorAll('[data-bs-toggle="collapse"]')
       ?.forEach((trigger) => {
-        const collapseId = trigger.getAttribute("data-cm-nav-id");
+        const collapseId = trigger.getAttribute("data-ct-nav-id");
         const collapseElement = document.querySelector(collapseId);
 
         if (!collapseElement) return;
@@ -212,7 +212,7 @@ export default class extends Controller {
   saveCurrentExpandedState() {
     const expandedMenus = this.getExpandedMenus();
     this.sidebar
-      ?.querySelectorAll("[data-cm-nav-id].show")
+      ?.querySelectorAll("[data-ct-nav-id].show")
       ?.forEach((collapseElement) => {
         if (!collapseElement.id) return;
         expandedMenus.add(`#${collapseElement.id}`);
@@ -224,10 +224,10 @@ export default class extends Controller {
   }
 
   initMenuScroll() {
-    this._menuWrapper = this.element.querySelector(".cm-sidebar__menu-wrapper");
+    this._menuWrapper = this.element.querySelector(".ct-sidebar__menu-wrapper");
     if (!this._menuWrapper) return;
 
-    const saved = sessionStorage.getItem("cm_sidebar_scroll");
+    const saved = sessionStorage.getItem("ct_sidebar_scroll");
     if (saved) {
       const pos = parseInt(saved, 10);
       if (isNaN(pos)) return;
@@ -240,7 +240,7 @@ export default class extends Controller {
     }
 
     this._menuScrollHandler = () =>
-      sessionStorage.setItem("cm_sidebar_scroll", this._menuWrapper.scrollTop);
+      sessionStorage.setItem("ct_sidebar_scroll", this._menuWrapper.scrollTop);
     this._menuWrapper.addEventListener("scroll", this._menuScrollHandler, {
       passive: true,
     });

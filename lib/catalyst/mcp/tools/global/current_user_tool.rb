@@ -10,8 +10,8 @@ module Catalyst
 
           class << self
             def perform(_args, _server_context)
-              cm_model = Catalyst::Model.find_by(name: ::Current.user.class.name)
-              RecordSerializer.show(::Current.user, cm_model)
+              ct_model = Catalyst::Model.find_by(name: ::Current.user.class.name)
+              RecordSerializer.show(::Current.user, ct_model)
             end
           end
         end

@@ -34,7 +34,7 @@ class Catalyst::EmailLog < ApplicationRecord
   belongs_to :triggered_by, class_name: Catalyst.config.user_class.to_s, optional: true,
     foreign_key: :triggered_by_id
   belongs_to :record, polymorphic: true, optional: true
-  has_many :cm_webhook_events, -> { order(created_at: :desc) }, as: :eventable, class_name: "Catalyst::WebhookEvent"
+  has_many :ct_webhook_events, -> { order(created_at: :desc) }, as: :eventable, class_name: "Catalyst::WebhookEvent"
 
   scope :search_across, lambda { |query|
     where(
@@ -54,12 +54,12 @@ class Catalyst::EmailLog < ApplicationRecord
   }
 
   def message_id_display
-    return "-" if message_id.blank? || message_id.starts_with?("#{Catalyst::Engine.mount_path}/cm_email_logs/")
+    return "-" if message_id.blank? || message_id.starts_with?("#{Catalyst::Engine.mount_path}/ct_email_logs/")
 
     message_id
   end
 
-  def cm_display_name
+  def ct_display_name
     "[#{id}] #{subject}"
   end
 
@@ -84,7 +84,7 @@ class Catalyst::EmailLog < ApplicationRecord
   end
 
   def recipients_with_engagement
-    events = cm_webhook_events.includes(:recipient).to_a
+    events = ct_webhook_events.includes(:recipient).to_a
     events_by_email = events.group_by { |event| event.recipient&.email&.to_s&.downcase.presence || event.recipient_email }
     recipients.map do |recipient|
       matched = events_by_email.fetch(recipient.email.to_s.downcase, [])
@@ -138,7 +138,7 @@ class Catalyst::EmailLog < ApplicationRecord
 
   def click_details
     self.class.click_details_from_events(
-      cm_webhook_events.where(event_type: "Click").to_a, all_recipients.size
+      ct_webhook_events.where(event_type: "Click").to_a, all_recipients.size
     )
   end
 

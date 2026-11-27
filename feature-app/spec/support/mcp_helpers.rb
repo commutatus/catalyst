@@ -1,7 +1,7 @@
 module McpHelpers
   def mcp_tool(model_name, action)
-    cm_model = Catalyst::Mcp::Registry.find_model!(model_name)
-    Catalyst::Mcp::Tools::Base.build_for(cm_model).find { |built| built.tool_name.end_with?("_#{action}") }
+    ct_model = Catalyst::Mcp::Registry.find_model!(model_name)
+    Catalyst::Mcp::Tools::Base.build_for(ct_model).find { |built| built.tool_name.end_with?("_#{action}") }
   end
 
   def call_mcp_tool(model_name, action, **args)

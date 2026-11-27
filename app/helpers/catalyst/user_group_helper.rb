@@ -4,7 +4,7 @@ module Catalyst
       ::Catalyst::UserGroup.order(:name).pluck(:name, :id)
     end
 
-    def select_options_for_cm_roles(record_or_field = nil, value_or_name = nil)
+    def select_options_for_ct_roles(record_or_field = nil, value_or_name = nil)
       roles = ::Catalyst::Role.order(:name)
       return roles.pluck(:name, :id) unless ::Catalyst::PlatformSetting.user_groups_enabled?
 
@@ -16,7 +16,7 @@ module Catalyst
 
       if group_name.present?
         group = ::Catalyst::UserGroup.find_by(name: group_name.to_s.titleize) || ::Catalyst::UserGroup.find_by(name: group_name)
-        roles = group ? group.cm_roles.order(:name) : ::Catalyst::Role.none
+        roles = group ? group.ct_roles.order(:name) : ::Catalyst::Role.none
       end
       roles.pluck(:name, :id)
     end

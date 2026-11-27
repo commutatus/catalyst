@@ -1,8 +1,8 @@
 .entity-header
   .entity-header__info
-    - if catalyst.method_defined?("cm_index_#{@model.singular_route_key}_path") && %w[show history].include?(@current_action.name) || @current_action.layout_type.present?
+    - if catalyst.method_defined?("ct_index_#{@model.singular_route_key}_path") && %w[show history].include?(@current_action.name) || @current_action.layout_type.present?
       .breadcrumb
-        - cm_breadcrumb(@model, params, @ar_object).each do |link|
+        - ct_breadcrumb(@model, params, @ar_object).each do |link|
           = link_to link[:text], link[:path], class: 'fg-reset'
     h4
       = action_title

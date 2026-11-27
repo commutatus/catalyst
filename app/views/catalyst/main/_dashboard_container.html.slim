@@ -15,10 +15,10 @@
                       .card-body
                         - widget_id = dashboard_widget_id(widget)
                         = turbo_frame_tag "dashboard_widget_#{widget_id}", src: "#{widget_path_base}/widget/#{widget_id}?#{request.query_string}", loading: "lazy"
-                          .cm-dashboard-skeleton
-                            .cm-dashboard-skeleton__line
-                            .cm-dashboard-skeleton__line
-                            .cm-dashboard-skeleton__line
+                          .ct-dashboard-skeleton
+                            .ct-dashboard-skeleton__line
+                            .ct-dashboard-skeleton__line
+                            .ct-dashboard-skeleton__line
     - elsif field.is_a?(Catalyst::Models::Section)
       - if field.display_if.call(@ar_object)
         .row.mb-5

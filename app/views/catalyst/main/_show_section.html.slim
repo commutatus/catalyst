@@ -24,10 +24,10 @@
               - if is_dashboard
                 - widget_id = dashboard_widget_id(widget)
                 = turbo_frame_tag "dashboard_widget_#{widget_id}", src: "#{widget_path_base}/widget/#{widget_id}?#{request.query_string}", loading: "lazy"
-                  .cm-dashboard-skeleton
-                    .cm-dashboard-skeleton__line
-                    .cm-dashboard-skeleton__line
-                    .cm-dashboard-skeleton__line
+                  .ct-dashboard-skeleton
+                    .ct-dashboard-skeleton__line
+                    .ct-dashboard-skeleton__line
+                    .ct-dashboard-skeleton__line
               - else
                 = show_widget(object_for_display, widget)
           - if section.rows.present?

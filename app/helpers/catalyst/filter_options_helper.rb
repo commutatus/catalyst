@@ -1,10 +1,10 @@
 module Catalyst
   module FilterOptionsHelper
-    def cm_boolean_filter_options(_ = nil, _ = nil)
+    def ct_boolean_filter_options(_ = nil, _ = nil)
       [["Yes", true], ["No", false]]
     end
 
-    def cm_cron_job_log_status_options(_ = nil, _ = nil)
+    def ct_cron_job_log_status_options(_ = nil, _ = nil)
       ::Catalyst::CronJobLog.statuses.keys.map { |status| [status.titleize, status] }
     end
 

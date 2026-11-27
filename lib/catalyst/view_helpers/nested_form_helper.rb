@@ -9,12 +9,12 @@ module NestedFormHelper
 
     wrapper_options = merge_wrapper_options(
       {class: "nested-field-wrapper",
-       data: {table_name: association, model_name: association.to_s.classify, controller: "cm-nested-forms",
-              "cm-nested-forms-wrapper-class-value": wrapper_class, "cm-nested-forms-animate-value": animate,
-              "cm-nested-forms-association-value": association, "cm-nested-forms-insertion-method-value": "append",
-              "cm-nested-forms-insertion-node-value": ".insert-cm-nested-position-#{uniq_no}",
+       data: {table_name: association, model_name: association.to_s.classify, controller: "ct-nested-forms",
+              "ct-nested-forms-wrapper-class-value": wrapper_class, "ct-nested-forms-animate-value": animate,
+              "ct-nested-forms-association-value": association, "ct-nested-forms-insertion-method-value": "append",
+              "ct-nested-forms-insertion-node-value": ".insert-ct-nested-position-#{uniq_no}",
               "default-view": nested_table_field.respond_to?(:default_view_type) ? nested_table_field.default_view_type : "table",
-              cm_id: nested_table_field.field_name, toggle_cm_class: "nested-field-wrapper"}},
+              ct_id: nested_table_field.field_name, toggle_ct_class: "nested-field-wrapper"}},
       nested_table_field.html_attrs
     )
     content_tag :div, **wrapper_options do
@@ -62,7 +62,7 @@ module NestedFormHelper
     output + content_tag(:button,
       type: "button",
       class: button_class,
-      data: {action: "click->cm-nested-forms#remove"}) do
+      data: {action: "click->ct-nested-forms#remove"}) do
                content_tag(:i, nil, class: icon_class)
              end
   end
@@ -74,7 +74,7 @@ module NestedFormHelper
         section: "clone-row-item",
         display_type: options[:display_type] || "table",
         table_name: options[:table_name],
-        action: "click->cm-nested-forms#clone"
+        action: "click->ct-nested-forms#clone"
       })
   end
 

@@ -46,8 +46,8 @@ module Catalyst
 
       matcher :offer_action do |action_name|
         match do |record|
-          cm_model = Catalyst::Testing::Dsl.model(record)
-          Catalyst::Testing::OfferedActions.checkable!(cm_model, Catalyst::Testing::Dsl.action(cm_model, action_name))
+          ct_model = Catalyst::Testing::Dsl.model(record)
+          Catalyst::Testing::OfferedActions.checkable!(ct_model, Catalyst::Testing::Dsl.action(ct_model, action_name))
           @offered = catalyst_offered_actions(record, as: @user)
           @offered.include?(action_name.to_s)
         end

@@ -3,10 +3,10 @@ module Catalyst
     extend ActiveSupport::Concern
 
     STATUS_TAG_COLOR = {
-      pending: "cm-badge-yellow",
-      succeeded: "cm-badge-green",
-      failed: "cm-badge-red",
-      cancelled: "cm-badge-gray"
+      pending: "ct-badge-yellow",
+      succeeded: "ct-badge-green",
+      failed: "ct-badge-red",
+      cancelled: "ct-badge-gray"
     }.freeze
 
     included do

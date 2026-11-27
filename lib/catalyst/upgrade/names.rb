@@ -41,7 +41,6 @@ module Catalyst
         "CmActionTextAttachable" => "Catalyst::ActionTextAttachable",
         "CmAdminCssBundler" => "Catalyst::CssBundler",
         "CmAdminMailer" => "Catalyst::Mailer",
-        "CmApi" => "Catalyst::Api",
         "CmCommentNotifiable" => "Catalyst::CommentNotifiable",
         "CmComments" => "Catalyst::Comments",
         "CtBotAgent" => "Catalyst::BotAgent",
@@ -54,6 +53,15 @@ module Catalyst
       # Names that are also ordinary words or common class names, so they are only rewritten where
       # Ruby parses them as a constant, never inside strings, comments or templates.
       PLAIN_NAMES = %w[ApiToken OtpRequest RubyLlmUsage Translation].freeze
+
+      API_CONSTANTS = {
+        "Contracts::CmApi" => "Catalyst::Api",
+        "Contracts::CtApi" => "Catalyst::Api",
+        "Blueprints::CmApi" => "Catalyst::Api",
+        "Blueprints::CtApi" => "Catalyst::Api",
+        "CmApi" => "Catalyst::Api",
+        "CtApi" => "Catalyst::Api"
+      }.freeze
 
       ENGINE_CONCERNS = {
         "CmAdmin::ApiToken" => "Catalyst::Admin::ApiToken",
@@ -78,7 +86,7 @@ module Catalyst
         "CmAdmin::Translation" => "Catalyst::Admin::Translation"
       }.freeze
 
-      # Engine tables and the columns named after them. users.cm_role_id is the host's column and keeps its name.
+      # Engine tables and the columns named after them.
       TABLES = {
         "cm_comments" => "ct_comments", "cm_cron_job_logs" => "ct_cron_job_logs", "cm_cron_jobs" => "ct_cron_jobs",
         "cm_email_logs" => "ct_email_logs", "cm_index_preferences" => "ct_index_preferences",
@@ -92,7 +100,9 @@ module Catalyst
 
       COLUMNS = {
         "cm_role_id" => "ct_role_id", "cm_support_ticket_id" => "ct_support_ticket_id",
-        "cm_oauth_client_id" => "ct_oauth_client_id", "cm_oauth_grant_id" => "ct_oauth_grant_id"
+        "cm_oauth_client_id" => "ct_oauth_client_id", "cm_oauth_grant_id" => "ct_oauth_grant_id",
+        "cm_bridge_ticket_id" => "ct_bridge_ticket_id", "cm_service" => "ct_service",
+        "cm_admin_version" => "catalyst_version", "cm_admin_installation_id" => "catalyst_installation_id"
       }.freeze
 
       DSL_METHODS = %w[cm_show_section cm_section cm_index cm_show cm_new cm_edit cm_destroy cm_dashboard].freeze
@@ -129,7 +139,9 @@ module Catalyst
         ["app/assets/javascripts/cm_admin", "app/assets/javascripts/catalyst"],
         ["app/assets/images/cm_admin", "app/assets/images/catalyst"],
         ["spec/components/previews/cm_admin", "spec/components/previews/catalyst"],
-        ["spec/components/cm_admin", "spec/components/catalyst"]
+        ["spec/components/cm_admin", "spec/components/catalyst"],
+        ["spec/cm_admin", "spec/catalyst"],
+        ["test/cm_admin", "test/catalyst"]
       ].freeze
 
       FILES = [["config/initializers/cm_admin.rb", "config/initializers/catalyst.rb"]].freeze

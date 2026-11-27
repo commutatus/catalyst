@@ -5,13 +5,13 @@ module Catalyst
 
     class << self
       def load_permissions(user = ::Current.user)
-        cm_role = user.cm_role if user.respond_to?(:cm_role)
-        return if cm_role.blank?
+        ct_role = user.ct_role if user.respond_to?(:ct_role)
+        return if ct_role.blank?
 
-        cm_permissions = Rails.cache.fetch("cm_permissions:#{cm_role.cache_key_with_version}", expires_in: PERMISSIONS_CACHE_TTL) do
-          cm_role.cm_permissions
+        ct_permissions = Rails.cache.fetch("ct_permissions:#{ct_role.cache_key_with_version}", expires_in: PERMISSIONS_CACHE_TTL) do
+          ct_role.ct_permissions
         end
-        ::Catalyst::Current.user_permissions = cm_permissions || []
+        ::Catalyst::Current.user_permissions = ct_permissions || []
       end
 
       def find_permission(model_name, action_name, scope_name = nil)
@@ -65,7 +65,7 @@ module Catalyst
         relation ||= model_name.to_s.constantize
         klass = scope_class(model_name, action_name)
         return relation.none if missing == :none && klass.nil?
-        return relation.none if missing == :none && ::Current.user.try(:cm_role).nil?
+        return relation.none if missing == :none && ::Current.user.try(:ct_role).nil?
         return klass.new(::Current.user, relation).resolve if klass
 
         raise NameError, "uninitialized constant #{scope_class_name(model_name, action_name)}"
@@ -110,8 +110,8 @@ module Catalyst
 
             available_actions.each do |action|
               define_method :"#{action.name}?" do
-                return false unless ::Current.user.respond_to?(:cm_role_id)
-                return false if ::Current.user.cm_role.nil?
+                return false unless ::Current.user.respond_to?(:ct_role_id)
+                return false if ::Current.user.ct_role.nil?
                 return false if Catalyst::Current.user_permissions.empty?
 
                 has_access_to?(ar_model, action)

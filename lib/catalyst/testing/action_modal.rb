@@ -4,10 +4,10 @@ module Catalyst
   module Testing
     # What an action's modal or form page shows before it is submitted.
     class ActionModal
-      attr_reader :cm_model, :action, :response
+      attr_reader :ct_model, :action, :response
 
-      def initialize(cm_model, action, response)
-        @cm_model = cm_model
+      def initialize(ct_model, action, response)
+        @ct_model = ct_model
         @action = action
         @response = response
       end
@@ -19,7 +19,7 @@ module Catalyst
       def text = root.text.squish
 
       def field_names
-        key = cm_model.name.underscore
+        key = ct_model.name.underscore
         root.css("[name^='#{key}[']").map { |input| input["name"][/\A#{Regexp.escape(key)}\[([^\]]+)\]/, 1] }.uniq
       end
 

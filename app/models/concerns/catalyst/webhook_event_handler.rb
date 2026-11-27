@@ -12,15 +12,15 @@ module Catalyst
     end
 
     def perform_processing
-      perform_cm_processing
+      perform_ct_processing
       perform_host_processing
     end
 
-    def perform_cm_processing
-      return unless cm_service.present?
-      return unless respond_to?(:"process_#{cm_service}_event")
+    def perform_ct_processing
+      return unless ct_service.present?
+      return unless respond_to?(:"process_#{ct_service}_event")
 
-      public_send(:"process_#{cm_service}_event")
+      public_send(:"process_#{ct_service}_event")
     end
 
     # Override in host app to add application-specific webhook processing.

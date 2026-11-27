@@ -8,6 +8,8 @@ module Catalyst
       ASSET_EXTENSIONS = %w[.js .css .scss].freeze
       LOCALE_EXTENSIONS = %w[.yml .yaml].freeze
       ASSOCIATION = /^([ \t]*)(belongs_to|has_one|has_many|has_and_belongs_to_many)([ \t]+):(\w+)([^\n]*)$/
+      MOUNT_PATH_PLACEHOLDER = "CATALYST_ENGINE_MOUNT_PATH"
+      TRANSLATION_SCOPE_PLACEHOLDER = "CATALYST_TRANSLATION_STORAGE_SCOPE"
 
       # host_concerns: constant paths of the host's admin concerns, such as ["CmAdmin::BlogPost"].
       def initialize(host_concerns: [])
@@ -35,6 +37,7 @@ module Catalyst
         end
         if ruby || TEMPLATE_EXTENSIONS.include?(extension)
           content = rewrite_constants(content)
+          content = rewrite_api_controller_targets(content)
           content = content.gsub(/\blayout(\s*\(?\s*)(["'])cm_admin\2/) { "layout#{$1}#{$2}catalyst#{$2}" }
         end
         content = rewrite_paths(content) if ruby || TEMPLATE_EXTENSIONS.include?(extension) || ASSET_EXTENSIONS.include?(extension)
@@ -47,7 +50,7 @@ module Catalyst
         content = rewrite_table_references(qualify_top_level_constants(rewrite_factories(content))) if ruby
         content = content.gsub(/(["'])#{Regexp.escape(Names::ACTION_NOTIFICATION.first)}\1/) { "#{$1}#{Names::ACTION_NOTIFICATION.last}#{$1}" } if ruby
         content = rewrite_testing_names(content) if ruby && spec?(path)
-        content
+        rewrite_legacy_prefixes(content)
       end
 
       # Associations to an engine model whose options continue on the next line, which rewrite leaves
@@ -101,13 +104,32 @@ module Catalyst
       end
 
       def rewrite_constants(content)
+        content = rewrite_api_module_headers(content)
         @concern_names.merge(Names::ENGINE_CONCERNS).sort_by { |old_name, _| -old_name.length }.each do |old_name, new_name|
           content = content.gsub(/(?<![\w:])(::)?#{Regexp.escape(old_name)}(?!\w)/) { "#{$1}#{new_name}" }
         end
-        Names.constants.sort_by { |old_name, _| -old_name.length }.each do |old_name, new_name|
+        Names.constants.merge(Names::API_CONSTANTS).sort_by { |old_name, _| -old_name.length }.each do |old_name, new_name|
           content = content.gsub(/(?<![\w:])(::)?#{old_name}(?!\w)/) { "#{$1}#{new_name}" }
         end
+        content = content.gsub(/(?<![\w:])(::)?Catalyst::Api::(?:Cm|Ct)(?=[A-Z])/) { "#{$1}Catalyst::Api::" }
         content.gsub(/(?<![\w:])(::)?CmAdmin(?!\w)/) { "#{$1}Catalyst" }
+      end
+
+      def rewrite_api_module_headers(content)
+        content.gsub(/^([ \t]*)module (?:Cm|Ct)Api\n([ \t]*)(module|class) (?:Cm|Ct)(?=[A-Z])/) do
+          "#{$1}module Catalyst::Api\n#{$2}#{$3} "
+        end
+      end
+
+      def rewrite_api_controller_targets(content)
+        content = content.gsub(%r{(["'])(/?)(?:cm|ct)_api/(?:cm|ct)_support_tickets(?=#[a-z_])}) do
+          "#{$1}#{$2}catalyst/api/support_tickets"
+        end
+        content = content.gsub(%r{(["'])(/?)(?:cm|ct)_api/api_docs(?=#[a-z_])}) do
+          "#{$1}#{$2}catalyst/api/api_docs"
+        end
+        content = content.gsub(%r{(["'])catalyst/api/(?:cm|ct)_support_tickets(?=#[a-z_])}, '\1catalyst/api/support_tickets')
+        content.gsub(%r{(["'])api/(?:cm|ct)_support_tickets(?=#[a-z_])}, '\1api/support_tickets')
       end
 
       def rewrite_plain_constants(content)
@@ -218,9 +240,9 @@ module Catalyst
         @engine_tails ||= Names::MODELS.merge(Names::OTHER_CONSTANTS).values.map { |name| name.delete_prefix("Catalyst::") }.to_set << "Admin"
       end
 
-      # The engine's route proxy is named after its namespace, so cm_admin.cm_index_user_path becomes
-      # catalyst.cm_index_user_path; the route names themselves don't change. The top-level locale key is
-      # renamed to catalyst:, so lookups of its keys follow.
+      # The engine's route proxy is named after its namespace. rewrite_legacy_prefixes changes the
+      # helper names themselves from cm_* to ct_*. The top-level locale key is renamed to catalyst:,
+      # so lookups of its keys follow.
       def rewrite_route_proxy_and_translation_keys(content)
         content = content.gsub(/(?<![\w"'.\/:@$-])cm_admin\.(?=[a-z_]\w*[?!]?)/, "catalyst.")
         content = content.gsub("respond_to?(:cm_admin)", "respond_to?(:catalyst)")
@@ -275,6 +297,10 @@ module Catalyst
       # "cm_admin/custom", 'cm_admin/main/table' and so on. URLs ("/cm_admin/...") keep their path.
       # Sprockets directives (//= link_tree ../stylesheets/cm_admin) are not quoted, so they get their own rule.
       def rewrite_paths(content)
+        content = content.gsub("cm_admin/cm_mcp", "catalyst/mcp")
+        content = content.gsub("cm_admin/ct_mcp", "catalyst/mcp")
+        content = content.gsub("catalyst/cm_mcp", "catalyst/mcp")
+        content = content.gsub("catalyst/ct_mcp", "catalyst/mcp")
         content = content.gsub(%r{(["'`])cm_admin/}, '\1catalyst/')
         content = content.gsub(%r{\b((?:render|partial|template|layout):?[ \t]*\(?[ \t]*(?:partial:[ \t]*)?)(["'])/cm_admin/}, '\1\2/catalyst/')
         content = content.gsub(%r{^(\s*(?://|\*)=\s*\w+\s+.*)$}) { $1.gsub(%r{(?<![\w-])cm_admin(?=/|\s|$)}, "catalyst").sub(%r{catalyst/cm_admin\.css\b}, "catalyst/application.css") }
@@ -393,6 +419,31 @@ module Catalyst
         content = content.gsub(/\bcm_admin_mail\b/, "send_email")
         content = content.gsub(/\bcm_recognize_path\b/, "catalyst_recognize_path")
         content.gsub("deprecators[:cm_admin]", "deprecators[:catalyst]")
+      end
+
+      def rewrite_legacy_prefixes(content)
+        urls = []
+        content = content.gsub(%r{https?://[^\s"'`<>]+}) do |url|
+          urls << url
+          "CATALYST_UPGRADE_URL_#{urls.length - 1}"
+        end
+        content = content.gsub(%r{/cm_admin(?=/|[\s"'`?#&:)]|$)}, "/#{MOUNT_PATH_PLACEHOLDER}")
+        content = content.gsub("X-CM-Helper-Method", "X-CT-Helper-Method")
+        content = content.gsub(/(config\.scope\s*=\s*["'])cm_admin(["'])/, "\\1#{TRANSLATION_SCOPE_PLACEHOLDER}\\2")
+        content = content.gsub(/(?<![A-Za-z0-9])cm_admin(?=_|\b)/, "catalyst")
+        content = content.gsub(/(?<!\w)cm_index(?!\w)/, "index")
+        content = content.gsub(/(?<![A-Za-z0-9])cm_(?=[a-z0-9]|\b)/, "ct_")
+        content = content.gsub(/(?<![\w-])cm-admin-static(?!\w)/, "catalyst-static")
+        content = content.gsub(/(?<![\w-])cm-admin(?![\w-])/, "catalyst")
+        content = content.gsub(/(?<!\w)cm-(?=[a-z0-9])/, "ct-")
+        content = content.gsub(/(?<!\w)cmAdminConfig\b/, "catalystConfig")
+        content = content.gsub(/cm(?=[A-Z])/, "ct")
+        content = content.gsub(/CmAdmin(?=[A-Z]|\b)/, "Catalyst")
+        content = content.gsub(/Cm(?=[A-Z])/, "Ct")
+        content = content.gsub(/\bCM_AUTH_IDENTIFIER_OPTIONS\b/, "CT_AUTH_IDENTIFIER_OPTIONS")
+        content = content.gsub(TRANSLATION_SCOPE_PLACEHOLDER, "cm_admin")
+        content = content.gsub("/#{MOUNT_PATH_PLACEHOLDER}", "/cm_admin")
+        content.gsub(/CATALYST_UPGRADE_URL_(\d+)/) { urls[$1.to_i] }
       end
     end
   end

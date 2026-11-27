@@ -53,6 +53,6 @@
 
 // Change tables use the same light grey, rounded style as nested tables on show pages.
 .history-details .table {
-  @include cm-light-table;
-  @include cm-rounded-table;
+  @include ct-light-table;
+  @include ct-rounded-table;
 }

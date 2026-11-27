@@ -1,7 +1,7 @@
-.cm-combobox {
+.ct-combobox {
   position: relative;
 
-  .cm-combobox-pills {
+  .ct-combobox-pills {
     display: flex;
     flex: 1;
     flex-wrap: wrap;
@@ -16,7 +16,7 @@
     }
   }
 
-  .cm-combobox-pill {
+  .ct-combobox-pill {
     display: inline-flex;
     gap: 4px;
     align-items: center;
@@ -26,7 +26,7 @@
     border-radius: $radius-4;
   }
 
-  .cm-combobox-pill-remove {
+  .ct-combobox-pill-remove {
     color: $ink-lighter-clr;
     cursor: pointer;
 
@@ -47,7 +47,7 @@
     display: block;
   }
 
-  .menu > .cm-combobox-pills {
+  .menu > .ct-combobox-pills {
     flex: none;
     align-content: flex-start;
     width: 0;

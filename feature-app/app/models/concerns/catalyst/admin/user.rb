@@ -2,7 +2,7 @@ module Catalyst
   module Admin::User
     extend ActiveSupport::Concern
 
-    STATUS_TAG_COLOR = {active: "cm-badge-green", disabled: "cm-badge-red"}.freeze
+    STATUS_TAG_COLOR = {active: "ct-badge-green", disabled: "ct-badge-red"}.freeze
     included do
       catalyst do
         actions only: []
@@ -11,14 +11,14 @@ module Catalyst
         mcp_actions
         index do
           filter %i[email first_name last_name], :search, placeholder: "Search"
-          filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role, placeholder: "Role", display_name: "Role"
+          filter :ct_role_id, :single_select, helper_method: :select_options_for_ct_role, placeholder: "Role", display_name: "Role"
 
           sort column: "updated_at", display_name: "Last Updated At"
           sort column: "created_at", display_name: "Created At", default: true, default_direction: "desc"
 
           column :full_name
           column :email
-          column :cm_role_name, header: "Role"
+          column :ct_role_name, header: "Role"
           column :created_at, field_type: :date
           column :updated_at, field_type: :date, header: "Last Updated At"
         end
@@ -27,7 +27,7 @@ module Catalyst
         dashboard :dashboard_user, display_name: "User Dashboard", icon_name: "fa-solid fa-chart-line", show_on_index: true,
           page_title: "User Dashboard", page_description: "User Dashboard" do
           filter %i[email first_name last_name], :search, placeholder: "Search"
-          filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role, placeholder: "Role", display_name: "Role"
+          filter :ct_role_id, :single_select, helper_method: :select_options_for_ct_role, placeholder: "Role", display_name: "Role"
 
           sort column: "updated_at", display_name: "Last Updated At"
           sort column: "created_at", display_name: "Created At", default: true, default_direction: "desc"
@@ -71,7 +71,7 @@ module Catalyst
               # A block returns the query result as it is: a two-column group becomes one series per role.
               chart "Signups by role", chart_type: :stacked_bar, date_format: "%b %Y", chart_attrs: {height: "300px"},
                 description: "New users per month, stacked by role" do |scope|
-                scope.joins(:cm_role).group("ct_roles.name").group_by_month(:created_at).count
+                scope.joins(:ct_role).group("ct_roles.name").group_by_month(:created_at).count
               end
             end
             section "", col_size: 4 do
@@ -83,7 +83,7 @@ module Catalyst
           row do
             section "", col_size: 6 do
               chart "Users by role", chart_type: :donut, animation: false, chart_attrs: {height: "300px"} do |scope|
-                scope.joins(:cm_role).group("ct_roles.name").count
+                scope.joins(:ct_role).group("ct_roles.name").count
               end
             end
             section "", col_size: 6 do
@@ -96,7 +96,7 @@ module Catalyst
               table :recent_activity, title: "Recent Activity", associated_model_name: "User" do
                 column :full_name
                 column :email
-                column :cm_role_name, header: "Role"
+                column :ct_role_name, header: "Role"
                 column :created_at, field_type: :date
                 column :updated_at, field_type: :date, header: "Last Updated At"
               end
@@ -108,7 +108,7 @@ module Catalyst
               table :recent_activity, title: "Recent Activity", associated_model_name: "User" do
                 column :full_name
                 column :email
-                column :cm_role_name, header: "Role"
+                column :ct_role_name, header: "Role"
                 column :created_at, field_type: :date
                 column :updated_at, field_type: :date, header: "Last Updated At"
               end
@@ -119,7 +119,7 @@ module Catalyst
         dashboard :dashboard_admin, display_name: "Admin Dashboard", page_title: "Admin Dashboard",
           page_description: "Admin Dashboard" do
           filter %i[email first_name last_name], :search, placeholder: "Search"
-          filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role, placeholder: "Role", display_name: "Role"
+          filter :ct_role_id, :single_select, helper_method: :select_options_for_ct_role, placeholder: "Role", display_name: "Role"
 
           sort column: "updated_at", display_name: "Last Updated At"
           sort column: "created_at", display_name: "Created At", default: true, default_direction: "desc"
@@ -138,7 +138,7 @@ module Catalyst
               table :recent_activity, title: "Recent Activity", associated_model_name: "User" do
                 column :full_name
                 column :email
-                column :cm_role_name, header: "Role"
+                column :ct_role_name, header: "Role"
                 column :created_at, field_type: :date
                 column :updated_at, field_type: :date, header: "Last Updated At"
               end
@@ -150,7 +150,7 @@ module Catalyst
               table :recent_activity, title: "Recent Activity", associated_model_name: "User" do
                 column :full_name
                 column :email
-                column :cm_role_name, header: "Role"
+                column :ct_role_name, header: "Role"
                 column :created_at, field_type: :date
                 column :updated_at, field_type: :date, header: "Last Updated At"
               end
@@ -164,7 +164,7 @@ module Catalyst
               field :first_name
               field :last_name
               field :email
-              field :cm_role_name, label: "Role"
+              field :ct_role_name, label: "Role"
             end
             show_section "Log Details" do
               field :created_at, field_type: :date
@@ -179,7 +179,7 @@ module Catalyst
             end
           end
 
-          tab :user_tokens, "user_tokens", associated_model: :user_pat_tokens, layout_type: "cm_association_index" do
+          tab :user_tokens, "user_tokens", associated_model: :user_pat_tokens, layout_type: "ct_association_index" do
             column :token
             column :token_type_display, header: "Token Type"
             column :status, field_type: :badge, badge_class: Catalyst::Admin::ApiToken::STATUS_TAG_COLOR
@@ -188,7 +188,7 @@ module Catalyst
           end
 
           tab :leave_balances, "employee_leave_balances", associated_model: :employee_leave_balances,
-            layout_type: "cm_association_index", associated_model_name: "EmployeeLeaveBalance" do
+            layout_type: "ct_association_index", associated_model_name: "EmployeeLeaveBalance" do
             column :leave_type_name, header: "Leave Type"
             column :calendar_year_name, header: "Calendar Year"
             column :total_credited, header: "Total Credited"
@@ -202,7 +202,7 @@ module Catalyst
             form_field :first_name, input_type: :string
             form_field :last_name, input_type: :string
             form_field :email, input_type: :string
-            form_field :cm_role_id, input_type: :single_select, helper_method: :select_options_for_cm_role,
+            form_field :ct_role_id, input_type: :single_select, helper_method: :select_options_for_ct_role,
               label: "Role", placeholder: "Select Role"
           end
         end
@@ -212,7 +212,7 @@ module Catalyst
             form_field :first_name, input_type: :string
             form_field :last_name, input_type: :string
             form_field :email, input_type: :string
-            form_field :cm_role_id, input_type: :single_select, helper_method: :select_options_for_cm_role,
+            form_field :ct_role_id, input_type: :single_select, helper_method: :select_options_for_ct_role,
               label: "Role", placeholder: "Select Role"
           end
         end

@@ -12,7 +12,7 @@ module Catalyst
         end
 
         def tag_class
-          @badge_class || "cm-badge-#{@color}"
+          @badge_class || "ct-badge-#{@color}"
         end
       end
     end

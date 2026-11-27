@@ -2,7 +2,7 @@
 
 module Users
   class PasswordsController < Devise::PasswordsController
-    layout "cm_session"
+    layout "ct_session"
     helper Catalyst::ViewHelpers
 
     rate_limit to: 60, within: 1.minute

@@ -1,5 +1,5 @@
 /* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
-.cm-dashboard-page {
+.ct-dashboard-page {
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -8,7 +8,7 @@
   .sticky-container {
     flex-shrink: 0;
 
-    .cm-filters-v2 {
+    .ct-filters-v2 {
       padding: 16px 24px;
 
       @media screen and (width <= 991px) {
@@ -134,7 +134,7 @@
       min-width: auto;
     }
 
-    @include cm-table-frozen-shadows;
+    @include ct-table-frozen-shadows;
 
     .index-table,
     .dashboard-table {
@@ -357,7 +357,7 @@
     margin-bottom: 4px;
   }
 
-  .cm-chart {
+  .ct-chart {
     .chart-heading {
       @extend .h6, .fw-semibold;
 
@@ -388,7 +388,7 @@
   text-align: right;
 }
 
-.cm-dashboard-skeleton {
+.ct-dashboard-skeleton {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -399,7 +399,7 @@
     height: 16px;
     border-radius: $radius-4;
     background: $grey-lighter-clr;
-    animation: cm-skeleton-pulse 1.5s ease-in-out infinite;
+    animation: ct-skeleton-pulse 1.5s ease-in-out infinite;
 
     &:nth-child(1) {
       width: 60%;
@@ -416,7 +416,7 @@
   }
 }
 
-@keyframes cm-skeleton-pulse {
+@keyframes ct-skeleton-pulse {
   0%,
   100% {
     opacity: 1;

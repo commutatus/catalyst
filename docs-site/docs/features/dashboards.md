@@ -14,7 +14,7 @@ sidebar_position: 13
 ```ruby
 catalyst do
   dashboard :user_dashboard, display_name: "User Dashboard" do
-    filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role
+    filter :ct_role_id, :single_select, helper_method: :select_options_for_ct_role
 
     row do
       section "" do
@@ -36,7 +36,7 @@ module Catalyst
     end
 
     def users_by_role_chart_data(scoped_ar_object, _scoped_filters = {})
-      scoped_ar_object.joins(:cm_role).group("ct_roles.name").count
+      scoped_ar_object.joins(:ct_role).group("ct_roles.name").count
     end
   end
 end
@@ -144,7 +144,7 @@ chart "Requests by status", chart_type: :pie do |scope|
 end
 
 chart "Signups by role", chart_type: :stacked_bar, date_format: "%b %Y" do |scope|
-  scope.joins(:cm_role).group("ct_roles.name").group_by_month(:created_at).count
+  scope.joins(:ct_role).group("ct_roles.name").group_by_month(:created_at).count
 end
 
 metric_card "Total requests" do |scope|
@@ -183,7 +183,7 @@ A stacked bar chart needs the multi-series shape. With [groupdate](https://githu
 
 ```ruby
 def self.signups_by_role(scope, _filters = {})
-  counts = scope.joins(:cm_role).group("ct_roles.name").group_by_month(:created_at, format: "%B %Y").count
+  counts = scope.joins(:ct_role).group("ct_roles.name").group_by_month(:created_at, format: "%B %Y").count
   counts.group_by { |(role, _month), _count| role }.map do |role, rows|
     {name: role, data: rows.to_h { |(_role, month), count| [month, count] }}
   end
@@ -413,7 +413,7 @@ row do
     table :recent_users, title: "Recent Users", associated_model_name: "User" do
       column :full_name
       column :email
-      column :status, field_type: :badge, badge_class: { active: "cm-badge-green", disabled: "cm-badge-red" }
+      column :status, field_type: :badge, badge_class: { active: "ct-badge-green", disabled: "ct-badge-red" }
       column :created_at, field_type: :date, viewable: false
     end
   end
@@ -473,7 +473,7 @@ module Catalyst
       # Apply filters similar to above
       # ... filter logic ...
 
-      base_query.joins(:cm_role).group('ct_roles.name').count
+      base_query.joins(:ct_role).group('ct_roles.name').count
     end
   end
 end
@@ -498,8 +498,8 @@ def filtered_users_metric(scoped_ar_object, scoped_filters = {})
   base_query = scoped_ar_object
 
   # Single select filters
-  if scoped_filters[:single_select]&.dig(:cm_role_id).present?
-    base_query = base_query.where(cm_role_id: scoped_filters[:single_select][:cm_role_id])
+  if scoped_filters[:single_select]&.dig(:ct_role_id).present?
+    base_query = base_query.where(ct_role_id: scoped_filters[:single_select][:ct_role_id])
   end
 
   # Date filters

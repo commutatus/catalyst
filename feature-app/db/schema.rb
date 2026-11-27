@@ -532,9 +532,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
     t.integer "bridge_status", default: 0
     t.string "browser_name"
     t.string "browser_version"
-    t.integer "cm_admin_installation_id"
-    t.string "cm_admin_version"
-    t.integer "cm_bridge_ticket_id"
+    t.bigint "catalyst_installation_id"
+    t.string "catalyst_version"
+    t.bigint "ct_bridge_ticket_id"
     t.datetime "created_at", null: false
     t.citext "created_by_email"
     t.bigint "created_by_id"
@@ -542,7 +542,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
     t.text "description"
     t.string "name"
     t.integer "platform_status", default: 0
-    t.integer "platform_ticket_id"
+    t.bigint "platform_ticket_id"
     t.integer "priority", default: 0
     t.datetime "updated_at", null: false
     t.bigint "updated_by_id"
@@ -570,7 +570,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
   end
 
   create_table "ct_webhook_events", force: :cascade do |t|
-    t.integer "cm_service"
+    t.integer "ct_service"
     t.datetime "created_at", null: false
     t.text "error_message"
     t.string "event_id"
@@ -585,9 +585,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
     t.string "recipient_type"
     t.bigint "recipient_id"
     t.string "original_link"
-    t.index ["cm_service", "event_id", "event_type"], name: "idx_on_cm_service_event_id_event_type_8c6dc931e6"
-    t.index ["cm_service"], name: "index_ct_webhook_events_on_cm_service"
     t.index ["created_at"], name: "index_ct_webhook_events_on_created_at"
+    t.index ["ct_service", "event_id", "event_type"], name: "idx_on_ct_service_event_id_event_type_8c6dc931e6"
+    t.index ["ct_service"], name: "index_ct_webhook_events_on_ct_service"
     t.index ["event_id"], name: "index_ct_webhook_events_on_event_id"
     t.index ["event_type"], name: "index_ct_webhook_events_on_event_type"
     t.index ["eventable_type", "eventable_id"], name: "index_ct_webhook_events_on_eventable"
@@ -1050,7 +1050,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
   end
 
   create_table "users", force: :cascade do |t|
-    t.bigint "cm_role_id"
+    t.bigint "ct_role_id"
     t.datetime "created_at", null: false
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -1061,7 +1061,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
     t.datetime "updated_at", null: false
-    t.index ["cm_role_id"], name: "index_users_on_cm_role_id"
+    t.index ["ct_role_id"], name: "index_users_on_ct_role_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
@@ -1141,5 +1141,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
-  add_foreign_key "users", "ct_roles", column: "cm_role_id"
+  add_foreign_key "users", "ct_roles"
 end

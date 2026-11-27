@@ -11,9 +11,9 @@
   }
 }
 
-// Bootstrap 6 alerts have no outer margin. alert_box renders its alerts inside `.cm-alert`:
+// Bootstrap 6 alerts have no outer margin. alert_box renders its alerts inside `.ct-alert`:
 // space the alerts in the group and keep the group off the section, label or field below it.
-.cm-alert {
+.ct-alert {
   display: flex;
   flex-direction: column;
   gap: 16px;

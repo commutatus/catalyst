@@ -20,10 +20,10 @@ module Catalyst
       def initialize(attributes = {}, &block)
         if attributes[:layout_type].present? && attributes[:layout].nil? && attributes[:partial].nil?
           case attributes[:layout_type]
-          when "cm_association_index"
+          when "ct_association_index"
             attributes[:layout] = "/catalyst/main/associated_index"
             attributes[:partial] = "/catalyst/main/associated_table"
-          when "cm_association_show"
+          when "ct_association_show"
             attributes[:layout] = "/catalyst/main/associated_show"
           end
         end
@@ -107,17 +107,17 @@ module Catalyst
 
       def controller_action_name
         if %i[custom tab].include?(action_type)
-          "cm_custom_action"
+          "ct_custom_action"
         elsif action_type == :bulk_action
-          "cm_bulk_action"
+          "ct_bulk_action"
         elsif name == "import"
-          "cm_import"
+          "ct_import"
         elsif action_type == :dashboard
-          "cm_dashboard"
+          "ct_dashboard"
         elsif parent
-          "cm_#{parent}"
+          "ct_#{parent}"
         else
-          "cm_#{name}"
+          "ct_#{name}"
         end
       end
 

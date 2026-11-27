@@ -1,6 +1,6 @@
 module Catalyst
   class OauthAuthorizationsController < ApplicationController
-    layout "cm_session"
+    layout "ct_session"
     helper Catalyst::ViewHelpers
 
     protect_from_forgery with: :exception

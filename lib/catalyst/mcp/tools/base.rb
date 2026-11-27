@@ -21,7 +21,7 @@ module Catalyst
         MAX_TOOL_NAME_LENGTH = 64
 
         class << self
-          attr_accessor :cm_model, :model
+          attr_accessor :ct_model, :model
 
           # Call this method to set the action suffix for the tool
           def action_suffix(value = nil)
@@ -29,22 +29,22 @@ module Catalyst
             @action_suffix
           end
 
-          def build_for(cm_model)
-            model = cm_model.name.constantize
+          def build_for(ct_model)
+            model = ct_model.name.constantize
             tools = model_tools.filter_map do |tool_class|
-              next unless cm_model.available_mcp_actions.include?(tool_class.action_suffix.to_sym)
+              next unless ct_model.available_mcp_actions.include?(tool_class.action_suffix.to_sym)
 
-              tool_class.build(cm_model, model) if tool_class.available_for?(cm_model)
+              tool_class.build(ct_model, model) if tool_class.available_for?(ct_model)
             end
-            tools + action_tools_for(cm_model, model, taken_names: tools.map(&:tool_name))
+            tools + action_tools_for(ct_model, model, taken_names: tools.map(&:tool_name))
           rescue => e
-            Rails.logger.error "[mcp] failed to build tools for #{cm_model.name}: #{e.class}: #{e.message}"
+            Rails.logger.error "[mcp] failed to build tools for #{ct_model.name}: #{e.class}: #{e.message}"
             []
           end
 
-          def build(cm_model, model)
+          def build(ct_model, model)
             Class.new(self).tap do |tool|
-              tool.cm_model = cm_model
+              tool.ct_model = ct_model
               tool.model = model
               tool.action_suffix action_suffix
               tool.tool_name name_for(model)
@@ -56,7 +56,7 @@ module Catalyst
             end
           end
 
-          def available_for?(_cm_model) = true
+          def available_for?(_ct_model) = true
 
           def configure(_tool) = nil
 
@@ -98,25 +98,25 @@ module Catalyst
           def permission_action = action_suffix
 
           def visible_to?(granted)
-            cm_model.nil? || granted.include?([cm_model.name, permission_action.to_s])
+            ct_model.nil? || granted.include?([ct_model.name, permission_action.to_s])
           end
 
           private
 
-          def action_tools_for(cm_model, model, taken_names: [])
-            cm_model.mcp_exposable_actions.filter_map do |action|
-              next unless cm_model.available_mcp_actions.include?(action.name.to_sym)
+          def action_tools_for(ct_model, model, taken_names: [])
+            ct_model.mcp_exposable_actions.filter_map do |action|
+              next unless ct_model.available_mcp_actions.include?(action.name.to_sym)
 
               klass = (action.action_type.to_s == "bulk_action") ? Models::BulkActionTool : Models::CustomActionTool
-              tool = klass.build(cm_model, model, action)
+              tool = klass.build(ct_model, model, action)
               if taken_names.include?(tool.tool_name)
-                Rails.logger.warn "[mcp] skipping duplicate tool name #{tool.tool_name} for #{cm_model.name}##{action.name}"
+                Rails.logger.warn "[mcp] skipping duplicate tool name #{tool.tool_name} for #{ct_model.name}##{action.name}"
                 next
               end
               taken_names << tool.tool_name
               tool
             rescue => e
-              Rails.logger.error "[mcp] failed to build action tool for #{cm_model.name}##{action.name}: #{e.class}: #{e.message}"
+              Rails.logger.error "[mcp] failed to build action tool for #{ct_model.name}##{action.name}: #{e.class}: #{e.message}"
               nil
             end
           end

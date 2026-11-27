@@ -4,19 +4,19 @@ module Catalyst
   module Testing
     # Reads which of a record's actions the rendered pages offer: permission, policy scope and display_if combined.
     class OfferedActions
-      def initialize(cm_model, record, bodies)
-        @cm_model = cm_model
+      def initialize(ct_model, record, bodies)
+        @ct_model = ct_model
         @record_id = Paths.record_id(record)
         @documents = bodies.map { |body| Nokogiri::HTML5(body.to_s.gsub(%r{</?template>}, "")) }
       end
 
-      def self.checkable!(cm_model, action)
+      def self.checkable!(ct_model, action)
         # A form page's generated <name>_update action shares the page's path but is never shown.
         member_custom = action.action_type.to_s == "custom" && Paths.member?(action) && action.display_type.to_s != "route"
         return if member_custom || %w[edit destroy].include?(action.name)
 
         raise ArgumentError, "offer_action covers edit, destroy and member custom actions; " \
-          "#{cm_model.name} action :#{action.name} is none of those"
+          "#{ct_model.name} action :#{action.name} is none of those"
       end
 
       def offered?(action)
@@ -24,13 +24,13 @@ module Catalyst
       end
 
       def names
-        @cm_model.available_actions.select { |action| checkable?(action) && offered?(action) }.map(&:name)
+        @ct_model.available_actions.select { |action| checkable?(action) && offered?(action) }.map(&:name)
       end
 
       private
 
       def checkable?(action)
-        self.class.checkable!(@cm_model, action)
+        self.class.checkable!(@ct_model, action)
         true
       rescue ArgumentError
         false

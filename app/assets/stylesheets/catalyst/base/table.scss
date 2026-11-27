@@ -1,5 +1,5 @@
 /* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
-.cm-index-page {
+.ct-index-page {
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -14,7 +14,7 @@
   .sticky-container {
     flex-shrink: 0;
 
-    .cm-filters-v2 {
+    .ct-filters-v2 {
       padding: 16px 24px;
 
       @media screen and (width <= 991px) {
@@ -158,7 +158,7 @@
       overflow: hidden;
     }
 
-    @include cm-table-frozen-shadows;
+    @include ct-table-frozen-shadows;
 
     .index-table {
       @extend .table, .table-hover;
@@ -488,8 +488,8 @@
 
   .nested-table {
     @extend .table, .table-hover, .table-bordered;
-    @include cm-light-table;
-    @include cm-rounded-table;
+    @include ct-light-table;
+    @include ct-rounded-table;
 
     width: max-content;
   }
@@ -556,7 +556,7 @@
 
   // Switch/checkbox labels sit beside the control in a centred flex row; a bottom margin
   // would lift them above it.
-  .cm-check > label {
+  .ct-check > label {
     margin-bottom: 0;
   }
 
@@ -567,7 +567,7 @@
       vertical-align: middle;
     }
 
-    .cm-file-upload-label {
+    .ct-file-upload-label {
       width: 100%;
       min-height: 58px;
     }

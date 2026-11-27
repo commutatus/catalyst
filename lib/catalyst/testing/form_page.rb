@@ -5,10 +5,10 @@ module Catalyst
   module Testing
     # The fields a new or edit form renders for the signed-in user and the record's current state.
     class FormPage
-      attr_reader :cm_model, :action, :response
+      attr_reader :ct_model, :action, :response
 
-      def initialize(cm_model, action, response)
-        @cm_model = cm_model
+      def initialize(ct_model, action, response)
+        @ct_model = ct_model
         @action = action
         @response = response
       end
@@ -16,10 +16,10 @@ module Catalyst
       def document = @document ||= Nokogiri::HTML5(response.body)
 
       def declared_field!(name)
-        declared = FormFields.for(cm_model, action.name).map { |entry| entry.name.to_s }
-        return name.to_s if declared.empty? || declared.include?(name.to_s) || FormFields.dynamic?(cm_model, action.name)
+        declared = FormFields.for(ct_model, action.name).map { |entry| entry.name.to_s }
+        return name.to_s if declared.empty? || declared.include?(name.to_s) || FormFields.dynamic?(ct_model, action.name)
 
-        raise ArgumentError, Dsl.unknown(cm_model, "form field on :#{action.name}", name, declared)
+        raise ArgumentError, Dsl.unknown(ct_model, "form field on :#{action.name}", name, declared)
       end
 
       def field_names = inputs.map { |input| field_name_of(input) }.uniq
@@ -40,7 +40,7 @@ module Catalyst
 
       private
 
-      def param_key = cm_model.name.underscore
+      def param_key = ct_model.name.underscore
 
       def inputs = document.css("[name^='#{param_key}[']")
 

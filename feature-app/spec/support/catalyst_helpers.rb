@@ -38,16 +38,16 @@ module CatalystHelpers
 
   # Wipes tables and everything that references them via foreign keys.
   # delete_all fails on seeded rows (e.g. users <- blog_posts, leave_requests,
-  # cm_roles) because plain deletes respect FK constraints; TRUNCATE ... CASCADE
+  # ct_roles) because plain deletes respect FK constraints; TRUNCATE ... CASCADE
   # does not.
   # Picks an option in a Catalyst::UI::Select combobox. `selector` can match the
   # hidden input (e.g. "input[name='demo_form[status]']") or the toggle button;
-  # the first match's `.cm-combobox` ancestor is used.
+  # the first match's `.ct-combobox` ancestor is used.
   def select_combobox_option(label, selector)
     toggle = all(selector, visible: :all).first
     raise Capybara::ElementNotFound, "no combobox for #{selector}" if toggle.nil?
 
-    box = toggle.ancestor(".cm-combobox")
+    box = toggle.ancestor(".ct-combobox")
     box.find(".combobox-toggle").click
     box.find(".menu-item", text: label, match: :prefer_exact).click
   end
@@ -56,7 +56,7 @@ module CatalystHelpers
     toggle = all(selector, visible: :all).first
     raise Capybara::ElementNotFound, "no combobox for #{selector}" if toggle.nil?
 
-    box = toggle.ancestor(".cm-combobox")
+    box = toggle.ancestor(".ct-combobox")
     box.find(".combobox-toggle").click
     labels.each { |label| box.find(".menu-item", text: label, match: :prefer_exact).click }
     # Multi-select menus stay open (autoClose "outside"); close it so the
@@ -68,7 +68,7 @@ module CatalystHelpers
     toggle = all(selector, visible: :all).first
     raise Capybara::ElementNotFound, "no combobox for #{selector}" if toggle.nil?
 
-    toggle.ancestor(".cm-combobox")
+    toggle.ancestor(".ct-combobox")
   end
 
   def truncate_tables!(*table_names)
@@ -124,7 +124,7 @@ module CatalystHelpers
   # handle goes stale, its visibility check retries for default_max_wait_time.
   PROGRESSIVE_STEP_JS = <<~JS.freeze
     (() => {
-      const form = document.querySelector("#new_demo_form") || document.querySelector(".cm-progressive-form");
+      const form = document.querySelector("#new_demo_form") || document.querySelector(".ct-progressive-form");
       return form ? form.getAttribute("data-progressive-form-step-value") : null;
     })()
   JS

@@ -8,42 +8,42 @@
   --badge-padding-y: 4px !important;
   --badge-font-size: 12px !important;
 
-  &.cm-badge-blue {
+  &.ct-badge-blue {
     background: var(--Blue-100, #e7f1ff);
     color: var(--Blue-700, #084298);
   }
 
-  &.cm-badge-yellow {
+  &.ct-badge-yellow {
     background: var(--Yellow-100, #fff3cd);
     color: var(--Yellow-700, #997404);
   }
 
-  &.cm-badge-orange {
+  &.ct-badge-orange {
     background: var(--Orange-100, #ffe5d0);
     color: var(--Orange-700, #984c0c);
   }
 
-  &.cm-badge-purple {
+  &.ct-badge-purple {
     background: var(--Indigo-100, #e0cffc);
     color: var(--Indigo-700, #3d0a91);
   }
 
-  &.cm-badge-cyan {
+  &.ct-badge-cyan {
     background: var(--Cyan-100, #cff4fc);
     color: var(--Cyan-700, #087990);
   }
 
-  &.cm-badge-green {
+  &.ct-badge-green {
     background: var(--green-100, #d1e7dd);
     color: var(--green-700, #0f5132);
   }
 
-  &.cm-badge-gray {
+  &.ct-badge-gray {
     background: #{$gray-300};
     color: #{$gray-700};
   }
 
-  &.cm-badge-red {
+  &.ct-badge-red {
     background: var(--red-100, #f8d7da);
     color: var(--red-700, #842029);
   }

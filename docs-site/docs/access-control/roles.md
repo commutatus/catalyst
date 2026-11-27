@@ -13,7 +13,7 @@ Admins create roles (`Catalyst::Role`) and enable permissions per model and acti
 
 ```bash
 rails g catalyst:install_role
-rails g migration AddCmRoleToUser cm_role:references
+rails g migration AddCtRoleToUser ct_role:references
 rails db:migrate
 ```
 
@@ -36,10 +36,10 @@ Requires the `paper_trail` gem.
 ### 2. Add the role column to users
 
 ```bash
-rails g migration AddCmRoleToUser cm_role:references
+rails g migration AddCtRoleToUser ct_role:references
 ```
 
-The column name must be `cm_role_id`, or the policy fails.
+The column name must be `ct_role_id`, or the policy fails.
 
 ### 3. Add the unique index for bulk permission updates
 
@@ -47,7 +47,7 @@ The column name must be `cm_role_id`, or the policy fails.
 rails g catalyst:add_unique_index_to_permissions
 ```
 
-Adds a unique index on `(ar_model_name, action_name, cm_role_id)` so bulk permission updates can use `upsert_all`.
+Adds a unique index on `(ar_model_name, action_name, ct_role_id)` so bulk permission updates can use `upsert_all`.
 
 ### 4. Assign roles to users
 
@@ -69,9 +69,9 @@ module Authentication
 end
 ```
 
-3. Add `belongs_to :cm_role, optional: true` to the User model.
+3. Add `belongs_to :ct_role, optional: true` to the User model.
 4. Add `Catalyst::Role` to `config.included_models` in `config/initializers/catalyst.rb`.
-5. Set `cm_role_id` on a user and log in as that user.
+5. Set `ct_role_id` on a user and log in as that user.
 
 ## Permission scopes
 
@@ -85,7 +85,7 @@ end
 
 ## Using permission scopes in code
 
-`cm_permission_scoped_records` filters records by the current user's permission scope — useful in background jobs, custom controllers and helpers where you need the same scoping as the admin UI. It lives in `Catalyst::PermissionHelper`:
+`ct_permission_scoped_records` filters records by the current user's permission scope — useful in background jobs, custom controllers and helpers where you need the same scoping as the admin UI. It lives in `Catalyst::PermissionHelper`:
 
 ```ruby
 module Catalyst
@@ -93,20 +93,20 @@ module Catalyst
     include Catalyst::Admin::PermissionHelper
 
     def select_options_for_users(_ = nil, _ = nil)
-      cm_permission_scoped_records(::User).map { |user| [user.cm_display_name, user.id] }
+      ct_permission_scoped_records(::User).map { |user| [user.ct_display_name, user.id] }
     end
   end
 end
 ```
 
 ```ruby
-cm_permission_scoped_records(model_class)
+ct_permission_scoped_records(model_class)
 ```
 
 - `model_class` — the ActiveRecord model class to scope (`User`, `Order`, …)
 - Returns an `ActiveRecord::Relation` scoped to the user's permissions
 
-It finds the user's permission for the model's `index` action, calls the permission's scope on the model when it isn't `'all'`, and falls back to `model_class.all`. Requires the user to have a `cm_role` with `cm_permissions`, and the model to define the scope.
+It finds the user's permission for the model's `index` action, calls the permission's scope on the model when it isn't `'all'`, and falls back to `model_class.all`. Requires the user to have a `ct_role` with `ct_permissions`, and the model to define the scope.
 
 ## Checking permissions in code
 
@@ -114,13 +114,13 @@ Always check permissions, never role names. Add these helpers to your User model
 
 ```ruby
 def permission_with_scope?(model_name:, action_name:, scope_name:)
-  cm_role.cm_permissions.where(ar_model_name: model_name, action_name:, scope_name:).exists?
+  ct_role.ct_permissions.where(ar_model_name: model_name, action_name:, scope_name:).exists?
 end
 
 def has_permission?(model_name, action_name)
-  return false unless cm_role.present?
+  return false unless ct_role.present?
 
-  cm_role.cm_permissions.exists?(ar_model_name: model_name, action_name: action_name)
+  ct_role.ct_permissions.exists?(ar_model_name: model_name, action_name: action_name)
 end
 ```
 
@@ -140,7 +140,7 @@ column :note_type, header: 'Note Type', field_type: :enum, display_if: lambda { 
 }
 ```
 
-Avoid role checks like `Current.user&.role?('admin')` or `Current.user.cm_role.name == 'admin'` — they bypass the permission system.
+Avoid role checks like `Current.user&.role?('admin')` or `Current.user.ct_role.name == 'admin'` — they bypass the permission system.
 
 ## Overriding policies
 
@@ -186,7 +186,7 @@ root 'catalyst/static#index'
 ```
 
 ```ruby
-add_column :cm_roles, :default_redirect_path, :string, default: "#{Catalyst::Engine.mount_path}/users"
+add_column :ct_roles, :default_redirect_path, :string, default: "#{Catalyst::Engine.mount_path}/users"
 ```
 
 ## Related

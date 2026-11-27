@@ -52,7 +52,7 @@ You will see `Run workflow` button click on it and choose `Bump Type`, then clic
 
 ## Contributing
 
-Bug reports and pull requests are welcome on [GitHub](https://github.com/commutatus/cm-admin).
+Bug reports and pull requests are welcome on [GitHub](https://github.com/commutatus/catalyst).
 
 ## License
 

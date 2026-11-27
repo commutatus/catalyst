@@ -4,20 +4,20 @@ RSpec.describe Catalyst::UI::Badge::Component do
   it "defaults to the gray badge" do
     render_inline(described_class.new(label: "DRAFT"))
 
-    expect(page).to have_css("span.status-tag.cm-badge-gray", text: "DRAFT")
+    expect(page).to have_css("span.status-tag.ct-badge-gray", text: "DRAFT")
   end
 
   it "uses the built-in colour classes" do
     render_inline(described_class.new(label: "APPROVED", color: :green))
 
-    expect(page).to have_css("span.status-tag.cm-badge-green", text: "APPROVED")
+    expect(page).to have_css("span.status-tag.ct-badge-green", text: "APPROVED")
   end
 
   it "prefers a custom badge class from the column definition" do
     render_inline(described_class.new(label: "VIP", color: :green, badge_class: "my-badge"))
 
     expect(page).to have_css("span.status-tag.my-badge")
-    expect(page).to have_no_css(".cm-badge-green")
+    expect(page).to have_no_css(".ct-badge-green")
   end
 
   it "adds an info tooltip only when helper text is present" do

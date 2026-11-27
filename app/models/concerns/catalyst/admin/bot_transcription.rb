@@ -2,7 +2,7 @@ module Catalyst
   module Admin::BotTranscription
     extend ActiveSupport::Concern
 
-    STATUS_TAG_COLOR = {pending: "cm-badge-yellow", success: "cm-badge-green", failed: "cm-badge-red"}.freeze
+    STATUS_TAG_COLOR = {pending: "ct-badge-yellow", success: "ct-badge-green", failed: "ct-badge-red"}.freeze
 
     included do
       catalyst do
@@ -52,7 +52,7 @@ module Catalyst
           end
 
           tab :cost_trackings, "cost_trackings", associated_model: "ruby_llm_usages",
-            layout_type: "cm_association_index" do
+            layout_type: "ct_association_index" do
             column :id
             column :operation
             column :provider

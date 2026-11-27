@@ -8,15 +8,9 @@ require "sidekiq-cron"
 require "lexxy"
 require "rswag/ui"
 require "ruby_llm"
-require_relative "cm_mcp"
+require_relative "mcp"
 require_relative "webhook_router"
 require_relative "components_inflector"
-
-module Contracts
-end
-
-module Blueprints
-end
 
 module Catalyst
   class Engine < Rails::Engine
@@ -115,7 +109,7 @@ module Catalyst
 
     initializer "catalyst.api_docs_routes" do |app|
       app.routes.prepend do
-        get "/api-docs/v1/swagger.yaml", to: "cm_api/api_docs#swagger_v1"
+        get "/api-docs/v1/swagger.yaml", to: "catalyst/api/api_docs#swagger_v1"
 
         mount Rswag::Ui::Engine => "/api-docs"
       end
@@ -132,23 +126,10 @@ module Catalyst
       loader.inflector = Catalyst::ComponentsInflector.new(loader.inflector) unless loader.inflector.is_a?(Catalyst::ComponentsInflector)
     end
 
-    initializer "catalyst.zeitwerk_api", before: :set_autoload_paths do |app|
-      contracts_path = root.join("app/contracts")
-      blueprints_path = root.join("app/blueprints")
-
-      Rails.autoloaders.main.push_dir(contracts_path, namespace: ::Contracts)
-      Rails.autoloaders.main.push_dir(blueprints_path, namespace: ::Blueprints)
-
-      eager_load_paths = app.config.eager_load_paths.map(&:to_s)
-      [contracts_path, blueprints_path].each do |path|
-        app.config.eager_load_paths << path.to_s unless eager_load_paths.include?(path.to_s)
-      end
-    end
-
     initializer "catalyst.dry_validation_macros" do
       require "dry/validation"
 
-      Dir[root.join("app/contracts/cm_api/macros/**/*.rb")].each do |macro_file|
+      Dir[root.join("app/contracts/catalyst/api/macros/**/*.rb")].each do |macro_file|
         require macro_file
       end
     end
@@ -156,7 +137,7 @@ module Catalyst
     initializer "RailsAdmin precompile hook", group: :all do |app|
       app.config.assets.precompile += %w[
         catalyst/application.css
-        catalyst/cm_session.css
+        catalyst/ct_session.css
         catalyst/custom.js
         catalyst/custom.css
       ]
@@ -187,7 +168,7 @@ module Catalyst
       Sidekiq.configure_server do |config|
         config.capsule("catalyst") do |cap|
           cap.concurrency = 1
-          cap.queues = %w[cm_cron]
+          cap.queues = %w[ct_cron]
         end
 
         config.on(:startup) do
@@ -202,7 +183,7 @@ module Catalyst
           Rails.logger.info "Sidekiq shut down successfully."
         end
       end
-      Sidekiq::Cron.configure { |config| config.default_namespace = "cm_cron" }
+      Sidekiq::Cron.configure { |config| config.default_namespace = "ct_cron" }
     end
 
     initializer "catalyst.importmap", before: "importmap" do |app|
@@ -245,7 +226,7 @@ module Catalyst
 
     # Check for pending migrations after initialization
     config.after_initialize do
-      Catalyst::MigrationChecker.check_pending_migrations!
+      Catalyst::Upgrade::MigrationChecker.check_pending_migrations!
       Catalyst::ConfigDeploySync.check_config_deploy_sync!
       Catalyst.disallow_deprecations_in_development
       Catalyst::AirbrakeErrorSubscriber.register_if_airbrake_loaded!

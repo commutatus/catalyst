@@ -3,10 +3,10 @@ module Catalyst
     # The outcome of a custom or bulk action, taken from the engine's action notification rather than the
     # response: a failing action still redirects, with the error in a flash or a modal alert.
     class ActionResult
-      attr_reader :cm_model, :action, :event, :response
+      attr_reader :ct_model, :action, :event, :response
 
-      def initialize(cm_model, action, event, response)
-        @cm_model = cm_model
+      def initialize(ct_model, action, event, response)
+        @ct_model = ct_model
         @action = action
         @event = event
         @response = response
@@ -35,7 +35,7 @@ module Catalyst
 
       def denied? = response.redirect? && response.location.to_s.include?(Paths.access_denied)
 
-      def label = "#{cm_model.name} action :#{action.name}"
+      def label = "#{ct_model.name} action :#{action.name}"
 
       def outcome
         return "it succeeded" if succeeded?

@@ -35,12 +35,12 @@ Each method declares one admin page. See [Views](../views/index.md).
 
 | Method         | Page                                                                       |
 | -------------- | -------------------------------------------------------------------------- |
-| `cm_index`     | [Index page](../views/index-page.md) — table, card or kanban listing.      |
-| `cm_show`      | [Show page](../views/show-page.md) — record detail with tabs.              |
-| `cm_new`       | [New page](../views/new-page.md) — create form.                            |
-| `cm_edit`      | [Edit page](../views/edit-page.md) — update form.                          |
-| `cm_destroy`   | [Destroy](../views/destroy.md) — delete confirmation.                      |
-| `cm_dashboard` | [Dashboards](../features/dashboards.md) — metric cards, charts and tables. |
+| `index`     | [Index page](../views/index-page.md) — table, card or kanban listing.      |
+| `show`      | [Show page](../views/show-page.md) — record detail with tabs.              |
+| `new`       | [New page](../views/new-page.md) — create form.                            |
+| `edit`      | [Edit page](../views/edit-page.md) — update form.                          |
+| `destroy`   | [Destroy](../views/destroy.md) — delete confirmation.                      |
+| `dashboard` | [Dashboards](../features/dashboards.md) — metric cards, charts and tables. |
 
 ## Page layout
 
@@ -53,15 +53,15 @@ Used inside a page block to structure its content. See [Page header & layout](..
 | `title_icon`          | Icon next to the page title, with optional link and tooltip.                                             |
 | `tab`                 | A tab on a show page, including association tabs (`has_many` / `has_one`). See [Tabs](../views/tabs.md). |
 | `row`                 | Lays sections out in a row (for side-by-side content). See [Rows](../views/rows.md).                     |
-| `cm_section`          | A titled section holding fields. See [Sections](../views/sections.md).                                   |
-| `cm_show_section`     | Deprecated alias of `cm_section`.                                                                        |
-| `nested_form_section` | A `cm_section` nested inside another section. See [Sections](../views/sections.md#nested_form_section).  |
+| `section`          | A titled section holding fields. See [Sections](../views/sections.md).                                   |
+| `show_section`     | Deprecated alias of `section`.                                                                        |
+| `nested_form_section` | A `section` nested inside another section. See [Sections](../views/sections.md#nested_form_section).  |
 | `step`                | A step inside a form or progressive form. See [Progressive forms](../actions/progressive-form.md).       |
 | `alert_box`           | A callout box on the page. See [Alerts](../actions/alerts.md).                                           |
 
 ## Listing options
 
-Used inside `cm_index`. See [Index page](../views/index-page.md).
+Used inside `index`. See [Index page](../views/index-page.md).
 
 | Method                    | What it does                                                                         |
 | ------------------------- | ------------------------------------------------------------------------------------ |
@@ -75,7 +75,7 @@ Used inside `cm_index`. See [Index page](../views/index-page.md).
 
 ## Fields
 
-Used inside `cm_section`, `tab`, `step` and forms. See [Fields](../fields/show-fields.md) and [Form fields](../fields/form-fields.md).
+Used inside `section`, `tab`, `step` and forms. See [Fields](../fields/show-fields.md) and [Form fields](../fields/form-fields.md).
 
 | Method              | What it does                                                                                              |
 | ------------------- | --------------------------------------------------------------------------------------------------------- |

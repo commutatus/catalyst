@@ -19,7 +19,7 @@ bootstrap.Combobox.prototype._createMenuInstance = function () {
   }
 };
 
-const SELECT_ALL_VALUE = "cm_select_all";
+const SELECT_ALL_VALUE = "ct_select_all";
 
 // A combobox has no real <select>, so after each pick copy the selected values
 // onto the toggle and the hidden inputs, and fire a plain `change` like a select.
@@ -57,7 +57,7 @@ window.addEventListener(
     if (clear) {
       event.stopPropagation();
       const toggle = clear
-        .closest(".cm-combobox")
+        .closest(".ct-combobox")
         .querySelector(":scope > .combobox-toggle");
       selectComboboxValues(toggle, []);
       syncSelectAllState(toggle);
@@ -65,11 +65,11 @@ window.addEventListener(
       toggle.dispatchEvent(new Event("change", { bubbles: true }));
       return;
     }
-    const remove = event.target.closest(".cm-combobox-pill-remove");
+    const remove = event.target.closest(".ct-combobox-pill-remove");
     if (!remove) return;
     event.stopPropagation();
     const toggle = remove
-      .closest(".cm-combobox")
+      .closest(".ct-combobox")
       .querySelector(":scope > .combobox-toggle");
     const value = CSS.escape(remove.parentElement.dataset.bsValue);
     bootstrap.Combobox.getOrCreateInstance(toggle);
@@ -103,7 +103,7 @@ export function syncCombobox(toggle) {
     toggle.before(input);
   });
   toggle.parentElement
-    .querySelector(".cm-combobox-pills")
+    .querySelector(".ct-combobox-pills")
     ?.replaceChildren(...items.map(buildPill));
 }
 
@@ -118,7 +118,7 @@ function menuItems(toggle) {
 function optionItems(toggle) {
   return [
     ...toggle.nextElementSibling.querySelectorAll(
-      `.menu-item:not([data-bs-value=""]):not([data-bs-value="cm_empty"]):not([data-bs-value="${SELECT_ALL_VALUE}"])`,
+      `.menu-item:not([data-bs-value=""]):not([data-bs-value="ct_empty"]):not([data-bs-value="${SELECT_ALL_VALUE}"])`,
     ),
   ];
 }
@@ -156,12 +156,12 @@ export function selectComboboxValues(toggle, values) {
 
 function buildPill(item) {
   const pill = document.createElement("span");
-  pill.className = "cm-combobox-pill";
+  pill.className = "ct-combobox-pill";
   pill.dataset.bsValue = item.dataset.bsValue;
   pill.textContent = item.textContent.trim();
   pill.insertAdjacentHTML(
     "beforeend",
-    '<span class="cm-combobox-pill-remove">×</span>',
+    '<span class="ct-combobox-pill-remove">×</span>',
   );
   return pill;
 }
@@ -213,7 +213,7 @@ export default class extends Controller {
     this.menu = this.element.nextElementSibling;
     this.search = this.menu.querySelector(".combobox-search-input");
     this.container = this.menu.querySelector(".combobox-options");
-    this.container.id = `cm-combobox-options-${++optionsContainerCount}`;
+    this.container.id = `ct-combobox-options-${++optionsContainerCount}`;
     this.container.setAttribute("src", this.optionsUrl());
     this.renderObserver = new MutationObserver(this.syncOptions);
     this.renderObserver.observe(this.container, {
@@ -293,7 +293,7 @@ export default class extends Controller {
     const changed = this.form
       ? (
           target.name ||
-          target.closest(".cm-combobox")?.querySelector("input[type=hidden]")
+          target.closest(".ct-combobox")?.querySelector("input[type=hidden]")
             ?.name
         )?.replace(/\[\]$/, "")
       : target.dataset.dbColumn;

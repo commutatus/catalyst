@@ -42,10 +42,10 @@ end
 | Default actions and tabs                                  | index, new, show, edit, history, each tab | `Invoice#show`                       |
 | `custom_action` with `display_type: :page`/`:form_page`   | The page (`GET` actions only)             | `Invoice#preview`                    |
 | `custom_action` with `display_type: :modal`/`:form_modal` | The modal content, without submitting it  | `Invoice#approve`                    |
-| `cm_dashboard`                                            | The dashboard and each widget             | `Invoice#dashboard/revenue_1a2b3c4d` |
+| `dashboard`                                               | The dashboard and each widget             | `Invoice#dashboard/revenue_1a2b3c4d` |
 | `importable`                                              | The import form                           | `Invoice#import`                     |
 
-It needs `rspec-rails`, `factory_bot_rails`, and a `user` and `cm_role` factory.
+It needs `rspec-rails`, `factory_bot_rails`, and a `user` and `ct_role` factory.
 
 ## 3. Add a factory per model
 
@@ -63,7 +63,7 @@ Name each factory after its model, and make `FactoryBot.create(:invoice)` work w
 | Don't call filter scopes        | `probe: false`                                                                    |
 | Don't open some models or pages | `skip: ["Invoice", "Payment#edit", /dashboard/]`                                  |
 | Open only some models or pages  | `only: ["Invoice", "Payment#show"]`                                               |
-| Change the user or record       | Define `catalyst_user` or `catalyst_record_for(cm_model)` above `it_behaves_like` |
+| Change the user or record       | Define `catalyst_user` or `catalyst_record_for(ct_model)` above `it_behaves_like` |
 
 `skip` and `only` take model names, page ids and regular expressions. Naming a dashboard also covers its widgets.
 
@@ -94,7 +94,7 @@ end
 | `catalyst_sign_in`                          | Signs in a new user whose role has every permission the permissions screen could grant, on every action of every model, with the `all` scope. `display_if` conditions and `override_policy` policies still apply. Pass `role:` to sign in a restricted user instead. Returns the user. |
 | `catalyst_sign_in(role: role)`              | Signs in a new user with that role.                                                                                                                                                                                                                                                    |
 | `catalyst_sign_in(user)`                    | Signs in a user you built. Add `role:` to change their role first.                                                                                                                                                                                                                     |
-| `catalyst_role(Invoice => %i[index show])`  | Builds a `CmRole` with those actions. `:new` also grants create, and `:edit` also grants update.                                                                                                                                                                                       |
+| `catalyst_role(Invoice => %i[index show])`  | Builds a `Catalyst::Role` with those actions. `:new` also grants create, and `:edit` also grants update.                                                                                                                                                                                       |
 | `catalyst_role(Invoice => {index: :own})`   | Grants an action within a `policy_scopes` scope.                                                                                                                                                                                                                                       |
 | `catalyst_role(Invoice => :all)`            | Grants every action of the model. `catalyst_role` alone builds a role with no permissions.                                                                                                                                                                                             |
 | `catalyst_path(Invoice, :approve, invoice)` | The path of an action. Member actions need the record.                                                                                                                                                                                                                                 |
@@ -239,7 +239,7 @@ RSpec.describe "Invoice access", type: :request do
   end
 
   context "as a role from your seeds" do
-    it_behaves_like "catalyst access", Invoice, allowed: %i[index show], role: -> { CmRole.find_by!(name: "Auditor") }
+    it_behaves_like "catalyst access", Invoice, allowed: %i[index show], role: -> { Catalyst::Role.find_by!(name: "Auditor") }
   end
 end
 ```
@@ -247,7 +247,7 @@ end
 | Option     | Example                                | Notes                                                                       |
 | ---------- | -------------------------------------- | --------------------------------------------------------------------------- |
 | `allowed:` | `%i[index show]`, `:all`, `[]`         | `:new` covers create and `:edit` covers update, as on the permissions page. |
-| `role:`    | `-> { create(:cm_role, :accountant) }` | The role under test. Without it the role is built from `allowed:`.          |
+| `role:`    | `-> { create(:ct_role, :accountant) }` | The role under test. Without it the role is built from `allowed:`.          |
 | `skip:`    | `skip: %i[sync_with_bank]`             | Actions to leave out, for example one that calls an external service.       |
 
 It needs a factory for the model (or `catalyst_record_for`, as for the page checks) and builds the user with your `user` factory.
@@ -256,7 +256,7 @@ For single checks, and for policy scopes, use the matchers:
 
 ```ruby
 it "lets an employee see only their own requests" do
-  employee = create(:user, cm_role: catalyst_role(LeaveRequest => {index: :user_only, show: :user_only}))
+  employee = create(:user, ct_role: catalyst_role(LeaveRequest => {index: :user_only, show: :user_only}))
   own = create(:leave_request, user: employee)
   other = create(:leave_request)
 
@@ -280,7 +280,7 @@ Things to know:
 
 ### Forms
 
-`catalyst_create` and `catalyst_update` submit the new and edit forms. Name attributes as the `form_field`s in `cm_new` and `cm_edit`; a form that fails validation is rendered again with a 200, so the result reads the errors the page shows.
+`catalyst_create` and `catalyst_update` submit the new and edit forms. Name attributes as the `form_field`s in `new` and `edit`; a form that fails validation is rendered again with a 200, so the result reads the errors the page shows.
 
 ```ruby
 it "creates an invoice with its lines" do

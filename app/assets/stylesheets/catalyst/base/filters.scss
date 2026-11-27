@@ -1,5 +1,5 @@
 /* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
-.cm-filters-v2 {
+.ct-filters-v2 {
   padding: 16px 24px;
   background-color: transparent;
   z-index: 1;
@@ -70,7 +70,7 @@
   }
 }
 
-.cm-filters {
+.ct-filters {
   @include flex(row, space-between, flex-start, nowrap);
 
   position: fixed;
@@ -277,7 +277,7 @@
 
   &__bottom {
     @extend .d-flex, .px-5, .py-3, .bg-1;
-    @include cm-menu-footer-radius;
+    @include ct-menu-footer-radius;
 
     flex-direction: column;
     justify-content: center;
@@ -444,7 +444,7 @@
   &__row {
     @extend .d-flex, .gap-3, .justify-content-center, .align-items-center;
 
-    > .cm-combobox {
+    > .ct-combobox {
       flex: 1;
       min-width: 0;
     }
@@ -452,7 +452,7 @@
 
   &__bottom {
     @extend .d-flex, .px-5, .py-3, .bg-1;
-    @include cm-menu-footer-radius;
+    @include ct-menu-footer-radius;
 
     justify-content: center;
     align-items: center;
@@ -472,7 +472,7 @@
 .filters-dropdown {
   &__footer {
     @extend .d-flex, .px-5, .py-3, .bg-1;
-    @include cm-menu-footer-radius;
+    @include ct-menu-footer-radius;
 
     justify-content: center;
     align-items: center;

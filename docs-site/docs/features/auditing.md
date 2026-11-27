@@ -59,11 +59,11 @@ Any model that already declares `has_paper_trail` will now automatically record 
 
 1. **`Catalyst::Current`** (Catalyst's `ActiveSupport::CurrentAttributes` store) gains two attributes: `action_type` and `action_name`.
 2. **`Catalyst::ResourceController`** sets them at the start of each mutating request:
-   - `cm_create` → `action_type: 'default'`, `action_name: 'create'`
-   - `cm_update` → `action_type: 'default'`, `action_name: 'update'`
-   - `cm_destroy` → `action_type: 'default'`, `action_name: 'destroy'`
-   - `cm_custom_action` → `action_type: 'custom'`, `action_name: &lt;the custom action's name&gt;`
-   - `cm_bulk_action` → `action_type: 'bulk_action'`, `action_name: &lt;the bulk action's name&gt;`
+   - `ct_create` → `action_type: 'default'`, `action_name: 'create'`
+   - `ct_update` → `action_type: 'default'`, `action_name: 'update'`
+   - `destroy` → `action_type: 'default'`, `action_name: 'destroy'`
+   - `ct_custom_action` → `action_type: 'custom'`, `action_name: &lt;the custom action's name&gt;`
+   - `ct_bulk_action` → `action_type: 'bulk_action'`, `action_name: &lt;the bulk action's name&gt;`
      They are reset to `nil` at the end of the request.
 3. **`has_paper_trail` is auto-wrapped** by the engine. When called on a model, it injects:
    ```ruby

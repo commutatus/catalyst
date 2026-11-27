@@ -7,7 +7,7 @@
   - else
     = render partial: 'catalyst/main/has_one_profile', locals: { ar_object: @associated_ar_object }
 - else
-  - # Standard cm_association_show layout for non-has_one relationships
+  - # Standard ct_association_show layout for non-has_one relationships
   - @model.available_fields[@action.name.to_sym].each do |section|
     .section
       p.section-heading = section.section_name

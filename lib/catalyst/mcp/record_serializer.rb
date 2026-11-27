@@ -2,10 +2,10 @@ module Catalyst
   module Mcp
     class RecordSerializer
       class << self
-        # Record → hash of the fields declared on the cm_model for `action_name`
+        # Record → hash of the fields declared on the ct_model for `action_name`
         # (:index for list rows, :show for the full record).
-        def fields(record, cm_model, action_name)
-          declared = ToolSchema.action_fields(cm_model, action_name)
+        def fields(record, ct_model, action_name)
+          declared = ToolSchema.action_fields(ct_model, action_name)
 
           result = Array(declared).each_with_object({}) do |field, acc|
             key = ToolSchema.field_key(field)
@@ -19,8 +19,8 @@ module Catalyst
           result
         end
 
-        def show(record, cm_model)
-          base_data = fields(record, cm_model, :show)
+        def show(record, ct_model)
+          base_data = fields(record, ct_model, :show)
           if record.respond_to?(:friendly_id) || record.respond_to?(:formatted_id)
             base_data["friendly_id"] =
               record.try(:friendly_id) || record.try(:formatted_id)
@@ -28,7 +28,7 @@ module Catalyst
 
           base_data.merge(
             record_url: ::Catalyst.record_url_for(record),
-            nested_fields: nested_fields_for(cm_model, record)
+            nested_fields: nested_fields_for(ct_model, record)
           )
         end
 
@@ -96,9 +96,9 @@ module Catalyst
           nil
         end
 
-        def nested_fields_for(cm_model, ar_object)
+        def nested_fields_for(ct_model, ar_object)
           result = {}
-          Array(cm_model.available_fields[:show]).each do |entity|
+          Array(ct_model.available_fields[:show]).each do |entity|
             next unless entity.is_a?(::Catalyst::Models::Section)
 
             collect_nested_fields(entity, ar_object, result)

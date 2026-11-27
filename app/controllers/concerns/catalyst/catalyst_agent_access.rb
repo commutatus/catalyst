@@ -9,7 +9,7 @@ module Catalyst
     private
 
     def ensure_catalyst_agent_enabled
-      head :not_found unless ::Current.user&.cm_role&.catalyst_ai_enabled?
+      head :not_found unless ::Current.user&.ct_role&.catalyst_ai_enabled?
     end
   end
 end

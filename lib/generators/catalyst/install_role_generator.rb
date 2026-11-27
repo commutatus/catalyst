@@ -19,7 +19,7 @@ module Catalyst
           model.available_actions.each do |action|
             next if %w[custom_action_modal custom_action create update].include?(action.name)
 
-            ::Catalyst::Role.find_by(name: "Admin").cm_permissions.where(ar_model_name: model.name, action_name: action.name).first_or_create!
+            ::Catalyst::Role.find_by(name: "Admin").ct_permissions.where(ar_model_name: model.name, action_name: action.name).first_or_create!
           end
         end
         puts "Created default role"

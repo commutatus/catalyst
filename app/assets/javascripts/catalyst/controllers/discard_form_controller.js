@@ -45,7 +45,7 @@ export default class extends Controller {
 
     const mountPath = window.catalystConfig.mountPath;
 
-    return fetch(`${mountPath}/cm_api/clear_progressive_form`, {
+    return fetch(`${mountPath}/ct_api/clear_progressive_form`, {
       method: "DELETE",
       headers: {
         "X-CSRF-Token": csrfToken,

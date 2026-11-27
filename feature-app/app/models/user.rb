@@ -4,7 +4,7 @@ class User < ApplicationRecord
   include Auth::User
   include Catalyst::Admin::User
 
-  belongs_to :cm_role, class_name: "Catalyst::Role"
+  belongs_to :ct_role, class_name: "Catalyst::Role"
   has_many :otp_requests, dependent: :destroy, class_name: "Catalyst::OtpRequest"
   has_many :api_tokens, dependent: :destroy, class_name: "Catalyst::ApiToken"
   has_many :user_pat_tokens, -> { where(token_type: :pat) }, class_name: "Catalyst::ApiToken", foreign_key: "user_id", dependent: :destroy, inverse_of: :user
@@ -16,12 +16,12 @@ class User < ApplicationRecord
   validate :password_match, if: -> { password.present? }
   validate :password_complexity, if: -> { password.present? }
 
-  delegate :name, to: :cm_role, prefix: true, allow_nil: true
+  delegate :name, to: :ct_role, prefix: true, allow_nil: true
 
   # Example scopes for table widget
   scope :recent, -> { where("created_at >= ?", 30.days.ago) }
-  scope :with_role, -> { joins(:cm_role) }
-  scope :admin_role, -> { joins(:cm_role).where(ct_roles: {name: "Admin"}) }
+  scope :with_role, -> { joins(:ct_role) }
+  scope :admin_role, -> { joins(:ct_role).where(ct_roles: {name: "Admin"}) }
   scope :user_only, -> { where(id: Current.user&.id) }
 
   def full_name
@@ -29,15 +29,15 @@ class User < ApplicationRecord
   end
 
   def permission_with_scope?(model_name:, action_name:, scope_name:)
-    return false unless cm_role.present?
+    return false unless ct_role.present?
 
-    cm_role.cm_permissions.exists?(ar_model_name: model_name, action_name:, scope_name:)
+    ct_role.ct_permissions.exists?(ar_model_name: model_name, action_name:, scope_name:)
   end
 
   def has_permission?(model_name, action_name)
-    return false unless cm_role.present?
+    return false unless ct_role.present?
 
-    cm_role.cm_permissions.exists?(ar_model_name: model_name, action_name:)
+    ct_role.ct_permissions.exists?(ar_model_name: model_name, action_name:)
   end
 
   def total_leaves_for_year(leave_type_id, year)
@@ -112,7 +112,7 @@ class User < ApplicationRecord
     ModelSummaryService.new(self, scope).summary[:new_this_month]
   end
 
-  PROFILE_FIELDS = %i[first_name last_name email cm_role_id].freeze
+  PROFILE_FIELDS = %i[first_name last_name email ct_role_id].freeze
 
   def profile_completeness
     {"Profile" => (PROFILE_FIELDS.count { |field| self[field].present? } * 100.0 / PROFILE_FIELDS.size).round}
@@ -128,7 +128,7 @@ class User < ApplicationRecord
     ]
   end
 
-  def cm_display_name
+  def ct_display_name
     full_name
   end
 end

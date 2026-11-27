@@ -11,15 +11,15 @@ module Catalyst
 
           class << self
             def configure(tool)
-              tool.description tool_description(tool.cm_model)
-              tool.input_schema({type: "object", properties: input_schema_properties(tool.cm_model)})
-              tool.output_schema output_schema_properties(tool.cm_model)
+              tool.description tool_description(tool.ct_model)
+              tool.input_schema({type: "object", properties: input_schema_properties(tool.ct_model)})
+              tool.output_schema output_schema_properties(tool.ct_model)
             end
 
             def perform(args, _server_context)
               Catalyst::Authorization.authorize!(model.name, model, :index, missing: :deny)
               records = Catalyst::Authorization.policy_scope(model.name, :index, missing: :none)
-              records = Filters.apply(records, cm_model, args["filters"] || {})
+              records = Filters.apply(records, ct_model, args["filters"] || {})
               if args["sort_column"]
                 records = safe_order(records, args["sort_column"], args["sort_direction"] || "asc")
               end
@@ -29,7 +29,7 @@ module Catalyst
             private
 
             def safe_order(records, sort_column, sort_direction)
-              return records unless cm_model.sort_columns.map { |sort| sort.column.to_s }.include?(sort_column.to_s)
+              return records unless ct_model.sort_columns.map { |sort| sort.column.to_s }.include?(sort_column.to_s)
               return records unless %w[asc desc].include?(sort_direction.to_s.downcase)
 
               records.order(sort_column => sort_direction.to_sym)
@@ -41,7 +41,7 @@ module Catalyst
               total_count = records.count
               total_pages = (total_count.to_f / per_page).ceil
               page_records = records.limit(per_page).offset((page - 1) * per_page)
-              data = page_records.map { |record| RecordSerializer.fields(record, cm_model, :index) }
+              data = page_records.map { |record| RecordSerializer.fields(record, ct_model, :index) }
 
               {
                 data:,
@@ -55,8 +55,8 @@ module Catalyst
               }
             end
 
-            def output_schema_properties(cm_model)
-              properties = ToolSchema.index_properties(cm_model)
+            def output_schema_properties(ct_model)
+              properties = ToolSchema.index_properties(ct_model)
               {
                 type: "object",
                 properties: {
@@ -95,9 +95,9 @@ module Catalyst
               properties
             end
 
-            def tool_description(cm_model)
-              "List #{cm_model.name.pluralize} with pagination, filtering and sorting. " \
-                "#{cm_model.name.pluralize} are defined as #{cm_model.description}"
+            def tool_description(ct_model)
+              "List #{ct_model.name.pluralize} with pagination, filtering and sorting. " \
+                "#{ct_model.name.pluralize} are defined as #{ct_model.description}"
             end
           end
         end

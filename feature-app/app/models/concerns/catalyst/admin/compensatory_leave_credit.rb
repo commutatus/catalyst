@@ -3,8 +3,8 @@ module Catalyst
     extend ActiveSupport::Concern
 
     STATUS_TAG_CLASS = {
-      pending: "cm-badge-yellow", approved: "cm-badge-green",
-      rejected: "cm-badge-red", lapsed: "cm-badge-gray"
+      pending: "ct-badge-yellow", approved: "ct-badge-green",
+      rejected: "ct-badge-red", lapsed: "ct-badge-gray"
     }.freeze
 
     included do

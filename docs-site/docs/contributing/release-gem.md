@@ -27,7 +27,7 @@ build (main branch only)
   ├─ Checkout with MARVIN_GH_PAT
   ├─ Set up Ruby 3.4 + bundler cache
   ├─ gem install gem-release
-  ├─ gem bump --version <bump_type>     → updates lib/cm_admin/version.rb
+  ├─ gem bump --version <bump_type>     → updates lib/catalyst/version.rb
   ├─ bundle install                     → refreshes Gemfile.lock
   └─ Commit & push to main              → "Add bundle files"
 
@@ -61,7 +61,7 @@ changelog (needs: release)
 
 1. Reads the base version from `Catalyst::VERSION` and strips any existing `.beta` suffix
 2. Counts existing git tags matching `v<base>.beta*` to determine the next beta number
-3. Writes `<base>.beta<N>` into `lib/cm_admin/version.rb` (e.g. `7.2.26.beta1`, `7.2.26.beta2`, …)
+3. Writes `<base>.beta<N>` into `lib/catalyst/version.rb` (e.g. `7.2.26.beta1`, `7.2.26.beta2`, …)
 4. Commits the version bump to `beta`, builds the gem, and pushes to CM Gems
 5. Creates a GitHub **pre-release** tag `v<base>.beta<N>` via `softprops/action-gh-release`
 

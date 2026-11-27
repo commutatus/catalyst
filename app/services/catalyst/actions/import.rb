@@ -15,7 +15,7 @@ module Catalyst
 
         file_import.save!
         html = if Catalyst::Authorization.allowed?(file_import.class.name, file_import, "show")
-          {redirect_to: catalyst.cm_show_ct_file_import_path(file_import.id), flash: {success: "Your import is queued, it will be processed soon!"}}
+          {redirect_to: catalyst.ct_show_ct_file_import_path(file_import.id), flash: {success: "Your import is queued, it will be processed soon!"}}
         else
           {redirect_back_or_to: ct_path(:index, model), flash: {success: "Your import is successfully queued."}}
         end

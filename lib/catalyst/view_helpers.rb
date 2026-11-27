@@ -2,16 +2,16 @@ module Catalyst
   module ViewHelpers
     Dir["#{File.expand_path("view_helpers", __dir__)}/*.rb"].each { |f| require f }
     require_relative "../../app/helpers/environment_helper"
-    require_relative "../../app/helpers/catalyst/cm_email_log_helper"
-    require_relative "../../app/helpers/catalyst/cm_webhook_event_helper"
+    require_relative "../../app/helpers/catalyst/ct_email_log_helper"
+    require_relative "../../app/helpers/catalyst/ct_webhook_event_helper"
     require_relative "../../app/helpers/catalyst/user_group_helper"
     require_relative "../../app/helpers/catalyst/filter_options_helper"
 
     include Catalyst::RouteHelper
     include ActionDropdownHelper
     include AdvancedFilterHelper
-    include CmEmailLogHelper
-    include CmWebhookEventHelper
+    include CtEmailLogHelper
+    include CtWebhookEventHelper
     include FieldDisplayHelper
     include FilterHelper
     include FilterOptionsHelper
@@ -36,7 +36,7 @@ module Catalyst
     def export_modal(klass, action_name: :index, associated_klass: nil, required_filters: nil, columns: nil, modal_id: nil, table_source_method: nil)
       has_default_email = Rails.configuration.x.project_settings.default_from_email.present?
       tag.dialog class: "dialog dialog-scrollable form-modal", id: modal_id, data: {behaviour: "export-modal"}, aria: {labelledby: modal_id} do
-        tag.div class: (has_default_email ? "export-modal-content" : "cm-dialog-content").to_s, data: {behaviour: "export-modal-content"} do
+        tag.div class: (has_default_email ? "export-modal-content" : "ct-dialog-content").to_s, data: {behaviour: "export-modal-content"} do
           if has_default_email
             modal_content(klass, action_name, associated_klass, required_filters, columns, modal_id, table_source_method)
           else
@@ -162,7 +162,7 @@ module Catalyst
 
     def toast_message(message, toast_type)
       toast_color = {"success" => "toast-success", "alert" => "toast-danger"}.fetch(toast_type, "")
-      tag.div class: "cm-toast-container" do
+      tag.div class: "ct-toast-container" do
         tag.div class: "toast #{toast_color}", role: "alert", "aria-live": "assertive", "aria-atomic": "true", data: {behaviour: "toast"} do
           tag.div class: "d-flex" do
             concat tag.div message.html_safe, class: "toast-body"
@@ -181,12 +181,12 @@ module Catalyst
       "#{env_prefix}#{Loofah.fragment(action_title.to_s).text(encode_special_chars: false).presence || Catalyst.config.project_name}"
     end
 
-    CM_AUTH_IDENTIFIER_OPTIONS = {
+    CT_AUTH_IDENTIFIER_OPTIONS = {
       phone: {label: "Mobile Number", placeholder: "Enter your mobile number", field_method: :telephone_field},
       email: {label: "Email", placeholder: "Enter your email", field_method: :email_field}
     }.freeze
 
-    def cm_auth_layout_class
+    def ct_auth_layout_class
       auth_layout = Catalyst::PlatformSettings.fetch("login-layout", "background_image")
       login_image_url = Catalyst::PlatformSettings.fetch("login-image", nil)
       classes = (auth_layout == "split_screen") ? "split-screen-layout" : "background-image-layout"
@@ -206,7 +206,7 @@ module Catalyst
       render Catalyst::UI::Alert::Component.new(header: "Export Scope", body: body_content, type: :info, class: "mb-5")
     end
 
-    def cm_auth_style_for(required_layout)
+    def ct_auth_style_for(required_layout)
       auth_layout = Catalyst::PlatformSettings.fetch("login-layout", "background_image")
       login_image_url = Catalyst::PlatformSettings.fetch("login-image", nil)
 

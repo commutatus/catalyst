@@ -47,7 +47,7 @@ module Catalyst
         }.compact_blank
 
         association_query[:view_type] = params[:view_type] if params[:view_type].present?
-        association_query[:cm_bc] = normalize_cm_bc(params[:cm_bc]) if params[:cm_bc].present?
+        association_query[:ct_bc] = normalize_ct_bc(params[:ct_bc]) if params[:ct_bc].present?
 
         "#{Catalyst::Engine.mount_path}/#{@associated_model.route_key}/new?#{association_query.to_query}"
       end

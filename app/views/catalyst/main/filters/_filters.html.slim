@@ -2,8 +2,8 @@
 - search_filter = visible_filters.find { |f| f.filter_type == :search }
 - other_filters = visible_filters.reject { |f| f.filter_type == :search }
 
-.cm-filters-v2 data={ controller: 'filter' }
-  .cm-filters-v2__inner
+.ct-filters-v2 data={ controller: 'filter' }
+  .ct-filters-v2__inner
     - if search_filter
       = render 'catalyst/main/filters/filter_search', filter: search_filter
     - if other_filters.any?

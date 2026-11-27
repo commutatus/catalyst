@@ -22,7 +22,7 @@ module Catalyst
 
                 records = scoped_records(catalyst_model)
                 action = Catalyst::Models::Action.find_by(catalyst_model, name: "index")
-                records = Catalyst::Models::Filter.cm_search_filter(query, records, action&.filters)
+                records = Catalyst::Models::Filter.ct_search_filter(query, records, action&.filters)
                 records = records.limit(5)
                 next if records.empty?
 
@@ -78,8 +78,8 @@ module Catalyst
         end
 
         def format_record_title(record, model)
-          if record.respond_to?(:cm_display_name) && record.cm_display_name.present?
-            record.cm_display_name
+          if record.respond_to?(:ct_display_name) && record.ct_display_name.present?
+            record.ct_display_name
           else
             "#{model.formatted_name} ##{record.id}"
           end
@@ -139,7 +139,7 @@ module Catalyst
             next suggestions unless item[:path].present?
 
             # Reset the fallback model: should_display_item? may set @policy_model via
-            # validate_cm_path_policy, which translate_name/extract_icon_class use when
+            # validate_ct_path_policy, which translate_name/extract_icon_class use when
             # the item lacks a display_name or icon_name.
             assign_instance_variable(:@policy_model, nil)
             next suggestions unless controller.send(:should_display_item?, item)

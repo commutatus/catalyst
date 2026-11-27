@@ -7,8 +7,8 @@
         i.fa-solid.fa-angle-down
       .menu[aria-labelledby="dropdownMenuLink"]
         - (defined?(PER_PAGE_OPTIONS) ? PER_PAGE_OPTIONS : [10, 20, 50, 100]).each do |per_page|
-          a.menu-item href="#" class=('active' if records_per_page == per_page) data-behaviour="cm-per-page" data-per-page=per_page
+          a.menu-item href="#" class=('active' if records_per_page == per_page) data-behaviour="ct-per-page" data-per-page=per_page
             = per_page
     - if local_assigns[:pagy]
       p.count-text.m-0 Showing #{number_with_delimiter(pagy.from.to_i)} to #{number_with_delimiter(pagy.to.to_i)} out of #{number_with_delimiter(pagy.count.to_i)}#{'+' if pagy.vars[:estimated_count]}
-      == render partial: 'catalyst/main/cm_pagy_nav', locals: { pagy: pagy, turbo_frame: local_assigns[:turbo_frame] }
+      == render partial: 'catalyst/main/ct_pagy_nav', locals: { pagy: pagy, turbo_frame: local_assigns[:turbo_frame] }

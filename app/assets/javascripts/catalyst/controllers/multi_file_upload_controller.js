@@ -25,7 +25,7 @@ export default class extends Controller {
   connect() {
     this.abortOnContainerHidden = this.abortOnContainerHidden.bind(this);
     this.element
-      .closest(".cm-drawer")
+      .closest(".ct-drawer")
       ?.addEventListener("hidden.bs.drawer", this.abortOnContainerHidden);
     this.element
       .closest(".dialog")
@@ -191,7 +191,7 @@ export default class extends Controller {
     upload.uploader?.abort();
     upload.uploadEnded?.();
     destroyEl.classList.remove("upload-failed");
-    destroyEl.querySelector(".cm-upload-progress")?.remove();
+    destroyEl.querySelector(".ct-upload-progress")?.remove();
     this.startDirectUpload(upload.file, destroyEl);
   }
 
@@ -227,7 +227,7 @@ export default class extends Controller {
   disconnect() {
     this.abortAllUploads();
     this.element
-      .closest(".cm-drawer")
+      .closest(".ct-drawer")
       ?.removeEventListener("hidden.bs.drawer", this.abortOnContainerHidden);
     this.element
       .closest(".dialog")

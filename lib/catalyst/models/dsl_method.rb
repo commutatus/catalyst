@@ -17,7 +17,7 @@ module Catalyst
       #    column :created_at, field_type: :date, format: '%d %b, %Y'
       #    column :updated_at, field_type: :date, format: '%d %b, %Y', header: 'Last Updated At'
       #  end
-      # rdoc-image:/public/examples/cm_index.png
+      # rdoc-image:/public/examples/ct_index.png
       def index(display_name: nil, page_title: nil, page_description: nil, partial: nil, view_type: :table)
         @current_action = Catalyst::Models::Action.find_by(self, name: "index")
         @current_action.set_values(display_name, page_title, page_description, partial, nil, view_type)
@@ -39,7 +39,7 @@ module Catalyst
       #  dashboard do
       #    page_title 'User Dashboard'
       #    filter %i[email first_name last_name], :search, placeholder: 'Search'
-      #    filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role
+      #    filter :ct_role_id, :single_select, helper_method: :select_options_for_ct_role
       #
       #    sort column: 'updated_at', display_name: 'Last Updated At'
       #    sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
@@ -246,7 +246,7 @@ module Catalyst
       # @param tab_name [String] or [Symbol] the name of tab
       # @param action_name [String] the name of action
       # @param associated_model [String] the name of associated model
-      # @param layout_type [String] the layout type of tab, +cm_association_index+, +cm_association_show+
+      # @param layout_type [String] the layout type of tab, +ct_association_index+, +ct_association_show+
       # @param layout [String] the layout of tab
       # @param partial [String] the partial path of tab
       # @param display_if [Proc] A lambda that takes the current object and return true or false
@@ -256,12 +256,12 @@ module Catalyst
       # @param relationship_type [Symbol] the type of relationship, +:has_many+ or +:has_one+
       #
       # @example Creating a tab with has_many relationship
-      #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_association_index', show_count: true do
+      #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'ct_association_index', show_count: true do
       #     column :message
       #   end
       #
       # @example Creating a tab with has_one relationship
-      #   tab :profile, 'profile', associated_model: 'profile', layout_type: 'cm_association_show',
+      #   tab :profile, 'profile', associated_model: 'profile', layout_type: 'ct_association_show',
       #       relationship_type: :has_one, show_count: false
       def tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
         display_if: nil, show_count: true, view_type: nil, associated_model_name: nil,
@@ -336,7 +336,7 @@ module Catalyst
       def step(name, &)
         raise ArgumentError, "Step blocks can be used only with new or edit actions" unless %w[new edit].include?(@current_action&.name)
 
-        current_step = Catalyst::Models::Step.new(name, current_action: @current_action, cm_model: self)
+        current_step = Catalyst::Models::Step.new(name, current_action: @current_action, ct_model: self)
         @current_action.steps << current_step
         previous_step = @current_step
         @current_step = current_step
@@ -362,7 +362,7 @@ module Catalyst
       # @param height [Integer] the height of field for image field
       # @param width [Integer] the width of field for image field
       # @params custom_link [String] the custom link for field
-      # @params badge_class [Hash] the tag class for field, example: { approved: 'cm-badge-green', draft: 'cm-badge-yellow', rejected: 'cm-badge-red' }, this will add css class to tag
+      # @params badge_class [Hash] the tag class for field, example: { approved: 'ct-badge-green', draft: 'ct-badge-yellow', rejected: 'ct-badge-red' }, this will add css class to tag
       # @params badge_helper_texts [Hash] the helper text shown as a tooltip icon next to the badge, example: { approved: 'Reviewed by admin', rejected: 'Check rejection reason' }
       # @params display_if [Proc] A lambda that takes the current object and return true or false
       # @params no_wrap [Boolean] whether to wrap the content of the field or not. Default false.
@@ -441,7 +441,7 @@ module Catalyst
       # @param display_name [String] the display name of action
       # @param verb [String] the verb of action, +get+, +post+, +put+, +patch+ or +delete+
       # @param layout [String] the layout of action
-      # @param layout_type [String] the layout type of action, +cm_association_index+, +cm_association_show+
+      # @param layout_type [String] the layout type of action, +ct_association_index+, +ct_association_show+
       # @param partial [String] the partial path of action
       # @param path [String] the path of action
       # @param display_type [Symbol] the display type of action, +:button+, +:modal+ , +:form_modal+, +:form_page+, +:page+, +:icon_only+
@@ -605,7 +605,7 @@ module Catalyst
       #  filter('created_at', :date)
       #  filter('status', :single_select, helper_method: :status_collection)
       #  filter('status', :multi_select,  helper_method: :status_collection)
-      #  filter('is_active', :single_select, helper_method: :cm_boolean_filter_options)
+      #  filter('is_active', :single_select, helper_method: :ct_boolean_filter_options)
       #  filter('age', :range)
       #  filter('email', :string)
       #  filter('user_id', :single_select, fetch_config: { model: 'User', scope_name: 'catalyst_search' })
@@ -755,7 +755,7 @@ module Catalyst
         if ar_model.defined_enums.key?(field_name.to_s)
           filter(field_name, :multi_select)
         elsif ar_model.columns_hash[field_name.to_s]&.type == :boolean
-          filter(field_name, :single_select, helper_method: :cm_boolean_filter_options)
+          filter(field_name, :single_select, helper_method: :ct_boolean_filter_options)
         elsif %i[date datetime].include?(ar_model.columns_hash[field_name.to_s]&.type)
           filter(field_name, :date)
         elsif Catalyst::Models::Filter::DEFAULT_SEARCH_FILTER_COLUMNS.include?(field_name) &&

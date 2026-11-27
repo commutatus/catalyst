@@ -82,13 +82,13 @@ export const buildFilePreviewElement = (file) => {
       img.src = URL.createObjectURL(file);
     } catch (_e) {
       img.src = DEFAULT_PREVIEW_IMAGE_SRC;
-      img.classList.add("cm-file-placeholder");
+      img.classList.add("ct-file-placeholder");
     }
     return img;
   }
 
   const icon = document.createElement("i");
-  icon.className = `cm-upload-file-icon ${fileTypeIconClass(file.name)}`;
+  icon.className = `ct-upload-file-icon ${fileTypeIconClass(file.name)}`;
   return icon;
 };
 
@@ -108,7 +108,7 @@ export const formatFileSize = (bytes) => {
 
 export const buildUploadFileInfoElement = (file) => {
   const info = document.createElement("div");
-  info.className = "cm-upload-file-info";
+  info.className = "ct-upload-file-info";
 
   const fileNameSpan = document.createElement("span");
   fileNameSpan.className = "btn-link";
@@ -116,7 +116,7 @@ export const buildUploadFileInfoElement = (file) => {
   info.appendChild(fileNameSpan);
 
   const fileSizeSpan = document.createElement("span");
-  fileSizeSpan.className = "cm-upload-file-size";
+  fileSizeSpan.className = "ct-upload-file-size";
   fileSizeSpan.textContent = formatFileSize(file.size);
   info.appendChild(fileSizeSpan);
 
@@ -160,25 +160,25 @@ export const buildDestroyAttachmentInput = (arId) => {
 
 export const buildUploadProgressElement = () => {
   const progress = document.createElement("div");
-  progress.className = "cm-upload-progress";
+  progress.className = "ct-upload-progress";
 
   const bar = document.createElement("div");
-  bar.className = "cm-upload-progress-bar";
+  bar.className = "ct-upload-progress-bar";
 
   const fill = document.createElement("div");
-  fill.className = "cm-upload-progress-fill";
+  fill.className = "ct-upload-progress-fill";
   bar.appendChild(fill);
   progress.appendChild(bar);
 
   const status = document.createElement("div");
-  status.className = "cm-upload-progress-status";
+  status.className = "ct-upload-progress-status";
 
   const icon = document.createElement("i");
-  icon.className = "cm-upload-progress-icon";
+  icon.className = "ct-upload-progress-icon";
   status.appendChild(icon);
 
   const label = document.createElement("span");
-  label.className = "cm-upload-progress-label";
+  label.className = "ct-upload-progress-label";
   label.textContent = "0%";
   status.appendChild(label);
 
@@ -189,19 +189,19 @@ export const buildUploadProgressElement = () => {
 
 export const updateUploadProgress = (progressEl, fraction) => {
   const percent = Math.round(fraction * 100);
-  const fill = progressEl.querySelector(".cm-upload-progress-fill");
+  const fill = progressEl.querySelector(".ct-upload-progress-fill");
   if (fill) fill.style.width = `${percent}%`;
-  const label = progressEl.querySelector(".cm-upload-progress-label");
+  const label = progressEl.querySelector(".ct-upload-progress-label");
   if (label) label.textContent = `${percent}%`;
 };
 
 export const markUploadProgressComplete = (progressEl) => {
   updateUploadProgress(progressEl, 1);
   progressEl.classList.add("complete");
-  const label = progressEl.querySelector(".cm-upload-progress-label");
+  const label = progressEl.querySelector(".ct-upload-progress-label");
   if (label) label.textContent = "Complete";
   progressEl
-    .querySelector(".cm-upload-progress-icon")
+    .querySelector(".ct-upload-progress-icon")
     ?.classList.add("fa-regular", "fa-circle-check");
 };
 
@@ -213,17 +213,17 @@ export const markUploadProgressFailed = (progressEl, retryAction) => {
     .closest(DESTROY_ATTACHMENT_SELECTOR)
     ?.classList.add("upload-failed");
 
-  const label = progressEl.querySelector(".cm-upload-progress-label");
+  const label = progressEl.querySelector(".ct-upload-progress-label");
   if (label) label.textContent = "Failed";
 
   progressEl
-    .querySelector(".cm-upload-progress-icon")
+    .querySelector(".ct-upload-progress-icon")
     ?.classList.add("fa-solid", "fa-circle-exclamation");
 
   if (retryAction) {
     const retryButton = document.createElement("button");
     retryButton.type = "button";
-    retryButton.className = "cm-upload-progress-retry";
+    retryButton.className = "ct-upload-progress-retry";
     retryButton.dataset.action = retryAction;
     retryButton.title = "Try again";
 
@@ -232,7 +232,7 @@ export const markUploadProgressFailed = (progressEl, retryAction) => {
     retryButton.appendChild(retryIcon);
 
     progressEl
-      .querySelector(".cm-upload-progress-status")
+      .querySelector(".ct-upload-progress-status")
       ?.appendChild(retryButton);
   }
 };

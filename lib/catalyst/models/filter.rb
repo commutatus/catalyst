@@ -11,7 +11,7 @@ module Catalyst
         :allow_select_all_option
       attr_writer :fetch_config
 
-      SELECT_ALL_VALUE = "cm_select_all".freeze
+      SELECT_ALL_VALUE = "ct_select_all".freeze
       DEPRECATED_FIELDS = {
         collection: :helper_method
       }.freeze
@@ -135,12 +135,12 @@ module Catalyst
         def filtered_data(filter_params, records, filters)
           filter_params&.each do |scope_type, scope_value|
             filter_method = FILTER_METHOD_TYPES[scope_type]
-            records = send(:"cm_#{filter_method}_filter", scope_value, records, filters) if scope_value.present?
+            records = send(:"ct_#{filter_method}_filter", scope_value, records, filters) if scope_value.present?
           end
           records
         end
 
-        def cm_search_filter(scope_value, records, filters, _condition = nil)
+        def ct_search_filter(scope_value, records, filters, _condition = nil)
           return records unless scope_value.present? && filters.present?
 
           table_name = records.table_name
@@ -179,7 +179,7 @@ module Catalyst
           )
         end
 
-        def cm_date_and_range_filter(scope_value, records, filters, condition = nil)
+        def ct_date_and_range_filter(scope_value, records, filters, condition = nil)
           return records unless scope_value.present? && filters.present?
 
           filters = filters.select { |filter| %i[date range].include?(filter.filter_type) }
@@ -194,7 +194,7 @@ module Catalyst
           records
         end
 
-        def cm_dropdown_filter(scope_value, records, filters, condition = nil)
+        def ct_dropdown_filter(scope_value, records, filters, condition = nil)
           return records unless scope_value.present? && filters.present?
 
           filters = filters.select { |filter| %i[single_select multi_select].include?(filter.filter_type) }
@@ -209,7 +209,7 @@ module Catalyst
           records
         end
 
-        def cm_string_filter(scope_value, records, filters, condition = nil)
+        def ct_string_filter(scope_value, records, filters, condition = nil)
           return records unless scope_value.present? && filters.present?
 
           filters = filters.select { |filter| filter.filter_type.eql?(:string) }
@@ -224,7 +224,7 @@ module Catalyst
           records
         end
 
-        def cm_advanced_filter(params, records, filters)
+        def ct_advanced_filter(params, records, filters)
           return records if params.blank? || filters.blank?
 
           apply_advanced_conditions(params, records, filters)
@@ -255,7 +255,7 @@ module Catalyst
           return if method_name.blank?
 
           scope_value = {param[:filter_name] => param[:value]}
-          send(:"cm_#{method_name}_filter", scope_value, records, filters, param[:condition])
+          send(:"ct_#{method_name}_filter", scope_value, records, filters, param[:condition])
         end
 
         def apply_dropdown_condition(records, filter, key, value, condition)

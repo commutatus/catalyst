@@ -2,9 +2,9 @@ module Catalyst
   module Admin::BotMessage
     extend ActiveSupport::Concern
 
-    ROLE_TAG_COLOR = {user: "cm-badge-blue", assistant: "cm-badge-purple", system: "cm-badge-gray",
-                      tool: "cm-badge-cyan"}.freeze
-    STATUS_TAG_COLOR = {pending: "cm-badge-yellow", success: "cm-badge-green", failed: "cm-badge-red"}.freeze
+    ROLE_TAG_COLOR = {user: "ct-badge-blue", assistant: "ct-badge-purple", system: "ct-badge-gray",
+                      tool: "ct-badge-cyan"}.freeze
+    STATUS_TAG_COLOR = {pending: "ct-badge-yellow", success: "ct-badge-green", failed: "ct-badge-red"}.freeze
 
     included do
       catalyst do
@@ -51,7 +51,7 @@ module Catalyst
           end
 
           tab :transcriptions, "ct_bot_transcriptions", associated_model: "ct_bot_transcriptions",
-            layout_type: "cm_association_index" do
+            layout_type: "ct_association_index" do
             column :id
             column :status, field_type: :badge, badge_class: Catalyst::Admin::BotTranscription::STATUS_TAG_COLOR
             column :text
@@ -60,7 +60,7 @@ module Catalyst
           end
 
           tab :cost_trackings, "cost_trackings", associated_model: "ruby_llm_usages",
-            layout_type: "cm_association_index" do
+            layout_type: "ct_association_index" do
             column :id
             column :operation
             column :provider

@@ -52,11 +52,11 @@ Catalyst reads the signed-in user from `Current.user`.
 
 ```bash
 rails generate catalyst:install_role
-rails generate migration AddCmRoleToUser cm_role:references
+rails generate migration AddCtRoleToUser ct_role:references
 rails db:migrate
 ```
 
-This creates `Catalyst::Role` and `Catalyst::Permission` and an **Admin** role with every permission. Assign a role to your user (`user.update!(cm_role: Catalyst::Role.find_by(name: "Admin"))`). See [Roles & Permissions](../access-control/roles.md).
+This creates `Catalyst::Role` and `Catalyst::Permission` and an **Admin** role with every permission. Assign a role to your user (`user.update!(ct_role: Catalyst::Role.find_by(name: "Admin"))`). See [Roles & Permissions](../access-control/roles.md).
 
 ## 5. Copy any remaining migrations
 

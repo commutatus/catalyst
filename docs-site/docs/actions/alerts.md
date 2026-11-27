@@ -12,7 +12,7 @@ sidebar_position: 4
 ## Quick example
 
 ```ruby
-cm_section "Details" do
+section "Details" do
   alert_box header: "Information", body: "This is an informational message.", type: :info
   field :title
 end

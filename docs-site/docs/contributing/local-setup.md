@@ -28,7 +28,7 @@ When developing new features or fixing bugs, you typically want to point a host 
 ### 1. Clone the repository
 
 ```bash
-git clone git@github.com:commutatus/cm-admin.git
+git clone git@github.com:commutatus/catalyst.git
 cd Catalyst
 ```
 
@@ -62,7 +62,7 @@ To test `Catalyst` changes in a different Rails project, point that project's Ge
 Open the host app's `Gemfile` and change the `Catalyst` line to use a local path:
 
 ```ruby
-gem "catalyst", path: '../cm-admin'
+gem "catalyst", path: '../catalyst'
 ```
 
 Make sure the relative path matches your directory layout. For example, if `Catalyst` and the host app are siblings:
@@ -73,7 +73,7 @@ workspace/
 └── my-rails-app/
 ```
 
-Then the path from `my-rails-app` is `../cm-admin`.
+Then the path from `my-rails-app` is `../catalyst`.
 
 ### 2. Install dependencies
 
@@ -115,5 +115,5 @@ bin/rails tmp:clear
 
 ## Related
 
-- [CM Admin Introduction](../getting-started/introduction.md)
-- [CM Admin Starter Pack](https://github.com/commutatus/cm-admin-panel-demo) — example Rails app using `Catalyst`
+- [Catalyst Introduction](../getting-started/introduction.md)
+- [Catalyst Starter Pack](https://github.com/commutatus/cm-admin-panel-demo) — example Rails app using `Catalyst`

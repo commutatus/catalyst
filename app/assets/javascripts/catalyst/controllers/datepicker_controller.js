@@ -53,8 +53,8 @@ export default class extends Controller {
     this.element.removeEventListener("change", this.typed);
     document.removeEventListener("focusin", this.focusMoved);
     document.removeEventListener("turbo:before-cache", this.teardown);
-    if (this.hasInputTarget) this.inputTarget.__cmValueWrite = null;
-    if (this.hasValueTarget) this.valueTarget.__cmValueWrite = null;
+    if (this.hasInputTarget) this.inputTarget.__ctValueWrite = null;
+    if (this.hasValueTarget) this.valueTarget.__ctValueWrite = null;
     this.teardown();
   }
 
@@ -66,11 +66,11 @@ export default class extends Controller {
         get: () => INPUT_VALUE.get.call(input),
         set: (next) => {
           INPUT_VALUE.set.call(input, next);
-          input.__cmValueWrite?.(INPUT_VALUE.get.call(input));
+          input.__ctValueWrite?.(INPUT_VALUE.get.call(input));
         },
       });
     }
-    input.__cmValueWrite = (next) => {
+    input.__ctValueWrite = (next) => {
       if (!this.writing) handler(next);
     };
   }

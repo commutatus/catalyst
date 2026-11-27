@@ -5,10 +5,10 @@ module Catalyst
     # The outcome of submitting a new or edit form. A form that fails validation is rendered again with a
     # 200, so the result reads the record and the errors the page shows.
     class FormResult
-      attr_reader :cm_model, :action, :response, :record
+      attr_reader :ct_model, :action, :response, :record
 
-      def initialize(cm_model, action, response, record)
-        @cm_model = cm_model
+      def initialize(ct_model, action, response, record)
+        @ct_model = ct_model
         @action = action
         @response = response
         @record = record
@@ -33,7 +33,7 @@ module Catalyst
         end.uniq
       end
 
-      def label = "#{cm_model.name} action :#{action.name}"
+      def label = "#{ct_model.name} action :#{action.name}"
 
       def outcome
         return "it was saved" if saved?
@@ -48,7 +48,7 @@ module Catalyst
       # A belongs_to error is reported on the association (:user) while the form field is the key (:user_id).
       def attribute_labels(attribute)
         names = [attribute.to_s, attribute.to_s.delete_suffix("_id")].uniq
-        names.map { |name| cm_model.ar_model.human_attribute_name(name) }.uniq
+        names.map { |name| ct_model.ar_model.human_attribute_name(name) }.uniq
       end
     end
   end

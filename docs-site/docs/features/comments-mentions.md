@@ -85,11 +85,11 @@ comments_tab mentions_model: ::User, position: 2, default_scopes: %i[active veri
 
 This is used to display the name of the user in the comment and mentionable dropdown.
 
-The system looks for `cm_display_name` on the mentionable model. Falls back to `full_name` if not defined.
+The system looks for `ct_display_name` on the mentionable model. Falls back to `full_name` if not defined.
 
 ```ruby
 class User < ApplicationRecord
-  def cm_display_name
+  def ct_display_name
     "#{first_name} #{last_name}"
   end
 end
@@ -163,7 +163,7 @@ module MentionNotifiable
         partial_file_path: 'catalyst/mailers/comments/mention_notification',
         partial_locals: { comment: mentionable },
         button_text: 'View Comments',
-        button_link: mentionable.cm_link
+        button_link: mentionable.ct_link
       )
     end
   end

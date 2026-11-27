@@ -3,13 +3,13 @@ module Catalyst
     class Step
       attr_reader :name, :entities
 
-      def initialize(name, current_action:, cm_model:)
+      def initialize(name, current_action:, ct_model:)
         raise ArgumentError, "Step name cannot be blank" if name.blank?
 
         @name = name
         @entities = []
         @current_action = current_action
-        @cm_model = cm_model
+        @ct_model = ct_model
       end
 
       def field_names

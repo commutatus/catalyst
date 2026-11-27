@@ -3,31 +3,31 @@ module Catalyst
     extend ActiveSupport::Concern
 
     PLATFORM_STATUS_TAG_COLOR = {
-      submitted: "cm-badge-blue",
-      in_progress: "cm-badge-yellow",
-      waiting_for_your_response: "cm-badge-orange",
-      resolved: "cm-badge-purple",
-      closed: "cm-badge-green"
+      submitted: "ct-badge-blue",
+      in_progress: "ct-badge-yellow",
+      waiting_for_your_response: "ct-badge-orange",
+      resolved: "ct-badge-purple",
+      closed: "ct-badge-green"
     }.freeze
     BRIDGE_STATUS_TAG_COLOR = {
-      new_ticket: "cm-badge-blue",
-      investigating: "cm-badge-yellow",
-      waiting_for_info: "cm-badge-orange",
-      resolved_ticket: "cm-badge-purple",
-      done: "cm-badge-green"
+      new_ticket: "ct-badge-blue",
+      investigating: "ct-badge-yellow",
+      waiting_for_info: "ct-badge-orange",
+      resolved_ticket: "ct-badge-purple",
+      done: "ct-badge-green"
     }.freeze
     PRIORITY_TAG_COLOR = {
-      low: "cm-badge-blue",
-      medium: "cm-badge-yellow",
-      high: "cm-badge-orange",
-      critical: "cm-badge-red"
+      low: "ct-badge-blue",
+      medium: "ct-badge-yellow",
+      high: "ct-badge-orange",
+      critical: "ct-badge-red"
     }.freeze
-    TASK_STATUS_TAG_CLASS = {unassigned: "cm-badge-gray", to_do: "cm-badge-blue", in_progress: "cm-badge-yellow",
-                             pr_review: "cm-badge-orange", staging: "cm-badge-purple", beta: "cm-badge-cyan",
-                             completed: "cm-badge-green"}.freeze
-    TASK_PRIORITY_TAG_CLASS = {low: "cm-badge-blue", medium: "cm-badge-yellow", high: "cm-badge-orange"}.freeze
-    TASK_INVOICE_STATUS_TAG_CLASS = {not_to_be_invoiced: "cm-badge-gray", not_ready: "cm-badge-blue",
-                                     ready_for_invoicing: "cm-badge-yellow", invoiced: "cm-badge-green"}.freeze
+    TASK_STATUS_TAG_CLASS = {unassigned: "ct-badge-gray", to_do: "ct-badge-blue", in_progress: "ct-badge-yellow",
+                             pr_review: "ct-badge-orange", staging: "ct-badge-purple", beta: "ct-badge-cyan",
+                             completed: "ct-badge-green"}.freeze
+    TASK_PRIORITY_TAG_CLASS = {low: "ct-badge-blue", medium: "ct-badge-yellow", high: "ct-badge-orange"}.freeze
+    TASK_INVOICE_STATUS_TAG_CLASS = {not_to_be_invoiced: "ct-badge-gray", not_ready: "ct-badge-blue",
+                                     ready_for_invoicing: "ct-badge-yellow", invoiced: "ct-badge-green"}.freeze
 
     included do
       catalyst do
@@ -96,7 +96,7 @@ module Catalyst
           if bridge_platform
             column :bridge_status, field_type: :badge, badge_class: BRIDGE_STATUS_TAG_COLOR
             column :assignee_names, header: "Assignees"
-            column :cm_admin_installation_installation_name, header: "Project"
+            column :catalyst_installation_installation_name, header: "Project"
           end
           column :created_by_name, header: "Created By"
           column :created_at, field_type: :date, format: "%d %b, %Y"
@@ -116,9 +116,9 @@ module Catalyst
                 end
               end
               on_submit do
-                @cm_support_ticket = ::Catalyst::SupportTicket.find(params[:id])
-                @cm_support_ticket.update!(assignee_ids: params.dig(:cm_support_ticket, :assignee_ids))
-                @cm_support_ticket
+                @ct_support_ticket = ::Catalyst::SupportTicket.find(params[:id])
+                @ct_support_ticket.update!(assignee_ids: params.dig(:ct_support_ticket, :assignee_ids))
+                @ct_support_ticket
               end
             end
           end
@@ -137,13 +137,13 @@ module Catalyst
             end
 
             show_section "Metadata" do
-              field :cm_admin_version
+              field :catalyst_version
               field :browser_name
               field :browser_version
               if bridge_platform
                 field :platform_ticket_id, field_type: :custom, helper_method: :link_to_platform_ticket,
                   label: "Platform Ticket"
-                field :installation_name, field_type: :association, association_name: "cm_admin_installation",
+                field :installation_name, field_type: :association, association_name: "catalyst_installation",
                   association_type: "belongs_to"
               end
             end
@@ -157,7 +157,7 @@ module Catalyst
             end
           end
           if bridge_platform
-            tab :tasks, "tasks", associated_model: "tasks", layout_type: "cm_association_index" do
+            tab :tasks, "tasks", associated_model: "tasks", layout_type: "ct_association_index" do
               column :formatted_id, header: "ID"
               column :title, no_wrap: true
               column :task_type, field_type: :enum
@@ -188,7 +188,7 @@ module Catalyst
             form_field :description, input_type: :rich_text
             form_field :priority, input_type: :single_select, helper_method: :priority_options
             form_field :attachments, input_type: :multi_file_upload
-            form_field :cm_admin_version, input_type: :hidden, default_value: proc { Catalyst::VERSION }
+            form_field :catalyst_version, input_type: :hidden, default_value: proc { Catalyst::VERSION }
           end
         end
 

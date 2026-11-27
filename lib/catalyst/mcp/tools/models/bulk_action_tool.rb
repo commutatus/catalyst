@@ -5,8 +5,8 @@ module Catalyst
         class BulkActionTool < ActionTool
           class << self
             def configure(tool)
-              tool.description tool_description(tool.cm_model, tool.cm_action)
-              tool.input_schema input_schema_hash(tool.form_input, tool.cm_model, tool.cm_action)
+              tool.description tool_description(tool.ct_model, tool.ct_action)
+              tool.input_schema input_schema_hash(tool.form_input, tool.ct_model, tool.ct_action)
             end
 
             def perform(args, _server_context)
@@ -39,21 +39,21 @@ module Catalyst
               return [ids, failures] unless filters
 
               scope = scope.where(id: ids) if record_ids.any?
-              filtered = Filters.apply(scope, cm_model, filters, strict: true).pluck(:id).uniq
+              filtered = Filters.apply(scope, ct_model, filters, strict: true).pluck(:id).uniq
               failures += (ids - filtered).map { |id| failure_entry(id, nil, "Record does not match the given filters") }
               [filtered, failures]
             end
 
             def selection_scope
-              index_action = ::Catalyst::Models::Action.find_by(cm_model, name: "index")
-              scopes = (Array(cm_model.default_scopes) + Array(index_action&.scopes)).compact.uniq
+              index_action = ::Catalyst::Models::Action.find_by(ct_model, name: "index")
+              scopes = (Array(ct_model.default_scopes) + Array(index_action&.scopes)).compact.uniq
               scopes.reduce(action_scope) { |records, scope| records.send(scope) }
             end
 
             def run_processor(ids, args)
-              cm_model.current_action = cm_action
-              params = cm_model.params = action_params(args, selected_ids: ids.join(","), ids:)
-              processor = Catalyst::BulkActionProcessor.new(exec_action, cm_model, params)
+              ct_model.current_action = ct_action
+              params = ct_model.params = action_params(args, selected_ids: ids.join(","), ids:)
+              processor = Catalyst::BulkActionProcessor.new(exec_action, ct_model, params)
               bulk_mode? ? processor.perform_bulk_action : processor.perform_individual_action
             end
 
@@ -84,7 +84,7 @@ module Catalyst
 
             def success_message(records, count)
               custom_alert(exec_action.success_message, records) ||
-                (bulk_mode? ? "Your #{cm_action.formatted_name} was processed successfully" : "#{rows_phrase(count)} processed successfully")
+                (bulk_mode? ? "Your #{ct_action.formatted_name} was processed successfully" : "#{rows_phrase(count)} processed successfully")
             end
 
             def failure_message(failures, invalid_records)
@@ -106,27 +106,27 @@ module Catalyst
               "#{count} #{"row".pluralize(count)} #{(count == 1) ? "was" : "were"}"
             end
 
-            def input_schema_hash(form_input, cm_model, cm_action)
+            def input_schema_hash(form_input, ct_model, ct_action)
               form_schema = form_input.schema
               form_properties = form_schema[:properties] || {}
               properties = {
                 record_ids: {
                   type: "array",
                   items: {type: %w[string integer]},
-                  description: "IDs of the records to run '#{cm_action.formatted_name}' on. " \
+                  description: "IDs of the records to run '#{ct_action.formatted_name}' on. " \
                     "Omit when using filters to select records instead; when both are given, filters narrow record_ids"
                 }
               }.merge(form_properties)
-              filters = ToolSchema.filters_property(cm_model)
+              filters = ToolSchema.filters_property(ct_model)
               properties[:filters] = filters if filters
               {type: "object", properties:, required: Array(form_schema[:required])}
             end
 
-            def tool_description(cm_model, cm_action)
-              parts = ["Run the '#{cm_action.formatted_name}' bulk action on #{cm_model.name} records."]
-              detail = cm_action.modal_configuration&.dig(:description).presence || cm_action.page_description.presence
+            def tool_description(ct_model, ct_action)
+              parts = ["Run the '#{ct_action.formatted_name}' bulk action on #{ct_model.name} records."]
+              detail = ct_action.modal_configuration&.dig(:description).presence || ct_action.page_description.presence
               parts << detail if detail
-              parts << "#{cm_model.name.pluralize} are defined as #{cm_model.description}"
+              parts << "#{ct_model.name.pluralize} are defined as #{ct_model.description}"
               parts.join(" ")
             end
           end

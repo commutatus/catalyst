@@ -8,25 +8,25 @@ module Catalyst
 
       module_function
 
-      def for(cm_model, action_name)
-        action = cm_model.find_action(action_name)
-        entities = Array(cm_model.available_fields[action_name.to_s]) + Array(action&.steps).flat_map(&:entities)
+      def for(ct_model, action_name)
+        action = ct_model.find_action(action_name)
+        entities = Array(ct_model.available_fields[action_name.to_s]) + Array(action&.steps).flat_map(&:entities)
         entities.flat_map { |entity| entries(entity, nil) }
       end
 
-      def names(cm_model, action_name) = self.for(cm_model, action_name).reject(&:nested?).map { |entry| entry.name.to_s }
+      def names(ct_model, action_name) = self.for(ct_model, action_name).reject(&:nested?).map { |entry| entry.name.to_s }
 
       # A section with dynamic_fields declares its fields while it renders, so they cannot be listed up front.
-      def dynamic?(cm_model, action_name)
-        sections = Array(cm_model.available_fields[action_name.to_s]).flat_map do |entity|
+      def dynamic?(ct_model, action_name)
+        sections = Array(ct_model.available_fields[action_name.to_s]).flat_map do |entity|
           entity.is_a?(Catalyst::Models::Row) ? entity.sections : [entity]
         end
         sections.any? { |section| section.try(:dynamic_fields).present? }
       end
 
       # The fields a show page or a tab declares with `field`.
-      def shown_names(cm_model, action_name)
-        Array(cm_model.available_fields[action_name.to_s]).flat_map { |entity| entries(entity, nil, Catalyst::Models::Field) }
+      def shown_names(ct_model, action_name)
+        Array(ct_model.available_fields[action_name.to_s]).flat_map { |entity| entries(entity, nil, Catalyst::Models::Field) }
           .map { |entry| entry.name.to_s }
       end
 

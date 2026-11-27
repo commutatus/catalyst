@@ -1,20 +1,20 @@
 ---
 title: Sections
 sidebar_label: 🧱 Sections
-description: Group fields into cm_section blocks on show pages and forms, and nest sections inside sections with nested_form_section.
+description: Group fields into section blocks on show pages and forms, and nest sections inside sections with nested_form_section.
 sidebar_position: 8
 ---
 
 # Sections
 
-`cm_section` is a titled block of fields on a show page or form. Besides `field`, `form_field` and `nested_form_field`, a section can hold `row`s and `nested_form_section`s — a section inside another section.
+`section` is a titled block of fields on a show page or form. Besides `field`, `form_field` and `nested_form_field`, a section can hold `row`s and `nested_form_section`s — a section inside another section.
 
 ## Quick example
 
 ```ruby
-cm_show page_title: :title do
+show page_title: :title do
   tab :profile, "" do
-    cm_section "User Details" do
+    section "User Details" do
       field :name
       field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
 
@@ -27,12 +27,12 @@ cm_show page_title: :title do
 end
 ```
 
-## `cm_section`
+## `section`
 
 ### Options
 
 ```ruby
-cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &block)
+section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &block)
 ```
 
 | Name             | Type      | Default | Description                                          |
@@ -45,19 +45,19 @@ cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partia
 | `dynamic_fields` | `Proc`    | `nil`   | Lambda evaluated per record that declares the section's fields. See below. |
 
 ```ruby
-cm_section("Basic Information", display_if: ->(current_object) { current_object.name == "John" }, col_size: 6, html_attrs: { class: "section-class" }) do
+section("Basic Information", display_if: ->(current_object) { current_object.name == "John" }, col_size: 6, html_attrs: { class: "section-class" }) do
   field :title
 end
 ```
 
-`cm_show_section` is deprecated: it is an alias of `cm_section` without `col_size`. Use `cm_section`.
+`show_section` is deprecated: it is an alias of `section` without `col_size`. Use `section`.
 
 ### Recipes
 
 #### Render a partial as the section content
 
 ```ruby
-cm_section "Preview", partial: "/cm_admin/blog_post/preview"
+section "Preview", partial: "/catalyst/blog_post/preview"
 ```
 
 #### Dynamic fields
@@ -67,8 +67,8 @@ cm_section "Preview", partial: "/cm_admin/blog_post/preview"
 **Fields that depend on the record.** A settings page where the input type comes from the setting's own definition:
 
 ```ruby
-cm_edit page_title: "Edit Setting" do
-  cm_section "Setting Details", dynamic_fields: ->(record, _assoc) {
+edit page_title: "Edit Setting" do
+  section "Setting Details", dynamic_fields: ->(record, _assoc) {
     setting = Catalyst::PlatformSetting::DEFAULT_SETTINGS.find { |s| s[:name] == record.name }
     input_type = setting&.dig(:input_type) || :text
 
@@ -81,8 +81,8 @@ end
 **Fields that depend on an associated record.** A form where picking a job in a nested context loads that job's questions:
 
 ```ruby
-cm_new do
-  cm_section "Job", dynamic_fields: ->(job_application, job) {
+new do
+  section "Job", dynamic_fields: ->(job_application, job) {
     job_application.job ||= job if job.is_a?(Job)
     job_application.build_answers_for_questions
 
@@ -103,14 +103,14 @@ end
 #### Hide a section conditionally
 
 ```ruby
-cm_section "Status Change Log", display_if: ->(record) { record.status_changes.any? } do
+section "Status Change Log", display_if: ->(record) { record.status_changes.any? } do
   field :approved_by_name
 end
 ```
 
 ## `nested_form_section`
 
-A section nested inside a `cm_section`. On forms it renders a titled sub-group inside the parent section instead of a separate card; on show pages it renders a nested card inside the parent section's card. It holds the same things a `cm_section` does — `field`, `form_field`, `nested_form_field` and `row` — and takes the same options except `dynamic_fields`.
+A section nested inside a `section`. On forms it renders a titled sub-group inside the parent section instead of a separate card; on show pages it renders a nested card inside the parent section's card. It holds the same things a `section` does — `field`, `form_field`, `nested_form_field` and `row` — and takes the same options except `dynamic_fields`.
 
 ### Options
 
@@ -131,8 +131,8 @@ nested_form_section(section_name, display_if: nil, col_size: nil, html_attrs: ni
 #### Group fields inside a form section
 
 ```ruby
-cm_new page_title: "Add User" do
-  cm_section "User Details" do
+new page_title: "Add User" do
+  section "User Details" do
     form_field :name, input_type: :string
     form_field :status, input_type: :single_select, helper_method: :select_options_for_user_status
 
@@ -149,9 +149,9 @@ The form fields under "Contact" render grouped under their own sub-heading, insi
 #### Group fields on a show page
 
 ```ruby
-cm_show page_title: :name do
+show page_title: :name do
   tab :profile, "" do
-    cm_section "User Details" do
+    section "User Details" do
       field :name
       field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
 
@@ -167,8 +167,8 @@ end
 #### Hold a nested form field
 
 ```ruby
-cm_new page_title: "Add Job" do
-  cm_section "Job" do
+new page_title: "Add Job" do
+  section "Job" do
     form_field :title, input_type: :string
 
     nested_form_section "Questions" do

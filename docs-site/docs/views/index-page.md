@@ -1,24 +1,24 @@
 ---
 title: Index Page
 sidebar_label: 📋 Index Page
-description: Configure the listing page with cm_index - table, card or kanban views, columns, filters and sorting.
+description: Configure the listing page with index - table, card or kanban views, columns, filters and sorting.
 sidebar_position: 1
 ---
 
 # Index Page
 
-`cm_index` configures the paginated listing of a model. It wraps every column, filter and sort option shown on that page.
+`index` configures the paginated listing of a model. It wraps every column, filter and sort option shown on that page.
 
 ## Quick example
 
 ```ruby
-cm_index do
+index do
   page_title "Posts"
   filter %i[title], :search, placeholder: "Search"
   sort column: "created_at", display_name: "Created At", default: true, default_direction: "desc"
 
   column :title
-  column :status, field_type: :badge, badge_class: { draft: "cm-badge-yellow", published: "cm-badge-green" }
+  column :status, field_type: :badge, badge_class: { draft: "ct-badge-yellow", published: "ct-badge-green" }
   column :created_at, field_type: :date, format: "%d %b, %Y"
   column :updated_at, field_type: :date, format: "%d %b, %Y", header: "Last Updated At"
 end
@@ -27,7 +27,7 @@ end
 ## Options
 
 ```ruby
-cm_index(display_name: nil, page_title: nil, page_description: nil, partial: nil, view_type: :table)
+index(display_name: nil, page_title: nil, page_description: nil, partial: nil, view_type: :table)
 ```
 
 | Name               | Type     | Default                | Description                                                      |
@@ -63,7 +63,7 @@ Inside the block you can use:
 ### Kanban board
 
 ```ruby
-cm_index view_type: :kanban do
+index view_type: :kanban do
   kanban_view "status"            # kanban_view(column_name, exclude: [], only: [])
   column :name, card_title: true
   column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
@@ -75,7 +75,7 @@ The column must be an enum: each enum key becomes a board column. Pass enum keys
 ### Card view
 
 ```ruby
-cm_index view_type: :card do
+index view_type: :card do
   column :cover, field_type: :image, card_image: true
   column :title, card_title: true
   column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
@@ -90,7 +90,7 @@ When no column sets `card_title`, the first column is used.
 `scope_list` chains the given model scopes onto this listing (and its record counts). To scope every action of a model, use `default_scopes` in the `catalyst` block instead.
 
 ```ruby
-cm_index do
+index do
   scope_list %i[active not_archived]
 end
 ```
@@ -98,7 +98,7 @@ end
 ### Avoid N+1 queries
 
 ```ruby
-cm_index do
+index do
   eager_load_associations %i[author category]
   column :author_name
 end

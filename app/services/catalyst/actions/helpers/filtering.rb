@@ -21,13 +21,13 @@ module Catalyst
 
         def filter_by(params, records, parent_record: nil, filter_params: {}, _sort_params: {}, filter_definition_list: nil)
           filtered_result = OpenStruct.new
-          cm_model = associated_model || model
-          context_object = ar_object || cm_model.ar_model.new
+          ct_model = associated_model || model
+          context_object = ar_object || ct_model.ar_model.new
           sort_params = params[:sort]&.permit!&.to_h
           if records.nil?
             records = Catalyst::Authorization.policy_scope(model.name, current_action.name)
           end
-          records = Catalyst::Models::Sort.apply_sorts(cm_model:, records:, sort_params:, ar_object: context_object)
+          records = Catalyst::Models::Sort.apply_sorts(ct_model:, records:, sort_params:, ar_object: context_object)
           filter_definition_list ||= filter_definitions
           final_data = Catalyst::Models::Filter.filtered_data(filter_params, records, filter_definition_list)
           estimated_count = estimated_pagination_count(final_data)
@@ -52,14 +52,14 @@ module Catalyst
 
         def kanban_filter_by(params, records, filter_params = {}, _sort_params = {}, is_turbo_stream: false)
           filtered_result = OpenStruct.new
-          cm_model = associated_model || model
-          context_object = ar_object || cm_model.ar_model.new
+          ct_model = associated_model || model
+          context_object = ar_object || ct_model.ar_model.new
           sort_params = params[:sort]&.permit!&.to_h
 
           records = Catalyst::Authorization.policy_scope(model.name, :index) if records.nil?
           records = Catalyst::Models::Filter.filtered_data(filter_params, records, filter_definitions)
           final_data_without_sort = records
-          final_data = Catalyst::Models::Sort.apply_sorts(cm_model:, records:, sort_params:, ar_object: context_object)
+          final_data = Catalyst::Models::Sort.apply_sorts(ct_model:, records:, sort_params:, ar_object: context_object)
 
           filtered_result.data = {}
           filtered_result.paging = {}

@@ -85,7 +85,7 @@ module Catalyst
     end
 
     def after_sign_in_redirect_path(user)
-      stored_location_for(resource_name) || user.cm_role&.default_redirect_path || Catalyst::Engine.mount_path
+      stored_location_for(resource_name) || user.ct_role&.default_redirect_path || Catalyst::Engine.mount_path
     end
   end
 end

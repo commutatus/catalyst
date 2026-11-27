@@ -38,7 +38,7 @@ module Catalyst
             custom_action_success: {
               header: "Export Queued",
               body: "You'll receive the exported file in the File Exports tab and your email shortly.
-                    <a href='#{catalyst.cm_show_ct_file_export_path(file_export)}'>View the File Export record.</a>",
+                    <a href='#{catalyst.ct_show_ct_file_export_path(file_export)}'>View the File Export record.</a>",
               icon: "fa fa-check-circle"
             }
           }
@@ -46,7 +46,7 @@ module Catalyst
       end
 
       def redirect_path
-        request.referrer || catalyst.cm_index_ct_file_export_path
+        request.referrer || catalyst.ct_index_ct_file_export_path
       end
     end
   end

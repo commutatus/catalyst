@@ -12,7 +12,7 @@ sidebar_position: 8
 ## Quick example
 
 ```bash
-rails g catalyst:add_cm_support_ticket
+rails g catalyst:add_ct_support_ticket
 rails db:migrate
 ```
 
@@ -33,10 +33,10 @@ Your app (e.g. DRE, port 3000) syncs tickets to a Bridge app (port 3001) running
 ### 2. Run the generator
 
 ```bash
-rails g catalyst:add_cm_support_ticket
+rails g catalyst:add_ct_support_ticket
 ```
 
-Creates three migrations: `cm_support_ticket`, `cm_support_ticket_user` (for assignees), and `created_by_name`/`email` columns on `cm_comment`.
+Creates three migrations: `ct_support_tickets`, `ct_support_ticket_employees` (for assignees), and `created_by_name`/`email` columns on `ct_comments`.
 
 ### 3. Register the model
 
@@ -48,7 +48,7 @@ Catalyst.configure do |config|
   ]
   config.sidebar = [
     # ... other items,
-    { path: :cm_index_cm_support_ticket_path }
+    { path: :ct_index_ct_support_ticket_path }
   ]
 end
 ```

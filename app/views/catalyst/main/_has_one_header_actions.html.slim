@@ -13,7 +13,7 @@
           i.fa-solid.fa-caret-down aria-hidden="true"
         ul.menu
           - filtered_custom_actions.each do |custom_action|
-            == render partial: 'catalyst/main/custom_action_item', locals: { cm_model: @associated_model, ar_object: @associated_ar_object, custom_action: custom_action, variant: :dropdown_item }
+            == render partial: 'catalyst/main/custom_action_item', locals: { ct_model: @associated_model, ar_object: @associated_ar_object, custom_action: custom_action, variant: :dropdown_item }
 
     - if edit_action.present? && Catalyst::Authorization.display_action?(@associated_model.name, edit_action.first, @associated_ar_object)
       - edit_path = ct_path(:edit, @associated_model, @associated_ar_object, referrer: request.path)

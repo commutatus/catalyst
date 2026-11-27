@@ -6,8 +6,8 @@ class Catalyst::Role < ApplicationRecord
 
   CATALYST_AI_MODELS = %w[Catalyst::BotConversation Catalyst::BotMessage].freeze
 
-  has_many :cm_permissions, dependent: :destroy, class_name: "Catalyst::Permission", foreign_key: :ct_role_id
-  has_many :users, dependent: :nullify, class_name: Catalyst.config.user_class.to_s, foreign_key: :cm_role_id
+  has_many :ct_permissions, dependent: :destroy, class_name: "Catalyst::Permission", foreign_key: :ct_role_id
+  has_many :users, dependent: :nullify, class_name: Catalyst.config.user_class.to_s, foreign_key: :ct_role_id
   has_and_belongs_to_many :ct_user_groups, class_name: "Catalyst::UserGroup", join_table: "ct_roles_user_groups",
     foreign_key: :ct_role_id, association_foreign_key: :ct_user_group_id
 
@@ -20,7 +20,7 @@ class Catalyst::Role < ApplicationRecord
 
   def update_permissions(permission_params)
     saved = {}
-    cm_permissions.group_by(&:ar_model_name).each do |model_name, permissions|
+    ct_permissions.group_by(&:ar_model_name).each do |model_name, permissions|
       saved[model_name] ||= {}
       permissions.each do |permission|
         saved[model_name][permission.action_name] = permission.scope_name
@@ -57,7 +57,7 @@ class Catalyst::Role < ApplicationRecord
     end
 
     deleted.each do |model_name, action_arr|
-      cm_permissions.where(ar_model_name: model_name, action_name: action_arr).delete_all
+      ct_permissions.where(ar_model_name: model_name, action_name: action_arr).delete_all
     end
 
     Catalyst::Permission.upsert_all(changes, unique_by: :index_ct_permissions_on_model_action_role, record_timestamps: true) if changes.present?
@@ -74,7 +74,7 @@ class Catalyst::Role < ApplicationRecord
   end
 
   def remove_catalyst_ai_permissions
-    cm_permissions.where(ar_model_name: CATALYST_AI_MODELS).delete_all
+    ct_permissions.where(ar_model_name: CATALYST_AI_MODELS).delete_all
   end
 
   def valid_default_redirect_path

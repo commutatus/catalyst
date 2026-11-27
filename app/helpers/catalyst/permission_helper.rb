@@ -9,7 +9,7 @@ module Catalyst
       Catalyst::Authorization.find_permission(ar_model.name, action.name, scope)
     end
 
-    def cm_permission_scoped_records(model_class)
+    def ct_permission_scoped_records(model_class)
       permissions = Catalyst::Current.user_permissions
       scope_name = permissions&.find_by(ar_model_name: model_class.name, action_name: "index")&.scope_name
 

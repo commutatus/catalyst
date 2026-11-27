@@ -5,7 +5,7 @@ class CronJobWorker
 
   require "open3"
 
-  sidekiq_options queue: :cm_cron, retry: false
+  sidekiq_options queue: :ct_cron, retry: false
 
   def perform(cron_job_id)
     cron_job = Catalyst::CronJob.find(cron_job_id)
@@ -57,7 +57,7 @@ class CronJobWorker
     base_url = Rails.application.credentials[:be_url]
     return nil unless base_url.present?
 
-    "#{base_url}#{Catalyst::Engine.mount_path}/cm_cron_job_logs/#{cron_job_log.id}"
+    "#{base_url}#{Catalyst::Engine.mount_path}/ct_cron_job_logs/#{cron_job_log.id}"
   end
 
   def execute_command(command)

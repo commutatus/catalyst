@@ -18,9 +18,9 @@ module Catalyst
 
       attr_reader :issues
 
-      def initialize(cm_model, probe: true, ignore: [])
-        @cm_model = cm_model
-        @klass = cm_model.ar_model
+      def initialize(ct_model, probe: true, ignore: [])
+        @ct_model = ct_model
+        @klass = ct_model.ar_model
         @probe = probe
         @ignore = Array(ignore)
         @issues = []
@@ -31,14 +31,14 @@ module Catalyst
       private
 
       def run
-        @cm_model.available_actions.each { |action| verify_action(action) }
-        @cm_model.available_fields.each do |action_name, entities|
+        @ct_model.available_actions.each { |action| verify_action(action) }
+        @ct_model.available_fields.each do |action_name, entities|
           verify_entities(action_name.to_s, entities, class_for_action(action_name.to_s))
         end
-        Array(@cm_model.filters).each { |filter| verify_filter("filter", filter) }
-        @cm_model.sort_columns.each { |sort| verify_sort(sort) }
-        verify_named_scopes("policy_scopes", @cm_model.policy_scopes.map { |scope| scope[:scope_name] } - ["all"])
-        verify_named_scopes("default_scopes", @cm_model.default_scopes)
+        Array(@ct_model.filters).each { |filter| verify_filter("filter", filter) }
+        @ct_model.sort_columns.each { |sort| verify_sort(sort) }
+        verify_named_scopes("policy_scopes", @ct_model.policy_scopes.map { |scope| scope[:scope_name] } - ["all"])
+        verify_named_scopes("default_scopes", @ct_model.default_scopes)
         @issues.reject! { |issue| @ignore.any? { |pattern| pattern === issue.to_s } }
       end
 
@@ -59,7 +59,7 @@ module Catalyst
       def verify_tab(location, action)
         reflection = @klass.reflect_on_association(action.child_records)
         return add(location, "associated_model :#{action.child_records} is not an association of #{@klass.name}") unless reflection
-        return unless (target = association_class(location, reflection)) && action.layout_type.to_s == "cm_association_index"
+        return unless (target = association_class(location, reflection)) && action.layout_type.to_s == "ct_association_index"
         return if Catalyst::Model.find_by(name: target.name)
 
         add(location, "#{target.name} has no catalyst block, so the tab cannot list it")
@@ -74,7 +74,7 @@ module Catalyst
 
       # Columns declared inside an association tab describe the associated model, not this one.
       def class_for_action(action_name)
-        action = @cm_model.available_actions.find { |candidate| candidate.name == action_name }
+        action = @ct_model.available_actions.find { |candidate| candidate.name == action_name }
         reflection = action&.child_records.presence && @klass.reflect_on_association(action.child_records)
         return @klass unless reflection
 
@@ -288,11 +288,11 @@ module Catalyst
       end
 
       def controller_class
-        "Catalyst::#{@cm_model.constant_name}Controller".safe_constantize || Catalyst::ResourceController
+        "Catalyst::#{@ct_model.constant_name}Controller".safe_constantize || Catalyst::ResourceController
       end
 
       def add(location, message)
-        @issues << Issue.new(@cm_model.name, location, message)
+        @issues << Issue.new(@ct_model.name, location, message)
       end
     end
   end

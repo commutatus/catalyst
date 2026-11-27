@@ -28,7 +28,7 @@ module Catalyst
       def exchange_code
         grant = Catalyst::OauthGrant.find_by_code(params[:code])
         return invalid_grant("Unknown authorization code.") unless grant
-        return failure(:invalid_client, "client_id does not match the authorization code.") unless grant.cm_oauth_client.client_id == params[:client_id]
+        return failure(:invalid_client, "client_id does not match the authorization code.") unless grant.ct_oauth_client.client_id == params[:client_id]
         return invalid_grant("redirect_uri does not match the authorization request.") unless grant.redirect_uri == params[:redirect_uri]
         return invalid_grant("Authorization code has expired.") if grant.expired?
         return invalid_grant("code_verifier does not match the code_challenge.") unless grant.pkce_verified?(params[:code_verifier])
@@ -46,17 +46,17 @@ module Catalyst
       def refresh
         token = Catalyst::OauthToken.find_by_refresh_token(params[:refresh_token])
         return invalid_grant("Unknown refresh token.") unless token
-        return failure(:invalid_client, "client_id does not match the refresh token.") unless token.cm_oauth_client.client_id == params[:client_id]
+        return failure(:invalid_client, "client_id does not match the refresh token.") unless token.ct_oauth_client.client_id == params[:client_id]
         return invalid_target unless resource_allowed?(token.resource)
         return invalid_grant("Refresh token has expired.") if token.refresh_expired?
-        return revoke_for_inactive_user(token.cm_oauth_grant) unless Catalyst::Mcp::Oauth.user_can_sign_in?(token.user)
+        return revoke_for_inactive_user(token.ct_oauth_grant) unless Catalyst::Mcp::Oauth.user_can_sign_in?(token.user)
 
         unless token.revoke!
-          token.cm_oauth_grant.revoke_tokens!
+          token.ct_oauth_grant.revoke_tokens!
           return invalid_grant("Refresh token has been revoked.")
         end
 
-        success(Catalyst::OauthToken.issue!(token.cm_oauth_grant))
+        success(Catalyst::OauthToken.issue!(token.ct_oauth_grant))
       end
 
       def revoke_for_inactive_user(grant)

@@ -213,10 +213,10 @@ module Catalyst
         def save_resource
           return respond(**save_failure_formats) unless Catalyst::Authorization.save_within_scope(ar_object, scoped_records_source)
 
-          redirect_url = append_cm_bc_to_redirect_url(save_redirect_url)
+          redirect_url = append_ct_bc_to_redirect_url(save_redirect_url)
           ActiveStorage::Attachment.where(id: params["attachment_destroy_ids"], record: attachment_destruction_records).destroy_all if params["attachment_destroy_ids"].present?
           message = save_success_message
-          reload_url = append_cm_bc_to_redirect_url(ct_path(:edit, model, ar_object)) if params["commit_action"] == "save_and_continue"
+          reload_url = append_ct_bc_to_redirect_url(ct_path(:edit, model, ar_object)) if params["commit_action"] == "save_and_continue"
           respond(
             html: {redirect_to: redirect_url, allow_other_host: true, flash: {success: message}},
             json: {json: {message:, data: {id: ar_object&.id, name: record_name}, reload_url:}, status: :ok}
@@ -279,10 +279,10 @@ module Catalyst
           end
         end
 
-        def append_cm_bc_to_redirect_url(redirect_url)
-          return redirect_url if redirect_url.blank? || params[:cm_bc].blank?
+        def append_ct_bc_to_redirect_url(redirect_url)
+          return redirect_url if redirect_url.blank? || params[:ct_bc].blank?
 
-          append_cm_bc_to_url(redirect_url, normalize_cm_bc(params[:cm_bc]))
+          append_ct_bc_to_url(redirect_url, normalize_ct_bc(params[:ct_bc]))
         end
       end
     end

@@ -41,14 +41,14 @@ module Catalyst
           default_sort_hash
         end
 
-        def apply_sorts(cm_model:, records:, sort_params:, ar_object: nil)
-          visible_sorts = cm_model.sort_columns.select { |sort| sort.visible?(ar_object) }
+        def apply_sorts(ct_model:, records:, sort_params:, ar_object: nil)
+          visible_sorts = ct_model.sort_columns.select { |sort| sort.visible?(ar_object) }
           sorts = applicable_sorts(visible_sorts, sort_params)
-          sorts = applicable_sorts(visible_sorts, default_sort_params(sort_entity: cm_model)) if sorts.empty?
+          sorts = applicable_sorts(visible_sorts, default_sort_params(sort_entity: ct_model)) if sorts.empty?
 
           sorts.each do |sort, params|
             records = sort_records(
-              cm_model:,
+              ct_model:,
               records:,
               sort:,
               direction: params["dir"] || params[:dir],
@@ -72,19 +72,19 @@ module Catalyst
           sorts
         end
 
-        def sort_records(cm_model:, records:, sort:, direction:, datatype: nil)
+        def sort_records(ct_model:, records:, sort:, direction:, datatype: nil)
           direction = normalized_direction(direction)
           return records.send(sort.sort_with, direction) if sort.sort_with.present?
 
           datatype = normalized_datatype(sort.datatype || datatype)
-          jsonb_column = find_jsonb_column(cm_model, sort.column)
+          jsonb_column = find_jsonb_column(ct_model, sort.column)
           if jsonb_column.present?
             return records.order(
-              Arel.sql("CAST(#{cm_model.ar_model.table_name}.#{jsonb_column}->>'#{sort.column}' AS #{datatype}) #{direction} NULLS LAST")
+              Arel.sql("CAST(#{ct_model.ar_model.table_name}.#{jsonb_column}->>'#{sort.column}' AS #{datatype}) #{direction} NULLS LAST")
             )
           end
 
-          reflection = find_sortable_association(cm_model, sort.column)
+          reflection = find_sortable_association(ct_model, sort.column)
           if reflection.present?
             association_column = sort.column.sub("#{reflection.name}_", "")
             records = records.joins(reflection.name)
@@ -97,13 +97,13 @@ module Catalyst
             end
 
             if reflection.macro == :has_many
-              records = records.select("DISTINCT(#{cm_model.ar_model.table_name}.*), #{reflection.table_name}.#{association_column}")
+              records = records.select("DISTINCT(#{ct_model.ar_model.table_name}.*), #{reflection.table_name}.#{association_column}")
             end
 
             return records.order("#{reflection.table_name}.#{association_column} #{direction} NULLS LAST")
           end
 
-          records.order("#{cm_model.ar_model.table_name}.#{sort.column} #{direction} NULLS LAST")
+          records.order("#{ct_model.ar_model.table_name}.#{sort.column} #{direction} NULLS LAST")
         end
 
         private
@@ -118,16 +118,16 @@ module Catalyst
           VALID_DATATYPES.include?(datatype) ? datatype : "STRING"
         end
 
-        def find_jsonb_column(cm_model, column_name)
-          return unless cm_model.ar_model.column_for_attribute(column_name).present?
+        def find_jsonb_column(ct_model, column_name)
+          return unless ct_model.ar_model.column_for_attribute(column_name).present?
 
-          cm_model.ar_model.columns.find do |column|
-            column.type == :jsonb && cm_model.ar_model.store_accessor(column.name.to_sym)&.include?(column_name.to_sym)
+          ct_model.ar_model.columns.find do |column|
+            column.type == :jsonb && ct_model.ar_model.store_accessor(column.name.to_sym)&.include?(column_name.to_sym)
           end&.name
         end
 
-        def find_sortable_association(cm_model, sort_column)
-          cm_model.ar_model.reflect_on_all_associations.find do |association|
+        def find_sortable_association(ct_model, sort_column)
+          ct_model.ar_model.reflect_on_all_associations.find do |association|
             association.macro.in?(%i[belongs_to has_one has_many]) && sort_column.start_with?("#{association.name}_")
           end
         end

@@ -1,6 +1,6 @@
 module Catalyst
   module CustomHelper
-    def select_options_for_cm_role(_ = nil, _ = nil)
+    def select_options_for_ct_role(_ = nil, _ = nil)
       ::Catalyst::Role.pluck(:name, :id)
     end
 

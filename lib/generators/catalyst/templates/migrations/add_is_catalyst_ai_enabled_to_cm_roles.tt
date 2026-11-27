@@ -1,5 +1,0 @@
-class AddIsCatalystAiEnabledToCmRoles < ActiveRecord::Migration[<%= ActiveRecord::VERSION::MAJOR %>.<%= ActiveRecord::VERSION::MINOR %>]
-  def change
-    add_column :ct_roles, :is_catalyst_ai_enabled, :boolean, default: false, null: false
-  end
-end

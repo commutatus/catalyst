@@ -91,7 +91,7 @@ module Catalyst
   module Admin::BlogPost
     extend ActiveSupport::Concern
 
-    STATUS_TAG_COLOR = { draft: "cm-badge-blue", published: "cm-badge-green", archived: "cm-badge-gray" }.freeze
+    STATUS_TAG_COLOR = { draft: "ct-badge-blue", published: "ct-badge-green", archived: "ct-badge-gray" }.freeze
 
     included do
       catalyst do
@@ -106,7 +106,7 @@ module Catalyst
           filter %i[title description], :search, placeholder: "Search"
           filter :status # enum columns get a multi-select with their values automatically
           filter :blog_category_id, :single_select, helper_method: :select_options_for_blog_category
-          filter :is_featured, :single_select, helper_method: :cm_boolean_filter_options, filter_with: :featured
+          filter :is_featured, :single_select, helper_method: :ct_boolean_filter_options, filter_with: :featured
 
           # a row-level action that opens a form modal
           custom_action name: "publish", path: ":id/publish", route_type: "member", verb: :patch,
@@ -201,7 +201,7 @@ See [Select options](../fields/select-options.md).
 ### Add a status badge column
 
 ```ruby
-column :status, field_type: :badge, badge_class: { draft: "cm-badge-yellow", published: "cm-badge-green" }
+column :status, field_type: :badge, badge_class: { draft: "ct-badge-yellow", published: "ct-badge-green" }
 ```
 
 See [Status badges](../fields/status-badges.md).
@@ -248,7 +248,7 @@ Register it as `Billing::Invoice` in `config.included_models`. Everything Cataly
 | What                                  | Name                                                                                  |
 | ------------------------------------- | ------------------------------------------------------------------------------------- |
 | Admin URL                             | `/admin/billing_invoices`                                                             |
-| Route helpers                         | `cm_index_billing_invoice_path`, `cm_show_billing_invoice_path`, …                    |
+| Route helpers                         | `ct_index_billing_invoice_path`, `ct_show_billing_invoice_path`, …                    |
 | Form params                           | `billing_invoice[...]`                                                                |
 | Policy override                       | `Catalyst::BillingInvoicePolicy` in `app/policies/catalyst/billing_invoice_policy.rb` |
 | Custom views                          | `app/views/catalyst/billing_invoice/`                                                 |

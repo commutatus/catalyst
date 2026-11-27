@@ -1,7 +1,7 @@
 module Catalyst
   module Actions
     module ProgressiveFormHelpers
-      ATTACHMENT_DESTROY_IDS_KEY = "_cm_attachment_destroy_ids".freeze
+      ATTACHMENT_DESTROY_IDS_KEY = "_ct_attachment_destroy_ids".freeze
 
       def progressive_form?
         current_action&.progressive?
@@ -102,11 +102,11 @@ module Catalyst
         return respond(**progressive_save_failure_formats) unless Catalyst::Authorization.save_within_scope(ar_object, scoped_records_source)
 
         clear_progressive_state
-        redirect_url = append_cm_bc_to_redirect_url(save_redirect_url)
+        redirect_url = append_ct_bc_to_redirect_url(save_redirect_url)
         attachment_destroy_ids = (Array(params["attachment_destroy_ids"]) + progressive_attachment_destroy_ids).uniq
         ActiveStorage::Attachment.where(id: attachment_destroy_ids, record: attachment_destruction_records).destroy_all if attachment_destroy_ids.any?
         message = save_success_message
-        reload_url = append_cm_bc_to_redirect_url(ct_path(:edit, model, ar_object)) if params["commit_action"] == "save_and_continue"
+        reload_url = append_ct_bc_to_redirect_url(ct_path(:edit, model, ar_object)) if params["commit_action"] == "save_and_continue"
         respond(
           html: {redirect_to: redirect_url, allow_other_host: true, flash: {success: message}},
           json: {json: {message:, data: {id: ar_object&.id, name: record_name}, reload_url:}, status: :ok}

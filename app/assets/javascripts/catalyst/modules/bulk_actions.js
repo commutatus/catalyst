@@ -3,11 +3,11 @@ let lastCheckedCheckbox = null;
 function toggleBulkActionSection() {
   const isChecked =
     $('[data-behaviour="bulk-action-checkbox"]:checked').length > 0;
-  $('[data-section="cm-bulk-action"]').toggleClass("hidden", !isChecked);
+  $('[data-section="ct-bulk-action"]').toggleClass("hidden", !isChecked);
 }
 
 function updateSelectedCount(count) {
-  $('[data-section="cm-selected-count"]').toggleClass("hidden", count === 0);
+  $('[data-section="ct-selected-count"]').toggleClass("hidden", count === 0);
   $('[data-behaviour="selected-count-number"]').text(count);
 }
 
@@ -22,10 +22,10 @@ function setSelectedIds() {
 
   if (selectedIds.length > 0) {
     url.searchParams.set("selected_ids", selectedIds.join(","));
-    $('[data-section="cm-bulk-action"]').removeClass("hidden");
+    $('[data-section="ct-bulk-action"]').removeClass("hidden");
   } else {
     url.searchParams.delete("selected_ids");
-    $('[data-section="cm-bulk-action"]').addClass("hidden");
+    $('[data-section="ct-bulk-action"]').addClass("hidden");
   }
 
   window.history.replaceState({}, "", url.toString());
@@ -34,7 +34,7 @@ function setSelectedIds() {
 }
 
 function updateBulkActionForm(selectedIds) {
-  const bulkActionForm = '[data-section="cm-bulk-action"] form';
+  const bulkActionForm = '[data-section="ct-bulk-action"] form';
 
   $(bulkActionForm).each(function () {
     let input = $(this).find('[name="selected_ids"]');
@@ -81,7 +81,7 @@ export function checkSelectedIds() {
 
 $(document).on("turbo:load", () => {
   lastCheckedCheckbox = null;
-  if ($("div.cm-index-page").length > 0) return checkSelectedIds();
+  if ($("div.ct-index-page").length > 0) return checkSelectedIds();
 });
 
 $(document).on(

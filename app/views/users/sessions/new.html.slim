@@ -1,14 +1,14 @@
 - is_password_based = Catalyst.config.auth_method == :password
 - is_phone_or_email = Catalyst.config.otp_delivery_channel == :phone_or_email
-- auth_opts = Catalyst::ViewHelpers::CM_AUTH_IDENTIFIER_OPTIONS[Catalyst.config.otp_delivery_channel] || Catalyst::ViewHelpers::CM_AUTH_IDENTIFIER_OPTIONS[:email]
+- auth_opts = Catalyst::ViewHelpers::CT_AUTH_IDENTIFIER_OPTIONS[Catalyst.config.otp_delivery_channel] || Catalyst::ViewHelpers::CT_AUTH_IDENTIFIER_OPTIONS[:email]
 - identifier_field_type = Catalyst.config.otp_delivery_channel == :phone ? 'phone' : 'email'
 - if is_phone_or_email
   - sub_heading_text = is_password_based ? 'Enter your mobile number to get started' : "Enter your mobile number to continue. You'll receive an OTP to log in."
 - else
   - sub_heading_text = is_password_based ? "#{auth_opts[:placeholder]} to get started" : "#{auth_opts[:placeholder]} to continue. You'll receive an OTP to log in."
 
-.catalyst.auth-wrapper#authWrapper class="#{cm_auth_layout_class}" style="#{cm_auth_style_for('background_image')}"
-  .auth-image-side style="#{cm_auth_style_for('split_screen')}"
+.catalyst.auth-wrapper#authWrapper class="#{ct_auth_layout_class}" style="#{ct_auth_style_for('background_image')}"
+  .auth-image-side style="#{ct_auth_style_for('split_screen')}"
   .auth-content-side
     .auth-card
       .auth-card__header

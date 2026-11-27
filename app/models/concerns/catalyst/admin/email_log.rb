@@ -3,21 +3,21 @@ module Catalyst
     extend ActiveSupport::Concern
 
     OVERALL_STATUS_TAG_COLOR = {
-      processing: "cm-badge-blue",
-      success: "cm-badge-green",
-      failed: "cm-badge-red",
-      partial_success: "cm-badge-orange"
+      processing: "ct-badge-blue",
+      success: "ct-badge-green",
+      failed: "ct-badge-red",
+      partial_success: "ct-badge-orange"
     }.freeze
 
     RECIPIENT_STATUS_TAG_COLOR = {
-      processed: "cm-badge-yellow",
-      delivered: "cm-badge-green",
-      opened: "cm-badge-blue",
-      clicked: "cm-badge-purple",
-      failed: "cm-badge-red",
-      hard_bounce: "cm-badge-red",
-      inactive_recipient: "cm-badge-red",
-      undeliverable: "cm-badge-red"
+      processed: "ct-badge-yellow",
+      delivered: "ct-badge-green",
+      opened: "ct-badge-blue",
+      clicked: "ct-badge-purple",
+      failed: "ct-badge-red",
+      hard_bounce: "ct-badge-red",
+      inactive_recipient: "ct-badge-red",
+      undeliverable: "ct-badge-red"
     }.freeze
 
     included do
@@ -34,12 +34,12 @@ module Catalyst
           filter :status, :multi_select, placeholder: "Status"
           filter :created_at, :date, placeholder: "Created At"
           filter :module_name, :multi_select, placeholder: "Module", display_name: "Module",
-            helper_method: :cm_email_log_module_options
+            helper_method: :ct_email_log_module_options
           filter :triggered_by_type, :multi_select, placeholder: "Triggered By", display_name: "Triggered By"
           filter :from_email, :multi_select, placeholder: "Sender", display_name: "Sender",
-            helper_method: :cm_email_log_sender_options
+            helper_method: :ct_email_log_sender_options
           filter :to, :multi_select, filter_with: :filter_by_to_email, placeholder: "Recipient Email", display_name: "Recipient Email",
-            helper_method: :cm_email_log_recipient_options
+            helper_method: :ct_email_log_recipient_options
 
           column :id
           column :message_id_display, header: "Message ID", copyable: true
@@ -47,14 +47,14 @@ module Catalyst
           column :to, header: "Recipient"
           column :status, field_type: :badge, badge_class: OVERALL_STATUS_TAG_COLOR
           column :created_at, field_type: :datetime, format: "%I:%M:%S %p, %d %b, %Y"
-          column :module_name, field_type: :custom, helper_method: :cm_email_log_module_name_display, header: "Module"
-          column :record_url, field_type: :custom, helper_method: :cm_email_log_record_display, header: "Record"
+          column :module_name, field_type: :custom, helper_method: :ct_email_log_module_name_display, header: "Module"
+          column :record_url, field_type: :custom, helper_method: :ct_email_log_record_display, header: "Record"
           column :from_email, header: "Sender", copyable: true
           column :triggered_by_type_display, header: "Triggered By"
           column :failure_reason
         end
 
-        show page_title: :cm_display_name do
+        show page_title: :ct_display_name do
           tab :profile, "" do
             show_section "General Information" do
               field :id
@@ -63,7 +63,7 @@ module Catalyst
               field :status, field_type: :badge, badge_class: OVERALL_STATUS_TAG_COLOR
               field :created_at, field_type: :datetime, format: "%I:%M:%S %p, %d %b, %Y"
               field :module_name, label: "Module", display_if: ->(record) { record.module_name.present? }
-              field :record_url, field_type: :link, label: "Record", link_text: :cm_email_log_record_link_text, display_if: lambda { |record|
+              field :record_url, field_type: :link, label: "Record", link_text: :ct_email_log_record_link_text, display_if: lambda { |record|
                 record.record_url.present?
               }
               field :triggered_by_type_display, label: "Triggered By"
@@ -121,8 +121,8 @@ module Catalyst
           end
         end
 
-        tab :events, "cm_webhook_events", associated_model: :cm_webhook_events,
-          layout_type: "cm_association_index",
+        tab :events, "ct_webhook_events", associated_model: :ct_webhook_events,
+          layout_type: "ct_association_index",
           eager_load_associations: [:recipient] do
           column :id
           column :recipient, header: "Recipient", field_type: :custom, helper_method: :format_event_recipient

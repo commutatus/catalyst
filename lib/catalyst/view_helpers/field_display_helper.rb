@@ -113,7 +113,7 @@ module Catalyst
               end
             else
               image_tag(Catalyst::FILE_NOT_AVAILABLE_IMAGE_PATH, height: field.height,
-                width: field.width, class: "cm-file-placeholder")
+                width: field.width, class: "ct-file-placeholder")
             end
           end
         when :association
@@ -129,8 +129,8 @@ module Catalyst
           end
 
           display_text = associated_record.send(field_name)
-          cm_model = Catalyst::Model.find_by(name: associated_record.class.name)
-          return display_text unless is_show_action_available(cm_model, associated_record)
+          ct_model = Catalyst::Model.find_by(name: associated_record.class.name)
+          return display_text unless is_show_action_available(ct_model, associated_record)
 
           link_to(display_text,
             ct_path(:show, association_name, associated_record),
@@ -161,7 +161,7 @@ module Catalyst
         end
       end
 
-      def cm_info_tooltip(helper_text)
+      def ct_info_tooltip(helper_text)
         return unless helper_text.present?
 
         render Catalyst::UI::InfoTooltip::Component.new(text: helper_text)
@@ -285,7 +285,7 @@ module Catalyst
       end
 
       def create_alerts(alerts, ar_object, alert_class: nil)
-        content_tag(:div, class: "cm-alert #{alert_class}") do
+        content_tag(:div, class: "ct-alert #{alert_class}") do
           safe_join(alerts.map { |alert| create_alert(alert, ar_object) })
         end
       end
@@ -330,7 +330,7 @@ module Catalyst
             height: field.height, width: field.width, class: "rounded #{custom_class}")
         else
           image_tag(Catalyst::FILE_NOT_AVAILABLE_IMAGE_PATH,
-            height: field.height, width: field.width, class: "rounded cm-file-placeholder #{custom_class}")
+            height: field.height, width: field.width, class: "rounded ct-file-placeholder #{custom_class}")
         end
         if for_card_index
           image_content

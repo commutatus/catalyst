@@ -24,7 +24,7 @@ module Catalyst
           end
         end
 
-        def helper_method = request.headers["X-CM-Helper-Method"]
+        def helper_method = request.headers["X-CT-Helper-Method"]
 
         def parent_field = params[:parent_field]
 

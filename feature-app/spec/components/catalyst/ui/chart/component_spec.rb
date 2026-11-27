@@ -6,21 +6,21 @@ RSpec.describe Catalyst::UI::Chart::Component do
   it "hands the option to the chart controller as JSON" do
     render_inline(described_class.new(option:))
 
-    chart = page.find(".cm-chart__canvas[data-controller='chart']")
+    chart = page.find(".ct-chart__canvas[data-controller='chart']")
     expect(JSON.parse(chart["data-chart-option-value"])).to eq("series" => [{"type" => "line", "data" => [1, 2]}])
   end
 
   it "sizes the chart, defaulting to full width and 450px" do
     render_inline(described_class.new(option:))
-    expect(page.find(".cm-chart__canvas")["style"]).to eq("width: 100%; height: 450px")
+    expect(page.find(".ct-chart__canvas")["style"]).to eq("width: 100%; height: 450px")
 
     render_inline(described_class.new(option:, height: "200px", width: "50%"))
-    expect(page.find(".cm-chart__canvas")["style"]).to eq("width: 50%; height: 200px")
+    expect(page.find(".ct-chart__canvas")["style"]).to eq("width: 50%; height: 200px")
   end
 
   it "uses the Catalyst theme unless another is named" do
     render_inline(described_class.new(option:))
-    chart = page.find(".cm-chart__canvas[data-chart-theme-value='catalyst']")
+    chart = page.find(".ct-chart__canvas[data-chart-theme-value='catalyst']")
     expect(JSON.parse(chart["data-chart-theme-definition-value"])["color"].first).to eq("#6554e0")
   end
 
@@ -33,7 +33,7 @@ RSpec.describe Catalyst::UI::Chart::Component do
 
   it "sends the unit for tooltips only when one is given" do
     render_inline(described_class.new(option:, unit: "%"))
-    expect(page).to have_css(".cm-chart__canvas[data-chart-unit-value='%']")
+    expect(page).to have_css(".ct-chart__canvas[data-chart-unit-value='%']")
 
     render_inline(described_class.new(option:))
     expect(page).to have_no_css("[data-chart-unit-value]")

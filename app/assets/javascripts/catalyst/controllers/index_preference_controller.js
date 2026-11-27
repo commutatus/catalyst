@@ -9,7 +9,7 @@ import {
   VIEW_CHANGED_EVENT,
 } from "catalyst/utils/view_state";
 
-const ITEM_SELECTOR = "[data-section='cm-index-preference-item']";
+const ITEM_SELECTOR = "[data-section='ct-index-preference-item']";
 const CHECKBOX_SELECTOR = '[data-behaviour="manage-column-checkbox"]';
 
 export default class extends Controller {
@@ -18,7 +18,7 @@ export default class extends Controller {
 
     if (this.element.id === "columnActionModal") {
       this.connectModal();
-    } else if (this.element.querySelector('[data-behaviour="cm-per-page"]')) {
+    } else if (this.element.querySelector('[data-behaviour="ct-per-page"]')) {
       this.connectPerPage();
     }
   }
@@ -72,7 +72,7 @@ export default class extends Controller {
   connectPerPage() {
     this.perPageHandler = (event) => this.updatePerPage(event);
     this.perPageLinks = this.element.querySelectorAll(
-      '[data-behaviour="cm-per-page"]',
+      '[data-behaviour="ct-per-page"]',
     );
     this.perPageLinks.forEach((link) => {
       link.addEventListener("click", this.perPageHandler);
@@ -263,7 +263,7 @@ export default class extends Controller {
     const { perPage } = getViewState(this.storageKey);
     const url = new URL(window.location.href);
     const activePerPage = document.querySelector(
-      '[data-behaviour="cm-per-page"].active',
+      '[data-behaviour="ct-per-page"].active',
     )?.dataset.perPage;
 
     if (
@@ -285,7 +285,7 @@ export default class extends Controller {
 
     items.forEach((item) => {
       const name = item
-        .querySelector("[data-section='cm-index-preference-item-name']")
+        .querySelector("[data-section='ct-index-preference-item-name']")
         .textContent.toLowerCase();
       item.style.display =
         name.includes(searchText) || searchText === "" ? "" : "none";

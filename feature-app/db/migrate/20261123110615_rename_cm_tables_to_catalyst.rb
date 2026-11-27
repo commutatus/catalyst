@@ -1,11 +1,17 @@
 class RenameCmTablesToCatalyst < ActiveRecord::Migration[8.0]
-  COLUMNS = {
-    ct_permissions: {cm_role_id: :ct_role_id},
-    ct_roles_user_groups: {cm_role_id: :ct_role_id},
-    ct_support_ticket_employees: {cm_support_ticket_id: :ct_support_ticket_id},
-    ct_oauth_grants: {cm_oauth_client_id: :ct_oauth_client_id},
-    ct_oauth_tokens: {cm_oauth_client_id: :ct_oauth_client_id, cm_oauth_grant_id: :ct_oauth_grant_id}
+  COLUMN_RENAMES = {
+    cm_role_id: :ct_role_id,
+    cm_support_ticket_id: :ct_support_ticket_id,
+    cm_oauth_client_id: :ct_oauth_client_id,
+    cm_oauth_grant_id: :ct_oauth_grant_id,
+    cm_bridge_ticket_id: :ct_bridge_ticket_id,
+    cm_service: :ct_service,
+    cm_admin_version: :catalyst_version,
+    cm_admin_installation_id: :catalyst_installation_id
   }.freeze
+
+  # Bridge-side ids grow past integer range, so upgrading apps get them widened.
+  TICKET_ID_COLUMNS = %i[ct_bridge_ticket_id platform_ticket_id catalyst_installation_id].freeze
 
   # The renames are written out one per line so `rails catalyst:install_migrations` can tell whether
   # this migration is still pending.
@@ -29,12 +35,11 @@ class RenameCmTablesToCatalyst < ActiveRecord::Migration[8.0]
     rename_table :cm_user_mentions, :ct_user_mentions if rename?(:cm_user_mentions, :ct_user_mentions)
     rename_table :cm_webhook_events, :ct_webhook_events if rename?(:cm_webhook_events, :ct_webhook_events)
 
-    COLUMNS.each do |table, columns|
-      columns.each do |old_column, new_column|
-        rename_column table, old_column, new_column if rename_column?(table, old_column, new_column)
-      end
+    connection.tables.each do |table|
+      rename_columns(table)
+      rename_indexes(table)
     end
-    renamed_tables.each_value { |table| rename_indexes(table) }
+    change_ticket_id_column_types(:bigint)
     backfill_class_names
     create_compatibility_views
   end
@@ -42,10 +47,10 @@ class RenameCmTablesToCatalyst < ActiveRecord::Migration[8.0]
   def down
     drop_compatibility_views
     restore_class_names
-    COLUMNS.each do |table, columns|
-      columns.each do |old_column, new_column|
-        rename_column table, new_column, old_column if rename_column?(table, new_column, old_column)
-      end
+    change_ticket_id_column_types(:integer)
+    connection.tables.each do |table|
+      rename_columns(table, direction: :down)
+      rename_indexes(table, direction: :down)
     end
     renamed_tables.each { |old_table, new_table| rename_table new_table, old_table if rename?(new_table, old_table) }
   end
@@ -72,19 +77,49 @@ class RenameCmTablesToCatalyst < ActiveRecord::Migration[8.0]
     table_exists?(table) && column_exists?(table, old_column) && !column_exists?(table, new_column)
   end
 
+  def rename_columns(table, direction: :up)
+    renames = (direction == :up) ? COLUMN_RENAMES : COLUMN_RENAMES.invert
+    renames.each do |old_column, new_column|
+      rename_column table, old_column, new_column if rename_column?(table, old_column, new_column)
+    end
+  end
+
+  # Runs while the table and columns still carry their ct_ names in both directions, and
+  # outside the compatibility views' lifetime: Postgres rejects ALTER TYPE on columns a view uses.
+  # sql_type, not column_exists?'s type check: Postgres reports both int4 and int8 as :integer.
+  def change_ticket_id_column_types(type)
+    return unless table_exists?(:ct_support_tickets)
+
+    TICKET_ID_COLUMNS.each do |column|
+      column_type = columns(:ct_support_tickets).find { |c| c.name == column.to_s }
+      next if column_type.nil? || column_type.sql_type == type.to_s
+
+      change_column :ct_support_tickets, column, type
+    end
+  end
+
   # rename_table only renames indexes with Rails' default names; custom ones such as
   # index_cm_permissions_on_model_action_role keep the old table name otherwise.
-  def rename_indexes(table)
+  def rename_indexes(table, direction: :up)
     return unless table_exists?(table)
 
     connection.indexes(table).each do |index|
-      new_name = index_name_renames.reduce(index.name) { |name, (old, new)| name.gsub(/(?<![a-z])#{old}(?![a-z])/, new) }
+      new_name = index_name_renames(direction:).reduce(index.name) { |name, (old, new)| name.gsub(/(?<![a-z])#{old}(?![a-z])/, new) }
+      new_name = shortened_index_name(new_name, index.columns) if new_name.bytesize > connection.max_index_name_size
       rename_index table, index.name, new_name if new_name != index.name && !connection.index_name_exists?(table, new_name)
     end
   end
 
-  def index_name_renames
-    (renamed_tables.to_a + COLUMNS.values.flat_map(&:to_a)).map { |old, new| [old.to_s, new.to_s] }.uniq.sort_by { |old, _| -old.length }
+  def shortened_index_name(name, columns)
+    hashed_identifier = "_#{OpenSSL::Digest::SHA256.hexdigest(name).first(10)}"
+    short_limit = connection.max_index_name_size - hashed_identifier.bytesize
+    "idx_on_#{Array(columns).join("_")}".truncate_bytes(short_limit, omission: nil) + hashed_identifier
+  end
+
+  def index_name_renames(direction: :up)
+    renames = renamed_tables.to_a + COLUMN_RENAMES.to_a
+    renames = renames.map(&:reverse) if direction == :down
+    renames.map { |old, new| [old.to_s, new.to_s] }.uniq.sort_by { |old, _| -old.length }
   end
 
   # Host apps keep this file after the engine removes Catalyst::Upgrade, so its constants are

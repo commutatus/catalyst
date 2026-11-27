@@ -12,7 +12,7 @@ const FILTER_INPUT_SELECTOR = '[data-filter-target="filterInput"]';
 const FILTER_FIELD_SELECTOR = '[data-filter-target="filter"]';
 const SELECT_OPTION_SELECTOR = ".menu-item[data-bs-value]";
 const DATEPICKER_INPUT_SELECTOR = '[data-datepicker-target="input"]';
-const SELECT_ALL_VALUE = "cm_select_all";
+const SELECT_ALL_VALUE = "ct_select_all";
 const UNSAFE_PARAM_KEYS = ["__proto__", "constructor", "prototype"];
 
 function hasValue(value) {
@@ -135,7 +135,7 @@ export function serializeParams(params) {
 }
 
 function filterFrameName() {
-  if (document.querySelector(".cm-dashboard-page")) return "dashboard_records";
+  if (document.querySelector(".ct-dashboard-page")) return "dashboard_records";
   if (document.querySelector("turbo-frame#associated_records")) {
     return "associated_records";
   }
@@ -401,7 +401,7 @@ export default class extends Controller {
     const toggle = this.hasFiltersToggleTarget
       ? this.filtersToggleTarget
       : this.element.querySelector(
-          ':scope > .cm-filters-v2__inner > button[data-bs-toggle="menu"]',
+          ':scope > .ct-filters-v2__inner > button[data-bs-toggle="menu"]',
         );
     if (!toggle) return;
 

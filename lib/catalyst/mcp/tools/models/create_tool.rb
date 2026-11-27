@@ -8,14 +8,14 @@ module Catalyst
           class << self
             attr_accessor :form_input
 
-            def available_for?(cm_model)
-              ::Catalyst::Models::Action.find_by(cm_model, name: "create").present? &&
-                FormInput.for_new_action(cm_model).any_input?
+            def available_for?(ct_model)
+              ::Catalyst::Models::Action.find_by(ct_model, name: "create").present? &&
+                FormInput.for_new_action(ct_model).any_input?
             end
 
             def configure(tool)
-              tool.form_input = FormInput.for_new_action(tool.cm_model)
-              tool.description tool_description(tool.cm_model)
+              tool.form_input = FormInput.for_new_action(tool.ct_model)
+              tool.description tool_description(tool.ct_model)
               tool.input_schema tool.form_input.schema
               tool.annotations WRITE_ONLY_ANNOTATIONS
             end
@@ -30,7 +30,7 @@ module Catalyst
               scope = Catalyst::Authorization.policy_scope(model.name, :create, missing: :none)
               raise ActiveRecord::RecordInvalid, record unless Catalyst::Authorization.save_within_scope(record, scope)
 
-              RecordSerializer.show(record, cm_model)
+              RecordSerializer.show(record, ct_model)
             end
 
             private
@@ -51,11 +51,11 @@ module Catalyst
               end
             end
 
-            def tool_description(cm_model)
-              "Create a #{cm_model.name} using the fields of its Catalyst form. " \
+            def tool_description(ct_model)
+              "Create a #{ct_model.name} using the fields of its Catalyst form. " \
                 "For fields with x-helper-method, call fetch_options first to get valid values. " \
                 "Values outside a select field's options are rejected. " \
-                "#{cm_model.name} is defined as #{cm_model.description}"
+                "#{ct_model.name} is defined as #{ct_model.description}"
             end
           end
         end

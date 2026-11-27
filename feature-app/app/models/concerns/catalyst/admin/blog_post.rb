@@ -2,7 +2,7 @@ module Catalyst
   module Admin::BlogPost
     extend ActiveSupport::Concern
 
-    STATUS_TAG_COLOR = {draft: "cm-badge-blue", published: "cm-badge-green", archived: "cm-badge-gray"}.freeze
+    STATUS_TAG_COLOR = {draft: "ct-badge-blue", published: "ct-badge-green", archived: "ct-badge-gray"}.freeze
 
     included do
       catalyst do
@@ -14,7 +14,7 @@ module Catalyst
           filter %i[title description], :search, placeholder: "Search"
           filter :status, :multi_select, helper_method: :select_options_for_blog_post_status, placeholder: "Status"
           filter :blog_category_id, :single_select, helper_method: :select_options_for_blog_category, placeholder: "Blog Category"
-          filter :is_featured, :single_select, helper_method: :cm_boolean_filter_options, filter_with: :featured_filter
+          filter :is_featured, :single_select, helper_method: :ct_boolean_filter_options, filter_with: :featured_filter
 
           custom_action name: "publish", path: ":id/publish", icon_name: "fa fa-check",
             route_type: "member", verb: :patch, display_type: :form_modal,

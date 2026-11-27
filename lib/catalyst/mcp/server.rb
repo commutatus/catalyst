@@ -54,7 +54,7 @@ module Catalyst
           duplicates = tools.group_by(&:tool_name).select { |_name, group| group.size > 1 }
           return if duplicates.empty?
 
-          details = duplicates.map { |name, group| "#{name} (#{group.map { |tool| tool.try(:cm_model)&.name || tool.name }.join(", ")})" }
+          details = duplicates.map { |name, group| "#{name} (#{group.map { |tool| tool.try(:ct_model)&.name || tool.name }.join(", ")})" }
           raise Catalyst::Error, "MCP tool names must be unique: #{details.join("; ")}. Shorten or rename the models."
         end
 

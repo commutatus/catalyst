@@ -29,9 +29,9 @@ module Catalyst
       # Signs in the given user, or a new one. Without a role, the new user's role has every permission the
       # permissions screen could grant (all actions, `all` scope); `display_if` and `override_policy` still apply.
       def catalyst_sign_in(user = nil, role: nil)
-        user ||= Catalyst::Testing.create_user(cm_role: role || Catalyst::Testing.full_access_role)
-        if role && user.cm_role != role
-          user.cm_role = role
+        user ||= Catalyst::Testing.create_user(ct_role: role || Catalyst::Testing.full_access_role)
+        if role && user.ct_role != role
+          user.ct_role = role
           # Only the role changes here, so the host app's other validations (a password still in memory, say) must not get in the way.
           user.save!(validate: false)
         end
@@ -71,24 +71,24 @@ module Catalyst
       def catalyst_open(target, action_name)
         action_request = ActionRequest.custom(target, action_name)
         if action_request.form_page?
-          catalyst_request(:get, Paths.action(action_request.cm_model, action_request.action, action_request.record))
+          catalyst_request(:get, Paths.action(action_request.ct_model, action_request.action, action_request.record))
         else
           catalyst_request(:get, action_request.modal_path, headers: TURBO_STREAM_HEADERS)
         end
-        ActionModal.new(action_request.cm_model, action_request.action, response)
+        ActionModal.new(action_request.ct_model, action_request.action, response)
       end
 
       # The names of the edit, destroy and custom actions the index row and the show page offer for a record.
       def catalyst_offered_actions(record, as: nil)
         catalyst_sign_in(as) if as
-        cm_model = Dsl.model(record)
-        catalyst_request(:get, Paths.row_actions(cm_model, record), headers: TURBO_STREAM_HEADERS)
+        ct_model = Dsl.model(record)
+        catalyst_request(:get, Paths.row_actions(ct_model, record), headers: TURBO_STREAM_HEADERS)
         bodies = [response.successful? ? response.body : ""]
-        if (show = cm_model.find_action("show"))
-          catalyst_request(:get, Paths.action(cm_model, show, record))
+        if (show = ct_model.find_action("show"))
+          catalyst_request(:get, Paths.action(ct_model, show, record))
           bodies << (response.successful? ? response.body : "")
         end
-        OfferedActions.new(cm_model, record, bodies).names
+        OfferedActions.new(ct_model, record, bodies).names
       rescue ActiveRecord::RecordNotFound
         []
       end
@@ -108,52 +108,52 @@ module Catalyst
         :not_found
       end
 
-      # Submits the new form with these attributes, named as the form fields in cm_new.
+      # Submits the new form with these attributes, named as the form fields in ct_new.
       def catalyst_create(model, attributes = {})
         form = FormRequest.new(model, :new, attributes)
-        klass = form.cm_model.ar_model
+        klass = form.ct_model.ar_model
         known_ids = klass.unscoped.ids
         catalyst_request(form.verb, form.path, params: form.params)
         created_id = (klass.unscoped.ids - known_ids).first
-        FormResult.new(form.cm_model, form.submit_action, response, created_id && klass.unscoped.find(created_id))
+        FormResult.new(form.ct_model, form.submit_action, response, created_id && klass.unscoped.find(created_id))
       end
 
-      # Submits the record's edit form with these attributes, named as the form fields in cm_edit.
+      # Submits the record's edit form with these attributes, named as the form fields in ct_edit.
       def catalyst_update(record, attributes = {})
         form = FormRequest.new(record, :edit, attributes)
         catalyst_request(form.verb, form.path, params: form.params)
-        FormResult.new(form.cm_model, form.submit_action, response, record.class.unscoped.find_by(id: record.id))
+        FormResult.new(form.ct_model, form.submit_action, response, record.class.unscoped.find_by(id: record.id))
       end
 
       # Opens the new form of a model or the edit form of a record, to check which fields it renders.
       # params: are query params, such as the associated_id and associated_class of a form opened from a tab.
       def catalyst_form(target, action_name = nil, as: nil, params: {})
         catalyst_sign_in(as) if as
-        cm_model = Dsl.model(target)
-        action = Dsl.action(cm_model, action_name || (target.is_a?(ActiveRecord::Base) ? :edit : :new))
+        ct_model = Dsl.model(target)
+        action = Dsl.action(ct_model, action_name || (target.is_a?(ActiveRecord::Base) ? :edit : :new))
         unless %w[new edit].include?(action.name)
           raise ArgumentError, "catalyst_form opens the new and edit forms; use catalyst_open for the form of action :#{action.name}"
         end
 
-        catalyst_request(:get, Paths.action(cm_model, action, target.is_a?(ActiveRecord::Base) ? target : nil), params:)
-        FormPage.new(cm_model, action, response)
+        catalyst_request(:get, Paths.action(ct_model, action, target.is_a?(ActiveRecord::Base) ? target : nil), params:)
+        FormPage.new(ct_model, action, response)
       end
 
       # Opens a record's show page, or one of its tabs, as the signed-in user or the user given in as:.
       def catalyst_show(record, tab: nil, as: nil)
         catalyst_sign_in(as) if as
-        cm_model = Dsl.model(record)
-        page = ShowPage.new(cm_model, record, nil)
-        tab_action = cm_model.find_action(page.declared_tab!(tab)) if tab && tab.to_s != "show"
-        catalyst_request(:get, Paths.action(cm_model, tab_action || Dsl.action(cm_model, :show), record))
+        ct_model = Dsl.model(record)
+        page = ShowPage.new(ct_model, record, nil)
+        tab_action = ct_model.find_action(page.declared_tab!(tab)) if tab && tab.to_s != "show"
+        catalyst_request(:get, Paths.action(ct_model, tab_action || Dsl.action(ct_model, :show), record))
         # A tab whose associated index has default filters redirects to itself with the filters in the URL.
         2.times { follow_redirect! if response.redirect? && response.location.exclude?(Paths.access_denied) }
-        ShowPage.new(cm_model, record, response, tab_action:)
+        ShowPage.new(ct_model, record, response, tab_action:)
       end
 
       def catalyst_path(model, action_name, record = nil)
-        cm_model = Dsl.model(model)
-        Paths.action(cm_model, Dsl.action(cm_model, action_name), record)
+        ct_model = Dsl.model(model)
+        Paths.action(ct_model, Dsl.action(ct_model, action_name), record)
       end
 
       private
@@ -162,7 +162,7 @@ module Catalyst
         events = []
         subscriber = ActiveSupport::Notifications.subscribe(Catalyst::ACTION_NOTIFICATION) { |*, payload| events << payload }
         catalyst_request(action_request.verb, action_request.path, params: action_request.params, headers: action_request.headers)
-        ActionResult.new(action_request.cm_model, action_request.action, events.last, response)
+        ActionResult.new(action_request.ct_model, action_request.action, events.last, response)
       ensure
         ActiveSupport::Notifications.unsubscribe(subscriber)
       end

@@ -125,7 +125,8 @@ module Catalyst
         old_name, new_name = Names::MODELS.find { |_old, new| target == "app/models/#{new.underscore}.rb" }
         return content if old_name.nil? || new_name == "Catalyst::Current" || content.include?("self.table_name")
 
-        content.sub(/^class #{Regexp.escape(new_name)} < .*\n/) { |line| "#{line}  self.table_name = \"#{old_name.tableize}\"\n\n" }
+        table_name = Names::TABLES.fetch(old_name.tableize, old_name.tableize)
+        content.sub(/^class #{Regexp.escape(new_name)} < .*\n/) { |line| "#{line}  self.table_name = \"#{table_name}\"\n\n" }
       end
 
       def text?(path) = TEXT_EXTENSIONS.include?(File.extname(path))
@@ -215,7 +216,7 @@ module Catalyst
         CHECKED_ONLY.flat_map { |entry| expand(entry) }.select { |path| root.join(path).file? }.flat_map do |path|
           content = read(path)
           matches(path, content, /\bcm_admin:[a-z_]+/, "runs a cm_admin: rake task; rename it to catalyst:") +
-            matches(path, content, /\bgem\s+["']Catalyst["']/, "still installs Catalyst; switch to gem \"catalyst\" in a source block") +
+            matches(path, content, /\bgem\s+["']cm[-_]admin["']/, "still installs cm-admin; switch to gem \"catalyst\" in a source block") +
             auth_copy_matches(path, content)
         rescue ArgumentError
           []

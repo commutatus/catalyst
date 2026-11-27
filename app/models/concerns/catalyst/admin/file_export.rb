@@ -2,8 +2,8 @@ module Catalyst
   module Admin::FileExport
     extend ActiveSupport::Concern
 
-    STATUS_TAG_COLOR = {queued: "cm-badge-blue", in_progress: "cm-badge-yellow", success: "cm-badge-green", failed: "cm-badge-red",
-                        partial_success: "cm-badge-orange"}.freeze
+    STATUS_TAG_COLOR = {queued: "ct-badge-blue", in_progress: "ct-badge-yellow", success: "ct-badge-green", failed: "ct-badge-red",
+                        partial_success: "ct-badge-orange"}.freeze
 
     included do
       catalyst do

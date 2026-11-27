@@ -1,11 +1,7 @@
 class Catalyst::Permission < ApplicationRecord
   self.table_name = "ct_permissions"
-  attribute :ar_model_name, Catalyst::LegacyNames::Type.new
-  # Host code queries permissions by cm_role_id, a name it shares with users.cm_role_id, so it can't be
-  # rewritten by catalyst:upgrade.
-  alias_attribute :cm_role_id, :ct_role_id
-
-  belongs_to :cm_role, touch: true, class_name: "Catalyst::Role", foreign_key: :ct_role_id
+  attribute :ar_model_name, Catalyst::Upgrade::LegacyNames::Type.new
+  belongs_to :ct_role, touch: true, class_name: "Catalyst::Role", foreign_key: :ct_role_id
 
   after_save :sync_hidden_permission
   after_destroy :destroy_hidden_permission

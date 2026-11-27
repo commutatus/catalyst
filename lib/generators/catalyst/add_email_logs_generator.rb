@@ -7,7 +7,7 @@ module Catalyst
 
       def add_email_logs
         timestamp = Time.now.strftime("%Y%m%d%H%M%S")
-        template "migrations/create_cm_email_logs.tt", "db/migrate/#{timestamp}_create_cm_email_logs.rb"
+        template "migrations/create_ct_email_logs.tt", "db/migrate/#{timestamp}_create_ct_email_logs.rb"
 
         say "\n✅ Email Logs setup complete!"
         say "⚙️  Run `rails db:migrate` to create the ct_email_logs table.\n"

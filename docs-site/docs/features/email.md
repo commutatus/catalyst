@@ -15,7 +15,7 @@ sidebar_position: 5
 Catalyst.send_email(
   to: ["anbu@commutatus.com"],
   subject: "[DMSv2] New Prospect Created!",
-  partial_file_path: "/cm_admin/mailers/prospect_admin_notification",
+  partial_file_path: "/catalyst/mailers/prospect_admin_notification",
   partial_locals: { user: User.last }
 )
 ```
@@ -63,7 +63,7 @@ Every email sent through `Catalyst.send_email` is then logged in `ct_email_logs`
 Catalyst.send_email(
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
-  partial_file_path: '/cm_admin/mailers/prospect_admin_notification',
+  partial_file_path: '/catalyst/mailers/prospect_admin_notification',
   partial_locals: { user: User.last }
 )
 ```
@@ -88,7 +88,7 @@ Catalyst.send_email(
   from: 'info@commutatus.com',
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
-  partial_file_path: '/cm_admin/mailers/prospect_admin_notification',
+  partial_file_path: '/catalyst/mailers/prospect_admin_notification',
   partial_locals: { user: User.last }
 )
 ```
@@ -99,7 +99,7 @@ Catalyst.send_email(
 Catalyst.send_email(
   to: ['info@commutatus.com'],
   subject: "New User Created!",
-  partial_file_path: '/cm_admin/mailers/user_admin_notification',
+  partial_file_path: '/catalyst/mailers/user_admin_notification',
   partial_locals: { user: User.last },
   button_text: 'View user',
   button_link: 'http://domain.com/user/1'

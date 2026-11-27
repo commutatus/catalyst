@@ -3,10 +3,10 @@ module Catalyst
     extend ActiveSupport::Concern
 
     STATUS_TAG_COLOR = {
-      created: "cm-badge-gray",
-      received: "cm-badge-blue",
-      processed: "cm-badge-green",
-      failed: "cm-badge-red"
+      created: "ct-badge-gray",
+      received: "ct-badge-blue",
+      processed: "ct-badge-green",
+      failed: "ct-badge-red"
     }.freeze
 
     included do
@@ -20,10 +20,10 @@ module Catalyst
             placeholder: "Search by ID, UUID, Event Type, Event ID, Error"
           filter :status, :multi_select, placeholder: "Status"
           filter :service, :multi_select, placeholder: "Service", display_name: "Service",
-            helper_method: :cm_webhook_event_service_options,
+            helper_method: :ct_webhook_event_service_options,
             filter_with: :for_service
           filter :event_type, :multi_select, placeholder: "Event Type", display_name: "Event Type",
-            helper_method: :cm_webhook_event_type_options
+            helper_method: :ct_webhook_event_type_options
           filter :created_at, :date, placeholder: "Created At"
 
           column :id

@@ -8,14 +8,14 @@ module Catalyst
           class << self
             attr_accessor :form_input
 
-            def available_for?(cm_model)
-              ::Catalyst::Models::Action.find_by(cm_model, name: "update").present? &&
-                FormInput.for_edit_action(cm_model).any_input?
+            def available_for?(ct_model)
+              ::Catalyst::Models::Action.find_by(ct_model, name: "update").present? &&
+                FormInput.for_edit_action(ct_model).any_input?
             end
 
             def configure(tool)
-              tool.form_input = FormInput.for_edit_action(tool.cm_model)
-              tool.description tool_description(tool.cm_model)
+              tool.form_input = FormInput.for_edit_action(tool.ct_model)
+              tool.description tool_description(tool.ct_model)
               tool.input_schema input_schema_hash(tool.form_input)
               tool.annotations WRITE_ONLY_ANNOTATIONS
             end
@@ -30,7 +30,7 @@ module Catalyst
               Catalyst::Authorization.authorize!(model.name, record, :update, missing: :deny)
               raise ActiveRecord::RecordInvalid, record unless Catalyst::Authorization.save_within_scope(record, policy_scope)
 
-              RecordSerializer.show(record, cm_model)
+              RecordSerializer.show(record, ct_model)
             end
 
             private
@@ -38,18 +38,18 @@ module Catalyst
             def input_schema_hash(form_input)
               schema = form_input.schema
               schema[:properties] = {
-                id: {type: "string", description: 'Record ID or friendly ID (e.g., "123" or "CMAD-123")'}
+                id: {type: "string", description: 'Record ID or friendly ID (e.g., "123" or "CT-123")'}
               }.merge(schema[:properties])
               schema[:required] = ["id"]
               schema
             end
 
-            def tool_description(cm_model)
-              "Update a #{cm_model.name} by ID using the fields of its Catalyst edit form. " \
+            def tool_description(ct_model)
+              "Update a #{ct_model.name} by ID using the fields of its Catalyst edit form. " \
                 "Send only the fields that need to change. " \
                 "For fields with x-helper-method, call fetch_options first to get valid values. " \
                 "Values outside a select field's options are rejected. " \
-                "#{cm_model.name} is defined as #{cm_model.description}"
+                "#{ct_model.name} is defined as #{ct_model.description}"
             end
           end
         end

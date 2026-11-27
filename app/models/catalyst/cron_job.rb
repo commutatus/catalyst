@@ -67,8 +67,8 @@ class Catalyst::CronJob < ApplicationRecord
       cron: formatted_cron_string,
       class: "CronJobWorker",
       args: [id],
-      queue: "cm_cron",
-      namespace: "cm_cron"
+      queue: "ct_cron",
+      namespace: "ct_cron"
     )
   end
 

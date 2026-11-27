@@ -3,7 +3,7 @@ module Catalyst
     extend ActiveSupport::Concern
 
     NAME_HELPER_TEXT = "Provide a name to identify the purpose or usage of this API token (e.g., Production API, Staging API, Claude Connector).".freeze
-    STATUS_TAG_COLOR = {live: "cm-badge-green", expired: "cm-badge-red"}.freeze
+    STATUS_TAG_COLOR = {live: "ct-badge-green", expired: "ct-badge-red"}.freeze
 
     included do
       catalyst do
@@ -28,7 +28,7 @@ module Catalyst
           column :created_at, field_type: :datetime
         end
 
-        show page_title: :cm_display_name do
+        show page_title: :ct_display_name do
           tab :profile, "" do
             custom_action name: "mark_expired", display_name: "Expire", route_type: "member", verb: "patch",
               icon_name: "fa-solid fa-triangle-exclamation", path: ":id/mark_expired", display_type: :modal,

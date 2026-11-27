@@ -1,8 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
-import { validateForm } from "cm_admin/controllers/form_validation_controller";
-
-import { hasPendingUploads } from "cm_admin/utils/upload_form_state";
+import { validateForm } from "catalyst/controllers/form_validation_controller";
+import { hasPendingUploads } from "catalyst/utils/upload_form_state";
 
 export default class extends Controller {
   submit(event) {

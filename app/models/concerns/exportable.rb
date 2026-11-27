@@ -46,7 +46,7 @@ module Exportable
     sort_params = params[:sort].to_h
     if sort_params.present? && filtered_data.respond_to?(:order) && !filtered_data.is_a?(Array)
       sort_model = Catalyst::Model.find_by(name: params[:associated_class_name]) || model
-      filtered_data = Catalyst::Models::Sort.apply_sorts(cm_model: sort_model, records: filtered_data, sort_params:)
+      filtered_data = Catalyst::Models::Sort.apply_sorts(ct_model: sort_model, records: filtered_data, sort_params:)
     end
     selected_columns = get_selected_columns(class_name: params[:class_name], action_name: params[:action_name],
       columns: params[:columns], table_source_method: params[:table_source_method],
@@ -301,8 +301,8 @@ module Exportable
     return "" if sgid.blank?
 
     record = ActionText::Attachable.from_attachable_sgid(sgid)
-    name = if record.respond_to?(:cm_display_name)
-      record.cm_display_name
+    name = if record.respond_to?(:ct_display_name)
+      record.ct_display_name
     elsif record.respond_to?(:full_name)
       record.full_name
     elsif record.respond_to?(:name)
@@ -342,11 +342,11 @@ module Exportable
     end
   end
 
-  def create_workbook(cm_model, records, file_path, selected_columns, action_name = "index")
+  def create_workbook(ct_model, records, file_path, selected_columns, action_name = "index")
     columns = if selected_columns.present?
       selected_columns.compact
     else
-      exportable_columns(cm_model, action_name: action_name.to_sym)
+      exportable_columns(ct_model, action_name: action_name.to_sym)
     end
     return if columns.empty?
 
@@ -358,7 +358,7 @@ module Exportable
     sheet = add_export_worksheet(workbook, columns)
 
     stream_records(records, include_keys) do |record|
-      row_hash = format_record(record, columns, cm_model)
+      row_hash = format_record(record, columns, ct_model)
       flat = Catalyst::Utils.flatten_hash(row_hash)
       row_data = columns.map { |col| flat[col.field_name.to_s] }
       sheet.add_row(row_data)

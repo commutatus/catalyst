@@ -3,7 +3,7 @@
 
   - bulk_actions = actions_filter(@model, @model.ar_model, :bulk_action)
   - if bulk_actions.present?
-    .bulk-action-bar.hidden data-section="cm-bulk-action"
+    .bulk-action-bar.hidden data-section="ct-bulk-action"
       - bulk_actions.each do |action|
         = custom_action_items(action, 'index')
 
@@ -18,7 +18,7 @@
                 a.card-link-overlay href="#{ct_path(:show, ar_object, ar_object)}" data-turbo-frame="_top"
               .card-menu
                 .row-action-cell
-                  == render partial: 'catalyst/main/actions_dropdown', locals: { cm_model: @model, ar_object: ar_object, is_kanban_view: false }
+                  == render partial: 'catalyst/main/actions_dropdown', locals: { ct_model: @model, ar_object: ar_object, is_kanban_view: false }
 
               - image_column = nil
               - body_columns = []

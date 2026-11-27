@@ -113,13 +113,13 @@ function getCurrentFilters() {
             return $(this).attr("data-bs-value");
           })
           .get()
-          .filter((value) => value && value !== "cm_select_all");
+          .filter((value) => value && value !== "ct_select_all");
         if (selectedValues.length > 0) {
           if (!filters.multi_select) filters.multi_select = {};
           filters.multi_select[dbColumn] = selectedValues;
         }
       }
-    }
+    },
   );
 
   $(
@@ -188,5 +188,5 @@ function resetExportModal() {
   exportFormBody.removeClass("hidden");
   exportFooter.removeClass("hidden");
   exportContent.addClass("export-modal-content");
-  exportContent.removeClass("cm-dialog-content");
+  exportContent.removeClass("ct-dialog-content");
 }

@@ -4,8 +4,8 @@ class Catalyst::OauthToken < ApplicationRecord
   ACCESS_TOKEN_TTL = 1.hour
   REFRESH_TOKEN_TTL = 30.days
 
-  belongs_to :cm_oauth_client, class_name: "Catalyst::OauthClient", foreign_key: :ct_oauth_client_id
-  belongs_to :cm_oauth_grant, class_name: "Catalyst::OauthGrant", foreign_key: :ct_oauth_grant_id
+  belongs_to :ct_oauth_client, class_name: "Catalyst::OauthClient", foreign_key: :ct_oauth_client_id
+  belongs_to :ct_oauth_grant, class_name: "Catalyst::OauthGrant", foreign_key: :ct_oauth_grant_id
   belongs_to :user, class_name: Catalyst.config.user_class.to_s
 
   scope :live, -> { where(revoked_at: nil) }
@@ -13,10 +13,10 @@ class Catalyst::OauthToken < ApplicationRecord
   attr_reader :access_token, :refresh_token
 
   def self.issue!(grant)
-    access_token = Catalyst::Mcp::Oauth.generate_secret("cmoa")
-    refresh_token = Catalyst::Mcp::Oauth.generate_secret("cmor")
+    access_token = Catalyst::Mcp::Oauth.generate_secret("ctoa")
+    refresh_token = Catalyst::Mcp::Oauth.generate_secret("ctor")
     token = create!(
-      cm_oauth_client: grant.cm_oauth_client, cm_oauth_grant: grant, user: grant.user,
+      ct_oauth_client: grant.ct_oauth_client, ct_oauth_grant: grant, user: grant.user,
       resource: grant.resource, scope: grant.scope,
       access_token_digest: Catalyst::Mcp::Oauth.digest(access_token),
       refresh_token_digest: Catalyst::Mcp::Oauth.digest(refresh_token),

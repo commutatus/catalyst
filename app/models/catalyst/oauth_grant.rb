@@ -3,16 +3,16 @@ class Catalyst::OauthGrant < ApplicationRecord
 
   CODE_TTL = 1.minute
 
-  belongs_to :cm_oauth_client, class_name: "Catalyst::OauthClient", foreign_key: :ct_oauth_client_id
+  belongs_to :ct_oauth_client, class_name: "Catalyst::OauthClient", foreign_key: :ct_oauth_client_id
   belongs_to :user, class_name: Catalyst.config.user_class.to_s
-  has_many :cm_oauth_tokens, dependent: :destroy, class_name: "Catalyst::OauthToken", foreign_key: :ct_oauth_grant_id
+  has_many :ct_oauth_tokens, dependent: :destroy, class_name: "Catalyst::OauthToken", foreign_key: :ct_oauth_grant_id
 
   validates :code_digest, :redirect_uri, :code_challenge, :resource, :expires_at, presence: true
 
   attr_reader :code
 
   def self.issue!(**attributes)
-    code = Catalyst::Mcp::Oauth.generate_secret("cmoc")
+    code = Catalyst::Mcp::Oauth.generate_secret("ctoc")
     create!(**attributes, code_digest: Catalyst::Mcp::Oauth.digest(code), expires_at: CODE_TTL.from_now)
       .tap { |grant| grant.instance_variable_set(:@code, code) }
   end
@@ -37,6 +37,6 @@ class Catalyst::OauthGrant < ApplicationRecord
   end
 
   def revoke_tokens!
-    cm_oauth_tokens.live.update_all(revoked_at: Time.current, updated_at: Time.current)
+    ct_oauth_tokens.live.update_all(revoked_at: Time.current, updated_at: Time.current)
   end
 end

@@ -6,11 +6,11 @@ module Catalyst
       # These list of fields are iterated and displayed on show/new/edit page.
       # It also contains rows, which contains sections and fields.
 
-      attr_accessor :section_name, :section_fields, :display_if, :current_action, :cm_model, :parent_section,
+      attr_accessor :section_name, :section_fields, :display_if, :current_action, :ct_model, :parent_section,
         :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs,
         :partial, :widgets, :dynamic_fields
 
-      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial = nil, dynamic_fields = nil, &)
+      def initialize(section_name, current_action, ct_model, display_if, html_attrs, col_size, partial = nil, dynamic_fields = nil, &)
         @section_fields = []
         @rows = []
         @widgets = []
@@ -18,7 +18,7 @@ module Catalyst
         @col_size = col_size
         @section_name = section_name.presence
         @current_action = current_action
-        @cm_model = cm_model
+        @ct_model = ct_model
         @html_attrs = html_attrs || {}
         @display_if = display_if || ->(_arg) { true }
         @current_nested_field = nil
@@ -30,7 +30,7 @@ module Catalyst
       end
 
       def field(field_name, options = {})
-        options[:ar_model] = @cm_model&.ar_model unless options.key?(:ar_model)
+        options[:ar_model] = @ct_model&.ar_model unless options.key?(:ar_model)
         if @current_nested_field
           @current_nested_field.fields << Catalyst::Models::Field.new(field_name, options)
         else
@@ -53,12 +53,12 @@ module Catalyst
       end
 
       def table(source_method, options = {}, &)
-        options[:ar_model] = @cm_model&.ar_model unless options.key?(:ar_model)
+        options[:ar_model] = @ct_model&.ar_model unless options.key?(:ar_model)
         @widgets << Catalyst::Models::Table.new(source_method, @current_action.name, options, &)
       end
 
       def form_field(field_name, options = {}, _arg = nil)
-        options[:ar_model] = @cm_model&.ar_model unless options.key?(:ar_model)
+        options[:ar_model] = @ct_model&.ar_model unless options.key?(:ar_model)
         if @current_nested_field
           @current_nested_field.fields << Catalyst::Models::FormField.new(field_name, options[:input_type], options)
         else
@@ -83,11 +83,11 @@ module Catalyst
 
       def row(display_if: nil, html_attrs: nil, &)
         @rows ||= []
-        @rows << Catalyst::Models::Row.new(@current_action, @cm_model, display_if, html_attrs, &)
+        @rows << Catalyst::Models::Row.new(@current_action, @ct_model, display_if, html_attrs, &)
       end
 
       def nested_form_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &)
-        nested_section = Catalyst::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs, col_size, partial, &)
+        nested_section = Catalyst::Models::Section.new(section_name, @current_action, @ct_model, display_if, html_attrs, col_size, partial, &)
         nested_section.parent_section = self
         @nested_sections ||= []
         @nested_sections << nested_section

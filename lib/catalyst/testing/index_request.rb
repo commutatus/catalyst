@@ -8,8 +8,8 @@ module Catalyst
       DIRECTIONS = %w[asc desc].freeze
 
       def initialize(model, search: nil, filters: {}, advanced: nil, sort: nil, page: nil, per_page: nil, default_filters: true)
-        @cm_model = Dsl.model(model)
-        @action = Dsl.action(@cm_model, :index)
+        @ct_model = Dsl.model(model)
+        @action = Dsl.action(@ct_model, :index)
         @search = search
         @filters = filters || {}
         @advanced = Array(advanced)
@@ -19,7 +19,7 @@ module Catalyst
         @default_filters = default_filters
       end
 
-      def path = Paths.action(@cm_model, @action)
+      def path = Paths.action(@ct_model, @action)
 
       def params
         {
@@ -37,16 +37,16 @@ module Catalyst
 
       def filter_params
         encoded = @filters.each_with_object({}) do |(name, value), result|
-          filter = Dsl.filter(@cm_model, @action, name)
+          filter = Dsl.filter(@ct_model, @action, name)
           (result[filter.filter_type] ||= {})[filter.db_column_name] = encode(filter, value)
         end
-        encoded[:search] = @search.to_s if @search && Dsl.search_filter(@cm_model, @action)
+        encoded[:search] = @search.to_s if @search && Dsl.search_filter(@ct_model, @action)
         encoded[:advanced] = @advanced.map { |condition| advanced_condition(**condition) } if @advanced.any?
         encoded
       end
 
       def advanced_condition(filter:, condition:, value: nil, operator: :and)
-        declared = Dsl.filter(@cm_model, @action, filter)
+        declared = Dsl.filter(@ct_model, @action, filter)
         conditions = Catalyst::Models::Filter::OPERATORS_BY_FILTER_TYPE[declared.filter_type] || Catalyst::Models::Filter::DEFAULT_OPERATORS
         unless conditions.include?(condition.to_sym)
           raise ArgumentError, "A #{declared.filter_type} filter has no condition :#{condition}. " \
@@ -77,7 +77,7 @@ module Catalyst
 
       def sort_params
         @sort.to_h do |column, direction|
-          sort = Dsl.sort(@cm_model, column)
+          sort = Dsl.sort(@ct_model, column)
           unless DIRECTIONS.include?(direction.to_s)
             raise ArgumentError, "Sort direction for :#{column} must be :asc or :desc, got #{direction.inspect}"
           end

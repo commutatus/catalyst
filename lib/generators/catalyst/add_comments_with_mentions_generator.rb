@@ -7,10 +7,10 @@ module Catalyst
 
       def add_scheduler
         timestamp = Time.now.strftime("%Y%m%d%H%M%S")
-        template "migrations/create_cm_comments.tt", "db/migrate/#{timestamp}_create_cm_comments.rb"
+        template "migrations/create_ct_comments.tt", "db/migrate/#{timestamp}_create_ct_comments.rb"
         sleep(2)
         timestamp = Time.now.strftime("%Y%m%d%H%M%S")
-        template "migrations/create_cm_user_mentions.tt", "db/migrate/#{timestamp}_create_cm_user_mentions.rb"
+        template "migrations/create_ct_user_mentions.tt", "db/migrate/#{timestamp}_create_ct_user_mentions.rb"
 
         puts "\n✅ Migration complete!"
 

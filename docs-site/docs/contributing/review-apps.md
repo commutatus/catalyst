@@ -110,7 +110,7 @@ Each app is also reachable directly at `https://cm-admin-pr-<number>.fly.dev`.
 - `assets:precompile` also runs `catalyst:scss:build`, which needs npm in the repo root.
 - `bin/review-app-start` is the entrypoint. It starts Redis inside the machine before Puma, so Redis suspends and resumes along with the app.
 
-`Dockerfile.review.dockerignore` keeps `.git`, `node_modules`, logs, master keys and the docs site out of the build context. Because `.git` is excluded, `cm_admin.gemspec` falls back to a file glob for its file list.
+`Dockerfile.review.dockerignore` keeps `.git`, `node_modules`, logs, master keys and the docs site out of the build context. Because `.git` is excluded, `catalyst.gemspec` falls back to a file glob for its file list.
 
 ### The `review` environment
 

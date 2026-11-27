@@ -2,11 +2,11 @@ module Catalyst
   module Mcp
     class Filters
       class << self
-        def apply(records, cm_model, filters, strict: false)
+        def apply(records, ct_model, filters, strict: false)
           return records if filters.blank?
 
-          definitions = ::Catalyst::Models::Action.find_by(cm_model, name: "index")&.filters.to_a
-          validate!(filters, definitions, cm_model) if strict
+          definitions = ::Catalyst::Models::Action.find_by(ct_model, name: "index")&.filters.to_a
+          validate!(filters, definitions, ct_model) if strict
           return records if definitions.empty?
 
           ::Catalyst::Models::Filter.filtered_data(transform(filters, definitions), records, definitions)
@@ -14,14 +14,14 @@ module Catalyst
 
         private
 
-        def validate!(filters, definitions, cm_model)
+        def validate!(filters, definitions, ct_model)
           raise ArgumentError, "filters must be an object" unless filters.is_a?(Hash)
 
           known = definitions.map { |f| Array(f.db_column_name).first.to_s }
-          raise ArgumentError, "#{cm_model.name} does not support filters" if known.empty?
+          raise ArgumentError, "#{ct_model.name} does not support filters" if known.empty?
 
           unknown = filters.keys.map(&:to_s) - known
-          raise ArgumentError, "Unknown filters for #{cm_model.name}: #{unknown.join(", ")}. Allowed: #{known.join(", ")}" if unknown.any?
+          raise ArgumentError, "Unknown filters for #{ct_model.name}: #{unknown.join(", ")}. Allowed: #{known.join(", ")}" if unknown.any?
 
           blank = filters.select { |_name, value| Array(value).compact_blank.empty? }.keys
           raise ArgumentError, "Filter values must not be empty: #{blank.join(", ")}" if blank.any?

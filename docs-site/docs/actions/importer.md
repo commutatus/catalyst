@@ -44,7 +44,7 @@ end
 
 | Option               | Required | Description                                                                                                      |
 | -------------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
-| `class_name`         | Yes      | Importer class initialized by CM Admin.                                                                          |
+| `class_name`         | Yes      | Importer class initialized by Catalyst.                                                                          |
 | `importer_type`      | Yes      | Use `:default_importer` for a `Catalyst::BaseImporter` subclass or `:custom_importer` for a standalone importer. |
 | `sample_file_path`   | No       | Public path to a sample file shown on the import page.                                                           |
 | `route_type`         | No       | `:collection` by default; use `:member` to import against one record.                                            |
@@ -117,7 +117,7 @@ Use a transaction only when the import must be atomic. Keep it disabled for part
 
 ### Keep a fully custom importer
 
-Use `:custom_importer` to retain the previous standalone approach. CM Admin does not require inheritance and does not control parsing or transactions:
+Use `:custom_importer` to retain the previous standalone approach. Catalyst does not require inheritance and does not control parsing or transactions:
 
 ```ruby
 catalyst do
@@ -161,7 +161,7 @@ The processor expects:
 - **`initialize(file_import:)`** — Receives the persisted `Catalyst::FileImport` containing the uploaded `import_file` attachment.
 - **`run!`** — Performs the import.
 - **`invalid_rows`** — Returns objects exposing `line_number`, `identifier`, and `errors`.
-- **`import_status`** — Optional. Return `:success`, `:partial_success`, or `:failed`. Without it, CM Admin returns `:success` when `invalid_rows` is empty and `:failed` otherwise.
+- **`import_status`** — Optional. Return `:success`, `:partial_success`, or `:failed`. Without it, Catalyst returns `:success` when `invalid_rows` is empty and `:failed` otherwise.
 
 A custom importer is responsible for file parsing, header validation, error handling, cleanup, transactions, and status semantics. Use it when the base importer's row-oriented workflow does not fit the import.
 

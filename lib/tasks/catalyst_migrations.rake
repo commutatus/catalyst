@@ -3,7 +3,7 @@ namespace :catalyst do
   task install_migrations: :environment do
     generated =
       begin
-        Catalyst::MigrationInstaller.install_pending!
+        Catalyst::Upgrade::MigrationInstaller.install_pending!
       rescue ActiveRecord::ActiveRecordError => e
         abort "catalyst: could not read the database schema to check pending migrations (#{e.class}: #{e.message})"
       end

@@ -89,14 +89,14 @@ module Catalyst
         Catalyst.config.catalyst_models.delete_if { |x| x.name == entity_name }
       end
 
-      # Renamed engine models keep their Catalyst names here (Catalyst::Role => cm_role), so URLs and route
+      # Renamed engine models keep their Catalyst names here (Catalyst::Role => ct_role), so URLs and route
       # helpers don't change.
       def singular_route_key_for(class_name)
         name_for(class_name).singular
       end
 
       # Rails' route_key adds "_index" to uncountable names (equipment_index), which would change existing
-      # URLs; admin route helpers are prefixed (cm_index_, cm_show_), so they don't clash without it.
+      # URLs; admin route helpers are prefixed (ct_index_, ct_show_), so they don't clash without it.
       def route_key_for(class_name)
         name_for(class_name).plural
       end
@@ -109,7 +109,7 @@ module Catalyst
       def kept_name_for(class_name)
         name = class_name.to_s
         name = name.camelize if name.match?(/\A[a-z]/)
-        Catalyst::LegacyNames.kept_name(name).to_s
+        Catalyst::Upgrade::LegacyNames.kept_name(name).to_s
       end
 
       # MCP tools drop the Catalyst:: prefix (role_list) unless a host model already uses that name,
@@ -170,7 +170,7 @@ module Catalyst
       return @comments_tab if value.equal?(CONFIG_OPTION_NOT_SET)
 
       action = Catalyst::Models::Action.new(name: "comments", verb: "get", path: ":id/comments", partial: "catalyst/main/comments",
-        layout_type: "cm_association_index", action_type: :tab, display_type: :page,
+        layout_type: "ct_association_index", action_type: :tab, display_type: :page,
         model_name: name, associated_model_name: "Catalyst::Comment")
       @available_actions << action
       @available_tabs << Catalyst::Models::Tab.new(value[:tab_name].presence || "Comments", "comments", nil, true)

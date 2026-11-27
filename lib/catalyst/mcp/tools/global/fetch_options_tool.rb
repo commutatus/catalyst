@@ -47,7 +47,7 @@ module Catalyst
             end
 
             def lookup_options(helper_method, context = nil)
-              return [] unless ::Current.user.try(:cm_role)
+              return [] unless ::Current.user.try(:ct_role)
 
               sym = helper_method.to_sym
               return [] unless ::Catalyst::FilterOptionsHelper.method_defined?(sym) ||

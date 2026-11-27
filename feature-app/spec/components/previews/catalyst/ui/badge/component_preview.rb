@@ -14,7 +14,7 @@ module Catalyst
         end
 
         def with_custom_badge_class
-          render Component.new(label: "CUSTOM", badge_class: "cm-badge-purple")
+          render Component.new(label: "CUSTOM", badge_class: "ct-badge-purple")
         end
       end
     end

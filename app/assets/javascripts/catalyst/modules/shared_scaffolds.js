@@ -1,6 +1,7 @@
-import { initializeComponents } from "catalyst/modules/initialize_components";
-import { addComboboxOption } from "catalyst/controllers/select_controller";
 import intlTelInput from "intl-tel-input";
+
+import { addComboboxOption } from "catalyst/controllers/select_controller";
+import { initializeComponents } from "catalyst/modules/initialize_components";
 
 $.ajaxSetup({
   headers: {
@@ -188,7 +189,7 @@ $(document).on("click", (e) => {
 $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
   e.preventDefault();
   const drawerFetchUrl = $(this).attr("data-drawer-fetch-url");
-  const drawerContainer = $("[data-behaviour='cm-drawer-container']");
+  const drawerContainer = $("[data-behaviour='ct-drawer-container']");
 
   if (!drawerFetchUrl || !drawerContainer) return;
 
@@ -230,7 +231,7 @@ onBootstrapEvent("hide.bs.dialog", ".dialog", function () {
   }
 });
 
-$(document).on("click", '[data-bs-dismiss="drawer"]', function (e) {
+$(document).on("click", '[data-bs-dismiss="drawer"]', () => {
   $(document).off("submit", "[data-is-drawer-form='true']");
 });
 
@@ -256,7 +257,7 @@ function handleDrawerFormSubmission(drawerForm) {
         $('[data-behavior="flag-alert"]').addClass("hidden");
         drawerForm.hide();
         $(document).off("submit", "[data-is-drawer-form='true']");
-        const drawerEl = $("[data-behavior='cm-drawer']");
+        const drawerEl = $("[data-behavior='ct-drawer']");
         const fromFieldId = drawerEl.attr("data-from-field-id");
         const fromFieldName = drawerEl.attr("data-from-field-name");
         window.toastMessage(
@@ -297,7 +298,7 @@ window.toastMessage = function (message, type = "success") {
 
   const toastClass = type === "error" ? "toast-danger" : "toast-success";
   const toastHtml = ` 
-    <div class="cm-toast-container">
+    <div class="ct-toast-container">
       <div class="toast ${toastClass}" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
         <div class="d-flex">
           <div class="toast-body">${message}</div>
@@ -319,7 +320,7 @@ window.toastMessage = function (message, type = "success") {
   }
 };
 
-$(document).ready(function () {
+$(document).ready(() => {
   $(".nested-field-wrapper").each(function () {
     replaceAccordionTitle($(this));
   });
@@ -344,7 +345,7 @@ const replaceAccordionTitle = function (element) {
 
 $(document).on("turbo:load", () => {
   $(document).on(
-    "cm-nested-forms:added cm-nested-forms:initialized",
+    "ct-nested-forms:added ct-nested-forms:initialized",
     ".nested-field-wrapper, .nested-form-table-wrapper",
     function (e) {
       e.stopPropagation();
@@ -355,7 +356,7 @@ $(document).on("turbo:load", () => {
   );
 
   $(document).on(
-    "cm-nested-forms:removed",
+    "ct-nested-forms:removed",
     ".nested-field-wrapper, .nested-form-table-wrapper",
     function (e) {
       e.stopPropagation();
@@ -371,7 +372,7 @@ $(document).on("turbo:load", () => {
 const updateSerialNumbers = (wrapper) => {
   const visible_elements = $(wrapper).find(".nested-fields:visible");
   const serialNoInputs = visible_elements.find(
-    'input[data-cm-id="cm_serial_no"]',
+    'input[data-ct-id="ct_serial_no"]',
   );
   serialNoInputs.each((index, input) => {
     $(input).val(index + 1);

@@ -95,7 +95,7 @@ Entries are plain paths — `assets/stylesheets`, not `--load-path=assets/styles
 
 | Command               | What it does                                                                                          |
 | --------------------- | ----------------------------------------------------------------------------------------------------- |
-| `catalyst:scss:build` | Compiles `catalyst/application.css.scss`, `cm_session.css.scss` and `application.scss` into `app/assets/builds/`. |
+| `catalyst:scss:build` | Compiles `catalyst/application.css.scss`, `ct_session.css.scss` and `application.scss` into `app/assets/builds/`. |
 | `catalyst:scss:watch` | Recompiles automatically when source files change — use during development.                           |
 | `assets:precompile`   | Runs the CSS build automatically, so production deploys always have fresh CSS.                        |
 | `test:prepare`        | Runs the CSS build before tests; `bin/rails spec` and `bin/rails test` run it for you.                |
@@ -108,7 +108,7 @@ your-app/
 │   ├── builds/           # Compiled CSS output (generated)
 │   │   ├── catalyst/
 │   │   │   ├── application.css
-│   │   │   └── cm_session.css
+│   │   │   └── ct_session.css
 │   │   └── application.css
 ```
 
@@ -119,7 +119,7 @@ your-app/
 **"npm install failed"**
 
 - Ensure Node.js and npm are installed
-- Check that the CM Admin engine directory exists and is accessible
+- Check that the Catalyst engine directory exists and is accessible
 
 **Compiled CSS not updating**
 

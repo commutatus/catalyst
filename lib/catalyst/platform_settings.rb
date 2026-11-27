@@ -48,7 +48,7 @@ module Catalyst
 
       def not_found_message(slug)
         "Platform setting #{slug.to_s.inspect} not found. Create it on the Platform Settings page " \
-          "or run Catalyst::PlatformSetting.add_cm_default_settings."
+          "or run Catalyst::PlatformSetting.add_ct_default_settings."
       end
 
       # Returns a permanent link (/rails/active_storage/blobs/redirect/...) that is

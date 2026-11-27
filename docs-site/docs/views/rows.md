@@ -7,19 +7,19 @@ sidebar_position: 7
 
 # Rows
 
-`row` is a Bootstrap row. Declared directly inside a page or `tab` it lays `cm_section`s out side by side; declared inside a `cm_section` it lays `field`s and `form_field`s out on one line (it also takes `nested_form_section`s inside a form).
+`row` is a Bootstrap row. Declared directly inside a page or `tab` it lays `section`s out side by side; declared inside a `section` it lays `field`s and `form_field`s out on one line (it also takes `nested_form_section`s inside a form).
 
 ## Quick example
 
 ```ruby
-cm_show page_title: :title do
+show page_title: :title do
   tab :profile, "" do
     row do
-      cm_section "Details", col_size: 6 do
+      section "Details", col_size: 6 do
         field :title
         field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
       end
-      cm_section "Log Details", col_size: 6 do
+      section "Log Details", col_size: 6 do
         field :created_at, field_type: :date, format: "%d %b, %Y"
       end
     end
@@ -42,16 +42,16 @@ row(display_if: nil, html_attrs: nil, &block)
 
 ### Put sections side by side
 
-Each `cm_section` inside the row takes a `col_size` in the 12-column grid; sections without `col_size` share the space evenly:
+Each `section` inside the row takes a `col_size` in the 12-column grid; sections without `col_size` share the space evenly:
 
 ```ruby
-cm_edit page_title: "Edit Post" do
+edit page_title: "Edit Post" do
   row do
-    cm_section "Details", col_size: 8 do
+    section "Details", col_size: 8 do
       form_field :title, input_type: :string
       form_field :body, input_type: :rich_text
     end
-    cm_section "Meta", col_size: 4 do
+    section "Meta", col_size: 4 do
       form_field :status, input_type: :single_select, collection: %w[draft published]
     end
   end
@@ -62,11 +62,11 @@ The same works on show pages and inside the main `tab`, with `field`s inside the
 
 ### Lay fields out on one line inside a section
 
-A `row` inside a `cm_section` puts its fields on a single line, inside the section's card:
+A `row` inside a `section` puts its fields on a single line, inside the section's card:
 
 ```ruby
-cm_new page_title: "Add User" do
-  cm_section "Address" do
+new page_title: "Add User" do
+  section "Address" do
     row do
       form_field :city, input_type: :string
       form_field :state, input_type: :string
@@ -80,7 +80,7 @@ end
 On a show page declare `field`s in the row the same way — they render side by side, sharing the width evenly:
 
 ```ruby
-cm_section "Address" do
+section "Address" do
   row do
     field :city
     field :state
@@ -93,7 +93,7 @@ end
 
 ```ruby
 row(display_if: ->(record) { record.name == "John" }, html_attrs: { class: "row-class" }) do
-  cm_section "Details" do
+  section "Details" do
     field :title
   end
 end
@@ -101,6 +101,6 @@ end
 
 ## Related
 
-- [Sections](./sections.md): `cm_section` and `nested_form_section`
+- [Sections](./sections.md): `section` and `nested_form_section`
 - [Tabs](./tabs.md)
 - [Show/hide rows conditionally](../fields/conditional-fields.md)

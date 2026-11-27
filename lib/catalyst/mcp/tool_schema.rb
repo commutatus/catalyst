@@ -8,47 +8,47 @@ module Catalyst
       }.freeze
 
       class << self
-        def index_properties(cm_model)
-          field_properties(cm_model, :index)
+        def index_properties(ct_model)
+          field_properties(ct_model, :index)
         end
 
-        def show_properties(cm_model)
-          field_properties(cm_model, :show).merge("friendly_id" => {"type" => %w[string null], "description" => "Friendly ID if available"})
+        def show_properties(ct_model)
+          field_properties(ct_model, :show).merge("friendly_id" => {"type" => %w[string null], "description" => "Friendly ID if available"})
         end
 
-        def filters_property(cm_model)
-          properties = filter_schema(cm_model)
+        def filters_property(ct_model)
+          properties = filter_schema(ct_model)
           return if properties.empty?
 
           {type: "object", description: "Filter parameters. Use fetch_options for select filters.", properties:}
         end
 
-        def show_output_schema(cm_model)
-          properties = show_properties(cm_model)
+        def show_output_schema(ct_model)
+          properties = show_properties(ct_model)
           properties["record_url"] = {type: %w[string null], description: "URL of the record in the admin UI"}
           properties["nested_fields"] = {type: "object", description: "Nested field data"}
           {type: "object", properties:}
         end
 
-        def filter_schema(cm_model)
-          index_action = ::Catalyst::Models::Action.find_by(cm_model, name: "index")
+        def filter_schema(ct_model)
+          index_action = ::Catalyst::Models::Action.find_by(ct_model, name: "index")
           return {} unless index_action
 
           index_action.filters.each_with_object({}) do |filter, acc|
             next if filter.filter_type == :search
 
             name = Array(filter.db_column_name).first.to_s
-            acc[name] = build_filter_schema(filter, name, cm_model.ar_model)
+            acc[name] = build_filter_schema(filter, name, ct_model.ar_model)
           end
         rescue => e
-          Rails.logger.error "[mcp] filter schema error for #{cm_model.name}: #{e.message}"
+          Rails.logger.error "[mcp] filter schema error for #{ct_model.name}: #{e.message}"
           {}
         end
 
-        def action_fields(cm_model, action_name)
-          return cm_model.available_fields[action_name] if action_name == :index
+        def action_fields(ct_model, action_name)
+          return ct_model.available_fields[action_name] if action_name == :index
 
-          cm_model.available_fields[action_name].each_with_object([]) do |entity, acc|
+          ct_model.available_fields[action_name].each_with_object([]) do |entity, acc|
             collect_fields(entity, acc)
           end
         end
@@ -108,9 +108,9 @@ module Catalyst
 
         private
 
-        def field_properties(cm_model, action_name)
-          model = cm_model.ar_model || cm_model.name.constantize
-          fields = action_fields(cm_model, action_name)
+        def field_properties(ct_model, action_name)
+          model = ct_model.ar_model || ct_model.name.constantize
+          fields = action_fields(ct_model, action_name)
 
           properties = Array(fields).each_with_object({}) do |field, acc|
             key = field_key(field)

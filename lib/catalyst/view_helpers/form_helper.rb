@@ -11,7 +11,7 @@ module Catalyst
       STEPPER_COLLAPSE_THRESHOLD = 4
       attr_accessor :is_drawer_form
 
-      def generate_form(resource, cm_model, is_drawer_form: false, submit_button_text: "Submit")
+      def generate_form(resource, ct_model, is_drawer_form: false, submit_button_text: "Submit")
         @has_post_custom_action = Catalyst::Models::CustomAction.find_by(@model, name: "#{@current_action.name}_update")&.verb&.to_sym == :post
         unless @has_post_custom_action
           @has_get_custom_action = Catalyst::Models::CustomAction.find_by(@model,
@@ -25,9 +25,9 @@ module Catalyst
           method = :post
         elsif @has_get_custom_action || @has_post_custom_action
           action = @has_post_custom_action ? @current_action.name.to_sym : @current_action.parent.to_sym
-          @current_action = cm_model.current_action = Catalyst::Models::CustomAction.find_by(@model, name: action.to_s)
+          @current_action = ct_model.current_action = Catalyst::Models::CustomAction.find_by(@model, name: action.to_s)
           method = :post
-          resource = cm_model.ar_model.new if @current_action.route_type == "collection"
+          resource = ct_model.ar_model.new if @current_action.route_type == "collection"
         else
           action = :edit
           method = :patch
@@ -42,9 +42,9 @@ module Catalyst
           return form_with_mentioned_fields(resource, @current_step.entities, method, @current_action, progressive: true)
         end
 
-        return form_with_all_fields(resource, method) if cm_model.available_fields[action].empty?
+        return form_with_all_fields(resource, method) if ct_model.available_fields[action].empty?
 
-        form_with_mentioned_fields(resource, cm_model.available_fields[action], method, @current_action)
+        form_with_mentioned_fields(resource, ct_model.available_fields[action], method, @current_action)
       end
 
       def form_with_all_fields(resource, method)
@@ -63,8 +63,8 @@ module Catalyst
       def progressive_stepper(action)
         has_errors = @ar_object&.errors&.any?
         visible_indexes = visible_progressive_step_indexes(action.steps.size, @current_step_index)
-        content_tag(:div, class: "cm-form-stepper-wrapper") do
-          concat(content_tag(:ol, class: "cm-form-stepper #{"has-errors" if has_errors}") do
+        content_tag(:div, class: "ct-form-stepper-wrapper") do
+          concat(content_tag(:ol, class: "ct-form-stepper #{"has-errors" if has_errors}") do
             previous_index = nil
             action.steps.each_with_index do |step, index|
               next unless visible_indexes.include?(index)
@@ -79,7 +79,7 @@ module Catalyst
               else
                 ((index < @current_step_index) ? "completed" : "upcoming")
               end
-              item_class = "cm-form-stepper-item #{status}"
+              item_class = "ct-form-stepper-item #{status}"
               item_class += " leading-line" if first_visible && index.positive?
               concat(content_tag(:li, class: item_class) do
                 indicator_content = if status == "completed"
@@ -89,20 +89,20 @@ module Catalyst
                 else
                   (index + 1).to_s
                 end
-                concat content_tag(:span, indicator_content, class: "cm-form-stepper-indicator")
+                concat content_tag(:span, indicator_content, class: "ct-form-stepper-indicator")
                 if show_progressive_step_label?(action, index)
                   label_content = if index != @current_step_index && progressive_step_has_errors?(action, index)
-                    link_to step.name, "#", class: "cm-form-stepper-label cm-form-stepper-label-link", title: step.name,
+                    link_to step.name, "#", class: "ct-form-stepper-label ct-form-stepper-label-link", title: step.name,
                       data: progressive_jump_step_data(index)
                   else
-                    content_tag(:span, step.name, class: "cm-form-stepper-label", title: step.name)
+                    content_tag(:span, step.name, class: "ct-form-stepper-label", title: step.name)
                   end
                   concat label_content
                 end
               end)
             end
           end)
-          concat(render(partial: "catalyst/main/form_errors", locals: {alert_class: "cm-form-stepper-errors"})) if has_errors
+          concat(render(partial: "catalyst/main/form_errors", locals: {alert_class: "ct-form-stepper-errors"})) if has_errors
         end
       end
 
@@ -150,8 +150,8 @@ module Catalyst
       end
 
       def progressive_stepper_ellipsis
-        content_tag(:li, class: "cm-form-stepper-item ellipsis", aria: {hidden: true}) do
-          content_tag(:span, safe_join(Array.new(3) { content_tag(:span, "", class: "cm-form-stepper-dot") }), class: "cm-form-stepper-ellipsis")
+        content_tag(:li, class: "ct-form-stepper-item ellipsis", aria: {hidden: true}) do
+          content_tag(:span, safe_join(Array.new(3) { content_tag(:span, "", class: "ct-form-stepper-dot") }), class: "ct-form-stepper-ellipsis")
         end
       end
 
@@ -185,7 +185,7 @@ module Catalyst
       end
 
       def split_form_into_section(resource, form_obj, entities, is_modal_form: false)
-        content_tag :div, class: "form-section-container #{"cm-modal-form" if is_modal_form}" do
+        content_tag :div, class: "form-section-container #{"ct-modal-form" if is_modal_form}" do
           entities&.each do |entity|
             if entity.instance_of?(Catalyst::Models::Row)
               concat create_rows(resource, form_obj, entity)
@@ -375,7 +375,7 @@ module Catalyst
           controller_name = "#{controller_name} support-ticket"
         end
 
-        html_class = ["cm_#{Catalyst::Model.constant_name_for(resource.class.name).downcase}_form", ("cm-progressive-form" if progressive)].compact.join(" ")
+        html_class = ["ct_#{Catalyst::Model.constant_name_for(resource.class.name).downcase}_form", ("ct-progressive-form" if progressive)].compact.join(" ")
         form_data = {is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation"}
         form_data[:turbo] = false if @is_drawer_form
         html_attrs = {class: html_class}
@@ -411,7 +411,7 @@ module Catalyst
             is_last_progressive_step: @is_last_progressive_step,
             submit_button_text: @submit_button_text,
             show_dropdown: @current_action&.name != "import",
-            form_class: "cm_#{Catalyst::Model.constant_name_for(form_obj.object.class.name).downcase}_form",
+            form_class: "ct_#{Catalyst::Model.constant_name_for(form_obj.object.class.name).downcase}_form",
             is_drawer_form: @is_drawer_form,
             form_id: (progressive_draft_for&.form_id if progressive))
         end
@@ -427,7 +427,7 @@ module Catalyst
         query_params[:associated_id] = params[:associated_id]
         query_params[:associated_class] = params[:associated_class]
         query_params[:referrer] = params[:referrer] if params[:referrer].present?
-        query_params[:cm_bc] = normalize_cm_bc(params[:cm_bc]) if params[:cm_bc].present?
+        query_params[:ct_bc] = normalize_ct_bc(params[:ct_bc]) if params[:ct_bc].present?
 
         "#{url}?#{query_params.to_query}" unless query_params.empty?
       end

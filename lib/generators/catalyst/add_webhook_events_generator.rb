@@ -7,7 +7,7 @@ module Catalyst
 
       def add_webhook_events
         timestamp = Time.now.strftime("%Y%m%d%H%M%S")
-        template "migrations/create_cm_webhook_events.tt", "db/migrate/#{timestamp}_create_cm_webhook_events.rb"
+        template "migrations/create_ct_webhook_events.tt", "db/migrate/#{timestamp}_create_ct_webhook_events.rb"
 
         say "\n✅ Webhook Events setup complete!"
         say "⚙️  Run `rails db:migrate` to create the ct_webhook_events table.\n"

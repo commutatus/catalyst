@@ -28,9 +28,9 @@ class PermissionsExportJob < ApplicationJob
 
   def generate_xlsx_content(role_ids)
     roles_to_export = Catalyst::Role.where(id: role_ids).order(:name)
-    cm_models = Catalyst.config.catalyst_models.sort_by(&:display_name)
+    ct_models = Catalyst.config.catalyst_models.sort_by(&:display_name)
       .reject { |model| model.override_policy == true }
-    all_scopes = (cm_models.flat_map(&:policy_scopes).pluck(:scope_name).compact.map(&:to_s).uniq.sort + [Catalyst::NO_ACCESS]).uniq
+    all_scopes = (ct_models.flat_map(&:policy_scopes).pluck(:scope_name).compact.map(&:to_s).uniq.sort + [Catalyst::NO_ACCESS]).uniq
 
     package = Axlsx::Package.new do |p|
       p.workbook.add_worksheet(name: "Permissions Export") do |sheet|
@@ -46,10 +46,10 @@ class PermissionsExportJob < ApplicationJob
           style: header_style
         )
 
-        roles_to_export.includes(:cm_permissions).each do |role|
-          saved_permissions = role.cm_permissions.group_by(&:ar_model_name)
+        roles_to_export.includes(:ct_permissions).each do |role|
+          saved_permissions = role.ct_permissions.group_by(&:ar_model_name)
 
-          cm_models.each do |model|
+          ct_models.each do |model|
             model_saved = saved_permissions[model.name] || []
             available_actions = model.available_actions.reject do |action|
               UNUSED_ACTIONS.include?(action.name) || !action.display_on_permission_page?

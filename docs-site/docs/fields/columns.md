@@ -12,9 +12,9 @@ sidebar_position: 1
 ## Quick example
 
 ```ruby
-cm_index do
+index do
   column :title
-  column :status, field_type: :badge, badge_class: { draft: "cm-badge-yellow", published: "cm-badge-green" }
+  column :status, field_type: :badge, badge_class: { draft: "ct-badge-yellow", published: "ct-badge-green" }
   column :author_name, header: "Author"
   column :created_at, field_type: :date, format: "%d %b, %Y"
 end
@@ -38,7 +38,7 @@ column(field_name, options = {})
 | `round`                 | `Integer`                  | Number of decimal places to round numeric values to.                                                                                                                                                                                                                                                          |
 | `height`                | `Integer`                  | The height of the field for image fields.                                                                                                                                                                                                                                                                     |
 | `width`                 | `Integer`                  | The width of the field for image fields.                                                                                                                                                                                                                                                                      |
-| `cm_css_class`          | `String`                   | CSS class to apply to the column.                                                                                                                                                                                                                                                                             |
+| `ct_css_class`          | `String`                   | CSS class to apply to the column.                                                                                                                                                                                                                                                                             |
 | `link`                  | `Boolean`                  | Whether to render the field as a link.                                                                                                                                                                                                                                                                        |
 | `url`                   | `String`                   | Custom URL for the link field.                                                                                                                                                                                                                                                                                |
 | `link_text`             | `String`                   | Custom text to display for the link.                                                                                                                                                                                                                                                                          |
@@ -49,7 +49,7 @@ column(field_name, options = {})
 | `lockable`              | `Boolean`                  | Whether the column is lockable (always visible). Default is `false`.                                                                                                                                                                                                                                          |
 | `viewable`              | `Boolean`                  | Whether the column is visible when the table first loads. When `false`, the column is hidden by default but still listed under Hidden in the Manage Columns panel, so users can enable it; the choice persists with their column preferences. Default is `true`.                                                                 |
 | `drawer_partial`        | `String`                   | Partial path for drawer field type.                                                                                                                                                                                                                                                                           |
-| `badge_class`           | `Hash`                     | Badge classes for the field. Values must be `cm-badge-*` classes (see [Status Tags](../fields/status-badges.md)). Example: `{ approved: 'cm-badge-green', draft: 'cm-badge-yellow', rejected: 'cm-badge-red' }`.                                                                                                                                                               |
+| `badge_class`           | `Hash`                     | Badge classes for the field. Values must be `ct-badge-*` classes (see [Status Tags](../fields/status-badges.md)). Example: `{ approved: 'ct-badge-green', draft: 'ct-badge-yellow', rejected: 'ct-badge-red' }`.                                                                                                                                                               |
 | `badge_helper_texts`    | `Hash`                     | Helper texts for badge fields, shown as a tooltip icon next to the badge. Example: `{ approved: 'Reviewed by admin', rejected: 'Check rejection reason' }`. Default: `{}`.                                                                                                                                    |
 | `display_if`            | `Proc`                     | A lambda that takes the current object and returns true or false.                                                                                                                                                                                                                                             |
 | `association_name`      | `Symbol`                   | Name of the association for `field_type: :association`.                                                                                                                                                                                                                                                       |
@@ -67,7 +67,7 @@ column(field_name, options = {})
 ### Badges and enums
 
 ```ruby
-column :status, field_type: :badge, badge_class: { draft: "cm-badge-blue", published: "cm-badge-green" },
+column :status, field_type: :badge, badge_class: { draft: "ct-badge-blue", published: "ct-badge-green" },
   badge_helper_texts: { draft: "Not visible yet", published: "Live on the site" }
 column :duration_type, field_type: :enum        # titleizes the stored enum value
 ```
@@ -147,7 +147,7 @@ column :computed_total, add_to_filter: false                # skip the auto-gene
 
 ```ruby
 column :long_title, no_wrap: true
-column :status, cm_css_class: "status-cell"
+column :status, ct_css_class: "status-cell"
 ```
 
 ### Card and kanban views

@@ -1,6 +1,6 @@
 class Catalyst::FileImport < ApplicationRecord
   self.table_name = "ct_file_imports"
-  attribute :associated_model_name, Catalyst::LegacyNames::Type.new
+  attribute :associated_model_name, Catalyst::Upgrade::LegacyNames::Type.new
 
   include Catalyst::Admin::FileImport
 
@@ -39,7 +39,7 @@ class Catalyst::FileImport < ApplicationRecord
 
   def import_link
     be_url = Rails.application.credentials[:be_url]
-    import_path = Catalyst::Engine.routes.url_helpers.cm_show_ct_file_import_path(id)
+    import_path = Catalyst::Engine.routes.url_helpers.ct_show_ct_file_import_path(id)
     "#{be_url}#{import_path}"
   end
 

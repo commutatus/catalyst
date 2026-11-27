@@ -81,7 +81,7 @@ The gem provides an `OtpSessions` concern that handles `validate_email`, `valida
 # app/controllers/users/sessions_controller.rb
 module Users
   class SessionsController < Devise::SessionsController
-    layout 'cm_session'
+    layout 'ct_session'
     helper Catalyst::ViewHelpers
 
     include Catalyst::Admin::OtpSessions

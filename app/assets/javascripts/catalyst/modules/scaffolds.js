@@ -53,7 +53,7 @@ function initializeNestedFormSortable() {
       let uniqueGroup = `nested-${index}`;
       const uniqueClass = $container
         .attr("class")
-        .match(/insert-cm-nested-position-\d+/);
+        .match(/insert-ct-nested-position-\d+/);
       if (uniqueClass) {
         uniqueGroup = uniqueClass[0];
       } else {
@@ -95,7 +95,7 @@ function initializeNestedFormSortable() {
 
           updateAllPositions(container);
 
-          $('[data-cm-id="cm_serial_no"]').each((index, field) => {
+          $('[data-ct-id="ct_serial_no"]').each((index, field) => {
             $(field).val(index + 1);
           });
         },
@@ -140,7 +140,7 @@ function initializeNestedFormSortable() {
 }
 
 // Handle position assignment for newly added nested form fields
-$(document).on("click", '[data-action*="cm-nested-forms#add"]', function () {
+$(document).on("click", '[data-action*="ct-nested-forms#add"]', function () {
   const button = $(this);
   const container = button
     .closest(".nested-field-wrapper")
@@ -296,9 +296,9 @@ $(document).on(
     const form_check = $(this).closest(".permission-check");
     const form_field = $(this).closest(".form-field");
     if ($(this).is(":checked")) {
-      form_check.find(".cm-select-tag").removeClass("hidden");
+      form_check.find(".ct-select-tag").removeClass("hidden");
     } else {
-      form_check.find(".cm-select-tag").addClass("hidden");
+      form_check.find(".ct-select-tag").addClass("hidden");
     }
     if (
       form_field.find('[data-behaviour="permission-check-box"]:checked')
@@ -325,12 +325,12 @@ $(document).on(
       form_field
         .find('[data-behaviour="permission-check-box"]')
         .prop("checked", true);
-      form_field.find(".cm-select-tag").removeClass("hidden");
+      form_field.find(".ct-select-tag").removeClass("hidden");
     } else {
       form_field
         .find('[data-behaviour="permission-check-box"]')
         .prop("checked", false);
-      form_field.find(".cm-select-tag").addClass("hidden");
+      form_field.find(".ct-select-tag").addClass("hidden");
     }
   },
 );
@@ -348,7 +348,7 @@ $(document).on("change", '[data-behaviour="permission-toggle"]', function (_e) {
       formInner
         .find('[data-behaviour="permission-check-box"]')
         .prop("checked", false);
-      formInner.find(".cm-select-tag").addClass("hidden");
+      formInner.find(".ct-select-tag").addClass("hidden");
     }
 
     formInner.toggleClass("hidden");
@@ -376,7 +376,7 @@ window.addEventListener("popstate", (_e) => window.location.reload());
 
 document.addEventListener("turbo:load", () => {
   const scopedDropdowns = document.querySelectorAll(
-    ".cm-filters-v2 [data-bs-toggle='menu']",
+    ".ct-filters-v2 [data-bs-toggle='menu']",
   );
 
   scopedDropdowns.forEach((dropdownTriggerEl) => {

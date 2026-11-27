@@ -62,7 +62,7 @@ Open the job's **Logs** tab for start/end times, status and a link to the output
 
 ## Notes
 
-- All `cm_cron` jobs are removed from Sidekiq when Sidekiq stops; enabled jobs are re-queued automatically when it starts.
+- All `ct_cron` jobs are removed from Sidekiq when Sidekiq stops; enabled jobs are re-queued automatically when it starts.
 - Newly created jobs are disabled by default.
 
 ## Related

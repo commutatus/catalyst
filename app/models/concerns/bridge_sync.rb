@@ -71,7 +71,7 @@ module BridgeSync
     bridge_ticket_id = response_json["id"] || response_json.dig("data", "id")
     raise "Sync failed for missing ticket #{request_payload}" if bridge_ticket_id.blank?
 
-    update_column(:cm_bridge_ticket_id, bridge_ticket_id)
+    update_column(:ct_bridge_ticket_id, bridge_ticket_id)
   end
 
   def sync_from_bridge(url_path, request_payload)
@@ -82,10 +82,10 @@ module BridgeSync
   private
 
   def installation
-    if respond_to?(:cm_admin_installation)
-      cm_admin_installation
+    if respond_to?(:catalyst_installation)
+      catalyst_installation
     elsif respond_to?(:commentable)
-      commentable&.cm_admin_installation
+      commentable&.catalyst_installation
     end
   end
 

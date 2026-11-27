@@ -11,7 +11,7 @@ module Catalyst
         @model = config.fetch(:model).to_s
         @scope_name = config[:scope_name].to_s.presence || "all"
         @dependent_fields = Array(config[:dependent_fields]).map(&:to_s)
-        @title_method = (config[:title_method].presence || :cm_display_name).to_s
+        @title_method = (config[:title_method].presence || :ct_display_name).to_s
         @value_method = (config[:value_method].presence || :id).to_s
         @override_search = ActiveModel::Type::Boolean.new.cast(config[:override_search]) || false
         @object_class = config[:object_class].presence
@@ -47,7 +47,7 @@ module Catalyst
 
       def fetch_results(search:, params:, page: 1)
         records = call_scope(search, params)
-        records = apply_cm_search(records, search.to_s)
+        records = apply_ct_search(records, search.to_s)
         return [nil, records.first(RESULTS_LIMIT)] unless records.is_a?(ActiveRecord::Relation)
 
         count = records.count
@@ -80,13 +80,13 @@ module Catalyst
         end
       end
 
-      def apply_cm_search(records, search)
+      def apply_ct_search(records, search)
         return records if override_search || search.blank? || !records.is_a?(ActiveRecord::Relation)
 
         filters = search_filters
         return records if filters.blank?
 
-        Catalyst::Models::Filter.cm_search_filter(search, records, filters)
+        Catalyst::Models::Filter.ct_search_filter(search, records, filters)
       end
 
       def search_filters

@@ -65,7 +65,7 @@ a {
   opacity: 1 !important;
 }
 
-.cm-page-container {
+.ct-page-container {
   height: 100dvh;
 }
 
@@ -108,7 +108,7 @@ a {
   z-index: -1;
 }
 
-.cm-toast-container {
+.ct-toast-container {
   @extend .position-fixed, .bottom-0, .end-0, .p-5;
 
   z-index: 11;
@@ -117,7 +117,7 @@ a {
 .toast {
   background-color: $white;
 
-  // Toasts use CM Admin's (Catalyst) semantic colours rather than Bootstrap 6's palette.
+  // Toasts use Catalyst's (Catalyst) semantic colours rather than Bootstrap 6's palette.
   &.toast-success,
   &.toast-danger {
     color: $white;
@@ -132,7 +132,7 @@ a {
   }
 }
 
-input[data-cm-id="cm_serial_no"] {
+input[data-ct-id="ct_serial_no"] {
   @extend .form-control-plaintext;
 
   background-color: $grey-lightest-clr !important;
@@ -143,7 +143,7 @@ input[data-cm-id="cm_serial_no"] {
   width: 48px !important;
 }
 
-td[data-cm-header="cm_serial_no"] {
+td[data-ct-header="ct_serial_no"] {
   min-width: 30px !important;
 }
 

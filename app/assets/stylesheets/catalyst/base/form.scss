@@ -83,7 +83,7 @@
   }
 
   // Padding is removed inside the modal
-  .cm-modal-form {
+  .ct-modal-form {
     padding: 0 !important;
     margin-bottom: 0 !important;
   }
@@ -115,11 +115,11 @@
 }
 
 // Progressive form (multi-step) stepper
-.cm-form-stepper-wrapper {
+.ct-form-stepper-wrapper {
   margin-bottom: 32px;
 }
 
-.cm-form-stepper {
+.ct-form-stepper {
   margin: 0;
   display: flex;
   align-items: flex-start;
@@ -219,13 +219,13 @@
   }
 
   &-item.active {
-    .cm-form-stepper-indicator {
+    .ct-form-stepper-indicator {
       background-color: var(--primary-base);
       border-color: var(--primary-base);
       color: $white;
     }
 
-    .cm-form-stepper-label {
+    .ct-form-stepper-label {
       color: var(--fg-body);
       font-weight: 600;
       white-space: normal;
@@ -234,25 +234,25 @@
   }
 
   &-item.completed {
-    .cm-form-stepper-indicator {
+    .ct-form-stepper-indicator {
       background-color: var(--success-base);
       border-color: var(--success-base);
       color: $white;
     }
 
-    .cm-form-stepper-label {
+    .ct-form-stepper-label {
       color: var(--fg-body);
     }
   }
 
   &-item.error {
-    .cm-form-stepper-indicator {
+    .ct-form-stepper-indicator {
       background-color: var(--danger-base);
       border-color: var(--danger-base);
       color: $white;
     }
 
-    .cm-form-stepper-label {
+    .ct-form-stepper-label {
       color: var(--danger-base);
       font-weight: 600;
     }
@@ -268,11 +268,11 @@
 }
 
 // Places the progressive form's error alert inside the stepper's padding.
-.alert.cm-form-stepper-errors {
+.alert.ct-form-stepper-errors {
   margin: 16px 15px 0;
 }
 
-.cm-progressive-form {
+.ct-progressive-form {
   .form-section-container > .row + .row {
     margin-top: 32px;
   }
@@ -283,7 +283,7 @@
 }
 
 // Progressive form footer: Back / Next / Discard
-.cm-progressive-form .form-submit-button-container {
+.ct-progressive-form .form-submit-button-container {
   gap: 8px;
 }
 
@@ -317,7 +317,7 @@
 }
 
 // file upload style
-.cm-file-upload-label {
+.ct-file-upload-label {
   display: inline-flex !important;
 
   @include flex($justify: center, $align: center, $wrap: wrap);
@@ -377,14 +377,14 @@
     object-fit: contain;
   }
 
-  .cm-upload-file-icon {
+  .ct-upload-file-icon {
     width: 50px;
     text-align: center;
     font-size: 28px;
     color: $ink-secondary-clr;
   }
 
-  .cm-upload-file-info {
+  .ct-upload-file-info {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -396,7 +396,7 @@
       text-align: left;
     }
 
-    .cm-upload-file-size {
+    .ct-upload-file-size {
       font-size: $t6-text;
       color: $ink-secondary-clr;
     }
@@ -411,7 +411,7 @@
     border: 1px solid $error-clr;
   }
 
-  .cm-upload-progress {
+  .ct-upload-progress {
     flex: 0 0 100%;
     width: 100%;
     display: flex;
@@ -419,14 +419,14 @@
     gap: 6px;
     margin-top: 6px;
 
-    .cm-upload-progress-bar {
+    .ct-upload-progress-bar {
       flex: 1;
       height: 6px;
       border-radius: $radius-6;
       background-color: $grey-regular-clr;
       overflow: hidden;
 
-      .cm-upload-progress-fill {
+      .ct-upload-progress-fill {
         height: 100%;
         width: 0;
         background-color: $brand-color;
@@ -434,7 +434,7 @@
       }
     }
 
-    .cm-upload-progress-status {
+    .ct-upload-progress-status {
       display: flex;
       align-items: center;
       justify-content: flex-end;
@@ -442,17 +442,17 @@
       min-width: 80px;
     }
 
-    .cm-upload-progress-icon {
+    .ct-upload-progress-icon {
       display: none;
       font-size: 12px;
     }
 
-    .cm-upload-progress-label {
+    .ct-upload-progress-label {
       font-size: $t6-text;
       color: $ink-secondary-clr;
     }
 
-    .cm-upload-progress-retry {
+    .ct-upload-progress-retry {
       background: none;
       border: none;
       padding: 0;
@@ -462,30 +462,30 @@
     }
 
     &.complete {
-      .cm-upload-progress-fill {
+      .ct-upload-progress-fill {
         background-color: $positive-clr;
       }
 
-      .cm-upload-progress-label {
+      .ct-upload-progress-label {
         color: $positive-clr;
       }
 
-      .cm-upload-progress-icon {
+      .ct-upload-progress-icon {
         display: inline;
         color: $positive-clr;
       }
     }
 
     &.failed {
-      .cm-upload-progress-fill {
+      .ct-upload-progress-fill {
         background-color: $error-clr;
       }
 
-      .cm-upload-progress-label {
+      .ct-upload-progress-label {
         color: $error-clr;
       }
 
-      .cm-upload-progress-icon {
+      .ct-upload-progress-icon {
         display: inline;
         color: $error-clr;
       }
@@ -547,7 +547,6 @@
 
     @extend .mt-5;
   }
-
 }
 
 .nested-section {
@@ -626,13 +625,13 @@
 }
 
 // Check, radio and switch inputs with their label (Bootstrap 6 dropped the .form-check wrapper)
-.cm-check {
+.ct-check {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.cm-switch-label {
+.ct-switch-label {
   font-size: $t4-text;
   font-weight: 600;
 }

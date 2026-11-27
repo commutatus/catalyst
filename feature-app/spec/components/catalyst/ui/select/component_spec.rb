@@ -62,7 +62,7 @@ RSpec.describe Catalyst::UI::Select::Component do
     render_inline(described_class.new(name: "status", options: [],
       data: {controller: "select", select_fetch_url_value: "/cm_admin/fetch_options?config=x"}))
 
-    expect(page).to have_css(".menu .combobox-options .cm-loading", visible: :all)
+    expect(page).to have_css(".menu .combobox-options .ct-loading", visible: :all)
   end
 
   it "renders no options container for static options" do
@@ -74,6 +74,6 @@ RSpec.describe Catalyst::UI::Select::Component do
   it "renders the playground preview" do
     render_preview(:playground)
 
-    expect(page).to have_css(".cm-combobox .combobox-toggle")
+    expect(page).to have_css(".ct-combobox .combobox-toggle")
   end
 end

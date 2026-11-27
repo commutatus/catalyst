@@ -12,15 +12,15 @@ module Catalyst
             def permission_action = "index"
 
             def configure(tool)
-              tool.description tool_description(tool.cm_model)
-              tool.input_schema input_schema_hash(tool.cm_model, tool.model)
+              tool.description tool_description(tool.ct_model)
+              tool.input_schema input_schema_hash(tool.ct_model, tool.model)
               tool.output_schema output_schema_hash
             end
 
             def perform(args, _server_context)
               Catalyst::Authorization.authorize!(model.name, model, :index, missing: :deny)
               records = Catalyst::Authorization.policy_scope(model.name, :index, missing: :none)
-              records = Filters.apply(records, cm_model, args["filters"] || {})
+              records = Filters.apply(records, ct_model, args["filters"] || {})
               function, column, group_by = args.values_at("function", "column", "group_by")
               validate_params(function, column, group_by)
 
@@ -33,7 +33,7 @@ module Catalyst
 
             private
 
-            def input_schema_hash(cm_model, model)
+            def input_schema_hash(ct_model, model)
               numeric_columns = numeric_columns(model)
               properties = {
                 function: {
@@ -43,7 +43,7 @@ module Catalyst
                 },
                 group_by: {
                   type: "string",
-                  enum: group_columns(cm_model, model),
+                  enum: group_columns(ct_model, model),
                   description: "Optional column declared in the index to group results by"
                 }
               }
@@ -54,7 +54,7 @@ module Catalyst
                   description: "Column to aggregate (required for #{AGGREGATE_FUNCTIONS.join(", ")}; optional for count)"
                 }
               end
-              filters = ToolSchema.filters_property(cm_model)
+              filters = ToolSchema.filters_property(ct_model)
               properties[:filters] = filters if filters
 
               {type: "object", properties: properties, required: ["function"]}
@@ -75,13 +75,13 @@ module Catalyst
               }
             end
 
-            def group_columns(cm_model, model)
-              ToolSchema.index_properties(cm_model).keys & model.column_names
+            def group_columns(ct_model, model)
+              ToolSchema.index_properties(ct_model).keys & model.column_names
             end
 
             def validate_params(function, column, group_by)
               raise ArgumentError, "Invalid aggregate function: #{function}" unless AGGREGATE_FUNCTIONS.include?(function)
-              raise ArgumentError, "Invalid group_by column: #{group_by}" if group_by.present? && !group_columns(cm_model, model).include?(group_by)
+              raise ArgumentError, "Invalid group_by column: #{group_by}" if group_by.present? && !group_columns(ct_model, model).include?(group_by)
               raise ArgumentError, "Column '#{column}' is required for #{function} function" if column.blank? && function != "count"
               if column.present? && !numeric_columns(model).include?(column)
                 raise ArgumentError, "Column '#{column}' must be numeric for #{function} function"
@@ -112,10 +112,10 @@ module Catalyst
               end
             end
 
-            def tool_description(cm_model)
-              "Aggregate #{cm_model.name.pluralize} with functions like count, sum, avg, min, max. " \
+            def tool_description(ct_model)
+              "Aggregate #{ct_model.name.pluralize} with functions like count, sum, avg, min, max. " \
                 "Use filters to narrow results before aggregation. " \
-                "#{cm_model.name.pluralize} are defined as #{cm_model.description}"
+                "#{ct_model.name.pluralize} are defined as #{ct_model.description}"
             end
           end
         end

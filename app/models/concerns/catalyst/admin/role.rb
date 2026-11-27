@@ -77,7 +77,7 @@ module Catalyst::Admin::Role
             field :updated_by_full_name, label: "Updated By"
           end
         end
-        tab :permissions, "permissions", layout_type: "cm_association_show", partial: "/catalyst/roles/permissions"
+        tab :permissions, "permissions", layout_type: "ct_association_show", partial: "/catalyst/roles/permissions"
       end
 
       new page_title: "Add Role", page_description: "Enter all details to add role" do

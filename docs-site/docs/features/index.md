@@ -20,7 +20,7 @@ Optional features you can turn on in a Catalyst app. Most need a generator and a
 | [Cron jobs](./cron-jobs.md)                   | Schedules and monitors shell commands on Sidekiq.             |
 | [Support tickets](./support-tickets.md)       | Support tickets synced with Bridge.                           |
 | [Platform settings](./platform-settings.md)   | Runtime key-value settings edited by admins.                  |
-| [Dashboards](./dashboards.md)                 | Metric cards, charts and tables with `cm_dashboard`.          |
+| [Dashboards](./dashboards.md)                 | Metric cards, charts and tables with `dashboard`.          |
 | [Catalyst AI](./catalyst-ai.md)               | In-app AI assistant.                                          |
 | [MCP server](./mcp-server.md)                 | Exposes your models to AI clients over MCP.                   |
 | [Error reporting](./error-reporting.md)       | Sends Catalyst's errors to Airbrake, Errbit or Sentry.        |

@@ -2,7 +2,7 @@ module Catalyst
   module Admin::LeaveType
     extend ActiveSupport::Concern
 
-    STATUS_TAG_CLASS = {active: "cm-badge-green", disabled: "cm-badge-red"}.freeze
+    STATUS_TAG_CLASS = {active: "ct-badge-green", disabled: "ct-badge-red"}.freeze
 
     included do
       catalyst do
@@ -13,7 +13,7 @@ module Catalyst
           page_title "Leave Types"
           filter [:name], :search, placeholder: "Search"
           filter :status, :single_select
-          filter :is_carry_forward, :single_select, helper_method: :cm_boolean_filter_options
+          filter :is_carry_forward, :single_select, helper_method: :ct_boolean_filter_options
 
           custom_action name: "activate", route_type: "member", verb: "patch", path: ":id/activate",
             icon_name: "fa-regular fa-circle-check", display_type: :button,
@@ -69,9 +69,9 @@ module Catalyst
             form_field :annual_quota, input_type: :integer
             form_field :is_carry_forward, input_type: :switch,
               html_attrs: {"data-action": "change->fields#show",
-                           "data-cm-visible-id": "maximum_carry_forward_quota"}
+                           "data-ct-visible-id": "maximum_carry_forward_quota"}
             form_field :maximum_carry_forward_quota, input_type: :integer,
-              html_attrs: {data: {fields_target: "cmVisible", cm_required: true}}
+              html_attrs: {data: {fields_target: "ctVisible", ct_required: true}}
             form_field :is_compensatory, input_type: :switch
             form_field :expiry_days, input_type: :integer
             form_field :apply_before_days, input_type: :integer
@@ -85,9 +85,9 @@ module Catalyst
             form_field :annual_quota, input_type: :integer
             form_field :is_carry_forward, input_type: :switch,
               html_attrs: {"data-action": "change->fields#show",
-                           "data-cm-visible-id": "maximum_carry_forward_quota"}
+                           "data-ct-visible-id": "maximum_carry_forward_quota"}
             form_field :maximum_carry_forward_quota, input_type: :integer,
-              html_attrs: {data: {fields_target: "cmVisible", cm_required: true}}
+              html_attrs: {data: {fields_target: "ctVisible", ct_required: true}}
             form_field :is_compensatory, input_type: :switch, disabled: ->(_) { true }
             form_field :expiry_days, input_type: :integer,
               display_if: ->(record) { record.is_compensatory? }

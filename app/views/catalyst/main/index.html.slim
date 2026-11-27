@@ -1,11 +1,11 @@
 = hidden_field_tag :view_type, (params[:view_type] || @current_action.view_type)
-.drawer-container data-behaviour="cm-drawer-container"
-.cm-index-page.cm-page-container
+.drawer-container data-behaviour="ct-drawer-container"
+.ct-index-page.ct-page-container
   .sticky-container
     = render 'catalyst/main/top_navbar'
   = render 'catalyst/main/index_toolbar'
 
-  .cm-index-page__table-container.index-page
+  .ct-index-page__table-container.index-page
     = turbo_frame_tag 'index_records'
       - if @action.partial
         == render @action.partial

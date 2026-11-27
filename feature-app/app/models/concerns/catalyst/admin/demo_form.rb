@@ -2,7 +2,7 @@ module Catalyst
   module Admin::DemoForm
     extend ActiveSupport::Concern
 
-    STATUS_TAG_COLOR = {draft: "cm-badge-yellow", published: "cm-badge-green", rejected: "cm-badge-red", archived: "cm-badge-gray"}.freeze
+    STATUS_TAG_COLOR = {draft: "ct-badge-yellow", published: "ct-badge-green", rejected: "ct-badge-red", archived: "ct-badge-gray"}.freeze
 
     included do
       catalyst do

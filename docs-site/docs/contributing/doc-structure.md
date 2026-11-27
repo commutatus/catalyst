@@ -72,7 +72,7 @@ Then `# <same title>` and a 1–2 sentence intro: what it is and where you use i
 
 ## Structure: `dsl`
 
-Pages about one method (`column`, `filter`, `tab`, `cm_index`, `alert_box`).
+Pages about one method (`column`, `filter`, `tab`, `index`, `alert_box`).
 
 ```markdown
 # <Method name>

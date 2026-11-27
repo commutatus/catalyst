@@ -44,7 +44,7 @@ module Catalyst
 
         if filter_empty_option_allowed?(filter) && !select_options.frozen?
           select_options = select_options.dup
-          select_options.unshift(["(Empty)", "cm_empty"])
+          select_options.unshift(["(Empty)", "ct_empty"])
           select_options.uniq!
         end
 

@@ -2,11 +2,11 @@
 - default_hidden_columns = @available_fields.reject(&:viewable).map(&:field_name).to_json
 dialog.dialog.dialog-scrollable.form-modal.manage-column-modal#columnActionModal data-controller="index-preference" data-storage-key=index_view_state_key data-default-columns=default_columns data-default-hidden-columns=default_hidden_columns data-has-current-view=@current_ct_page_view.present?.to_s data-default-per-page=Catalyst::PageView::VIEW_STATE_DEFAULTS[:records_per_page]
   .dialog-header
-    h5.dialog-title.fw-medium data-section="cm-index-preference-manage-title" Manage Columns
+    h5.dialog-title.fw-medium data-section="ct-index-preference-manage-title" Manage Columns
     button.btn-close type="button" data-bs-dismiss="dialog" aria-label="Close"
-  .manage-columns-view data-section="cm-index-preference-manage-view"
+  .manage-columns-view data-section="ct-index-preference-manage-view"
     .dialog-body
-      .manage-columns-content data-section="cm-index-preference-items-wrapper"
+      .manage-columns-content data-section="ct-index-preference-items-wrapper"
         .search-input-wrapper
           .input-group.input-group-sm
             span.input-group-text

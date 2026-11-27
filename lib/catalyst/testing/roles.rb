@@ -13,24 +13,24 @@ module Catalyst
         apply(Catalyst::Testing.create_role, permissions)
       end
 
-      def apply(cm_role, permissions)
-        cm_role.update_permissions(permissions.to_h { |target, actions| permission_params(Dsl.model(target), actions) })
-        cm_role.cm_permissions.reset
-        cm_role
+      def apply(ct_role, permissions)
+        ct_role.update_permissions(permissions.to_h { |target, actions| permission_params(Dsl.model(target), actions) })
+        ct_role.ct_permissions.reset
+        ct_role
       end
 
-      def permission_params(cm_model, actions)
-        scoped = scoped_actions(cm_model, actions).to_h do |action_name, scope_name|
-          action = Dsl.action(cm_model, action_name)
-          [action.name, {"is_checked" => "1", "scope_name" => Dsl.policy_scope(cm_model, scope_name)}]
+      def permission_params(ct_model, actions)
+        scoped = scoped_actions(ct_model, actions).to_h do |action_name, scope_name|
+          action = Dsl.action(ct_model, action_name)
+          [action.name, {"is_checked" => "1", "scope_name" => Dsl.policy_scope(ct_model, scope_name)}]
         end
-        [cm_model.name, scoped]
+        [ct_model.name, scoped]
       end
 
-      def scoped_actions(cm_model, actions)
+      def scoped_actions(ct_model, actions)
         return actions if actions.is_a?(Hash)
 
-        names = (actions.to_s == "all") ? cm_model.available_actions.map(&:name) - PAIRED_ACTIONS : Array(actions)
+        names = (actions.to_s == "all") ? ct_model.available_actions.map(&:name) - PAIRED_ACTIONS : Array(actions)
         names.index_with { "all" }
       end
     end

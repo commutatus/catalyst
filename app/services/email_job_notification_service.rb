@@ -15,7 +15,7 @@ class EmailJobNotificationService
   def notification_recipients
     Catalyst::Permission
       .where(ar_model_name: "Catalyst::EmailLog", action_name: "receive_email_notifications")
-      .joins(cm_role: :users)
+      .joins(ct_role: :users)
       .pluck("users.email")
       .uniq
       .compact
@@ -51,6 +51,6 @@ class EmailJobNotificationService
     base_url = Rails.application.credentials[:be_url].presence
     return unless base_url
 
-    "#{base_url}#{Catalyst::Engine.mount_path}/cm_email_logs/#{email_log.id}"
+    "#{base_url}#{Catalyst::Engine.mount_path}/ct_email_logs/#{email_log.id}"
   end
 end

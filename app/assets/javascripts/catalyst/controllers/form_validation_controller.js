@@ -35,7 +35,7 @@ export function syncTelInputsToE164(form) {
       }
     }
     let hidden = input.parentElement.querySelector(
-      `input[type="hidden"][name="${CSS.escape(name)}"]`
+      `input[type="hidden"][name="${CSS.escape(name)}"]`,
     );
     if (!hidden) {
       hidden = document.createElement("input");
@@ -77,12 +77,12 @@ export function validateForm(form) {
         field.type === "file"
           ? field.closest('[data-field-type$="file_upload"]')
           : null;
-      const fileLabel = uploadWrapper?.querySelector(".cm-file-upload-label");
+      const fileLabel = uploadWrapper?.querySelector(".ct-file-upload-label");
       fileLabel?.classList.remove("is-invalid");
       let empty = !field.value.trim();
       if (empty && uploadWrapper) {
         empty = !uploadWrapper.querySelector(
-          '[data-section="destroy-attachment"]:not(.hidden)'
+          '[data-section="destroy-attachment"]:not(.hidden)',
         );
       }
       if (!empty) return;
@@ -104,7 +104,7 @@ export function validateForm(form) {
 
   element.querySelectorAll(".nested_input_validation").forEach((field) => {
     const target = field.parentElement?.parentElement?.querySelector(
-      `.${field.dataset.className}`
+      `.${field.dataset.className}`,
     );
     target?.classList.toggle("hidden", Boolean(field.value.trim()));
     if (field.value.trim()) return;
@@ -114,7 +114,7 @@ export function validateForm(form) {
 
   if (errors.length > 0) {
     errors.sort((a, b) =>
-      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
     );
     const firstErrorField =
       errors[0].closest(".form-field, .form-floating") || errors[0];
@@ -126,8 +126,8 @@ export function validateForm(form) {
 
 export default class extends Controller {
   connect() {
-    if (window.cmFormValidationController) return;
-    window.cmFormValidationController = this;
+    if (window.ctFormValidationController) return;
+    window.ctFormValidationController = this;
     this.onClick = this.onClick.bind(this);
     this.onTurboSubmitEnd = () => this.resetButtons();
     document.addEventListener("click", this.onClick);
@@ -147,8 +147,8 @@ export default class extends Controller {
   }
 
   disconnect() {
-    if (window.cmFormValidationController !== this) return;
-    window.cmFormValidationController = null;
+    if (window.ctFormValidationController !== this) return;
+    window.ctFormValidationController = null;
     document.removeEventListener("click", this.onClick);
     document.removeEventListener("turbo:submit-end", this.onTurboSubmitEnd);
     window.removeEventListener("pageshow", this.onPageShow);
@@ -181,7 +181,7 @@ export default class extends Controller {
     if (document.querySelector("[data-ct-progressive-form]")) return;
     if (!window.hasUnsavedChanges) return;
     const confirmed = confirm(
-      "You have unsaved changes. Are you sure you want to leave this page?"
+      "You have unsaved changes. Are you sure you want to leave this page?",
     );
     if (!confirmed) event.preventDefault();
     window.hasUnsavedChanges = false;
@@ -264,7 +264,7 @@ export default class extends Controller {
   async saveAndContinue(form) {
     this.showLoading();
     const editors = [...form.querySelectorAll("lexxy-editor")].filter(
-      filterActiveLexxyEditor
+      filterActiveLexxyEditor,
     );
     if (editors.length) await customElements.whenDefined("lexxy-editor");
     const body = new FormData(form);
@@ -279,7 +279,7 @@ export default class extends Controller {
       form.enctype === "multipart/form-data" || editors.length > 0;
     const options = {
       method: form.method || "post",
-      headers: { Accept: "application/json" }
+      headers: { Accept: "application/json" },
     };
     if (isMultipart) {
       options.body = body;
@@ -315,12 +315,12 @@ export default class extends Controller {
         throw new Error(`Form reload failed: ${response.status}`);
       const content = new DOMParser().parseFromString(
         await response.text(),
-        "text/html"
+        "text/html",
       );
       const scrollY = window.scrollY;
       document.querySelectorAll(".nested-field-wrapper").forEach((wrapper) => {
         const replacement = content.querySelector(
-          `[data-table-name="${wrapper.dataset.tableName}"]`
+          `[data-table-name="${wrapper.dataset.tableName}"]`,
         );
         if (!replacement) return;
         const destroyedRecords = [...wrapper.querySelectorAll(".destroy-field")]
@@ -329,7 +329,7 @@ export default class extends Controller {
             (field) =>
               field
                 .closest(".nested-fields")
-                ?.querySelector('input[name*="[id]"]')?.value
+                ?.querySelector('input[name*="[id]"]')?.value,
           )
           .filter(Boolean);
         wrapper.replaceWith(replacement);
@@ -350,7 +350,7 @@ export default class extends Controller {
       console.error("Error reloading form:", error);
       toastMessage(
         "Error reloading form content. Please refresh the page.",
-        "error"
+        "error",
       );
     }
   }
@@ -382,7 +382,7 @@ export default class extends Controller {
   hideDropdown() {
     document
       .querySelectorAll(
-        ".menu-toggle-split.show, .menu.table-action-dropdown.show"
+        ".menu-toggle-split.show, .menu.table-action-dropdown.show",
       )
       .forEach((el) => el.classList.remove("show"));
   }

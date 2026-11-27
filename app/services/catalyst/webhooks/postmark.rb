@@ -62,7 +62,7 @@ module Catalyst
         timestamp = event_timestamp
         return if email.blank? || timestamp.blank?
 
-        events = eventable.cm_webhook_events.where(event_type:)
+        events = eventable.ct_webhook_events.where(event_type:)
         events = events.where(event_id:) if event_id.present?
         events.find do |event|
           event.recipient_email == email && event_timestamp(event.payload) == timestamp
@@ -71,7 +71,7 @@ module Catalyst
 
       def create_event(eventable:, recipient:)
         ::Catalyst::WebhookEvent.create!(
-          cm_service: :postmark,
+          ct_service: :postmark,
           event_type:,
           event_id:,
           eventable:,
