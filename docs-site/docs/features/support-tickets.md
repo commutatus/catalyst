@@ -64,7 +64,7 @@ catalyst:
 
 Credentials set up before the Catalyst rename, under `cm_admin:`, keep working.
 
-In staging and production, set the same key in the `BUNDLE_CM___GEMS__COMMUTATUS__COM` environment variable — that is where Catalyst reads the project key outside development. Generate the key in Bridge and keep the staging key updated in the staging Bridge environment.
+In staging and production, set the same key in the `BUNDLE_GEMS__BETTERPLATFORMS__DEV` environment variable — that is where Catalyst reads the project key outside development. Generate the key in Bridge and keep the staging key updated in the staging Bridge environment.
 
 ## Notes
 

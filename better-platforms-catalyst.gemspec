@@ -17,7 +17,7 @@ Gem::Specification.new do |spec|
 
   spec.metadata = {
     # Another gem named catalyst is on rubygems.org, so this one must never be pushed there.
-    "allowed_push_host" => "https://cm-gems.commutatus.com",
+    "allowed_push_host" => "https://gems.betterplatforms.dev",
     "homepage_uri" => spec.homepage,
     "source_code_uri" => "https://github.com/commutatus/catalyst",
     "github_repo" => "ssh://github.com/commutatus/catalyst",

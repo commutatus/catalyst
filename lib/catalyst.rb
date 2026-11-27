@@ -337,7 +337,7 @@ module Catalyst
         Rails.application.credentials.dig(:catalyst, :project_access_key) ||
           Rails.application.credentials.dig(:cm_admin, :project_access_key)
       else
-        ENV.fetch("BUNDLE_CM___GEMS__COMMUTATUS__COM", nil)
+        ENV["BUNDLE_GEMS__BETTERPLATFORMS__DEV"] || ENV["BUNDLE_CM___GEMS__COMMUTATUS__COM"]
       end
     end
   end

@@ -78,7 +78,7 @@ BUNDLE_GEMFILE="$PWD/gemfiles/rails_${RAILS_TEST_VERSION}.gemfile" bundle instal
 cd ..
 ```
 
-No private gem credentials are needed: `BUNDLE_CM___GEMS__COMMUTATUS__COM` in the workflow is not
+No private gem credentials are needed: `BUNDLE_GEMS__BETTERPLATFORMS__DEV` in the workflow is not
 used by any Gemfile.
 
 ### 4. JS dependencies (repo root)
