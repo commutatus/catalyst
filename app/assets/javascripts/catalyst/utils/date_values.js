@@ -194,6 +194,11 @@ export function formatDateValue(date, time, format) {
     .join("");
 }
 
+function directivePattern({ pad }) {
+  if (pad == null) return "[a-z]+";
+  return pad === 4 ? "\\d{1,4}" : "[\\d ]{1,2}";
+}
+
 export function parseDateValue(text, format) {
   const reads = [];
   const source = tokenizeFormat(format)
@@ -203,7 +208,7 @@ export function parseDateValue(text, format) {
       if (!d) return escapeLiteral(`%${item.flag || ""}${item.directive}`);
       if (d.literal) return escapeLiteral(d.value());
       reads.push((parts, value) => d.read(parts, value));
-      return `(${d.pad == null ? "[a-z]+" : d.pad === 4 ? "\\d{1,4}" : "[\\d ]{1,2}"})`;
+      return `(${directivePattern(d)})`;
     })
     .join("");
 

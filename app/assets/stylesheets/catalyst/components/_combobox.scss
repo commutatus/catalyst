@@ -67,7 +67,6 @@
     height: 16px;
     color: $ink-lighter-clr;
     cursor: pointer;
-    color: red;
   }
 
   &:has(.menu-item.selected:not([data-bs-value=""])) .combobox-clear {

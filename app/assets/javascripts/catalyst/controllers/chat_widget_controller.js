@@ -73,7 +73,7 @@ export default class extends Controller {
     if (!element.isConnected) return;
 
     document.querySelector("#chat_widget_waiting")?.remove();
-    const existing = document.getElementById(id);
+    const existing = document.querySelector(`#${CSS.escape(id)}`);
     if (existing) {
       // eslint-disable-next-line no-unsanitized/property -- server-rendered partial delivered over ActionCable, same trust as a Turbo Stream morph
       existing.outerHTML = html;

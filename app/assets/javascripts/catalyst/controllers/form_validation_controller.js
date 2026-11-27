@@ -139,6 +139,7 @@ export default class extends Controller {
     this.onBeforeVisit = this.onBeforeVisit.bind(this);
     this.refreshLeaveGuard = this.refreshLeaveGuard.bind(this);
     this.onSubmit = this.onSubmit.bind(this);
+    this.onBeforeUnload = this.onBeforeUnload.bind(this);
     document.addEventListener("input", this.onFormInput);
     document.addEventListener("submit", this.onSubmit, true);
     document.addEventListener("turbo:before-visit", this.onBeforeVisit);
@@ -157,7 +158,7 @@ export default class extends Controller {
     document.removeEventListener("turbo:before-visit", this.onBeforeVisit);
     document.removeEventListener("turbo:render", this.refreshLeaveGuard);
     if (this.leaveGuardSet) {
-      window.onbeforeunload = null;
+      window.removeEventListener("beforeunload", this.onBeforeUnload);
       this.leaveGuardSet = false;
     }
   }
@@ -192,18 +193,19 @@ export default class extends Controller {
       document.querySelector(".form-page") !== null &&
       !document.querySelector("[data-ct-progressive-form]");
     if (shouldGuard && !this.leaveGuardSet) {
-      window.onbeforeunload = (e) => {
-        if (!window.hasUnsavedChanges) return;
-        const message =
-          "You have unsaved changes. Are you sure you want to leave this page?";
-        e.returnValue = message;
-        return message;
-      };
+      window.addEventListener("beforeunload", this.onBeforeUnload);
       this.leaveGuardSet = true;
     } else if (!shouldGuard && this.leaveGuardSet) {
-      window.onbeforeunload = null;
+      window.removeEventListener("beforeunload", this.onBeforeUnload);
       this.leaveGuardSet = false;
     }
+  }
+
+  onBeforeUnload(event) {
+    if (!window.hasUnsavedChanges) return;
+    event.preventDefault();
+    event.returnValue =
+      "You have unsaved changes. Are you sure you want to leave this page?";
   }
 
   onClick(event) {
