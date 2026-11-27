@@ -25,7 +25,7 @@ refuses to run until the Catalyst engine is installed. `FORCE=1` skips both chec
 
 Host teams follow the [v10.0.0 upgrade guide](../upgrading/v10.0.0.md); in short:
 
-1. Switch the Gemfile to `gem "catalyst"` in a `source` block for the private gem server, and `bundle install`.
+1. Switch the Gemfile to `gem "better-platforms-catalyst"` in a `source` block for the private gem server, and `bundle install`.
 2. Run `bin/rails catalyst:upgrade`, then `APPLY=1 bin/rails catalyst:upgrade`, and change by hand what it lists.
 3. Run `bin/rails catalyst:install_migrations` and `bin/rails db:migrate`. `RenameCmTablesToCatalyst` renames the
    engine's tables (`cm_roles` → `ct_roles`) and the columns named after them (`cm_role_id` → `ct_role_id`,

@@ -8,7 +8,7 @@ Add these lines to your application's Gemfile:
 
 ```ruby
 source "https://cm-gems.commutatus.com" do
-  gem "catalyst"
+  gem "better-platforms-catalyst"
 end
 ```
 

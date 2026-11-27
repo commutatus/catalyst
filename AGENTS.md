@@ -6,8 +6,8 @@ Setup and test guide for AI coding agents working on Catalyst (formerly cm-admin
 
 | Path           | What it is                                                                                                    |
 | -------------- | ------------------------------------------------------------------------------------------------------------- |
-| `/` (root)     | The `catalyst` Rails engine / gem (`catalyst.gemspec`, Ruby >= 3.3). Code lives in `app/`, `lib/`, `config/`. |
-| `feature-app/` | A Rails app that mounts the engine via `gem "catalyst", path: "../"`. **All real specs run here.**            |
+| `/` (root)     | The `catalyst` Rails engine / gem (`better-platforms-catalyst.gemspec`, Ruby >= 3.3). Code lives in `app/`, `lib/`, `config/`. |
+| `feature-app/` | A Rails app that mounts the engine via `gem "better-platforms-catalyst", path: "../"`. **All real specs run here.**            |
 | `docs-site/`   | Docusaurus 3 documentation site.                                                                              |
 
 `feature-app/` runs its specs under an [Appraisal](https://github.com/thoughtbot/appraisal) matrix

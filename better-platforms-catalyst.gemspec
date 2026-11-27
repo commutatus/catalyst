@@ -1,7 +1,7 @@
 require_relative "lib/catalyst/version"
 
 Gem::Specification.new do |spec|
-  spec.name = "catalyst"
+  spec.name = "better-platforms-catalyst"
   spec.version = Catalyst::VERSION
   spec.authors = %w[Michael Anbazhagan Barath Pranav Mahaveer Austin Kishore Venkatesh Brijesh]
   spec.email = ["mkv@commutatus.com", "anbu@commutatus.com", "barath@commutatus.com", "pranav@commutatus.com",

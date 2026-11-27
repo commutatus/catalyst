@@ -62,7 +62,7 @@ To test `Catalyst` changes in a different Rails project, point that project's Ge
 Open the host app's `Gemfile` and change the `Catalyst` line to use a local path:
 
 ```ruby
-gem "catalyst", path: '../catalyst'
+gem "better-platforms-catalyst", path: '../catalyst'
 ```
 
 Make sure the relative path matches your directory layout. For example, if `Catalyst` and the host app are siblings:

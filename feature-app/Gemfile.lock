@@ -1,7 +1,7 @@
 PATH
   remote: ..
   specs:
-    catalyst (9.5.7)
+    better-platforms-catalyst (9.5.7)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
@@ -660,10 +660,10 @@ DEPENDENCIES
   airbrake
   appraisal
   aws-sdk-s3 (>= 1.104)
+  better-platforms-catalyst!
   bootsnap
   byebug
   capybara
-  catalyst!
   devise
   fabrication (~> 3.0)
   factory_bot_rails

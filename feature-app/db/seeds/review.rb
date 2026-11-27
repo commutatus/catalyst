@@ -7,7 +7,7 @@ load Rails.root.join("db/seeds.rb")
 ct_role = Catalyst::Role.find_by!(name: "Admin")
 
 puts "<------------------- Creating Users -------------------->"
-# Contributors listed in catalyst.gemspec, plus the wider team
+# Contributors listed in better-platforms-catalyst.gemspec, plus the wider team
 users = [
   {first_name: "Michael", last_name: "Victor", email: "mkv@commutatus.com"},
   {first_name: "Anbazhagan", last_name: nil, email: "anbu@commutatus.com"},

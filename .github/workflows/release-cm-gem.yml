@@ -100,7 +100,7 @@ jobs:
 
       - name: Build gem
         run: |
-          gem build catalyst.gemspec
+          gem build better-platforms-catalyst.gemspec
           GEM_FILE=$(ls *.gem | tail -n 1)
           echo "GEM_FILE=$GEM_FILE" >> $GITHUB_ENV
 

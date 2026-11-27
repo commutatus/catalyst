@@ -24,9 +24,8 @@ module Catalyst
     def validate_ct_path_policy(path_helper)
       recognized_path = catalyst_recognize_path(path_helper)
 
-      model_name = recognized_path[:controller].split("/").last.singularize.classify
       action_name = action(recognized_path[:action])
-      @policy_model = Catalyst::Model.find_by(name: model_name)
+      @policy_model = Catalyst::Model.find_by_singular_route_key(recognized_path[:controller].split("/").last)
       Catalyst::Authorization.allowed?(@policy_model&.name, @policy_model&.ar_model, action_name)
     end
 

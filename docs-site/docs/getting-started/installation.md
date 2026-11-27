@@ -22,7 +22,7 @@ Add Catalyst to an existing Rails app and mount it at `/admin`.
 
 ```ruby title="Gemfile"
 source "https://cm-gems.commutatus.com" do
-  gem "catalyst"
+  gem "better-platforms-catalyst"
 end
 ```
 

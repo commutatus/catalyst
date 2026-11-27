@@ -9,5 +9,5 @@ group :development do
   gem "standard", require: false
   gem "lefthook"
 end
-# Specify your gem's dependencies in catalyst.gemspec
+# Specify your gem's dependencies in better-platforms-catalyst.gemspec
 gemspec

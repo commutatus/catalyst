@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Image for PR review apps of feature-app/ (see fly.review.toml).
-# The build context is the repo root so feature-app's `gem 'catalyst', path: '../'` uses this checkout:
+# The build context is the repo root so feature-app's `gem 'better-platforms-catalyst', path: '../'` uses this checkout:
 #   docker build -f feature-app/Dockerfile.review .
 
 ARG RUBY_VERSION=3.4.2
