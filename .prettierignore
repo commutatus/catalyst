@@ -2,11 +2,15 @@ node_modules/
 vendor/
 feature-app/vendor/
 feature-app/app/assets/builds/
+feature-app/artifacts/
 feature-app/gemfiles/
 feature-app/public/
 feature-app/tmp/
 feature-app/storage/
 feature-app/log/
+docs-site/build/
+docs-site/.docusaurus
+docs-site/node_modules
 tmp/
 *.min.js
 *.md

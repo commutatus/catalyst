@@ -3,7 +3,7 @@ export const redirects: { from: string; to: string }[] = [
   { from: "/docs/AWS/aws", to: "/docs/deployment" },
   {
     from: "/docs/AssociatedRecordHistory",
-    to: "/docs/features/record-history"
+    to: "/docs/features/record-history",
   },
   { from: "/docs/Changelog", to: "/docs/release-notes" },
   { from: "/docs/Changelog/2026-09", to: "/docs/release-notes/2026-09" },
@@ -11,109 +11,109 @@ export const redirects: { from: string; to: string }[] = [
   { from: "/docs/Changelog/2026-11", to: "/docs/release-notes/2026-11" },
   {
     from: "/docs/Deployment/CatalystConfig",
-    to: "/docs/deployment/catalyst-config"
+    to: "/docs/deployment/catalyst-config",
   },
   {
     from: "/docs/Deployment/DeployOnHatchbox",
-    to: "/docs/deployment/deploy-on-hatchbox"
+    to: "/docs/deployment/deploy-on-hatchbox",
   },
   {
     from: "/docs/Deployment/HatchboxScripts",
-    to: "/docs/deployment/hatchbox-scripts"
+    to: "/docs/deployment/hatchbox-scripts",
   },
   {
     from: "/docs/Deployment/ReleaseChangelog",
-    to: "/docs/contributing/release-changelog"
+    to: "/docs/contributing/release-changelog",
   },
   { from: "/docs/Deployment/ReleaseGem", to: "/docs/contributing/release-gem" },
   { from: "/docs/Deployment/ReviewApps", to: "/docs/contributing/review-apps" },
   { from: "/docs/Features/AddingAlert", to: "/docs/actions/alerts" },
   {
     from: "/docs/Features/AdvancedFilters",
-    to: "/docs/filters-search/advanced-filters"
+    to: "/docs/filters-search/advanced-filters",
   },
   { from: "/docs/Features/AssociatedSort", to: "/docs/filters-search/sorting" },
   { from: "/docs/Features/BulkAction", to: "/docs/actions/bulk-actions" },
   { from: "/docs/Features/CatalystAi", to: "/docs/features/catalyst-ai" },
   {
     from: "/docs/Features/CmAdminConfiguration",
-    to: "/docs/customization/configuration"
+    to: "/docs/customization/configuration",
   },
   { from: "/docs/Features/CmAdminEmail", to: "/docs/features/email" },
   { from: "/docs/Features/CmAdminWebhooks", to: "/docs/features/webhooks" },
   { from: "/docs/Features/CmDateFormat", to: "/docs/fields/date-format" },
   {
     from: "/docs/Features/CmSelectIntegration",
-    to: "/docs/fields/select-options"
+    to: "/docs/fields/select-options",
   },
   {
     from: "/docs/Features/CommentsAndMentions",
-    to: "/docs/features/comments-mentions"
+    to: "/docs/features/comments-mentions",
   },
   { from: "/docs/Features/CronJobSetup", to: "/docs/features/cron-jobs" },
   { from: "/docs/Features/CssBundler", to: "/docs/customization/css-bundler" },
   { from: "/docs/Features/CustomAction", to: "/docs/actions/custom-actions" },
   {
     from: "/docs/Features/CustomFilterMethod",
-    to: "/docs/filters-search/custom-filter-method"
+    to: "/docs/filters-search/custom-filter-method",
   },
   {
     from: "/docs/Features/ErrorReporting",
-    to: "/docs/features/error-reporting"
+    to: "/docs/features/error-reporting",
   },
   {
     from: "/docs/Features/GlobalSearch",
-    to: "/docs/filters-search/global-search"
+    to: "/docs/filters-search/global-search",
   },
   { from: "/docs/Features/GroupAction", to: "/docs/actions/group-actions" },
   { from: "/docs/Features/Hotwire", to: "/docs/customization/hotwire" },
   { from: "/docs/Features/Importer", to: "/docs/actions/importer" },
   {
     from: "/docs/Features/LexxyRichTextTemplates",
-    to: "/docs/fields/rich-text-templates"
+    to: "/docs/fields/rich-text-templates",
   },
   {
     from: "/docs/Features/ListingSelectTwoAjax",
-    to: "/docs/fields/select-options"
+    to: "/docs/fields/select-options",
   },
   {
     from: "/docs/Features/ListingSelectTwoItems",
-    to: "/docs/fields/select-options"
+    to: "/docs/fields/select-options",
   },
   { from: "/docs/Features/McpServer", to: "/docs/features/mcp-server" },
   {
     from: "/docs/Features/OtpAndAuth",
-    to: "/docs/access-control/authentication-otp"
+    to: "/docs/access-control/authentication-otp",
   },
   {
     from: "/docs/Features/PlatformSetting",
-    to: "/docs/features/platform-settings"
+    to: "/docs/features/platform-settings",
   },
   {
     from: "/docs/Features/ProgressiveForm",
-    to: "/docs/actions/progressive-form"
+    to: "/docs/actions/progressive-form",
   },
   { from: "/docs/Features/RoleManagement", to: "/docs/access-control/roles" },
   { from: "/docs/Features/SavedViews", to: "/docs/filters-search/saved-views" },
   {
     from: "/docs/Features/ShowHideContent",
-    to: "/docs/fields/conditional-fields"
+    to: "/docs/fields/conditional-fields",
   },
   {
     from: "/docs/Features/ShowHideWithStimulus",
-    to: "/docs/fields/conditional-fields"
+    to: "/docs/fields/conditional-fields",
   },
   {
     from: "/docs/Features/SupportTicket",
-    to: "/docs/features/support-tickets"
+    to: "/docs/features/support-tickets",
   },
   {
     from: "/docs/Features/Translation",
-    to: "/docs/customization/translations"
+    to: "/docs/customization/translations",
   },
   {
     from: "/docs/Features/dashboard_setup_guide",
-    to: "/docs/features/dashboards"
+    to: "/docs/features/dashboards",
   },
   { from: "/docs/Features/status-tags", to: "/docs/fields/status-badges" },
   { from: "/docs/Generators", to: "/docs/reference/generators" },
@@ -154,12 +154,12 @@ export const redirects: { from: string; to: string }[] = [
   { from: "/docs/cm-graphql/ListAPI", to: "/docs/graphql/list-api" },
   {
     from: "/docs/cm-graphql/PagingTypeHelper",
-    to: "/docs/graphql/paging-type-helper"
+    to: "/docs/graphql/paging-type-helper",
   },
   {
     from: "/docs/cm-graphql/RecaptchaExtension",
-    to: "/docs/graphql/recaptcha-extension"
-  }
+    to: "/docs/graphql/recaptcha-extension",
+  },
 ];
 
 // Old URLs that differ from the new ones only by letter case. Their redirect files would overwrite
@@ -170,5 +170,5 @@ export const caseOnlyRedirects: { from: string; to: string }[] = [
   { from: "/docs/Features", to: "/docs/features" },
   { from: "/docs/Features/Auditing", to: "/docs/features/auditing" },
   { from: "/docs/Features/Trackable", to: "/docs/features/trackable" },
-  { from: "/docs/Views", to: "/docs/views" }
+  { from: "/docs/Views", to: "/docs/views" },
 ];

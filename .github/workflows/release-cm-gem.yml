@@ -117,6 +117,32 @@ jobs:
         run: |
           ./upload.sh $CM_GEMS_PASSWORD $CM_GEMS_HOST
 
+  upgrade_guide_check:
+    name: Check for existing upgrade guide
+    needs: release
+    runs-on: ubuntu-latest
+    outputs:
+      exists: ${{ steps.check.outputs.exists }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          token: ${{ secrets.MARVIN_GH_PAT }}
+
+      - name: Check main for a manual guide
+        id: check
+        env:
+          RELEASE_VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          VERSION="v${RELEASE_VERSION#v}"
+          if [ -f "docs-site/docs/upgrading/${VERSION}.md" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "docs-site/docs/upgrading/${VERSION}.md already exists on main; migration guide generation will be skipped"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
   changelog:
     name: Generate Changelog & Notify
     needs: release
@@ -131,8 +157,8 @@ jobs:
   migration_guide:
     name: Generate Migration Guide
     # After the changelog so the release tag and releases.json entry exist; still runs if only the changelog failed
-    needs: [release, changelog]
-    if: ${{ !cancelled() && needs.release.result == 'success' }}
+    needs: [release, changelog, upgrade_guide_check]
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.upgrade_guide_check.result == 'success' && needs.upgrade_guide_check.outputs.exists != 'true' }}
     uses: ./.github/workflows/migration-guide-release.yml
     with:
       version: v${{ needs.release.outputs.version }}

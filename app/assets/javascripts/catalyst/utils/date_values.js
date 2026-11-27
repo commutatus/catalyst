@@ -19,14 +19,14 @@ export function wallTimeIn(instant, timezone) {
       day: "2-digit",
       hour: "2-digit",
       minute: "2-digit",
-      hourCycle: "h23"
+      hourCycle: "h23",
     })
       .formatToParts(instant)
-      .map(({ type, value }) => [type, value])
+      .map(({ type, value }) => [type, value]),
   );
   return {
     date: `${parts.year}-${parts.month}-${parts.day}`,
-    time: `${parts.hour}:${parts.minute}`
+    time: `${parts.hour}:${parts.minute}`,
   };
 }
 
@@ -64,18 +64,18 @@ const escapeLiteral = (text) =>
 const monthNames = (style) =>
   Array.from({ length: 12 }, (_, month) =>
     new Intl.DateTimeFormat("en", { month: style, timeZone: "UTC" }).format(
-      Date.UTC(2023, month, 1)
-    )
+      Date.UTC(2023, month, 1),
+    ),
   );
 const weekdayNames = (style) =>
   Array.from({ length: 7 }, (_, day) =>
     new Intl.DateTimeFormat("en", { weekday: style, timeZone: "UTC" }).format(
-      Date.UTC(2023, 0, day + 1)
-    )
+      Date.UTC(2023, 0, day + 1),
+    ),
   );
 const indexOfName = (name, style) =>
   monthNames(style).findIndex(
-    (month) => month.toLowerCase() === name.toLowerCase()
+    (month) => month.toLowerCase() === name.toLowerCase(),
   ) + 1;
 
 const COMPOSITES = {
@@ -84,7 +84,7 @@ const COMPOSITES = {
   R: "%H:%M",
   T: "%H:%M:%S",
   r: "%I:%M:%S %p",
-  v: "%e-%b-%Y"
+  v: "%e-%b-%Y",
 };
 
 const DIRECTIVES = {
@@ -92,7 +92,7 @@ const DIRECTIVES = {
   y: {
     value: (p) => p.year % 100,
     pad: 2,
-    read: (p, v) => (p.year = 2000 + Number(v))
+    read: (p, v) => (p.year = 2000 + Number(v)),
   },
   m: { value: (p) => p.month, pad: 2, read: (p, v) => (p.month = Number(v)) },
   d: { value: (p) => p.day, pad: 2, read: (p, v) => (p.day = Number(v)) },
@@ -100,19 +100,19 @@ const DIRECTIVES = {
     value: (p) => p.day,
     pad: 2,
     padChar: " ",
-    read: (p, v) => (p.day = Number(v))
+    read: (p, v) => (p.day = Number(v)),
   },
   B: {
     value: (p) => monthNames("long")[p.month - 1],
-    read: (p, v) => (p.month = indexOfName(v, "long"))
+    read: (p, v) => (p.month = indexOfName(v, "long")),
   },
   b: {
     value: (p) => monthNames("short")[p.month - 1],
-    read: (p, v) => (p.month = indexOfName(v, "short"))
+    read: (p, v) => (p.month = indexOfName(v, "short")),
   },
   h: {
     value: (p) => monthNames("short")[p.month - 1],
-    read: (p, v) => (p.month = indexOfName(v, "short"))
+    read: (p, v) => (p.month = indexOfName(v, "short")),
   },
   A: { value: (p) => weekdayNames("long")[p.weekday], read: () => {} },
   a: { value: (p) => weekdayNames("short")[p.weekday], read: () => {} },
@@ -121,43 +121,43 @@ const DIRECTIVES = {
     value: (p) => p.hours,
     pad: 2,
     padChar: " ",
-    read: (p, v) => (p.hours = Number(v))
+    read: (p, v) => (p.hours = Number(v)),
   },
   I: {
     value: (p) => p.hours % 12 || 12,
     pad: 2,
-    read: (p, v) => (p.hours12 = Number(v))
+    read: (p, v) => (p.hours12 = Number(v)),
   },
   l: {
     value: (p) => p.hours % 12 || 12,
     pad: 2,
     padChar: " ",
-    read: (p, v) => (p.hours12 = Number(v))
+    read: (p, v) => (p.hours12 = Number(v)),
   },
   M: {
     value: (p) => p.minutes,
     pad: 2,
-    read: (p, v) => (p.minutes = Number(v))
+    read: (p, v) => (p.minutes = Number(v)),
   },
   S: { value: () => 0, pad: 2, read: () => {} },
   p: {
     value: (p) => (p.hours < 12 ? "AM" : "PM"),
-    read: (p, v) => (p.meridiem = v.toLowerCase())
+    read: (p, v) => (p.meridiem = v.toLowerCase()),
   },
   P: {
     value: (p) => (p.hours < 12 ? "am" : "pm"),
-    read: (p, v) => (p.meridiem = v.toLowerCase())
+    read: (p, v) => (p.meridiem = v.toLowerCase()),
   },
   n: { value: () => "\n", literal: true },
   t: { value: () => "\t", literal: true },
-  "%": { value: () => "%", literal: true }
+  "%": { value: () => "%", literal: true },
 };
 
 const tokenizeFormat = (format) => {
   const items = [];
   let last = 0;
   for (const { 0: token, 1: flag, 2: char, index } of format.matchAll(
-    /%([-_]?)(.)/g
+    /%([-_]?)(.)/g,
   )) {
     if (index > last) items.push({ literal: format.slice(last, index) });
     if (COMPOSITES[char]) items.push(...tokenizeFormat(COMPOSITES[char]));
@@ -187,7 +187,7 @@ export function formatDateValue(date, time, format) {
     day,
     hours,
     minutes,
-    weekday: new Date(year, month - 1, day).getDay()
+    weekday: new Date(year, month - 1, day).getDay(),
   };
   return tokenizeFormat(format)
     .map((item) => item.literal ?? writeDirective(item, parts))
@@ -219,7 +219,7 @@ export function parseDateValue(text, format) {
   const minutes = parts.minutes || 0;
   if (parts.year == null || hours > 23 || minutes > 59) return null;
   const iso = parseIsoDate(
-    `${pad(parts.year, 4)}-${pad(parts.month || 0)}-${pad(parts.day || 0)}`
+    `${pad(parts.year, 4)}-${pad(parts.month || 0)}-${pad(parts.day || 0)}`,
   );
   return iso && { date: iso, time: `${pad(hours)}:${pad(minutes)}` };
 }
