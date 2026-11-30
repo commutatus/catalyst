@@ -17,6 +17,19 @@ class Catalyst::CronJobLog < ApplicationRecord
     "#{Catalyst::Engine.mount_path}/ct_cron_job_logs/#{id}"
   end
 
+  def duration
+    return unless started_at
+
+    end_time = completed_at || (Time.current if processing?)
+    return unless end_time
+
+    elapsed_seconds = [(end_time - started_at).to_i, 0].max
+    minutes, seconds = elapsed_seconds.divmod(60)
+    hours, minutes = minutes.divmod(60)
+
+    format("%02d:%02d:%02d", hours, minutes, seconds)
+  end
+
   def format_log_output
     return unless execution_log
 
