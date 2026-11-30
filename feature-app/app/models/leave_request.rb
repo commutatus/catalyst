@@ -7,7 +7,7 @@ class LeaveRequest < ApplicationRecord
 
   TERMINAL_STATUSES = %i[cancelled rejected expired].freeze
 
-  include CmAdmin::LeaveRequest
+  include Catalyst::Admin::LeaveRequest
 
   belongs_to :leave_type
   belongs_to :user

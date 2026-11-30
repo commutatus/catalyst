@@ -1,0 +1,15 @@
+figure.attachment.ct-video-attachment
+  .ct-video-player data-controller="video-player"
+    video.ct-video-player-media src=stream_path controls=true preload="metadata" playsinline=true controlslist="noplaybackrate" title=filename data-video-player-target="video" data-action="ratechange->video-player#syncSpeed loadedmetadata->video-player#changeSpeed"
+      = link_to download_label, download_url
+    .ct-video-player-toolbar
+      label.ct-video-player-speed
+        span Speed
+        = render Catalyst::UI::Select::Component.new(options: speed_options, value: default_rate, placeholder: "Select speed",
+          clearable: false,
+          aria: { label: "Playback speed" },
+          data: { "video-player-target": "speed", action: "change->video-player#changeSpeed" },
+          toggle_class: "form-control form-control-sm ct-video-player-speed-select")
+      = link_to download_url, class: "attachment__download ct-video-player-download", title: download_label, "aria-label": download_label, data: {turbo: false}
+        i.fa-solid.fa-download
+        span Download

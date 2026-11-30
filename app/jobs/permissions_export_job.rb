@@ -27,10 +27,10 @@ class PermissionsExportJob < ApplicationJob
   private
 
   def generate_xlsx_content(role_ids)
-    roles_to_export = CmRole.where(id: role_ids).order(:name)
-    cm_models = CmAdmin.config.cm_admin_models.sort_by(&:display_name)
+    roles_to_export = Catalyst::Role.where(id: role_ids).order(:name)
+    ct_models = Catalyst.config.catalyst_models.sort_by(&:display_name)
       .reject { |model| model.override_policy == true }
-    all_scopes = (cm_models.flat_map(&:policy_scopes).pluck(:scope_name).compact.map(&:to_s).uniq.sort + [CmAdmin::NO_ACCESS]).uniq
+    all_scopes = (ct_models.flat_map(&:policy_scopes).pluck(:scope_name).compact.map(&:to_s).uniq.sort + [Catalyst::NO_ACCESS]).uniq
 
     package = Axlsx::Package.new do |p|
       p.workbook.add_worksheet(name: "Permissions Export") do |sheet|
@@ -46,10 +46,10 @@ class PermissionsExportJob < ApplicationJob
           style: header_style
         )
 
-        roles_to_export.includes(:cm_permissions).each do |role|
-          saved_permissions = role.cm_permissions.group_by(&:ar_model_name)
+        roles_to_export.includes(:ct_permissions).each do |role|
+          saved_permissions = role.ct_permissions.group_by(&:ar_model_name)
 
-          cm_models.each do |model|
+          ct_models.each do |model|
             model_saved = saved_permissions[model.name] || []
             available_actions = model.available_actions.reject do |action|
               UNUSED_ACTIONS.include?(action.name) || !action.display_on_permission_page?
@@ -73,11 +73,11 @@ class PermissionsExportJob < ApplicationJob
                 role.default_redirect_path || "N/A",
                 model.name,
                 action.name,
-                permission&.scope_name || CmAdmin::NO_ACCESS
+                permission&.scope_name || Catalyst::NO_ACCESS
               ])
             end
 
-            next unless model.name == "CmEmailLog"
+            next unless model.name == "Catalyst::EmailLog"
 
             notify_permission = model_saved.find { |perm| perm.action_name == "receive_email_notifications" }
             sheet.add_row([
@@ -85,7 +85,7 @@ class PermissionsExportJob < ApplicationJob
               role.default_redirect_path || "N/A",
               model.name,
               "receive_email_notifications",
-              notify_permission&.scope_name || CmAdmin::NO_ACCESS
+              notify_permission&.scope_name || Catalyst::NO_ACCESS
             ])
           end
         end

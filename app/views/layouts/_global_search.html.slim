@@ -1,7 +1,7 @@
-- model_names = CmAdmin.config.global_search_models.first(3).map { |model| CmAdmin::Model.find_by(name: model.name)&.formatted_name }
+- model_names = Catalyst.config.global_search_models.first(3).map { |model| Catalyst::Model.find_by(name: model.name)&.formatted_name }
 - placeholder = model_names.join(', ')
 
-#globalSearchModal.global-search[data-controller="global-search" data-global-search-url-value="#{cm_admin.global_search_path}" data-action="keydown@window->global-search#onKeydown"]
+#globalSearchModal.global-search[data-controller="global-search" data-global-search-url-value="#{catalyst.global_search_path}" data-action="keydown@window->global-search#onKeydown"]
   .global-search__backdrop[data-action="click->global-search#close"]
   .global-search__dialog
     .global-search__header

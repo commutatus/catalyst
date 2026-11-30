@@ -14,7 +14,7 @@
         autocomplete: 'one-time-code', aria: { label: 'One-time password' }
   .form-actions
     = submit_tag used_for == 'sign_in' ? 'Login' : 'Submit', class: 'btn-cta auth-btn-cta', data: { submit_loading_target: 'submit' }
-    = render CmAdmin::UI::Loading::Component.new(class: 'btn-loading auth-btn-cta visually-hidden', data: { submit_loading_target: 'loading' })
+    = render Catalyst::UI::Loading::Component.new(class: 'btn-loading auth-btn-cta visually-hidden', data: { submit_loading_target: 'loading' })
   .resend-otp-container
     = link_to resend_path, class: 'resend-otp-btn', id: 'resendOtpBtn', data: { turbo: false, otp_input_target: 'resendLink', action: 'click->otp-input#guardResend' } do
       i.fa-solid.fa-rotate-right

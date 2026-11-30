@@ -4,6 +4,6 @@ set -euo pipefail
 
 # On an empty Neon branch this loads the schema and seeds; afterwards it only migrates.
 bin/rails db:prepare
-# db:prepare's built-in seed runs while cm_admin models are not registered, so it skips permissions.
+# db:prepare's built-in seed runs while catalyst models are not registered, so it skips permissions.
 # A standalone db:seed fills them in; it is safe to repeat because CmPermission validates uniqueness.
 bin/rails db:seed

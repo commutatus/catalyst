@@ -6,7 +6,7 @@
 [ "$CLAUDE_CODE_REMOTE" = "true" ] || exit 0
 cd "$CLAUDE_PROJECT_DIR" || exit 0
 
-LOG=/tmp/cm-admin-session-setup.log
+LOG=/tmp/catalyst-session-setup.log
 : >"$LOG"
 problems=()
 
@@ -69,9 +69,9 @@ else
 fi
 
 if [ ${#problems[@]} -eq 0 ]; then
-  echo "cm-admin cloud setup: PostgreSQL, Redis and the test database are ready. Run specs from feature-app/ with bundle exec rspec."
+  echo "catalyst cloud setup: PostgreSQL, Redis and the test database are ready. Run specs from feature-app/ with bundle exec rspec."
 else
-  echo "cm-admin cloud setup finished with problems; specs may not run until they are fixed:"
+  echo "catalyst cloud setup finished with problems; specs may not run until they are fixed:"
   printf -- '- %s\n' "${problems[@]}"
 fi
 exit 0

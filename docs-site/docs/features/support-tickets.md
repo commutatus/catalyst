@@ -7,17 +7,17 @@ sidebar_position: 8
 
 # Support Tickets
 
-`CmSupportTicket` lets users raise support tickets from the admin panel. Tickets and their comments sync with a project in Bridge.
+`Catalyst::SupportTicket` lets users raise support tickets from the admin panel. Tickets and their comments sync with a project in Bridge.
 
 ## Quick example
 
 ```bash
-rails g cm_admin:add_cm_support_ticket
+rails g catalyst:add_ct_support_ticket
 rails db:migrate
 ```
 
-```ruby title="config/initializers/cm_admin.rb"
-config.included_models = [..., CmSupportTicket]
+```ruby title="config/initializers/catalyst.rb"
+config.included_models = [..., Catalyst::SupportTicket]
 ```
 
 ## Setup
@@ -27,28 +27,28 @@ Your app (e.g. DRE, port 3000) syncs tickets to a Bridge app (port 3001) running
 ### 1. Prepare the Bridge app
 
 - Create a project for your app in Bridge, where tickets can be created.
-- Create a cm-admin installation and associate it with the project.
+- Create a Catalyst installation and associate it with the project.
 - Copy the project key — you need it for the credentials step below.
 
 ### 2. Run the generator
 
 ```bash
-rails g cm_admin:add_cm_support_ticket
+rails g catalyst:add_ct_support_ticket
 ```
 
-Creates three migrations: `cm_support_ticket`, `cm_support_ticket_user` (for assignees), and `created_by_name`/`email` columns on `cm_comment`.
+Creates three migrations: `ct_support_tickets`, `ct_support_ticket_employees` (for assignees), and `created_by_name`/`email` columns on `ct_comments`.
 
 ### 3. Register the model
 
-```ruby title="config/initializers/cm_admin.rb"
-CmAdmin.configure do |config|
+```ruby title="config/initializers/catalyst.rb"
+Catalyst.configure do |config|
   config.included_models = [
     # ... other models,
-    CmSupportTicket
+    Catalyst::SupportTicket
   ]
   config.sidebar = [
     # ... other items,
-    { path: :cm_index_cm_support_ticket_path }
+    { path: :ct_index_ct_support_ticket_path }
   ]
 end
 ```
@@ -58,11 +58,13 @@ end
 In development, put the Bridge project key in credentials:
 
 ```yaml
-cm_admin:
+catalyst:
   project_access_key: your_project_key_here
 ```
 
-In staging and production, set the same key in the `BUNDLE_CM___GEMS__COMMUTATUS__COM` environment variable — that is where cm-admin reads the project key outside development. Generate the key in Bridge and keep the staging key updated in the staging Bridge environment.
+Credentials set up before the Catalyst rename, under `cm_admin:`, keep working.
+
+In staging and production, set the same key in the `BUNDLE_GEMS__BETTERPLATFORMS__DEV` environment variable — that is where Catalyst reads the project key outside development. Generate the key in Bridge and keep the staging key updated in the staging Bridge environment.
 
 ## Notes
 

@@ -65,9 +65,9 @@ jobs:
 
       - name: Commit version bump
         run: |
-          VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
-          git add lib/cm_admin/version.rb Gemfile.lock
-          git commit -m "Bump cm_admin to $VERSION"
+          VERSION=$(ruby -r './lib/catalyst/version.rb' -e 'puts Catalyst::VERSION')
+          git add lib/catalyst/version.rb Gemfile.lock
+          git commit -m "Bump catalyst to $VERSION"
 
       - name: Push the new version
         run: |
@@ -100,14 +100,14 @@ jobs:
 
       - name: Build gem
         run: |
-          gem build cm_admin.gemspec
+          gem build better-platforms-catalyst.gemspec
           GEM_FILE=$(ls *.gem | tail -n 1)
           echo "GEM_FILE=$GEM_FILE" >> $GITHUB_ENV
 
       - name: Get version from gem
         id: version
         run: |
-          VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
+          VERSION=$(ruby -r './lib/catalyst/version.rb' -e 'puts Catalyst::VERSION')
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Push gem
@@ -116,6 +116,32 @@ jobs:
           CM_GEMS_HOST: ${{ vars.CM_GEMS_HOST }}
         run: |
           ./upload.sh $CM_GEMS_PASSWORD $CM_GEMS_HOST
+
+  upgrade_guide_check:
+    name: Check for existing upgrade guide
+    needs: release
+    runs-on: ubuntu-latest
+    outputs:
+      exists: ${{ steps.check.outputs.exists }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          token: ${{ secrets.MARVIN_GH_PAT }}
+
+      - name: Check main for a manual guide
+        id: check
+        env:
+          RELEASE_VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          VERSION="v${RELEASE_VERSION#v}"
+          if [ -f "docs-site/docs/upgrading/${VERSION}.md" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "docs-site/docs/upgrading/${VERSION}.md already exists on main; migration guide generation will be skipped"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
 
   changelog:
     name: Generate Changelog & Notify
@@ -131,8 +157,8 @@ jobs:
   migration_guide:
     name: Generate Migration Guide
     # After the changelog so the release tag and releases.json entry exist; still runs if only the changelog failed
-    needs: [release, changelog]
-    if: ${{ !cancelled() && needs.release.result == 'success' }}
+    needs: [release, changelog, upgrade_guide_check]
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.upgrade_guide_check.result == 'success' && needs.upgrade_guide_check.outputs.exists != 'true' }}
     uses: ./.github/workflows/migration-guide-release.yml
     with:
       version: v${{ needs.release.outputs.version }}

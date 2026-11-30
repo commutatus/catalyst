@@ -7,7 +7,7 @@ sidebar_position: 2
 
 # Deploy on Hatchbox
 
-Deploy a Rails app that mounts cm-admin to Hatchbox, from local checks to a running app with a database, cron jobs and SSL.
+Deploy a Rails app that mounts Catalyst to Hatchbox, from local checks to a running app with a database, cron jobs and SSL.
 
 ## 1. Prepare Your App Locally
 
