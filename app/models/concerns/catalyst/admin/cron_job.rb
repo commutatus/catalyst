@@ -20,7 +20,8 @@ module Catalyst
 
           sort column: "name", display_name: "Name"
           sort column: "updated_at", display_name: "Updated At"
-          sort column: "created_at", display_name: "Created At", default: true, default_direction: "desc"
+          sort column: "last_run_at", display_name: "Last Run At", default: true, default_direction: "desc"
+          sort column: "created_at", display_name: "Created At"
 
           column :name
           column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR, header: "Job Status"
@@ -84,6 +85,7 @@ module Catalyst
             associated_model_name: "Catalyst::CronJobLog" do
             column :started_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
             column :completed_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
+            column :duration, header: "Duration", custom_method: :duration
             column :status, field_type: :badge, header: "Status", badge_class: STATUS_TAG_COLOR
             column :cron_job_link, field_type: :link, header: "Logs", link_text: "View Logs"
           end
