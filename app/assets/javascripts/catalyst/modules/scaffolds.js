@@ -407,20 +407,6 @@ document.addEventListener("turbo:load", () => {
   });
 });
 
-// Scroll active tab into view on mobile when page loads
-document.addEventListener("turbo:load", () => {
-  const tabsContainer = document.querySelector(".tabs");
-  const activeTab = tabsContainer?.querySelector(".nav-link.active");
-
-  if (tabsContainer && activeTab) {
-    activeTab.scrollIntoView({
-      behavior: "instant",
-      inline: "center",
-      block: "nearest",
-    });
-  }
-});
-
 document.addEventListener("turbo:load", () => {
   const bs = window.bootstrap;
   if (!bs?.Tooltip) return;
