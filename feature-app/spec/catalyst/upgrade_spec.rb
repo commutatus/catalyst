@@ -223,6 +223,51 @@ RSpec.describe "catalyst:upgrade codemod" do
         expect(rewrite(source)).to eq(source)
       end
 
+      it "removes include statements for the deleted OtpAuthenticatable concern" do
+        source = <<~RUBY
+          class User < ApplicationRecord
+            include OtpAuthenticatable
+            include ::OtpAuthenticatable
+            include Trackable
+
+            devise :database_authenticatable, :catalyst_authenticatable
+          end
+
+          module Auth
+            module User
+              extend ActiveSupport::Concern
+
+              included do
+                include OtpAuthenticatable
+              end
+            end
+          end
+        RUBY
+
+        expect(rewrite(source)).to eq(<<~RUBY)
+          class User < ApplicationRecord
+            include Trackable
+
+            devise :database_authenticatable, :catalyst_authenticatable
+          end
+
+          module Auth
+            module User
+              extend ActiveSupport::Concern
+
+              included do
+              end
+            end
+          end
+        RUBY
+      end
+
+      it "keeps an include that mixes OtpAuthenticatable with other modules" do
+        source = "class User < ApplicationRecord\n  include OtpAuthenticatable, Trackable\nend\n"
+
+        expect(rewrite(source)).to eq(source)
+      end
+
       it "renames methods renamed in Catalyst 10" do
         source = %(Catalyst.config.cm_admin_models\nCatalyst::Mailer.cm_admin_mail(to: x)\ncm_recognize_path(:show)\napp.deprecators[:cm_admin]\n)
 

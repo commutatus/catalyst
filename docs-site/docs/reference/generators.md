@@ -452,15 +452,14 @@ rails generate catalyst:add_otp_requests
 
 - Creates migration for `otp_requests` table with columns: `otp`, `email` (citext), `expired_at`, `status`, `verified_at`, `user_id` (optional foreign key), and timestamps
 - Adds an index on the `email` column
-- Prints post-install instructions reminding you to add `has_many :otp_requests` and `include OtpAuthenticatable` to your User model
+- Prints post-install instructions reminding you to add `has_many :otp_requests` to your User model
 
 **Next steps:**
 
 - Run `rails db:migrate`
 - Add to your User model:
   ```ruby
-  has_many :otp_requests, dependent: :destroy
-  include OtpAuthenticatable
+  has_many :otp_requests, dependent: :destroy, class_name: "Catalyst::OtpRequest"
   ```
 - Enable in `catalyst.rb`:
   ```ruby

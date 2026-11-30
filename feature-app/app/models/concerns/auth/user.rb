@@ -4,7 +4,6 @@ module Auth
 
     included do
       extend Devise::Models
-      include OtpAuthenticatable
 
       # Include default devise modules. Others available are:
       # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable

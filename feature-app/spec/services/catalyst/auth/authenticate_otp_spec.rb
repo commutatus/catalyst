@@ -9,7 +9,7 @@ RSpec.describe Catalyst::Auth::AuthenticateOtp do
   end
 
   it "authenticates with a valid active OTP" do
-    otp_request = user.create_otp_request(delivery_channel: :email)
+    otp_request = Catalyst::OtpRequest.generate!(user:, delivery_channel: :email)
 
     result = described_class.call(identifier: user.email, otp: otp_request.otp.to_s)
 
@@ -19,7 +19,7 @@ RSpec.describe Catalyst::Auth::AuthenticateOtp do
   end
 
   it "rejects an invalid OTP" do
-    user.create_otp_request(delivery_channel: :email)
+    Catalyst::OtpRequest.generate!(user:, delivery_channel: :email)
 
     result = described_class.call(identifier: user.email, otp: "000000")
 

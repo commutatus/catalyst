@@ -321,13 +321,15 @@ module Catalyst
       # The gem registers its Devise strategy and model itself, so host registrations of them
       # (Devise.add_module, Warden::Strategies.add, autoload, require) are removed as whole
       # statements; the model's own `devise ..., :catalyst_authenticatable` line stays, since
-      # the module is what puts the strategy in the scope's warden chain.
+      # the module is what puts the strategy in the scope's warden chain. `include OtpAuthenticatable`
+      # also goes: the concern is removed in favour of Catalyst::OtpRequest.generate!/verify?, so a
+      # surviving include would raise NameError on boot.
       def rewrite_auth_registrations(content)
         result = Prism.parse(content)
         return content unless result.success?
 
         locations = []
-        collect_auth_registrations(result.value, locations)
+        collect_auth_removals(result.value, locations)
         return content if locations.empty?
 
         bytes = content.b
@@ -338,15 +340,15 @@ module Catalyst
         bytes.force_encoding(content.encoding)
       end
 
-      def collect_auth_registrations(node, locations)
-        if node.is_a?(Prism::CallNode) && auth_registration?(node)
+      def collect_auth_removals(node, locations)
+        if node.is_a?(Prism::CallNode) && auth_removal?(node)
           locations << node.location
           return
         end
-        node.compact_child_nodes.each { |child| collect_auth_registrations(child, locations) }
+        node.compact_child_nodes.each { |child| collect_auth_removals(child, locations) }
       end
 
-      def auth_registration?(node)
+      def auth_removal?(node)
         receiver = node.receiver&.location&.slice&.delete_prefix("::")
         first_argument = node.arguments&.arguments&.first
         case node.name
@@ -358,9 +360,16 @@ module Catalyst
           receiver == "Devise::Models" && auth_symbol?(first_argument, Names::AUTHENTICATABLE_CONSTANTS)
         when :require, :require_relative
           receiver.nil? && first_argument && auth_require?(first_argument)
+        when :include
+          receiver.nil? && node.arguments&.arguments&.one? && otp_authenticatable_constant?(first_argument)
         else
           false
         end
+      end
+
+      def otp_authenticatable_constant?(node)
+        (node.is_a?(Prism::ConstantReadNode) && node.name == :OtpAuthenticatable) ||
+          (node.is_a?(Prism::ConstantPathNode) && node.parent.nil? && node.name == :OtpAuthenticatable)
       end
 
       def auth_symbol?(node, names)

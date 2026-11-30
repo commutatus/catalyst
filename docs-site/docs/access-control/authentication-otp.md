@@ -49,13 +49,11 @@ This creates the `otp_requests` table with columns: `otp`, `email` (citext), `ex
 
 ### 3. Update the User model
 
-Add the `OtpAuthenticatable` concern and `has_many :otp_requests` to your User model:
+Add `has_many :otp_requests` to your User model:
 
 ```ruby
 class User < ApplicationRecord
-  include OtpAuthenticatable
-
-  has_many :otp_requests, dependent: :destroy
+  has_many :otp_requests, dependent: :destroy, class_name: "Catalyst::OtpRequest"
 
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable, :catalyst_authenticatable
@@ -66,12 +64,10 @@ class User < ApplicationRecord
 end
 ```
 
-The `OtpAuthenticatable` concern provides:
+The sign-in flow runs on `Catalyst::OtpRequest`'s class methods, which you can use for custom flows (invitations, signup verification, …) too:
 
-- `create_otp_request` — generates a 6-digit OTP, creates an `OtpRequest`, and delivers it
-- `verify_otp?(otp)` — validates the OTP against the latest active request
-- `verify_otp_with_email?(email, otp)` — validates OTP for email-based (no user) flows
-- `.create_otp_request_for_email(email)` — class method for creating OTPs without a user record
+- `Catalyst::OtpRequest.generate!(user:, delivery_channel:)` — generates a 6-digit OTP, creates the request, delivers it, and cancels any previous active requests. Pass `email:` instead of `user:` for flows without a user record. Raises `ActiveRecord::RecordInvalid` when the resend limit is hit.
+- `Catalyst::OtpRequest.verify?(user:, otp:)` — validates the OTP against the latest active request. Accepts `email:` instead of `user:` for email-only flows.
 
 ### 4. Configure the sessions controller
 
@@ -135,7 +131,7 @@ The `CatalystAuthenticatable` strategy (`lib/devise/strategies/catalyst_authenti
 
 ### OTP Model
 
-`OtpRequest` (`app/models/otp_request.rb`) manages OTP lifecycle:
+`Catalyst::OtpRequest` (`app/models/catalyst/otp_request.rb`) manages OTP lifecycle:
 
 - **Statuses**: `created`, `verified`, `resent`, `time_out`, `cancelled`
 - **Expiry**: 15 minutes (scoped via `active` and `timed_out`)
@@ -261,7 +257,7 @@ If your host app previously had its own copies of these files, you can remove th
 
 3. **Devise module registration in `config/initializers/devise.rb`** — Remove the manual `Devise.add_module(:catalyst_authenticatable, ...)` block. The gem's engine initializer handles this automatically.
 
-4. **OTP methods from User model concern** — If your User model had inline `create_otp_request`, `verify_otp?`, etc. (e.g. in an `Auth::User` concern), replace them with `include OtpAuthenticatable`.
+4. **OTP methods from User model concern** — If your User model had inline `create_otp_request`, `verify_otp?`, etc. (e.g. in an `Auth::User` concern), or an `include OtpAuthenticatable` line from the v9 setup, delete them — the concern is removed in Catalyst 10. Custom callers move to `Catalyst::OtpRequest.generate!` and `Catalyst::OtpRequest.verify?`.
 
 5. **Session controller actions** — If your `Users::SessionsController` had `validate_email`, `validate_credentials`, `validate_otp`, `resend_otp`, `sign_in_with_credentials` methods, replace them with `include Catalyst::Admin::OtpSessions`. Keep only host-app-specific actions like `reset_password_email`, `send_reset_password_email`, `update_password`.
 
@@ -270,7 +266,7 @@ If your host app previously had its own copies of these files, you can remove th
 - `Users::SessionsController` — slim controller that includes `Catalyst::OtpSessions` and adds password reset actions
 - `Users::PasswordsController` — Devise password reset controller (the gem doesn't provide this)
 - Routes — the devise scope routes must remain in the host app's `config/routes.rb`
-- `User` model — must include `OtpAuthenticatable` and `devise :catalyst_authenticatable`
+- `User` model — must declare `devise :catalyst_authenticatable` and `has_many :otp_requests, class_name: "Catalyst::OtpRequest"`
 
 ## Related
 
