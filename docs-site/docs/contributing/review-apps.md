@@ -41,7 +41,7 @@ PR opened / reopened / pushed to / marked ready for review
        ├─ flyctl deploy (remote build of Dockerfile.review)
        │    └─ release command: bin/review-app-release
        │         ├─ bin/rails db:prepare   (schema + seeds on first run, migrations after)
-       │         └─ bin/rails db:seed      (fills in cm_admin permissions)
+       │         └─ bin/rails db:seed      (fills in catalyst permissions)
        ├─ Set the Tigris bucket's CORS rules     (so browsers can direct-upload to it)
        ├─ Allocate a private Flycast address     (so the router can reach the app)
        └─ Post or update the "Review app:" comment on the PR
