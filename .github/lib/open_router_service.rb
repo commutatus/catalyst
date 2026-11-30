@@ -28,7 +28,7 @@ class OpenRouterService
     @headers = {
       "Content-Type" => "application/json",
       "Authorization" => "Bearer #{api_key}",
-      "HTTP-Referer" => "https://github.com/commutatus/cm-admin",
+      "HTTP-Referer" => "https://github.com/commutatus/catalyst",
       "X-Title" => title
     }
   end

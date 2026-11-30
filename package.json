@@ -1,5 +1,5 @@
 {
-  "name": "cm-admin",
+  "name": "catalyst",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "bootstrap": "6.0.0-alpha.1",
-    "sass": "^1.77.0"
+    "sass": "^1.77.0",
+    "vanilla-calendar-pro": "3.4.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

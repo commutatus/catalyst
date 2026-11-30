@@ -1,7 +1,7 @@
 PATH
   remote: ..
   specs:
-    cm-admin (9.5.1)
+    better-platforms-catalyst (10.0.0)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
@@ -660,10 +660,10 @@ DEPENDENCIES
   airbrake
   appraisal
   aws-sdk-s3 (>= 1.104)
+  better-platforms-catalyst!
   bootsnap
   byebug
   capybara
-  cm-admin!
   devise
   fabrication (~> 3.0)
   factory_bot_rails
@@ -701,4 +701,4 @@ DEPENDENCIES
   web-console
 
 BUNDLED WITH
-   4.1.0
+  4.1.0

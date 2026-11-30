@@ -1,13 +1,13 @@
 ---
 title: Translations
 sidebar_label: 🌐 Translations
-description: Translate cm-admin labels at runtime with the i18n-active_record backend and the Translations page.
+description: Translate Catalyst labels at runtime with the i18n-active_record backend and the Translations page.
 sidebar_position: 4
 ---
 
 # Translations
 
-cm-admin uses `i18n-active_record` so admins can override labels in any language at runtime, without editing locale files.
+Catalyst uses `i18n-active_record` so admins can override labels in any language at runtime, without editing locale files.
 
 ## Setup
 
@@ -39,13 +39,13 @@ I18n.backend = I18n::Backend::Chain.new(
 
 I18n::Backend::ActiveRecord.configure do |config|
   config.cache_translations = true # defaults to false
-  config.scope = "cm_admin"        # defaults to nil
+  config.scope = "catalyst"        # defaults to nil
 end
 ```
 
 ### 4. Switch the locale per request
 
-In your cm-admin application controller:
+In your Catalyst application controller:
 
 ```ruby
 around_action :switch_locale
@@ -58,7 +58,11 @@ end
 
 ## How it works
 
-The `I18n::Backend::Chain` checks the database first — anything an admin saved on the Translations page wins — then falls back to the bundled locale files. `config.scope = "cm_admin"` keeps these keys separate from your app's own translations.
+The `I18n::Backend::Chain` checks the database first — anything an admin saved on the Translations page wins — then falls back to the bundled locale files. `config.scope = "catalyst"` keeps these keys separate from your app's own translations.
+
+:::note
+Apps upgrading from CM Admin that used `config.scope = "cm_admin"` must change the initializer and migrate the existing rows to the `catalyst` scope. See [the v10.0.0 upgrade guide](../upgrading/v10.0.0.md#translation-storage-scope-moves-to-catalyst).
+:::
 
 ## Recipes
 

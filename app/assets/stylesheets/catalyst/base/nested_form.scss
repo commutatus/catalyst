@@ -1,0 +1,221 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
+// nested table grid view
+.grid-table {
+  width: 100% !important;
+
+  thead {
+    display: none !important;
+  }
+
+  tbody {
+    display: grid;
+    border: 1px solid var(--border-color);
+    padding: 8px;
+    gap: 8px;
+
+    .nested-fields {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-bottom: 0 !important;
+
+      @extend .card;
+
+      &:hover {
+        td {
+          background-color: transparent !important;
+        }
+      }
+
+      td {
+        border: none;
+        background: transparent;
+        max-width: none;
+        min-width: 0;
+        width: 100%;
+
+        input,
+        textarea,
+        .ct-file-upload-label,
+        .field-control {
+          width: 100%;
+          max-width: 100%;
+          min-width: auto;
+        }
+      }
+
+      .drag-handle {
+        position: absolute;
+        left: 0;
+        top: 0;
+        cursor: grab;
+      }
+
+      .item-delete-cell {
+        position: absolute;
+        right: 0;
+        top: 0;
+      }
+
+      .grid-hidden {
+        display: none;
+      }
+
+      .order-1 {
+        order: 1;
+        margin-top: 40px;
+      }
+
+      .order-2 {
+        order: 2;
+      }
+
+      .order-2,
+      .order-3 {
+        padding-top: 0 !important;
+      }
+
+      .ct-file-upload-label {
+        flex-direction: column;
+        height: 200px;
+        text-align: center;
+      }
+
+      [data-section="image-preview"] {
+        [data-section="destroy-attachment"] {
+          gap: 8px;
+          padding: 0 0 8px;
+
+          > a,
+          > img,
+          > .ct-upload-file-icon {
+            flex: 0 0 100%;
+          }
+
+          a {
+            pointer-events: none;
+          }
+
+          img {
+            width: 100%;
+            height: 160px;
+            object-fit: contain;
+            border-radius: 0 !important;
+          }
+
+          .ct-upload-file-info {
+            flex: 1;
+            padding-left: 12px;
+          }
+
+          .btn-ghost {
+            margin-right: 12px;
+          }
+
+          .ct-upload-progress {
+            padding: 0 12px;
+          }
+        }
+      }
+    }
+  }
+
+  @for $i from 1 through 12 {
+    .grid-template-column-#{$i} {
+      grid-template-columns: repeat($i, 1fr);
+
+      @media screen and (width <= 991px) {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+
+      @media screen and (width <= 575px) {
+        grid-template-columns: repeat(1, 1fr) !important;
+      }
+    }
+  }
+}
+
+.grid-table tr:hover > * {
+  --table-bg-state: transparent !important;
+}
+
+.toggle-btns-section {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+
+  .toggle-btn-group {
+    border: 1px solid $btn-group-border-clr;
+  }
+}
+
+// Drag and drop visual feedback
+.ghost-class {
+  opacity: 0.4 !important;
+  background-color: var(--primary-bg-subtle, #e7f1ff) !important;
+  border: 2px dashed var(--primary-base, #0d6efd) !important;
+  transition: none !important;
+
+  td {
+    background-color: var(--primary-bg-subtle, #e7f1ff) !important;
+  }
+}
+
+// Sortable fallback element - the actual dragged item
+.sortable-fallback {
+  cursor: grabbing !important;
+  background: white;
+  display: table-row !important;
+  table-layout: fixed;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+  pointer-events: none;
+  z-index: 9999;
+  transition: none !important;
+
+  td {
+    display: table-cell !important;
+    background: white;
+  }
+}
+
+// Hide the original while dragging
+.sortable-drag {
+  opacity: 0;
+  transition: none !important;
+}
+
+// Prevent flickering only on drag-related elements, not during add/delete
+tbody tr.ghost-class,
+tbody tr.sortable-drag,
+tbody tr.sortable-fallback {
+  transition: none !important;
+}
+
+// Smooth transitions for draggable items
+[data-section="draggable"] {
+  &:hover {
+    .drag-handle {
+      color: var(--primary-base, #0d6efd);
+    }
+  }
+}
+
+// Drag handle styling enhancement
+.drag-handle {
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  i {
+    pointer-events: none;
+  }
+}
+
+// Suppress ALL transitions on every row while a drag is in progress
+// stylelint-disable-next-line selector-class-pattern -- class comes from SortableJS
+tbody.sortable--dragging tr {
+  transition: none !important;
+}

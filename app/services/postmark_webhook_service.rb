@@ -7,7 +7,7 @@ class PostmarkWebhookService
       record_type = payload["RecordType"]
       return unless message_id.present? && record_type.present?
 
-      email_log = CmEmailLog.find_by(message_id: message_id)
+      email_log = Catalyst::EmailLog.find_by(message_id: message_id)
       return unless email_log
 
       recipient_email = payload["Recipient"] || payload["Email"]

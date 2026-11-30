@@ -1,7 +1,0 @@
-- html_attributes = ActionView::Base.sanitized_allowed_attributes + %w[target]
-- html_tags = %w[p br strong b em i u del ul ol li code pre a blockquote hr h1 h2 h3 h4 h5 h6 table thead tbody tr th td]
-- text = sanitize(message.content.to_s, tags: html_tags, attributes: html_attributes)
-- meta = local_time_ago(message.completed_at) if message.success? && message.completed_at
-- artifacts = message.ct_bot_artifacts if message.assistant? && message.success?
-- unless message.assistant? && !message.pending? && text.blank?
-  = render 'cm_admin/chat_widget/message', id: dom_id(message), role: message.role, text:, meta:, unread: message.unread?, pending: message.pending?, artifacts:, files: message.attachments

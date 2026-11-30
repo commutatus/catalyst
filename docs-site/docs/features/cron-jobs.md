@@ -7,28 +7,28 @@ sidebar_position: 7
 
 # Cron Jobs
 
-`CmCronJob` lets admins create, enable, disable, run and inspect scheduled shell commands from cm-admin. Jobs run on Sidekiq through `sidekiq-cron`, and every run is logged in `CmCronJobLog`.
+`Catalyst::CronJob` lets admins create, enable, disable, run and inspect scheduled shell commands from Catalyst. Jobs run on Sidekiq through `sidekiq-cron`, and every run is logged in `Catalyst::CronJobLog`.
 
 ## Quick example
 
 ```bash
-rails g cm_admin:add_scheduler
+rails g catalyst:add_scheduler
 rails db:migrate
 ```
 
-Add `CmCronJob` and `CmCronJobLog` to `config.included_models`, start Sidekiq, then create a job with a name, a cron string (`@daily`, `0 2 * * *`) and a command, and click **Enable**.
+Add `Catalyst::CronJob` and `Catalyst::CronJobLog` to `config.included_models`, start Sidekiq, then create a job with a name, a cron string (`@daily`, `0 2 * * *`) and a command, and click **Enable**.
 
 ## Setup
 
 ### 1. Run the scheduler generator
 
 ```bash
-rails g cm_admin:add_scheduler
+rails g catalyst:add_scheduler
 ```
 
 ### 2. Register the models
 
-Make sure `CmCronJob` and `CmCronJobLog` are in `config.included_models`.
+Make sure `Catalyst::CronJob` and `Catalyst::CronJobLog` are in `config.included_models`.
 
 ### 3. Migrate and start Sidekiq
 
@@ -41,7 +41,7 @@ bundle exec sidekiq
 
 - **Filters** — by name, status, last run time and last run status.
 - **Sortable columns** — name, updated time, created time.
-- **Actions** — enable, disable, run now and delete, from `CmAdmin::CmCronJob`.
+- **Actions** — enable, disable, run now and delete, from `Catalyst::Admin::CronJob`.
 - **Logs** — each job's Logs tab lists every run with start/end times, status and output.
 
 ## Recipes
@@ -62,7 +62,7 @@ Open the job's **Logs** tab for start/end times, status and a link to the output
 
 ## Notes
 
-- All `cm_cron` jobs are removed from Sidekiq when Sidekiq stops; enabled jobs are re-queued automatically when it starts.
+- All `ct_cron` jobs are removed from Sidekiq when Sidekiq stops; enabled jobs are re-queued automatically when it starts.
 - Newly created jobs are disabled by default.
 
 ## Related

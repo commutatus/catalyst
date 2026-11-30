@@ -12,15 +12,15 @@ sidebar_position: 6
 ## Quick example
 
 ```ruby
-cm_show page_title: :title do
+show page_title: :title do
   tab :profile, "" do
-    cm_section "Details" do
+    section "Details" do
       field :title
       field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
     end
   end
 
-  tab :comments, "comment", associated_model: "comments", layout_type: "cm_association_index" do
+  tab :comments, "comment", associated_model: "comments", layout_type: "ct_association_index" do
     column :message
   end
 end
@@ -37,7 +37,7 @@ tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil,
 | `tab_name`                | `String \| Symbol` | required      | Tab label.                                                                  |
 | `action_name`             | `String`           | required      | `""` for the main tab; otherwise a unique action name used in routes and permissions. |
 | `associated_model`        | `String \| Symbol` | `nil`         | Association on the record to list (e.g. `"comments"`).                      |
-| `layout_type`             | `String`           | `nil`         | `cm_association_index` (list) or `cm_association_show` (single record).     |
+| `layout_type`             | `String`           | `nil`         | `ct_association_index` (list) or `ct_association_show` (single record).     |
 | `layout`                  | `String`           | `nil`         | Layout of the tab.                                                          |
 | `partial`                 | `String`           | `nil`         | Render this partial as the tab content.                                     |
 | `display_if`              | `Proc`             | `nil`         | Lambda returning whether to show the tab.                                   |
@@ -59,9 +59,9 @@ After adding an association tab, enable its permission for each role in **Roles 
 Pass the association name as `associated_model` and declare its `column`s — the tab renders an index-style table of the associated records, scoped to the parent:
 
 ```ruby
-cm_show page_title: :title do
+show page_title: :title do
   tab :applications, "job_applications", associated_model: :job_applications,
-    layout_type: "cm_association_index", associated_model_name: "JobApplication" do
+    layout_type: "ct_association_index", associated_model_name: "JobApplication" do
     column :user_full_name, header: "Applicant"
     column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
     column :created_at, field_type: :datetime, format: "%d %b, %Y %H:%M", header: "Applied At"
@@ -76,8 +76,8 @@ Use `associated_model_name` when the class can't be inferred from the associatio
 For content that doesn't fit fields or columns — charts, custom markup — point `partial` at a view:
 
 ```ruby
-tab :permissions, "permissions", layout_type: "cm_association_show",
-  partial: "/cm_admin/roles/permissions"
+tab :permissions, "permissions", layout_type: "ct_association_show",
+  partial: "/catalyst/roles/permissions"
 ```
 
 The partial renders with the record available, the same way a `display_type: :page` [custom action](../actions/custom-actions.md) partial does.
