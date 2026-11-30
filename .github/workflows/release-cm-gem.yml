@@ -55,7 +55,7 @@ jobs:
 
       # --no-commit so the version bump and the refreshed Gemfile.lock land in a single commit
       - name: Bump the gem
-        run: gem bump --version ${{ github.event.inputs.bump_type }} --no-commit
+        run: gem bump --version ${{ github.event.inputs.bump_type }} --no-commit --file lib/catalyst/version.rb
 
       - name: Remove lock on bundle
         run: bundle config set frozen false
