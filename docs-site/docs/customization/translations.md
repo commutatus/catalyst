@@ -60,6 +60,10 @@ end
 
 The `I18n::Backend::Chain` checks the database first — anything an admin saved on the Translations page wins — then falls back to the bundled locale files. `config.scope = "catalyst"` keeps these keys separate from your app's own translations.
 
+:::note
+Apps upgrading from CM Admin that used `config.scope = "cm_admin"` must change the initializer and migrate the existing rows to the `catalyst` scope. See [the v10.0.0 upgrade guide](../upgrading/v10.0.0.md#translation-storage-scope-moves-to-catalyst).
+:::
+
 ## Recipes
 
 ### Add a translation
