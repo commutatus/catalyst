@@ -36,8 +36,8 @@ After syncing, **commit the changes before deploying** — Hatchbox picks them u
 
 ## Environment Variables
 
-| Variable                            | Used for                                                                            | Example                                 |
-| ----------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------- |
+| Variable                            | Used for                                                                             | Example                                 |
+| ----------------------------------- | -------------------------------------------------------------------------------------| --------------------------------------- |
 | `APP_NAME`                          | App name shown in the notification message                                           | `Uddhava Staging`                       |
 | `APP_URL`                           | "View Application" button                                                            | `https://myapp-staging.com`             |
 | `SLACK_WEBHOOK_URL`                 | Slack webhook to post to                                                             | `https://hooks.slack.com/services/...`  |
@@ -46,7 +46,6 @@ After syncing, **commit the changes before deploying** — Hatchbox picks them u
 | `SENTRY_AUTH_TOKEN`                 | Project upload token that enables Sentry deploy markers when set                     | From the cm-errors project              |
 | `SENTRY_URL`                        | Sentry-compatible API base URL                                                       | `https://errors.betterplatforms.dev`    |
 | `SENTRY_ORG`                        | Sentry organization slug                                                             | `commutatus`                            |
-| `SENTRY_ENVIRONMENT`                | Environment name for the deploy marker                                               | `production`                            |
 | `SENTRY_RELEASE`                    | Release version for the deploy marker                                                | A git commit SHA                        |
 
 ## Configuration
@@ -85,14 +84,13 @@ When `SENTRY_AUTH_TOKEN` is present in the Hatchbox environment, `post-deploy` a
 
 ```bash
 sentry-cli releases new "$SENTRY_RELEASE"
-sentry-cli releases deploys "$SENTRY_RELEASE" new -e "$SENTRY_ENVIRONMENT"
+sentry-cli releases deploys "$SENTRY_RELEASE" new -e "$RAILS_ENV"
 ```
 
-Set only `SENTRY_AUTH_TOKEN` for the default cm-errors setup. Use the upload token from the cm-errors project for the app being deployed; the token determines which project receives the release and deploy marker. The optional overrides are:
+Set only `SENTRY_AUTH_TOKEN` for the default cm-errors setup. Use the upload token from the cm-errors project for the app being deployed; the token determines which project receives the release and deploy marker. The deploy environment is `RAILS_ENV`, falling back to `production`. The optional overrides are:
 
 - `SENTRY_URL` defaults to `https://errors.betterplatforms.dev`
 - `SENTRY_ORG` defaults to `commutatus`
-- `SENTRY_ENVIRONMENT` defaults to `RAILS_ENV`, then `production`
 - `SENTRY_RELEASE` defaults to `HATCHBOX_REVISION`, then `GIT_SHA`, then the current git commit, then the `REVISION` file
 
 Deploy-marker failures never fail the Hatchbox deploy. The script prints a warning and exits successfully, so a cm-errors outage or token problem does not block a release. Unset `SENTRY_AUTH_TOKEN` to skip deploy markers for an environment.
