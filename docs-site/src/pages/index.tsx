@@ -8,7 +8,7 @@ import React from "react";
 export default function Home(): ReactNode {
   const logoUrl = useBaseUrl("/img/logo.png");
   return (
-    <Layout title="CM Admin Docs" description="Documentation for CM Admin">
+    <Layout title="Catalyst Docs" description="Documentation for Catalyst">
       <main
         style={{
           display: "flex",
@@ -16,17 +16,17 @@ export default function Home(): ReactNode {
           alignItems: "center",
           justifyContent: "center",
           minHeight: "60vh",
-          padding: "2rem"
+          padding: "2rem",
         }}
       >
         <img
           src={logoUrl}
-          alt="CM Admin Logo"
+          alt="Catalyst Logo"
           style={{ width: "120px", marginBottom: "1rem" }}
         />
-        <Heading as="h1">This is CM Admin Docs</Heading>
+        <Heading as="h1">This is Catalyst Docs</Heading>
         <p style={{ fontSize: "1.2rem", marginBottom: "2rem" }}>
-          Documentation for the CM Admin gem
+          Documentation for the Catalyst gem
         </p>
         <Link className="button button--primary button--lg" to="/docs">
           View Documentation
@@ -42,7 +42,7 @@ export default function Home(): ReactNode {
           marginTop: "3rem",
           fontSize: "0.95rem",
           position: "absolute",
-          bottom: "0"
+          bottom: "0",
         }}
       >
         © {new Date().getFullYear()} · Developed by{" "}

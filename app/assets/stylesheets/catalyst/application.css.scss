@@ -1,0 +1,43 @@
+// Bootstrap 6 is loaded from the npm package (see package.json) and compiled with Dart Sass.
+@use "bootstrap/scss/bootstrap" with (
+  $blue: #0d6efd
+);
+@import "https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css";
+
+// Bootstrap 6 puts its own styles in cascade layers and its utilities no longer use
+// !important, so Catalyst styles live in Bootstrap's `custom` layer: they still override
+// components, while utility classes (e.g. `.d-none`) keep winning over them.
+@layer custom {
+  // stylelint-disable no-invalid-position-at-import-rule
+  @import "./bootstrap_overrides";
+  @import "./helpers/index";
+  @import "./pages/import_page";
+  @import "./pages/omni_inbox_page";
+  @import "./pages/history_page";
+  @import "./pages/permission_page";
+  @import "./base/table";
+  @import "./base/dashboard";
+  @import "./base/nested_form";
+  @import "./base/navbar";
+  @import "./base/sidebar";
+  @import "./base/show";
+  @import "./base/form";
+  @import "./base/global_search";
+  @import "./base/chat_widget";
+  @import "./base/scaffold";
+  @import "./base/auth";
+  @import "./base/filters";
+  @import "./base/comments";
+  @import "./base/common";
+  @import "./base/cardView";
+  @import "./base/kanban";
+  @import "./components/index";
+  @import "vanilla-calendar-pro/styles/time";
+  @import "./base/datepicker";
+  @import "./scaffold";
+  @import "./base/video_player";
+}
+
+// Lexxy's stylesheet is not in a cascade layer, so it would beat anything in the `custom`
+// layer. Catalyst's Lexxy overrides stay unlayered to keep applying.
+@import "./base/lexxy";

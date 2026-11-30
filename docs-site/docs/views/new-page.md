@@ -1,19 +1,19 @@
 ---
 title: New Page
 sidebar_label: ➕ New Page
-description: Configure the create form with cm_new.
+description: Configure the create form with new.
 sidebar_position: 3
 ---
 
 # New Page
 
-`cm_new` configures the form used to create a record.
+`new` configures the form used to create a record.
 
 ## Quick example
 
 ```ruby
-cm_new page_title: "Add Post", page_description: "Enter all details to add Post" do
-  cm_section "Details" do
+new page_title: "Add Post", page_description: "Enter all details to add Post" do
+  section "Details" do
     form_field :title, input_type: :string
     form_field :body, input_type: :rich_text
   end
@@ -23,7 +23,7 @@ end
 ## Options
 
 ```ruby
-cm_new(display_name: "Add", page_title: nil, page_description: nil, partial: nil, redirect_to: nil, allow_create_action: -> { true })
+new(display_name: "Add", page_title: nil, page_description: nil, partial: nil, redirect_to: nil, allow_create_action: -> { true })
 ```
 
 | Name                  | Type        | Default       | Description                                                       |
@@ -40,8 +40,8 @@ cm_new(display_name: "Add", page_title: nil, page_description: nil, partial: nil
 ### Redirect after create
 
 ```ruby
-cm_new display_name: "Add Post", redirect_to: ->(current_object) { "/pages/#{current_object.id}" } do
-  cm_section "Details" do
+new display_name: "Add Post", redirect_to: ->(current_object) { "/pages/#{current_object.id}" } do
+  section "Details" do
     form_field :title
   end
 end
@@ -50,15 +50,15 @@ end
 ### Split the form into steps
 
 ```ruby
-cm_new page_title: "Add Post" do
+new page_title: "Add Post" do
   step "Basic details" do
-    cm_section "Details" do
+    section "Details" do
       form_field :title, input_type: :string
     end
   end
 
   step "Content" do
-    cm_section "Content" do
+    section "Content" do
       form_field :body, input_type: :rich_text
     end
   end

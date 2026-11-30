@@ -1,6 +1,0 @@
-- count = CmAdmin::OmniChannel::ConversationList.total_unread_count_for(user)
-= link_to cm_admin.cm_omni_inbox_path, class: "menu-item cm-nav-unread-item", id: "cm_nav_unread_badge", hidden: count.zero? do
-  span.menu-icon
-    i.fa-solid.fa-inbox
-  span.menu-name = "#{count} unread message#{count == 1 ? "" : "s"}"
-  span.cm-nav-unread-count = count

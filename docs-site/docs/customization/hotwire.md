@@ -1,13 +1,13 @@
 ---
 title: Hotwire
 sidebar_label: 🔥 Hotwire
-description: Turbo navigation issues to watch for when customising cm-admin with Hotwire.
+description: Turbo navigation issues to watch for when customising Catalyst with Hotwire.
 sidebar_position: 3
 ---
 
 # Hotwire
 
-cm-admin views load inside Turbo frames. Two attributes cover almost every issue you hit when adding custom links or forms.
+Catalyst views load inside Turbo frames. Two attributes cover almost every issue you hit when adding custom links or forms.
 
 ## Links inside Turbo Frames
 
@@ -17,7 +17,7 @@ Links inside a Turbo Frame navigate within the frame instead of loading the full
 link_to "View details", some_path, data: { turbo_frame: "_top" }
 ```
 
-cm-admin does this itself for record links rendered inside framed tables. If every link in a frame should break out, set `target="_top"` on the turbo-frame element instead.
+Catalyst does this itself for record links rendered inside framed tables. If every link in a frame should break out, set `target="_top"` on the turbo-frame element instead.
 
 ## Forms and links that must reload the page
 

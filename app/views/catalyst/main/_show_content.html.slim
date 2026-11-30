@@ -1,0 +1,10 @@
+.show-page__header.page-top-bar
+  - if defined?(via_xhr) && via_xhr == false
+    == render 'catalyst/main/top_navbar' 
+  == render 'catalyst/main/tabs', via_xhr: defined?(via_xhr) ? via_xhr : false
+.show-page__inner
+  = render partial: 'catalyst/main/alerts', locals: { alert_class: '' }
+  - if @action.partial
+    == render @action.partial
+  - else
+    = render partial: 'catalyst/main/show_fields'

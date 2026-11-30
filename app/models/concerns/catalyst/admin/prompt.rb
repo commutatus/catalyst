@@ -1,0 +1,76 @@
+# frozen_string_literal: true
+
+module Catalyst
+  module Admin::Prompt
+    extend ActiveSupport::Concern
+
+    included do
+      catalyst do
+        actions except: []
+        display_name "Prompt"
+        icon_name "fa-solid fa-wand-magic-sparkles"
+        additional_permitted_fields [category_ids: []]
+
+        index do
+          page_title "Prompts"
+
+          filter %i[name slug], :search, placeholder: "Search"
+          filter :category_ids, :multi_select, display_name: "Category", placeholder: "Select/search category",
+            helper_method: :select_options_for_ct_prompt_category, filter_with: :category_filter, active_by_default: true
+
+          sort column: "updated_at", display_name: "Updated At", default: true, default_direction: "desc"
+
+          column :name
+          column :slug
+          column :category_names, header: "Categories"
+          column :updated_at, field_type: :date
+        end
+
+        show page_title: :name do
+          tab :profile, "" do
+            section "Prompt Details" do
+              field :name
+              field :slug
+              field :prompt
+              field :category_names, label: "Categories"
+            end
+            section "Log Details" do
+              field :created_at, field_type: :date
+              field :created_by_full_name, label: "Created By"
+              field :updated_at, field_type: :date
+              field :updated_by_full_name, label: "Updated By"
+            end
+          end
+        end
+
+        new page_title: "Add Prompt", page_description: "Enter all details to add Prompt" do
+          section "Prompt Details" do
+            form_field :name, input_type: :string
+            form_field :slug, input_type: :string,
+              helper_text: "Enter a slug (e.g., prompt-name) to use as a slash command identifier like /prompt-name"
+            form_field :prompt, input_type: :rich_text
+            form_field :category_ids, input_type: :multi_select,
+              helper_method: :select_options_for_ct_prompt_category,
+              can_create_new_entity: {model: "Constant"},
+              placeholder: "Select categories",
+              label: "Categories"
+          end
+        end
+
+        edit page_title: "Edit Prompt", page_description: "Enter all details to edit Prompt" do
+          section "Prompt Details" do
+            form_field :name, input_type: :string
+            form_field :slug, input_type: :string,
+              helper_text: "Enter a slug (e.g., prompt-name) to use as a slash command identifier like /prompt-name"
+            form_field :prompt, input_type: :rich_text
+            form_field :category_ids, input_type: :multi_select,
+              helper_method: :select_options_for_ct_prompt_category,
+              can_create_new_entity: {model: "Constant"},
+              placeholder: "Select categories",
+              label: "Categories"
+          end
+        end
+      end
+    end
+  end
+end

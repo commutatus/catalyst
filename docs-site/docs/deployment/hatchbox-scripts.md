@@ -11,24 +11,24 @@ Version-control your Hatchbox build/deploy scripts. Hatchbox auto-detects these 
 
 ## Setup
 
-1. Run `rake cm_admin:deploy_config:sync` in your app to copy `.hatchbox/` to the app root (this also records the checksum marker `.deploy-config`)
+1. Run `rake catalyst:deploy_config:sync` in your app to copy `.hatchbox/` to the app root (this also records the checksum marker `.deploy-config`)
 2. Commit the changes and remove scripts from the Hatchbox dashboard
 
 ## Keeping Config in Sync
 
-Hatchbox reads `.hatchbox/` from the **deployed app's git repo** — gems installed via Bundler are never scanned. So when you update the `cm-admin` gem and its bundled config changes, sync it into your app:
+Hatchbox reads `.hatchbox/` from the **deployed app's git repo** — gems installed via Bundler are never scanned. So when you update the `Catalyst` gem and its bundled config changes, sync it into your app:
 
 ```bash
-rake cm_admin:deploy_config:sync
+rake catalyst:deploy_config:sync
 ```
 
 The gem stores all deploy config files in a `deploy-config/` directory at the gem root. The sync task copies everything inside `deploy-config/` to your app root and writes a `.deploy-config` marker file tracking a SHA256 checksum of the bundled config.
 
 | Mechanism | When it runs | Behavior |
 |-----------|--------------|----------|
-| `rake cm_admin:deploy_config:sync` | Manual, after each `cm-admin` gem update | Copies everything from the gem's `deploy-config/` directory into the app root and writes the checksum marker (`.deploy-config` at app root) |
+| `rake catalyst:deploy_config:sync` | Manual, after each `Catalyst` gem update | Copies everything from the gem's `deploy-config/` directory into the app root and writes the checksum marker (`.deploy-config` at app root) |
 | App boot check (development) | Every boot | Warns like the pending-migrations alert when the marker checksum differs from the gem's `deploy-config/` checksum — sync is never done automatically |
-| `rake cm_admin:deploy_config:check` | CI | Fails the build when config is out of date (add after `bundle update cm-admin`) |
+| `rake catalyst:deploy_config:check` | CI | Fails the build when config is out of date (add after `bundle update Catalyst`) |
 
 To add new deploy config files in the future, just drop them into `deploy-config/` in the gem source — no code changes needed. The checksum changes automatically and all apps will get the sync warning on next boot.
 

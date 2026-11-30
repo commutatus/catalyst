@@ -7,15 +7,15 @@ sidebar_position: 2
 
 # Show Fields
 
-`field` displays one value inside a [`cm_section`](../views/sections.md#cm_section) of a [show page](../views/show-page.md).
+`field` displays one value inside a [`section`](../views/sections.md#section) of a [show page](../views/show-page.md).
 
 ## Quick example
 
 ```ruby
-cm_section "Details" do
+section "Details" do
   field :title
   field :created_at, field_type: :date, format: "%d %b, %Y"
-  field :status, field_type: :badge, badge_class: { approved: "cm-badge-green", draft: "cm-badge-yellow", rejected: "cm-badge-red" }
+  field :status, field_type: :badge, badge_class: { approved: "ct-badge-green", draft: "ct-badge-yellow", rejected: "ct-badge-red" }
 end
 ```
 
@@ -40,7 +40,7 @@ field(field_name, attributes = {})
 | `link_text`             | `String`, `Symbol`         | Text for link, if Symbol is used, it will be method called from `custom_helper.rb`.                                                                                                                                                                                                                           |
 | `prefix`                | `String`                   | Prefix to prepend to the field value.                                                                                                                                                                                                                                                                         |
 | `suffix`                | `String`                   | Suffix to append to the field value.                                                                                                                                                                                                                                                                          |
-| `badge_class`           | `Hash`                     | Badge classes for `:badge` fields. Values must be `cm-badge-*` classes. Example: `{ approved: 'cm-badge-green', draft: 'cm-badge-yellow' }`. Default: `{}`.                                                                                                                                                                                                              |
+| `badge_class`           | `Hash`                     | Badge classes for `:badge` fields. Values must be `ct-badge-*` classes. Example: `{ approved: 'ct-badge-green', draft: 'ct-badge-yellow' }`. Default: `{}`.                                                                                                                                                                                                              |
 | `badge_helper_texts`    | `Hash`                     | Helper texts for badge fields, shown as a tooltip icon next to the badge. Example: `{ approved: 'Reviewed by admin', rejected: 'Check rejection reason' }`. Default: `{}`.                                                                                                                                    |
 | `display_if`            | `Proc`                     | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                                                                    |
 | `association_name`      | `Symbol`                   | Name of the association for association fields.                                                                                                                                                                                                                                                               |
@@ -60,7 +60,7 @@ field :avatar, field_type: :image, height: 80, width: 80
 ### Badge, enum and boolean values
 
 ```ruby
-field :status, field_type: :badge, badge_class: { approved: "cm-badge-green", draft: "cm-badge-yellow" },
+field :status, field_type: :badge, badge_class: { approved: "ct-badge-green", draft: "ct-badge-yellow" },
   badge_helper_texts: { rejected: "Check the rejection reason" }
 field :duration_type, field_type: :enum        # titleizes the stored enum value
 field :is_featured, field_type: :boolean
@@ -126,7 +126,7 @@ field :price, prefix: '$', suffix: 'USD'
 field :preview, field_type: :custom, helper_method: :blog_post_preview_link, label: "Preview"
 ```
 
-```ruby title="app/helpers/cm_admin/custom_helper.rb"
+```ruby title="app/helpers/catalyst/custom_helper.rb"
 def blog_post_preview_link(record, _field_name)
   link_to "Preview", "/blog/#{record.slug}", target: "_blank", data: { turbo_frame: "_top" }
 end

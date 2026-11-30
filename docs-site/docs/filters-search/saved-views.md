@@ -16,12 +16,12 @@ Saved Views let each user save the current state of an index page under a name a
 - Records per page
 - View type (`table`, `card`, `kanban`)
 
-Views are private to their owner (`Current.user`) and scoped per model. Association tabs keep their own set of views. Saved Views replace the old **Index Preference** feature (`cm_index_preferences`).
+Views are private to their owner (`Current.user`) and scoped per model. Association tabs keep their own set of views. Saved Views replace the old **Index Preference** feature (`ct_index_preferences`).
 
 ## Quick example
 
 ```bash
-rails generate cm_admin:ct_page_view
+rails generate catalyst:ct_page_view
 rails db:migrate
 ```
 
@@ -32,14 +32,14 @@ No DSL is needed: **Save View** appears on every index page and association tab.
 ### 1. Run the generator
 
 ```bash
-rails generate cm_admin:ct_page_view
+rails generate catalyst:ct_page_view
 rails db:migrate
 ```
 
 The migration:
 
 - Enables the PostgreSQL `citext` extension, so view names are case-insensitive.
-- **Drops the legacy `cm_index_preferences` table** if it exists. Its data is not migrated.
+- **Drops the legacy `ct_index_preferences` table** if it exists. Its data is not migrated.
 - Creates `ct_page_views`:
 
 | Column                     | Type                    | Notes                                                |
@@ -62,7 +62,7 @@ See [Generators](../reference/generators.md#ct-page-view-generator).
 
 - `DEFAULT_PER_PAGE` must be defined (it is generated in `config/initializers/constants.rb`). `PER_PAGE_OPTIONS` is optional and defaults to `[10, 20, 50, 100]`.
 - `Current.user` must be set for admin requests.
-- PaperTrail must be set up. `CtPageView` uses `has_paper_trail`.
+- PaperTrail must be set up. `Catalyst::PageView` uses `has_paper_trail`.
 
 There is no DSL to add: Saved Views appear on every index page and associated table.
 
@@ -87,7 +87,7 @@ A view applies itself through query params: `current_ct_page_view_id`, `filters`
 
 ## Routes
 
-These routes are added automatically for every cm-admin model, with no setup needed:
+These routes are added automatically for every Catalyst model, with no setup needed:
 
 | Verb   | Path                                    | Action                   |
 | ------ | --------------------------------------- | ------------------------ |
@@ -102,7 +102,7 @@ Route helpers follow the pattern `<action>_ct_page_view_<model>_path`, for examp
 ## Recipes
 
 ```ruby
-view = CtPageView.create!(
+view = Catalyst::PageView.create!(
   owner: user,
   name: 'Active adults',
   ar_model_name: 'User',

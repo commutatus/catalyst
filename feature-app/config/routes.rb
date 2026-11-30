@@ -17,7 +17,7 @@ Rails.application.routes.draw do
     post "update_password", to: "users/sessions#update_password"
   end
 
-  mount CmAdmin::Engine => "/cm_admin"
+  mount Catalyst::Engine => "/cm_admin"
   if defined?(Lookbook::Engine)
     if Rails.env.review?
       # Review apps are public, so only signed-in reviewers can browse the previews.
@@ -30,7 +30,7 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "articles#index"
-  root "cm_admin/static#index"
+  root "catalyst/static#index"
 
   get :health_check, to: "application#health_check"
 end

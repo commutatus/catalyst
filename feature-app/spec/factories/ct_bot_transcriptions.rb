@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :ct_bot_transcription do
+  factory :ct_bot_transcription, class: "Catalyst::BotTranscription" do
     association :user
     request_id { SecureRandom.uuid }
     status { :pending }

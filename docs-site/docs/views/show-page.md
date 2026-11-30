@@ -1,20 +1,20 @@
 ---
 title: Show Page
 sidebar_label: 🧾 Show Page
-description: Configure the record detail page with cm_show, tabs and sections.
+description: Configure the record detail page with show, tabs and sections.
 sidebar_position: 2
 ---
 
 # Show Page
 
-`cm_show` configures the detail page of a record. Its content is organised in [tabs](./tabs.md), [rows](./rows.md) and [sections](./sections.md).
+`show` configures the detail page of a record. Its content is organised in [tabs](./tabs.md), [rows](./rows.md) and [sections](./sections.md).
 
 ## Quick example
 
 ```ruby
-cm_show page_title: :title do
+show page_title: :title do
   tab :profile, "" do
-    cm_section "Post Details" do
+    section "Post Details" do
       field :title
       field :body, field_type: :rich_text
       field :is_featured
@@ -27,7 +27,7 @@ end
 ## Options
 
 ```ruby
-cm_show(display_name: nil, page_title: nil, page_description: nil, partial: nil)
+show(display_name: nil, page_title: nil, page_description: nil, partial: nil)
 ```
 
 | Name               | Type               | Default | Description                                                        |
@@ -42,14 +42,14 @@ cm_show(display_name: nil, page_title: nil, page_description: nil, partial: nil)
 ### Show associated records in a tab
 
 ```ruby
-cm_show page_title: :title do
+show page_title: :title do
   tab :profile, "" do
-    cm_section "Details" do
+    section "Details" do
       field :title
     end
   end
 
-  tab :comments, "comment", associated_model: "comments", layout_type: "cm_association_index" do
+  tab :comments, "comment", associated_model: "comments", layout_type: "ct_association_index" do
     column :message
   end
 end
@@ -62,9 +62,9 @@ A tab with an empty action name (`""`) is the main show tab. See [`tab`](./tabs.
 `page_title` accepts a symbol that is called on the record:
 
 ```ruby
-cm_show page_title: :user_full_name, page_description: "Leave request details" do
+show page_title: :user_full_name, page_description: "Leave request details" do
   tab :profile, "" do
-    cm_section "Details" do
+    section "Details" do
       field :reason
     end
   end
@@ -76,13 +76,13 @@ end
 `partial` renders your own view instead of the default layout — useful for previews or bespoke detail pages:
 
 ```ruby
-cm_show partial: "/cm_admin/blog_post/show"
+show partial: "/catalyst/blog_post/show"
 ```
 
 ### Hide computed sections until they have data
 
 ```ruby
-cm_section "Status Change Log", display_if: ->(record) { record.status_changes.any? } do
+section "Status Change Log", display_if: ->(record) { record.status_changes.any? } do
   field :approved_by_name
   field :approved_at, field_type: :date, format: "%d %b, %Y"
 end
@@ -90,16 +90,16 @@ end
 
 ### Add record-level actions
 
-`custom_action` inside `cm_show` puts a button on the record's page. This one opens a form modal:
+`custom_action` inside `show` puts a button on the record's page. This one opens a form modal:
 
 ```ruby
-cm_show page_title: :user_full_name do
+show page_title: :user_full_name do
   custom_action name: "approve", route_type: "member", verb: "patch", path: ":id/approve",
     display_type: :form_modal, icon_name: "fa-regular fa-circle-check",
     display_if: ->(record) { record.pending? },
     modal_configuration: { title: "Approve", confirmation_text: "Approve" } do
     form do
-      cm_section "" do
+      section "" do
         form_field :approval_comment, input_type: :text
       end
     end
@@ -111,7 +111,7 @@ cm_show page_title: :user_full_name do
   end
 
   tab :profile, "" do
-    cm_section "Details" do
+    section "Details" do
       field :reason
     end
   end

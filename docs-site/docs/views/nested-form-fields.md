@@ -17,8 +17,8 @@ accepts_nested_attributes_for :job_questions, allow_destroy: true
 ```
 
 ```ruby
-cm_new page_title: "Add Job" do
-  cm_section "Questions" do
+new page_title: "Add Job" do
+  section "Questions" do
     nested_form_field :job_questions, submit_text: "+ Add Question" do
       form_field :question
       form_field :is_required, input_type: :switch
@@ -50,12 +50,12 @@ end
 
 ### List the records on a show page
 
-`nested_form_field` works inside `cm_show` too — declare `field`s in the block instead of `form_field`s and the association renders read-only, as a table by default or a card per record with `display_type: :card`. The add/remove/clone options only apply to forms.
+`nested_form_field` works inside `show` too — declare `field`s in the block instead of `form_field`s and the association renders read-only, as a table by default or a card per record with `display_type: :card`. The add/remove/clone options only apply to forms.
 
 ```ruby
-cm_show page_title: :title do
+show page_title: :title do
   tab :profile, "" do
-    cm_section "Questions", display_if: ->(job) { job.job_questions.any? } do
+    section "Questions", display_if: ->(job) { job.job_questions.any? } do
       nested_form_field :job_questions do
         field :question
         field :is_required

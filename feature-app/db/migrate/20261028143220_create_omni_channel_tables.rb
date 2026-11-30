@@ -29,7 +29,7 @@ class CreateOmniChannelTables < ActiveRecord::Migration[8.1]
       t.string :from_identifier
       t.jsonb :to_identifiers
       t.string :provider_message_id
-      t.bigint :cm_email_log_id
+      t.bigint :ct_email_log_id
       t.references :sent_by, null: true, foreign_key: {to_table: :users, on_delete: :nullify}
       t.string :error_code
       t.text :failure_reason
@@ -109,7 +109,7 @@ class CreateOmniChannelTables < ActiveRecord::Migration[8.1]
       name: "idx_ct_messages_provider_message_id"
     add_index :ct_messages, :channel
     add_index :ct_messages, :status
-    add_index :ct_messages, :cm_email_log_id
+    add_index :ct_messages, :ct_email_log_id
 
     add_index :ct_message_drafts, %i[user_id channel],
       unique: true,
@@ -129,35 +129,35 @@ class CreateOmniChannelTables < ActiveRecord::Migration[8.1]
       unique: true,
       name: "idx_ct_conversation_reads_uniq"
 
-    if table_exists?(:cm_webhook_events)
+    if table_exists?(:ct_webhook_events)
       execute <<~SQL
-        DELETE FROM cm_webhook_events a
-        USING cm_webhook_events b
+        DELETE FROM ct_webhook_events a
+        USING ct_webhook_events b
         WHERE a.id < b.id
-          AND a.cm_service = b.cm_service
+          AND a.ct_service = b.ct_service
           AND a.event_id = b.event_id
           AND a.event_type = b.event_type
       SQL
-      if index_exists?(:cm_webhook_events, name: "idx_on_cm_service_event_id_event_type_a39dc27451")
-        remove_index :cm_webhook_events, name: "idx_on_cm_service_event_id_event_type_a39dc27451"
+      if index_exists?(:ct_webhook_events, name: "idx_on_ct_service_event_id_event_type_a39dc27451")
+        remove_index :ct_webhook_events, name: "idx_on_ct_service_event_id_event_type_a39dc27451"
       end
-      add_index :cm_webhook_events, %i[cm_service event_id event_type],
+      add_index :ct_webhook_events, %i[ct_service event_id event_type],
         unique: true,
-        name: "idx_cm_webhook_events_service_event_dedupe"
+        name: "idx_ct_webhook_events_service_event_dedupe"
     end
 
-    if table_exists?(:cm_email_logs)
-      add_foreign_key :ct_messages, :cm_email_logs, column: :cm_email_log_id
+    if table_exists?(:ct_email_logs)
+      add_foreign_key :ct_messages, :ct_email_logs, column: :ct_email_log_id
     end
   end
 
   def down
-    if index_exists?(:cm_webhook_events, name: "idx_cm_webhook_events_service_event_dedupe")
-      remove_index :cm_webhook_events, name: "idx_cm_webhook_events_service_event_dedupe"
+    if index_exists?(:ct_webhook_events, name: "idx_ct_webhook_events_service_event_dedupe")
+      remove_index :ct_webhook_events, name: "idx_ct_webhook_events_service_event_dedupe"
     end
-    if table_exists?(:cm_webhook_events) && !index_exists?(:cm_webhook_events, name: "idx_on_cm_service_event_id_event_type_a39dc27451")
-      add_index :cm_webhook_events, %i[cm_service event_id event_type],
-        name: "idx_on_cm_service_event_id_event_type_a39dc27451"
+    if table_exists?(:ct_webhook_events) && !index_exists?(:ct_webhook_events, name: "idx_on_ct_service_event_id_event_type_a39dc27451")
+      add_index :ct_webhook_events, %i[ct_service event_id event_type],
+        name: "idx_on_ct_service_event_id_event_type_a39dc27451"
     end
 
     drop_table :ct_conversation_reads
