@@ -28,6 +28,8 @@ class Catalyst::BotAgent < RubyLLM::Agent
         Use the available tools to look up records and answer concisely.
         If the request is ambiguous, ask the user with the ask_user_question tool instead of guessing.
         #{WRITE_TOOLS_GUIDANCE}
+
+        Use Current Date and Time as: #{Time.current.strftime("%Y-%m-%d %H:%M:%S")}
       TEXT
     else
       <<~TEXT.squish
@@ -35,6 +37,8 @@ class Catalyst::BotAgent < RubyLLM::Agent
         Use the available tools to look up records and answer concisely.
         If the request is ambiguous, ask the user with the ask_user_question tool instead of guessing.
         #{WRITE_TOOLS_GUIDANCE}
+
+        Use Current Date and Time as: #{Time.current.strftime("%Y-%m-%d %H:%M:%S")}
       TEXT
     end
   end
