@@ -8,7 +8,6 @@
 #   SENTRY_AUTH_TOKEN   the project's upload token (required; without it the script skips)
 #   SENTRY_URL          default https://errors.betterplatforms.dev
 #   SENTRY_ORG          default commutatus (accepted and ignored by cm-errors)
-#   SENTRY_ENVIRONMENT  default RAILS_ENV, then production
 #   SENTRY_RELEASE      default HATCHBOX_REVISION, then GIT_SHA, then `git rev-parse HEAD`, then the REVISION file
 #
 # It never fails a deploy: every problem is printed as a warning and the exit status is 0.
@@ -28,7 +27,7 @@ module RecordDeploy
     version = release
     return warn("record-deploy: could not work out the release, skipping the deploy marker") if version.to_s.empty?
 
-    environment = ENV["SENTRY_ENVIRONMENT"] || ENV["RAILS_ENV"] || "production"
+    environment = ENV["RAILS_ENV"] || "production"
     base = "#{ENV.fetch("SENTRY_URL", "https://errors.betterplatforms.dev").chomp("/")}/api/0/organizations/" \
            "#{ENV.fetch("SENTRY_ORG", "commutatus")}/releases/"
 
