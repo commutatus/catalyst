@@ -17,8 +17,10 @@ CmAdmin::Engine.routes.draw do
 
   namespace :omni_channel do
     get "new_message", to: "inbox#new_message", as: :new_message
+    get "nav_badge", to: "inbox#nav_badge", as: :nav_badge
     get "conversations", to: "conversations#index", as: :conversations_list
     get "conversations/:id", to: "conversations#show", as: :conversation
+    post "conversations/:id/mark_unread", to: "conversations#mark_unread", as: :mark_unread_conversation
     post "conversations", to: "conversations#create", as: :conversations
     post "conversations/:conversation_id/messages", to: "messages#create", as: :conversation_messages
     post "conversations/:conversation_id/messages/:id/retry", to: "messages#resend", as: :conversation_message_retry

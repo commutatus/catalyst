@@ -8,6 +8,7 @@ module CmAdmin
       def initialize(inbound)
         @inbound = inbound
         @blobs = {}
+        @contents = {}
         @referenced_ids = []
       end
 
@@ -29,6 +30,10 @@ module CmAdmin
         @blobs[content_id]
       end
 
+      def content_for(content_id)
+        @contents[content_id]
+      end
+
       private
 
       def upload_inline_blobs
@@ -36,13 +41,9 @@ module CmAdmin
           content = Base64.decode64(attachment[:content].to_s)
           next if content.blank? || content.bytesize > MAX_INLINE_BYTES
 
-          @blobs[attachment[:content_id]] = upload_blob(content, attachment)
+          @contents[attachment[:content_id]] = content
+          @blobs[attachment[:content_id]] = BlobUploader.upload(content, attachment)
         end
-      end
-
-      def upload_blob(content, attachment)
-        ActiveStorage::Blob.create_and_upload!(io: StringIO.new(content),
-          filename: attachment[:filename].to_s, content_type: attachment[:content_type])
       end
     end
   end

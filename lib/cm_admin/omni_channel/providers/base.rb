@@ -3,7 +3,7 @@ module CmAdmin
     module Providers
       class Base
         InboundMessage = Struct.new(:provider_message_id, :from, :to, :subject, :body_text, :body_html,
-          :attachments, :headers, :raw, keyword_init: true)
+          :attachments, :headers)
 
         def send_message(_message)
           raise NotImplementedError, "#{self.class.name} must implement #send_message"

@@ -3,7 +3,7 @@ require "digest"
 module CmAdmin
   module OmniChannel
     class MessageSender
-      Result = Struct.new(:success?, :conversation, :message, :error, keyword_init: true)
+      Result = Struct.new(:success?, :conversation, :message, :error)
 
       def initialize(user:, conversation: nil, attributes: {})
         @user = user
@@ -51,7 +51,7 @@ module CmAdmin
             new_conversation.subject = @attributes[:subject]
             new_conversation.contact = ContactLinker.link_for(channel, recipients.first)
           end
-          add_participants(conversation, recipients)
+          conversation.add_participants!(recipients)
           conversation
         end
       end
@@ -74,14 +74,8 @@ module CmAdmin
           new_conversation.is_group = true
           new_conversation.subject = @attributes[:subject]
         end
-        add_participants(conversation, recipients)
+        conversation.add_participants!(recipients)
         conversation
-      end
-
-      def add_participants(conversation, recipients)
-        recipients.each do |identifier|
-          conversation.ct_conversation_participants.create_or_find_by!(identifier: identifier)
-        end
       end
 
       def recipients_for(channel)

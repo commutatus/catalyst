@@ -8,6 +8,10 @@ module CmAdmin
         @draft = CtMessageDraft.find_by(user: Current.user,
           channel: params[:channel].presence || :email, conversation: nil)
       end
+
+      def nav_badge
+        render partial: "cm_admin/omni_channel/inbox/nav_unread_badge", locals: {user: Current.user}
+      end
     end
   end
 end

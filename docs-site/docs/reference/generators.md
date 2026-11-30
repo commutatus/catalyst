@@ -819,9 +819,9 @@ rails generate cm_admin:add_omni_channel
 
 | Table | Purpose | Key columns |
 |---|---|---|
-| `ct_conversations` | One thread per contact endpoint per channel | `channel` (email/whatsapp/sms), `status` (open/closed/archived), `identifier`, `subject`, `is_group`, `participants` (jsonb), polymorphic `contact`, `last_message_at`, `unread_count`, `last_inbound_at` (WhatsApp 24h window) |
+| `ct_conversations` | One thread per contact endpoint per channel | `channel` (email/whatsapp/sms), `status` (open/closed/archived), `identifier`, `subject`, `is_group`, `group_key`, polymorphic `contact`, `last_message_at`, `last_inbound_at` (WhatsApp 24h window) |
 | `ct_messages` | Every inbound/outbound message | `direction`, `channel`, `provider` (postmark/gupshup/doubletick/twilio/sns), `status` (queued/sent/delivered/read/failed/received), `subject`, `body_text`/`body_html`, `from_identifier`, `to_identifiers` (jsonb), `provider_message_id`, `cm_email_log_id`, `sent_by`, `error_code`/`failure_reason`, `metadata` (jsonb), delivery timestamps |
-| `ct_message_attachments` | One row per file | `media_type` (image/video/audio/document), `disposition` (inline/attachment), `filename`, `content_type`, `byte_size`, `content_id` (email inline images), `provider_url`, ActiveStorage blob |
+| `ct_message_attachments` | One row per file | `media_type` (image/video/audio/document), `disposition` (inline/attachment), `filename`, `content_type`, `byte_size`, `content_id` (email inline images), ActiveStorage blob |
 | `ct_message_drafts` | Per-user composer drafts | `conversation_id` (nullable), `channel`, `user`, `subject`, `body`, `to_identifiers`/`cc`/`bcc` (jsonb), `attachment_data` (jsonb) |
 | `ct_conversation_participants` | Group-thread membership | `conversation_id`, `identifier`, `role` |
 | `ct_conversation_reads` | Per-user read state | `conversation_id`, `user`, `last_read_at` |

@@ -1,7 +1,7 @@
 module CmAdmin
   module OmniChannel
     class InboundGroupSmsProcessor
-      MAX_MEDIA_BYTES = 10.megabytes
+      include MediaAttachments
 
       def initialize(payload)
         @payload = payload
@@ -29,7 +29,7 @@ module CmAdmin
           provider_message_id: provider_message_id,
           metadata: {"conversation_sid" => @payload["ConversationSid"]}.compact
         )
-        create_attachments(message)
+        create_attachments(message, inbound_media)
         conversation.register_inbound_message!
         Broadcasts.thread_updated(conversation, :sms)
         Broadcasts.list_updated
@@ -79,14 +79,6 @@ module CmAdmin
 
           {filename: nil, content_type: @payload["MediaContentType#{index}"], url: url}
         end
-      end
-
-      def extension_for(content_type)
-        {
-          "image/jpeg" => ".jpg", "image/png" => ".png", "image/gif" => ".gif", "image/webp" => ".webp",
-          "video/mp4" => ".mp4", "audio/mpeg" => ".mp3", "audio/ogg" => ".ogg",
-          "application/pdf" => ".pdf", "text/vcard" => ".vcf"
-        }.fetch(content_type.to_s.split(";").first.to_s.strip, "")
       end
 
       def adapter

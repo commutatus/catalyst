@@ -11,7 +11,7 @@ module CmAdmin
           @helper_text = helper_text
         end
 
-        def tag_class
+        def badge_class
           @badge_class || "cm-badge-#{@color}"
         end
       end

@@ -42,8 +42,7 @@ module CmAdmin
                 byte_size: attachment["ContentLength"]
               }
             end,
-            headers: header_map(payload),
-            raw: payload
+            headers: header_map(payload)
           )
         end
 

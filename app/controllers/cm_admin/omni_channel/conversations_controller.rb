@@ -15,6 +15,13 @@ module CmAdmin
           locals: thread_locals(conversation, draft: draft, channel: channel)
       end
 
+      def mark_unread
+        conversation = CtConversation.find(params[:id])
+        conversation.ct_conversation_reads.where(user_id: Current.user.id).destroy_all
+        Broadcasts.list_updated
+        render partial: "cm_admin/omni_channel/inbox/thread", locals: thread_locals(conversation)
+      end
+
       def create
         result = MessageSender.new(user: Current.user, attributes: message_params).call
         respond_to do |format|

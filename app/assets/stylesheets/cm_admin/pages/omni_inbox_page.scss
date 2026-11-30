@@ -142,6 +142,13 @@
     h4 { margin: 0; font-size: 16px; }
   }
 
+  &__thread-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
   &__profile-btn,
   &__members-btn {
     font-size: 13px;
@@ -242,6 +249,12 @@
 
       img { max-width: 100%; height: auto; }
     }
+  }
+
+  &__sender {
+    font-size: 11px;
+    color: $ink-lightest-clr;
+    margin-bottom: 2px;
   }
 
   &__meta {
@@ -428,4 +441,15 @@
   }
 
   &__loading { padding: 20px; color: #868e96; }
+}
+
+.cm-nav-unread-item {
+  .cm-nav-unread-count {
+    margin-left: auto;
+    background: $informative-clr;
+    color: $white;
+    border-radius: 10px;
+    font-size: 11px;
+    padding: 1px 7px;
+  }
 }

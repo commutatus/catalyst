@@ -13,9 +13,6 @@ class CtMessage < ApplicationRecord
   validates :channel, :provider, presence: true
   validate :channel_matches_conversation, on: :create
 
-  scope :in_thread, ->(conversation) { where(conversation: conversation).order(:created_at, :id) }
-  scope :for_channel, ->(channel) { where(channel: channel) }
-
   def apply_status!(new_status, occurred_at: nil, error_code: nil, failure_reason: nil)
     CmAdmin::OmniChannel::StatusTransitionGuard.apply!(self, new_status, occurred_at: occurred_at,
       error_code: error_code, failure_reason: failure_reason)

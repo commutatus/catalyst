@@ -19,8 +19,7 @@ module CmAdmin
             body_text: payload["Body"].presence,
             body_html: nil,
             attachments: inbound_media(payload),
-            headers: {},
-            raw: payload
+            headers: {}
           )
         end
 
@@ -97,7 +96,7 @@ module CmAdmin
         def ensure_twilio_conversation(conversation, proxy_address: nil)
           members = conversation.participant_identifiers.map { |identifier| identifier.to_s.strip }.reject(&:blank?)
           unless conversation.provider_conversation_sid.present?
-            twilio_conversation = conversations.create(friendly_name: conversation.display_label[0, 34])
+            twilio_conversation = conversations.create(friendly_name: conversation.display_name[0, 34])
             members.each { |number| add_twilio_participant(twilio_conversation, number, proxy_address) }
             conversation.update!(provider_conversation_sid: twilio_conversation.sid)
             return twilio_conversation

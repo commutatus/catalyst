@@ -51,7 +51,6 @@ class CreateOmniChannelTables < ActiveRecord::Migration[8.1]
       t.string :content_type
       t.bigint :byte_size
       t.string :content_id
-      t.text :provider_url
 
       t.timestamps
     end
@@ -73,7 +72,6 @@ class CreateOmniChannelTables < ActiveRecord::Migration[8.1]
     create_table :ct_conversation_participants do |t|
       t.references :conversation, null: false, foreign_key: {to_table: :ct_conversations, on_delete: :cascade}
       t.string :identifier, null: false
-      t.integer :role, null: false, default: 0
       t.references :contact, polymorphic: true, null: true
 
       t.timestamps

@@ -1,7 +1,7 @@
 module CmAdmin
   module OmniChannel
     module InboxHelper
-      CHANNEL_LABELS = { 'sms' => 'SMS' }.freeze
+      CHANNEL_LABELS = {"sms" => "SMS"}.freeze
 
       def channel_label(channel)
         CHANNEL_LABELS.fetch(channel.to_s) { channel.to_s.titleize }
@@ -32,6 +32,11 @@ module CmAdmin
           end
         end
         safe_join chips
+      end
+
+      def sender_display_name(senders, message)
+        participant = senders[message.from_identifier]
+        ContactLinker.display_name_for(participant&.contact, message.from_identifier)
       end
 
       def channel_tabs(conversation)

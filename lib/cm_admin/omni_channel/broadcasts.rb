@@ -30,6 +30,20 @@ module CmAdmin
             partial: "cm_admin/omni_channel/inbox/list_signal"
           )
         )
+        broadcast_nav_unread_signal
+      end
+
+      # The nav badge count is per agent, so like the list we push a signal on
+      # the shared stream and each client refetches its own badge (see the
+      # omni-nav-badge controller).
+      def broadcast_nav_unread_signal
+        Turbo::StreamsChannel.broadcast_replace_to(
+          "cm_omni_inbox",
+          target: "cm_nav_unread_signal",
+          content: BaseController.render(
+            partial: "cm_admin/omni_channel/inbox/nav_unread_signal"
+          )
+        )
       end
 
       def enabled?

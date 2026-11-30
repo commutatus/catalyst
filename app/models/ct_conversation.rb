@@ -42,14 +42,24 @@ class CtConversation < ApplicationRecord
   end
 
   def post_system_event!(label, action)
+    post_event!("#{label} was #{(action == :added) ? "added to" : "removed from"} this thread",
+      metadata: {"member_action" => action.to_s, "member_identifier" => label})
+  end
+
+  def post_event!(text, metadata: {})
     ct_messages.create!(direction: :outbound, kind: :system_event, channel: channel,
       provider: CmAdmin.config.omni_channel.provider_for(channel), status: :received,
-      body_text: "#{label} was #{(action == :added) ? "added to" : "removed from"} this thread",
-      metadata: {"member_action" => action.to_s, "member_identifier" => label})
+      body_text: text, metadata: metadata)
   end
 
   def participant_identifiers
     ct_conversation_participants.map(&:identifier)
+  end
+
+  def add_participants!(identifiers)
+    identifiers.map { |identifier| identifier.to_s.strip }.reject(&:blank?).uniq.each do |identifier|
+      ct_conversation_participants.create_or_find_by!(identifier: identifier)
+    end
   end
 
   def display_name
@@ -61,7 +71,8 @@ class CtConversation < ApplicationRecord
   end
 
   def thread_messages(channel)
-    ct_messages.where(kind: [:message, :system_event], channel: channel).order(:created_at, :id).to_a
+    ct_messages.where(kind: [:message, :system_event], channel: channel)
+      .order(:created_at, :id).includes(:ct_message_attachments).to_a
   end
 
   def register_inbound_message!(at: Time.current)
@@ -81,11 +92,5 @@ class CtConversation < ApplicationRecord
 
     read = ct_conversation_reads.find_or_initialize_by(user_id: user.id)
     read.update!(last_read_at: at)
-  end
-
-  def display_label
-    return subject.presence || participant_identifiers.join(", ") if is_group?
-
-    subject.presence || identifier
   end
 end

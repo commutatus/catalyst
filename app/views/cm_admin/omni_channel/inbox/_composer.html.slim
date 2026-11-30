@@ -44,22 +44,23 @@
       .cm-omni-inbox__composer-row
         label From
         = form.select :from_identifier, sender_identities_for(channel), {}, class: 'cm-omni-inbox__select'
-      - if conversation
-        .cm-omni-inbox__composer-row
-          label To
-          = form.telephone_field :to, value: conversation&.identifier, placeholder: 'Recipient phone number', data: { omni_composer_target: 'smsTo' }
-      - else
-        .cm-omni-inbox__composer-row
-          label To
-          .cm-omni-inbox__chips data-omni-composer-target="chips"
-            - Array(draft&.to_identifiers).compact_blank.each do |identifier|
-              span.cm-omni-inbox__chip data-identifier=identifier
-                = identifier
-                = link_to '×', '#', data: { action: 'click->omni-composer#removeChip' }
-          = form.telephone_field :to_input, placeholder: 'Add recipient', data: { omni_composer_target: 'smsTo', action: 'keydown->omni-composer#addChip' }
-          div data-omni-composer-target="toField"
-            - Array(draft&.to_identifiers).compact_blank.each do |identifier|
-              input type="hidden" name="to[]" value=identifier
+      - unless conversation&.is_group?
+        - if conversation
+          .cm-omni-inbox__composer-row
+            label To
+            = form.telephone_field :to, value: conversation&.identifier, placeholder: 'Recipient phone number', data: { omni_composer_target: 'smsTo' }
+        - else
+          .cm-omni-inbox__composer-row
+            label To
+            .cm-omni-inbox__chips data-omni-composer-target="chips"
+              - Array(draft&.to_identifiers).compact_blank.each do |identifier|
+                span.cm-omni-inbox__chip data-identifier=identifier
+                  = identifier
+                  = link_to '×', '#', data: { action: 'click->omni-composer#removeChip' }
+            = form.telephone_field :to_input, placeholder: 'Add recipient', data: { omni_composer_target: 'smsTo', action: 'keydown->omni-composer#addChip' }
+            div data-omni-composer-target="toField"
+              - Array(draft&.to_identifiers).compact_blank.each do |identifier|
+                input type="hidden" name="to[]" value=identifier
     - else
       .cm-omni-inbox__composer-row
         label From

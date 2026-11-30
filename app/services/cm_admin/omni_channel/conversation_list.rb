@@ -8,7 +8,7 @@ module CmAdmin
           scope = CtConversation.recent
           scope = scope.where(channel: channel) if channel.present?
           scope = scope.search_across(q) if q.present?
-          conversations = scope.limit(LIST_LIMIT).includes(:ct_conversation_participants).to_a
+          conversations = scope.limit(LIST_LIMIT).includes(:ct_conversation_participants, :contact).to_a
           latest = CtConversation.latest_messages_by_conversation(conversations)
           unread = unread_counts_for(user, conversations.map(&:id))
           group(conversations, latest, unread)
@@ -26,6 +26,17 @@ module CmAdmin
             counts[conversation_id] += 1 if read.blank? || created_at > read.last_read_at
           end
           counts
+        end
+
+        def total_unread_count_for(user)
+          return 0 if user.blank?
+
+          Rails.cache.fetch("cm_omni_nav_unread/#{user.id}", expires_in: 30.seconds) do
+            CtMessage.where(direction: :inbound)
+              .where("created_at > COALESCE((SELECT last_read_at FROM ct_conversation_reads
+                WHERE ct_conversation_reads.conversation_id = ct_messages.conversation_id AND user_id = :user_id),
+                '1970-01-01'::timestamp)", user_id: user.id).count
+          end
         end
 
         def group(conversations, latest_messages, unread_counts = {})

@@ -1,5 +1,7 @@
 module CmAdmin
   class TwilioConversationsWebhooksController < WebhooksController
+    include TwilioWebhookParams
+
     INBOUND_EVENT = "GroupMessage"
     STATUS_EVENT = "GroupMessageStatus"
 
@@ -43,10 +45,9 @@ module CmAdmin
     end
 
     def webhook_payload
-      media_keys = Array(0..9).flat_map { |index| [:"MediaUrl#{index}", :"MediaContentType#{index}"] }
       params.permit(:EventType, :ConversationSid, :MessageSid, :ParticipantSid, :Author, :Body,
         :NumMedia, :MessageStatus, :Status, :Delivery, :MessageDelivery, :ErrorCode, :ErrorMessage,
-        *media_keys).to_h
+        *twilio_media_keys).to_h
     end
 
     def status_event?
@@ -55,10 +56,6 @@ module CmAdmin
 
     def status_token
       CmAdmin::OmniChannel::SyncSmsStatus.status_from_payload(webhook_payload).presence || "updated"
-    end
-
-    def adapter
-      @adapter ||= CmAdmin::OmniChannel::ProviderRegistry.resolve(:twilio).new
     end
   end
 end

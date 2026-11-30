@@ -1,5 +1,7 @@
 module CmAdmin
   class TwilioWebhooksController < WebhooksController
+    include TwilioWebhookParams
+
     INBOUND_EVENT = "InboundSms"
     STATUS_EVENT = "SmsStatus"
 
@@ -46,19 +48,14 @@ module CmAdmin
     end
 
     def webhook_payload
-      media_keys = Array(0..9).flat_map { |index| [:"MediaUrl#{index}", :"MediaContentType#{index}"] }
       params.permit(:MessageSid, :SmsMessageSid, :SmsSid, :AccountSid, :MessagingServiceSid,
         :From, :To, :Body, :NumMedia, :SmsStatus, :MessageStatus, :ErrorCode, :ErrorMessage,
         :ApiVersion, :ProfileName, :FromCountry, :FromCity, :FromState, :FromZip,
-        :ToCountry, :ToCity, :ToState, :ToZip, *media_keys).to_h
+        :ToCountry, :ToCity, :ToState, :ToZip, *twilio_media_keys).to_h
     end
 
     def status_callback?
       params[:MessageStatus].present?
-    end
-
-    def adapter
-      @adapter ||= CmAdmin::OmniChannel::ProviderRegistry.resolve(:twilio).new
     end
   end
 end
