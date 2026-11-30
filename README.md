@@ -28,7 +28,7 @@ Install the gem
 
 ## Documentation
 
-You can find more detailed documentation [here](https://docs.cm-admin.commutatus.com/)
+You can find more detailed documentation [here](https://docs.catalyst.commutatus.com/)
 
 ## Demo
 
