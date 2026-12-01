@@ -224,11 +224,11 @@ export default class extends Controller {
       input.value = commitAction;
       form.appendChild(input);
     }
-    document
+    form
       .querySelectorAll(".menu-toggle-split")
       .forEach((el) => el.classList.add("visually-hidden"));
     if (validateForm(form).length) {
-      document
+      form
         .querySelectorAll(".menu-toggle-split")
         .forEach((el) => el.classList.remove("visually-hidden"));
       return;
@@ -251,10 +251,19 @@ export default class extends Controller {
       await customElements.whenDefined("lexxy-editor");
       delete form.dataset.lexxySubmitDeferred;
     }
-    HTMLFormElement.prototype.submit.call(form);
+    // Trigger jQuery submit handlers first; native form.submit() skips them.
+    if (window.jQuery) {
+      const event = window.jQuery.Event("submit");
+      window.jQuery(form).trigger(event);
+      if (typeof form.submit !== "function" && !event.isDefaultPrevented()) {
+        HTMLFormElement.prototype.submit.call(form);
+      }
+    } else {
+      HTMLFormElement.prototype.submit.call(form);
+    }
     window.hasUnsavedChanges = false;
     this.hideDropdown();
-    if (form.dataset.isDrawerForm !== "true") this.showLoading();
+    this.showLoading(form);
   }
 
   setConvertedTimes(form) {
@@ -264,7 +273,7 @@ export default class extends Controller {
   }
 
   async saveAndContinue(form) {
-    this.showLoading();
+    this.showLoading(form);
     const editors = [...form.querySelectorAll("lexxy-editor")].filter(
       filterActiveLexxyEditor,
     );
@@ -281,7 +290,11 @@ export default class extends Controller {
       form.enctype === "multipart/form-data" || editors.length > 0;
     const options = {
       method: form.method || "post",
-      headers: { Accept: "application/json" },
+      headers: {
+        Accept: "application/json",
+        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')
+          ?.content,
+      },
     };
     if (isMultipart) {
       options.body = body;
@@ -290,10 +303,10 @@ export default class extends Controller {
       options.headers["Content-Type"] = "application/x-www-form-urlencoded";
     }
     try {
-      const response = await fetch(`${form.action}.json`, options);
+      const response = await fetch(form.action, options);
       const data = await response.json();
       if (!response.ok) throw data;
-      this.resetButtons();
+      this.resetButtons(form);
       toastMessage(data.message || "Form was successfully saved", "success");
       if (data.data)
         Object.entries(data.data).forEach(([key, value]) => {
@@ -303,7 +316,7 @@ export default class extends Controller {
       if (data.reload_url) await this.reloadNestedFields(data.reload_url);
       window.hasUnsavedChanges = false;
     } catch (error) {
-      this.resetButtons();
+      this.resetButtons(form);
       toastMessage(error?.message || "Error saving form", "error");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -347,7 +360,6 @@ export default class extends Controller {
         });
       });
       window.scrollTo(0, scrollY);
-      this.application.load();
     } catch (error) {
       console.error("Error reloading form:", error);
       toastMessage(
@@ -357,23 +369,27 @@ export default class extends Controller {
     }
   }
 
-  showLoading() {
-    document
+  showLoading(form) {
+    const scope = form || document;
+    scope
       .querySelectorAll('[data-behaviour="form_submit_spinner"]')
       .forEach((el) => el.classList.remove("visually-hidden"));
-    document
-      .querySelectorAll('[data-behaviour="form_submit"]')
-      .forEach((el) => el.classList.add("visually-hidden"));
+    scope.querySelectorAll('[data-behaviour="form_submit"]').forEach((el) => {
+      el.classList.add("visually-hidden");
+      el.disabled = true;
+    });
   }
 
-  resetButtons() {
-    document
+  resetButtons(form) {
+    const scope = form || document;
+    scope
       .querySelectorAll('[data-behaviour="form_submit_spinner"]')
       .forEach((el) => el.classList.add("visually-hidden"));
-    document
-      .querySelectorAll('[data-behaviour="form_submit"]')
-      .forEach((el) => el.classList.remove("visually-hidden"));
-    document
+    scope.querySelectorAll('[data-behaviour="form_submit"]').forEach((el) => {
+      el.classList.remove("visually-hidden");
+      el.disabled = false;
+    });
+    scope
       .querySelectorAll(".menu-toggle-split, input[type='submit']")
       .forEach((el) => {
         el.classList.remove("visually-hidden");
