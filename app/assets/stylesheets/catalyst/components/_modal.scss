@@ -38,15 +38,6 @@
       font-size: $t4-text;
       padding: 4px 8px;
 
-      --bs-btn-color: var(--bs-white) !important;
-      --bs-btn-bg: var(--bs-primary) !important;
-      --bs-btn-border-color: var(--bs-primary);
-      --bs-btn-hover-color: var(--bs-white);
-      --bs-btn-hover-bg: #{shade-color($primary, 10%)};
-      --bs-btn-disabled-color: var(--bs-white);
-      --bs-btn-disabled-bg: var(--bs-primary);
-      --bs-btn-disabled-border-color: var(--bs-primary);
-
       @extend .btn, .btn-solid, .theme-primary, .btn-sm, .btn-icon-spacing;
 
       &:active {
@@ -58,8 +49,8 @@
 
     .btn-loading:disabled {
       background-color: #{shade-color($primary, 10%)} !important;
-      border-color: var(--bs-primary) !important;
-      color: var(--bs-white) !important;
+      border-color: var(--primary-bg) !important;
+      color: var(--white) !important;
     }
 
     [type="button"]:not(.btn-cta),

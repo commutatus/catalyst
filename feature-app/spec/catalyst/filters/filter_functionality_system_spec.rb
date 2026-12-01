@@ -76,5 +76,33 @@ RSpec.describe "Filters - Functionality in the browser", type: :system do
         expect(page).not_to have_content("Clear all", wait: 5)
       end
     end
+
+    context "advanced filters" do
+      it "restores the multi-select summary after a Turbo navigation" do
+        visit "/cm_admin/demo_forms"
+
+        filters = Catalyst::Utils.encode_filter_params(
+          advanced: [{
+            filter_name: "status",
+            filter_type: "multi_select",
+            operator: "and",
+            condition: "is",
+            value: %w[draft published]
+          }]
+        )
+        path = "/cm_admin/demo_forms?#{{filters:}.to_query}"
+        page.evaluate_script("Turbo.visit(#{path.to_json})")
+
+        expect(page).to have_css(".advanced-filters__toggle:not(.hidden)")
+        expect(page.evaluate_script(<<~JS)).to be(true)
+          window.bootstrap.Combobox.getInstance(
+            document.querySelector("button[aria-label='Filter value']")
+          ) !== null
+        JS
+        find(".advanced-filters__toggle").click
+
+        expect(find("button[aria-label='Filter value']")).to have_text("2 selected")
+      end
+    end
   end
 end
