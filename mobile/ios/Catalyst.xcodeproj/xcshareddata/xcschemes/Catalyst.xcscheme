@@ -15,7 +15,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "81B73A7BEFE21400F9A6B61E"
+               BlueprintIdentifier = "215E20B65A653F23269073C7"
                BuildableName = "Catalyst.app"
                BlueprintName = "Catalyst"
                ReferencedContainer = "container:Catalyst.xcodeproj">
@@ -29,7 +29,7 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "3F6AF348C2A3E4ED940E99C5"
+               BlueprintIdentifier = "54ADB038E275AB6A9CD6772C"
                BuildableName = "CatalystUITests.xctest"
                BlueprintName = "CatalystUITests"
                ReferencedContainer = "container:Catalyst.xcodeproj">
@@ -46,7 +46,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "81B73A7BEFE21400F9A6B61E"
+            BlueprintIdentifier = "215E20B65A653F23269073C7"
             BuildableName = "Catalyst.app"
             BlueprintName = "Catalyst"
             ReferencedContainer = "container:Catalyst.xcodeproj">
@@ -58,7 +58,7 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "3F6AF348C2A3E4ED940E99C5"
+               BlueprintIdentifier = "54ADB038E275AB6A9CD6772C"
                BuildableName = "CatalystUITests.xctest"
                BlueprintName = "CatalystUITests"
                ReferencedContainer = "container:Catalyst.xcodeproj">
@@ -82,7 +82,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "81B73A7BEFE21400F9A6B61E"
+            BlueprintIdentifier = "215E20B65A653F23269073C7"
             BuildableName = "Catalyst.app"
             BlueprintName = "Catalyst"
             ReferencedContainer = "container:Catalyst.xcodeproj">
@@ -99,7 +99,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "81B73A7BEFE21400F9A6B61E"
+            BlueprintIdentifier = "215E20B65A653F23269073C7"
             BuildableName = "Catalyst.app"
             BlueprintName = "Catalyst"
             ReferencedContainer = "container:Catalyst.xcodeproj">
