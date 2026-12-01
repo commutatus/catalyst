@@ -9,6 +9,7 @@ See `docs-site/docs/features/mobile-app.md` for the server side.
 | --- | --- | --- |
 | Library | Hotwire Native iOS 1.3.1 (Swift Package Manager) | Hotwire Native Android 1.4.1 (Gradle) |
 | Project | XcodeGen `project.yml` (generated `Catalyst.xcodeproj` is committed) | Gradle Kotlin DSL |
+| App id and name | `CATALYST_BUNDLE_ID` and `CATALYST_APP_NAME` in `Config/Catalyst.xcconfig` | `catalystApplicationId` and `catalystAppName` in `gradle.properties` |
 | Base URL | `CATALYST_BASE_URL` in `Config/Catalyst.xcconfig` (default `http://localhost:3000`), or launch with `-CatalystBaseURL <url>` | `catalystBaseUrl` in `gradle.properties` (default `http://10.0.2.2:3000`, the host from the emulator), `-PcatalystBaseUrl=<url>`, or launch with `-e baseUrl <url>` |
 | Mount path | `CATALYST_MOUNT_PATH` (default `/cm_admin`) | `catalystMountPath` (default `/cm_admin`) |
 | Tab icons | SF Symbols names, as sent | Material Symbols names map to bundled `res/drawable/ic_symbol_<name>.xml` vectors; add a drawable for each new name (unknown names show `apps`) |

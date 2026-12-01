@@ -1,6 +1,7 @@
 // Per-app settings. Copy this repo's mobile/ios folder into your project and change these.
 // `//` starts a comment in xcconfig files, so URLs are written as `http:/$()/host`.
 
+// The app's identity. Each host app sets its own: the bundle id must be unique on the App Store.
 CATALYST_APP_NAME = Catalyst
 CATALYST_BUNDLE_ID = com.commutatus.catalyst
 

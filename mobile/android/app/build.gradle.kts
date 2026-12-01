@@ -12,12 +12,13 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.commutatus.catalyst"
+        applicationId = providers.gradleProperty("catalystApplicationId").get()
         minSdk = 28
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
 
+        resValue("string", "app_name", providers.gradleProperty("catalystAppName").get())
         buildConfigField("String", "CATALYST_BASE_URL", quoted(providers.gradleProperty("catalystBaseUrl").get()))
         buildConfigField("String", "CATALYST_MOUNT_PATH", quoted(providers.gradleProperty("catalystMountPath").get()))
     }
