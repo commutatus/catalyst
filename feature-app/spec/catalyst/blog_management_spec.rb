@@ -37,6 +37,84 @@ RSpec.describe "Blog Management", type: :system do
     end
   end
 
+  describe "blog category drawer" do
+    it "shows a loader and disables submit while the drawer form is submitting" do
+      visit "/cm_admin/blog_posts/new"
+
+      find(".drawer-btn", text: "New Blog Category").click
+      expect(page).to have_selector("dialog.drawer form")
+
+      within "dialog.drawer" do
+        fill_in "blog_category_name", with: "Loading Category"
+      end
+
+      page.execute_script(<<~JS)
+        window.drawerSubmitState = null;
+        const originalAjax = window.jQuery.ajax;
+        window.jQuery.ajax = function (options) {
+          if (options.url === "/cm_admin/blog_categories" && options.method === "post") {
+            const originalSuccess = options.success;
+            options.success = function (...args) {
+              const drawer = document.querySelector("dialog.drawer");
+              const submit = drawer.querySelector('[data-behaviour="form_submit"]');
+              const spinner = drawer.querySelector('[data-behaviour="form_submit_spinner"]');
+              window.drawerSubmitState = {
+                submitDisabled: submit.disabled,
+                submitHidden: submit.classList.contains("visually-hidden"),
+                spinnerVisible: !spinner.classList.contains("visually-hidden"),
+                spinnerText: spinner.textContent.trim()
+              };
+              return originalSuccess.apply(this, args);
+            };
+          }
+          return originalAjax.apply(this, arguments);
+        };
+      JS
+
+      within "dialog.drawer" do
+        click_button "Submit"
+      end
+
+      eventually do
+        expect(page.evaluate_script("window.drawerSubmitState")).to include(
+          "submitDisabled" => true,
+          "submitHidden" => true,
+          "spinnerVisible" => true,
+          "spinnerText" => "Submitting..."
+        )
+      end
+      expect(BlogCategory.exists?(name: "Loading Category")).to be(true)
+    end
+
+    it "keeps the drawer open with a fresh form after submit and add another" do
+      visit "/cm_admin/blog_posts/new"
+      form_page_url = page.current_url
+
+      find(".drawer-btn", text: "New Blog Category").click
+      expect(page).to have_selector("dialog.drawer form")
+
+      within "dialog.drawer" do
+        fill_in "blog_category_name", with: "First Drawer Category"
+        find(".menu-toggle-split").click
+        click_button "Submit and add another"
+      end
+
+      expect(page).to have_field("blog_category_name", with: "")
+      expect(page).to have_selector("dialog.drawer[open]")
+      expect(page.current_url).to eq(form_page_url)
+      eventually { expect(BlogCategory.exists?(name: "First Drawer Category")).to be(true) }
+
+      within "dialog.drawer" do
+        fill_in "blog_category_name", with: "Second Drawer Category"
+        click_button "Submit"
+      end
+
+      expect(page).to have_no_selector("dialog.drawer[open]")
+      expect(page.current_url).to eq(form_page_url)
+      eventually { expect(BlogCategory.exists?(name: "Second Drawer Category")).to be(true) }
+    end
+  end
+
   describe "blog posts" do
     let!(:author) { FactoryBot.create(:user, first_name: "Amy", last_name: "Writer") }
     let!(:draft_post) do
