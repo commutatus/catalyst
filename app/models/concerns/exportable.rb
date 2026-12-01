@@ -41,7 +41,8 @@ module Exportable
     filtered_data = if params[:table_source_method].present?
       records
     else
-      Catalyst::Models::Filter.filtered_data(filter_params, records, current_action.filters)
+      filter_definitions = export_filter_definitions(params, current_action)
+      Catalyst::Models::Filter.filtered_data(filter_params, records, filter_definitions)
     end
     sort_params = params[:sort].to_h
     if sort_params.present? && filtered_data.respond_to?(:order) && !filtered_data.is_a?(Array)
@@ -170,6 +171,20 @@ module Exportable
     parent_record = Catalyst::Authorization.find_record(parent_scoped, params[:parent_id])
     child_records = parent_record.send(params[:child_records])
     Catalyst::Authorization.policy_scope(model.name, action_name, child_records)
+  end
+
+  def export_filter_definitions(params, current_action)
+    associated_model = if params[:associated_class_name].present?
+      Catalyst::Model.find_by(name: params[:associated_class_name])
+    end
+    associated_index_action = if associated_model
+      Catalyst::Models::Action.find_by(associated_model, name: "index")
+    end
+
+    return associated_index_action.filters if associated_index_action&.filters.present?
+    return current_action.filters if current_action&.filters.present?
+
+    associated_index_action&.filters || current_action&.filters || []
   end
 
   def format_record(record, columns, model)
@@ -328,7 +343,8 @@ module Exportable
     return nil unless be_url.present?
 
     record_id = record_identifier(record)
-    path = Catalyst::RouteHelper.ct_path(:show, model, record_id)
+    record_model = Catalyst::Model.find_by(name: record.class.name) || model
+    path = Catalyst::RouteHelper.ct_path(:show, record_model, record_id)
     "#{be_url}#{path}"
   rescue
     nil

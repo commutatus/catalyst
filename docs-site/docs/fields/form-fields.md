@@ -109,6 +109,47 @@ form_field :avatar, input_type: :single_file_upload, image_preview: true
 form_field :documents, input_type: :multi_file_upload
 ```
 
+#### S3 CORS for direct uploads
+
+When the host app has Active Storage's direct-upload route (`rails_direct_uploads_url`, added by Active Storage by default), file upload fields upload from the browser straight to the storage bucket instead of through the app. The bucket must allow the app's domain through a CORS rule. Without it the browser blocks the request: the file may still reach the bucket, but the field reports **Failed** or a validation error and the record is not saved.
+
+Add the rule once per bucket, for every environment (staging, production, …):
+
+1. Open the [S3 console](https://console.aws.amazon.com/s3/) and choose the bucket the app stores files in (the `bucket:` of the S3 service in `config/storage.yml`).
+2. Open the **Permissions** tab and scroll to **Cross-origin resource sharing (CORS)**.
+3. Click **Edit**, paste the configuration below, replace the example origins with the domains the admin panel is served from, and click **Save changes**.
+
+```json
+[
+  {
+    "AllowedOrigins": [
+      "https://admin.example.com",
+      "https://staging-admin.example.com"
+    ],
+    "AllowedMethods": ["GET", "HEAD", "PUT", "POST"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+| Key              | What to set                                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AllowedOrigins` | Every origin that renders the form: scheme and host, plus port if it isn't the default, with no trailing slash. Add `http://localhost:3000` only for a bucket used in development. |
+| `AllowedMethods` | `PUT` is the upload itself; `GET` and `HEAD` let previews and downloads load in the browser. Keep `POST` for S3-compatible services that use it.               |
+| `AllowedHeaders` | `*`, because the upload sends `Content-Type`, `Content-MD5` and `Content-Disposition` headers that are signed into the URL.                                |
+| `ExposeHeaders`  | `ETag`, so the browser can read the upload response.                                                                                                          |
+| `MaxAgeSeconds`  | How long browsers cache the preflight check. Any value works; `3600` is one hour.                                                                             |
+
+If the bucket already has CORS rules, add this object to the existing array instead of replacing it. To apply the same rule from the command line, save the array as `{"CORSRules": [...]}` in `cors.json` and run:
+
+```sh
+aws s3api put-bucket-cors --bucket <bucket-name> --cors-configuration file://cors.json
+```
+
+`put-bucket-cors` replaces every existing rule on the bucket, so include any rules you want to keep. S3-compatible services such as Tigris and Cloudflare R2 accept the same configuration.
+
 ### Field with conditional display
 
 ```ruby

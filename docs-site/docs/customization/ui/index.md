@@ -10,7 +10,7 @@ doc_type: guide
 
 Catalyst uses **Bootstrap 6** (loaded from the `bootstrap` npm package and compiled with Dart Sass) as its CSS foundation, wrapped inside a `.catalyst` root class to ensure style isolation and prevent conflicts with the host application's styles.
 
-**Design System:** [CM-Admin Design System (Figma)](https://www.figma.com/design/YJpnOd589W7vQRnrgbFqFJ/CM-Admin---Design-System?node-id=7107-38569&t=Oi3PCol1zOd7br9t-0)
+**Design System:** [Catalyst Design System (Figma)](https://www.figma.com/design/YJpnOd589W7vQRnrgbFqFJ/CM-Admin---Design-System?node-id=7107-38569&t=Oi3PCol1zOd7br9t-0)
 
 ## Core Concept: Scoped Bootstrap
 

@@ -22,6 +22,13 @@ RSpec.describe Catalyst::UI::Select::Component do
     expect(page).to have_css(".menu-item.selected[data-bs-value='later']")
   end
 
+  it "summarizes multiple selected options in the toggle" do
+    render_inline(described_class.new(name: "tag_ids", multiple: true, value: %w[urgent later],
+      options: [["Urgent", "urgent"], ["Later", "later"], ["Important", "important"]]))
+
+    expect(page).to have_css(".combobox-toggle .combobox-value", text: "2 selected")
+  end
+
   it "shows the placeholder when nothing is selected" do
     render_inline(described_class.new(name: "status", placeholder: "Pick one",
       include_blank: true, options: [["Draft", "draft"]]))

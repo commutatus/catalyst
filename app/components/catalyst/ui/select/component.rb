@@ -28,6 +28,12 @@ module Catalyst
 
         def selected_options = @options.select { |_label, value| selected?(value) }
 
+        def toggle_text
+          return "#{selected_options.size} selected" if @multiple && selected_options.size > 1
+
+          selected_options.first&.first || @placeholder
+        end
+
         def pills_in?(placement) = @multiple && @pills_placement == placement
 
         def pills

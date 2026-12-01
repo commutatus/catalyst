@@ -7,9 +7,7 @@ An admin gem for Ruby on Rails application. Get your admin panel setup running q
 Add these lines to your application's Gemfile:
 
 ```ruby
-source "https://gems.betterplatforms.dev" do
-  gem "better-platforms-catalyst"
-end
+gem "better-platforms-catalyst", source: "https://gems.betterplatforms.dev"
 ```
 
 And then execute:

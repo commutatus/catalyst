@@ -36,8 +36,7 @@
 
   button.btn-loading.visually-hidden type='button' data-behaviour='form_submit_spinner' disabled='disabled'
     span.spinner-border.spinner-sm role='status'
-    - unless is_drawer_form
-      |  Submitting...
+    |  Submitting...
 
   - unless is_drawer_form
     - discard_data = { behaviour: 'discard_form', controller: 'discard-form', action: 'click->discard-form#discard' }
