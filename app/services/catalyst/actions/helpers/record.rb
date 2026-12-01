@@ -51,17 +51,16 @@ module Catalyst
             model.ar_model
           end
           reflection = nested_ar_model.reflect_on_association(nested_table_field.field_name.to_sym)
-          table_name = reflection&.class_name&.constantize&.table_name
           association_name = reflection&.name
 
-          column_names = table_name.to_s.classify.constantize.column_names
+          column_names = reflection&.klass&.column_names || []
           column_names = column_names.map { |column_name| column_name.gsub("_cents", "") }
           column_names = column_names.reject { |column_name| Catalyst::REJECTABLE_FIELDS.include?(column_name) }.map(&:to_sym) + %i[id _destroy]
 
           nested_table_field.associated_fields&.each do |associated_field|
             column_names << generate_nested_params(associated_field)
           end
-          column_names += attachment_fields(table_name.to_s.classify.constantize)
+          column_names += attachment_fields(reflection.klass) if reflection
           model.additional_permitted_fields.each do |permitted_field|
             next unless permitted_field.is_a?(Hash)
 
