@@ -1,36 +1,52 @@
-ul.tabs
-  - bc_chain = normalize_ct_bc(params[:ct_bc])
-  - navigation_query = bc_chain.present? ? ct_bc_query_string(bc_chain) : ""
-  - available_tabs = @model.available_tabs.dup
-  - comment_tab = available_tabs.find { |tab| tab.action_name == 'comments' }
-  - if comment_tab.present?
-    - available_tabs.delete(comment_tab)
-    - available_tabs.insert(@model.comments_tab&.dig(:position).presence || 1, comment_tab)
+- tabs_markup = capture do
+  ul.tabs class=("#{'nav ms-0' unless via_xhr}")
+    - bc_chain = normalize_ct_bc(params[:ct_bc])
+    - navigation_query = bc_chain.present? ? ct_bc_query_string(bc_chain) : ""
+    - available_tabs = @model.available_tabs.dup
+    - comment_tab = available_tabs.find { |tab| tab.action_name == 'comments' }
+    - if comment_tab.present?
+      - available_tabs.delete(comment_tab)
+      - available_tabs.insert(@model.comments_tab&.dig(:position).presence || 1, comment_tab)
 
-  - available_tabs.each do |nav_item|
-    - tab_custom_action = Catalyst::Models::Action.find_by(@model, name: nav_item.action_name)
-    - is_comment_tab = nav_item.action_name == 'comments'
-    - if nav_item.display_if.call(@ar_object)
-      - if nav_item.action_name.empty? || (nav_item.action_name.present? && Catalyst::Authorization.allowed?(@model.name, @model.ar_model, nav_item.action_name))
-        li.nav-item
+    - available_tabs.each do |nav_item|
+      - tab_custom_action = Catalyst::Models::Action.find_by(@model, name: nav_item.action_name)
+      - is_comment_tab = nav_item.action_name == 'comments'
+      - if nav_item.display_if.call(@ar_object)
+        - if nav_item.action_name.empty? || (nav_item.action_name.present? && Catalyst::Authorization.allowed?(@model.name, @model.ar_model, nav_item.action_name))
           - nav_item_action_name = nav_item.action_name.present? ? nav_item.action_name : 'show'
-          - unless via_xhr
-            = link_to(append_query_to_url(ct_path(nav_item_action_name, @ar_object, @ar_object, view_type: params[:view_type]), navigation_query), class: "nav-link #{ nav_item_action_name == action_name ? 'active' : ''}") do
-              span = I18n.t(tab_display_name(nav_item.nav_item_name), default: tab_display_name(nav_item.nav_item_name))
-              - if nav_item.action_name.present? && nav_item.show_count
-                - association_name = is_comment_tab ? 'comments' : tab_custom_action&.child_records
-                - if association_name.present? && @ar_object.respond_to?(association_name)
-                  - associated_records = @ar_object.send(association_name)
-                  - # For has_one relationships, show 0 or 1 instead of count
-                  - if nav_item.has_one?
-                    - record_count = associated_records.present? ? 1 : 0
-                  - else
-                    - associated_records = Catalyst::Authorization.policy_scope(@model.name, nav_item_action_name, associated_records)
-                    - tab_custom_action.scopes.each do |scope|
-                      - associated_records = associated_records.send(scope)
-                    - record_count = number_with_delimiter(associated_records&.count.to_i)
-                  span class="#{ nav_item_action_name == action_name ? 'active-badge' : 'in-active-badge' }" = record_count
+          li.nav-item class=("nav-overflow-keep" if !via_xhr && nav_item_action_name == action_name)
+            - unless via_xhr
+              = link_to(append_query_to_url(ct_path(nav_item_action_name, @ar_object, @ar_object, view_type: params[:view_type]), navigation_query), class: "nav-link #{ nav_item_action_name == action_name ? 'active' : ''}") do
+                span = I18n.t(tab_display_name(nav_item.nav_item_name), default: tab_display_name(nav_item.nav_item_name))
+                - if nav_item.action_name.present? && nav_item.show_count
+                  - association_name = is_comment_tab ? 'comments' : tab_custom_action&.child_records
+                  - if association_name.present? && @ar_object.respond_to?(association_name)
+                    - associated_records = @ar_object.send(association_name)
+                    - # For has_one relationships, show 0 or 1 instead of count
+                    - if nav_item.has_one?
+                      - record_count = associated_records.present? ? 1 : 0
+                    - else
+                      - associated_records = Catalyst::Authorization.policy_scope(@model.name, nav_item_action_name, associated_records)
+                      - tab_custom_action.scopes.each do |scope|
+                        - associated_records = associated_records.send(scope)
+                      - record_count = number_with_delimiter(associated_records&.count.to_i)
+                    span class="#{ nav_item_action_name == action_name ? 'active-badge' : 'in-active-badge' }" = record_count
 
-  - if Catalyst::Authorization.allowed?(@model.name, @model.ar_model, :history) && catalyst.respond_to?("ct_history_#{@model.singular_route_key}_path".to_sym)
-    li.nav-item
-      = link_to I18n.t('History', default: 'History'), append_query_to_url(ct_path(:history, @ar_object, @ar_object), navigation_query), class: "nav-link #{ action_name == 'history' ? 'active' : ''}"
+    - if Catalyst::Authorization.allowed?(@model.name, @model.ar_model, :history) && catalyst.respond_to?("ct_history_#{@model.singular_route_key}_path".to_sym)
+      li.nav-item class=("nav-overflow-keep" if !via_xhr && action_name == 'history')
+        = link_to I18n.t('History', default: 'History'), append_query_to_url(ct_path(:history, @ar_object, @ar_object), navigation_query), class: "nav-link #{ action_name == 'history' ? 'active' : ''}"
+
+    - unless via_xhr
+      li.nav-item.nav-overflow-item
+        button.nav-link.nav-overflow-toggle type="button" data-bs-toggle="menu" data-bs-placement="bottom-end" data-bs-strategy="fixed" aria-expanded="false"
+          span.nav-overflow-icon
+            i.fa-solid.fa-ellipsis
+          span.nav-overflow-text
+            = I18n.t('More', default: 'More')
+        .nav-overflow-menu.menu.menu-scrollable
+
+- if via_xhr
+  = tabs_markup
+- else
+  .nav-overflow.ms-3.pe-4 data-controller="nav-overflow"
+    = tabs_markup
