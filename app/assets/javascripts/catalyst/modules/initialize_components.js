@@ -3,7 +3,14 @@ import LocalTime from "local-time";
 
 window.bootstrap = bootstrap;
 
+export function initializeComboboxes(root = document) {
+  root
+    .querySelectorAll('[data-bs-toggle="combobox"]')
+    .forEach((toggle) => bootstrap.Combobox.getOrCreateInstance(toggle));
+}
+
 export function initializeComponents() {
+  initializeComboboxes();
   const el = document.querySelectorAll(".visible-columns-list");
   if (el[0]) {
     Sortable.create(el[0], {

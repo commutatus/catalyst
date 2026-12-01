@@ -4,12 +4,15 @@ import jQuery from "jquery";
 import "lexxy";
 import LocalTime from "local-time";
 
+import { initializeComboboxes } from "catalyst/modules/initialize_components";
 import { markViewChanged } from "catalyst/utils/view_state";
 
 window.jQuery = jQuery;
 window.$ = jQuery;
 
 document.addEventListener("turbo:load", () => {
+  initializeComboboxes();
+
   // scroll to bottom of comments
   const list = $("[data-behaviour='comments-wrapper']");
   if (list.length) {
