@@ -29,6 +29,7 @@ A guide is published for every release that needs action from the host app, such
 - [v9.2.5](./v9.2.5.md)
 - [v9.2.4](./v9.2.4.md)
 - [v9.0.0](./v9.0.0.md)
+- [v8.5.2](./v8.5.2.md)
 - [v8.4.1](./v8.4.1.md)
 - [v8.4.0](./v8.4.0.md)
 - [v8.3.3](./v8.3.3.md)
