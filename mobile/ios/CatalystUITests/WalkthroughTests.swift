@@ -1,6 +1,6 @@
 import XCTest
 
-/// Signs in against a local cm-admin and walks through the main screens, pausing at each
+/// Signs in against a local Catalyst and walks through the main screens, pausing at each
 /// checkpoint so the screen can be captured from the host with `xcrun simctl io booted screenshot`.
 ///
 /// Run with `mobile/ios/script/walkthrough` (it reads the OTP from the development database).

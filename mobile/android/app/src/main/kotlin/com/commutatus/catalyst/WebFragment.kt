@@ -1,4 +1,4 @@
-package com.commutatus.cmadmin
+package com.commutatus.catalyst
 
 import android.content.Intent
 import android.net.Uri
@@ -6,7 +6,7 @@ import dev.hotwire.navigation.destinations.HotwireDestinationDeepLink
 import dev.hotwire.navigation.fragments.HotwireWebFragment
 
 /**
- * The app's web screen. cm-admin's sign-in forms aren't Turbo forms, so signing in leaves the email
+ * The app's web screen. Catalyst's sign-in forms aren't Turbo forms, so signing in leaves the email
  * and OTP screens on the tab's back stack. Once a visit lands outside the sign-in pages after them,
  * MainActivity starts over with fresh tabs: the session cookie is shared, so every tab opens signed in
  * and Back doesn't lead to sign-in.

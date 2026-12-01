@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>$(CM_ADMIN_APP_NAME)</string>
+	<string>$(CATALYST_APP_NAME)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -20,10 +20,10 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<key>CmAdminBaseURL</key>
-	<string>$(CM_ADMIN_BASE_URL)</string>
-	<key>CmAdminMountPath</key>
-	<string>$(CM_ADMIN_MOUNT_PATH)</string>
+	<key>CatalystBaseURL</key>
+	<string>$(CATALYST_BASE_URL)</string>
+	<key>CatalystMountPath</key>
+	<string>$(CATALYST_MOUNT_PATH)</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

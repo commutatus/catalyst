@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "CmAdmin"
+rootProject.name = "Catalyst"
 include(":app")

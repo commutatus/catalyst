@@ -1,4 +1,4 @@
-package com.commutatus.cmadmin
+package com.commutatus.catalyst
 
 import android.content.Intent
 import android.os.Bundle
@@ -12,7 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Loads cm-admin's path configuration, then opens MainActivity with one tab per `settings.tabs` entry. */
+/** Loads Catalyst's path configuration, then opens MainActivity with one tab per `settings.tabs` entry. */
 class LaunchActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

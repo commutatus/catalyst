@@ -1,4 +1,4 @@
-package com.commutatus.cmadmin
+package com.commutatus.catalyst
 
 import android.content.Context
 import androidx.annotation.DrawableRes
@@ -7,7 +7,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** A `settings.tabs` entry from cm-admin's path configuration. */
+/** A `settings.tabs` entry from Catalyst's path configuration. */
 data class RemoteTab(val title: String, val path: String, val icon: String?) {
     /** Material Symbols names map to bundled `ic_symbol_<name>` drawables; unknown names fall back to `apps`. */
     @DrawableRes
@@ -23,7 +23,7 @@ data class RemoteTab(val title: String, val path: String, val icon: String?) {
  * rebuild the same tabs after the process is restored.
  */
 object RemoteTabs {
-    private const val PREFS = "cm_admin_tabs"
+    private const val PREFS = "catalyst_tabs"
     private const val KEY_JSON = "path_configuration"
 
     /** Blocking: call off the main thread. */

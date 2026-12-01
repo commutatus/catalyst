@@ -1,0 +1,11 @@
+// Per-app settings. Copy this repo's mobile/ios folder into your project and change these.
+// `//` starts a comment in xcconfig files, so URLs are written as `http:/$()/host`.
+
+CATALYST_APP_NAME = Catalyst
+CATALYST_BUNDLE_ID = com.commutatus.catalyst
+
+// The server the app loads. Overridable at launch with `-CatalystBaseURL <url>`.
+CATALYST_BASE_URL = http:/$()/localhost:3000
+
+// Where the host app mounts Catalyst::Engine.
+CATALYST_MOUNT_PATH = /cm_admin

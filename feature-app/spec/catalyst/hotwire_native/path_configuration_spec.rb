@@ -29,7 +29,7 @@ RSpec.describe Catalyst::HotwireNative::PathConfiguration do
       patterns = modal_rule("ios")[:patterns]
 
       expect(patterns).to include("^/cm_admin/demo_forms/new$", "^/cm_admin/demo_forms/[^/]+/edit$",
-        "^/cm_admin/blog_posts/[^/]+/retitle$", "^/cm_admin/catalyst_roles/import$")
+        "^/cm_admin/blog_posts/[^/]+/retitle$", "^/cm_admin/ct_roles/import$")
     end
 
     it "matches only the form pages" do

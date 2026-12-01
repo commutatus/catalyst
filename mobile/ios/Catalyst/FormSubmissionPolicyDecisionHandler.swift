@@ -3,15 +3,15 @@ import WebKit
 
 extension Notification.Name {
     /// Posted when a non-Turbo form submission leaves the sign-in pages, i.e. the user signed in.
-    static let cmAdminDidSignIn = Notification.Name("cmAdminDidSignIn")
+    static let catalystDidSignIn = Notification.Name("catalystDidSignIn")
 }
 
-/// cm-admin's sign-in forms are `data-turbo="false"`, so submitting one makes WKWebView load the next
+/// Catalyst's sign-in forms are `data-turbo="false"`, so submitting one makes WKWebView load the next
 /// page on its own, outside Turbo and Hotwire's navigation stack. Once such a submission lands outside
 /// the sign-in pages, the app rebuilds its tabs with fresh navigators (see SceneDelegate): the session
 /// cookie is shared, so every tab opens signed in, through Turbo, and Back doesn't lead to sign-in.
 struct FormSubmissionPolicyDecisionHandler: WebViewPolicyDecisionHandler {
-    let name = "cm-admin-form-submission"
+    let name = "catalyst-form-submission"
 
     static let signInPaths = ["/users/sign_in", "/sign_in_with_credentials", "/users/password", "/validate_"]
 
@@ -39,7 +39,7 @@ private final class LoadWatcher {
             guard started, let path = webView.url?.path else { return }
             self?.observation = nil
             if !FormSubmissionPolicyDecisionHandler.signInPaths.contains(where: { path.hasPrefix($0) }) {
-                DispatchQueue.main.async { NotificationCenter.default.post(name: .cmAdminDidSignIn, object: nil) }
+                DispatchQueue.main.async { NotificationCenter.default.post(name: .catalystDidSignIn, object: nil) }
             }
         }
     }

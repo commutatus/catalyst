@@ -1,4 +1,4 @@
-package com.commutatus.cmadmin
+package com.commutatus.catalyst
 
 import android.content.Intent
 import android.os.Bundle
@@ -15,7 +15,7 @@ import dev.hotwire.navigation.tabs.HotwireBottomTab
 import dev.hotwire.navigation.tabs.navigatorConfigurations
 import dev.hotwire.navigation.util.applyDefaultImeWindowInsets
 
-/** A bottom tab (and its own Navigator) per `settings.tabs` entry in cm-admin's path configuration. */
+/** A bottom tab (and its own Navigator) per `settings.tabs` entry in Catalyst's path configuration. */
 class MainActivity : HotwireActivity() {
     private lateinit var tabs: List<HotwireBottomTab>
 

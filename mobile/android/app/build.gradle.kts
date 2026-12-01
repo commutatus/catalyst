@@ -8,18 +8,18 @@ plugins {
 fun quoted(value: String) = "\"${value.replace("\"", "\\\"")}\""
 
 android {
-    namespace = "com.commutatus.cmadmin"
+    namespace = "com.commutatus.catalyst"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.commutatus.cmadmin"
+        applicationId = "com.commutatus.catalyst"
         minSdk = 28
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
 
-        buildConfigField("String", "CM_ADMIN_BASE_URL", quoted(providers.gradleProperty("cmAdminBaseUrl").get()))
-        buildConfigField("String", "CM_ADMIN_MOUNT_PATH", quoted(providers.gradleProperty("cmAdminMountPath").get()))
+        buildConfigField("String", "CATALYST_BASE_URL", quoted(providers.gradleProperty("catalystBaseUrl").get()))
+        buildConfigField("String", "CATALYST_MOUNT_PATH", quoted(providers.gradleProperty("catalystMountPath").get()))
     }
 
     buildFeatures {

@@ -8,7 +8,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
         window = UIWindow(windowScene: windowScene)
         window?.makeKeyAndVisible()
-        NotificationCenter.default.addObserver(forName: .cmAdminDidSignIn, object: nil, queue: .main) { [weak self] _ in
+        NotificationCenter.default.addObserver(forName: .catalystDidSignIn, object: nil, queue: .main) { [weak self] _ in
             self?.load()
         }
         load()

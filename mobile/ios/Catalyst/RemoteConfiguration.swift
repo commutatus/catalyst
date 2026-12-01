@@ -2,7 +2,7 @@ import Foundation
 import HotwireNative
 import UIKit
 
-/// The path configuration cm-admin serves at `<mount>/hotwire_native/ios`.
+/// The path configuration Catalyst serves at `<mount>/hotwire_native/ios`.
 /// Its `rules` go to Hotwire Native as-is; `settings.tabs` builds the tab bar.
 struct RemoteConfiguration {
     struct Tab: Decodable {

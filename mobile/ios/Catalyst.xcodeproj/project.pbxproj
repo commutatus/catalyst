@@ -24,23 +24,23 @@
 			containerPortal = 4CFB001F5DCEA15A0F308785 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 81B73A7BEFE21400F9A6B61E;
-			remoteInfo = CmAdmin;
+			remoteInfo = Catalyst;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		067B33A0FC8C933BAAB97823 /* CmAdmin.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CmAdmin.xcconfig; sourceTree = "<group>"; };
+		067B33A0FC8C933BAAB97823 /* Catalyst.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Catalyst.xcconfig; sourceTree = "<group>"; };
 		10ADC5BEC012D325AEE5CD5D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		24CF11E149E1990EFDCAD5E6 /* StatusViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusViewController.swift; sourceTree = "<group>"; };
 		2AE2A9BCE48EB7DBC75CFE89 /* RemoteConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteConfiguration.swift; sourceTree = "<group>"; };
 		33672639DFFD039C885575AB /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
-		3425B29A10A9D809EC055209 /* CmAdmin.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CmAdmin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3425B29A10A9D809EC055209 /* Catalyst.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Catalyst.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4127CB4F68621A82C846D977 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		68BEE6C038305A6858A536F1 /* FormSubmissionPolicyDecisionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormSubmissionPolicyDecisionHandler.swift; sourceTree = "<group>"; };
 		91F19F8B95B35934A504E79D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		D9008FE0A4AFBD456A5E7F30 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
 		F335C8679A5569316261435E /* WalkthroughTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkthroughTests.swift; sourceTree = "<group>"; };
-		F950DBCECB429F7ADD1D39A7 /* CmAdminUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CmAdminUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F950DBCECB429F7ADD1D39A7 /* CatalystUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CatalystUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -58,12 +58,12 @@
 		4304BD7468A8DE209C0CC88A /* Config */ = {
 			isa = PBXGroup;
 			children = (
-				067B33A0FC8C933BAAB97823 /* CmAdmin.xcconfig */,
+				067B33A0FC8C933BAAB97823 /* Catalyst.xcconfig */,
 			);
 			path = Config;
 			sourceTree = "<group>";
 		};
-		64AC71A34320F43B416D9968 /* CmAdmin */ = {
+		64AC71A34320F43B416D9968 /* Catalyst */ = {
 			isa = PBXGroup;
 			children = (
 				D9008FE0A4AFBD456A5E7F30 /* AppConfig.swift */,
@@ -75,22 +75,22 @@
 				33672639DFFD039C885575AB /* SceneDelegate.swift */,
 				24CF11E149E1990EFDCAD5E6 /* StatusViewController.swift */,
 			);
-			path = CmAdmin;
+			path = Catalyst;
 			sourceTree = "<group>";
 		};
-		88A6A4C552897F46E4C770A4 /* CmAdminUITests */ = {
+		88A6A4C552897F46E4C770A4 /* CatalystUITests */ = {
 			isa = PBXGroup;
 			children = (
 				F335C8679A5569316261435E /* WalkthroughTests.swift */,
 			);
-			path = CmAdminUITests;
+			path = CatalystUITests;
 			sourceTree = "<group>";
 		};
 		A077C121E748BE05ACBAD51F /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				3425B29A10A9D809EC055209 /* CmAdmin.app */,
-				F950DBCECB429F7ADD1D39A7 /* CmAdminUITests.xctest */,
+				3425B29A10A9D809EC055209 /* Catalyst.app */,
+				F950DBCECB429F7ADD1D39A7 /* CatalystUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -98,8 +98,8 @@
 		F6B6BF495B72849A42F943A0 = {
 			isa = PBXGroup;
 			children = (
-				64AC71A34320F43B416D9968 /* CmAdmin */,
-				88A6A4C552897F46E4C770A4 /* CmAdminUITests */,
+				64AC71A34320F43B416D9968 /* Catalyst */,
+				88A6A4C552897F46E4C770A4 /* CatalystUITests */,
 				4304BD7468A8DE209C0CC88A /* Config */,
 				A077C121E748BE05ACBAD51F /* Products */,
 			);
@@ -108,9 +108,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		3F6AF348C2A3E4ED940E99C5 /* CmAdminUITests */ = {
+		3F6AF348C2A3E4ED940E99C5 /* CatalystUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = F01FF6683FAC42353DD0DC73 /* Build configuration list for PBXNativeTarget "CmAdminUITests" */;
+			buildConfigurationList = F01FF6683FAC42353DD0DC73 /* Build configuration list for PBXNativeTarget "CatalystUITests" */;
 			buildPhases = (
 				BCAFBDBF2E99DBEAF2716F20 /* Sources */,
 			);
@@ -119,16 +119,16 @@
 			dependencies = (
 				7ABFED8B5DCA88B4077C2105 /* PBXTargetDependency */,
 			);
-			name = CmAdminUITests;
+			name = CatalystUITests;
 			packageProductDependencies = (
 			);
-			productName = CmAdminUITests;
-			productReference = F950DBCECB429F7ADD1D39A7 /* CmAdminUITests.xctest */;
+			productName = CatalystUITests;
+			productReference = F950DBCECB429F7ADD1D39A7 /* CatalystUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
-		81B73A7BEFE21400F9A6B61E /* CmAdmin */ = {
+		81B73A7BEFE21400F9A6B61E /* Catalyst */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 033F1322C22802DEB766F174 /* Build configuration list for PBXNativeTarget "CmAdmin" */;
+			buildConfigurationList = 033F1322C22802DEB766F174 /* Build configuration list for PBXNativeTarget "Catalyst" */;
 			buildPhases = (
 				44179CCCC7352AACF3384FF0 /* Sources */,
 				EA265328E990319A378CE27F /* Resources */,
@@ -138,12 +138,12 @@
 			);
 			dependencies = (
 			);
-			name = CmAdmin;
+			name = Catalyst;
 			packageProductDependencies = (
 				EDF34C406FA12E1264AB763C /* HotwireNative */,
 			);
-			productName = CmAdmin;
-			productReference = 3425B29A10A9D809EC055209 /* CmAdmin.app */;
+			productName = Catalyst;
+			productReference = 3425B29A10A9D809EC055209 /* Catalyst.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -163,7 +163,7 @@
 					};
 				};
 			};
-			buildConfigurationList = AA915215648D2606C1D026AB /* Build configuration list for PBXProject "CmAdmin" */;
+			buildConfigurationList = AA915215648D2606C1D026AB /* Build configuration list for PBXProject "Catalyst" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -180,8 +180,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				81B73A7BEFE21400F9A6B61E /* CmAdmin */,
-				3F6AF348C2A3E4ED940E99C5 /* CmAdminUITests */,
+				81B73A7BEFE21400F9A6B61E /* Catalyst */,
+				3F6AF348C2A3E4ED940E99C5 /* CatalystUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -224,7 +224,7 @@
 /* Begin PBXTargetDependency section */
 		7ABFED8B5DCA88B4077C2105 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 81B73A7BEFE21400F9A6B61E /* CmAdmin */;
+			target = 81B73A7BEFE21400F9A6B61E /* Catalyst */;
 			targetProxy = 1B6D7C2F1D46EB5536158BDD /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -232,7 +232,7 @@
 /* Begin XCBuildConfiguration section */
 		758BA49C2C1B0EA4F6F23238 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 067B33A0FC8C933BAAB97823 /* CmAdmin.xcconfig */;
+			baseConfigurationReference = 067B33A0FC8C933BAAB97823 /* Catalyst.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -297,11 +297,11 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.commutatus.cmadmin.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.commutatus.catalyst.uitests;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = CmAdmin;
+				TEST_TARGET_NAME = Catalyst;
 			};
 			name = Debug;
 		};
@@ -312,14 +312,14 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				INFOPLIST_FILE = CmAdmin/Info.plist;
+				INFOPLIST_FILE = Catalyst/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CM_ADMIN_BUNDLE_ID)";
-				PRODUCT_NAME = CmAdmin;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(CATALYST_BUNDLE_ID)";
+				PRODUCT_NAME = Catalyst;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -328,7 +328,7 @@
 		};
 		B78E54004A1A2BB4E7CA058D /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 067B33A0FC8C933BAAB97823 /* CmAdmin.xcconfig */;
+			baseConfigurationReference = 067B33A0FC8C933BAAB97823 /* Catalyst.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -400,11 +400,11 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.commutatus.cmadmin.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.commutatus.catalyst.uitests;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = CmAdmin;
+				TEST_TARGET_NAME = Catalyst;
 			};
 			name = Release;
 		};
@@ -415,14 +415,14 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				INFOPLIST_FILE = CmAdmin/Info.plist;
+				INFOPLIST_FILE = Catalyst/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "$(CM_ADMIN_BUNDLE_ID)";
-				PRODUCT_NAME = CmAdmin;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(CATALYST_BUNDLE_ID)";
+				PRODUCT_NAME = Catalyst;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -432,7 +432,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		033F1322C22802DEB766F174 /* Build configuration list for PBXNativeTarget "CmAdmin" */ = {
+		033F1322C22802DEB766F174 /* Build configuration list for PBXNativeTarget "Catalyst" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				D7844B234E947E512E0D295A /* Debug */,
@@ -441,7 +441,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		AA915215648D2606C1D026AB /* Build configuration list for PBXProject "CmAdmin" */ = {
+		AA915215648D2606C1D026AB /* Build configuration list for PBXProject "Catalyst" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				B78E54004A1A2BB4E7CA058D /* Debug */,
@@ -450,7 +450,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		F01FF6683FAC42353DD0DC73 /* Build configuration list for PBXNativeTarget "CmAdminUITests" */ = {
+		F01FF6683FAC42353DD0DC73 /* Build configuration list for PBXNativeTarget "CatalystUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A70AC37756A34B7B26008FCF /* Debug */,
