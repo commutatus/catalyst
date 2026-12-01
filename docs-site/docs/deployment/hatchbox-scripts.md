@@ -1,7 +1,7 @@
 ---
 title: "Hatchbox Scripts"
 sidebar_label: 📜 Hatchbox Scripts
-description: "Version-controlled Hatchbox build and deploy scripts with Slack notifications."
+description: "Version-controlled Hatchbox build and deploy scripts with Slack notifications and Sentry deploy markers."
 sidebar_position: 4
 ---
 
@@ -36,13 +36,17 @@ After syncing, **commit the changes before deploying** — Hatchbox picks them u
 
 ## Environment Variables
 
-| Variable                            | Used for                                                                            | Example                                 |
-| ----------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------- |
+| Variable                            | Used for                                                                             | Example                                 |
+| ----------------------------------- | -------------------------------------------------------------------------------------| --------------------------------------- |
 | `APP_NAME`                          | App name shown in the notification message                                           | `Uddhava Staging`                       |
 | `APP_URL`                           | "View Application" button                                                            | `https://myapp-staging.com`             |
 | `SLACK_WEBHOOK_URL`                 | Slack webhook to post to                                                             | `https://hooks.slack.com/services/...`  |
 | `HATCHBOX_APP_ID` + `LOG_ID`        | "View Hatchbox Log" button                                                           | Provided by Hatchbox                    |
 | `DEPLOYMENT_ALERTS`                 | Set to `false` to skip notifications entirely                                        | `true`                                  |
+| `SENTRY_AUTH_TOKEN`                 | Project upload token that enables Sentry deploy markers when set                     | From the cm-errors project              |
+| `SENTRY_URL`                        | Sentry-compatible API base URL                                                       | `https://errors.betterplatforms.dev`    |
+| `SENTRY_ORG`                        | Sentry organization slug                                                             | `commutatus`                            |
+| `SENTRY_RELEASE`                    | Release version for the deploy marker                                                | A git commit SHA                        |
 
 ## Configuration
 
@@ -74,6 +78,23 @@ DEPLOYMENT_ALERTS=false
 
 When it's disabled, `hatchbox_notification.rb` exits before sending any Slack notification. This is useful for suppressing notifications in certain environments (e.g. CI builds, preview apps).
 
+## Sentry Deploy Markers
+
+When `SENTRY_AUTH_TOKEN` is present in the Hatchbox environment, `post-deploy` also runs `lib/record_deploy.rb`. The script uses the Sentry release API directly, so the host app does not need `sentry-cli` installed. It creates the release and then records a deploy for the current environment, equivalent to:
+
+```bash
+sentry-cli releases new "$SENTRY_RELEASE"
+sentry-cli releases deploys "$SENTRY_RELEASE" new -e "$RAILS_ENV"
+```
+
+Set only `SENTRY_AUTH_TOKEN` for the default cm-errors setup. Use the upload token from the cm-errors project for the app being deployed; the token determines which project receives the release and deploy marker. The deploy environment is `RAILS_ENV`, falling back to `production`. The optional overrides are:
+
+- `SENTRY_URL` defaults to `https://errors.betterplatforms.dev`
+- `SENTRY_ORG` defaults to `commutatus`
+- `SENTRY_RELEASE` defaults to `HATCHBOX_REVISION`, then `GIT_SHA`, then the current git commit, then the `REVISION` file
+
+Deploy-marker failures never fail the Hatchbox deploy. The script prints a warning and exits successfully, so a cm-errors outage or token problem does not block a release. Unset `SENTRY_AUTH_TOKEN` to skip deploy markers for an environment.
+
 ## Files
 
 ```
@@ -81,7 +102,8 @@ When it's disabled, `hatchbox_notification.rb` exits before sending any Slack no
 ├── lib/
 │   ├── config.rb                  # Env-var values for the notifications (APP_NAME, APP_URL, etc.)
 │   ├── event_types.rb             # Slack payload definitions (don't touch)
-│   └── hatchbox_notification.rb   # Notification entrypoint, run via ruby (don't touch)
+│   ├── hatchbox_notification.rb   # Notification entrypoint, run via ruby (don't touch)
+│   └── record_deploy.rb           # Sentry release/deploy marker, run when SENTRY_AUTH_TOKEN is set
 ├── pre-build                      # Deployment started
 ├── post-deploy                    # Deployment complete
 └── failed-deploy                  # Deployment failed
