@@ -1,10 +1,10 @@
 require "rails_helper"
 
 RSpec.describe Exportable do
-  let(:export) { CtFileExport.new }
-  let(:job_model) { CmAdmin::Model.find_by(name: "Job") }
-  let(:job_application_model) { CmAdmin::Model.find_by(name: "JobApplication") }
-  let(:applications_tab) { CmAdmin::Models::Action.find_by(job_model, name: "applications") }
+  let(:export) { Catalyst::FileExport.new }
+  let(:job_model) { Catalyst::Model.find_by(name: "Job") }
+  let(:job_application_model) { Catalyst::Model.find_by(name: "JobApplication") }
+  let(:applications_tab) { Catalyst::Models::Action.find_by(job_model, name: "applications") }
 
   describe "#export_filter_definitions" do
     it "uses the associated model's index filters for associated exports" do
@@ -19,7 +19,7 @@ RSpec.describe Exportable do
         {associated_class_name: "JobApplication"},
         applications_tab
       )
-      filtered_records = CmAdmin::Models::Filter.filtered_data(
+      filtered_records = Catalyst::Models::Filter.filtered_data(
         {single_select: {user_id: matching_user.id.to_s}},
         job.job_applications,
         filter_definitions
@@ -38,7 +38,7 @@ RSpec.describe Exportable do
 
     it "uses the exported record's model route" do
       path = "/cm_admin/job_applications/#{job_application.to_param}"
-      expect(CmAdmin::RouteHelper).to receive(:ct_path)
+      expect(Catalyst::RouteHelper).to receive(:ct_path)
         .with(:show, job_application_model, job_application.to_param)
         .and_return(path)
 
