@@ -13,7 +13,7 @@ This guide shows the recommended setup for a paginated list query using:
 - **[EnumHelper](./enum-helper.md)** for reusable enum types in sort inputs and filters
 - **[PagingTypeHelper](./paging-type-helper.md)** for standardized list response types
 
-**Prerequisites:** run `rails generate cm_admin:add_graphql` first — it creates the `Types::Inputs::Base` and `Types::Enums::Base` classes used below. The helpers come from the `cm-graphql` companion library.
+**Prerequisites:** run `rails generate catalyst:add_graphql` first — it creates the `Types::Inputs::Base` and `Types::Enums::Base` classes used below. The helpers come from the `cm-graphql` companion library.
 
 > In all examples below, replace `ModelName` with the model where you want this implemented.
 

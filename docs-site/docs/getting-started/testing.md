@@ -1,13 +1,13 @@
 ---
 title: Testing Your App
 sidebar_label: 🧪 Testing Your App
-description: Check every cm-admin model definition and render every admin page from one spec.
+description: Check every Catalyst model definition and render every admin page from one spec.
 sidebar_position: 4
 ---
 
 # Testing Your App
 
-One spec checks every `cm_admin` block in your app and opens every admin page. cm-admin's own suite already tests the engine, so you only test your model definitions and the code your app owns.
+One spec checks every `catalyst` block in your app and opens every admin page. Catalyst's own suite already tests the engine, so you only test your model definitions and the code your app owns.
 
 ## 1. Set up
 
@@ -15,37 +15,37 @@ Add one line to `spec/rails_helper.rb`, after `require "rspec/rails"`:
 
 ```ruby
 # spec/rails_helper.rb
-require "cm_admin/testing/rspec"
+require "catalyst/testing/rspec"
 ```
 
-That is the whole setup. Every request spec now has the cm-admin helpers and matchers: a spec under `spec/requests/` (when you use `infer_spec_type_from_file_location!`) or one tagged `type: :request`.
+That is the whole setup. Every request spec now has the Catalyst helpers and matchers: a spec under `spec/requests/` (when you use `infer_spec_type_from_file_location!`) or one tagged `type: :request`.
 
-Put the line in `rails_helper.rb`, not in a spec file. The helpers only reach specs that are loaded after it, and cm-admin warns if it is loaded too late.
+Put the line in `rails_helper.rb`, not in a spec file. The helpers only reach specs that are loaded after it, and Catalyst warns if it is loaded too late.
 
 ## 2. Add the spec
 
 ```ruby
-# spec/requests/cm_admin_spec.rb
+# spec/requests/catalyst_spec.rb
 require "rails_helper"
 
-RSpec.describe "cm-admin", type: :request do
-  it_behaves_like "valid cm_admin model definitions"
-  it_behaves_like "cm_admin pages render"
+RSpec.describe "Catalyst", type: :request do
+  it_behaves_like "valid catalyst model definitions"
+  it_behaves_like "catalyst pages render"
 end
 ```
 
-- **`valid cm_admin model definitions`** checks that every attribute, association, helper, partial and scope a `cm_admin` block names exists, and calls each `filter_with` scope to check its arguments.
-- **`cm_admin pages render`** signs in a full-access user and opens every page a model declares (see the table below). It also fails on fields that show **ERR: Contact Support**, which still return 200.
+- **`valid catalyst model definitions`** checks that every attribute, association, helper, partial and scope a `catalyst` block names exists, and calls each `filter_with` scope to check its arguments.
+- **`catalyst pages render`** signs in a full-access user and opens every page a model declares (see the table below). It also fails on fields that show **ERR: Contact Support**, which still return 200.
 
-| Declared in the `cm_admin` block                          | What is opened                            | Example id                           |
+| Declared in the `catalyst` block                          | What is opened                            | Example id                           |
 | --------------------------------------------------------- | ----------------------------------------- | ------------------------------------ |
 | Default actions and tabs                                  | index, new, show, edit, history, each tab | `Invoice#show`                       |
 | `custom_action` with `display_type: :page`/`:form_page`   | The page (`GET` actions only)             | `Invoice#preview`                    |
 | `custom_action` with `display_type: :modal`/`:form_modal` | The modal content, without submitting it  | `Invoice#approve`                    |
-| `cm_dashboard`                                            | The dashboard and each widget             | `Invoice#dashboard/revenue_1a2b3c4d` |
+| `dashboard`                                               | The dashboard and each widget             | `Invoice#dashboard/revenue_1a2b3c4d` |
 | `importable`                                              | The import form                           | `Invoice#import`                     |
 
-It needs `rspec-rails`, `factory_bot_rails`, and a `user` and `cm_role` factory.
+It needs `rspec-rails`, `factory_bot_rails`, and a `user` and `ct_role` factory.
 
 ## 3. Add a factory per model
 
@@ -53,7 +53,7 @@ Name each factory after its model, and make `FactoryBot.create(:invoice)` work w
 
 ## 4. Run it in CI
 
-`bundle exec rspec` runs both checks. `bin/rails cm_admin:verify` checks the model definitions alone, without factories.
+`bundle exec rspec` runs both checks. `bin/rails catalyst:verify` checks the model definitions alone, without factories.
 
 ## Options
 
@@ -63,13 +63,13 @@ Name each factory after its model, and make `FactoryBot.create(:invoice)` work w
 | Don't call filter scopes        | `probe: false`                                                                    |
 | Don't open some models or pages | `skip: ["Invoice", "Payment#edit", /dashboard/]`                                  |
 | Open only some models or pages  | `only: ["Invoice", "Payment#show"]`                                               |
-| Change the user or record       | Define `cm_admin_user` or `cm_admin_record_for(cm_model)` above `it_behaves_like` |
+| Change the user or record       | Define `catalyst_user` or `catalyst_record_for(ct_model)` above `it_behaves_like` |
 
 `skip` and `only` take model names, page ids and regular expressions. Naming a dashboard also covers its widgets.
 
 ## Spec helpers
 
-In any request spec you pass names from the `cm_admin` block; the helpers work out paths and permissions.
+In any request spec you pass names from the `catalyst` block; the helpers work out paths and permissions.
 
 ```ruby
 require "rails_helper"
@@ -78,12 +78,12 @@ RSpec.describe "Invoice admin", type: :request do
   let(:invoice) { create(:invoice) }
 
   it "lets an accountant view but not edit" do
-    cm_admin_sign_in(role: cm_admin_role(Invoice => %i[index show]))
+    catalyst_sign_in(role: catalyst_role(Invoice => %i[index show]))
 
-    get cm_admin_path(Invoice, :show, invoice)
+    get catalyst_path(Invoice, :show, invoice)
     expect(response).to have_http_status(:ok)
 
-    get cm_admin_path(Invoice, :edit, invoice)
+    get catalyst_path(Invoice, :edit, invoice)
     expect(response).to redirect_to("/cm_admin/access-denied")
   end
 end
@@ -91,23 +91,23 @@ end
 
 | Helper                                      | What it does                                                                                                                                                                                                                                                                           |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cm_admin_sign_in`                          | Signs in a new user whose role has every permission the permissions screen could grant, on every action of every model, with the `all` scope. `display_if` conditions and `override_policy` policies still apply. Pass `role:` to sign in a restricted user instead. Returns the user. |
-| `cm_admin_sign_in(role: role)`              | Signs in a new user with that role.                                                                                                                                                                                                                                                    |
-| `cm_admin_sign_in(user)`                    | Signs in a user you built. Add `role:` to change their role first.                                                                                                                                                                                                                     |
-| `cm_admin_role(Invoice => %i[index show])`  | Builds a `CmRole` with those actions. `:new` also grants create, and `:edit` also grants update.                                                                                                                                                                                       |
-| `cm_admin_role(Invoice => {index: :own})`   | Grants an action within a `policy_scopes` scope.                                                                                                                                                                                                                                       |
-| `cm_admin_role(Invoice => :all)`            | Grants every action of the model. `cm_admin_role` alone builds a role with no permissions.                                                                                                                                                                                             |
-| `cm_admin_path(Invoice, :approve, invoice)` | The path of an action. Member actions need the record.                                                                                                                                                                                                                                 |
+| `catalyst_sign_in`                          | Signs in a new user whose role has every permission the permissions screen could grant, on every action of every model, with the `all` scope. `display_if` conditions and `override_policy` policies still apply. Pass `role:` to sign in a restricted user instead. Returns the user. |
+| `catalyst_sign_in(role: role)`              | Signs in a new user with that role.                                                                                                                                                                                                                                                    |
+| `catalyst_sign_in(user)`                    | Signs in a user you built. Add `role:` to change their role first.                                                                                                                                                                                                                     |
+| `catalyst_role(Invoice => %i[index show])`  | Builds a `Catalyst::Role` with those actions. `:new` also grants create, and `:edit` also grants update.                                                                                                                                                                                       |
+| `catalyst_role(Invoice => {index: :own})`   | Grants an action within a `policy_scopes` scope.                                                                                                                                                                                                                                       |
+| `catalyst_role(Invoice => :all)`            | Grants every action of the model. `catalyst_role` alone builds a role with no permissions.                                                                                                                                                                                             |
+| `catalyst_path(Invoice, :approve, invoice)` | The path of an action. Member actions need the record.                                                                                                                                                                                                                                 |
 
-In every request spec, cm-admin also:
+In every request spec, Catalyst also:
 
 - signs the user out after each example;
-- fails the example if cm-admin rescued and reported an error while it ran, such as a column that shows **ERR: Contact Support**. Such a page still returns 200, so nothing else would catch it.
+- fails the example if Catalyst rescued and reported an error while it ran, such as a column that shows **ERR: Contact Support**. Such a page still returns 200, so nothing else would catch it.
 
-An example that expects cm-admin to report an error opts out of that check, alone or as a group:
+An example that expects Catalyst to report an error opts out of that check, alone or as a group:
 
 ```ruby
-it "shows the error marker when a column fails", cm_admin_errors: :allow do
+it "shows the error marker when a column fails", catalyst_errors: :allow do
   # ...
 end
 ```
@@ -116,30 +116,30 @@ Only request specs are covered:
 
 - **Controller specs** are not supported. Convert them to request specs, which Rails and rspec-rails recommend anyway.
 - **System specs** are not covered yet.
-- To use the helpers in another kind of group, `include CmAdmin::Testing::RequestHelpers` in it.
+- To use the helpers in another kind of group, `include Catalyst::Testing::RequestHelpers` in it.
 
 **The helpers are strict.** An action or policy scope the model does not declare raises an `ArgumentError` that lists the declared names, so a typo cannot make a spec pass by testing nothing:
 
 ```
-LeaveRequest has no cm_admin action :aprove. Declared: :approve, :cancel, :index, ...
+LeaveRequest has no catalyst action :aprove. Declared: :approve, :cancel, :index, ...
 ```
 
-A request that raises, such as a record outside the user's policy scope (a 404), signs the user out of the test session. The helpers sign in again before each request they make; after such a request, call `cm_admin_sign_in(user)` again before a plain `get` or `post` of your own.
+A request that raises, such as a record outside the user's policy scope (a 404), signs the user out of the test session. The helpers sign in again before each request they make; after such a request, call `catalyst_sign_in(user)` again before a plain `get` or `post` of your own.
 
 New users are built with your `user` factory. Records are yours to build: the helpers never create them.
 
 ### Index pages
 
-`cm_admin_index` opens a model's index as the signed-in user and returns what the table lists. Name filters and sort columns as the `cm_admin` block declares them; the helper encodes each value for its filter type.
+`catalyst_index` opens a model's index as the signed-in user and returns what the table lists. Name filters and sort columns as the `catalyst` block declares them; the helper encodes each value for its filter type.
 
 ```ruby
 it "lists the paid invoices of March, largest first" do
-  cm_admin_sign_in
+  catalyst_sign_in
   small = create(:invoice, status: :paid, total: 100, issued_on: Date.new(2026, 3, 5))
   large = create(:invoice, status: :paid, total: 900, issued_on: Date.new(2026, 3, 9))
   create(:invoice, status: :draft, issued_on: Date.new(2026, 3, 7))
 
-  index = cm_admin_index(Invoice,
+  index = catalyst_index(Invoice,
     filters: {status: "paid", issued_on: Date.new(2026, 3, 1)..Date.new(2026, 3, 31)},
     sort: {total: :desc})
 
@@ -176,42 +176,42 @@ Things to know:
 - An undeclared filter, sort column or column name raises an `ArgumentError` listing the declared ones.
 - Table view only: card and kanban views are not read.
 
-`"cm_admin filters"` runs every filter an index declares once, with a sample value, and fails on an error. It catches a `filter_with` scope that raises:
+`"catalyst filters"` runs every filter an index declares once, with a sample value, and fails on an error. It catches a `filter_with` scope that raises:
 
 ```ruby
 RSpec.describe "Invoice filters", type: :request do
-  it_behaves_like "cm_admin filters", Invoice
+  it_behaves_like "catalyst filters", Invoice
 end
 ```
 
 ### Custom and bulk actions
 
-`cm_admin_run` submits a custom action for a record and tells you how it went. A failing action still redirects with the error in a flash or a modal, so the helpers read the outcome from cm-admin itself, not from the response.
+`catalyst_run` submits a custom action for a record and tells you how it went. A failing action still redirects with the error in a flash or a modal, so the helpers read the outcome from Catalyst itself, not from the response.
 
 ```ruby
 it "approves a pending invoice" do
-  cm_admin_sign_in
+  catalyst_sign_in
   invoice = create(:invoice, status: :pending)
 
   expect(invoice).to offer_action(:approve)
-  expect(cm_admin_run(invoice, :approve)).to succeed
+  expect(catalyst_run(invoice, :approve)).to succeed
   expect(invoice.reload).to be_approved
 end
 
 it "refuses to approve without a reviewer" do
-  cm_admin_sign_in
+  catalyst_sign_in
   invoice = create(:invoice, status: :pending, reviewer: nil)
 
-  expect(cm_admin_run(invoice, :approve)).to fail_with("Reviewer can't be blank")
+  expect(catalyst_run(invoice, :approve)).to fail_with("Reviewer can't be blank")
 end
 ```
 
 | Helper                                                          | What it does                                                                                             |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `cm_admin_run(invoice, :approve)`                               | Submits the action with its declared verb and path. Pass the model for a collection action.              |
-| `cm_admin_run(invoice, :reject, params: {reason: "Duplicate"})` | Sends the fields of a `:form_modal` or `:form_page` action, nested under the model's param key.          |
-| `cm_admin_run_bulk(Invoice, :approve_all, [a, b])`              | Submits a bulk action for those records. Takes `params:` for a form modal.                               |
-| `cm_admin_open(invoice, :reject)`                               | Opens the action's modal or form page without submitting. Returns its `title`, `text` and `field_names`. |
+| `catalyst_run(invoice, :approve)`                               | Submits the action with its declared verb and path. Pass the model for a collection action.              |
+| `catalyst_run(invoice, :reject, params: {reason: "Duplicate"})` | Sends the fields of a `:form_modal` or `:form_page` action, nested under the model's param key.          |
+| `catalyst_run_bulk(Invoice, :approve_all, [a, b])`              | Submits a bulk action for those records. Takes `params:` for a form modal.                               |
+| `catalyst_open(invoice, :reject)`                               | Opens the action's modal or form page without submitting. Returns its `title`, `text` and `field_names`. |
 
 | Matcher                                              | Passes when                                                                                           |
 | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -223,23 +223,23 @@ end
 
 Things to know:
 
-- **`cm_admin_run` does not check `display_if`.** It submits the request as a crafted request would. Use `offer_action` to assert when an action is shown.
+- **`catalyst_run` does not check `display_if`.** It submits the request as a crafted request would. Use `offer_action` to assert when an action is shown.
 - **Failure messages** are the exception's message, or the returned record's `errors.full_messages`. A bulk action raising `ActiveRecord::RecordInvalid` reports `"Validation failed: ..."`.
 - `offer_action` covers edit, destroy and member custom actions.
 - A param that is not a `form_field` of the action raises an `ArgumentError`, as do params for an action without a form.
 
 ### Access
 
-`"cm_admin access"` states what a role may do with a model. It makes one request for every action the model declares and expects the listed ones to go through and **every other one to be denied**, so an action added later is covered without touching the spec.
+`"catalyst access"` states what a role may do with a model. It makes one request for every action the model declares and expects the listed ones to go through and **every other one to be denied**, so an action added later is covered without touching the spec.
 
 ```ruby
 RSpec.describe "Invoice access", type: :request do
   context "as an accountant" do
-    it_behaves_like "cm_admin access", Invoice, allowed: %i[index show approve]
+    it_behaves_like "catalyst access", Invoice, allowed: %i[index show approve]
   end
 
   context "as a role from your seeds" do
-    it_behaves_like "cm_admin access", Invoice, allowed: %i[index show], role: -> { CmRole.find_by!(name: "Auditor") }
+    it_behaves_like "catalyst access", Invoice, allowed: %i[index show], role: -> { Catalyst::Role.find_by!(name: "Auditor") }
   end
 end
 ```
@@ -247,20 +247,20 @@ end
 | Option     | Example                                | Notes                                                                       |
 | ---------- | -------------------------------------- | --------------------------------------------------------------------------- |
 | `allowed:` | `%i[index show]`, `:all`, `[]`         | `:new` covers create and `:edit` covers update, as on the permissions page. |
-| `role:`    | `-> { create(:cm_role, :accountant) }` | The role under test. Without it the role is built from `allowed:`.          |
+| `role:`    | `-> { create(:ct_role, :accountant) }` | The role under test. Without it the role is built from `allowed:`.          |
 | `skip:`    | `skip: %i[sync_with_bank]`             | Actions to leave out, for example one that calls an external service.       |
 
-It needs a factory for the model (or `cm_admin_record_for`, as for the page checks) and builds the user with your `user` factory.
+It needs a factory for the model (or `catalyst_record_for`, as for the page checks) and builds the user with your `user` factory.
 
 For single checks, and for policy scopes, use the matchers:
 
 ```ruby
 it "lets an employee see only their own requests" do
-  employee = create(:user, cm_role: cm_admin_role(LeaveRequest => {index: :user_only, show: :user_only}))
+  employee = create(:user, ct_role: catalyst_role(LeaveRequest => {index: :user_only, show: :user_only}))
   own = create(:leave_request, user: employee)
   other = create(:leave_request)
 
-  expect(cm_admin_index(LeaveRequest, as: employee)).to list_records(own)
+  expect(catalyst_index(LeaveRequest, as: employee)).to list_records(own)
   expect(employee).to be_allowed_to(:show, own)
   expect(employee).not_to be_allowed_to(:show, other)
 end
@@ -270,7 +270,7 @@ end
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `expect(user).to be_allowed_to(:edit, invoice)` | The action's request went through for that user. Pass the model for a collection action.           |
 | `expect(result).to be_denied`                   | A helper result or a `response` was sent to the access-denied page.                                |
-| `cm_admin_access(invoice, :edit)`               | `:allowed`, `:denied`, `:not_found` (outside the policy scope) or `:unauthenticated`. Takes `as:`. |
+| `catalyst_access(invoice, :edit)`               | `:allowed`, `:denied`, `:not_found` (outside the policy scope) or `:unauthenticated`. Takes `as:`. |
 
 Things to know:
 
@@ -280,14 +280,14 @@ Things to know:
 
 ### Forms
 
-`cm_admin_create` and `cm_admin_update` submit the new and edit forms. Name attributes as the `form_field`s in `cm_new` and `cm_edit`; a form that fails validation is rendered again with a 200, so the result reads the errors the page shows.
+`catalyst_create` and `catalyst_update` submit the new and edit forms. Name attributes as the `form_field`s in `new` and `edit`; a form that fails validation is rendered again with a 200, so the result reads the errors the page shows.
 
 ```ruby
 it "creates an invoice with its lines" do
-  cm_admin_sign_in
+  catalyst_sign_in
   customer = create(:customer)
 
-  result = cm_admin_create(Invoice, customer_id: customer.id, due_on: "2026-04-30",
+  result = catalyst_create(Invoice, customer_id: customer.id, due_on: "2026-04-30",
     invoice_lines: [{description: "Hosting", amount: 900}])
 
   expect(result).to create_record(Invoice).with(customer: customer)
@@ -295,18 +295,18 @@ it "creates an invoice with its lines" do
 end
 
 it "needs a customer" do
-  cm_admin_sign_in
+  catalyst_sign_in
 
-  expect(cm_admin_create(Invoice, due_on: "2026-04-30")).to have_validation_error(:customer_id, "must exist")
+  expect(catalyst_create(Invoice, due_on: "2026-04-30")).to have_validation_error(:customer_id, "must exist")
 end
 ```
 
 | Helper                                 | What it does                                                                                    |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `cm_admin_create(Invoice, attributes)` | Submits the new form. The result has the created `record`, `error_messages` and the `response`. |
-| `cm_admin_update(invoice, attributes)` | Submits the edit form. `result.record` is the reloaded record.                                  |
-| `cm_admin_form(Invoice, :new)`         | Opens the new form, to check which fields it renders.                                           |
-| `cm_admin_form(invoice)`               | Opens the record's edit form. Takes `as:` and query `params:`.                                  |
+| `catalyst_create(Invoice, attributes)` | Submits the new form. The result has the created `record`, `error_messages` and the `response`. |
+| `catalyst_update(invoice, attributes)` | Submits the edit form. `result.record` is the reloaded record.                                  |
+| `catalyst_form(Invoice, :new)`         | Opens the new form, to check which fields it renders.                                           |
+| `catalyst_form(invoice)`               | Opens the record's edit form. Takes `as:` and query `params:`.                                  |
 
 | Matcher                                           | Passes when                                                            |
 | ------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -325,18 +325,18 @@ Things to know:
 
 ### Show pages
 
-`cm_admin_show` opens a record's show page, or one of its tabs.
+`catalyst_show` opens a record's show page, or one of its tabs.
 
 ```ruby
 it "shows the payments of a paid invoice" do
-  cm_admin_sign_in
+  catalyst_sign_in
   invoice = create(:invoice, :paid)
 
-  show = cm_admin_show(invoice)
+  show = catalyst_show(invoice)
   expect(show).to have_field(:status).with_value("PAID")
   expect(show).to have_tab(:payments)
 
-  expect(cm_admin_show(invoice, tab: :payments)).to list_records(invoice.payments)
+  expect(catalyst_show(invoice, tab: :payments)).to list_records(invoice.payments)
 end
 ```
 
@@ -347,7 +347,7 @@ end
 | `have_tab(:payments)`                                          | The tab is shown for this record and user. The first tab is `:show`.     |
 | `list_records`, `include_records`, `list_count`, `have_column` | On an association tab, the same matchers as for an index.                |
 
-`cm_admin_show(invoice, tab: :payments, as: accountant)` opens the page as that user. An undeclared field, tab or column raises an `ArgumentError`.
+`catalyst_show(invoice, tab: :payments, as: accountant)` opens the page as that user. An undeclared field, tab or column raises an `ArgumentError`.
 
 ## Markup for your own selectors
 
@@ -356,7 +356,7 @@ The helpers read these attributes, and your own specs or scripts can use them to
 | Attribute            | Where                                                                                                              | Value                                                                                                  |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | `data-ct-entity-id`  | Each row of an index or association table                                                                          | The record's id                                                                                        |
-| `data-ct-field-name` | Each table header and cell, each show page field, and the wrapper of each form field (nested form fields included) | The name declared in the `cm_admin` block                                                              |
+| `data-ct-field-name` | Each table header and cell, each show page field, and the wrapper of each form field (nested form fields included) | The name declared in the `catalyst` block                                                              |
 | `data-ct-field-type` | The same elements                                                                                                  | The `field_type` of a column or show field (`string` when not given); the `input_type` of a form field |
 
 ```ruby

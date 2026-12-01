@@ -1,0 +1,8 @@
+.drawer-container data-behaviour="ct-drawer-container"
+.form-page
+  .form-page__header
+    == render 'catalyst/main/top_navbar'
+  .form-page__body
+    == render partial: 'catalyst/main/alerts', locals: { alert_class: 'mb-7 mx-7' }
+    .form-container
+      = generate_form(@ar_object, @model, submit_button_text: @submit_button_text)

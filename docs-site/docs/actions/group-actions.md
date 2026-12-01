@@ -12,7 +12,7 @@ Group related [custom actions](./custom-actions.md) under a single dropdown, eit
 ## Quick example
 
 ```ruby
-cm_show page_title: :title do
+show page_title: :title do
   action_group "Status", icon_name: "fa-regular fa-flag" do
     custom_action name: "approve", route_type: "member", verb: "patch", path: ":id/approve", display_type: :button do
       ::Post.find(params[:id]).tap(&:approved!)

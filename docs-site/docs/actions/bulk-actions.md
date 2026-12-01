@@ -12,7 +12,7 @@ sidebar_position: 2
 ## Quick example
 
 ```ruby
-cm_index do
+index do
   bulk_action name: "approve", display_name: "Approve", icon_name: "fa-regular fa-circle-check",
               display_type: :modal, execution_mode: :individual,
               modal_configuration: { title: "Approve Posts", description: "Approve the selected posts?", confirmation_text: "Approve" } do |id|
@@ -86,7 +86,7 @@ bulk_action name: "bulk_status_update", display_name: "Status", icon_name: "fa-l
             display_type: :form_modal, execution_mode: :bulk,
             modal_configuration: { title: "Select Status", confirmation_text: "Submit" } do
   form do
-    cm_section "" do
+    section "" do
       alert_box body: "The selected status will be applied to all chosen tasks.", type: :warning
       form_field :status, input_type: :single_select, is_required: true,
                           helper_method: :select_options_for_task_user_status

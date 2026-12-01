@@ -2,8 +2,8 @@ module Trackable
   extend ActiveSupport::Concern
 
   included do
-    belongs_to :created_by, class_name: CmAdmin.config.user_class.to_s, optional: true
-    belongs_to :updated_by, class_name: CmAdmin.config.user_class.to_s, optional: true
+    belongs_to :created_by, class_name: Catalyst.config.user_class.to_s, optional: true
+    belongs_to :updated_by, class_name: Catalyst.config.user_class.to_s, optional: true
 
     after_create :set_created_by, :set_updated_by
     after_update :set_updated_by
@@ -27,7 +27,7 @@ module Trackable
       else
         return if Rails.env.production?
 
-        raise StandardError, "#{column} column is missing. Run `rails g cm_admin:add_trackable_columns`"
+        raise StandardError, "#{column} column is missing. Run `rails g catalyst:add_trackable_columns`"
       end
     end
   end

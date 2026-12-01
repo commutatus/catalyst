@@ -1,0 +1,11 @@
+.ct-dashboard-page.ct-page-container
+  .sticky-container.page-top-bar
+    == render 'catalyst/main/top_navbar'
+    - if @current_action.filters.present? || @model.sort_columns.present?
+      .ct-dashboard-page__filters
+        == render partial: 'catalyst/main/filters/filters', locals: { filters: @current_action.filters }
+
+  .ct-dashboard-page__content-container
+    == render partial: 'catalyst/main/alerts', locals: { alert_class: 'table-index-alert mb-7 mt-0' }
+    == render partial: '/catalyst/main/dashboard_container'
+

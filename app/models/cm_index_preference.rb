@@ -1,2 +1,0 @@
-class CmIndexPreference < ApplicationRecord
-end

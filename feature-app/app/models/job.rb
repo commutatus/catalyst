@@ -1,6 +1,6 @@
 class Job < ApplicationRecord
   include Trackable
-  include CmAdmin::Job
+  include Catalyst::Admin::Job
 
   enum :status, {draft: 0, open: 1, closed: 2}
 

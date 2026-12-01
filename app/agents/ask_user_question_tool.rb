@@ -11,8 +11,8 @@ class AskUserQuestionTool < RubyLLM::Tool
     array :questions, description: "The questions to ask, in the order the user should answer them" do
       object do
         string :question, description: "The question to ask the user"
-        string :type, enum: CtBotArtifact::QUESTION_TYPES.keys,
-          description: "How the user answers: #{CtBotArtifact::QUESTION_TYPES.map { |type, help| "#{type} (#{help})" }.join(", ")}"
+        string :type, enum: Catalyst::BotArtifact::QUESTION_TYPES.keys,
+          description: "How the user answers: #{Catalyst::BotArtifact::QUESTION_TYPES.map { |type, help| "#{type} (#{help})" }.join(", ")}"
         boolean :is_required,
           description: "Whether the user must answer this question before submitting (true) or may skip it (false)"
         array :options, description: "Suggested answers for single_select and multi_select; omit for text", required: false do

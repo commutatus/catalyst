@@ -50,7 +50,7 @@ class PermissionsImporter
         row_data = row_data.transform_values { |value| (value == "N/A") ? nil : value&.to_s&.strip }
 
         begin
-          role = CmRole.find_or_initialize_by(name: row_data["role_name"]&.strip)
+          role = Catalyst::Role.find_or_initialize_by(name: row_data["role_name"]&.strip)
 
           if role.new_record?
             role.default_redirect_path = row_data["default_redirect_path"]&.strip
@@ -70,7 +70,7 @@ class PermissionsImporter
           if row_data["ar_model_name"]&.strip.present? && row_data["action_name"]&.strip.present?
             scope_name = row_data["scope_name"]&.strip
             # Skip rows with "No Access" scope — means the permission should not be granted
-            next if scope_name.blank? || scope_name == CmAdmin::NO_ACCESS
+            next if scope_name.blank? || scope_name == Catalyst::NO_ACCESS
 
             role_permissions_map[role.name] ||= []
             role_permissions_map[role.name] << {
@@ -82,7 +82,7 @@ class PermissionsImporter
             }
           end
         rescue => e
-          CmAdmin.report_error(e, line_number: index + 2, identifier: row_data["role_name"] || "")
+          Catalyst.report_error(e, line_number: index + 2, identifier: row_data["role_name"] || "")
           @invalid_rows << InvalidRow.new(
             line_number: index + 2,
             identifier: row_data["role_name"] || "",
@@ -106,11 +106,11 @@ class PermissionsImporter
           end
 
           role_permissions_map.each do |role_name, permission_data_list|
-            role = CmRole.find_by!(name: role_name)
+            role = Catalyst::Role.find_by!(name: role_name)
 
             permission_data_list.each do |permission_data|
-              existing_permission = CmPermission.find_by(
-                cm_role_id: role.id,
+              existing_permission = Catalyst::Permission.find_by(
+                ct_role_id: role.id,
                 ar_model_name: permission_data[:ar_model_name],
                 action_name: permission_data[:action_name],
                 scope_name: permission_data[:scope_name]
@@ -118,8 +118,8 @@ class PermissionsImporter
 
               next if existing_permission
 
-              conflicting_permission = CmPermission.find_by(
-                cm_role_id: role.id,
+              conflicting_permission = Catalyst::Permission.find_by(
+                ct_role_id: role.id,
                 ar_model_name: permission_data[:ar_model_name],
                 action_name: permission_data[:action_name]
               )
@@ -129,8 +129,8 @@ class PermissionsImporter
                 next
               end
 
-              permission = CmPermission.new(
-                cm_role_id: role.id,
+              permission = Catalyst::Permission.new(
+                ct_role_id: role.id,
                 ar_model_name: permission_data[:ar_model_name],
                 action_name: permission_data[:action_name],
                 scope_name: permission_data[:scope_name]

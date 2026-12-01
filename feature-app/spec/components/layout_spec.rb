@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Component layout" do
-  root = CmAdmin::Engine.root.join("app/components/cm_admin")
+  root = Catalyst::Engine.root.join("app/components/catalyst")
 
   it "keeps each component in its own folder as component.rb" do
     misplaced = Dir[root.join("**/*.rb")].reject do |path|

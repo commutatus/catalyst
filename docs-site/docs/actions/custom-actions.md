@@ -17,7 +17,7 @@ sidebar_position: 1
 ## Quick example
 
 ```ruby
-cm_show page_title: :title do
+show page_title: :title do
   custom_action name: "approve", display_name: "Approve", route_type: "member", verb: "patch",
                 path: ":id/approve", display_type: :modal, display_if: lambda(&:draft?),
                 icon_name: "fa-regular fa-circle-check",
@@ -55,8 +55,8 @@ custom_action(name: nil, page_title: nil, page_description: nil, display_name: n
 | `success_message`     | Proc    | Lambda receiving the record; returns an alert Hash `{ header:, body:, icon: }`.                |
 | `error_message`       | Proc    | Lambda receiving the record and its errors; returns an alert Hash `{ header:, body:, icon: }`. |
 | `alert_type`          | Symbol  | Success alert style: `:flash` (default) or `:banner`.                                          |
-| `layout_type`         | String  | `cm_association_index` or `cm_association_show` for pages that list associated records.        |
-| `layout`              | String  | Layout used by `:page` actions. Defaults to `cm_admin`.                                        |
+| `layout_type`         | String  | `ct_association_index` or `ct_association_show` for pages that list associated records.        |
+| `layout`              | String  | Layout used by `:page` actions. Defaults to `catalyst`.                                        |
 | `partial`             | String  | Partial rendered by `:page` actions.                                                           |
 | `url_params`          | Hash    | Extra URL parameters added to the action link.                                                 |
 
@@ -73,7 +73,7 @@ end
 
 The block can read `params` and must return the affected record (or collection). The return value is used to render the response and to evaluate `success_message` / `error_message`. Returning a Hash or an Array renders it as JSON — that is how `display_type: :route` endpoints work.
 
-Declare the action inside `cm_index` for collection actions and inside `cm_show` for member actions. After adding one, enable its permission for each role in **Roles → Permissions**.
+Declare the action inside `index` for collection actions and inside `show` for member actions. After adding one, enable its permission for each role in **Roles → Permissions**.
 
 ## Display types
 
@@ -86,7 +86,7 @@ The `display_type` option controls how the action is presented:
 - **`:form_page`** — A full-page form. Requires a `form` block and an `on_submit` block.
 - **`:link`** — Renders a link to an external/related URL via `redirect_to`.
 - **`:icon_only`** — Renders only the icon with no label.
-- **`:route`** — No UI: exposes the block as an endpoint, for example to serve [select options](../fields/select-options.md).
+- **`:route`** — No UI: exposes the block as an endpoint; a Hash or Array return is rendered as JSON.
 
 ## Recipes
 
@@ -131,7 +131,7 @@ custom_action name: 'assign_user', display_name: 'Assign User', verb: 'post', ro
               path: ':id/assign_user',
               modal_configuration: { title: 'Select User', confirmation_text: 'Assign' } do
   form do
-    cm_section '' do
+    section '' do
       alert_box body: 'This will assign a new user to the demo form.', type: :info
       form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user, label: 'User'
     end
@@ -157,7 +157,7 @@ custom_action name: 'quick_edit', display_name: 'Quick Edit',
               icon_name: 'fa-regular fa-pen-to-square', path: ':id/quick_edit',
               display_type: :form_page do
   form do
-    cm_section '' do
+    section '' do
       form_field :name, input_type: :string, label: 'Form Name'
       form_field :status, input_type: :single_select,
                          helper_method: :select_options_for_demo_form_status, label: 'Status'
@@ -222,10 +222,10 @@ end
 
 ### Observing action outcomes
 
-Each time a custom or bulk action's block runs, cm-admin publishes an `action.cm_admin` event through `ActiveSupport::Notifications`. Subscribe to it to log or measure actions; the [spec helpers](../getting-started/testing.md) use it to tell whether an action succeeded.
+Each time a custom or bulk action's block runs, Catalyst publishes an `action.catalyst` event through `ActiveSupport::Notifications`. Subscribe to it to log or measure actions; the [spec helpers](../getting-started/testing.md) use it to tell whether an action succeeded.
 
 ```ruby
-ActiveSupport::Notifications.subscribe("action.cm_admin") do |*, payload|
+ActiveSupport::Notifications.subscribe("action.catalyst") do |*, payload|
   Rails.logger.info("#{payload[:model]}##{payload[:action]} failed for #{payload[:failed_ids]}") if payload[:failed_ids].any?
 end
 ```
