@@ -49,6 +49,8 @@
     overflow: visible;
 
     .index-table {
+      // A table grows to fit its longest unwrapped cell, which pushes the cards past the screen edge.
+      display: block;
       width: 100%;
       min-width: 0;
 
@@ -110,6 +112,8 @@
         .cell-content-wrapper {
           min-width: 0;
           text-align: end;
+          white-space: normal;
+          overflow-wrap: anywhere;
         }
 
         td.check-box-space {

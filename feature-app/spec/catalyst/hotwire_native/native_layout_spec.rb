@@ -34,6 +34,20 @@ RSpec.describe "Hotwire Native layout", type: :system do
       expect(positions.uniq).to eq(["static"])
     end
 
+    it "keeps a card inside the screen when a value is long" do
+      demo_form.update!(name: "Native Card Form #{"with a very long name " * 6}")
+      visit "/cm_admin/demo_forms"
+
+      expect(evaluate_script("document.querySelector('tr#row-#{demo_form.id}').getBoundingClientRect().right <= window.innerWidth")).to be(true)
+    end
+
+    it "leaves no empty item in the header's actions menu" do
+      visit "/cm_admin/demo_forms"
+
+      expect(page).to have_css(".custom-action-dropdown .menu li", visible: :all)
+      expect(evaluate_script("[...document.querySelectorAll('.custom-action-dropdown .menu li')].every(li => li.childElementCount > 0)")).to be(true)
+    end
+
     it "scrolls index and show pages as a whole page" do
       visit "/cm_admin/demo_forms"
       expect(evaluate_script("getComputedStyle(document.querySelector('#index_records')).overflowY")).to eq("visible")
