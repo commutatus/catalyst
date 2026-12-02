@@ -92,7 +92,7 @@ RSpec.describe Catalyst::Mcp::Tools::Models::CreateTool do
       allow(Rails.application).to receive(:credentials).and_return({be_url: "https://be.example.com"})
       _, data = call_tool("name" => "MCP Form", "age" => 30, "user_id" => user.id)
 
-      expect(data["record_url"]).to eq("https://be.example.com/cm_admin/demo_forms/#{data["id"]}")
+      expect(data["record_url"]).to eq("https://be.example.com/catalyst/demo_forms/#{data["id"]}")
     end
 
     it "ignores attributes that are not form fields" do

@@ -5,7 +5,7 @@ RSpec.describe "MCP OAuth", type: :request do
   include ActiveSupport::Testing::TimeHelpers
 
   let(:base_url) { "http://www.example.com" }
-  let(:issuer) { "#{base_url}/cm_admin" }
+  let(:issuer) { "#{base_url}/catalyst" }
   let(:resource) { "#{issuer}/mcp" }
   let(:redirect_uri) { "https://claude.ai/api/mcp/auth_callback" }
   let(:user) { FactoryBot.create(:admin_user) }
@@ -21,7 +21,7 @@ RSpec.describe "MCP OAuth", type: :request do
   let(:mcp_headers) { {"Content-Type" => "application/json", "Accept" => "application/json, text/event-stream"} }
 
   def mcp_request(token)
-    post "/cm_admin/mcp", params: {jsonrpc: "2.0", id: 1, method: "tools/list", params: {}}.to_json,
+    post "/catalyst/mcp", params: {jsonrpc: "2.0", id: 1, method: "tools/list", params: {}}.to_json,
       headers: mcp_headers.merge("Authorization" => "Bearer #{token}")
   end
 
@@ -31,12 +31,12 @@ RSpec.describe "MCP OAuth", type: :request do
 
   def authorize_and_get_code
     sign_in user
-    post "/cm_admin/oauth/authorize", params: authorize_params.merge(decision: "approve")
+    post "/catalyst/oauth/authorize", params: authorize_params.merge(decision: "approve")
     redirect_params.fetch("code")
   end
 
   def exchange_code(code, **overrides)
-    post "/cm_admin/oauth/token", params: {
+    post "/catalyst/oauth/token", params: {
       grant_type: "authorization_code", code:, redirect_uri:, client_id: client.client_id,
       code_verifier:, resource:
     }.merge(overrides)
@@ -44,7 +44,7 @@ RSpec.describe "MCP OAuth", type: :request do
 
   describe "discovery" do
     it "challenges unauthenticated MCP requests with the protected resource metadata URL" do
-      post "/cm_admin/mcp", params: {}.to_json, headers: mcp_headers
+      post "/catalyst/mcp", params: {}.to_json, headers: mcp_headers
 
       expect(response).to have_http_status(:unauthorized)
       expect(response.headers["WWW-Authenticate"])
@@ -58,7 +58,7 @@ RSpec.describe "MCP OAuth", type: :request do
     end
 
     it "serves protected resource metadata under the engine and at the host root" do
-      ["/cm_admin/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/cm_admin/mcp"].each do |path|
+      ["/catalyst/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/catalyst/mcp"].each do |path|
         get path
 
         expect(response.parsed_body).to include("resource" => resource, "authorization_servers" => [issuer])
@@ -66,7 +66,7 @@ RSpec.describe "MCP OAuth", type: :request do
     end
 
     it "serves authorization server metadata under the engine and at the RFC 8414 root path" do
-      ["/cm_admin/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/cm_admin"].each do |path|
+      ["/catalyst/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/catalyst"].each do |path|
         get path
 
         expect(response.parsed_body).to include(
@@ -88,7 +88,7 @@ RSpec.describe "MCP OAuth", type: :request do
 
   describe "dynamic client registration" do
     it "registers a public client" do
-      post "/cm_admin/oauth/register", params: {client_name: "Claude", redirect_uris: [redirect_uri]}.to_json,
+      post "/catalyst/oauth/register", params: {client_name: "Claude", redirect_uris: [redirect_uri]}.to_json,
         headers: {"Content-Type" => "application/json"}
 
       expect(response).to have_http_status(:created)
@@ -98,7 +98,7 @@ RSpec.describe "MCP OAuth", type: :request do
     end
 
     it "rejects non-https, non-loopback redirect URIs" do
-      post "/cm_admin/oauth/register", params: {redirect_uris: ["http://evil.example.com/cb"]}.to_json,
+      post "/catalyst/oauth/register", params: {redirect_uris: ["http://evil.example.com/cb"]}.to_json,
         headers: {"Content-Type" => "application/json"}
 
       expect(response).to have_http_status(:bad_request)
@@ -108,14 +108,14 @@ RSpec.describe "MCP OAuth", type: :request do
 
   describe "authorization" do
     it "sends signed-out users to sign in first" do
-      get "/cm_admin/oauth/authorize", params: authorize_params
+      get "/catalyst/oauth/authorize", params: authorize_params
 
       expect(response).to redirect_to("/users/sign_in")
     end
 
     it "shows the consent screen to a signed-in user" do
       sign_in user
-      get "/cm_admin/oauth/authorize", params: authorize_params
+      get "/catalyst/oauth/authorize", params: authorize_params
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Allow access?", "Claude", "claude.ai")
@@ -123,7 +123,7 @@ RSpec.describe "MCP OAuth", type: :request do
 
     it "shows an error page instead of redirecting when the redirect URI is not registered" do
       sign_in user
-      get "/cm_admin/oauth/authorize", params: authorize_params.merge(redirect_uri: "https://evil.example.com/cb")
+      get "/catalyst/oauth/authorize", params: authorize_params.merge(redirect_uri: "https://evil.example.com/cb")
 
       expect(response).to have_http_status(:bad_request)
       expect(response.body).to include("redirect_uri is not registered")
@@ -131,7 +131,7 @@ RSpec.describe "MCP OAuth", type: :request do
 
     it "redirects errors back to the client when the redirect URI is trusted" do
       sign_in user
-      get "/cm_admin/oauth/authorize", params: authorize_params.except(:code_challenge)
+      get "/catalyst/oauth/authorize", params: authorize_params.except(:code_challenge)
 
       expect(response.location).to start_with(redirect_uri)
       expect(redirect_params).to include("error" => "invalid_request", "state" => "xyz")
@@ -139,7 +139,7 @@ RSpec.describe "MCP OAuth", type: :request do
 
     it "rejects a resource other than this MCP server" do
       sign_in user
-      get "/cm_admin/oauth/authorize", params: authorize_params.merge(resource: "https://other.example.com/mcp")
+      get "/catalyst/oauth/authorize", params: authorize_params.merge(resource: "https://other.example.com/mcp")
 
       expect(redirect_params["error"]).to eq("invalid_target")
     end
@@ -149,7 +149,7 @@ RSpec.describe "MCP OAuth", type: :request do
       ActionController::Base.allow_forgery_protection = true
       sign_in user
 
-      post "/cm_admin/oauth/authorize", params: authorize_params.merge(decision: "approve")
+      post "/catalyst/oauth/authorize", params: authorize_params.merge(decision: "approve")
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(Catalyst::OauthGrant.count).to eq(0)
@@ -159,7 +159,7 @@ RSpec.describe "MCP OAuth", type: :request do
 
     it "returns access_denied when the user denies" do
       sign_in user
-      post "/cm_admin/oauth/authorize", params: authorize_params.merge(decision: "deny")
+      post "/catalyst/oauth/authorize", params: authorize_params.merge(decision: "deny")
 
       expect(redirect_params).to include("error" => "access_denied", "state" => "xyz")
     end
@@ -167,7 +167,7 @@ RSpec.describe "MCP OAuth", type: :request do
     it "accepts a loopback redirect on any port for a client registered without one" do
       client.update!(redirect_uris: ["http://localhost/callback"])
       sign_in user
-      post "/cm_admin/oauth/authorize",
+      post "/catalyst/oauth/authorize",
         params: authorize_params.merge(redirect_uri: "http://localhost:51234/callback", decision: "approve")
 
       expect(response.location).to start_with("http://localhost:51234/callback?code=")
@@ -218,7 +218,7 @@ RSpec.describe "MCP OAuth", type: :request do
     end
 
     it "rejects an unsupported grant type" do
-      post "/cm_admin/oauth/token", params: {grant_type: "client_credentials"}
+      post "/catalyst/oauth/token", params: {grant_type: "client_credentials"}
 
       expect(response.parsed_body["error"]).to eq("unsupported_grant_type")
     end
@@ -226,7 +226,7 @@ RSpec.describe "MCP OAuth", type: :request do
 
   describe "refresh" do
     def refresh(refresh_token)
-      post "/cm_admin/oauth/token",
+      post "/catalyst/oauth/token",
         params: {grant_type: "refresh_token", refresh_token:, client_id: client.client_id}
     end
 
@@ -273,7 +273,7 @@ RSpec.describe "MCP OAuth", type: :request do
     exchange_code(authorize_and_get_code)
     access_token = response.parsed_body["access_token"]
 
-    post "/cm_admin/oauth/revoke", params: {token: access_token, client_id: client.client_id}
+    post "/catalyst/oauth/revoke", params: {token: access_token, client_id: client.client_id}
 
     expect(response).to have_http_status(:ok)
     mcp_request(access_token)
@@ -301,7 +301,7 @@ RSpec.describe "MCP OAuth", type: :request do
       refresh_token = response.parsed_body["refresh_token"]
       lock_user
 
-      post "/cm_admin/oauth/token",
+      post "/catalyst/oauth/token",
         params: {grant_type: "refresh_token", refresh_token:, client_id: client.client_id}
 
       expect(response.parsed_body["error"]).to eq("invalid_grant")

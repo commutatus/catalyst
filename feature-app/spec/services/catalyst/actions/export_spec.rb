@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Catalyst::Actions::Export do
   let(:controller) { Catalyst::ExportsController.new }
   let(:user) { FactoryBot.create(:user) }
-  let(:params) { ActionController::Parameters.new(class_name: "DemoForm", url: "/cm_admin/demo_forms") }
+  let(:params) { ActionController::Parameters.new(class_name: "DemoForm", url: "/catalyst/demo_forms") }
 
   def request_with_referer(referer)
     ActionDispatch::TestRequest.create.tap do |request|
@@ -13,7 +13,7 @@ RSpec.describe Catalyst::Actions::Export do
 
   before do
     Current.user = user
-    allow(controller).to receive(:request).and_return(request_with_referer("/cm_admin/demo_forms"))
+    allow(controller).to receive(:request).and_return(request_with_referer("/catalyst/demo_forms"))
   end
 
   after { Current.reset }
@@ -26,7 +26,7 @@ RSpec.describe Catalyst::Actions::Export do
     result = call
     html = result.formats[:html].call
 
-    expect(html[:redirect_to]).to eq("/cm_admin/demo_forms")
+    expect(html[:redirect_to]).to eq("/catalyst/demo_forms")
     banner = html[:banners][:custom_action_success]
     expect(banner[:header]).to eq("Export Queued")
     expect(banner[:body]).to include("View the File Export record")

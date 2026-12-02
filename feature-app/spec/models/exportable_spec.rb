@@ -37,7 +37,7 @@ RSpec.describe Exportable do
     end
 
     it "uses the exported record's model route" do
-      path = "/cm_admin/job_applications/#{job_application.to_param}"
+      path = "/catalyst/job_applications/#{job_application.to_param}"
       expect(Catalyst::RouteHelper).to receive(:ct_path)
         .with(:show, job_application_model, job_application.to_param)
         .and_return(path)

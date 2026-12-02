@@ -21,13 +21,13 @@ RSpec.describe "Estimated count on index pages", type: :system do
     end
 
     it "shows the estimate with a + suffix in the table total" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css(".table-total-count", text: "60,000+ demo forms found")
     end
 
     it "shows the estimate with a + suffix in the pagination bar" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css(".count-text", text: "out of 60,000+")
     end
@@ -39,7 +39,7 @@ RSpec.describe "Estimated count on index pages", type: :system do
     end
 
     it "shows the exact count without a + suffix" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css(".table-total-count", text: "3 demo forms found")
       expect(page).to have_no_css(".table-total-count", text: "+")
@@ -54,7 +54,7 @@ RSpec.describe "Estimated count on index pages", type: :system do
     end
 
     it "falls back to the exact count" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css(".table-total-count", text: "3 demo forms found")
       expect(page).to have_no_css(".table-total-count", text: "+")
@@ -69,7 +69,7 @@ RSpec.describe "Estimated count on index pages", type: :system do
     it "never asks for an estimate and shows the exact count" do
       expect_any_instance_of(ActiveRecord::Relation).not_to receive(:fast_count)
 
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css(".table-total-count", text: "3 demo forms found")
     end

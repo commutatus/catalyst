@@ -16,7 +16,7 @@ RSpec.describe "Catalyst form helpers", type: :request do
       result = catalyst_create(LeaveType, name: "Sabbatical", annual_quota: 3, apply_before_days: 1)
 
       expect(request.method).to eq("POST")
-      expect(request.path).to eq("/cm_admin/leave_types")
+      expect(request.path).to eq("/catalyst/leave_types")
       expect(request.request_parameters).to eq("leave_type" => {"name" => "Sabbatical", "annual_quota" => "3", "apply_before_days" => "1"})
       expect(result.record).to have_attributes(name: "Sabbatical", annual_quota: 3)
       expect(result).to create_record(LeaveType).with(name: "Sabbatical", annual_quota: 3)
@@ -86,7 +86,7 @@ RSpec.describe "Catalyst form helpers", type: :request do
       result = catalyst_update(leave_type, name: "Earned", annual_quota: 12)
 
       expect(request.method).to eq("PATCH")
-      expect(request.path).to eq("/cm_admin/leave_types/#{leave_type.id}")
+      expect(request.path).to eq("/catalyst/leave_types/#{leave_type.id}")
       expect(result).to succeed
       expect(result.record).to have_attributes(id: leave_type.id, name: "Earned", annual_quota: 12)
     end
@@ -184,14 +184,14 @@ RSpec.describe "Catalyst form helpers", type: :request do
     it "opens the new form of a model" do
       form = catalyst_form(LeaveType, :new)
 
-      expect(request.path).to eq("/cm_admin/leave_types/new")
+      expect(request.path).to eq("/catalyst/leave_types/new")
       expect(form).to have_form_field(:name).and have_form_field(:expiry_days)
     end
 
     it "opens the edit form of a record" do
       form = catalyst_form(leave_type)
 
-      expect(request.path).to eq("/cm_admin/leave_types/#{leave_type.id}/edit")
+      expect(request.path).to eq("/catalyst/leave_types/#{leave_type.id}/edit")
       expect(form).to have_form_field(:name)
     end
 

@@ -12,7 +12,7 @@ RSpec.describe Catalyst::Mcp::Instrumentation, type: :request do
   end
 
   def mcp_request(method, params = {})
-    post "/cm_admin/mcp", params: {jsonrpc: "2.0", id: 1, method:, params:}.to_json, headers:
+    post "/catalyst/mcp", params: {jsonrpc: "2.0", id: 1, method:, params:}.to_json, headers:
   end
 
   it "routes MCP requests through Catalyst::McpController" do

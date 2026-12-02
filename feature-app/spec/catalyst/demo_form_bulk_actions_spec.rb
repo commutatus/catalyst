@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "DemoForm bulk actions", type: :request do
   let(:user) { catalyst_sign_in }
-  let(:turbo_stream) { {"Accept" => "text/vnd.turbo-stream.html", "Referer" => "/cm_admin/demo_forms"} }
+  let(:turbo_stream) { {"Accept" => "text/vnd.turbo-stream.html", "Referer" => "/catalyst/demo_forms"} }
   let!(:draft_form) { FactoryBot.create(:demo_form, :draft, user:) }
   let!(:rejected_form) { FactoryBot.create(:demo_form, status: :rejected, user:) }
   let(:rejection) { "#{rejected_form.id} - Status can publish only from draft status" }
@@ -23,7 +23,7 @@ RSpec.describe "DemoForm bulk actions", type: :request do
       it "redirects turbo stream requests with see other" do
         post_bulk(:bulk_approve, [draft_form])
 
-        expect(response).to redirect_to("/cm_admin/demo_forms?selected_ids=#{draft_form.id}")
+        expect(response).to redirect_to("/catalyst/demo_forms?selected_ids=#{draft_form.id}")
         expect(response).to have_http_status(:see_other)
       end
     end
@@ -59,9 +59,9 @@ RSpec.describe "DemoForm bulk actions", type: :request do
       end
 
       it "redirects HTML requests with both alerts" do
-        post_bulk(:bulk_approve, [draft_form, rejected_form], headers: {"Referer" => "/cm_admin/demo_forms"})
+        post_bulk(:bulk_approve, [draft_form, rejected_form], headers: {"Referer" => "/catalyst/demo_forms"})
 
-        expect(response).to redirect_to("/cm_admin/demo_forms?selected_ids=#{rejected_form.id}")
+        expect(response).to redirect_to("/catalyst/demo_forms?selected_ids=#{rejected_form.id}")
         expect(flash["custom_action_success"]).to include("1 rows were processed successfully")
         expect(flash["custom_action_error"]).to include(rejection)
       end

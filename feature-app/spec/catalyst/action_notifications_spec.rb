@@ -60,9 +60,9 @@ RSpec.describe "action.catalyst notifications", type: :request do
     end
 
     it "leaves the response as it was" do
-      patch catalyst_path(DemoForm, :approve, draft_form), headers: {"Referer" => "/cm_admin/demo_forms"}
+      patch catalyst_path(DemoForm, :approve, draft_form), headers: {"Referer" => "/catalyst/demo_forms"}
 
-      expect(response).to redirect_to("/cm_admin/demo_forms#row-#{draft_form.id}")
+      expect(response).to redirect_to("/catalyst/demo_forms#row-#{draft_form.id}")
       expect(flash[:success]).to include("Approve was successful")
     end
   end
@@ -70,7 +70,7 @@ RSpec.describe "action.catalyst notifications", type: :request do
   describe "bulk actions" do
     def run_bulk(action, records, **params)
       post catalyst_path(DemoForm, action), params: {selected_ids: records.map(&:id).join(","), **params},
-        headers: {"Referer" => "/cm_admin/demo_forms"}
+        headers: {"Referer" => "/catalyst/demo_forms"}
     end
 
     it "reports each record that succeeded and each that failed, with its message" do
@@ -105,7 +105,7 @@ RSpec.describe "action.catalyst notifications", type: :request do
     it "leaves the response as it was" do
       run_bulk(:bulk_status_update, [draft_form, rejected_form], demo_form: {status: "published"})
 
-      expect(response).to redirect_to("/cm_admin/demo_forms?selected_ids=#{rejected_form.id}")
+      expect(response).to redirect_to("/catalyst/demo_forms?selected_ids=#{rejected_form.id}")
       expect(flash.keys).to include("custom_action_success", "custom_action_error")
     end
   end

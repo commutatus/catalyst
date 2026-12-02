@@ -15,21 +15,21 @@ RSpec.describe "Row Actions - Lazy Load", type: :system do
 
   context "page load without dropdown interaction" do
     it "does not render action items inline for row action dropdowns" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       menu = find(".table-action-dropdown", match: :first, visible: false)
       expect(menu).not_to have_selector(".popup-option", visible: false)
     end
 
     it "renders a loading skeleton in the dropdown" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       menu = find(".table-action-dropdown", match: :first, visible: false)
       expect(menu).to have_selector(".lazy-row-actions-loading", visible: false)
     end
 
     it "has the row actions URL data attribute" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       dropdown = find('[data-controller="row-actions"]', match: :first, visible: false)
       expect(dropdown["data-row-actions-url-value"]).to be_present
@@ -38,11 +38,11 @@ RSpec.describe "Row Actions - Lazy Load", type: :system do
 
   context "row_actions endpoint" do
     it "returns permitted action items as HTML" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       page.execute_script("window._rowActionsResponse = null;")
       page.execute_script(<<~JS)
-        fetch('/cm_admin/demo_forms/#{draft_form.id}/row_actions')
+        fetch('/catalyst/demo_forms/#{draft_form.id}/row_actions')
           .then(r => r.text())
           .then(html => { window._rowActionsResponse = html; });
       JS
@@ -57,11 +57,11 @@ RSpec.describe "Row Actions - Lazy Load", type: :system do
     end
 
     it "returns 404 for a missing record" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       page.execute_script("window._rowActionsStatus = null;")
       page.execute_script(<<~JS)
-        fetch('/cm_admin/demo_forms/999999/row_actions')
+        fetch('/catalyst/demo_forms/999999/row_actions')
           .then(r => { window._rowActionsStatus = r.status; });
       JS
 
@@ -76,7 +76,7 @@ RSpec.describe "Row Actions - Lazy Load", type: :system do
 
   context "dropdown interaction" do
     it "loads action items when the dropdown is opened" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       menu = find(".table-action-dropdown", match: :first, visible: false)
       expect(menu).not_to have_selector(".popup-option", visible: false)
@@ -99,7 +99,7 @@ RSpec.describe "Row Actions - Lazy Load", type: :system do
       viewer_user = FactoryBot.create(:user, ct_role: viewer_role)
 
       login_as(viewer_user)
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       row = all("tbody tr").first
       row.hover

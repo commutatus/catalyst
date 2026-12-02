@@ -6,7 +6,7 @@ FactoryBot.define do
     association :exported_by, factory: :admin_user
     expires_at { 1.day.from_now }
     params { {} }
-    url { "/cm_admin/demo_forms" }
+    url { "/catalyst/demo_forms" }
     export_type { :default_export }
 
     trait :in_progress do

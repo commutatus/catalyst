@@ -33,7 +33,7 @@ RSpec.describe "Sort - UI", type: :system do
 
     context "sort UI elements" do
       it "displays ascending and descending direction options" do
-        visit "/cm_admin/users"
+        visit "/catalyst/users"
 
         find("button.sort-button").click
 
@@ -44,7 +44,7 @@ RSpec.describe "Sort - UI", type: :system do
       end
 
       it "displays the reset sort button inside the dropdown" do
-        visit "/cm_admin/users"
+        visit "/catalyst/users"
 
         find("button.sort-button").click
 
@@ -52,7 +52,7 @@ RSpec.describe "Sort - UI", type: :system do
       end
 
       it "lists configured sort columns as select options" do
-        visit "/cm_admin/users"
+        visit "/catalyst/users"
 
         find("button.sort-button").click
 
@@ -71,7 +71,7 @@ RSpec.describe "Sort - UI", type: :system do
       end
 
       it "shows the default sort column label on the sort button" do
-        visit "/cm_admin/users"
+        visit "/catalyst/users"
 
         expect(page).to have_css(".sort-column-label", text: "Created At")
       end
@@ -79,7 +79,7 @@ RSpec.describe "Sort - UI", type: :system do
 
     context "sort UI state reflects URL params" do
       it "pre-selects the sort column from URL params" do
-        visit "/cm_admin/users?sort[updated_at][dir]=asc"
+        visit "/catalyst/users?sort[updated_at][dir]=asc"
 
         find("button.sort-button").click
 
@@ -87,7 +87,7 @@ RSpec.describe "Sort - UI", type: :system do
       end
 
       it "pre-selects the ascending direction when the sort direction is asc" do
-        visit "/cm_admin/users?sort[created_at][dir]=asc"
+        visit "/catalyst/users?sort[created_at][dir]=asc"
 
         find("button.sort-button").click
 
@@ -95,7 +95,7 @@ RSpec.describe "Sort - UI", type: :system do
       end
 
       it "pre-selects the descending direction when the sort direction is desc" do
-        visit "/cm_admin/users?sort[created_at][dir]=desc"
+        visit "/catalyst/users?sort[created_at][dir]=desc"
 
         find("button.sort-button").click
 
@@ -103,7 +103,7 @@ RSpec.describe "Sort - UI", type: :system do
       end
 
       it "reflects the sort column in the sort button label via URL params" do
-        visit "/cm_admin/users?sort[updated_at][dir]=asc"
+        visit "/catalyst/users?sort[updated_at][dir]=asc"
 
         expect(page).to have_css(".sort-column-label", text: "Last Updated At")
       end
@@ -111,7 +111,7 @@ RSpec.describe "Sort - UI", type: :system do
 
     context "sort JS interactions" do
       it "reorders records when sort column is changed via dropdown" do
-        visit "/cm_admin/users"
+        visit "/catalyst/users"
 
         expect(page).to have_content(user_new.full_name)
 
@@ -122,7 +122,7 @@ RSpec.describe "Sort - UI", type: :system do
       end
 
       it "reorders records when sort direction is changed" do
-        visit "/cm_admin/users?sort[created_at][dir]=desc"
+        visit "/catalyst/users?sort[created_at][dir]=desc"
 
         expect(first_row).to have_text(user.full_name)
 
@@ -134,7 +134,7 @@ RSpec.describe "Sort - UI", type: :system do
       end
 
       it "removes applied sorts from the URL and reapplies the default sort on reset" do
-        visit "/cm_admin/users"
+        visit "/catalyst/users"
 
         find("button.sort-button").click
         select_combobox_option "Last Updated At", "input[name='sort_column']"
@@ -150,7 +150,7 @@ RSpec.describe "Sort - UI", type: :system do
       end
 
       it "maintains sort when search is applied via JS" do
-        visit "/cm_admin/users?sort[created_at][dir]=asc"
+        visit "/catalyst/users?sort[created_at][dir]=asc"
 
         expect(first_row).to have_text(user_old.full_name)
 
@@ -174,7 +174,7 @@ RSpec.describe "Sort - UI", type: :system do
 
     context "sort UI elements" do
       it "displays sort columns configured at model level" do
-        visit "/cm_admin/constants"
+        visit "/catalyst/constants"
 
         find("button.sort-button").click
 
@@ -187,7 +187,7 @@ RSpec.describe "Sort - UI", type: :system do
 
     context "sort JS interactions" do
       it "reorders records when sort column is changed via dropdown" do
-        visit "/cm_admin/constants"
+        visit "/catalyst/constants"
 
         expect(page).to have_content(const_c.name)
 
@@ -215,7 +215,7 @@ RSpec.describe "Sort - UI", type: :system do
 
     context "sort UI elements for default sort columns" do
       it "displays sort dropdown with auto-generated columns" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         find("button.sort-button").click
 
@@ -228,7 +228,7 @@ RSpec.describe "Sort - UI", type: :system do
 
     context "sort JS interactions" do
       it "reorders records when sort column is changed via dropdown" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         expect(page).to have_content(form_new.name)
 
@@ -239,7 +239,7 @@ RSpec.describe "Sort - UI", type: :system do
       end
 
       it "reorders records when sort direction is toggled" do
-        visit "/cm_admin/demo_forms?sort[created_at][dir]=desc"
+        visit "/catalyst/demo_forms?sort[created_at][dir]=desc"
 
         expect(first_row).to have_text(form_new.name)
 
@@ -250,7 +250,7 @@ RSpec.describe "Sort - UI", type: :system do
       end
 
       it "maintains sort when search is applied via JS" do
-        visit "/cm_admin/demo_forms?sort[created_at][dir]=asc"
+        visit "/catalyst/demo_forms?sort[created_at][dir]=asc"
 
         expect(first_row).to have_text(form_old.name)
 
@@ -283,7 +283,7 @@ RSpec.describe "Sort - UI", type: :system do
 
     context "sort_with UI elements" do
       it "displays custom sort columns in dropdown" do
-        visit "/cm_admin/user_forms"
+        visit "/catalyst/user_forms"
 
         find("button.sort-button").click
 
@@ -300,7 +300,7 @@ RSpec.describe "Sort - UI", type: :system do
 
     context "sort_with JS interactions" do
       it "reorders records when custom sort column is selected" do
-        visit "/cm_admin/user_forms"
+        visit "/catalyst/user_forms"
 
         expect(page).to have_content(form_with_high_age.name)
 
@@ -311,7 +311,7 @@ RSpec.describe "Sort - UI", type: :system do
       end
 
       it "keeps selected columns unique and restores a removed column" do
-        visit "/cm_admin/user_forms"
+        visit "/catalyst/user_forms"
 
         find("button.sort-button").click
         click_button "Add Sort"
@@ -335,7 +335,7 @@ RSpec.describe "Sort - UI", type: :system do
         form_z = FactoryBot.create(:user_form, name: "zebra Form", user: user, age: 30)
         form_a = FactoryBot.create(:user_form, name: "apple Form", user: user, age: 35)
 
-        visit "/cm_admin/user_forms"
+        visit "/catalyst/user_forms"
 
         find("button.sort-button").click
         select_combobox_option "Name", "input[name='sort_column']"
@@ -345,7 +345,7 @@ RSpec.describe "Sort - UI", type: :system do
       end
 
       it "reorders records when status custom sort is applied" do
-        visit "/cm_admin/user_forms"
+        visit "/catalyst/user_forms"
 
         find("button.sort-button").click
         select_combobox_option "Status", "input[name='sort_column']"
@@ -363,7 +363,7 @@ RSpec.describe "Sort - UI", type: :system do
 
     context "sort_with UI state reflects URL params" do
       it "pre-selects custom sort column from URL params" do
-        visit "/cm_admin/user_forms?sort[age][dir]=asc"
+        visit "/catalyst/user_forms?sort[age][dir]=asc"
 
         find("button.sort-button").click
 
@@ -371,7 +371,7 @@ RSpec.describe "Sort - UI", type: :system do
       end
 
       it "reflects custom sort column in sort button label" do
-        visit "/cm_admin/user_forms?sort[name][dir]=asc"
+        visit "/catalyst/user_forms?sort[name][dir]=asc"
 
         expect(page).to have_css(".sort-column-label", text: "Name")
       end

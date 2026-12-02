@@ -26,14 +26,14 @@ RSpec.describe "Filters - UI (active_by_default)", type: :system do
 
     context "search filter (active_by_default)" do
       it "pre-populates search input with default value on page load" do
-        visit "/cm_admin/demo_form_defaults"
+        visit "/catalyst/demo_form_defaults"
 
         search_input = find('[data-filter-target="searchInput"]')
         expect(search_input.value).to eq("Alpha")
       end
 
       it "shows only matching records on initial load" do
-        visit "/cm_admin/demo_form_defaults"
+        visit "/catalyst/demo_form_defaults"
 
         expect(page).to have_content("Alpha Record")
         expect(page).not_to have_content("Beta Record")
@@ -43,7 +43,7 @@ RSpec.describe "Filters - UI (active_by_default)", type: :system do
 
     context "multi_select filter (active_by_default)" do
       it "shows only default-selected status records on initial load" do
-        visit "/cm_admin/demo_form_defaults"
+        visit "/catalyst/demo_form_defaults"
 
         expect(page).to have_content("Alpha Record")
         expect(page).not_to have_content("Beta Record")
@@ -51,7 +51,7 @@ RSpec.describe "Filters - UI (active_by_default)", type: :system do
       end
 
       it "displays filter chip for default multi_select on page load" do
-        visit "/cm_admin/demo_form_defaults"
+        visit "/catalyst/demo_form_defaults"
 
         expect(page).to have_css(".filter-chip")
         expect(page).to have_content("Status")
@@ -60,14 +60,14 @@ RSpec.describe "Filters - UI (active_by_default)", type: :system do
 
     context "single_select filter (active_by_default)" do
       it "shows only active records matching the default is_active on initial load" do
-        visit "/cm_admin/demo_form_defaults"
+        visit "/catalyst/demo_form_defaults"
 
         expect(page).to have_content("Alpha Record")
         expect(page).not_to have_content("Beta Record")
       end
 
       it "displays filter chip for default single_select on page load" do
-        visit "/cm_admin/demo_form_defaults"
+        visit "/catalyst/demo_form_defaults"
 
         expect(page).to have_css(".filter-chip")
         expect(page).to have_content("Is Active")
@@ -76,7 +76,7 @@ RSpec.describe "Filters - UI (active_by_default)", type: :system do
 
     context "range filter (active_by_default)" do
       it "shows only records within default age range on initial load" do
-        visit "/cm_admin/demo_form_defaults"
+        visit "/catalyst/demo_form_defaults"
 
         expect(page).to have_content("Alpha Record")
         expect(page).not_to have_content("Beta Record")
@@ -84,7 +84,7 @@ RSpec.describe "Filters - UI (active_by_default)", type: :system do
       end
 
       it "displays filter chip for default range on page load" do
-        visit "/cm_admin/demo_form_defaults"
+        visit "/catalyst/demo_form_defaults"
 
         expect(page).to have_css(".filter-chip")
         expect(page).to have_content("Age")
@@ -93,14 +93,14 @@ RSpec.describe "Filters - UI (active_by_default)", type: :system do
 
     context "date filter (active_by_default)" do
       it "shows only records within default date range on initial load" do
-        visit "/cm_admin/demo_form_defaults"
+        visit "/catalyst/demo_form_defaults"
 
         expect(page).to have_content("Alpha Record")
         expect(page).not_to have_content("Beta Record")
       end
 
       it "displays filter chip for default date on page load" do
-        visit "/cm_admin/demo_form_defaults"
+        visit "/catalyst/demo_form_defaults"
 
         expect(page).to have_css(".filter-chip")
         expect(page).to have_content("Created At")
@@ -124,14 +124,14 @@ RSpec.describe "Filters - UI (active_by_default)", type: :system do
 
     context "search filter (active_by_default + filter_with)" do
       it "pre-populates search input with default value using custom scope" do
-        visit "/cm_admin/demo_form_default_filter_withs"
+        visit "/catalyst/demo_form_default_filter_withs"
 
         search_input = find('[data-filter-target="searchInput"]')
         expect(search_input.value).to eq("Alpha")
       end
 
       it "shows only matching records via custom scope on initial load" do
-        visit "/cm_admin/demo_form_default_filter_withs"
+        visit "/catalyst/demo_form_default_filter_withs"
 
         expect(page).to have_content("Alpha Record")
         expect(page).not_to have_content("Beta Record")
@@ -141,7 +141,7 @@ RSpec.describe "Filters - UI (active_by_default)", type: :system do
 
     context "multi_select filter (active_by_default + filter_with)" do
       it "shows only default-selected status records via custom scope on initial load" do
-        visit "/cm_admin/demo_form_default_filter_withs"
+        visit "/catalyst/demo_form_default_filter_withs"
 
         expect(page).to have_content("Alpha Record")
         expect(page).not_to have_content("Beta Record")
@@ -149,7 +149,7 @@ RSpec.describe "Filters - UI (active_by_default)", type: :system do
       end
 
       it "displays filter chip for default multi_select on page load" do
-        visit "/cm_admin/demo_form_default_filter_withs"
+        visit "/catalyst/demo_form_default_filter_withs"
 
         expect(page).to have_css(".filter-chip")
         expect(page).to have_content("Status")
@@ -158,14 +158,14 @@ RSpec.describe "Filters - UI (active_by_default)", type: :system do
 
     context "single_select filter (active_by_default + filter_with)" do
       it "shows only active records matching default is_active via custom scope on initial load" do
-        visit "/cm_admin/demo_form_default_filter_withs"
+        visit "/catalyst/demo_form_default_filter_withs"
 
         expect(page).to have_content("Alpha Record")
         expect(page).not_to have_content("Beta Record")
       end
 
       it "displays filter chip for default single_select on page load" do
-        visit "/cm_admin/demo_form_default_filter_withs"
+        visit "/catalyst/demo_form_default_filter_withs"
 
         expect(page).to have_css(".filter-chip")
         expect(page).to have_content("Is Active")
@@ -174,7 +174,7 @@ RSpec.describe "Filters - UI (active_by_default)", type: :system do
 
     context "range filter (active_by_default + filter_with)" do
       it "shows only records within default age range via custom scope on initial load" do
-        visit "/cm_admin/demo_form_default_filter_withs"
+        visit "/catalyst/demo_form_default_filter_withs"
 
         expect(page).to have_content("Alpha Record")
         expect(page).not_to have_content("Beta Record")
@@ -182,7 +182,7 @@ RSpec.describe "Filters - UI (active_by_default)", type: :system do
       end
 
       it "displays filter chip for default range on page load" do
-        visit "/cm_admin/demo_form_default_filter_withs"
+        visit "/catalyst/demo_form_default_filter_withs"
 
         expect(page).to have_css(".filter-chip")
         expect(page).to have_content("Age")
@@ -191,14 +191,14 @@ RSpec.describe "Filters - UI (active_by_default)", type: :system do
 
     context "date filter (active_by_default + filter_with)" do
       it "shows only records within default date range via custom scope on initial load" do
-        visit "/cm_admin/demo_form_default_filter_withs"
+        visit "/catalyst/demo_form_default_filter_withs"
 
         expect(page).to have_content("Alpha Record")
         expect(page).not_to have_content("Beta Record")
       end
 
       it "displays filter chip for default date on page load" do
-        visit "/cm_admin/demo_form_default_filter_withs"
+        visit "/catalyst/demo_form_default_filter_withs"
 
         expect(page).to have_css(".filter-chip")
         expect(page).to have_content("Created At")

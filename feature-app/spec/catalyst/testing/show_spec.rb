@@ -14,7 +14,7 @@ RSpec.describe "catalyst_show", type: :request do
   it "opens the record's show page" do
     show = catalyst_show(leave_type)
 
-    expect(request.path).to eq("/cm_admin/leave_types/#{leave_type.id}")
+    expect(request.path).to eq("/catalyst/leave_types/#{leave_type.id}")
     expect(show.response).to have_http_status(:ok)
     expect(show.field_names).to include("name", "status", "annual_quota")
   end
@@ -32,7 +32,7 @@ RSpec.describe "catalyst_show", type: :request do
   it "opens a tab" do
     catalyst_show(user, tab: :user_tokens)
 
-    expect(request.path).to eq("/cm_admin/users/#{user.id}/user_tokens")
+    expect(request.path).to eq("/catalyst/users/#{user.id}/user_tokens")
   end
 
   it "opens the page as the user given in as:" do

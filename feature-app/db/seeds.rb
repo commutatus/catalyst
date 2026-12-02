@@ -22,10 +22,10 @@ models.each do |model|
 end
 
 employee_role = Catalyst::Role.find_or_create_by!(name: "Employee") do |role|
-  role.default_redirect_path = "/cm_admin/leave_requests"
+  role.default_redirect_path = "/catalyst/leave_requests"
 end
-employee_role.update!(default_redirect_path: "/cm_admin/leave_requests") unless
-  employee_role.default_redirect_path == "/cm_admin/leave_requests"
+employee_role.update!(default_redirect_path: "/catalyst/leave_requests") unless
+  employee_role.default_redirect_path == "/catalyst/leave_requests"
 employee_access = {
   "LeaveRequest" => {actions: %w[index show new cancel], scope: "user_only"},
   "LeaveType" => {actions: %w[index show], scope: "all"},

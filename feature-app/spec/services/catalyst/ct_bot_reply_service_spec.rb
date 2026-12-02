@@ -85,11 +85,11 @@ RSpec.describe Catalyst::CtBotReplyService do
   end
 
   it "renders reply links with target blank" do
-    llm_responses << assistant_message(content: "Record Url: [view](https://example.com/cm_admin/demo_forms/1).")
+    llm_responses << assistant_message(content: "Record Url: [view](https://example.com/catalyst/demo_forms/1).")
 
     reply = reply_to("Create a form")
 
-    expect(reply.content.to_s).to include('href="https://example.com/cm_admin/demo_forms/1"',
+    expect(reply.content.to_s).to include('href="https://example.com/catalyst/demo_forms/1"',
       'target="_blank"')
   end
 

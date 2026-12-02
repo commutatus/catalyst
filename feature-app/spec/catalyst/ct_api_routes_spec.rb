@@ -12,7 +12,7 @@ RSpec.describe "ct API routes", type: :request do
   end
 
   it "routes support ticket updates to the engine controller" do
-    post "/cm_admin/ct_api/ct_support_tickets/999999/update_ticket", params: {platform_status: "in_progress"}
+    post "/catalyst/ct_api/ct_support_tickets/999999/update_ticket", params: {platform_status: "in_progress"}
 
     expect(response).to have_http_status(:not_found)
     expect(response.media_type).to eq("application/json")
@@ -20,7 +20,7 @@ RSpec.describe "ct API routes", type: :request do
   end
 
   it "renders an updated ticket through the Catalyst::Api blueprint" do
-    post "/cm_admin/ct_api/ct_support_tickets/#{ticket.id}/update_ticket", params: {platform_status: "in_progress"}
+    post "/catalyst/ct_api/ct_support_tickets/#{ticket.id}/update_ticket", params: {platform_status: "in_progress"}
 
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body.dig("data", "id")).to eq(ticket.id)
@@ -29,7 +29,7 @@ RSpec.describe "ct API routes", type: :request do
   end
 
   it "renders a synced comment through the Catalyst::Api blueprint" do
-    post "/cm_admin/ct_api/ct_support_tickets/#{ticket.id}/sync_comment", params: {
+    post "/catalyst/ct_api/ct_support_tickets/#{ticket.id}/sync_comment", params: {
       content: "Hello from bridge",
       created_by_name: "Bridge User",
       created_by_email: "bridge@example.com",
