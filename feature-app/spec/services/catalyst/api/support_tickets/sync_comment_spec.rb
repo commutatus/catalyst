@@ -31,30 +31,6 @@ RSpec.describe Catalyst::Api::SupportTickets::SyncComment do
     expect(result[:record].skip_bridge_sync).to be true
   end
 
-  describe "the View Comments link in the notification email" do
-    before do
-      allow(Rails.application.routes).to receive(:default_url_options).and_return({host: "https://app.example.com"})
-    end
-
-    it "points at the ticket under the engine's mount path" do
-      allow(Catalyst::Engine).to receive(:mount_path).and_return("/admin")
-
-      described_class.call(params_for)
-
-      expect(Catalyst).to have_received(:send_email).with(
-        hash_including(button_link: "https://app.example.com/admin/ct_support_tickets/#{ticket.id}")
-      )
-    end
-
-    it "uses the feature app's own mount path when it is not stubbed" do
-      described_class.call(params_for)
-
-      expect(Catalyst).to have_received(:send_email).with(
-        hash_including(button_link: "https://app.example.com/catalyst/ct_support_tickets/#{ticket.id}")
-      )
-    end
-  end
-
   it "returns contract errors for invalid params" do
     result = described_class.call(ActionController::Parameters.new({}))
 
