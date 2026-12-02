@@ -12,7 +12,7 @@ RSpec.describe "Hotwire Native layout", type: :system do
     before { driven_by :selenium_chrome_hotwire_native }
 
     it "hides the sidebar and the page title the native navigation bar already shows" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css("html[data-hotwire-native]", visible: :all)
       expect(page).to have_css(".ct-sidebar", visible: :hidden)
@@ -20,7 +20,7 @@ RSpec.describe "Hotwire Native layout", type: :system do
     end
 
     it "shows each record as a card with labelled values" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       card = find("tr#row-#{demo_form.id}")
       expect(card).to have_css("td[data-label='Name']", text: "Native Card Form")
@@ -28,7 +28,7 @@ RSpec.describe "Hotwire Native layout", type: :system do
     end
 
     it "doesn't pin any card cell, which would send taps on the record link to other cells" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       positions = evaluate_script("[...document.querySelectorAll('tr#row-#{demo_form.id} td:not(.row-action-cell)')].map(td => getComputedStyle(td).position)")
       expect(positions.uniq).to eq(["static"])
@@ -36,30 +36,30 @@ RSpec.describe "Hotwire Native layout", type: :system do
 
     it "keeps a card inside the screen when a value is long" do
       demo_form.update!(name: "Native Card Form #{"with a very long name " * 6}")
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(evaluate_script("document.querySelector('tr#row-#{demo_form.id}').getBoundingClientRect().right <= window.innerWidth")).to be(true)
     end
 
     it "leaves no empty item in the header's actions menu" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css(".custom-action-dropdown .menu li", visible: :all)
       expect(evaluate_script("[...document.querySelectorAll('.custom-action-dropdown .menu li')].every(li => li.childElementCount > 0)")).to be(true)
     end
 
     it "scrolls index and show pages as a whole page" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       expect(evaluate_script("getComputedStyle(document.querySelector('#index_records')).overflowY")).to eq("visible")
 
-      visit "/cm_admin/demo_forms/#{demo_form.id}"
+      visit "/catalyst/demo_forms/#{demo_form.id}"
       expect(evaluate_script("getComputedStyle(document.querySelector('.show-page')).overflowY")).to eq("visible")
     end
   end
 
   context "in a browser" do
     it "keeps the web layout" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_no_css("html[data-hotwire-native]", visible: :all)
       expect(page).to have_css(".ct-sidebar", visible: :visible)

@@ -9,4 +9,4 @@ CATALYST_BUNDLE_ID = com.commutatus.catalyst
 CATALYST_BASE_URL = http:/$()/localhost:3000
 
 // Where the host app mounts Catalyst::Engine.
-CATALYST_MOUNT_PATH = /cm_admin
+CATALYST_MOUNT_PATH = /catalyst

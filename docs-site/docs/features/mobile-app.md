@@ -16,7 +16,7 @@ The native shell apps aren't part of the gem. The Catalyst repository has iOS an
 
 ## Quick example
 
-```ruby title="config/initializers/cm_admin.rb"
+```ruby title="config/initializers/catalyst.rb"
 Catalyst.configure do |config|
   config.hotwire_native_enabled = true
 end
@@ -28,7 +28,7 @@ catalyst do
 end
 ```
 
-The app loads its configuration from `<catalyst_engine_mount_path>/hotwire_native/ios` or `.../android` (e.g. `/cm_admin/hotwire_native/ios` if you mount Catalyst at `/cm_admin`).
+The app loads its configuration from `<catalyst_engine_mount_path>/hotwire_native/ios` or `.../android` (e.g. `/catalyst/hotwire_native/ios` if you mount Catalyst at `/catalyst`).
 
 ## `mobile_tab` options
 
@@ -46,12 +46,12 @@ Each tab opens the model's index page.
 ```json
 {
   "settings": {
-    "tabs": [{ "title": "Demo Forms", "path": "/cm_admin/demo_forms", "icon": "doc.text" }]
+    "tabs": [{ "title": "Demo Forms", "path": "/catalyst/demo_forms", "icon": "doc.text" }]
   },
   "rules": [
     { "patterns": [".*"], "properties": { "context": "default", "pull_to_refresh_enabled": true } },
     {
-      "patterns": ["^/cm_admin/demo_forms/new$", "^/cm_admin/demo_forms/[^/]+/edit$"],
+      "patterns": ["^/catalyst/demo_forms/new$", "^/catalyst/demo_forms/[^/]+/edit$"],
       "properties": { "context": "modal", "pull_to_refresh_enabled": false }
     }
   ]

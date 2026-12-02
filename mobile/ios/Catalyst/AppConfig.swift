@@ -13,7 +13,7 @@ enum AppConfig {
     static var mountPath: String {
         let value = UserDefaults.standard.string(forKey: "CatalystMountPath")
             ?? Bundle.main.object(forInfoDictionaryKey: "CatalystMountPath") as? String
-        return value?.isEmpty == false ? value! : "/cm_admin"
+        return value?.isEmpty == false ? value! : "/catalyst"
     }
 
     /// Catalyst's Hotwire Native path configuration endpoint for iOS.
