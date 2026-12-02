@@ -4,8 +4,6 @@ import WebKit
 extension Notification.Name {
     /// Posted when a non-Turbo form submission leaves the sign-in pages, i.e. the user signed in.
     static let catalystDidSignIn = Notification.Name("catalystDidSignIn")
-    /// Posted when a non-Turbo form submission lands on a sign-in page: a step of signing in, or a sign-out.
-    static let catalystDidReachSignIn = Notification.Name("catalystDidReachSignIn")
 }
 
 /// Catalyst's sign-in forms are `data-turbo="false"`, so submitting one makes WKWebView load the next
@@ -16,6 +14,8 @@ struct FormSubmissionPolicyDecisionHandler: WebViewPolicyDecisionHandler {
     let name = "catalyst-form-submission"
 
     static let signInPaths = ["/users/sign_in", "/sign_in_with_credentials", "/users/password", "/validate_"]
+    /// Where Catalyst sends a visitor who isn't signed in.
+    static let signedOutPaths = ["/users/sign_in", "/sign_in_with_credentials"]
 
     func matches(navigationAction: WKNavigationAction, configuration: Navigator.Configuration) -> Bool {
         navigationAction.targetFrame?.isMainFrame == true &&
@@ -40,9 +40,9 @@ private final class LoadWatcher {
             if webView.isLoading { started = true; return }
             guard started, let path = webView.url?.path else { return }
             self?.observation = nil
-            let onSignInPage = FormSubmissionPolicyDecisionHandler.signInPaths.contains(where: { path.hasPrefix($0) })
-            let name: Notification.Name = onSignInPage ? .catalystDidReachSignIn : .catalystDidSignIn
-            DispatchQueue.main.async { NotificationCenter.default.post(name: name, object: nil) }
+            if !FormSubmissionPolicyDecisionHandler.signInPaths.contains(where: { path.hasPrefix($0) }) {
+                DispatchQueue.main.async { NotificationCenter.default.post(name: .catalystDidSignIn, object: nil) }
+            }
         }
     }
 }

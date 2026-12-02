@@ -20,8 +20,9 @@ See `docs-site/docs/features/mobile-app.md` for the server side.
 Signed out, the configuration has no tabs and the apps show a single screen that leads to sign-in. Once
 the user signs in, both apps fetch the configuration again and build that user's tabs. (Catalyst's
 sign-in forms aren't Turbo forms, so this also keeps the email and OTP screens off the back stack.)
-When a tab lands on a sign-in page (the user signed out from the More page), both apps fetch the
-configuration again, which drops that user's tabs.
+When a tab lands on a sign-in page (the user signed out from the More page, or the session expired),
+both apps fetch the configuration again, which drops that user's tabs. iOS watches each tab's web view
+URL for this; Android checks every completed visit.
 
 ## Run locally
 
