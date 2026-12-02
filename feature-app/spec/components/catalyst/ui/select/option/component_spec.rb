@@ -13,6 +13,12 @@ RSpec.describe Catalyst::UI::Select::Option::Component do
     expect(page).to have_css(".menu-item.selected")
   end
 
+  it "stringifies boolean values" do
+    render_inline(described_class.new(label: "No", value: false))
+
+    expect(page).to have_css("button.menu-item[data-bs-value='false']", text: "No")
+  end
+
   it "renders the check icon only for multiple selects" do
     render_inline(described_class.new(label: "Draft", value: "draft", multiple: true))
 

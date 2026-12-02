@@ -45,6 +45,24 @@ RSpec.describe Catalyst::UI::Select::Component do
     expect(page).to have_css(".menu-item[data-bs-value='and']", text: "And")
   end
 
+  it "stringifies boolean option values" do
+    render_inline(described_class.new(name: "active", value: false,
+      options: [["Yes", true], ["No", false]]))
+
+    expect(page).to have_css("input[type='hidden'][name='active'][value='false'][data-combobox-value]", visible: :all)
+    expect(page.find(".combobox-toggle")[:value]).to eq("false")
+    expect(page).to have_css(".menu-item[data-bs-value='true']", text: "Yes")
+    expect(page).to have_css(".menu-item.selected[data-bs-value='false']", text: "No")
+  end
+
+  it "stringifies boolean option values in multiple-select pills" do
+    render_inline(described_class.new(name: "active", value: [false], multiple: true,
+      options: [["Yes", true], ["No", false]]))
+
+    expect(page).to have_css("input[type='hidden'][name='active'][value='false'][data-combobox-value]", visible: :all)
+    expect(page).to have_css(".ct-combobox-pill[data-bs-value='false']", text: "No")
+  end
+
   it "renders per-option html attributes" do
     render_inline(described_class.new(name: "sort", value: "name",
       options: [["Name", "name", {data: {sort_datatype: "string"}}]]))
