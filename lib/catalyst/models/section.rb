@@ -1,6 +1,8 @@
 module Catalyst
   module Models
     class Section
+      include Utils::FieldDsl
+
       # Description
       # A section is like a container which holds a list of fields or form fields
       # These list of fields are iterated and displayed on show/new/edit page.
@@ -30,13 +32,7 @@ module Catalyst
       end
 
       def field(field_name, options = {})
-        options[:ar_model] = @ct_model&.ar_model unless options.key?(:ar_model)
-        if @current_nested_field
-          @current_nested_field.fields << Catalyst::Models::Field.new(field_name, options)
-        else
-          field_obj = Catalyst::Models::Field.new(field_name, options)
-          @section_fields << {type: :field, object: field_obj}
-        end
+        store_field(build_field(field_name, options))
       end
 
       def alert_box(options = {})
@@ -58,13 +54,7 @@ module Catalyst
       end
 
       def form_field(field_name, options = {}, _arg = nil)
-        options[:ar_model] = @ct_model&.ar_model unless options.key?(:ar_model)
-        if @current_nested_field
-          @current_nested_field.fields << Catalyst::Models::FormField.new(field_name, options[:input_type], options)
-        else
-          form_field_obj = Catalyst::Models::FormField.new(field_name, options[:input_type], options)
-          @section_fields << {type: :field, object: form_field_obj}
-        end
+        store_field(build_form_field(field_name, options))
       end
 
       def nested_form_field(field_name, options = {}, &)
@@ -92,6 +82,18 @@ module Catalyst
         @nested_sections ||= []
         @nested_sections << nested_section
         @section_fields << {type: :nested_section, object: nested_section}
+      end
+
+      private
+
+      # Nested fields collect on the nested field being defined; anything else goes
+      # straight into the section.
+      def store_field(object)
+        if @current_nested_field
+          @current_nested_field.fields << object
+        else
+          @section_fields << {type: :field, object: object}
+        end
       end
     end
   end

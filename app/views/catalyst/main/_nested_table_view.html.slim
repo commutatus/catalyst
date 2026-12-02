@@ -1,45 +1,8 @@
-.nested-form-table-wrapper
-  table.nested-form-table
-    thead
-      tr
-        - colspan_count = 0
-        - colspan_count += 1 if nested_table_field.is_positionable.call(form.object)
-        - colspan_count += 1 if nested_table_field.is_deletable.call(form.object)
-        - colspan_count += 1 if nested_table_field.is_clonable.call(form.object)
-
-        - if colspan_count.positive?
-          th data-behaviour='action-icons' data-action-title-pad="#{colspan_count}" colspan="#{colspan_count}"
-        
-        - if nested_table_field.show_serial_numbers.call(form.object)
-          th data-behaviour="action-icons"
-            | Sl No.
-
-        - nested_table_field.fields.each_with_index do |field, index|
-          - is_required = nested_field_presence_validated?(association, field)
-          - if index.zero?
-            - field.header_html_attrs ||= {}
-            - field.header_html_attrs['data-action-title-pad'] = colspan_count
-            - header_label = nested_table_field.label.to_s.presence || field.label.to_s.presence || field.field_name.to_s.titleize
-          - else
-            - header_label = I18n.t(field.label.presence, default: field.label.to_s)
-
-          th data-field-type="#{field.input_type}" *field.header_html_attrs
-            div class="#{field.can_create_new_entity.present? ? 'nested-drawer-btn-container' : ''}"
-              span class=("required-label" if is_required)
-                = header_label
-              - if field.can_create_new_entity.present?
-                - model_name = find_model_name(form, field, reflection&.klass&.new)
-                - drawer_fetch_url = build_drawer_fetch_url(form, field, model_name)
-                div.drawer-btn.p-0 data-behaviour='offcanvas' data-drawer-fetch-url="#{drawer_fetch_url}"
-                  i.fa-solid.fa-plus
-                  |  Add
-
-    tbody class="insert-ct-nested-position-#{uniq_no}" data-section="nested-form-body"
-      - if show_existing
-        - nested_objects = form.object.send(table_name)
-        - nested_objects.each do |nested_object|
-          = form.fields_for table_name, nested_object, child_index: nested_object.id do |record|
-            = render partial: '/catalyst/main/nested_form_fields', locals: { f: record, assoc_name: association, nested_table_field: nested_table_field, table_name: table_name, view_type: :table }
+= render nested_form_table(form:, association:, nested_table_field:, uniq_no:, reflection:) do
+  - if show_existing
+    - form.object.send(table_name).each do |nested_object|
+      = form.fields_for table_name, nested_object, child_index: nested_object.id do |record|
+        = render partial: '/catalyst/main/nested_form_fields', locals: { f: record, assoc_name: association, nested_table_field: nested_table_field, table_name: table_name, view_type: :table }
 
 - if form.object._reflections.with_indifferent_access[association.to_s]&.macro == :has_many && nested_table_field.is_creatable.call(form.object)
   .nested-table-footer
