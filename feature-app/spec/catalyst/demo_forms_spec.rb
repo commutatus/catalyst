@@ -13,9 +13,9 @@ RSpec.describe "DemoForms", type: :system do
   let!(:currency) { FactoryBot.create(:constant, :currency, name: "USD") }
   let!(:tag1) { FactoryBot.create(:constant, :tag, name: "Important") }
   let!(:tag2) { FactoryBot.create(:constant, :tag, name: "Urgent") }
-  let!(:category1) { FactoryBot.create(:constant, :category, name: "Category A") }
-  let!(:category2) { FactoryBot.create(:constant, :category, name: "Category B") }
-  let!(:category3) { FactoryBot.create(:constant, :category, name: "Category C") }
+  let!(:category1) { FactoryBot.create(:constant, :category, name: "Aquamarine") }
+  let!(:category2) { FactoryBot.create(:constant, :category, name: "Burgundy") }
+  let!(:category3) { FactoryBot.create(:constant, :category, name: "Copperfield") }
 
   let(:tags) { [tag1, tag2] }
   let(:categories) { [category1, category2, category3] }
@@ -38,6 +38,7 @@ RSpec.describe "DemoForms", type: :system do
       select_combobox_options tags.map(&:name), "input[name='demo_form[tag_ids][]']"
 
       categories.each do |category|
+        find("input[data-table-select-target='search']").set(category.name)
         find("input[type='checkbox'][value='#{category.id}']").set(true)
       end
     end

@@ -285,6 +285,27 @@ module Catalyst
         end
       end
 
+      # The records table as an input. A fetch_config resolves its scope; otherwise the
+      # collection (or helper_method) returns the records themselves. The columns come
+      # from the field's block, or default to the index columns of the records' catalyst
+      # model.
+      def ct_table_select_field(form_obj, ct_field, value, additional_class)
+        object = form_obj.object
+        config = fetch_config_for_field(ct_field, object)
+        records = config ? [] : select_collection_value(object, ct_field)
+        options = {
+          input_name: form_obj.field_name(ct_field.field_name),
+          value_method: ct_field.resolved_value_method(records, object),
+          disabled: ct_field.disabled.call(object),
+          input_html: merge_wrapper_options(
+            {class: additional_class, data: {ct_id: ct_field.field_name, ct_required: ct_field.is_required}}, ct_field.html_attrs
+          )
+        }
+        remote = config ? table_select_remote_attrs(config, form_obj, ct_field.table_columns, options) : {}
+        render Catalyst::UI::TableSelect::Component.new(columns: ct_field.columns_for(records, object), records:,
+          viewer: ::Current.user, selected: value, **options, **remote)
+      end
+
       def ct_hidden_field(form_obj, ct_field, value, _additional_class)
         additional_attributes = {
           name: ct_field.html_attrs[:name] || "#{form_obj.object_name}[#{ct_field.field_name}]"
@@ -420,6 +441,21 @@ module Catalyst
             end)
           end
         end
+      end
+
+      # A table_select with a fetch_config loads its rows from a signed URL that
+      # carries the columns and row-input options, so the endpoint renders the same
+      # table; dependent fields map to their input names for reloading on change.
+      # Without a block the endpoint uses the config model's index columns itself.
+      def table_select_remote_attrs(config, form_obj, block_columns, options)
+        columns = block_columns.map { |column| Catalyst::TableColumn.wrap(column) }
+          .select { |column| column.visible_to?(::Current.user) }
+          .map(&:to_h)
+        signed = config.with_object(form_obj.object).for_table(columns:, **options)
+        {
+          fetch_url: catalyst.fetch_options_path(config: signed.signed_payload),
+          dependent_fields: config.dependent_fields.index_with { |field| dependent_field_name(form_obj, field) }
+        }
       end
 
       # Refactor: Collection argument can be removed.

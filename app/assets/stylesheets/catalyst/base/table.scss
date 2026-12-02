@@ -1,7 +1,34 @@
 /* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
-// The records table (index and associated index): scrollable
+// The records table (index, associated index, table_select form input): scrollable
 // wrapper, sticky header and first column, checkbox and row-action cells.
 @mixin ct-records-table-wrapper {
+  // Count line above the table ("23 Users found • 2 selected").
+  .table-total-count {
+    @include font($size: $t4-text, $color: $ink-lighter-clr);
+
+    line-height: 22px;
+    margin: 0;
+  }
+
+  .table-info-separator {
+    color: $ink-lightest-clr;
+    flex-shrink: 0;
+
+    &::before {
+      content: "\2022";
+    }
+  }
+
+  .table-selected-count {
+    @include font($size: $t4-text, $color: $ink-light-clr, $weight: 500);
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 22px;
+    margin: 0;
+  }
+
   // Table and pagination bar share one box, so the bar is as wide as the table.
   .records-table {
     display: flex;
@@ -396,34 +423,8 @@
     }
   }
 
-  .table-info-separator {
-    color: $ink-lightest-clr;
-    flex-shrink: 0;
-
-    &::before {
-      content: "\2022";
-    }
-  }
-
-  .table-selected-count {
-    @include font($size: $t4-text, $color: $ink-light-clr, $weight: 500);
-
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    line-height: 22px;
-    margin: 0;
-  }
-
   .bulk-action-bar {
     font-size: $t4-text;
-  }
-
-  .table-total-count {
-    @include font($size: $t4-text, $color: $ink-lighter-clr);
-
-    line-height: 22px;
-    margin: 0;
   }
 
   // Table UI v2
@@ -570,6 +571,60 @@
   .view-toggle-btns {
     display: flex;
     justify-content: flex-end;
+  }
+}
+
+// The records table as a form input (table_select): a search box and selected
+// count above it, rows that toggle on click, and a table that fits the field
+// instead of the page.
+.records-table-field {
+  @include ct-records-table-wrapper;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .table-select-toolbar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    &:has(> :not(.hidden)) {
+      display: flex;
+    }
+
+    .filter-search {
+      width: 260px;
+      max-width: 100%;
+    }
+
+    .table-selected-count {
+      margin-left: auto;
+    }
+  }
+
+  turbo-frame {
+    display: block;
+  }
+
+  .records-table {
+    width: 100%;
+  }
+
+  .table-wrapper {
+    min-width: 0;
+    max-width: 100%;
+    max-height: 420px;
+
+    .index-table {
+      width: 100%;
+      min-width: 0;
+
+      .body-row {
+        cursor: pointer;
+      }
+    }
   }
 }
 

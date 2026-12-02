@@ -33,6 +33,7 @@ module Catalyst
           class << self
             def perform(args, _server_context)
               options = lookup_options(args["helper_method"], args["context"])
+              options = table_select_field(args["helper_method"])&.option_pairs(options) || options
               {
                 helper_method: args["helper_method"],
                 options: options.map { |option| option_pair(option) }
@@ -40,6 +41,21 @@ module Catalyst
             end
 
             private
+
+            # A table_select's helper returns records, not [label, value] pairs; its
+            # field knows how to read them.
+            def table_select_field(helper_method)
+              ::Catalyst.config.catalyst_models.each do |ct_model|
+                [::Catalyst::Mcp::FormInput.for_new_action(ct_model),
+                  ::Catalyst::Mcp::FormInput.for_edit_action(ct_model)].each do |form_input|
+                  entry = form_input.entries.find do |candidate|
+                    candidate.field.table_select? && candidate.field.helper_method.to_s == helper_method.to_s
+                  end
+                  return entry.field if entry
+                end
+              end
+              nil
+            end
 
             def option_pair(option)
               label, value = option.is_a?(Array) ? option : [option, option]

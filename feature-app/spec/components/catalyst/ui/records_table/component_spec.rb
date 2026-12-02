@@ -142,4 +142,55 @@ RSpec.describe Catalyst::UI::RecordsTable::Component do
 
     expect(page).to have_no_css(".pagination-bar")
   end
+
+  context "as a form input" do
+    let(:options) { {columns:, records:, input_name: "order[post_ids]"} }
+
+    it "renders the same table with a checkbox per row that submits the row value" do
+      render_inline(described_class.new(**options))
+
+      expect(page).to have_css(".table-wrapper table.index-table[data-bulk-actions='present']")
+      expect(page).to have_css("tr.body-row#row-2 td.check-box-space input.check[type='checkbox'][name='order[post_ids][]'][value='2']")
+      expect(page).to have_css("tr.body-row[data-action='click->table-select#toggle']", count: 2)
+    end
+
+    it "does not hook into the index page's bulk actions" do
+      render_inline(described_class.new(**options, info_count: "2 posts found"))
+
+      expect(page).to have_no_css("[data-behaviour='bulk-action-checkbox'], [data-behaviour='bulk-action-select-all']")
+      expect(page).to have_no_css("[data-section='ct-selected-count']", visible: :all)
+    end
+
+    it "checks the selected rows" do
+      render_inline(described_class.new(**options, selected: ["2"]))
+
+      expect(page).to have_css("tr.body-row#row-2 input[value='2'][checked]")
+      expect(page).to have_no_css("input[value='1'][checked]")
+    end
+
+    it "adds a select-all checkbox" do
+      render_inline(described_class.new(**options))
+
+      expect(page).to have_css("thead th.check-box-space input[type='checkbox'][data-table-select-target='all']")
+    end
+
+    it "submits the value_method of each record" do
+      render_inline(described_class.new(**options, value_method: :status, selected: ["live"]))
+
+      expect(page).to have_css("input[value='live'][checked]")
+      expect(page).to have_css("input[value='draft']")
+    end
+
+    it "disables the inputs when disabled" do
+      render_inline(described_class.new(**options, disabled: true))
+
+      expect(page).to have_css("tbody input[type='checkbox'][disabled]", count: 2)
+    end
+
+    it "passes extra input attributes through" do
+      render_inline(described_class.new(**options, input_html: {class: "required", data: {ct_id: :post_ids}}))
+
+      expect(page).to have_css("tbody input.check.required[data-ct-id='post_ids']", count: 2)
+    end
+  end
 end

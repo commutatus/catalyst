@@ -572,9 +572,12 @@ defaults), as are `disabled` fields and nested rows when `is_creatable` is
 false. Form `default_value`s are applied to visible fields that are omitted.
 
 Values for option-scoped inputs (`single_select`, `multi_select`,
-`custom_single_select`, `checkbox_group`, `radio_button`, `radio_button_group`)
-must come from the field's options — the `helper_method`'s return values, the
-`collection` array, or the model's enum. Out-of-scope values fail the call with
+`custom_single_select`, `checkbox_group`, `radio_button`, `radio_button_group`,
+`table_select`) must come from the field's options — the `helper_method`'s
+return values, the `collection` array, or the model's enum. A `table_select`'s
+options are records: their value is the field's `value_method` (default `id`)
+and their label is the first column, which is also what `fetch_options` returns
+for its helper. Out-of-scope values fail the call with
 a `Validation failed` error (same shape as model validation errors), including
 inside `nested_form_field` rows. Fields populated from `fetch_config` can't be
 checked locally and are exempt.

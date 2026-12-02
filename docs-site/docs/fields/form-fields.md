@@ -29,16 +29,16 @@ form_field(field_name, input_type = :string, attributes = {})
 | Name                    | Type                       | Description                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ----------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `field_name`            | `Symbol`                   | The name of the field (usually a model attribute).                                                                                                                                                                                                                                                                                                                                                            |
-| `input_type`            | `Symbol`                   | The input type. Can be `:integer`, `:decimal`, `:string`, `:single_select`, `:multi_select`, `:date`, `:datetime`, `:text`, `:phone`, `:switch`, `:custom_single_select`, `:checkbox_group`, `:single_file_upload`, `:multi_file_upload`, `:hidden`, `:rich_text`, `:check_box`, `:radio_button`, `:custom_string`, `:custom_date`, `:radio_button_group`, `:color_picker`, or `:email`. Default: `:string`. |
+| `input_type`            | `Symbol`                   | The input type. Can be `:integer`, `:decimal`, `:string`, `:single_select`, `:multi_select`, `:date`, `:datetime`, `:text`, `:phone`, `:switch`, `:custom_single_select`, `:checkbox_group`, `:single_file_upload`, `:multi_file_upload`, `:hidden`, `:rich_text`, `:check_box`, `:radio_button`, `:custom_string`, `:custom_date`, `:radio_button_group`, `:color_picker`, or `:email`, or `:table_select`. Default: `:string`. |
 | `label`                 | `String`                   | Custom label for the field. Defaults to titleized field name.                                                                                                                                                                                                                                                                                                                                                 |
-| `collection`            | `Array`                    | Collection of options for select fields.                                                                                                                                                                                                                                                                                                                                                                      |
+| `collection`            | `Array`                    | Collection of options for select fields. For `:table_select`, the records to pick from.                                                                                                                                                                                                                                                                                                      |
 | `disabled`              | `Proc`                     | Lambda that takes the current object and returns boolean to disable the field. Default: `->(_arg) { false }`.                                                                                                                                                                                                                                                                                                 |
 | `helper_method`         | `Symbol`                   | Custom helper method defined in `custom_helper.rb` to provide collection or custom rendering.                                                                                                                                                                                                                                                                                                                 |
 | `placeholder`           | `String`                   | Placeholder text for the input. Defaults to "Enter \{field\}" or "Select \{field\}" based on input type.                                                                                                                                                                                                                                                                                                      |
 | `display_if`            | `Proc`                     | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                                                                                                                                                                    |
 | `html_attrs`            | `Hash`                     | HTML attributes for the input element. Default: `{}`.                                                                                                                                                                                                                                                                                                                                                         |
 | `col_size`              | `Integer`                  | Column size in grid layout.                                                                                                                                                                                                                                                                                                                                                                                   |
-| `fetch_config`          | `Hash`, `Proc`             | Fetch `:single_select`/`:multi_select` options remotely from a model scope as the user types. See [Remote options](./select-options.md#remote-options).                                                                                                                                                                                                                                                       |
+| `fetch_config`          | `Hash`, `Proc`             | Fetch `:single_select`/`:multi_select`/`:table_select` options remotely from a model scope as the user types. See [Remote options](./select-options.md#remote-options).                                                                                                                                                                                                                                                       |
 | `helper_text`           | `String`                   | Helper text displayed below the input field.                                                                                                                                                                                                                                                                                                                                                                  |
 | `image_preview`         | `Boolean`                  | Show image preview for file upload fields. Default: `false`.                                                                                                                                                                                                                                                                                                                                                  |
 | `can_create_new_entity` | `Boolean`                  | Allow creating a new entity from select fields via a drawer form. Default: `false`.                                                                                                                                                                                                                                                                                                                           |
@@ -46,6 +46,8 @@ form_field(field_name, input_type = :string, attributes = {})
 | `default_value`         | `Proc`, `String`, `Symbol` | Default value for the field, can be a string, symbol or a proc. proc takes an argument and returns a value. symbol will be called as a method from `custom_helper.rb`.                                                                                                                                                                                                                                        |
 | `timezone`              | `String`, `Symbol`, `Proc` | Timezone to use when displaying and submitting `:datetime` fields. A `String` is used as a timezone name (e.g. `'Asia/Kolkata'`), a `Symbol` calls a helper method from `custom_helper.rb` with `(record, field_name)`, and a `Proc` receives the record and returns the timezone string.                                                                                                                    |
 | `label_link`            | `Hash`                     | Renders a link next to the field label. Accepts `:url` (required), `:text` (default: `'Download'`), `:icon` (CSS icon class), and `:html_attrs` (extra HTML attributes for the link). The link opens in a new tab by default and downloads the file at `:url`.                                                                                                                                                |
+| `value_method`          | `Symbol`                   | For `:table_select`: the attribute submitted for each selected row. Default: the primary key for `_id`/`_ids` fields, otherwise the first `column`. |
+| `&block`                | `Block`                    | For `:table_select`: `column` calls listing the columns to show. Defaults to the index columns of the records' catalyst model. |
 
 ### Required fields
 
@@ -75,6 +77,57 @@ form_field :tag_ids, input_type: :multi_select, helper_method: :tag_collection
 form_field :category_id, input_type: :single_select, helper_method: :category_collection,
   can_create_new_entity: true    # "create new" drawer inside the select
 ```
+
+### Table select
+
+`:table_select` shows the options as a table and lets the user pick rows. Unlike the other
+select inputs, `collection` or `helper_method` returns the records themselves. The table shows
+the index columns of the records' own catalyst model:
+
+```ruby
+form_field :tag_ids, input_type: :table_select, helper_method: :tags_for_table
+```
+
+To show other columns, or when the records have no catalyst model, list them in a block.
+`column` takes the same options as on the index page.
+
+```ruby
+form_field :tag_ids, input_type: :table_select, helper_method: :tags_for_table do
+  column :name, header: "Tag"
+  column :status, field_type: :badge
+end
+```
+
+The first `column` is the label. It is also the submitted value for fields that are not
+associations, so `owner_code` below submits each owner's code. `value_method` overrides that.
+Rows are always picked with checkboxes — multiple selection is the only mode:
+
+```ruby
+form_field :owner_code, input_type: :table_select, helper_method: :owners_for_table do
+  column :code, header: "Code"
+  column :name, header: "Owner"
+end
+```
+
+Every record is rendered, so keep the collection small. MCP tools see the records as
+`label`/`value` options, labelled by the first column.
+
+A `fetch_config` — the same config selects and filters use — fetches the records remotely
+from a model scope instead of a collection. The table loads into a Turbo Frame from the
+signed `fetch_options` endpoint and looks like the index table: the same search box above it,
+the same pagination bar (with the per-page menu) below it. It reloads when you search or a
+`dependent_fields` input changes, and rows picked on other pages stay selected:
+
+```ruby
+form_field :tag_ids, input_type: :table_select,
+                     fetch_config: { model: "Tag", scope_name: "catalyst_search" }
+```
+
+Columns and `value_method` default from the configured model's index fields; the scope must
+accept a `search:` keyword argument, plus one keyword per `dependent_fields` entry. Columns
+from a block are signed into the endpoint URL, so only their plain options carry over
+(`header`, `field_type`, `badge_class`, `format`, `prefix`, `suffix`, `precision`); lambdas
+such as `display_if` are dropped.
 
 ### Radio buttons and checkboxes
 

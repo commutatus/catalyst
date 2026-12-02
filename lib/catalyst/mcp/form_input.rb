@@ -5,7 +5,7 @@ module Catalyst
       FILE_INPUT_TYPES = %i[single_file_upload multi_file_upload].freeze
       AUDIT_FOREIGN_KEYS = %w[created_by_id updated_by_id].freeze
       OPTION_SCOPED_INPUT_TYPES = %i[single_select multi_select custom_single_select checkbox_group radio_button
-        radio_button_group].freeze
+        radio_button_group table_select].freeze
 
       Entry = Struct.new(:field, :conditions) do
         def name = field.field_name.to_s
@@ -451,7 +451,7 @@ module Catalyst
         end
         return if options.nil?
 
-        Array(options).map { |option| option_value(option).to_s }
+        Array(field.option_pairs(options)).map { |option| option_value(option).to_s }
       rescue => e
         Rails.logger.error "[mcp] option lookup for #{ar_model}##{field.field_name} failed: #{e.class}: #{e.message}"
         nil

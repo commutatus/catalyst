@@ -55,7 +55,7 @@ module Catalyst
 
         def form_field_schema(field, ar_model)
           input_type = field.input_type.to_sym
-          multi_value = MULTI_VALUE_FORM_INPUT_TYPES.include?(input_type)
+          multi_value = MULTI_VALUE_FORM_INPUT_TYPES.include?(input_type) || field.table_select?
           column = ar_model.columns_hash[field.field_name.to_s]
           schema = if FormInput::FILE_INPUT_TYPES.include?(input_type)
             upload_schema(input_type)
@@ -73,7 +73,7 @@ module Catalyst
             schema["x-model-name"] = ar_model.name
             description << "Call fetch_options with helper_method '#{field.helper_method}' to get valid values"
           elsif field.collection.is_a?(Array)
-            values = field.collection.map { |option| option.is_a?(Array) ? option.last : option }
+            values = field.option_pairs(field.collection).map { |option| option.is_a?(Array) ? option.last : option }
             if multi_value
               schema[:items] = (schema[:items] || {}).merge(enum: values)
             else

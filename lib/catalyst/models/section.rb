@@ -53,8 +53,8 @@ module Catalyst
         @widgets << Catalyst::Models::Table.new(source_method, @current_action.name, options, &)
       end
 
-      def form_field(field_name, options = {}, _arg = nil)
-        store_field(build_form_field(field_name, options))
+      def form_field(field_name, options = {}, _arg = nil, &)
+        store_field(build_form_field(field_name, options, &))
       end
 
       def nested_form_field(field_name, options = {}, &)

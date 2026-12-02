@@ -11,9 +11,9 @@ module Catalyst
           Catalyst::Models::Field.new(field_name, with_ar_model(options))
         end
 
-        def build_form_field(field_name, options = {})
+        def build_form_field(field_name, options = {}, &)
           options = with_ar_model(options)
-          Catalyst::Models::FormField.new(field_name, options[:input_type], options)
+          Catalyst::Models::FormField.new(field_name, options[:input_type], options, &)
         end
 
         def with_ar_model(options)

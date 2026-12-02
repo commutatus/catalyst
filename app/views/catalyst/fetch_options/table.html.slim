@@ -1,0 +1,6 @@
+- frame_id = turbo_frame_request_id || "table_select"
+= turbo_frame_tag frame_id do
+  = render Catalyst::UI::RecordsTable::Component.new(columns: @columns, records: @records, viewer: Current.user,
+    input_name: @table[:input_name], value_method: @table[:value_method] || :id, disabled: @table[:disabled],
+    input_html: @table[:input_html], empty_message: "No records found",
+    pagination: Catalyst::UI::Pagination::Component.new(pagy: @pagy, per_page: @per_page, turbo_frame: frame_id, embedded: true))

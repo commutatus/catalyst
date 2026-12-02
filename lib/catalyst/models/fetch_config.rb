@@ -4,7 +4,7 @@ module Catalyst
       PURPOSE = :catalyst_fetch_config
       RESULTS_LIMIT = 10
 
-      attr_reader :model, :scope_name, :dependent_fields, :title_method, :value_method, :override_search
+      attr_reader :model, :scope_name, :dependent_fields, :title_method, :value_method, :override_search, :table
 
       def initialize(config)
         config = config.symbolize_keys
@@ -16,6 +16,7 @@ module Catalyst
         @override_search = ActiveModel::Type::Boolean.new.cast(config[:override_search]) || false
         @object_class = config[:object_class].presence
         @object_id = config[:object_id].presence
+        @table = config[:table]&.to_h&.deep_symbolize_keys
       end
 
       def self.from_signed(token)
@@ -37,7 +38,7 @@ module Catalyst
       def to_h
         {
           model:, scope_name:, dependent_fields:, title_method:, value_method:, override_search:,
-          object_class: @object_class, object_id: @object_id
+          object_class: @object_class, object_id: @object_id, table:
         }.compact
       end
 
@@ -45,14 +46,22 @@ module Catalyst
         self.class.new(to_h.merge(object_class: record.class.name, object_id: record.id))
       end
 
-      def fetch_results(search:, params:, page: 1)
+      # A table_select's columns and row-input settings (input_name, value_method,
+      # disabled, input_html), so the endpoint renders its rows with the same
+      # RecordsTable component as the form.
+      def for_table(**table)
+        self.class.new(to_h.merge(table:))
+      end
+
+      def fetch_results(search:, params:, page: 1, items: nil)
+        limit = items || RESULTS_LIMIT
         records = call_scope(search, params)
         records = apply_ct_search(records, search.to_s)
-        return [nil, records.first(RESULTS_LIMIT)] unless records.is_a?(ActiveRecord::Relation)
+        return [nil, records.first(limit)] unless records.is_a?(ActiveRecord::Relation)
 
         count = records.count
         count = count.size unless count.is_a?(Integer)
-        pagy = Pagy.new(count:, page:, items: RESULTS_LIMIT, overflow: :empty_page)
+        pagy = Pagy.new(count:, page:, items: limit, overflow: :empty_page)
         [pagy, records.offset(pagy.offset).limit(pagy.items)]
       end
 

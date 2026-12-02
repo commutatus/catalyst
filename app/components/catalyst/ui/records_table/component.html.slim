@@ -2,7 +2,7 @@
   div class=info_section_class
     - if @info_count.present?
       p.table-total-count = @info_count
-    - if selectable?
+    - if bulk_select?
       p.table-selected-count.hidden data-section="ct-selected-count"
         span.table-info-separator aria-hidden="true"
         span.selected-count-label
@@ -17,15 +17,16 @@
     - if selectable?
       - table.with_leading_header do
         th.check-box-space
-          input.check.check-sm type="checkbox" data-behaviour="bulk-action-select-all" title="Select"
+          - if select_all?
+            input.check.check-sm type="checkbox" *select_all_attrs
     - if actions?
       - table.with_trailing_header do
         th data-field-type="action-cell-th"
     - @records.each do |record|
-      tr.body-row id=row_id(record) data-ct-entity-id=record.try(:id)
+      tr.body-row *row_attrs(record)
         - if selectable?
           td.check-box-space
-            input.check.check-sm type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id=record.try(:id) title="Select"
+            input *row_input_attrs(record)
         - visible_columns.each_with_index do |column, index|
           - url = record_link_url(record, column, index)
           = render Catalyst::UI::Table::Cell::Component.new(record:, column:, url:, link_text: record_link_text(record, column, url))

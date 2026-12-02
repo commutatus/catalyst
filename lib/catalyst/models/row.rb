@@ -21,8 +21,8 @@ module Catalyst
         instance_eval(&)
       end
 
-      def form_field(field_name, options = {}, _arg = nil)
-        field = build_form_field(field_name, options)
+      def form_field(field_name, options = {}, _arg = nil, &)
+        field = build_form_field(field_name, options, &)
         if @current_action.is_nested_field
           @nested_table_fields[@current_action.nested_table_name] ||= []
           @nested_table_fields[@current_action.nested_table_name] << field
