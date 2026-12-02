@@ -3,7 +3,7 @@ class LeaveType < ApplicationRecord
 
   enum :status, {active: 0, disabled: 1}
 
-  include CmAdmin::LeaveType
+  include Catalyst::Admin::LeaveType
 
   has_rich_text :description
   has_many :leave_requests, dependent: :restrict_with_error

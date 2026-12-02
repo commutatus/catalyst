@@ -1,24 +1,26 @@
 ---
 title: "Upgrade Guide"
 sidebar_label: ⬆️ Upgrade Guide
-description: "Per-version upgrade notes for cm-admin: breaking changes, migrations and checklists."
+description: "Per-version upgrade notes for Catalyst: breaking changes, migrations and checklists."
 doc_type: index
 ---
 
 # Upgrade Guide
 
-This guide helps you upgrade between versions of cm-admin. Each version has its own guide listing breaking changes, method renames, and migration steps.
+This guide helps you upgrade between versions of Catalyst (formerly CM Admin). Each version has its own guide listing breaking changes, method renames, and migration steps.
 
 A guide is published for every release that needs action from the host app, such as new generators or migrations, breaking or deprecated APIs, and configuration changes. Releases without a guide can be upgraded by bumping the gem version. When you skip several versions, apply each guide in order, oldest first. Every release, with or without a guide, is listed in the [Changelog](../release-notes/index.md).
 
 ## For AI Agents
 
-- Before upgrading, read every guide between the app's current version and the target version, oldest first. [`releases.json`](https://docs.cm-admin.commutatus.com/releases.json) lists every release. Entries that have a guide also include `upgrade_guide_url` and `requires_manual_intervention`.
+- Before upgrading, read every guide between the app's current version and the target version, oldest first. [`releases.json`](https://docs.catalyst.commutatus.com/releases.json) lists every release. Entries that have a guide also include `upgrade_guide_url` and `requires_manual_intervention`.
 - When a guide starts with a **Manual intervention required** notice, or `requires_manual_intervention` is `true`, don't apply that upgrade automatically. Summarize the steps for the user and get their confirmation before you run commands or change code.
 - Major version upgrades always need the user's confirmation.
 
 ## Versions
 
+- [v9.5.4](./v9.5.4.md)
+- [v9.5.2](./v9.5.2.md)
 - [v9.3.0](./v9.3.0.md)
 - [v9.2.10](./v9.2.10.md)
 - [v9.2.9](./v9.2.9.md)
@@ -27,6 +29,7 @@ A guide is published for every release that needs action from the host app, such
 - [v9.2.5](./v9.2.5.md)
 - [v9.2.4](./v9.2.4.md)
 - [v9.0.0](./v9.0.0.md)
+- [v8.5.2](./v8.5.2.md)
 - [v8.4.1](./v8.4.1.md)
 - [v8.4.0](./v8.4.0.md)
 - [v8.3.3](./v8.3.3.md)

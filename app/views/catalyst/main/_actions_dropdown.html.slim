@@ -1,0 +1,2 @@
+/ Kept so host apps that render this partial keep working; new code should render Catalyst::UI::RowActions::Component.
+= render Catalyst::UI::RowActions::Component.new(ct_model: ct_model, ar_object: ar_object, kanban: local_assigns.fetch(:is_kanban_view, false))

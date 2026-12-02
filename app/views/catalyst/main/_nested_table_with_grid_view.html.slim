@@ -1,0 +1,30 @@
+.toggle-btns-section
+  .btn-group.toggle-btn-group role="group" aria-label="Nested Form Toggle"
+    - if nested_table_field.default_view_type == :table
+      a.btn.btn-ghost.active data-view="table" data-toggle="nested-form-view" data-action="click->ct-nested-forms#toggleView"
+        i.fa-regular.fa-table
+      a.btn.btn-ghost data-view="grid" data-toggle="nested-form-view" data-action="click->ct-nested-forms#toggleView"
+        i.fa-regular.fa-grid
+    - else
+      a.btn.btn-ghost.active data-view="grid" data-toggle="nested-form-view" data-action="click->ct-nested-forms#toggleView"
+        i.fa-regular.fa-grid
+      a.btn.btn-ghost data-view="table" data-toggle="nested-form-view" data-action="click->ct-nested-forms#toggleView"
+        i.fa-regular.fa-table
+
+= render nested_form_table(form:, association:, nested_table_field:, uniq_no:, reflection:, layout: :grid) do
+  - if show_existing
+    - form.object.send(table_name).each do |nested_object|
+      - if nested_object.persisted?
+        = form.fields_for table_name, nested_object, child_index: nested_object.id do |record|
+          = render partial: '/catalyst/main/nested_form_fields', locals: { f: record, assoc_name: association, nested_table_field: nested_table_field, table_name: table_name, view_type: :table_with_grid }
+
+- if form.object._reflections.with_indifferent_access[association.to_s]&.macro == :has_many && nested_table_field.is_creatable.call(form.object)
+  .nested-table-footer
+    button.btn.btn-primary type="button" data-action="click->ct-nested-forms#add"
+      = nested_table_field.submit_text
+
+template data-ct-nested-forms-target="template"
+  = form.fields_for table_name, (reflection&.klass || association.to_s.classify.constantize).new, child_index: "NEW_RECORD" do |record|
+    = render partial: '/catalyst/main/nested_form_fields', locals: { f: record, assoc_name: association, nested_table_field: nested_table_field, table_name: table_name, view_type: :table_with_grid }
+
+div data-ct-nested-forms-target="container"

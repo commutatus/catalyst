@@ -1,14 +1,14 @@
 ---
 title: "Mixins"
 sidebar_label: 🌀 Mixins
-description: "SCSS mixins and utility classes cm-admin provides for layout, truncation and typography."
+description: "SCSS mixins and utility classes Catalyst provides for layout, truncation and typography."
 sidebar_position: 2
 doc_type: helper
 ---
 
 # Mixins
 
-SCSS mixins and utility classes cm-admin provides for layout, typography and truncation. They live in `helpers/_mixins.scss` and `helpers/_typography.scss` — import both with:
+SCSS mixins and utility classes Catalyst provides for layout, typography and truncation. They live in `helpers/_mixins.scss` and `helpers/_typography.scss` — import both with:
 
 ```scss
 @import "../helpers/index.scss";
@@ -141,12 +141,12 @@ When adding new components, follow this pattern:
 // 1. Import helpers
 @import "../helpers/index.scss";
 
-// 2. Scope under .cm-admin
-.cm-admin .my-component {
+// 2. Scope under .catalyst
+.catalyst .my-component {
   // 3. Extend Bootstrap classes
   @extend .d-flex, .align-items-center;
 
-  // 4. Use cm-admin variables
+  // 4. Use Catalyst variables
   background: $grey-lightest-clr;
   border-radius: $radius-4;
 
@@ -167,7 +167,7 @@ When adding new components, follow this pattern:
 ```scss
 @import "../helpers/index";
 
-.cm-admin .alert {
+.catalyst .alert {
   @extend .alert-dismissible, .d-flex, .align-items-center;
 }
 
@@ -194,7 +194,7 @@ When adding new components, follow this pattern:
 
 ## Best practices
 
-1. **Always scope under `.cm-admin`** — prevents style leakage into the host app
+1. **Always scope under `.catalyst`** — prevents style leakage into the host app
 2. **Use `@extend` for Bootstrap classes** — keeps markup clean
 3. **Prefer variables over hardcoded values** — ensures consistency
 4. **Use mixins for repeated patterns** — reduces code duplication

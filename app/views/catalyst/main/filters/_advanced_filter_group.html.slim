@@ -1,0 +1,25 @@
+- group = local_assigns.fetch(:group, nil)
+- condition_rows = local_assigns.fetch(:condition_rows, 1)
+- group_conditions = group ? Array(group['value']) : nil
+
+.advanced-filters__condition.advanced-filters__condition--group data-advanced-filters-target="condition"
+  .advanced-filters__connector
+    span.advanced-filters__connector-label And
+    = render Catalyst::UI::Select::Component.new(name: 'advanced_filter_conjunction', options: advanced_filter_conjunction_options,
+      value: advanced_filter_operator(group), placeholder: 'And', hidden: true, clearable: false,
+      toggle_class: 'form-control form-control-sm advanced-filters__connector-select',
+      aria: { label: 'Condition conjunction' }, data: { 'advanced-filters-target' => 'connector' })
+  .advanced-filters__group
+    .advanced-filters__conditions data-advanced-filters-target="conditions" data={ conjunction: advanced_filter_operator(group_conditions&.first) }
+      - if group_conditions
+        - group_conditions.each do |nested_condition|
+          = render 'catalyst/main/filters/advanced_filter_row', filters: filters, condition: nested_condition
+      - else
+        - condition_rows.times do
+          = render 'catalyst/main/filters/advanced_filter_condition', filters: filters
+    .advanced-filters__actions
+      button.advanced-filters__add type="button" data-action="click->advanced-filters#addCondition"
+        i.fa-solid.fa-plus
+        | Add condition
+  button.advanced-filters__remove type="button" title="Remove group" data-action="click->advanced-filters#remove"
+    i.fa-regular.fa-trash-can

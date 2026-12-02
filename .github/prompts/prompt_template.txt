@@ -44,7 +44,7 @@ The release date is {DATE}. Use it exactly as provided — never write
      - be a brief, self-contained description
      - end with a Slack link to its source PR when available, using the PR
        URLs provided in the input, in the form `— <URL|#NNNN>` (e.g.
-       `— <https://github.com/commutatus/cm-admin/pull/1576|#1576>`),
+       `— <https://github.com/commutatus/catalyst/pull/1576|#1576>`),
        followed by the contributor in brackets, e.g. `(@username)`, using the
        Author provided in the input; fall back to a commit hash only when no
        PR reference exists

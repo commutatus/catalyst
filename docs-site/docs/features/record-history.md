@@ -13,7 +13,7 @@ sidebar_position: 2
 
 ```ruby title="app/models/application_record.rb"
 class ApplicationRecord < ActiveRecord::Base
-  include CmAdmin::PaperTrailAssociations
+  include Catalyst::PaperTrailAssociations
   primary_abstract_class
 end
 ```
@@ -25,11 +25,11 @@ paper_trail_associations :po_items, :attachments
 
 ## Setup
 
-Add `CmAdmin::PaperTrailAssociations` to your host app's `ApplicationRecord`:
+Add `Catalyst::PaperTrailAssociations` to your host app's `ApplicationRecord`:
 
 ```ruby
 class ApplicationRecord < ActiveRecord::Base
-  include CmAdmin::PaperTrailAssociations
+  include Catalyst::PaperTrailAssociations
   primary_abstract_class
 end
 ```

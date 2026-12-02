@@ -1,7 +1,7 @@
 class DemoFormDefault < ApplicationRecord
   self.table_name = "demo_forms"
 
-  include CmAdmin::DemoFormDefault
+  include Catalyst::Admin::DemoFormDefault
 
   enum :status, {draft: 0, published: 1, rejected: 2, archived: 3}
 

@@ -1,7 +1,7 @@
 ---
 title: "Hatchbox Scripts"
 sidebar_label: 📜 Hatchbox Scripts
-description: "Version-controlled Hatchbox build and deploy scripts with Slack notifications."
+description: "Version-controlled Hatchbox build and deploy scripts with Slack notifications and Sentry deploy markers."
 sidebar_position: 4
 ---
 
@@ -11,24 +11,24 @@ Version-control your Hatchbox build/deploy scripts. Hatchbox auto-detects these 
 
 ## Setup
 
-1. Run `rake cm_admin:deploy_config:sync` in your app to copy `.hatchbox/` to the app root (this also records the checksum marker `.deploy-config`)
+1. Run `rake catalyst:deploy_config:sync` in your app to copy `.hatchbox/` to the app root (this also records the checksum marker `.deploy-config`)
 2. Commit the changes and remove scripts from the Hatchbox dashboard
 
 ## Keeping Config in Sync
 
-Hatchbox reads `.hatchbox/` from the **deployed app's git repo** — gems installed via Bundler are never scanned. So when you update the `cm-admin` gem and its bundled config changes, sync it into your app:
+Hatchbox reads `.hatchbox/` from the **deployed app's git repo** — gems installed via Bundler are never scanned. So when you update the `Catalyst` gem and its bundled config changes, sync it into your app:
 
 ```bash
-rake cm_admin:deploy_config:sync
+rake catalyst:deploy_config:sync
 ```
 
 The gem stores all deploy config files in a `deploy-config/` directory at the gem root. The sync task copies everything inside `deploy-config/` to your app root and writes a `.deploy-config` marker file tracking a SHA256 checksum of the bundled config.
 
 | Mechanism | When it runs | Behavior |
 |-----------|--------------|----------|
-| `rake cm_admin:deploy_config:sync` | Manual, after each `cm-admin` gem update | Copies everything from the gem's `deploy-config/` directory into the app root and writes the checksum marker (`.deploy-config` at app root) |
+| `rake catalyst:deploy_config:sync` | Manual, after each `Catalyst` gem update | Copies everything from the gem's `deploy-config/` directory into the app root and writes the checksum marker (`.deploy-config` at app root) |
 | App boot check (development) | Every boot | Warns like the pending-migrations alert when the marker checksum differs from the gem's `deploy-config/` checksum — sync is never done automatically |
-| `rake cm_admin:deploy_config:check` | CI | Fails the build when config is out of date (add after `bundle update cm-admin`) |
+| `rake catalyst:deploy_config:check` | CI | Fails the build when config is out of date (add after `bundle update Catalyst`) |
 
 To add new deploy config files in the future, just drop them into `deploy-config/` in the gem source — no code changes needed. The checksum changes automatically and all apps will get the sync warning on next boot.
 
@@ -36,13 +36,17 @@ After syncing, **commit the changes before deploying** — Hatchbox picks them u
 
 ## Environment Variables
 
-| Variable                            | Used for                                                                            | Example                                 |
-| ----------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------- |
+| Variable                            | Used for                                                                             | Example                                 |
+| ----------------------------------- | -------------------------------------------------------------------------------------| --------------------------------------- |
 | `APP_NAME`                          | App name shown in the notification message                                           | `Uddhava Staging`                       |
 | `APP_URL`                           | "View Application" button                                                            | `https://myapp-staging.com`             |
 | `SLACK_WEBHOOK_URL`                 | Slack webhook to post to                                                             | `https://hooks.slack.com/services/...`  |
 | `HATCHBOX_APP_ID` + `LOG_ID`        | "View Hatchbox Log" button                                                           | Provided by Hatchbox                    |
 | `DEPLOYMENT_ALERTS`                 | Set to `false` to skip notifications entirely                                        | `true`                                  |
+| `SENTRY_AUTH_TOKEN`                 | Project upload token that enables Sentry deploy markers when set                     | From the cm-errors project              |
+| `SENTRY_URL`                        | Sentry-compatible API base URL                                                       | `https://errors.betterplatforms.dev`    |
+| `SENTRY_ORG`                        | Sentry organization slug                                                             | `commutatus`                            |
+| `SENTRY_RELEASE`                    | Release version for the deploy marker                                                | A git commit SHA                        |
 
 ## Configuration
 
@@ -74,6 +78,23 @@ DEPLOYMENT_ALERTS=false
 
 When it's disabled, `hatchbox_notification.rb` exits before sending any Slack notification. This is useful for suppressing notifications in certain environments (e.g. CI builds, preview apps).
 
+## Sentry Deploy Markers
+
+When `SENTRY_AUTH_TOKEN` is present in the Hatchbox environment, `post-deploy` also runs `lib/record_deploy.rb`. The script uses the Sentry release API directly, so the host app does not need `sentry-cli` installed. It creates the release and then records a deploy for the current environment, equivalent to:
+
+```bash
+sentry-cli releases new "$SENTRY_RELEASE"
+sentry-cli releases deploys "$SENTRY_RELEASE" new -e "$RAILS_ENV"
+```
+
+Set only `SENTRY_AUTH_TOKEN` for the default cm-errors setup. Use the upload token from the cm-errors project for the app being deployed; the token determines which project receives the release and deploy marker. The deploy environment is `RAILS_ENV`, falling back to `production`. The optional overrides are:
+
+- `SENTRY_URL` defaults to `https://errors.betterplatforms.dev`
+- `SENTRY_ORG` defaults to `commutatus`
+- `SENTRY_RELEASE` defaults to `HATCHBOX_REVISION`, then `GIT_SHA`, then the current git commit, then the `REVISION` file
+
+Deploy-marker failures never fail the Hatchbox deploy. The script prints a warning and exits successfully, so a cm-errors outage or token problem does not block a release. Unset `SENTRY_AUTH_TOKEN` to skip deploy markers for an environment.
+
 ## Files
 
 ```
@@ -81,7 +102,8 @@ When it's disabled, `hatchbox_notification.rb` exits before sending any Slack no
 ├── lib/
 │   ├── config.rb                  # Env-var values for the notifications (APP_NAME, APP_URL, etc.)
 │   ├── event_types.rb             # Slack payload definitions (don't touch)
-│   └── hatchbox_notification.rb   # Notification entrypoint, run via ruby (don't touch)
+│   ├── hatchbox_notification.rb   # Notification entrypoint, run via ruby (don't touch)
+│   └── record_deploy.rb           # Sentry release/deploy marker, run when SENTRY_AUTH_TOKEN is set
 ├── pre-build                      # Deployment started
 ├── post-deploy                    # Deployment complete
 └── failed-deploy                  # Deployment failed

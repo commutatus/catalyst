@@ -12,7 +12,7 @@ sidebar_position: 4
 ## Quick example
 
 ```ruby
-cm_section "Details" do
+section "Details" do
   alert_box header: "Information", body: "This is an informational message.", type: :info
   field :title
 end
@@ -63,7 +63,7 @@ alert_box header: "Warning", body: "Please review your submission.", type: :warn
 
 ```ruby
 alert_box partial: "/users/sessions/alert", display_if: ->(record) { record.present? }
-alert_box partial: "cm_admin/main/default_import_notes", partial_locals: { sample_file_path: "/sample.csv" }
+alert_box partial: "catalyst/main/default_import_notes", partial_locals: { sample_file_path: "/sample.csv" }
 ```
 
 ![Alert rendered from a partial](https://github.com/user-attachments/assets/41c22856-4647-4c47-ba48-d144833c2074)
