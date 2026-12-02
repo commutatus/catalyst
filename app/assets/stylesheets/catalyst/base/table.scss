@@ -588,9 +588,7 @@
     display: none;
   }
 
-  .table-select-more {
-    @extend .btn-secondary;
-
+  .table-select-pagination {
     margin-top: 8px;
   }
 

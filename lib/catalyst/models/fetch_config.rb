@@ -52,14 +52,22 @@ module Catalyst
         self.class.new(to_h.merge(table_columns: Array(names)))
       end
 
-      def fetch_results(search:, params:, page: 1)
+      # Page size for table-mode fetches follows the host app's per-page setting
+      # (DEFAULT_PER_PAGE in config/initializers/constants.rb), falling back to
+      # RESULTS_LIMIT outside a catalyst app.
+      def self.default_table_per_page
+        defined?(::DEFAULT_PER_PAGE) ? ::DEFAULT_PER_PAGE : RESULTS_LIMIT
+      end
+
+      def fetch_results(search:, params:, page: 1, items: nil)
+        limit = items || RESULTS_LIMIT
         records = call_scope(search, params)
         records = apply_ct_search(records, search.to_s)
-        return [nil, records.first(RESULTS_LIMIT)] unless records.is_a?(ActiveRecord::Relation)
+        return [nil, records.first(limit)] unless records.is_a?(ActiveRecord::Relation)
 
         count = records.count
         count = count.size unless count.is_a?(Integer)
-        pagy = Pagy.new(count:, page:, items: RESULTS_LIMIT, overflow: :empty_page)
+        pagy = Pagy.new(count:, page:, items: limit, overflow: :empty_page)
         [pagy, records.offset(pagy.offset).limit(pagy.items)]
       end
 

@@ -100,20 +100,29 @@ RSpec.describe "Fetch options", type: :request do
           table_columns: %w[first_name email])
       end
 
-      it "returns cell values for the signed columns plus the next page" do
+      it "returns cell values for the signed columns plus the pagination bar" do
         alice = FactoryBot.create(:admin_user, first_name: "Alice", email: "alice@example.com")
         FetchUser.insert_all(11.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
 
-        get "/catalyst/fetch_options", params: {config: config.signed_payload, search: "bulk"}
+        get "/catalyst/fetch_options", params: {config: config.signed_payload, search: "bulk", per_page: 10}
 
         expect(response.parsed_body["rows"].size).to eq(10)
-        expect(response.parsed_body["next_page"]).to eq(2)
+        expect(response.parsed_body["pagination"]).to include("pagination-bar", "page=2")
 
         get "/catalyst/fetch_options", params: {config: config.signed_payload, search: "alice"}
 
         expect(response.parsed_body["rows"]).to eq(
           [{"value" => alice.id, "cells" => ["Alice", "alice@example.com"]}]
         )
+      end
+
+      it "paginates by the host app's DEFAULT_PER_PAGE when no per_page is given" do
+        FetchUser.insert_all(25.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
+
+        get "/catalyst/fetch_options", params: {config: config.signed_payload, search: "bulk"}
+
+        expect(response.parsed_body["rows"].size).to eq(20)
+        expect(response.parsed_body["pagination"]).to include("page=2")
       end
 
       it "applies search and dependent params like the pairs response" do

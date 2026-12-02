@@ -5,11 +5,12 @@ import { fetchOptionsUrl } from "catalyst/utils/fetch_options";
 // Row selection for a records table used as a form input: clicking a row toggles its checkbox
 // or picks its radio button, and the header checkbox selects every row.
 //
-// With a fetch_url the table is remote: rows load through the signed
-// fetch_options endpoint (search + paging + dependent fields), and each
-// selection is mirrored to a hidden input so picked rows survive page changes.
+// With a fetch_url the table is remote: rows and the pagination bar load
+// through the signed fetch_options endpoint (search + paging + dependent
+// fields), and each selection is mirrored to a hidden input so picked rows
+// survive page changes.
 export default class extends Controller {
-  static targets = ["input", "all", "search", "selection", "more"];
+  static targets = ["input", "all", "search", "selection", "pagination"];
 
   static values = {
     fetchUrl: String,
@@ -25,9 +26,9 @@ export default class extends Controller {
           (input) => input.value,
         ),
       );
-      this.nextPage = 1;
       this.form = this.element.closest("form");
       this.form?.addEventListener("change", this.dependentChanged);
+      this.element.addEventListener("click", this.onPageClick, true);
       this.load();
     }
     this.sync();
@@ -35,6 +36,7 @@ export default class extends Controller {
 
   disconnect() {
     this.form?.removeEventListener("change", this.dependentChanged);
+    this.element.removeEventListener("click", this.onPageClick, true);
     clearTimeout(this.searchTimeout);
   }
 
@@ -84,25 +86,48 @@ export default class extends Controller {
 
   // --- remote fetching ---
 
-  load = async (page = 1) => {
+  load = (page = 1) => {
     const url = this.optionsUrl();
     url.searchParams.set("page", page);
+    if (this.perPage) url.searchParams.set("per_page", this.perPage);
+    return this.fetchPage(url);
+  };
 
+  fetchPage = async (url) => {
     const res = await fetch(url, { headers: { Accept: "application/json" } });
     if (!res.ok) return;
     const data = await res.json();
 
     const tbody = this.element.querySelector("tbody");
-    if (page === 1) tbody.replaceChildren();
+    tbody.replaceChildren();
     data.rows.forEach((row) => tbody.appendChild(this.buildRow(row)));
     if (tbody.childElementCount === 0) tbody.appendChild(this.emptyRow());
 
-    this.nextPage = data.next_page;
-    if (this.hasMoreTarget) this.moreTarget.hidden = !data.next_page;
+    if (this.hasPaginationTarget && data.pagination != null) {
+      // eslint-disable-next-line no-unsanitized/property -- pagination bar rendered by the engine's own endpoint
+      this.paginationTarget.innerHTML = data.pagination;
+    }
   };
 
-  loadMore = () => {
-    if (this.nextPage) this.load(this.nextPage);
+  // Capture-phase interception: pager links and per-page items belong to this
+  // field, so Turbo's delegated link handler and index-preference's per-page
+  // listener must not see the clicks.
+  onPageClick = (event) => {
+    const link = event.target.closest("nav.pagination-actions a");
+    if (link && link.href) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      this.fetchPage(link.href);
+      return;
+    }
+
+    const perPage = event.target.closest("[data-per-page]");
+    if (perPage) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      this.perPage = perPage.dataset.perPage;
+      this.load(1);
+    }
   };
 
   queueSearch = () => {
@@ -174,6 +199,7 @@ export default class extends Controller {
     input.type = "checkbox";
     input.title = "Select";
     input.value = row.value;
+    input.setAttribute("value", row.value);
     input.checked = this.selected.has(String(row.value));
     input.dataset.tableSelectTarget = "input";
     input.dataset.action = "change->table-select#sync";

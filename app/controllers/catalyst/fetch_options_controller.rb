@@ -5,14 +5,18 @@ module Catalyst
       return head :not_found unless config
 
       page = Integer(params[:page], exception: false)&.clamp(1..) || 1
-      @pagy, records = config.fetch_results(search: params[:search], params:, page:)
 
       if config.table_columns.present?
+        per_page = Integer(params[:per_page], exception: false)&.clamp(1..100) ||
+          Catalyst::Models::FetchConfig.default_table_per_page
+        @pagy, records = config.fetch_results(search: params[:search], params:, page:, items: per_page)
         return render json: {
           rows: records.map { |record| table_row(config, record) },
-          next_page: @pagy&.next
+          pagination: view_context.render(Catalyst::UI::Pagination::Component.new(pagy: @pagy, per_page:))
         }
       end
+
+      @pagy, records = config.fetch_results(search: params[:search], params:, page:)
 
       @option_pairs = config.option_pairs(records)
       return render json: @option_pairs unless turbo_frame_request?

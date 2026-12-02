@@ -87,7 +87,11 @@ module Catalyst
           step "Attributes" do
             section "Attributes" do
               form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: "Select tags"
-              form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
+              form_field :category_ids, input_type: :table_select,
+                fetch_config: {model: "Constant", scope_name: "category"} do
+                column :name
+                column :short_code, header: "Short Code"
+              end
             end
           end
 
