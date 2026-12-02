@@ -39,7 +39,7 @@ After checking out the repo, run `bin/setup` to install dependencies. Tests live
 
 To install this gem onto your local machine, run `bundle exec rake install`.
 
-Any markdown inside `docs-site/docs/` folder will be auto added in CM Docs.
+Any markdown inside `docs-site/docs/` folder will be auto added in the Catalyst docs site.
 
 ## Deployment
 
