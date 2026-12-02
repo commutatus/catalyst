@@ -1,7 +1,7 @@
 ---
 title: Mobile App (Hotwire Native)
 sidebar_label: 📱 Mobile App
-description: Serve your admin panel to iOS and Android Hotwire Native apps, with a tab bar that follows each user's permissions and modal forms driven by the DSL.
+description: Generate branded iOS and Android Hotwire Native apps for your admin panel from one settings file, with a tab bar that follows each user's permissions and modal forms driven by the DSL.
 sidebar_position: 14
 ---
 
@@ -12,8 +12,7 @@ Catalyst can back a [Hotwire Native](https://native.hotwired.dev) app for iOS an
 - **A path configuration endpoint** that tells the app which tabs the signed-in user gets and which pages open as native modals (every new, edit, import and `form_page` custom action).
 - **A "More" page** that lists the whole sidebar, for panels with more entries than a tab bar can hold, and lets the user sign out.
 - **A native layout**: when a page is loaded inside the app, the sidebar and page title are hidden (the native tab bar and navigation bar replace them) and index tables are shown as cards.
-
-The native shell apps aren't part of the gem. The Catalyst repository has iOS and Android shells you can copy in [`mobile/`](https://github.com/commutatus/catalyst/tree/main/mobile): they build their tab bar from this endpoint and only need your server's URL.
+- **The apps themselves.** `rails catalyst:mobile:sync` generates an iOS and an Android project in your repository, with your app name, ids, icon and server, from templates that ship with the gem and a small settings file.
 
 ## Quick example
 
@@ -23,7 +22,119 @@ Catalyst.configure do |config|
 end
 ```
 
-That is all: models are not enabled for the app one by one. The app loads its configuration from `<catalyst_engine_mount_path>/hotwire_native/ios` or `.../android` (e.g. `/catalyst/hotwire_native/ios` if you mount Catalyst at `/catalyst`).
+```bash
+rails catalyst:mobile:sync   # the first run also creates config/catalyst_mobile.yml
+```
+
+```yaml title="config/catalyst_mobile.yml"
+app_name: Acme Ops
+ios:
+  bundle_id: com.acme.ops
+android:
+  application_id: com.acme.ops
+base_url: https://admin.acme.com
+logo: config/catalyst_mobile_logo.png
+background_color: "#0B5FFF"
+version: 1.0.0
+build_number: 1
+```
+
+Edit the settings, run `rails catalyst:mobile:sync` again and commit `config/catalyst_mobile.yml` and the `mobile/` folder. Models are not enabled for the app one by one: the apps load their configuration from `<catalyst_engine_mount_path>/hotwire_native/ios` or `.../android` (e.g. `/catalyst/hotwire_native/ios` if you mount Catalyst at `/catalyst`).
+
+## Settings
+
+`config/catalyst_mobile.yml` holds everything that differs between one client's apps and another's. It has no secrets: signing certificates and keystores are set up in Xcode and Gradle.
+
+| Setting | Default | What it sets |
+| --- | --- | --- |
+| `app_name` | Your Rails app's name | The name under the app icon, on both platforms. |
+| `ios.bundle_id` | `com.example.<app>` | The App Store id. It can't change once the app is published. |
+| `android.application_id` | `com.example.<app>` | The Play Store id. It can't change once the app is published. |
+| `base_url` | none | The server both apps load, e.g. `https://admin.acme.com`. |
+| `ios.base_url` | `base_url`, else `http://localhost:3000` | The server the iOS app loads, when it differs. |
+| `android.base_url` | `base_url`, else `http://10.0.2.2:3000` | The server the Android app loads, when it differs. `10.0.2.2` is how the Android emulator reaches your machine. |
+| `mount_path` | Where `Catalyst::Engine` is mounted in `config/routes.rb` | The path the apps add to the base URL. |
+| `logo` | The Catalyst logo | A 1024x1024 PNG, relative to the app's root. See [Branding](#branding). |
+| `background_color` | `"#1A1D1F"` | A six-digit hex colour (in quotes) shown behind the logo. |
+| `version` | `1.0.0` | The version users see (`CFBundleShortVersionString`, `versionName`). |
+| `build_number` | `1` | The number the stores order uploads by (`CFBundleVersion`, `versionCode`). Raise it for every upload. |
+| `output_dir` | `mobile` | Where the apps are generated, relative to the app's root. |
+
+A setting the generator doesn't know, or a value in the wrong format, stops the sync with a message naming the setting.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `rails catalyst:mobile:sync` | Generates `mobile/ios` and `mobile/android` from the gem's templates and your settings, and records what it generated in `mobile/.catalyst-mobile`. Creates `config/catalyst_mobile.yml` with defaults when it is missing. Runs `xcodegen generate` when [XcodeGen](https://github.com/yonaskolb/XcodeGen) is installed. |
+| `rails catalyst:mobile:check` | Exits non-zero when the apps are out of date or were edited by hand. Changes nothing, so it suits a CI step. |
+
+Run the sync on your machine and commit the result. Nothing runs it for you on deploy or in CI, though both commands work unchanged in a pipeline: they need nothing beyond your app's bundle (no image tools, no Xcode).
+
+## Branding
+
+One logo and one colour make every icon and launch screen:
+
+| Output | Made from |
+| --- | --- |
+| iOS app icon | The logo flattened onto the background colour (Apple rejects icons with transparency). |
+| iOS launch screen | The logo, centred on the background colour. |
+| Android adaptive icon | The logo as the foreground layer, inset so launchers that crop to a circle or squircle show all of it, over the background colour. |
+| Android 12+ splash screen | The app icon on the background colour. |
+
+The logo must be a **square 1024x1024 PNG**, 8-bit RGB or RGBA (a standard export), in sRGB. Draw your mark centred with the padding you want around it (the Catalyst logo fills about half the canvas) and leave the background transparent so the background colour shows through. An opaque logo works too: it is then used as it is. The sync stops with a message if the file is missing, isn't a PNG or has another size.
+
+## What is generated
+
+```
+config/catalyst_mobile.yml    ← yours: the settings
+mobile/
+  .catalyst-mobile            ← generated: checksums and the list of generated files
+  README.md                   ← generated: how to build and run your apps
+  ios/                        ← generated: XcodeGen project.yml, Swift sources, assets
+  android/                    ← generated: Gradle project, Kotlin sources, resources
+  overrides/                  ← yours, optional: replacements for generated files
+```
+
+- **Don't edit generated files.** The next sync overwrites them, and `catalyst:mobile:check` reports the edit.
+- **The Xcode project isn't committed.** `mobile/ios/project.yml` is the source; `xcodegen generate` creates `Catalyst.xcodeproj`, which `mobile/ios/.gitignore` ignores. A committed project could disagree with `project.yml`; this way it can't.
+- **Internal names stay `Catalyst`.** The Xcode target, the Swift module and the Kotlin package (`com.commutatus.catalyst`) are the same in every app, so the templates need no renaming. Users and the stores only see your app name, bundle id and application id. On Android this means an activity is addressed as `<application_id>/com.commutatus.catalyst.LaunchActivity`.
+
+### Native changes of your own
+
+- **A new file**, such as a Swift file under `mobile/ios/Catalyst/` or an Android drawable: add it next to the generated ones. The sync only writes and removes files it generated.
+- **A change to a generated file**: copy it to `mobile/overrides/<same path>` (for example `mobile/overrides/android/app/build.gradle.kts`) and edit the copy. The sync uses your copy in place of the gem's template. You then own that file: a later Catalyst version won't update it, so keep overrides few.
+
+## Staying up to date
+
+`mobile/.catalyst-mobile` stores two SHA256 checksums: one of everything the apps were generated from (the gem's templates, your settings, the logo, your overrides) and one of the generated files. There is no version number to bump. The apps are out of date when:
+
+- you updated Catalyst and its templates changed,
+- you changed `config/catalyst_mobile.yml`, the logo, an override or where the engine is mounted,
+- someone edited or deleted a generated file.
+
+In development, Catalyst checks this on boot and prints:
+
+```
+⚠️  Mobile apps are out of date
+  Run `rails catalyst:mobile:sync` and commit the changes.
+```
+
+Apps without a `config/catalyst_mobile.yml` are never checked or warned. To catch a stale `mobile/` folder before it merges, add `bundle exec rails catalyst:mobile:check` to CI.
+
+## Build and run
+
+`mobile/README.md` in your app has the exact commands with your ids filled in. In short:
+
+```bash
+# iOS: Xcode 16+ and XcodeGen (brew install xcodegen)
+cd mobile/ios && xcodegen generate && open Catalyst.xcodeproj
+
+# Android: Android SDK and JDK 17+
+cd mobile/android && ./gradlew assembleDebug
+```
+
+With no `base_url` set, the apps load your development server on port 3000. Plain `http` is only allowed for `localhost` and `10.0.2.2`; a deployed server needs `https`.
 
 ## What the app shows
 
@@ -50,7 +161,7 @@ Catalyst.configure do |config|
 end
 ```
 
-On Android the shell also needs a drawable for each Material Symbols name it shows (see the [shells' README](https://github.com/commutatus/catalyst/tree/main/mobile)).
+On Android the app also needs a drawable for each Material Symbols name it shows. The generated app has one for every icon mapped out of the box; for a name you add, put an `ic_symbol_<name>.xml` vector in `mobile/android/app/src/main/res/drawable/` (a [file of your own](#native-changes-of-your-own), which the sync leaves alone).
 
 ## The path configuration
 
@@ -73,14 +184,19 @@ On Android the shell also needs a drawable for each Material Symbols name it sho
 ```
 
 - `rules` follow Hotwire Native's [path configuration](https://native.hotwired.dev/reference/path-configuration) format. On Android they also carry the `uri` of the web fragment (`hotwire://fragment/web`, or `hotwire://fragment/web/modal/sheet` for modals).
-- `settings.tabs` is for your shell app to build its tab bar from.
+- `settings.tabs` is what the apps build their tab bar from.
 - A signed-out caller gets `"tabs": []` and only the first rule, so the response names no model.
 
 ## Things to know
 
-- **The endpoint answers for the signed-in user.** It reads the same session as your web pages, through `current_user`. The app's native HTTP client doesn't share the web view's cookies by default, so a shell has to send them with this request, at launch and again after sign-in. The shells in `mobile/` do both.
+- **The endpoint answers for the signed-in user.** It reads the same session as your web pages, through `current_user`. The app's native HTTP client doesn't share the web view's cookies by default, so the generated apps send them with this request, at launch and again after sign-in.
 - **The response is per user**, so it is sent with `Cache-Control: no-store`. A change in someone's permissions reaches their tab bar the next time the app starts or they sign in.
 - **The More page works in a browser too**, where it is shown inside the normal layout.
 - **Detecting the app.** Catalyst uses turbo-rails' `hotwire_native_app?` (the `Hotwire Native` user agent). The layout sets a `data-hotwire-native` attribute on `<html>`, so your own styles can target the app with `[data-hotwire-native]`.
 - **Error pages work in the app.** The 401 and 403 pages load Turbo when opened inside the app, which Hotwire Native needs before it shows a page.
 - **Bulk actions** are not available inside the app yet: the row checkboxes are hidden on the card view.
+
+## Related
+
+- [Catalyst Config](../deployment/catalyst-config.md): the same sync-and-checksum approach, for deploy scripts
+- [Hotwire Native](https://native.hotwired.dev)

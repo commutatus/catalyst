@@ -30,6 +30,8 @@ module Catalyst
 
     class << self
       def generator
+        # Rails loads routes lazily, and the engine's mount path is unknown until they are loaded.
+        Rails.application.try(:reload_routes_unless_loaded)
         Generator.new(
           app_dir: Rails.root.to_s,
           default_mount_path: Catalyst::Engine.mount_path,
@@ -39,10 +41,8 @@ module Catalyst
 
       # Hosts that don't build mobile apps have no settings file and are never warned.
       def check_mobile_sync!
-        return unless Rails.env.development?
-
-        current = generator
-        return if !current.configured? || current.synced?
+        return unless Rails.env.development? && Rails.root.join(SETTINGS_FILE).exist?
+        return if generator.synced?
 
         puts "\n\e[33m⚠️  Mobile apps are out of date\e[0m"
         puts "  Run `#{SYNC_COMMAND}` and commit the changes.\n\n"
