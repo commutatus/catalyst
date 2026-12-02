@@ -194,7 +194,10 @@ module Catalyst
 
       def evaluate_dynamic_fields(section, ar_object)
         return unless section.dynamic_fields.present?
+        # Re-evaluating swaps in new widget objects that dashboard_widgets (already memoized) can no longer find.
+        return if (@evaluated_dynamic_sections ||= []).include?(section)
 
+        @evaluated_dynamic_sections << section
         section.section_fields = []
         section.widgets = []
         associated_record = associated_record_from_params

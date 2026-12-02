@@ -63,6 +63,9 @@ module Catalyst
       end
 
       def collect_section_widgets(section, widgets)
+        if section.dynamic_fields.present? && respond_to?(:evaluate_dynamic_fields, true)
+          evaluate_dynamic_fields(section, @ar_object)
+        end
         section.widgets&.each { |widget| widgets << widget }
       end
 
@@ -83,10 +86,7 @@ module Catalyst
         @dashboard_widgets ||= collect_dashboard_widgets(@model.available_fields[@current_action.name.to_sym])
       end
 
-      # The id is looked up on a separate request, so it must not depend on absolute
-      # position: evaluate_dynamic_fields repopulates Section#widgets at render time,
-      # shifting indexes. Only the count of preceding same-named widgets is used, so
-      # duplicated widgets (e.g. two tables with one source_method) stay distinct.
+      # Ids are resolved on a later request, so they must not depend on the widget's absolute position in the list.
       def dashboard_widget_id(widget)
         name = widget_name(widget)
         position = dashboard_widgets.index(widget) || dashboard_widgets.size

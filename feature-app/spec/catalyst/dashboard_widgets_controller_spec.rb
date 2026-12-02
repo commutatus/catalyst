@@ -161,6 +161,16 @@ RSpec.describe Catalyst::UserController, type: :controller do
       end
     end
 
+    it "resolves widget ids declared by a dynamic section" do
+      get :dashboard_user, params: default_params
+      get :dashboard_user, params: default_params
+      widget_id = response.body[%r{/widget/(dynamic_total_[0-9a-f]{8})}, 1]
+      expect(widget_id).to be_present
+
+      get :ct_dashboard_widget, params: default_params.merge(widget_id:, dashboard_action_name: "dashboard_user")
+      expect(response).to have_http_status(:ok)
+    end
+
     it "returns 404 for an unknown widget id" do
       get :ct_dashboard_widget, params: default_params.merge(widget_id: "does_not_exist", dashboard_action_name: "dashboard_user")
       expect(response).to have_http_status(:not_found)
