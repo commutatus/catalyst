@@ -141,7 +141,15 @@ module Catalyst
       end
 
       def safe_first_column_field_text(ar_object, column)
-        ar_object.send(column.field_name).presence
+        if column.field_name.is_a?(Array)
+          record = ar_object.send(column.association_name)
+          return if record.blank?
+
+          method_name = find_field_name(column, Catalyst::Model.singular_route_key_for(record.class.name))
+          record.send(method_name).presence if method_name
+        else
+          ar_object.send(column.field_name).presence
+        end
       rescue => e
         capture_field_error(e, ar_object, column.field_name)
       end
