@@ -1,0 +1,13 @@
+div class=("card-info" if label?)
+  - if label?
+    p.card-info__label = heading
+  = render Catalyst::UI::Table::Component.new(columns:, variant: :nested, wrapper_html: {class: "card-info__description", "data-table-name" => @name}) do |table|
+    - if serial_numbers?
+      - table.with_leading_header do
+        th scope="col" data-ct-header="ct_serial_no" Sl No.
+    - records.each.with_index(1) do |record, index|
+      tr
+        - if serial_numbers?
+          td data-ct-header="ct_serial_no" = index
+        - columns.each do |column|
+          = render Catalyst::UI::Table::Cell::Component.new(record:, column:)

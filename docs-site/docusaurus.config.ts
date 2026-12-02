@@ -1,21 +1,28 @@
 import { themes as prismThemes } from "prism-react-renderer";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
+import fs from "node:fs";
+import path from "node:path";
+import { caseOnlyRedirects, redirects } from "./redirects";
+
+const caseSensitiveFs = !fs.existsSync(
+  path.join(__dirname, "DOCUSAURUS.CONFIG.TS"),
+);
 
 const config: Config = {
-  title: "CM Admin Docs",
-  tagline: "Documentation for CM Admin",
+  title: "Catalyst Docs",
+  tagline: "Documentation for Catalyst",
   favicon: "img/favicon.ico",
 
   future: {
-    v4: true
+    v4: true,
   },
 
-  url: "https://docs.cm-admin.commutatus.com",
+  url: "https://docs.catalyst.commutatus.com",
   baseUrl: "/",
 
   organizationName: "commutatus",
-  projectName: "cm-admin",
+  projectName: "Catalyst",
   deploymentBranch: "main",
   trailingSlash: false,
 
@@ -23,7 +30,7 @@ const config: Config = {
 
   i18n: {
     defaultLocale: "en",
-    locales: ["en"]
+    locales: ["en"],
   },
 
   presets: [
@@ -31,17 +38,36 @@ const config: Config = {
       "classic",
       {
         docs: {
-          sidebarPath: "./sidebars.ts"
+          sidebarPath: "./sidebars.ts",
+          async sidebarItemsGenerator({
+            defaultSidebarItemsGenerator,
+            ...args
+          }) {
+            const items = await defaultSidebarItemsGenerator(args);
+            if (args.item.dirName !== ".") return items;
+            return items.filter(
+              (item) =>
+                !(item.type === "category" && item.customProps?.ownSidebar),
+            );
+          },
         },
         blog: false,
         theme: {
-          customCss: "./src/css/custom.css"
-        }
-      } satisfies Preset.Options
-    ]
+          customCss: "./src/css/custom.css",
+        },
+      } satisfies Preset.Options,
+    ],
   ],
 
   plugins: [
+    [
+      "@docusaurus/plugin-client-redirects",
+      {
+        redirects: caseSensitiveFs
+          ? [...redirects, ...caseOnlyRedirects]
+          : redirects,
+      },
+    ],
     [
       require.resolve("docusaurus-plugin-search-local"),
       {
@@ -49,60 +75,62 @@ const config: Config = {
         indexBlog: false,
         indexPages: false,
         docsRouteBasePath: "/docs",
-        hashed: true
-      }
+        hashed: true,
+      },
     ],
     [
       "docusaurus-plugin-llms",
       {
-        title: "CM Admin (Catalyst)",
+        title: "Catalyst",
         description:
-          "Ruby on Rails admin panel gem. These docs also ship inside the gem: run `bundle show cm-admin` and read `docs-site/docs/` for docs matching the installed version.",
-        generateMarkdownFiles: true
-      }
-    ]
+          "Ruby on Rails admin panel gem. These docs also ship inside the gem: run `bundle show Catalyst` and read `docs-site/docs/` for docs matching the installed version.",
+        generateMarkdownFiles: true,
+      },
+    ],
   ],
 
   themeConfig: {
     colorMode: {
-      respectPrefersColorScheme: true
+      respectPrefersColorScheme: true,
     },
     navbar: {
-      title: "CM Admin",
+      title: "Catalyst",
       logo: {
         alt: "Commutatus Logo",
-        src: "img/logo.png"
+        src: "img/logo.png",
       },
       items: [
         {
           type: "docSidebar",
-          sidebarId: "tutorialSidebar",
+          sidebarId: "docsSidebar",
           position: "left",
-          label: "Docs"
+          label: "Docs",
         },
         {
-          to: "/docs/cm-graphql",
-          label: "CM GraphQL",
-          position: "left"
+          type: "docSidebar",
+          sidebarId: "releaseNotesSidebar",
+          position: "left",
+          label: "Release Notes",
         },
         {
-          to: "/docs/Deployment/",
-          label: "Deployment Docs",
-          position: "left"
+          type: "docSidebar",
+          sidebarId: "contributingSidebar",
+          position: "left",
+          label: "Contributing",
         },
         {
-          href: "https://github.com/commutatus/cm-admin",
+          href: "https://github.com/commutatus/catalyst",
           label: "GitHub",
-          position: "right"
-        }
-      ]
+          position: "right",
+        },
+      ],
     },
     prism: {
       theme: prismThemes.github,
       darkTheme: prismThemes.dracula,
-      additionalLanguages: ["ruby", "scss"]
-    }
-  } satisfies Preset.ThemeConfig
+      additionalLanguages: ["ruby", "scss"],
+    },
+  } satisfies Preset.ThemeConfig,
 };
 
 export default config;

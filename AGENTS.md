@@ -1,13 +1,13 @@
 # AGENTS.md
 
-Setup and test guide for AI coding agents working on cm-admin.
+Setup and test guide for AI coding agents working on Catalyst (formerly cm-admin).
 
 ## Repository layout
 
 | Path           | What it is                                                                                                    |
 | -------------- | ------------------------------------------------------------------------------------------------------------- |
-| `/` (root)     | The `cm-admin` Rails engine / gem (`cm_admin.gemspec`, Ruby >= 3.3). Code lives in `app/`, `lib/`, `config/`. |
-| `feature-app/` | A Rails app that mounts the engine via `gem "cm-admin", path: "../"`. **All real specs run here.**            |
+| `/` (root)     | The `catalyst` Rails engine / gem (`better-platforms-catalyst.gemspec`, Ruby >= 3.3). Code lives in `app/`, `lib/`, `config/`. |
+| `feature-app/` | A Rails app that mounts the engine via `gem "better-platforms-catalyst", path: "../"`. **All real specs run here.**            |
 | `docs-site/`   | Docusaurus 3 documentation site.                                                                              |
 
 `feature-app/` runs its specs under an [Appraisal](https://github.com/thoughtbot/appraisal) matrix
@@ -49,7 +49,7 @@ sudo apt-get update && sudo apt-get install -y build-essential libpq-dev libyaml
 Either a container (same as the CI service):
 
 ```bash
-docker run -d --name cm-admin-pg -p 5432:5432 \
+docker run -d --name catalyst-pg -p 5432:5432 \
   -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres postgres:17
 ```
 
@@ -78,7 +78,7 @@ BUNDLE_GEMFILE="$PWD/gemfiles/rails_${RAILS_TEST_VERSION}.gemfile" bundle instal
 cd ..
 ```
 
-No private gem credentials are needed: `BUNDLE_CM___GEMS__COMMUTATUS__COM` in the workflow is not
+No private gem credentials are needed: `BUNDLE_GEMS__BETTERPLATFORMS__DEV` in the workflow is not
 used by any Gemfile.
 
 ### 4. JS dependencies (repo root)
@@ -109,6 +109,31 @@ and Node from `.tool-versions` (via mise) and the gems, starts PostgreSQL and Re
 `config/database.yml`, prepares the test database, builds assets if missing and exports
 `RAILS_TEST_VERSION`, `BUNDLE_PATH` and the toolchain for later commands.
 
+## AI rules and skills
+
+Coding conventions come from [ai-workflow-config](https://github.com/commutatus/ai-workflow-config), synced
+by [cm-tools](https://github.com/commutatus/cm-tools). The team uses both Devin and Claude Code, so the
+project keeps one copy per tool:
+
+| Tool        | Rules           | Docs           |
+| ----------- | --------------- | -------------- |
+| Devin       | `.devin/rules`  | `.devin/docs`  |
+| Claude Code | `.claude/rules` | `.claude/docs` |
+
+Both are generated: don't edit them by hand. Change the rule in ai-workflow-config, then sync **both**
+providers so the two copies stay identical, and commit the result:
+
+```bash
+cm-tools ai-config-sync --platform rails --provider devin
+cm-tools ai-config-sync --platform rails --provider claude
+```
+
+Add `--verify` to check whether a sync is needed. Claude Code loads `.claude/rules/commit-message.md` in every
+session and the other rules when it reads a matching file (their `paths` front matter).
+
+Skills (`/do-task`, `/review-and-fix`, …) are linked into each developer's home directory by the same commands
+(`~/.config/devin/skills`, `~/.claude/skills`), so Claude Code cloud sessions don't have them.
+
 ## Running tests
 
 From `feature-app/`, with `RAILS_TEST_VERSION` and `BUNDLE_PATH` still exported:
@@ -131,82 +156,79 @@ bundle exec rspec spec/cm_admin/display_if_spec.rb:42
 1. Make the change; add or update specs under `feature-app/spec/`.
 2. Run the affected specs from `feature-app/` (see [Running tests](#running-tests)).
 3. Lint changed files (see [Lint](#lint)).
-4. Commit (Conventional Commits, see `.devin/rules/commit-message.md`) and push the branch.
-5. Run `bin/ci` from the repo root to lint and sign off the pushed commit
-   (see [Local lint and GitHub signoff](#local-lint-and-github-signoff)). Rerun it after every push.
+4. Commit (Conventional Commits, see `commit-message.md` in [AI rules](#ai-rules-and-skills)) and push the branch.
+5. Watch the PR checks: the `linters` workflow lints the changed files and the `Tests` workflow runs
+   the suite; fix any failures and push again.
 
 ## Lint
 
 ```bash
 (cd feature-app && bundle exec standardrb <changed .rb files>) # config in root .standard.yml
-npx prettier --write <changed .js/.css/.scss/.json files>
-npx stylelint <changed .scss files>                             # needs Stylelint installed, see below
+npm run lint        # ESLint, config in eslint.config.js (`npm run lint:fix` to autofix)
+npm run format      # Prettier, config in .prettierrc.json (`npm run format:check` to check only)
+npx stylelint <changed .scss files>
 ```
 
-`bin/ci` runs StandardRB and Stylelint for the required signoff (see below). CI also runs Brakeman
-(`.github/workflows/security.yml`). A lefthook pre-commit hook (`lefthook.yml`) runs
-`standardrb --fix` on staged Ruby files. In Claude Code, `.claude/hooks/format.sh` runs StandardRB
-or Prettier on each file as it is edited.
+ESLint is a flat-config (`eslint.config.js`, using `defineConfig`/`globalIgnores` from
+`eslint/config`) setup: `eslint:recommended` plus `eqeqeq`, `no-var`, `prefer-const`,
+`no-nested-ternary`, `no-unneeded-ternary`, `prefer-template`, `dot-notation`,
+`prefer-rest-params`, `prefer-arrow-callback`, `object-shorthand`, `radix`,
+`no-else-return`, `no-lonely-if`, `operator-assignment`, `logical-assignment-operators`,
+`no-console` (warn/error allowed), `default-case`, `no-empty` (empty catch allowed),
+unused-disable-directive reporting, `eslint-plugin-import` (import ordering, `catalyst/*` counts as internal),
+`eslint-plugin-no-unsanitized` (DOM XSS on `innerHTML`/`insertAdjacentHTML`),
+`eslint-plugin-compat` (browser APIs checked against `.browserslistrc` —
+important because the engine ships untranspiled ESM via importmap), and a few advisory
+`eslint-plugin-unicorn` modern-DOM rules plus `no-alert`/`max-depth` at `warn`. jQuery imports are banned inside
+`controllers/` (`no-restricted-imports`); the legacy jQuery modules in `modules/` are the
+allowed exception. Runtime globals (`$`, `Turbo`, `Stimulus`, `bootstrap`, `flatpickr`,
+`TomSelect`, …) are declared in `catalystGlobals` — add to that object when a new
+importmap pin or `window.*` global appears. Prettier is enabled with stock defaults
+(`{}`); `eslint-config-prettier` turns off conflicting rules, so never enable formatting
+rules in ESLint. Vendored code (`vendor/`, `app/assets/stylesheets/catalyst/dependency/`,
+`*.min.*`, build outputs) is excluded via the ignore lists in `eslint.config.js`,
+`.prettierignore` and `.stylelintignore`.
 
-## Local lint and GitHub signoff
+Stylelint is not in `package.json`; install it for local runs with
+`npm install --no-save stylelint stylelint-config-standard-scss stylelint-config-prettier-scss`.
+The `stylelint-config-prettier-scss` shareable config turns off stylelint rules that
+conflict with Prettier — Prettier owns `.scss` formatting, stylelint owns semantics.
 
-Linting runs **locally only** — there is no hosted linters workflow in GitHub Actions (only the
-`Tests` and `security`/Brakeman workflows run there). Instead, every PR needs the `signoff/ linting`
-commit status, a required merge check: a branch cannot merge without it. It is the only required
-signoff (plain `gh signoff` is not needed).
-
-After committing **and pushing** your changes, run from the repo root:
-
-```bash
-bin/ci
-```
-
-`bin/ci` lints the files changed since `origin/main` (override with `BASE_BRANCH`) and stops on the
-first failure:
-
-- **StandardRB** on changed Ruby files (`.rb`, `.rake`, `.gemspec`, `Gemfile`, `Rakefile`, `config.ru`).
-- **Stylelint** on changed `.scss` files (config in `.stylelintrc.json`).
-- If both pass, `gh signoff " linting"` sets the `signoff/ linting` status on the branch's HEAD commit.
-
-Requirements:
-
-- `gh` authenticated with push access, plus the [gh-signoff](https://github.com/basecamp/gh-signoff)
-  extension: `gh extension install basecamp/gh-signoff`.
-- Root gems installed: `bin/ci` runs `bundle exec standardrb` against the root `Gemfile`, so run
-  `bundle install` in the repo root too (step 3 only installs `feature-app/`'s gems).
-- Stylelint, for SCSS changes. It is not in `package.json`, so `npm ci` does not install it and
-  `bin/ci` (which uses `npx --no-install`) fails without it. Install it first:
-  `npm install --no-save stylelint stylelint-config-standard-scss`.
-- HEAD pushed, and a clean working tree: `gh signoff` refuses to run with uncommitted or untracked files.
-  Run it from a clean checkout (e.g. a `git worktree` of the PR branch) if needed.
-
-The signoff is tied to one commit: **rerun `bin/ci` after every push.** If the PR branch predates
-`bin/ci`, run `origin/main`'s copy against it.
+CI lints every PR (`.github/workflows/linters.yml`): StandardRB runs on the Ruby files changed in the
+PR (`.rb`, `.rake`, `.gemspec`, `Gemfile`, `Rakefile`, `config.ru`) and fails the job on offenses;
+Prettier `--check` runs on changed `.js/.jsx/.ts/.tsx/.css/.scss/.json` files and fails on
+unformatted code; ESLint runs via reviewdog and posts errors *and* warnings as PR
+comments, but only on lines the PR added or modified (`filter_mode: added`) — errors
+on those lines fail the job; Stylelint posts reviewdog comments on issues in changed
+`.scss` files (config in `.stylelintrc.json`) but its job always passes. CI also runs
+Brakeman (`.github/workflows/security.yml`). A lefthook pre-commit hook (`lefthook.yml`)
+runs `standardrb --fix`, `eslint --fix` and `prettier --write` on staged files. In Claude
+Code, `.claude/hooks/format.sh` runs StandardRB or Prettier on each file as it is edited.
 
 ## View components
 
-New UI is built with [ViewComponent](https://viewcomponent.org) under `app/components/cm_admin/`. Each component
+New UI is built with [ViewComponent](https://viewcomponent.org) under `app/components/catalyst/`. Each component
 gets its own folder holding `component.rb` and its Slim template, `component.html.slim`, so the class is
-`CmAdmin::UI::<Name>::Component`:
+`Catalyst::UI::<Name>::Component`:
 
 ```
-app/components/cm_admin/ui/
+app/components/catalyst/ui/
 ├── button/
-│   ├── component.rb             # CmAdmin::UI::Button::Component
+│   ├── component.rb             # Catalyst::UI::Button::Component
 │   └── component.html.slim
 └── modal/
-    ├── component.rb             # CmAdmin::UI::Modal::Component
+    ├── component.rb             # Catalyst::UI::Modal::Component
     └── component.html.slim
 ```
 
 This is a layout ViewComponent supports natively; don't add custom template lookup to support other ones.
 Put a component's other files (a Stimulus controller or styles) in its folder too, and share markup by making
 it a component rather than a partial. Specs and previews mirror the same paths
-(`spec/components/cm_admin/ui/button/component_spec.rb`, `spec/components/previews/cm_admin/ui/button/component_preview.rb`).
+(`spec/components/catalyst/ui/button/component_spec.rb`, `spec/components/previews/catalyst/ui/button/component_preview.rb`).
 
-- `CmAdmin::ApplicationComponent` is the base class. Use `validate_inclusion!` for enum-like options so a typo
+- `Catalyst::ApplicationComponent` is the base class. Use `validate_inclusion!` for enum-like options so a typo
   raises instead of rendering the wrong markup.
-- `CmAdmin::UI::*` holds Bootstrap-backed primitives (button, modal, alert, badge, info tooltip).
+- `Catalyst::UI::*` holds Bootstrap-backed primitives (button, modal, alert, badge, info tooltip).
 - Components only get data through their constructor: don't read `@model`, `params` or `Current` inside them.
 - When moving a helper or partial to a component, keep the old helper method or partial as a thin wrapper that
   renders the component, as host apps may call or override it.
@@ -225,22 +247,37 @@ npm ci
 npm run build    # or `npm start` for a dev server
 ```
 
+`docs-site/docs/` is organised by product area (`getting-started/`, `views/`, `fields/`,
+`filters-search/`, `actions/`, `access-control/`, `features/`, `customization/`, `graphql/`,
+`reference/`, `upgrading/`), plus `release-notes/` (generated) and `contributing/` (gem
+maintainers; its own navbar sidebar). Conventions:
+
+- Kebab-case file names; ordering comes from `sidebar_position` front matter and each folder's
+  `_category_.json`, never numbered folder names. Pages get `title` and `description` front matter.
+- Page template: purpose sentence, quick example, options table, recipes, related links.
+- Moving a page? Add a mapping in `docs-site/redirects.ts` so old URLs keep working, and update
+  `sidebar_position` where needed.
+- Release tooling writes into `release-notes/` and `upgrading/` — don't rename those folders
+  without updating `.github/scripts` and `.github/lib`.
+
 ## Gotchas
 
 - **`config/database.yml` is machine-specific and gitignored.** Always create it from
   `config/database.yml.ci`; never commit it.
 - **Parallel test databases** are named `feature_test_app_test<TEST_ENV_NUMBER>`
   (`feature_test_app_test`, `feature_test_app_test2`, …). After a schema change, rerun step 5.
-- **`assets:precompile` runs `npm install` in the engine root** via `CmAdminCssBundler`
-  (`lib/cm_admin_css_bundler.rb`), then builds the CSS with Sass into `feature-app/app/assets/builds/`.
-  It needs Node and network access. After changing engine SCSS, rerun step 6.
+- **`assets:precompile` runs `npm install` in the engine root** via `Catalyst::CssBundler`
+  (`lib/catalyst/css_bundler.rb`), then builds the CSS with Sass into `feature-app/app/assets/builds/`.
+  It needs Node and network access; `devDependencies` are skipped outside development (`--omit=dev`)
+  so lint tooling never bloats asset builds. After changing engine SCSS, rerun step 6.
 - **System specs need Chrome.** Capybara uses headless Chrome through Selenium
   (`feature-app/spec/support/capybara.rb`). If no Chrome is installed, Selenium Manager downloads
   Chrome and chromedriver into `~/.cache/selenium` on the first run (needs network access).
 - **No `RAILS_MASTER_KEY` is needed** for the test environment.
-- **Setup changes tracked files.** `bundle install` can bump the `cm-admin` version in
+- **Setup changes tracked files.** `bundle install` can bump the `catalyst` version in
   `feature-app/Gemfile.lock` and `feature-app/gemfiles/*.lock`. Revert or leave these out of your
   commits unless the change is intended:
   `git checkout -- feature-app/Gemfile.lock feature-app/gemfiles`.
 - There is no root `spec/` directory; write specs under `feature-app/spec/`.
-- See `.devin/rules/` for coding conventions (commit messages, comments, StandardRB, Prettier, DSL usage).
+- See [AI rules and skills](#ai-rules-and-skills) for coding conventions (commit messages, comments, StandardRB,
+  Prettier, DSL usage).

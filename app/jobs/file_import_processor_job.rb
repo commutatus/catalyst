@@ -6,14 +6,14 @@ class FileImportProcessorJob < ApplicationJob
     importer_class_name = file_import.importer_class_name
     importer_type = file_import.import_type
     if importer_class_name.blank? || importer_type.blank?
-      model = CmAdmin::Model.find_by({name: file_import.associated_model_name})
+      model = Catalyst::Model.find_by({name: file_import.associated_model_name})
       importer_class_name = model.importer.class_name
     end
     importer = importer_class_name.classify.constantize.new(file_import: file_import)
     run_importer(importer, file_import)
     send_import_completion_email(file_import)
   rescue => e
-    CmAdmin.report_error(e)
+    Catalyst.report_error(e)
     file_import.update(status: :failed, completed_at: DateTime.now,
       invalid_row_items: [[1, "Unknown", [e.message]]])
   end
@@ -35,7 +35,7 @@ class FileImportProcessorJob < ApplicationJob
   def send_import_completion_email(file_import)
     return unless file_import.added_by.respond_to?(:email)
 
-    CmAdmin.send_email(
+    Catalyst.send_email(
       to: file_import.added_by.email,
       subject: file_import.import_email_subject,
       partial_file_path: file_import.import_email_partial_path,

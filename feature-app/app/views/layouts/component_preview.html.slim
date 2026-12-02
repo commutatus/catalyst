@@ -1,41 +1,45 @@
 / Previews pick their page chrome with the Lookbook `@display page <name>` tag:
-/ cm_admin styles (tables, info section) are scoped to the page wrappers, so a
+/ catalyst styles (tables, info section) are scoped to the page wrappers, so a
 / component rendered without them looks nothing like production.
 - page = params.dig(:lookbook, :display, :page).to_s
 doctype html
-html
+html data-bs-theme="light"
   head
-    title cm-admin components
+    title Catalyst components
     meta[name="viewport" content="width=device-width,initial-scale=1"]
     = csrf_meta_tags
     = javascript_importmap_tags
-    = javascript_import_module_tag "cm_admin/application"
-    = stylesheet_link_tag "cm_admin/cm_admin", media: "all"
-    = stylesheet_link_tag "cm_admin/custom", media: "all"
+    = javascript_import_module_tag "catalyst/application"
+    = stylesheet_link_tag "catalyst/application", media: "all"
+    = stylesheet_link_tag "catalyst/custom", media: "all"
     = stylesheet_link_tag "lexxy"
     script src="https://kit.fontawesome.com/9c93dde7a7.js" data-mutate-approach="sync"
     script
-      | window.cmAdminConfig = {
-      |   displayDateFormat: "#{j CmAdmin.config.display_date_format}",
-      |   displayDateTimeFormat: "#{j CmAdmin.config.display_datetime_format}",
-      |   mountPath: "#{j CmAdmin::Engine.mount_path}"
+      | window.catalystConfig = {
+      |   displayDateFormat: "#{j Catalyst.config.display_date_format}",
+      |   displayDateTimeFormat: "#{j Catalyst.config.display_datetime_format}",
+      |   mountPath: "#{j Catalyst::Engine.mount_path}"
       | };
   body
-    .cm-admin
+    / .catalyst is display:flex (sidebar + panel-area in production, both with their
+    / own width). These wrappers have none, so as flex items they shrink to their
+    / content — which collapses width:100% children like the chart canvas.
+    - wrapper_style = "flex: 1 1 auto; min-width: 0"
+    .catalyst
       - case page
       - when "index", "associated"
-        / Mirrors cm_admin/main/index and associated_index; the empty table-top
+        / Mirrors catalyst/main/index and associated_index; the empty table-top
         / holds the space the table-info-section is pulled up into.
-        .cm-index-page class=("associated-index" if page == "associated")
+        .ct-index-page style=wrapper_style class=("associated-index" if page == "associated")
           .table-top.index-page-table-top
-          .cm-index-page__table-container class=("index-page" if page == "index")
+          .ct-index-page__table-container class=("index-page" if page == "index")
             = yield
       - when "dashboard"
         / Only the page class the dashboard table styles are scoped to; the section
         / card a widget sits in on the real page is left out so the table shows bare.
-        .cm-dashboard-page
+        .ct-dashboard-page style=wrapper_style
           .p-4
             = yield
       - else
-        .p-4
+        .p-4 style=wrapper_style
           = yield

@@ -1,7 +1,0 @@
-- comment_model = @model.name.to_s.tableize
-- name = display_name(mention_model_record)
-lexxy-prompt-item sgid=mention_model_record.attachable_sgid search=name
-  template type="menu"
-    = name
-  template type="editor"
-    a target="_blank" data-mentioned-id="#{mention_model_record&.id}" href="/cm_admin/#{comment_model}/#{mention_model_record&.id}" @#{name}

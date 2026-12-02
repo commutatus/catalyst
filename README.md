@@ -1,13 +1,13 @@
-# CmAdmin
+# Catalyst
 
 An admin gem for Ruby on Rails application. Get your admin panel setup running quickly.
 
 ## Installation
 
-Add this line to your application's Gemfile:
+Add these lines to your application's Gemfile:
 
 ```ruby
-gem 'cm-admin'
+gem "better-platforms-catalyst", source: "https://gems.betterplatforms.dev"
 ```
 
 And then execute:
@@ -16,17 +16,17 @@ And then execute:
 
 Or install it yourself as:
 
-    $ gem install cm-admin
+    $ gem install catalyst --source https://gems.betterplatforms.dev
 
 ## Usage
 
 Install the gem
 
-    $ rails g cm_admin:install
+    $ rails g catalyst:install
 
 ## Documentation
 
-You can find more detailed documentation [here](https://docs.cm-admin.commutatus.com/)
+You can find more detailed documentation [here](https://docs.catalyst.commutatus.com/)
 
 ## Demo
 
@@ -48,27 +48,9 @@ To release a new version of the Gem you can use Github Actions.
 Go to Actions tab in your repository and click on `Bump Gem` workflow.
 You will see `Run workflow` button click on it and choose `Bump Type`, then click `Run Workflow` and it will bump the version of the gem and push the changes to the repository.
 
-# Local lint and GitHub signoff
-
-After committing and pushing your changes, run the local CI checks:
-
-```sh
-bin/ci
-```
-
-This runs StandardRB on Ruby files and Stylelint on SCSS files changed on this
-branch, then runs `gh signoff ' linting'` to mark the commit as linted. `gh signoff`
-requires the [gh-signoff](https://github.com/basecamp/gh-signoff) extension
-(`gh extension install basecamp/gh-signoff`). Linting runs locally only —
-there is no hosted linters workflow. The `Security`
-workflow job remains hosted in GitHub Actions.
-
-The `signoff/ linting` status is a required merge check — a branch cannot merge
-without it, so `bin/ci` must run on the latest pushed commit.
-
 ## Contributing
 
-Bug reports and pull requests are welcome on [GitHub](https://github.com/commutatus/cm-admin).
+Bug reports and pull requests are welcome on [GitHub](https://github.com/commutatus/catalyst).
 
 ## License
 

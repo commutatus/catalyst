@@ -1,0 +1,8 @@
+= render Catalyst::UI::Table::Component.new(columns:, variant: :form, header: method(:header_cell), table_html:, body_html:) do |table|
+  - if action_header?
+    - table.with_leading_header do
+      th data-behaviour="action-icons" data-action-title-pad=@action_columns colspan=@action_columns
+  - if serial_numbers?
+    - table.with_leading_header do
+      th scope="col" data-ct-header="ct_serial_no" Sl No.
+  = content

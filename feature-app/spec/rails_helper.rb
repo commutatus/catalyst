@@ -1,9 +1,9 @@
 # This file is copied to spec/ when you run 'rails generate rspec:install'
 require "spec_helper"
 require "capybara/rspec"
-require_relative "support/flatpickr_helpers"
+require_relative "support/datepicker_helpers"
 require_relative "support/capybara"
-require_relative "support/cm_admin_helpers"
+require_relative "support/catalyst_helpers"
 require_relative "support/screenshot_helper"
 require_relative "support/mcp_helpers"
 require_relative "support/error_reporting_helpers"
@@ -12,6 +12,7 @@ ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 # Prevent database truncation if the environment is production
 abort("The Rails environment is running in production mode!") if Rails.env.production?
+RubyLLM.config.openrouter_api_key ||= "test"
 # Uncomment the line below in case you have `--require rails_helper` in the `.rspec` file
 # that will avoid rails generators crashing because migrations haven't been run yet
 # return unless Rails.env.test?
@@ -19,6 +20,7 @@ require "rspec/rails"
 Capybara.save_path = Rails.root.join("artifacts/screenshots").to_s
 FileUtils.mkdir_p(Capybara.save_path)
 # Add additional requires below this line. Rails is not loaded until this point!
+require "catalyst/testing/rspec"
 
 # Requires supporting ruby files with custom matchers and macros, etc, in
 # spec/support/ and its subdirectories. Files matching `spec/**/*_spec.rb` are
@@ -48,9 +50,9 @@ RSpec.configure do |config|
     Rails.root.join("spec/fixtures")
   ]
 
-  config.include FlatpickrHelpers, type: :feature
-  config.include FlatpickrHelpers, type: :system
-  config.include CmAdminHelpers
+  config.include DatepickerHelpers, type: :feature
+  config.include DatepickerHelpers, type: :system
+  config.include CatalystHelpers
   config.include ViewComponent::TestHelpers, type: :component
   config.include Capybara::RSpecMatchers, type: :component
   config.include ErrorReportingHelpers

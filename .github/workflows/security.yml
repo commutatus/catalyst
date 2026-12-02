@@ -14,11 +14,11 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Check out code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - uses: ruby/setup-ruby@v1
         env:
-          BUNDLE_CM___GEMS__COMMUTATUS__COM: ${{ secrets.CM_GEMS_PASSWORD }}
+          BUNDLE_GEMS__BETTERPLATFORMS__DEV: ${{ secrets.CM_GEMS_PASSWORD }}
           BUNDLE_JOBS: 4
 
       - name: brakeman

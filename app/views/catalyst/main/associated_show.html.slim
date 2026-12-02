@@ -1,0 +1,23 @@
+- # Handle has_one relationship display
+- if @action&.has_one?
+  - if @has_one_permission_denied
+    = render partial: 'catalyst/main/has_one_permission_denied'
+  - elsif @associated_ar_object.nil?
+    = render partial: 'catalyst/main/has_one_empty_state'
+  - else
+    = render partial: 'catalyst/main/has_one_profile', locals: { ar_object: @associated_ar_object }
+- else
+  - # Standard ct_association_show layout for non-has_one relationships
+  - @model.available_fields[@action.name.to_sym].each do |section|
+    .section
+      p.section-heading = section.section_name
+      .card
+        .card-body
+          - if section.partial.present?
+            = render partial: section.partial, locals: { ar_object: @associated_ar_object }
+          - if section.widgets.present?
+            = show_widgets(@associated_ar_object, section.widgets)
+          - if section.section_fields.present?
+            - section.section_fields.each do |item|
+              - next unless item[:type] == :field
+              = show_field(@associated_ar_object, item[:object])

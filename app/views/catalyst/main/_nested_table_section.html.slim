@@ -1,0 +1,14 @@
+- if nested_field.display_if.call(ar_object)
+  - if nested_field.display_type == :table
+    = render nested_records_table(nested_field, ar_object)
+  - else
+    - associated_records = ar_object.send(nested_field.field_name)
+    - if associated_records.is_a?(ActiveRecord::Relation) || associated_records.is_a?(Array)
+      .row
+        - associated_records.each do |record|
+          div class="col-#{nested_field.grid_column_count}"
+            = render partial: 'catalyst/main/nested_section_card', locals: { nested_field: nested_field, record: record }
+    - elsif associated_records.present?
+      - record = associated_records
+      div class="col-#{nested_field.grid_column_count}"
+        = render partial: 'catalyst/main/nested_section_card', locals: { nested_field: nested_field, record: record }

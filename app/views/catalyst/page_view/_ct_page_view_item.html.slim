@@ -1,0 +1,46 @@
+- is_active = ct_page_view == current_ct_page_view
+- destroy_url = catalyst.send("destroy_ct_page_view_#{Catalyst::Model.singular_route_key_for(ct_page_view.ar_model_name)}_path", ct_page_view)
+- duplicate_url = catalyst.send("duplicate_ct_page_view_#{Catalyst::Model.singular_route_key_for(ct_page_view.ar_model_name)}_path", ct_page_view, current_ct_page_view_id: current_ct_page_view&.id)
+- update_url = catalyst.send("update_ct_page_view_#{Catalyst::Model.singular_route_key_for(ct_page_view.ar_model_name)}_path", ct_page_view, current_ct_page_view_id: current_ct_page_view&.id)
+- page_view_query = "?#{ct_page_view.to_query}"
+
+li.ct-page-view-item class=(is_active ? 'ct-page-view-item__active' : '') id=dom_id(ct_page_view)
+  = link_to page_view_query, class: "ct-page-view-item__link",
+            data: { turbo_frame: "_top", action: "click->ct-page-view#applyView", view_params: page_view_query } do
+    i.ct-page-view-item__view-type class=view_type_to_icon_class[ct_page_view.view_type]
+    span.ct-page-view-item__name = ct_page_view.name
+    - if ct_page_view.is_default?
+      i.fa-solid.fa-star.ct-page-view-item__default
+  .ct-page-view-item__actions data-action="show.bs.menu->ct-page-view#showActionMenu hidden.bs.menu->ct-page-view#hideActionMenu"
+    button.ct-page-view-item__action type="button" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false" aria-label="Actions" data-action="click->ct-page-view#prepareActionMenu"
+      i.fa-regular.fa-ellipsis-stroke-vertical
+    ul.menu.ct-page-view-item__menu
+      - if ct_page_view.is_default?
+        li
+          = button_to update_url, method: :put, params: { ct_page_view: { is_default: false } }, class: "ct-page-view-item__menu-option" do
+            i.fa-regular.fa-star
+            | Remove as Default
+      - else
+        li
+          = button_to update_url, method: :put, params: { ct_page_view: { is_default: true } }, class: "ct-page-view-item__menu-option" do
+            i.fa-solid.fa-star.ct-page-view-item__default
+            | Set as Default
+      li
+        = link_to "#", class: "ct-page-view-item__menu-option",
+                  data: { action: "click->ct-page-view#copyLink", view_params: page_view_query } do
+          i.fa-regular.fa-link
+          | Copy Link
+      li
+        = link_to "#", class: "ct-page-view-item__menu-option",
+                  data: { action: "click->ct-page-view#openEditModal", edit_url: update_url, edit_name: ct_page_view.name, edit_current: is_active } do
+          i.fa-regular.fa-pen
+          | Edit
+      li
+        = button_to duplicate_url, method: :post, class: "ct-page-view-item__menu-option" do
+          i.fa-regular.fa-copy
+          | Duplicate
+      li
+        = link_to "#", class: "ct-page-view-item__menu-option",
+                  data: { action: "click->ct-page-view#openDeleteModal", destroy_url: destroy_url, destroy_name: ct_page_view.name } do
+          i.fa-regular.fa-trash-can
+          | Delete

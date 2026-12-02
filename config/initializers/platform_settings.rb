@@ -1,3 +1,3 @@
 PLATFORM_SETTINGS = ActiveSupport::Deprecation::DeprecatedConstantProxy.new(
-  "PLATFORM_SETTINGS", "CmAdmin::PlatformSettings", CmAdmin.deprecator
+  "PLATFORM_SETTINGS", "Catalyst::PlatformSettings", Catalyst.deprecator
 )

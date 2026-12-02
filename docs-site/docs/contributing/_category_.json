@@ -1,0 +1,12 @@
+{
+  "label": "🤝 Contributing",
+  "position": 1,
+  "link": {
+    "type": "generated-index",
+    "description": "Develop, test and release the Catalyst gem itself.",
+    "slug": "/contributing"
+  },
+  "customProps": {
+    "ownSidebar": true
+  }
+}

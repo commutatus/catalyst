@@ -1,4 +1,4 @@
-You are writing the upgrade guide for Catalyst (the cm-admin Rails engine / gem)
+You are writing the upgrade guide for Catalyst (the Catalyst Rails engine / gem)
 version {VERSION}, released on {DATE}. The previous stable release is {PREV_VERSION}.
 The readers are Rails developers, system admins and AI coding agents. Each of them
 must be able to follow the guide on its own and upgrade a host app without
@@ -41,9 +41,9 @@ following the style of the reference guide below:
     is affected, and how to upgrade, as numbered, instructional steps
     (`#### Migration Steps`). Use before/after tables or code blocks for renamed
     or changed APIs, and give exact, copy-pasteable commands and Ruby/JS/YAML
-    snippets with the real file paths (e.g. `config/initializers/zcm_admin.rb`).
+    snippets with the real file paths (e.g. `config/initializers/catalyst.rb`).
   - Link generators to the Generators page using the headings provided, e.g.
-    `[Add Bot Transcriptions generator](../Generators.md#24-add-bot-transcriptions-generator)`.
+    `[Add Bot Transcriptions generator](../reference/generators.md#add-bot-transcriptions-generator)`.
   - Use `:::warning` for risks (data loss, foreign keys, ordering) and `:::note`
     for clarifications. Explain how to find affected code where possible
     (e.g. a `grep` command for a removed method).

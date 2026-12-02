@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -64,6 +64,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
     t.index ["user_id"], name: "index_api_tokens_on_user_id"
   end
 
+  create_table "billing_invoices", force: :cascade do |t|
+    t.string "number", null: false
+    t.string "customer_name"
+    t.decimal "amount", precision: 12, scale: 2
+    t.date "issued_on"
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "billing_line_items", force: :cascade do |t|
+    t.bigint "invoice_id", null: false
+    t.string "description", null: false
+    t.integer "quantity", default: 1, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invoice_id"], name: "index_billing_line_items_on_invoice_id"
+  end
+
   create_table "blog_categories", force: :cascade do |t|
     t.bigint "color_id"
     t.datetime "created_at", null: false
@@ -110,90 +129,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
     t.index ["cm_ai_conversation_id"], name: "index_cm_ai_messages_on_cm_ai_conversation_id"
   end
 
-  create_table "cm_comments", force: :cascade do |t|
-    t.bigint "commentable_id"
-    t.string "commentable_type"
-    t.bigint "commenter_id"
-    t.string "commenter_type"
-    t.datetime "created_at", null: false
-    t.citext "created_by_email"
-    t.string "created_by_name"
-    t.datetime "updated_at", null: false
-    t.index ["commentable_type", "commentable_id"], name: "index_cm_comments_on_commentable"
-    t.index ["commenter_type", "commenter_id"], name: "index_cm_comments_on_commenter"
-  end
-
-  create_table "cm_cron_job_logs", force: :cascade do |t|
-    t.datetime "completed_at"
-    t.datetime "created_at", null: false
-    t.bigint "cron_job_id", null: false
-    t.text "execution_log"
-    t.datetime "started_at"
-    t.integer "status", default: 0, null: false
-    t.datetime "updated_at", null: false
-    t.index ["cron_job_id"], name: "index_cm_cron_job_logs_on_cron_job_id"
-  end
-
-  create_table "cm_cron_jobs", force: :cascade do |t|
-    t.string "command", null: false
-    t.datetime "created_at", null: false
-    t.string "cron_string", null: false
-    t.datetime "last_run_at"
-    t.string "name", null: false
-    t.datetime "next_run_at"
-    t.text "notification_emails"
-    t.integer "status", default: 0, null: false
-    t.datetime "updated_at", null: false
-  end
-
-  create_table "cm_email_logs", force: :cascade do |t|
-    t.jsonb "attachment_metadata"
-    t.text "bcc"
-    t.text "cc"
-    t.datetime "created_at", null: false
-    t.jsonb "delivery_method_options"
-    t.string "error_code"
-    t.datetime "failed_at"
-    t.text "failure_reason"
-    t.string "from_email"
-    t.string "from_name"
-    t.string "in_reply_to"
-    t.string "message_id"
-    t.string "module_name"
-    t.string "partial_file_path"
-    t.text "raw_error_response"
-    t.bigint "record_id"
-    t.string "record_type"
-    t.string "record_url"
-    t.string "references"
-    t.string "reply_to"
-    t.datetime "sent_at"
-    t.integer "status", default: 0, null: false
-    t.string "subject"
-    t.string "template_name"
-    t.text "to"
-    t.bigint "triggered_by_id"
-    t.string "triggered_by_type"
-    t.datetime "updated_at", null: false
-    t.index ["created_at"], name: "index_cm_email_logs_on_created_at"
-    t.index ["message_id"], name: "index_cm_email_logs_on_message_id"
-    t.index ["module_name"], name: "index_cm_email_logs_on_module_name"
-    t.index ["record_type", "record_id"], name: "index_cm_email_logs_on_record"
-    t.index ["status"], name: "index_cm_email_logs_on_status"
-    t.index ["triggered_by_id"], name: "index_cm_email_logs_on_triggered_by_id"
-  end
-
-  create_table "cm_notifiables", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.bigint "notifiable_id", null: false
-    t.string "notifiable_type", null: false
-    t.integer "notification_type", default: 0, null: false
-    t.datetime "updated_at", null: false
-    t.string "value", null: false
-    t.index ["notifiable_type", "notifiable_id"], name: "index_cm_notifiables_on_notifiable"
-    t.index ["notification_type"], name: "index_cm_notifiables_on_notification_type"
-  end
-
   create_table "cm_notifications", force: :cascade do |t|
     t.string "action_text"
     t.string "action_url"
@@ -210,138 +145,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
     t.index ["notifiable_type", "notifiable_id"], name: "index_cm_notifications_on_notifiable"
     t.index ["user_id", "created_at"], name: "index_cm_notifications_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_cm_notifications_on_user_id"
-  end
-
-  create_table "cm_permissions", force: :cascade do |t|
-    t.string "action_display_name"
-    t.string "action_name"
-    t.string "ar_model_name"
-    t.bigint "cm_role_id", null: false
-    t.datetime "created_at", null: false
-    t.string "scope_name"
-    t.datetime "updated_at", null: false
-    t.index ["ar_model_name", "action_name", "cm_role_id"], name: "index_cm_permissions_on_model_action_role", unique: true
-    t.index ["cm_role_id"], name: "index_cm_permissions_on_cm_role_id"
-  end
-
-  create_table "cm_platform_settings", force: :cascade do |t|
-    t.bigint "category_id"
-    t.datetime "created_at", null: false
-    t.bigint "created_by_id"
-    t.string "created_by_type"
-    t.text "description"
-    t.string "name", null: false
-    t.string "slug", null: false
-    t.datetime "updated_at", null: false
-    t.bigint "updated_by_id"
-    t.string "updated_by_type"
-    t.text "value"
-    t.index ["category_id"], name: "index_cm_platform_settings_on_category_id"
-    t.index ["created_by_type", "created_by_id"], name: "index_cm_platform_settings_on_created_by"
-    t.index ["slug"], name: "index_cm_platform_settings_on_slug"
-    t.index ["updated_by_type", "updated_by_id"], name: "index_cm_platform_settings_on_updated_by"
-  end
-
-  create_table "cm_prompts", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.bigint "created_by_id"
-    t.string "created_by_type"
-    t.string "name", null: false
-    t.citext "slug", null: false
-    t.datetime "updated_at", null: false
-    t.bigint "updated_by_id"
-    t.string "updated_by_type"
-    t.index ["created_by_type", "created_by_id"], name: "index_cm_prompts_on_created_by"
-    t.index ["name"], name: "index_cm_prompts_on_name", unique: true
-    t.index ["slug"], name: "index_cm_prompts_on_slug", unique: true
-    t.index ["updated_by_type", "updated_by_id"], name: "index_cm_prompts_on_updated_by"
-  end
-
-  create_table "cm_roles", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.bigint "created_by_id"
-    t.string "default_redirect_path", default: "/cm_admin/users"
-    t.boolean "is_catalyst_ai_enabled", default: false, null: false
-    t.string "name"
-    t.datetime "updated_at", null: false
-    t.bigint "updated_by_id"
-    t.index ["created_by_id"], name: "index_cm_roles_on_created_by_id"
-    t.index ["updated_by_id"], name: "index_cm_roles_on_updated_by_id"
-  end
-
-  create_table "cm_roles_ct_user_groups", id: false, force: :cascade do |t|
-    t.bigint "cm_role_id", null: false
-    t.bigint "ct_user_group_id", null: false
-    t.index ["cm_role_id", "ct_user_group_id"], name: "idx_on_cm_role_id_ct_user_group_id_56ab3af0b3", unique: true
-    t.index ["ct_user_group_id", "cm_role_id"], name: "idx_on_ct_user_group_id_cm_role_id_79c8596ba4"
-  end
-
-  create_table "cm_support_ticket_employees", force: :cascade do |t|
-    t.bigint "cm_support_ticket_id", null: false
-    t.datetime "created_at", null: false
-    t.integer "employee_id", null: false
-    t.datetime "updated_at", null: false
-    t.index ["cm_support_ticket_id"], name: "index_cm_support_ticket_employees_on_cm_support_ticket_id"
-  end
-
-  create_table "cm_support_tickets", force: :cascade do |t|
-    t.integer "bridge_status", default: 0
-    t.string "browser_name"
-    t.string "browser_version"
-    t.integer "cm_admin_installation_id"
-    t.string "cm_admin_version"
-    t.integer "cm_bridge_ticket_id"
-    t.datetime "created_at", null: false
-    t.citext "created_by_email"
-    t.bigint "created_by_id"
-    t.string "created_by_name"
-    t.text "description"
-    t.string "name"
-    t.integer "platform_status", default: 0
-    t.integer "platform_ticket_id"
-    t.integer "priority", default: 0
-    t.datetime "updated_at", null: false
-    t.bigint "updated_by_id"
-    t.string "updated_by_name"
-    t.index ["created_by_id"], name: "index_cm_support_tickets_on_created_by_id"
-    t.index ["updated_by_id"], name: "index_cm_support_tickets_on_updated_by_id"
-  end
-
-  create_table "cm_user_mentions", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.bigint "mentionable_id"
-    t.string "mentionable_type"
-    t.bigint "mentioned_id"
-    t.string "mentioned_type"
-    t.datetime "updated_at", null: false
-    t.index ["mentionable_type", "mentionable_id"], name: "index_cm_user_mentions_on_mentionable"
-    t.index ["mentioned_type", "mentioned_id"], name: "index_cm_user_mentions_on_mentioned"
-  end
-
-  create_table "cm_webhook_events", force: :cascade do |t|
-    t.integer "cm_service"
-    t.datetime "created_at", null: false
-    t.text "error_message"
-    t.string "event_id"
-    t.string "event_type", null: false
-    t.bigint "eventable_id"
-    t.string "eventable_type"
-    t.integer "host_service"
-    t.datetime "processed_at"
-    t.integer "status", default: 0, null: false
-    t.datetime "updated_at", null: false
-    t.string "uuid", null: false
-    t.index ["cm_service", "event_id", "event_type"], name: "idx_on_cm_service_event_id_event_type_a39dc27451"
-    t.index ["cm_service"], name: "index_cm_webhook_events_on_cm_service"
-    t.index ["created_at"], name: "index_cm_webhook_events_on_created_at"
-    t.index ["event_id"], name: "index_cm_webhook_events_on_event_id"
-    t.index ["event_type"], name: "index_cm_webhook_events_on_event_type"
-    t.index ["eventable_type", "eventable_id"], name: "index_cm_webhook_events_on_eventable"
-    t.index ["eventable_type", "eventable_id"], name: "index_cm_webhook_events_on_eventable_type_and_eventable_id"
-    t.index ["host_service", "event_id", "event_type"], name: "idx_on_host_service_event_id_event_type_5ad8fb1d14"
-    t.index ["host_service"], name: "index_cm_webhook_events_on_host_service"
-    t.index ["status"], name: "index_cm_webhook_events_on_status"
-    t.index ["uuid"], name: "index_cm_webhook_events_on_uuid", unique: true
   end
 
   create_table "compensatory_leave_credits", force: :cascade do |t|
@@ -397,7 +200,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
     t.decimal "total_cost_cents", precision: 20, scale: 8, default: "0.0", null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.bigint "ruby_llm_model_id"
+    t.boolean "cancelled", default: false, null: false
+    t.string "claim_token"
+    t.datetime "claimed_until"
+    t.index ["claimed_until"], name: "index_ct_bot_conversations_on_claimed_until", where: "(claim_token IS NOT NULL)"
     t.index ["created_at"], name: "index_ct_bot_conversations_on_created_at", order: :desc
+    t.index ["ruby_llm_model_id"], name: "index_ct_bot_conversations_on_ruby_llm_model_id"
     t.index ["updated_at"], name: "index_ct_bot_conversations_on_updated_at", order: :desc
     t.index ["user_id"], name: "index_ct_bot_conversations_on_user_id"
   end
@@ -407,10 +216,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
     t.datetime "created_at", null: false
     t.bigint "ct_bot_conversation_id", null: false
     t.boolean "read", default: true, null: false
-    t.integer "role", null: false
+    t.string "role", null: false
     t.integer "status", default: 0, null: false
     t.decimal "total_cost_cents", precision: 20, scale: 8, default: "0.0", null: false
     t.datetime "updated_at", null: false
+    t.boolean "cache_until_here", default: false, null: false
+    t.string "cache_ttl"
+    t.text "thinking_text"
+    t.text "thinking_signature"
+    t.jsonb "citations"
+    t.jsonb "server_tool_calls"
+    t.jsonb "raw_content"
+    t.jsonb "raw_reasoning"
+    t.string "phase"
+    t.text "continuation"
+    t.string "finish_reason"
     t.index ["created_at"], name: "index_ct_bot_messages_on_created_at", order: :desc
     t.index ["ct_bot_conversation_id"], name: "index_ct_bot_messages_on_ct_bot_conversation_id"
   end
@@ -432,20 +252,77 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
     t.index ["user_id"], name: "index_ct_bot_transcriptions_on_user_id"
   end
 
-  create_table "ct_cost_trackings", force: :cascade do |t|
-    t.bigint "cache_read_tokens"
+  create_table "ct_comments", force: :cascade do |t|
+    t.bigint "commentable_id"
+    t.string "commentable_type"
+    t.bigint "commenter_id"
+    t.string "commenter_type"
     t.datetime "created_at", null: false
-    t.jsonb "details", default: {}
-    t.bigint "input_tokens"
-    t.string "model"
-    t.bigint "output_tokens"
-    t.string "provider"
-    t.bigint "thinking_tokens"
-    t.decimal "total_cost_cents", precision: 20, scale: 8
-    t.bigint "trackable_id", null: false
-    t.string "trackable_type", null: false
+    t.citext "created_by_email"
+    t.string "created_by_name"
     t.datetime "updated_at", null: false
-    t.index ["trackable_type", "trackable_id"], name: "index_ct_cost_trackings_on_trackable"
+    t.index ["commentable_type", "commentable_id"], name: "index_ct_comments_on_commentable"
+    t.index ["commenter_type", "commenter_id"], name: "index_ct_comments_on_commenter"
+  end
+
+  create_table "ct_cron_job_logs", force: :cascade do |t|
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.bigint "cron_job_id", null: false
+    t.text "execution_log"
+    t.datetime "started_at"
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["cron_job_id"], name: "index_ct_cron_job_logs_on_cron_job_id"
+  end
+
+  create_table "ct_cron_jobs", force: :cascade do |t|
+    t.string "command", null: false
+    t.datetime "created_at", null: false
+    t.string "cron_string", null: false
+    t.datetime "last_run_at"
+    t.string "name", null: false
+    t.datetime "next_run_at"
+    t.text "notification_emails"
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "ct_email_logs", force: :cascade do |t|
+    t.jsonb "attachment_metadata"
+    t.text "bcc"
+    t.text "cc"
+    t.datetime "created_at", null: false
+    t.jsonb "delivery_method_options"
+    t.string "error_code"
+    t.datetime "failed_at"
+    t.text "failure_reason"
+    t.string "from_email"
+    t.string "from_name"
+    t.string "in_reply_to"
+    t.string "message_id"
+    t.string "module_name"
+    t.string "partial_file_path"
+    t.text "raw_error_response"
+    t.bigint "record_id"
+    t.string "record_type"
+    t.string "record_url"
+    t.string "references"
+    t.string "reply_to"
+    t.datetime "sent_at"
+    t.integer "status", default: 0, null: false
+    t.string "subject"
+    t.string "template_name"
+    t.text "to"
+    t.bigint "triggered_by_id"
+    t.string "triggered_by_type"
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_ct_email_logs_on_created_at"
+    t.index ["message_id"], name: "index_ct_email_logs_on_message_id"
+    t.index ["module_name"], name: "index_ct_email_logs_on_module_name"
+    t.index ["record_type", "record_id"], name: "index_ct_email_logs_on_record"
+    t.index ["status"], name: "index_ct_email_logs_on_status"
+    t.index ["triggered_by_id"], name: "index_ct_email_logs_on_triggered_by_id"
   end
 
   create_table "ct_file_exports", force: :cascade do |t|
@@ -499,6 +376,65 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
     t.index ["owner_type", "owner_id"], name: "index_ct_form_drafts_on_owner"
   end
 
+  create_table "ct_notifiables", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "notifiable_id", null: false
+    t.string "notifiable_type", null: false
+    t.integer "notification_type", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.string "value", null: false
+    t.index ["notifiable_type", "notifiable_id"], name: "index_ct_notifiables_on_notifiable"
+    t.index ["notification_type"], name: "index_ct_notifiables_on_notification_type"
+  end
+
+  create_table "ct_oauth_clients", force: :cascade do |t|
+    t.string "client_id", null: false
+    t.string "client_name"
+    t.jsonb "redirect_uris", default: [], null: false
+    t.datetime "metadata_fetched_at"
+    t.datetime "metadata_expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id"], name: "index_ct_oauth_clients_on_client_id", unique: true
+  end
+
+  create_table "ct_oauth_grants", force: :cascade do |t|
+    t.bigint "ct_oauth_client_id", null: false
+    t.bigint "user_id", null: false
+    t.string "code_digest", null: false
+    t.string "redirect_uri", null: false
+    t.string "code_challenge", null: false
+    t.string "resource", null: false
+    t.string "scope"
+    t.datetime "expires_at", null: false
+    t.datetime "used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code_digest"], name: "index_ct_oauth_grants_on_code_digest", unique: true
+    t.index ["ct_oauth_client_id"], name: "index_ct_oauth_grants_on_ct_oauth_client_id"
+    t.index ["user_id"], name: "index_ct_oauth_grants_on_user_id"
+  end
+
+  create_table "ct_oauth_tokens", force: :cascade do |t|
+    t.bigint "ct_oauth_client_id", null: false
+    t.bigint "ct_oauth_grant_id", null: false
+    t.bigint "user_id", null: false
+    t.string "access_token_digest", null: false
+    t.string "refresh_token_digest", null: false
+    t.string "resource", null: false
+    t.string "scope"
+    t.datetime "access_expires_at", null: false
+    t.datetime "refresh_expires_at", null: false
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["access_token_digest"], name: "index_ct_oauth_tokens_on_access_token_digest", unique: true
+    t.index ["ct_oauth_client_id"], name: "index_ct_oauth_tokens_on_ct_oauth_client_id"
+    t.index ["ct_oauth_grant_id"], name: "index_ct_oauth_tokens_on_ct_oauth_grant_id"
+    t.index ["refresh_token_digest"], name: "index_ct_oauth_tokens_on_refresh_token_digest", unique: true
+    t.index ["user_id"], name: "index_ct_oauth_tokens_on_user_id"
+  end
+
   create_table "ct_page_views", force: :cascade do |t|
     t.string "ar_model_name", null: false
     t.string "associated_ar_model_name", default: "", null: false
@@ -520,11 +456,147 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
     t.index ["owner_type", "owner_id"], name: "index_ct_page_views_on_owner"
   end
 
+  create_table "ct_permissions", force: :cascade do |t|
+    t.string "action_display_name"
+    t.string "action_name"
+    t.string "ar_model_name"
+    t.bigint "ct_role_id", null: false
+    t.datetime "created_at", null: false
+    t.string "scope_name"
+    t.datetime "updated_at", null: false
+    t.index ["ar_model_name", "action_name", "ct_role_id"], name: "index_ct_permissions_on_model_action_role", unique: true
+    t.index ["ct_role_id"], name: "index_ct_permissions_on_ct_role_id"
+  end
+
+  create_table "ct_platform_settings", force: :cascade do |t|
+    t.bigint "category_id"
+    t.datetime "created_at", null: false
+    t.bigint "created_by_id"
+    t.string "created_by_type"
+    t.text "description"
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.string "updated_by_type"
+    t.text "value"
+    t.index ["category_id"], name: "index_ct_platform_settings_on_category_id"
+    t.index ["created_by_type", "created_by_id"], name: "index_ct_platform_settings_on_created_by"
+    t.index ["slug"], name: "index_ct_platform_settings_on_slug"
+    t.index ["updated_by_type", "updated_by_id"], name: "index_ct_platform_settings_on_updated_by"
+  end
+
+  create_table "ct_prompts", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "created_by_id"
+    t.string "created_by_type"
+    t.string "name", null: false
+    t.citext "slug", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.string "updated_by_type"
+    t.index ["created_by_type", "created_by_id"], name: "index_ct_prompts_on_created_by"
+    t.index ["name"], name: "index_ct_prompts_on_name", unique: true
+    t.index ["slug"], name: "index_ct_prompts_on_slug", unique: true
+    t.index ["updated_by_type", "updated_by_id"], name: "index_ct_prompts_on_updated_by"
+  end
+
+  create_table "ct_roles", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "created_by_id"
+    t.string "default_redirect_path", default: "/catalyst/users"
+    t.boolean "is_catalyst_ai_enabled", default: false, null: false
+    t.string "name"
+    t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.index ["created_by_id"], name: "index_ct_roles_on_created_by_id"
+    t.index ["updated_by_id"], name: "index_ct_roles_on_updated_by_id"
+  end
+
+  create_table "ct_roles_user_groups", id: false, force: :cascade do |t|
+    t.bigint "ct_role_id", null: false
+    t.bigint "ct_user_group_id", null: false
+    t.index ["ct_role_id", "ct_user_group_id"], name: "index_ct_roles_user_groups_on_ct_role_id_and_ct_user_group_id", unique: true
+    t.index ["ct_user_group_id", "ct_role_id"], name: "index_ct_roles_user_groups_on_ct_user_group_id_and_ct_role_id"
+  end
+
+  create_table "ct_support_ticket_employees", force: :cascade do |t|
+    t.bigint "ct_support_ticket_id", null: false
+    t.datetime "created_at", null: false
+    t.integer "employee_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ct_support_ticket_id"], name: "index_ct_support_ticket_employees_on_ct_support_ticket_id"
+  end
+
+  create_table "ct_support_tickets", force: :cascade do |t|
+    t.integer "bridge_status", default: 0
+    t.string "browser_name"
+    t.string "browser_version"
+    t.bigint "catalyst_installation_id"
+    t.string "catalyst_version"
+    t.bigint "ct_bridge_ticket_id"
+    t.datetime "created_at", null: false
+    t.citext "created_by_email"
+    t.bigint "created_by_id"
+    t.string "created_by_name"
+    t.text "description"
+    t.string "name"
+    t.integer "platform_status", default: 0
+    t.bigint "platform_ticket_id"
+    t.integer "priority", default: 0
+    t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.string "updated_by_name"
+    t.index ["created_by_id"], name: "index_ct_support_tickets_on_created_by_id"
+    t.index ["updated_by_id"], name: "index_ct_support_tickets_on_updated_by_id"
+  end
+
   create_table "ct_user_groups", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "name", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_ct_user_groups_on_name", unique: true
+  end
+
+  create_table "ct_user_mentions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "mentionable_id"
+    t.string "mentionable_type"
+    t.bigint "mentioned_id"
+    t.string "mentioned_type"
+    t.datetime "updated_at", null: false
+    t.index ["mentionable_type", "mentionable_id"], name: "index_ct_user_mentions_on_mentionable"
+    t.index ["mentioned_type", "mentioned_id"], name: "index_ct_user_mentions_on_mentioned"
+  end
+
+  create_table "ct_webhook_events", force: :cascade do |t|
+    t.integer "ct_service"
+    t.datetime "created_at", null: false
+    t.text "error_message"
+    t.string "event_id"
+    t.string "event_type", null: false
+    t.bigint "eventable_id"
+    t.string "eventable_type"
+    t.integer "host_service"
+    t.datetime "processed_at"
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.string "uuid", null: false
+    t.string "recipient_type"
+    t.bigint "recipient_id"
+    t.string "original_link"
+    t.index ["created_at"], name: "index_ct_webhook_events_on_created_at"
+    t.index ["ct_service", "event_id", "event_type"], name: "idx_on_ct_service_event_id_event_type_8c6dc931e6"
+    t.index ["ct_service"], name: "index_ct_webhook_events_on_ct_service"
+    t.index ["event_id"], name: "index_ct_webhook_events_on_event_id"
+    t.index ["event_type"], name: "index_ct_webhook_events_on_event_type"
+    t.index ["eventable_type", "eventable_id"], name: "index_ct_webhook_events_on_eventable"
+    t.index ["eventable_type", "eventable_id"], name: "index_ct_webhook_events_on_eventable_type_and_eventable_id"
+    t.index ["host_service", "event_id", "event_type"], name: "idx_on_host_service_event_id_event_type_afd1c07be6"
+    t.index ["host_service"], name: "index_ct_webhook_events_on_host_service"
+    t.index ["recipient_type", "recipient_id"], name: "index_ct_webhook_events_on_recipient_type_and_recipient_id"
+    t.index ["status"], name: "index_ct_webhook_events_on_status"
+    t.index ["uuid"], name: "index_ct_webhook_events_on_uuid", unique: true
   end
 
   create_table "demo_forms", force: :cascade do |t|
@@ -669,9 +741,171 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
     t.string "otp"
     t.integer "status"
     t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.datetime "verified_at"
+    t.citext "email"
+    t.index ["email"], name: "index_otp_requests_on_email"
     t.index ["user_id"], name: "index_otp_requests_on_user_id"
+  end
+
+  create_table "ruby_llm_batches", force: :cascade do |t|
+    t.string "provider_batch_id", null: false
+    t.string "provider", null: false
+    t.string "status", null: false
+    t.string "raw_status"
+    t.boolean "completed", default: false, null: false
+    t.string "chat_type"
+    t.string "batch_protocol"
+    t.jsonb "chat_ids", default: []
+    t.jsonb "request_counts"
+    t.jsonb "reported_cost"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["provider", "provider_batch_id"], name: "index_ruby_llm_batches_on_provider_and_provider_batch_id", unique: true
+    t.index ["status"], name: "index_ruby_llm_batches_on_status"
+  end
+
+  create_table "ruby_llm_chat_files", force: :cascade do |t|
+    t.string "chat_type", null: false
+    t.bigint "chat_id", null: false
+    t.string "owner_type"
+    t.bigint "owner_id"
+    t.string "path", null: false
+    t.string "content_type"
+    t.bigint "byte_size"
+    t.string "digest"
+    t.text "text"
+    t.string "read_digest"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chat_type", "chat_id", "path"], name: "index_ruby_llm_chat_files_on_chat_type_and_chat_id_and_path"
+    t.index ["owner_type", "owner_id"], name: "index_ruby_llm_chat_files_on_owner_type_and_owner_id"
+  end
+
+  create_table "ruby_llm_mcp_credentials", force: :cascade do |t|
+    t.string "owner_type"
+    t.bigint "owner_id"
+    t.string "key", null: false
+    t.text "data"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_ruby_llm_mcp_credentials_on_key", unique: true
+    t.index ["owner_type", "owner_id"], name: "index_ruby_llm_mcp_credentials_on_owner"
+  end
+
+  create_table "ruby_llm_models", force: :cascade do |t|
+    t.string "model_id", null: false
+    t.string "name", null: false
+    t.string "provider", null: false
+    t.string "family"
+    t.datetime "model_created_at"
+    t.integer "context_window"
+    t.integer "max_output_tokens"
+    t.date "knowledge_cutoff"
+    t.datetime "unlisted_at"
+    t.jsonb "modalities", default: {}
+    t.jsonb "capabilities", default: []
+    t.jsonb "pricing", default: {}
+    t.jsonb "metadata", default: {}
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["capabilities"], name: "index_ruby_llm_models_on_capabilities", using: :gin
+    t.index ["family"], name: "index_ruby_llm_models_on_family"
+    t.index ["modalities"], name: "index_ruby_llm_models_on_modalities", using: :gin
+    t.index ["provider", "model_id"], name: "index_ruby_llm_models_on_provider_and_model_id", unique: true
+    t.index ["provider"], name: "index_ruby_llm_models_on_provider"
+  end
+
+  create_table "ruby_llm_provider_files", force: :cascade do |t|
+    t.string "blob_key", null: false
+    t.string "provider", null: false
+    t.string "account", null: false
+    t.text "file_id", null: false
+    t.datetime "expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["blob_key", "provider", "account"], name: "index_ruby_llm_provider_files_uniqueness", unique: true
+  end
+
+  create_table "ruby_llm_queued_messages", force: :cascade do |t|
+    t.string "chat_type", null: false
+    t.bigint "chat_id", null: false
+    t.string "sender_type"
+    t.bigint "sender_id"
+    t.text "content"
+    t.boolean "steer", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chat_type", "chat_id"], name: "index_ruby_llm_queued_messages_on_chat_type_and_chat_id"
+    t.index ["sender_type", "sender_id"], name: "index_ruby_llm_queued_messages_on_sender_type_and_sender_id"
+  end
+
+  create_table "ruby_llm_tool_calls", force: :cascade do |t|
+    t.string "message_type", null: false
+    t.bigint "message_id", null: false
+    t.string "result_type"
+    t.bigint "result_id"
+    t.string "tool_call_id", null: false
+    t.string "provider_call_id"
+    t.string "namespace"
+    t.string "name", null: false
+    t.text "thought_signature"
+    t.string "approval"
+    t.boolean "remote", default: false, null: false
+    t.datetime "claimed_until"
+    t.jsonb "arguments", default: {}
+    t.jsonb "mcp_state"
+    t.jsonb "mcp_result"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["message_type", "message_id"], name: "index_ruby_llm_tool_calls_on_message_type_and_message_id"
+    t.index ["name"], name: "index_ruby_llm_tool_calls_on_name"
+    t.index ["result_type", "result_id"], name: "index_ruby_llm_tool_calls_on_result_type_and_result_id"
+    t.index ["tool_call_id"], name: "index_ruby_llm_tool_calls_on_tool_call_id", unique: true
+  end
+
+  create_table "ruby_llm_usages", force: :cascade do |t|
+    t.string "chat_type"
+    t.bigint "chat_id"
+    t.string "message_type"
+    t.bigint "message_id"
+    t.string "owner_type"
+    t.bigint "owner_id"
+    t.string "operation", null: false
+    t.string "provider", null: false
+    t.string "model", null: false
+    t.string "status", null: false
+    t.integer "input_tokens"
+    t.integer "output_tokens"
+    t.integer "cache_read_tokens"
+    t.integer "cache_write_tokens"
+    t.integer "thinking_tokens"
+    t.integer "characters"
+    t.decimal "audio_seconds", precision: 16, scale: 6
+    t.integer "search_units"
+    t.jsonb "server_tool_use"
+    t.decimal "input_cost", precision: 16, scale: 10
+    t.decimal "output_cost", precision: 16, scale: 10
+    t.decimal "cache_read_cost", precision: 16, scale: 10
+    t.decimal "cache_write_cost", precision: 16, scale: 10
+    t.decimal "thinking_cost", precision: 16, scale: 10
+    t.decimal "characters_cost", precision: 16, scale: 10
+    t.decimal "audio_seconds_cost", precision: 16, scale: 10
+    t.decimal "search_units_cost", precision: 16, scale: 10
+    t.decimal "total_cost", precision: 16, scale: 10
+    t.string "workflow_id"
+    t.string "workflow_name"
+    t.string "workflow_step_id"
+    t.string "workflow_step_name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chat_type", "chat_id"], name: "index_ruby_llm_usages_on_chat_type_and_chat_id"
+    t.index ["message_type", "message_id"], name: "index_ruby_llm_usages_on_message_type_and_message_id"
+    t.index ["owner_type", "owner_id"], name: "index_ruby_llm_usages_on_owner_type_and_owner_id"
+    t.index ["status"], name: "index_ruby_llm_usages_on_status"
+    t.index ["workflow_id"], name: "index_ruby_llm_usages_on_workflow_id"
+    t.check_constraint "operation::text = ANY (ARRAY['chat'::character varying::text, 'embedding'::character varying::text, 'moderation'::character varying::text, 'image'::character varying::text, 'speech'::character varying::text, 'transcription'::character varying::text, 'ocr'::character varying::text, 'rerank'::character varying::text, 'judgment'::character varying::text, 'video'::character varying::text, 'research'::character varying::text, 'code_execution'::character varying::text])"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'succeeded'::character varying::text, 'failed'::character varying::text, 'cancelled'::character varying::text])"
   end
 
   create_table "solid_queue_blocked_executions", force: :cascade do |t|
@@ -795,6 +1029,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "sub_forms", force: :cascade do |t|
+    t.string "name"
+    t.integer "position"
+    t.bigint "demo_form_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["demo_form_id", "position"], name: "index_sub_forms_on_demo_form_id_and_position"
+  end
+
   create_table "translations", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "interpolations"
@@ -807,7 +1050,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
   end
 
   create_table "users", force: :cascade do |t|
-    t.bigint "cm_role_id"
+    t.bigint "ct_role_id"
     t.datetime "created_at", null: false
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -818,7 +1061,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
     t.datetime "updated_at", null: false
-    t.index ["cm_role_id"], name: "index_users_on_cm_role_id"
+    t.index ["ct_role_id"], name: "index_users_on_ct_role_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
@@ -841,29 +1084,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "api_tokens", "users"
+  add_foreign_key "billing_line_items", "billing_invoices", column: "invoice_id"
   add_foreign_key "blog_categories", "constants", column: "color_id"
   add_foreign_key "blog_posts", "blog_categories"
   add_foreign_key "blog_posts", "users"
   add_foreign_key "cm_ai_messages", "cm_ai_conversations"
-  add_foreign_key "cm_cron_job_logs", "cm_cron_jobs", column: "cron_job_id"
-  add_foreign_key "cm_email_logs", "users", column: "triggered_by_id"
   add_foreign_key "cm_notifications", "users"
-  add_foreign_key "cm_permissions", "cm_roles"
-  add_foreign_key "cm_platform_settings", "constants", column: "category_id"
-  add_foreign_key "cm_roles", "users", column: "created_by_id"
-  add_foreign_key "cm_roles", "users", column: "updated_by_id"
-  add_foreign_key "cm_support_ticket_employees", "cm_support_tickets"
-  add_foreign_key "cm_support_tickets", "users", column: "created_by_id"
-  add_foreign_key "cm_support_tickets", "users", column: "updated_by_id"
   add_foreign_key "compensatory_leave_credits", "users"
   add_foreign_key "constant_maps", "constants"
   add_foreign_key "constants", "constants", column: "parent_id"
   add_foreign_key "ct_bot_artifacts", "ct_bot_messages"
+  add_foreign_key "ct_bot_conversations", "ruby_llm_models"
   add_foreign_key "ct_bot_conversations", "users"
   add_foreign_key "ct_bot_messages", "ct_bot_conversations"
   add_foreign_key "ct_bot_transcriptions", "ct_bot_conversations"
   add_foreign_key "ct_bot_transcriptions", "ct_bot_messages"
   add_foreign_key "ct_bot_transcriptions", "users"
+  add_foreign_key "ct_cron_job_logs", "ct_cron_jobs", column: "cron_job_id"
+  add_foreign_key "ct_email_logs", "users", column: "triggered_by_id"
+  add_foreign_key "ct_oauth_grants", "ct_oauth_clients"
+  add_foreign_key "ct_oauth_grants", "users", on_delete: :cascade
+  add_foreign_key "ct_oauth_tokens", "ct_oauth_clients"
+  add_foreign_key "ct_oauth_tokens", "ct_oauth_grants", on_delete: :cascade
+  add_foreign_key "ct_oauth_tokens", "users", on_delete: :cascade
+  add_foreign_key "ct_permissions", "ct_roles"
+  add_foreign_key "ct_platform_settings", "constants", column: "category_id"
+  add_foreign_key "ct_roles", "users", column: "created_by_id"
+  add_foreign_key "ct_roles", "users", column: "updated_by_id"
+  add_foreign_key "ct_support_ticket_employees", "ct_support_tickets"
+  add_foreign_key "ct_support_tickets", "users", column: "created_by_id"
+  add_foreign_key "ct_support_tickets", "users", column: "updated_by_id"
   add_foreign_key "demo_forms", "constants", column: "currency_id"
   add_foreign_key "demo_forms", "users"
   add_foreign_key "employee_leave_balances", "constants", column: "calendar_year_id"
@@ -891,5 +1141,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
-  add_foreign_key "users", "cm_roles"
+  add_foreign_key "users", "ct_roles"
 end

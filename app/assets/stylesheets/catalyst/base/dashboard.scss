@@ -1,0 +1,217 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
+.ct-dashboard-page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+
+  .sticky-container {
+    flex-shrink: 0;
+
+    .ct-filters-v2 {
+      padding: 16px 24px;
+
+      @media screen and (width <= 991px) {
+        padding-right: 0;
+      }
+    }
+  }
+
+  &__filters {
+    background-color: $grey-lightest-clr;
+
+    @include flex(row, space-between, center);
+
+    @media screen and (width <= 991px) {
+      flex-wrap: wrap;
+    }
+  }
+
+  &__content-container {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 16px 24px 0;
+    overflow: auto;
+
+    .row {
+      --gutter-x: 0 !important;
+
+      gap: 16px;
+    }
+
+    .col {
+      display: flex;
+    }
+
+    // Sized columns add up to the full width, so with the row gap they would wrap.
+    // Letting them shrink keeps them on one line in their proportions.
+    .row > [class*="col-"] {
+      display: flex;
+      flex-shrink: 1;
+      min-width: 0;
+
+      @media screen and (width <= 991px) {
+        width: 100%;
+      }
+    }
+
+    @media screen and (width >= 992px) {
+      .row {
+        flex-wrap: nowrap;
+      }
+    }
+
+    .section {
+      width: 100%;
+      margin-bottom: 24px;
+
+      .section-heading {
+        @extend .h6, .fw-semibold;
+
+        color: $primary-text-clr;
+        margin-bottom: 12px;
+      }
+    }
+
+    .card {
+      border-color: $gray-200;
+      border-radius: 12px;
+      box-shadow: none;
+      height: 100%;
+    }
+  }
+
+  .export-modal-content {
+    .row {
+      gap: inherit;
+    }
+  }
+
+  .table-top {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 24px 0 0;
+    background-color: transparent;
+    flex-shrink: 0;
+
+    &__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    &__total-count {
+      @include font($size: $t4-text, $color: $ink-lighter-clr);
+
+      line-height: 22px;
+      margin: 0;
+    }
+
+    &__column-action {
+      display: inline-flex;
+      gap: 8px;
+    }
+  }
+
+  .bulk-action-bar {
+    padding-bottom: 16px;
+    flex-shrink: 0;
+  }
+
+  // Dashboard table widgets use the same records table as the index page; only
+  // the height is capped so a widget scrolls inside its card.
+  @include ct-records-table-wrapper;
+
+  .table-wrapper {
+    max-height: 500px;
+  }
+
+  // The dashboard widget's bar is not sticky; the shared look lives in
+  // components/_pagination.scss.
+  .pagination-bar {
+    z-index: 2;
+  }
+
+  .card-description {
+    color: $text-muted;
+  }
+
+  .stats-heading {
+    margin-bottom: 4px;
+  }
+
+  .ct-chart {
+    .chart-heading {
+      @extend .h6, .fw-semibold;
+
+      color: $primary-text-clr;
+      margin-bottom: 12px;
+    }
+  }
+
+  .table-heading {
+    @extend .h6, .fw-semibold;
+
+    color: $primary-text-clr;
+    margin-bottom: 12px;
+  }
+
+  .table-description {
+    color: $text-muted;
+    margin-bottom: 12px;
+    max-width: 75%;
+
+    @media screen and (width <= 991px) {
+      max-width: 100%;
+    }
+  }
+}
+
+[data-field-type="money"] {
+  text-align: right;
+}
+
+.table-action-dropdown {
+  width: max-content;
+  min-width: 160px;
+
+  .popup-option {
+    display: grid;
+    grid-template-columns: 14px 1fr;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    padding: 8px 16px;
+
+    @include font($size: $t4-text, $color: $primary-text-clr);
+
+    text-align: left;
+    line-height: 22px;
+    transition: all 0.2s linear;
+    cursor: pointer;
+
+    &:hover {
+      background-color: $grey-lighter-clr;
+    }
+
+    span {
+      svg {
+        width: 14px;
+      }
+    }
+  }
+
+  button {
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+
+    &:hover {
+      background: $grey-lighter-clr;
+    }
+  }
+}

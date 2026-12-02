@@ -1,12 +1,12 @@
 FactoryBot.define do
-  factory :ct_file_export do
+  factory :ct_file_export, class: "Catalyst::FileExport" do
     associated_model_name { "DemoForm" }
     action_name { "export" }
     status { :queued }
     association :exported_by, factory: :admin_user
     expires_at { 1.day.from_now }
     params { {} }
-    url { "/cm_admin/demo_forms" }
+    url { "/catalyst/demo_forms" }
     export_type { :default_export }
 
     trait :in_progress do

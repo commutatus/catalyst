@@ -6,26 +6,26 @@
 #   movies = Movie.create([{ name: "Star Wars" }, { name: "Lord of the Rings" }])
 #   Character.create(name: "Luke", movie: movies.first)
 
-cm_role = CmRole.find_or_create_by!(name: "Admin")
-models = %w[User CmRole Constant DemoForm LeaveRequest LeaveType Holiday EmployeeLeaveBalance
+ct_role = Catalyst::Role.find_or_create_by!(name: "Admin")
+models = %w[User Catalyst::Role Constant DemoForm LeaveRequest LeaveType Holiday EmployeeLeaveBalance
   CompensatoryLeaveCredit Job JobApplication].freeze
 models.each do |model|
-  cm_model = CmAdmin::Model.find_by(name: model)
-  next if cm_model.blank?
+  ct_model = Catalyst::Model.find_by(name: model)
+  next if ct_model.blank?
 
-  available_actions = cm_model.available_actions.map(&:name)
+  available_actions = ct_model.available_actions.map(&:name)
   available_actions.each do |action|
-    permission = cm_role.cm_permissions.find_or_initialize_by(action_name: action, ar_model_name: model)
+    permission = ct_role.ct_permissions.find_or_initialize_by(action_name: action, ar_model_name: model)
     permission.scope_name = "all"
     permission.save! if permission.new_record? || permission.changed?
   end
 end
 
-employee_role = CmRole.find_or_create_by!(name: "Employee") do |role|
-  role.default_redirect_path = "/cm_admin/leave_requests"
+employee_role = Catalyst::Role.find_or_create_by!(name: "Employee") do |role|
+  role.default_redirect_path = "/catalyst/leave_requests"
 end
-employee_role.update!(default_redirect_path: "/cm_admin/leave_requests") unless
-  employee_role.default_redirect_path == "/cm_admin/leave_requests"
+employee_role.update!(default_redirect_path: "/catalyst/leave_requests") unless
+  employee_role.default_redirect_path == "/catalyst/leave_requests"
 employee_access = {
   "LeaveRequest" => {actions: %w[index show new cancel], scope: "user_only"},
   "LeaveType" => {actions: %w[index show], scope: "all"},
@@ -33,10 +33,10 @@ employee_access = {
   "CompensatoryLeaveCredit" => {actions: %w[index show new], scope: "user_only"}
 }
 employee_permissions = employee_access.each_with_object({}) do |(model, access), permissions|
-  cm_model = CmAdmin::Model.find_by(name: model)
-  next if cm_model.blank?
+  ct_model = Catalyst::Model.find_by(name: model)
+  next if ct_model.blank?
 
-  actions = cm_model.available_actions.map(&:name) - %w[create update]
+  actions = ct_model.available_actions.map(&:name) - %w[create update]
   permissions[model] = actions.index_with do |action|
     if access[:actions].include?(action)
       {"is_checked" => "1", "scope_name" => access[:scope]}
@@ -47,7 +47,7 @@ employee_permissions = employee_access.each_with_object({}) do |(model, access),
 end
 employee_role.update_permissions(employee_permissions)
 
-User.find_or_create_by!(email: "test@commutatus.com", first_name: "Test", last_name: "User", cm_role:)
+User.find_or_create_by!(email: "test@commutatus.com", first_name: "Test", last_name: "User", ct_role:)
 
 puts "<------------------- Creating Constants -------------------->"
 filepath = "#{Rails.root}/imports/constant.csv"
@@ -66,7 +66,7 @@ demo_users = [
   {email: "carol@example.com", first_name: "Carol", last_name: "Clark"}
 ]
 demo_users.each do |attrs|
-  User.create!(cm_role:, **attrs) unless User.exists?(email: attrs[:email])
+  User.create!(ct_role:, **attrs) unless User.exists?(email: attrs[:email])
 end
 
 puts "<------------------- Creating Demo Forms -------------------->"
@@ -166,7 +166,7 @@ puts "<------------------- Creating Leave Management Examples ------------------
 leave_user = User.find_or_create_by!(email: "taylor.morgan@example.com") do |user|
   user.first_name = "Taylor"
   user.last_name = "Morgan"
-  user.cm_role = employee_role
+  user.ct_role = employee_role
 end
 annual_leave = LeaveType.find_or_create_by!(name: "Annual Leave") do |record|
   record.annual_quota = 20

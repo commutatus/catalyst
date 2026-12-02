@@ -1,0 +1,45 @@
+- if info_section?
+  div class=info_section_class
+    - if @info_count.present?
+      p.table-total-count = @info_count
+    - if bulk_select?
+      p.table-selected-count.hidden data-section="ct-selected-count"
+        span.table-info-separator aria-hidden="true"
+        span.selected-count-label
+          span data-behaviour="selected-count-number" 0
+          |  selected
+    - if @bulk_action_bar
+      .bulk-action-bar.hidden data-section="ct-bulk-action"
+        == @bulk_action_bar.call
+- table_markup = capture do
+  / Keeps the pagination bar as wide as the table.
+  .records-table
+    = render Catalyst::UI::Table::Component.new(columns: visible_columns, variant: :index, empty: @records.empty?, empty_message: @empty_message, placeholder: "No columns defined", table_html: {"data-bulk-actions" => bulk_actions_attribute, "data-selectable" => selectable_attribute}) do |table|
+      - if selectable?
+        - table.with_leading_header do
+          th.check-box-space
+            - if select_all?
+              input.check.check-sm type="checkbox" *select_all_attrs
+      - if actions?
+        - table.with_trailing_header do
+          th data-field-type="action-cell-th"
+      - @records.each do |record|
+        tr.body-row *row_attrs(record)
+          - if selectable?
+            td.check-box-space
+              input *row_input_attrs(record)
+          - visible_columns.each_with_index do |column, index|
+            - url = record_link_url(record, column, index)
+            = render Catalyst::UI::Table::Cell::Component.new(record:, column:, url:, link_text: record_link_text(record, column, url))
+          - if actions?
+            = render Catalyst::UI::RowActions::Component.new(ct_model: @actions_model, ar_object: record)
+    - if @pagination
+      = render @pagination
+- if form_input?
+  .records-table-field data-controller="table-select"
+    / Submits an empty selection when every checkbox is cleared.
+    - if multiple?
+      input type="hidden" name=input_name value="" disabled=@disabled
+    = table_markup
+- else
+  = table_markup

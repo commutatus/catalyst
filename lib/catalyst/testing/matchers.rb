@@ -1,0 +1,5 @@
+require "catalyst/testing/matchers/index"
+require "catalyst/testing/matchers/actions"
+require "catalyst/testing/matchers/access"
+require "catalyst/testing/matchers/forms"
+require "catalyst/testing/matchers/show"

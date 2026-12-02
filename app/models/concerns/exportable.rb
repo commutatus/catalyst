@@ -4,7 +4,7 @@ module Exportable
   extend ActiveSupport::Concern
   include ActionView::Helpers::DateHelper
   include ActionView::Helpers::SanitizeHelper
-  include CmAdmin::ViewHelpers
+  include Catalyst::ViewHelpers
 
   def attach_export_file
     file_path = generate_excel
@@ -22,9 +22,9 @@ module Exportable
   def generate_excel
     params = self.params.with_indifferent_access
     klass = params[:class_name].constantize
-    model = CmAdmin::Model.find_by(name: params[:class_name])
+    model = Catalyst::Model.find_by(name: params[:class_name])
     action_name = params[:action_name] || "index"
-    current_action = CmAdmin::Models::Action.find_by(model, name: action_name)
+    current_action = Catalyst::Models::Action.find_by(model, name: action_name)
 
     records = fetch_export_records(klass, params, model, action_name, current_action)
     if params[:selected_ids].present?
@@ -36,33 +36,34 @@ module Exportable
       end
     end
 
-    filter_params = CmAdmin::Utils.decode_filter_params(params[:filters]) || {}
+    filter_params = Catalyst::Utils.decode_filter_params(params[:filters]) || {}
     filter_params = filter_params.slice("search", "advanced") if filter_params["advanced"].present?
     filtered_data = if params[:table_source_method].present?
       records
     else
-      CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
+      filter_definitions = export_filter_definitions(params, current_action)
+      Catalyst::Models::Filter.filtered_data(filter_params, records, filter_definitions)
     end
     sort_params = params[:sort].to_h
     if sort_params.present? && filtered_data.respond_to?(:order) && !filtered_data.is_a?(Array)
-      sort_model = CmAdmin::Model.find_by(name: params[:associated_class_name]) || model
-      filtered_data = CmAdmin::Models::Sort.apply_sorts(cm_model: sort_model, records: filtered_data, sort_params:)
+      sort_model = Catalyst::Model.find_by(name: params[:associated_class_name]) || model
+      filtered_data = Catalyst::Models::Sort.apply_sorts(ct_model: sort_model, records: filtered_data, sort_params:)
     end
     selected_columns = get_selected_columns(class_name: params[:class_name], action_name: params[:action_name],
       columns: params[:columns], table_source_method: params[:table_source_method],
       current_action:)
-    file_path = "#{Rails.root}/tmp/#{model.name}_data_#{DateTime.now.strftime("%Y-%m-%d_%H-%M-%S")}.xlsx"
+    file_path = "#{Rails.root}/tmp/#{model.constant_name}_data_#{DateTime.now.strftime("%Y-%m-%d_%H-%M-%S")}.xlsx"
     file_path if create_workbook(model, filtered_data, file_path, selected_columns, action_name)
   end
 
   def get_selected_columns(class_name:, action_name:, columns:, table_source_method:, current_action: nil)
-    available_columns = CmAdmin::Model.find_by(name: class_name)&.available_fields&.dig(action_name.to_sym)
+    available_columns = Catalyst::Model.find_by(name: class_name)&.available_fields&.dig(action_name.to_sym)
 
     available_columns = available_columns_for_table(available_columns, table_source_method) if table_source_method.present?
 
     ar_model = class_name.constantize
 
-    url_column = CmAdmin::Models::Column.new(:_record_url, header: "URL", exportable: true, field_type: :string) if columns&.include?("_record_url")
+    url_column = Catalyst::Models::Column.new(:_record_url, header: "URL", exportable: true, field_type: :string) if columns&.include?("_record_url")
 
     selected = available_columns.filter do |col|
       columns.include?(col.field_name.to_s) && !%w[id formatted_id].include?(col.field_name.to_s) && col.exportable
@@ -102,11 +103,11 @@ module Exportable
 
   def find_table_widget(available_columns, table_source_method)
     available_columns.flat_map do |col|
-      next unless col.is_a?(CmAdmin::Models::Row)
+      next unless col.is_a?(Catalyst::Models::Row)
 
       col.sections.flat_map do |section|
         section.widgets.select do |widget|
-          widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s
+          widget.is_a?(Catalyst::Models::Table) && widget.source_method.to_s == table_source_method.to_s
         end
       end
     end.first
@@ -129,15 +130,15 @@ module Exportable
     id_column = available_columns.find { |col| col.field_name == :id }
     if has_formatted_id
       if columns.include?("id")
-        result << CmAdmin::Models::Column.new(:id, header: id_column&.header || "System ID", exportable: true,
+        result << Catalyst::Models::Column.new(:id, header: id_column&.header || "System ID", exportable: true,
           field_type: :integer)
       end
       if columns.include?("formatted_id")
-        result << CmAdmin::Models::Column.new(:formatted_id, header: formatted_id_column&.header || "ID", exportable: true,
+        result << Catalyst::Models::Column.new(:formatted_id, header: formatted_id_column&.header || "ID", exportable: true,
           field_type: :string)
       end
     elsif columns.include?("id")
-      result << CmAdmin::Models::Column.new(:id, header: id_column&.header || "System ID", exportable: true,
+      result << Catalyst::Models::Column.new(:id, header: id_column&.header || "System ID", exportable: true,
         field_type: export_id_field_type(id_column),
         export_method: id_column&.export_method)
     end
@@ -154,22 +155,36 @@ module Exportable
 
   def fetch_export_records(klass, params, model, action_name, current_action)
     if params[:table_source_method].present?
-      policy_scoped = CmAdmin::Authorization.policy_scope(params[:class_name], :index, klass)
-      filter_params = CmAdmin::Utils.decode_filter_params(params[:filters]) || {}
+      policy_scoped = Catalyst::Authorization.policy_scope(params[:class_name], :index, klass)
+      filter_params = Catalyst::Utils.decode_filter_params(params[:filters]) || {}
       scoped_filters = scope_filters_to_dashboard(filter_params, current_action)
       klass.send(params[:table_source_method], policy_scoped, scoped_filters)
     elsif params[:associated_class_name].present? && params[:parent_id].present?
       fetch_child_records(klass, params, model, action_name)
     else
-      CmAdmin::Authorization.policy_scope(params[:class_name], :index, klass)
+      Catalyst::Authorization.policy_scope(params[:class_name], :index, klass)
     end
   end
 
   def fetch_child_records(klass, params, model, action_name)
-    parent_scoped = CmAdmin::Authorization.policy_scope(model.name, :show, klass)
-    parent_record = CmAdmin::Authorization.find_record(parent_scoped, params[:parent_id])
+    parent_scoped = Catalyst::Authorization.policy_scope(model.name, :show, klass)
+    parent_record = Catalyst::Authorization.find_record(parent_scoped, params[:parent_id])
     child_records = parent_record.send(params[:child_records])
-    CmAdmin::Authorization.policy_scope(model.name, action_name, child_records)
+    Catalyst::Authorization.policy_scope(model.name, action_name, child_records)
+  end
+
+  def export_filter_definitions(params, current_action)
+    associated_model = if params[:associated_class_name].present?
+      Catalyst::Model.find_by(name: params[:associated_class_name])
+    end
+    associated_index_action = if associated_model
+      Catalyst::Models::Action.find_by(associated_model, name: "index")
+    end
+
+    return associated_index_action.filters if associated_index_action&.filters.present?
+    return current_action.filters if current_action&.filters.present?
+
+    associated_index_action&.filters || current_action&.filters || []
   end
 
   def format_record(record, columns, model)
@@ -190,7 +205,7 @@ module Exportable
     end
     format_value(value:, column:, record:)
   rescue => e
-    CmAdmin.report_error(e, model: record.class.name, field: column.field_name, record_id: record.try(:id))
+    Catalyst.report_error(e, model: record.class.name, field: column.field_name, record_id: record.try(:id))
     self.processing_errors = Array(processing_errors) + [{model: record.class.name, field: column.field_name,
                                                           record_id: record.try(:id), error: e.message}]
     "ERR: Contact Support"
@@ -301,8 +316,8 @@ module Exportable
     return "" if sgid.blank?
 
     record = ActionText::Attachable.from_attachable_sgid(sgid)
-    name = if record.respond_to?(:cm_display_name)
-      record.cm_display_name
+    name = if record.respond_to?(:ct_display_name)
+      record.ct_display_name
     elsif record.respond_to?(:full_name)
       record.full_name
     elsif record.respond_to?(:name)
@@ -328,7 +343,8 @@ module Exportable
     return nil unless be_url.present?
 
     record_id = record_identifier(record)
-    path = CmAdmin::RouteHelper.ct_path(:show, model, record_id)
+    record_model = Catalyst::Model.find_by(name: record.class.name) || model
+    path = Catalyst::RouteHelper.ct_path(:show, record_model, record_id)
     "#{be_url}#{path}"
   rescue
     nil
@@ -342,11 +358,11 @@ module Exportable
     end
   end
 
-  def create_workbook(cm_model, records, file_path, selected_columns, action_name = "index")
+  def create_workbook(ct_model, records, file_path, selected_columns, action_name = "index")
     columns = if selected_columns.present?
       selected_columns.compact
     else
-      exportable_columns(cm_model, action_name: action_name.to_sym)
+      exportable_columns(ct_model, action_name: action_name.to_sym)
     end
     return if columns.empty?
 
@@ -358,8 +374,8 @@ module Exportable
     sheet = add_export_worksheet(workbook, columns)
 
     stream_records(records, include_keys) do |record|
-      row_hash = format_record(record, columns, cm_model)
-      flat = CmAdmin::Utils.flatten_hash(row_hash)
+      row_hash = format_record(record, columns, ct_model)
+      flat = Catalyst::Utils.flatten_hash(row_hash)
       row_data = columns.map { |col| flat[col.field_name.to_s] }
       sheet.add_row(row_data)
 
@@ -397,7 +413,7 @@ module Exportable
 
   def include_keys_for_columns(columns)
     column_names = columns.map(&:field_name).map(&:to_s)
-    deserialized = CmAdmin::Utils.deserialize_csv_columns(column_names, :as_json_params)
+    deserialized = Catalyst::Utils.deserialize_csv_columns(column_names, :as_json_params)
     deserialized[:include].keys
   end
 

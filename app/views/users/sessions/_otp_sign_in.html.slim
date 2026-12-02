@@ -1,7 +1,7 @@
 - path = used_for == 'sign_in' ? '/validate_credentials' : '/validate_reset_password_otp'
 - hidden_identifier = @identifier || @email
 - resend_path = used_for == 'sign_in' ? resend_otp_path(identifier: hidden_identifier, email: hidden_identifier) : send_reset_password_otp_path(email: hidden_identifier)
-= form_tag(path, data: { turbo: false, controller: 'otp-input', otp_input_resend_seconds_value: 30 }) do
+= form_tag(path, data: { turbo: false, controller: 'otp-input submit-loading', action: 'submit->submit-loading#start', otp_input_resend_seconds_value: 30 }) do
   .field
     = hidden_field_tag :identifier, hidden_identifier
     = hidden_field_tag :email, hidden_identifier
@@ -13,7 +13,8 @@
       = text_field_tag :otp, nil, class: 'otp-input', maxlength: 6, required: true,
         autocomplete: 'one-time-code', aria: { label: 'One-time password' }
   .form-actions
-    = submit_tag used_for == 'sign_in' ? 'Login' : 'Submit', class: 'btn-cta auth-btn-cta'
+    = submit_tag used_for == 'sign_in' ? 'Login' : 'Submit', class: 'btn-cta auth-btn-cta', data: { submit_loading_target: 'submit' }
+    = render Catalyst::UI::Loading::Component.new(class: 'btn-loading auth-btn-cta visually-hidden', data: { submit_loading_target: 'loading' })
   .resend-otp-container
     = link_to resend_path, class: 'resend-otp-btn', id: 'resendOtpBtn', data: { turbo: false, otp_input_target: 'resendLink', action: 'click->otp-input#guardResend' } do
       i.fa-solid.fa-rotate-right
