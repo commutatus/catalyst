@@ -10,7 +10,7 @@ sidebar_position: 14
 Catalyst can back a [Hotwire Native](https://native.hotwired.dev) app for iOS and Android. The app is a thin native shell around your admin panel's web pages, so changes to your `catalyst` DSL reach the app without an App Store or Play Store release. Catalyst provides:
 
 - **A path configuration endpoint** that tells the app which tabs the signed-in user gets and which pages open as native modals (every new, edit, import and `form_page` custom action).
-- **A "More" page** that lists the whole sidebar, for panels with more entries than a tab bar can hold.
+- **A "More" page** that lists the whole sidebar, for panels with more entries than a tab bar can hold, and lets the user sign out.
 - **A native layout**: when a page is loaded inside the app, the sidebar and page title are hidden (the native tab bar and navigation bar replace them) and index tables are shown as cards.
 
 The native shell apps aren't part of the gem. The Catalyst repository has iOS and Android shells you can copy in [`mobile/`](https://github.com/commutatus/catalyst/tree/main/mobile): they build their tab bar from this endpoint and only need your server's URL.
@@ -29,8 +29,8 @@ That is all: models are not enabled for the app one by one. The app loads its co
 
 The app shows what the signed-in user sees in the web sidebar: every model they may open (the `index` permission, and `visible_on_sidebar`), or the entries of your custom `config.sidebar` that pass their `display_if` and permission checks.
 
-- **Up to four entries**: each gets a tab, in sidebar order.
-- **Five or more**: the first four get a tab and a fifth **More** tab opens `<mount_path>/hotwire_native/menu`, a page that lists the whole sidebar (groups, names and icons included). and ends with a **Logout** button. A tab bar never gets more than five tabs.
+- **The first four entries** each get a tab, in sidebar order.
+- **A last "More" tab** opens `<mount_path>/hotwire_native/menu`, a page that lists the whole sidebar (groups, names and icons included) and ends with a **Logout** button, which asks for confirmation. Every signed-in user gets this tab, even with four entries or fewer: it is where the app offers sign-out. A tab bar never gets more than five tabs.
 - **Custom sidebar**: a group has no page of its own, so its entries count in the group's place. Links to other sites don't get a tab; they stay on the More page.
 - **Signed out**: there are no tabs, and the app shows the sign-in page. It asks for its tabs again once the user has signed in.
 

@@ -60,9 +60,12 @@ RSpec.describe "Hotwire Native layout", type: :system do
   context "on the More page" do
     before { driven_by :selenium_chrome_hotwire_native }
 
-    it "signs the user out from the end of a list longer than the screen" do
+    it "signs the user out from the end of a list longer than the screen, once they confirm" do
       visit "/catalyst/hotwire_native/menu"
-      click_button "Logout"
+      find(".ct-native-menu__sign-out").click
+      expect(page).to have_current_path("/catalyst/hotwire_native/menu")
+
+      within("dialog#hotwireNativeLogout") { click_button "Logout" }
 
       expect(page).to have_current_path("/users/sign_in")
     end

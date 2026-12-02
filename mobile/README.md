@@ -3,7 +3,7 @@
 Hotwire Native apps for a Catalyst panel. Both apps fetch `<mount>/hotwire_native/<platform>` on launch,
 build one tab (and one navigator) per `settings.tabs` entry, and hand the `rules` to Hotwire Native.
 The server lists tabs for the signed-in user only (up to four sidebar entries, plus a "More" tab that
-opens the full sidebar as a web page), so the apps send the web view's cookies with that request.
+opens the full sidebar and a Logout button as a web page), so the apps send the web view's cookies with that request.
 Everything else comes from the web pages, so DSL changes reach the apps without a store release.
 See `docs-site/docs/features/mobile-app.md` for the server side.
 
@@ -20,7 +20,8 @@ See `docs-site/docs/features/mobile-app.md` for the server side.
 Signed out, the configuration has no tabs and the apps show a single screen that leads to sign-in. Once
 the user signs in, both apps fetch the configuration again and build that user's tabs. (Catalyst's
 sign-in forms aren't Turbo forms, so this also keeps the email and OTP screens off the back stack.)
-After a sign-out the old tabs stay until the next sign-in or launch; each shows the sign-in page.
+When a tab lands on a sign-in page (the user signed out from the More page), both apps fetch the
+configuration again, which drops that user's tabs.
 
 ## Run locally
 

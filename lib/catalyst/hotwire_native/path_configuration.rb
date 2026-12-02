@@ -39,12 +39,12 @@ module Catalyst
 
       private
 
-      # A tab bar holds five tabs at most, so a longer sidebar gets its first four links and a tab for the rest.
+      # A tab bar holds five tabs at most: the sidebar's first four links, then the More page, which lists
+      # the whole sidebar. It is there for a short sidebar too, as the only place the app offers sign-out.
       def tabs
-        links = tab_links
-        return links.map { |link| tab(link) } if links.size < MAX_TABS
+        return [] unless navigation
 
-        links.first(MAX_TABS - 1).map { |link| tab(link) } << more_tab
+        tab_links.first(MAX_TABS - 1).map { |link| tab(link) } << more_tab
       end
 
       # The sidebar's links in the order it shows them, a group's links in the group's place.

@@ -48,7 +48,7 @@ RSpec.describe "Hotwire Native path configuration endpoint", type: :request do
 
       get "/catalyst/hotwire_native/android"
 
-      expect(tabs.pluck("path")).to contain_exactly("/catalyst/users", "/catalyst/blog_posts")
+      expect(tabs.pluck("path")).to contain_exactly("/catalyst/users", "/catalyst/blog_posts", "/catalyst/hotwire_native/menu")
       expect(response.parsed_body["rules"].first.dig("properties", "uri")).to eq("hotwire://fragment/web")
     end
 
@@ -64,7 +64,8 @@ RSpec.describe "Hotwire Native path configuration endpoint", type: :request do
 
       expect(tabs).to eq([
         {"title" => "Blog Posts", "path" => "/catalyst/blog_posts", "icon" => "newspaper"},
-        {"title" => "Team", "path" => "/catalyst/users", "icon" => "person.2"}
+        {"title" => "Team", "path" => "/catalyst/users", "icon" => "person.2"},
+        {"title" => "More", "path" => "/catalyst/hotwire_native/menu", "icon" => "ellipsis"}
       ])
     end
   end

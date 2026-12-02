@@ -12,10 +12,10 @@ RSpec.describe Catalyst::HotwireNative::PathConfiguration do
   def modal_rule(platform) = configuration(platform)[:rules].find { |rule| rule[:properties][:context] == "modal" }
 
   describe "tabs" do
-    it "gives each sidebar link a tab while they fit, without a More tab" do
-      navigation = [link("Users"), link("Jobs"), link("Holidays"), link("Roles")]
+    it "gives a short sidebar's links a tab each, and still a More tab for signing out" do
+      navigation = [link("Users"), link("Jobs")]
 
-      expect(tabs(navigation:).pluck(:title)).to eq(%w[Users Jobs Holidays Roles])
+      expect(tabs(navigation:).pluck(:title)).to eq(%w[Users Jobs More])
       expect(tabs(navigation:).first).to eq(title: "Users", path: "/catalyst/users", icon: "square.grid.2x2")
     end
 
@@ -30,20 +30,20 @@ RSpec.describe Catalyst::HotwireNative::PathConfiguration do
     it "takes a group's links in the group's place" do
       group = {title: "Leave", icon: "fa fa-calendar", children: [link("Leave Requests"), link("Holidays")]}
 
-      expect(tabs(navigation: [link("Users"), group, link("Jobs")]).pluck(:title)).to eq(["Users", "Leave Requests", "Holidays", "Jobs"])
+      expect(tabs(navigation: [link("Users"), group, link("Jobs")]).pluck(:title)).to eq(["Users", "Leave Requests", "Holidays", "Jobs", "More"])
     end
 
     it "leaves links to other sites to the More page" do
       navigation = [link("Docs", path: "https://docs.example.com"), link("CDN", path: "//cdn.example.com"), link("Users")]
 
-      expect(tabs(navigation:).pluck(:title)).to eq(["Users"])
+      expect(tabs(navigation:).pluck(:title)).to eq(%w[Users More])
     end
 
     it "picks each platform's nearest icon for a Font Awesome icon" do
       navigation = [link("Users", icon: "fa-solid fa-users"), link("Rockets", icon: "fa-regular fa-rocket")]
 
-      expect(tabs("ios", navigation:).pluck(:icon)).to eq(["person.2", "square.grid.2x2"])
-      expect(tabs("android", navigation:).pluck(:icon)).to eq(%w[group apps])
+      expect(tabs("ios", navigation:).pluck(:icon)).to eq(["person.2", "square.grid.2x2", "ellipsis"])
+      expect(tabs("android", navigation:).pluck(:icon)).to eq(%w[group apps more_horiz])
     end
 
     it "lets the host app map more icons" do

@@ -17,8 +17,15 @@ nav.ct-native-menu aria-label="Navigation"
           i class=entry[:icon]
         span.ct-native-menu__title = entry[:title]
         i.fa.fa-chevron-right.ct-native-menu__arrow
-  / Not a Turbo form, like the sidebar's: signing out ends on the host app's sign-in page.
-  = button_to destroy_user_session_path, method: :delete, class: "ct-native-menu__link ct-native-menu__sign-out", data: {turbo: false} do
+  button.ct-native-menu__link.ct-native-menu__sign-out type="button" data-bs-toggle="dialog" data-bs-target="#hotwireNativeLogout"
     span.ct-native-menu__icon
       i.fa-solid.fa-arrow-right-from-bracket
     span.ct-native-menu__title Logout
+
+= render Catalyst::UI::Modal::Component.new(id: "hotwireNativeLogout", title: "Logout") do |modal|
+  - modal.with_body do
+    p.mb-0 Are you sure you want to log out?
+  - modal.with_footer do
+    button.btn.btn-secondary type="button" data-bs-dismiss="dialog" Cancel
+    / Not a Turbo form, like the sidebar's: signing out ends on the host app's sign-in page.
+    = button_to "Logout", destroy_user_session_path, method: :delete, class: "btn btn-danger", data: {turbo: false}

@@ -11,6 +11,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         NotificationCenter.default.addObserver(forName: .catalystDidSignIn, object: nil, queue: .main) { [weak self] _ in
             self?.load()
         }
+        // A sign-in page reached while the tabs are up means the user signed out: drop that user's tabs.
+        NotificationCenter.default.addObserver(forName: .catalystDidReachSignIn, object: nil, queue: .main) { [weak self] _ in
+            if self?.window?.rootViewController is HotwireTabBarController { self?.load() }
+        }
         load()
     }
 
