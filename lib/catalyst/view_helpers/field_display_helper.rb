@@ -127,6 +127,7 @@ module Catalyst
           else
             field.field_name
           end
+          return unless field_name
 
           display_text = associated_record.send(field_name)
           ct_model = Catalyst::Model.find_by(name: associated_record.class.name)
@@ -366,9 +367,8 @@ module Catalyst
       end
 
       def find_field_name(field, association_name)
-        field.field_name.each do |hash|
-          return hash[association_name.to_sym] if hash.key?(association_name.to_sym)
-        end
+        key = association_name.to_sym
+        field.field_name.find { |hash| hash.key?(key) }&.fetch(key)
       end
 
       def has_one_image_attached?(ar_object, field)
