@@ -1,5 +1,5 @@
 module Catalyst
-  module WebhookEventHandler
+  module Customisation::WebhookEvent
     extend ActiveSupport::Concern
 
     def process!
@@ -31,4 +31,6 @@ module Catalyst
       PostmarkWebhookService.process(payload)
     end
   end
+
+  WebhookEventHandler = Customisation::WebhookEvent
 end

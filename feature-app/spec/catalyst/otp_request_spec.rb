@@ -120,6 +120,44 @@ RSpec.describe Catalyst::OtpRequest, type: :model do
     end
   end
 
+  describe "customisation" do
+    around do |example|
+      Catalyst::Customisation::OtpRequest.class_eval do
+        def after_verified
+          update_column(:otp, "hooked-#{id}")
+        end
+      end
+      example.run
+    ensure
+      Catalyst::Customisation::OtpRequest.class_eval do
+        remove_method :after_verified
+        def after_verified
+        end
+      end
+    end
+
+    it "runs the overridden hook on the verified request" do
+      request = user.otp_requests.create!(otp: "123456", status: :created)
+
+      expect(described_class.verify?(user:, otp: "123456")).to be true
+      expect(request.reload.otp).to eq("hooked-#{request.id}")
+    end
+
+    it "runs the overridden hook for email-keyed verification" do
+      request = described_class.generate!(email: "new@example.com")
+
+      expect(described_class.verify?(email: "new@example.com", otp: request.otp)).to be true
+      expect(request.reload.otp).to eq("hooked-#{request.id}")
+    end
+
+    it "does not run the overridden hook when verification fails" do
+      request = user.otp_requests.create!(otp: "123456", status: :created)
+
+      expect(described_class.verify?(user:, otp: "654321")).to be false
+      expect(request.reload.otp).to eq("123456")
+    end
+  end
+
   describe "email delivery" do
     it "sends the generated OTP to the associated user after creation" do
       request = user.otp_requests.create!(otp: "123456", status: :created)

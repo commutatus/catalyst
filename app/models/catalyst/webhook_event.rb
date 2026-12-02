@@ -5,7 +5,7 @@ class Catalyst::WebhookEvent < ApplicationRecord
   enum :ct_service, {postmark: 0}
 
   include Catalyst::Admin::WebhookEvent
-  include Catalyst::WebhookEventHandler
+  include Catalyst::Customisation::WebhookEvent
 
   has_one_attached :raw_payload
 

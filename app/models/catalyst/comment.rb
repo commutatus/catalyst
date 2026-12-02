@@ -8,7 +8,7 @@ class Catalyst::Comment < ApplicationRecord
   has_rich_text :content
 
   include Catalyst::Admin::Comment
-  include Catalyst::CommentNotifiable
+  include Catalyst::Customisation::Comment
 
   belongs_to :commenter, polymorphic: true, optional: true
   belongs_to :commentable, polymorphic: true

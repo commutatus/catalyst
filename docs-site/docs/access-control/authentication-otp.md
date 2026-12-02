@@ -245,6 +245,23 @@ config.user_lookup = lambda { |identifier|
 
 The lambda receives the raw `identifier` string from the login form (which accepts email or phone) and should return a User instance or `nil`.
 
+### Run custom logic after OTP verification
+
+Override the `after_verified` hook to react when an OTP request is verified, e.g. mark the sign-in channel as verified on the user:
+
+```ruby
+# config/initializers/catalyst.rb
+Rails.application.config.to_prepare do
+  Catalyst::Customisation::OtpRequest.class_eval do
+    def after_verified
+      user&.mark_channel_verified(delivery_channel)
+    end
+  end
+end
+```
+
+The hook runs on the verified `Catalyst::OtpRequest` for both user-keyed and email-keyed verification, and is skipped when verification fails. See [Model Customisation](../customization/model-customization.md) for all available hooks.
+
 ## Migrating from host-app files
 
 If your host app previously had its own copies of these files, you can remove them — the gem registers its own. When upgrading to Catalyst 10, the `catalyst:upgrade` codemod removes items 1–3 itself; the rest remain manual.
