@@ -66,4 +66,14 @@ RSpec.describe Catalyst::UI::Pagination::Component do
 
     expect(page).to have_css(".pagination-bar .count-text", text: "Showing 41 to 60 out of 235")
   end
+
+  it "reloads only its own frame when embedded" do
+    with_request_url "/catalyst/fetch_options?config=x&search=a" do
+      render_inline(described_class.new(pagy:, turbo_frame: "post_ids_table_select", embedded: true))
+    end
+
+    expect(page).to have_no_css("[data-controller='index-preference'], [data-behaviour='ct-per-page'], [data-turbo-action]")
+    expect(page).to have_css("a.menu-item[data-turbo-frame='post_ids_table_select'][href*='per_page=50'][href*='search=a']",
+      visible: :all)
+  end
 end

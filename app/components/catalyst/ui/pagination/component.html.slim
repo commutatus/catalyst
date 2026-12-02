@@ -1,12 +1,12 @@
 .pagination-bar
   .pagination-content
-    div data-controller="index-preference" data-storage-key=@storage_key
+    div *per_page_wrapper_attrs
       button.btn.btn-secondary[type="button" data-bs-toggle="menu" data-bs-auto-close="outside" data-section="per-page-dropdown" aria-haspopup="true" aria-expanded="false"]
         = "#{@per_page} / Page"
         i.fa-solid.fa-angle-down
       .menu[aria-labelledby="dropdownMenuLink"]
         - @per_page_options.each do |option|
-          a.menu-item href="#" class=("active" if @per_page == option) data-behaviour="ct-per-page" data-per-page=option
+          a *per_page_link_attrs(option)
             = option
     - if @pagy
       p.count-text.m-0 = count_text

@@ -110,6 +110,14 @@ module Catalyst
       )
     end
 
+    # Plain data for a signed payload (table_select's remote rows); rebuilt with
+    # .from_hash. Procs (display_if, a lambda link_text) can't be signed and are dropped.
+    def to_h
+      renderable_attrs = HASH_RENDERABLE_ATTRIBUTES.index_with { |key| renderable.try(key) }
+      {field: name, header: label, no_wrap: @no_wrap}.merge(renderable_attrs, field_type: @field_type)
+        .reject { |_key, value| value.nil? || value.is_a?(Proc) }
+    end
+
     def hidden?
       @hidden.present?
     end

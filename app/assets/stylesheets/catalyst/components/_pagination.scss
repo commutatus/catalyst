@@ -1,7 +1,8 @@
 /* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
-// Pagination bar under index-style tables, dashboard widgets and card views
-// (Catalyst::UI::Pagination::Component). The index and dashboard page scopes add
-// their own positioning (sticky bar, z-index) in table.scss and dashboard.scss.
+// Pagination bar under records tables (Catalyst::UI::Pagination): per-page menu on
+// the left, the "Showing x to y" count and the pager on the right, in one bordered
+// row under the table. Index and associated tables also pin it to the bottom
+// (base/table.scss).
 .pagination-bar {
   @extend .d-flex,
     .justify-content-between,
@@ -10,9 +11,8 @@
     .p-3,
     .bg-white !optional;
 
-  bottom: 0;
-  left: 0;
   border: 1px solid $grey-lighter-clr;
+  border-top: 0;
   box-shadow: 0 1px 0 0 rgb(148 151 155 / 30%) inset;
 
   @media screen and (width <= 991px) {
@@ -21,7 +21,7 @@
   }
 
   .pagination-content {
-    @extend .d-flex, .align-items-center;
+    @extend .d-flex, .align-items-center !optional;
 
     gap: 8px;
 
@@ -38,12 +38,12 @@
   }
 
   .pagination-actions {
-    @extend .pagination;
+    @extend .pagination !optional;
 
     gap: 4px;
 
     span {
-      @extend .d-inline-flex;
+      @extend .d-inline-flex !optional;
     }
   }
 }
