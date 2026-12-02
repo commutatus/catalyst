@@ -1,7 +1,7 @@
 class BlogPost < ApplicationRecord
   has_paper_trail
 
-  include CmAdmin::BlogPost
+  include Catalyst::Admin::BlogPost
 
   has_one_attached :featured_image
   has_rich_text :content

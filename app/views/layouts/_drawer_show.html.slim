@@ -1,9 +1,9 @@
-dialog.drawer.drawer-end.cm-drawer id="cm-drawer" aria-labelledby="cm-drawer-title" data-behavior="cm-drawer" data-from-field-id="#{params[:from_field_id]}"
+dialog.drawer.drawer-end.ct-drawer id="ct-drawer" aria-labelledby="ct-drawer-title" data-behavior="ct-drawer" data-from-field-id="#{params[:from_field_id]}"
   .drawer-btn-group
     button.drawer-nav-btn type="button" data-bs-dismiss="drawer" aria-label="Close"
       i.fa-solid.fa-x
   .drawer-header
-    h4#cm-drawer-title =  @action.page_title.present? ? @ar_object.send(@action.page_title) : ''
+    h4#ct-drawer-title =  @action.page_title.present? ? @ar_object.send(@action.page_title) : ''
   .drawer-body
     .show-page
-      = render partial: 'cm_admin/main/show_content', via_xhr: true
+      = render partial: 'catalyst/main/show_content', via_xhr: true

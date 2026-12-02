@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CtFormDraft, type: :model do
+RSpec.describe Catalyst::FormDraft, type: :model do
   describe "validations" do
     it "requires a form_id" do
       draft = FactoryBot.build(:ct_form_draft, form_id: nil)
@@ -53,7 +53,7 @@ RSpec.describe CtFormDraft, type: :model do
       draft.destroy
 
       expect(ActiveStorage::Blob.find_by(id: blob_id)).to be_nil
-      expect(CtFormDraft.exists?(draft.id)).to be(false)
+      expect(Catalyst::FormDraft.exists?(draft.id)).to be(false)
     end
   end
 end

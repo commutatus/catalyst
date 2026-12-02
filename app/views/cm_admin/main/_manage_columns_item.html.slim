@@ -1,8 +1,0 @@
-.column-item class=('disabled-item' if index.zero? && visible) data-section="cm-index-preference-item"
-  .column-item__drag-and-name
-    .dragger-bar class=(index.zero? ? 'fixed' : 'dragger')
-      i.fa-solid.fa-grip-dots-vertical
-    .column-name data-section="cm-index-preference-item-name"
-      p = column.header
-  .column-item__action.switch
-    input type="checkbox" role="switch" switch=true value=column.field_name checked=visible class=('pointer' if column.field_name != :id) data-behaviour="manage-column-checkbox"

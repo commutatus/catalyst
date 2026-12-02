@@ -7,4 +7,4 @@ inherit_mode:
 
 AllCops:
   Exclude:
-    - "lib/generators/cm_admin/templates/**/*"
+    - "lib/generators/catalyst/templates/**/*"

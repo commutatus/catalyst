@@ -1,0 +1,65 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
+@import "../helpers/index";
+
+.custom-modal-body {
+  .modal-info {
+    padding-bottom: 16px;
+  }
+
+  .dialog-footer {
+    margin: 0 -16px;
+    padding-bottom: 0;
+  }
+}
+
+.dialog {
+  // `.dialog-body` has its own white background (form.scss) and Bootstrap 6 dialogs don't clip
+  // their children, so a dialog without a footer (custom modals) showed square bottom corners.
+  // (Not `:last-child`: date pickers inside a dialog append their calendar to it.)
+  > .dialog-body:not(:has(~ .dialog-footer)) {
+    border-bottom-left-radius: inherit;
+    border-bottom-right-radius: inherit;
+  }
+
+  .dialog-header {
+    .dialog-title {
+      font-size: $t2-text;
+    }
+  }
+
+  .dialog-footer {
+    button {
+      font-size: $t4-text;
+      padding: 4px 8px;
+    }
+
+    [type="submit"],
+    .btn-loading {
+      font-size: $t4-text;
+      padding: 4px 8px;
+
+      @extend .btn, .btn-solid, .theme-primary, .btn-sm, .btn-icon-spacing;
+
+      &:active {
+        background-color: #{shade-color($primary, 10%)} !important;
+        border-color: var(--primary-bg) !important;
+        color: var(--white) !important;
+      }
+    }
+
+    .btn-loading:disabled {
+      background-color: #{shade-color($primary, 10%)} !important;
+      border-color: var(--primary-bg) !important;
+      color: var(--white) !important;
+    }
+
+    [type="button"]:not(.btn-cta),
+    .btn-secondary {
+      @extend .btn-outline, .theme-inverse, .btn-sm, .btn-icon-spacing;
+    }
+  }
+
+  input {
+    font-size: $t4-text;
+  }
+}

@@ -12,10 +12,10 @@ A tab with `relationship_type: :has_one` shows a single associated record as a p
 ## Quick example
 
 ```ruby
-cm_show do
+show do
   tab :profile, "profile",
       associated_model: "profile",
-      layout_type: "cm_association_show",
+      layout_type: "ct_association_show",
       relationship_type: :has_one,
       show_count: false
 end
@@ -35,14 +35,14 @@ tab(tab_name, action_name,
     &block)
 ```
 
-Pass `relationship_type: :has_one` alongside `layout_type: 'cm_association_show'` in the `tab` declaration. See [`tab`](./tabs.md) for every option.
+Pass `relationship_type: :has_one` alongside `layout_type: 'ct_association_show'` in the `tab` declaration. See [`tab`](./tabs.md) for every option.
 
 | Name                      | Type               | Required | Default       | Description                                                           |
 | ------------------------- | ------------------ | -------- | ------------- | --------------------------------------------------------------------- |
 | `tab_name`                | `String \| Symbol` | Yes      | —             | Tab label shown in the navigation.                                    |
 | `action_name`             | `String`           | Yes      | —             | Unique action name (used in routes and policy scopes).                |
 | `associated_model`        | `String`           | Yes      | —             | The `has_one` association name on the parent model.                   |
-| `layout_type`             | `String`           | Yes      | —             | Must be `'cm_association_show'` for has-one tabs.                     |
+| `layout_type`             | `String`           | Yes      | —             | Must be `'ct_association_show'` for has-one tabs.                     |
 | `relationship_type`       | `Symbol`           | Yes      | `:has_many`   | Set to `:has_one` to enable single-record display.                    |
 | `show_count`              | `Boolean`          | No       | `true`        | Set to `false` to hide the badge, or leave `true` to show 0/1.        |
 | `display_if`              | `Proc`             | No       | `-> { true }` | Lambda returning a boolean to conditionally show the tab.             |
@@ -88,7 +88,7 @@ The profile view renders an actions bar above the record fields with:
 
 | Behaviour               | `has_many` (default)          | `has_one`                        |
 | ----------------------- | ----------------------------- | -------------------------------- |
-| `layout_type`           | `cm_association_index`        | `cm_association_show`            |
+| `layout_type`           | `ct_association_index`        | `ct_association_show`            |
 | `relationship_type`     | `:has_many` (default)         | `:has_one`                       |
 | Renders                 | Paginated table / card list   | Single record profile view       |
 | No record state         | Empty table                   | Empty state with Add button      |
@@ -112,24 +112,24 @@ class Profile < ApplicationRecord
 end
 ```
 
-#### 2. cm_admin Configuration
+#### 2. Catalyst Configuration
 
 ```ruby
-# app/models/cm_user.rb
-cm_admin do
-  cm_show do
+# app/models/ct_user.rb
+catalyst do
+  show do
     tab :profile, 'profile',
         associated_model: 'profile',
-        layout_type: 'cm_association_show',
+        layout_type: 'ct_association_show',
         relationship_type: :has_one,
         show_count: false
   end
 end
 
-# app/models/cm_profile.rb
-cm_admin do
-  cm_show do
-    cm_section 'Personal Details' do
+# app/models/ct_profile.rb
+catalyst do
+  show do
+    section 'Personal Details' do
       field :first_name
       field :last_name
       field :bio
@@ -143,8 +143,8 @@ end
 Add the action to the Pundit policy and policy scope for the associated model. For example:
 
 ```ruby
-# app/policies/cm_admin/profile_policy.rb
-class CmAdmin::ProfilePolicy < CmAdmin::ApplicationPolicy
+# app/policies/catalyst/profile_policy.rb
+class Catalyst::ProfilePolicy < Catalyst::ApplicationPolicy
   class ProfileScope < Scope
     def resolve
       scope.where(user: user)
@@ -157,7 +157,7 @@ class CmAdmin::ProfilePolicy < CmAdmin::ApplicationPolicy
 end
 ```
 
-After adding the tab, update the permissions for the relevant roles in the **Permissions** tab inside cm_admin.
+After adding the tab, update the permissions for the relevant roles in the **Permissions** tab inside Catalyst.
 
 ## Related
 

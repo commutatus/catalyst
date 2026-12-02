@@ -1,14 +1,14 @@
 ---
 title: "Variables"
 sidebar_label: 🎛️ Variables
-description: "cm-admin's SCSS variables for colours, spacing and typography."
+description: "Catalyst's SCSS variables for colours, spacing and typography."
 sidebar_position: 3
 doc_type: reference
 ---
 
 # Variables
 
-cm-admin's SCSS variables for colours, typography, radii and spacing, defined in `helpers/_variable.scss`.
+Catalyst's SCSS variables for colours, typography, radii and spacing, defined in `helpers/_variable.scss`.
 
 :::warning Important
 Always use variables in the codebase. If a color is missing from the variables, find an appropriate name and add it to `_variable.scss` before using it. **Never use hex codes directly in SCSS files.**
@@ -109,7 +109,7 @@ $fixed-column-shadow-after: inset 12px 0 8px -8px rgb(5 5 5 / 6%);
 ```
 
 :::note
-The file also keeps Bootstrap 5 Sass values cm-admin still relies on (`$primary`, `$gray-100`…`$gray-700`, `$red`, `$blue`, `$zindex-fixed`, …) because Bootstrap 6's Sass variables are private to its module.
+The file also keeps Bootstrap 5 Sass values Catalyst still relies on (`$primary`, `$gray-100`…`$gray-700`, `$red`, `$blue`, `$zindex-fixed`, …) because Bootstrap 6's Sass variables are private to its module.
 :::
 
 ## Typography variables

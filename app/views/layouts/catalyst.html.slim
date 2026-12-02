@@ -1,0 +1,65 @@
+doctype html
+html data-bs-theme="light"
+  head
+    = render 'layouts/shared/gtm_head'
+    title
+      = title_name_with_env
+    meta[name="viewport" content="width=device-width,initial-scale=1"]
+    = csrf_meta_tags
+    = csp_meta_tag
+
+    = javascript_importmap_tags
+    = javascript_import_module_tag "catalyst/application"
+
+    = stylesheet_link_tag 'catalyst/application', media: 'all', 'data-turbo-track': 'reload'
+    = stylesheet_link_tag 'catalyst/custom', media: 'all', 'data-turbo-track': 'reload'
+    = stylesheet_link_tag 'lexxy'
+
+    script src="https://kit.fontawesome.com/9c93dde7a7.js" data-mutate-approach="sync"
+    script
+      | window.catalystConfig = {
+      |   displayDateFormat: "#{j Catalyst.config.display_date_format}",
+      |   displayDateTimeFormat: "#{j Catalyst.config.display_datetime_format}",
+      |   mountPath: "#{j Catalyst::Engine.mount_path}",
+      |   defaultRedirectPath: "#{j Current.user&.ct_role&.default_redirect_path || ''}"
+      | };
+    script src="https://raw.githack.com/SortableJS/Sortable/master/Sortable.js"
+
+    - if Rails.configuration.x.project_settings.favicon_url.present?
+      link rel="icon" sizes="32x32" href=Rails.configuration.x.project_settings.favicon_url
+
+  body
+    = render 'layouts/shared/gtm_body'
+      / End Google Tag Manager (noscript)
+    .catalyst
+      = render 'layouts/left_sidebar_nav'
+      .panel-area
+        - if defined?(@action) && (@action&.layout_type.to_s == 'ct_association_show' || (@action.parent == "show" && @action.display_type != :form_page))
+          .show-page data-controller='show-page'
+            .show-page__header.page-top-bar
+              == render 'catalyst/main/top_navbar'
+              == render 'catalyst/main/tabs', via_xhr: false
+              - if @action&.has_one? && @associated_ar_object.present?
+                == render 'catalyst/main/has_one_header_actions'
+            .show-page__inner
+              = yield
+        - elsif defined?(@action) && (@action&.layout_type.to_s == 'ct_association_index' || (@action.parent == "index" && @action.display_type != :form_page))
+          .show-page
+            .show-page__header.page-top-bar
+              == render 'catalyst/main/top_navbar'
+              - if @ar_object.model_name
+                == render 'catalyst/main/tabs', via_xhr: false
+            = yield
+        - else
+          = yield
+    div data-behaviour="flash-container"
+    = render 'layouts/ct_flash_message'
+    div data-behaviour="export-modal-container"
+    - if @current_action&.relationship_type == :has_many
+      - if @associated_model && @associated_ar_object && Catalyst::Authorization.allowed?(@model.name, @ar_object, "export_#{@action.name}")
+        = export_modal(@model, action_name: :associated, associated_klass: @associated_model, columns: @selected_columns, modal_id: 'exportModalAssociated')
+      - elsif @model && Catalyst::Authorization.allowed?(@model.name, @model.ar_model, :export)
+        = export_modal(@model, columns: @selected_columns, modal_id: 'exportModalIndex')
+    = render 'layouts/custom_action_modals'
+    = render 'layouts/global_search'
+    = render 'catalyst/chat_widget/widget'

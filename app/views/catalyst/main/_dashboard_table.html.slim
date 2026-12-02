@@ -1,0 +1,52 @@
+- ct_model = Catalyst::Model.find_by(name: table_model.name)
+
+.table-top
+  .table-top__header
+    .table-heading.mb-0 = table.title
+    .table-top__column-action
+      - if table&.sort_columns&.present?
+        = render 'catalyst/main/sort', sort_entity: table, ar_object: records
+      - if Catalyst::Authorization.allowed?(table_model.name, table_model, :export)
+        button.btn.btn-dark.column-btn data-bs-target="#exportModalDashboard#{table.table_id}" data-bs-toggle="dialog"
+          i.fa-solid.fa-file-export.me-1
+          | Export
+  - if table.description.present?
+    p.table-description = table.description
+
+.table-wrapper data-controller="index-table" data-action="scroll->index-table#onScroll"
+  table.index-table data-bulk-actions="false"
+    thead
+      tr
+        - if table.columns.present?
+          - table.columns.each do |column|
+            - next unless column.display_if.call(Current.user) && column.viewable
+            - field = column.is_a?(Hash) ? column[:field] : column.field_name
+            - label = column.is_a?(Hash) ? column[:label] : column.header
+            - field_type = column.is_a?(Hash) ? column[:field_type] : column.field_type
+            th data-field-type="#{field_type || 'string'}" = I18n.t(label, default: label || field.to_s.humanize)
+        - else
+          th No columns defined
+    tbody
+      - if records.present?
+        - records.each do |record|
+          tr.body-row
+            - table.columns.each do |column|
+              - next unless column.display_if.call(Current.user) && column.viewable
+              - field = column.is_a?(Hash) ? column[:field] : column.field_name
+              - field_type = column.is_a?(Hash) ? column[:field_type] : column.field_type
+              - no_wrap = column.is_a?(Hash) ? column[:no_wrap] : column.no_wrap
+              td
+                span.cell-content-wrapper data-field-type="#{field_type || 'string'}" class="#{no_wrap ? '' : 'text-ellipsis'}"
+                  = show_field_value(record, column)
+                  = copy_to_clipboard_button if column.is_a?(Catalyst::Models::Field) && display_copy_button?(column, record)
+      - else
+        tr
+          td colspan="#{table.columns&.select { |col| col.display_if.call(Current.user) && col.viewable }&.size || 1}" class="text-center" No records found
+
+- if defined?(pagy) && pagy&.pages && pagy.pages > 1
+  - pagination_frame = params[:widget_id].present? ? "dashboard_widget_#{params[:widget_id]}" : 'dashboard_records'
+  == render partial: 'catalyst/main/pagination_bar', locals: { pagy: pagy, turbo_frame: pagination_frame }
+
+- export_model = table.associated_model_name&.constantize || table_model
+- table_method = table.source_method&.to_s&.presence
+= export_modal(export_model, action_name: @current_action&.name, columns: table.columns, modal_id: "exportModalDashboard#{table.table_id}", table_source_method: table_method)

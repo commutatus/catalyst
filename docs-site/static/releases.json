@@ -4,573 +4,645 @@
     "date": "2026-09-24",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-09"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-09"
   },
   {
     "version": "8.0.10",
     "date": "2026-09-24",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-09"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-09"
   },
   {
     "version": "8.0.11",
     "date": "2026-09-25",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-09"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-09"
   },
   {
     "version": "8.0.12",
     "date": "2026-09-25",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-09"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-09"
   },
   {
     "version": "8.0.13",
     "date": "2026-10-01",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.0.14",
     "date": "2026-10-01",
     "has_breaking_changes": true,
     "has_migrations": true,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.0.15",
     "date": "2026-10-01",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.0.16",
     "date": "2026-10-05",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.1.4",
     "date": "2026-10-08",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.1.5",
     "date": "2026-10-08",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.1.6",
     "date": "2026-10-08",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.1.7",
     "date": "2026-10-08",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.1.8",
     "date": "2026-10-08",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.1.9",
     "date": "2026-10-08",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.1.10",
     "date": "2026-10-09",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.1.11",
     "date": "2026-10-09",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.1.12",
     "date": "2026-10-09",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.1.13",
     "date": "2026-10-13",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.1.14",
     "date": "2026-10-13",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.1.15",
     "date": "2026-10-13",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.0",
     "date": "2026-10-13",
     "has_breaking_changes": true,
     "has_migrations": true,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.1",
     "date": "2026-10-13",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.2",
     "date": "2026-10-13",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.3",
     "date": "2026-10-14",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.4",
     "date": "2026-10-15",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.5",
     "date": "2026-10-15",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.6",
     "date": "2026-10-15",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.7",
     "date": "2026-10-15",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.8",
     "date": "2026-10-15",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.9",
     "date": "2026-10-16",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.10",
     "date": "2026-10-16",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.11",
     "date": "2026-10-19",
     "has_breaking_changes": true,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.12",
     "date": "2026-10-19",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.13",
     "date": "2026-10-19",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.14",
     "date": "2026-10-19",
     "has_breaking_changes": true,
     "has_migrations": true,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.15",
     "date": "2026-10-19",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.16",
     "date": "2026-10-19",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.17",
     "date": "2026-10-20",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.2.18",
     "date": "2026-10-22",
     "has_breaking_changes": true,
     "has_migrations": true,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.3.0",
     "date": "2026-10-22",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.3.1",
     "date": "2026-10-22",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.3.2",
     "date": "2026-10-22",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.3.3",
     "date": "2026-10-23",
     "has_breaking_changes": true,
     "has_migrations": true,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.3.4",
     "date": "2026-10-23",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.3.5",
     "date": "2026-10-23",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.3.6",
     "date": "2026-10-23",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.3.7",
     "date": "2026-10-23",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.3.8",
     "date": "2026-10-23",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.3.9",
     "date": "2026-10-27",
     "has_breaking_changes": true,
     "has_migrations": true,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.3.10",
     "date": "2026-10-27",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.3.11",
     "date": "2026-10-28",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.3.12",
     "date": "2026-10-29",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.4.0",
     "date": "2026-10-30",
     "has_breaking_changes": true,
     "has_migrations": true,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.4.1",
     "date": "2026-10-30",
     "has_breaking_changes": true,
     "has_migrations": true,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.4.2",
     "date": "2026-10-30",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-10"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-10"
   },
   {
     "version": "8.4.3",
     "date": "2026-11-02",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "8.5.0",
     "date": "2026-11-02",
     "has_breaking_changes": true,
     "has_migrations": true,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "8.5.1",
     "date": "2026-11-02",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "8.5.2",
     "date": "2026-11-04",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11",
+    "upgrade_guide_url": "https://docs.catalyst.commutatus.com/docs/upgrading/v8.5.2",
+    "requires_manual_intervention": true
   },
   {
     "version": "8.5.3",
     "date": "2026-11-04",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "8.5.4",
     "date": "2026-11-05",
     "has_breaking_changes": true,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.0.0",
     "date": "2026-11-05",
     "has_breaking_changes": true,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.0.1",
     "date": "2026-11-06",
     "has_breaking_changes": true,
     "has_migrations": true,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.1.0",
     "date": "2026-11-06",
     "has_breaking_changes": true,
     "has_migrations": true,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.2.0",
     "date": "2026-11-06",
     "has_breaking_changes": true,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.2.1",
     "date": "2026-11-09",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.2.2",
     "date": "2026-11-10",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.2.3",
     "date": "2026-11-10",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.2.4",
     "date": "2026-11-11",
     "has_breaking_changes": true,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.2.5",
     "date": "2026-11-12",
     "has_breaking_changes": true,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.2.6",
     "date": "2026-11-12",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.2.7",
     "date": "2026-11-16",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.2.8",
     "date": "2026-11-16",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.2.9",
     "date": "2026-11-16",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.2.10",
     "date": "2026-11-16",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.3.0",
     "date": "2026-11-17",
     "has_breaking_changes": true,
     "has_migrations": true,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.3.1",
     "date": "2026-11-17",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.4.0",
     "date": "2026-11-19",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.4.1",
     "date": "2026-11-19",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.4.2",
     "date": "2026-11-20",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.5.0",
     "date": "2026-11-20",
     "has_breaking_changes": true,
     "has_migrations": true,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
   },
   {
     "version": "9.5.1",
     "date": "2026-11-20",
     "has_breaking_changes": false,
     "has_migrations": false,
-    "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-11"
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
+  },
+  {
+    "version": "9.5.2",
+    "date": "2026-11-23",
+    "has_breaking_changes": true,
+    "has_migrations": true,
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
+  },
+  {
+    "version": "9.5.3",
+    "date": "2026-11-23",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
+  },
+  {
+    "version": "9.5.4",
+    "date": "2026-11-24",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
+  },
+  {
+    "version": "9.5.5",
+    "date": "2026-11-24",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
+  },
+  {
+    "version": "9.5.6",
+    "date": "2026-11-24",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
+  },
+  {
+    "version": "9.5.7",
+    "date": "2026-11-24",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
+  },
+  {
+    "version": "10.0.0",
+    "date": "2026-11-30",
+    "has_breaking_changes": true,
+    "has_migrations": true,
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-11"
+  },
+  {
+    "version": "10.0.1",
+    "date": "2026-12-01",
+    "has_breaking_changes": true,
+    "has_migrations": true,
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-12"
+  },
+  {
+    "version": "10.0.2",
+    "date": "2026-12-01",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-12"
+  },
+  {
+    "version": "10.0.3",
+    "date": "2026-12-02",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-12"
   }
 ]

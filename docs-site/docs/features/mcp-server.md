@@ -7,18 +7,18 @@ sidebar_position: 11
 
 # MCP Server
 
-cm-admin includes a [Model Context Protocol](https://modelcontextprotocol.io) server that exposes MCP-enabled models to AI clients (Claude Desktop, Cursor, Windsurf, Copilot Chat) over JSON-RPC. Clients authenticate with Personal Access Tokens or, when enabled, by signing in through OAuth (the "Connect" flow in Claude). Every tool call goes through the same Pundit scopes as the web UI.
+Catalyst includes a [Model Context Protocol](https://modelcontextprotocol.io) server that exposes MCP-enabled models to AI clients (Claude Desktop, Cursor, Windsurf, Copilot Chat) over JSON-RPC. Clients authenticate with Personal Access Tokens or, when enabled, by signing in through OAuth (the "Connect" flow in Claude). Every tool call goes through the same Pundit scopes as the web UI.
 
 ## Quick example
 
-```ruby title="config/initializers/cm_admin.rb"
-CmAdmin.configure do |config|
+```ruby title="config/initializers/catalyst.rb"
+Catalyst.configure do |config|
   config.mcp_enabled = true
 end
 ```
 
 ```ruby
-cm_admin do
+catalyst do
   mcp_actions   # list + get + aggregate
 end
 ```
@@ -28,8 +28,8 @@ end
 ### 1. Enable MCP globally
 
 ```ruby
-# config/initializers/cm_admin.rb
-CmAdmin.configure do |config|
+# config/initializers/catalyst.rb
+Catalyst.configure do |config|
   # ...your existing config...
   config.mcp_enabled = true
 end
@@ -37,9 +37,9 @@ end
 
 When `mcp_enabled` is `true`:
 
-- The endpoint is served by `CmAdmin::McpController` at `<cm_admin_engine_mount_path>/mcp` (e.g.
-  `/cm_admin/mcp` if you mount cm-admin at `/cm_admin`).
-- Models with `mcp_actions` explicitly called in their cm_admin block are MCP-enabled with `list`, `get` and `aggregate`.
+- The endpoint is served by `Catalyst::McpController` at `<catalyst_engine_mount_path>/mcp` (e.g.
+  `/cm_admin/mcp` if you mount Catalyst at `/cm_admin`).
+- Models with `mcp_actions` explicitly called in their catalyst block are MCP-enabled with `list`, `get` and `aggregate`.
 
 When `mcp_enabled` is `false` (default), the route is not drawn and no MCP
 endpoint is exposed.
@@ -47,7 +47,7 @@ endpoint is exposed.
 ### 2. Configure server identity
 
 The MCP server reports itself using your Rails project settings so different
-apps mounting cm-admin can be distinguished by clients:
+apps mounting Catalyst can be distinguished by clients:
 
 ```ruby
 # config/application.rb
@@ -55,7 +55,7 @@ config.x.project_settings.name = 'My Cool App'   # → MCP server title
 config.x.project_settings.slug = 'my_cool_app'   # → MCP server name
 ```
 
-Falls back to `CmAdmin` / `cm_admin` when not set.
+Falls back to `Catalyst` / `catalyst` when not set.
 
 ### 3. Provide domain context (system prompt)
 
@@ -69,8 +69,8 @@ Set `config.mcp_system_prompt` to inject your own context into every AI
 session:
 
 ```ruby
-# config/initializers/cm_admin.rb
-CmAdmin.configure do |config|
+# config/initializers/catalyst.rb
+Catalyst.configure do |config|
   config.mcp_enabled = true
   config.mcp_system_prompt = <<~PROMPT
     You are reading records from the Acme Platform via MCP tools.
@@ -144,26 +144,26 @@ class Current < ActiveSupport::CurrentAttributes
 end
 ```
 
-> The controller also sets `CmCurrent.user_permissions` (cached on
-> `cm_role.cache_key_with_version`) so `CmAdmin::PermissionHelper` and
+> The controller also sets `Catalyst::Current.user_permissions` (cached on
+> `ct_role.cache_key_with_version`) so `Catalyst::PermissionHelper` and
 > `Pundit::<Model>Policy` work exactly as they do for web requests.
 
-### 5. (Optional) Manage PATs from the cm-admin UI
+### 5. (Optional) Manage PATs from the Catalyst UI
 
 Register `ApiToken` like any other admin model. A ready-made concern is
-included with cm-admin — just `include` it and add the model to
+included with Catalyst — just `include` it and add the model to
 `config.included_models`:
 
 ```ruby
 # app/models/api_token.rb
 class ApiToken < ApplicationRecord
-  include CmAdmin::ApiToken
+  include Catalyst::Admin::ApiToken
   # ...rest of the model...
 end
 ```
 
 ```ruby
-# config/initializers/cm_admin.rb
+# config/initializers/catalyst.rb
 config.included_models = [..., ApiToken]
 ```
 
@@ -173,22 +173,22 @@ Now there's an "API Tokens" sidebar entry where users can create PATs.
 
 Claude (claude.ai, Desktop, mobile and Claude Code) and other MCP clients that follow the
 [MCP authorization spec](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)
-can connect without a PAT: the user adds the server URL, signs in to cm-admin in the browser and
-approves access on a consent screen. cm-admin acts as the OAuth 2.1 authorization server, so no
+can connect without a PAT: the user adds the server URL, signs in to Catalyst in the browser and
+approves access on a consent screen. Catalyst acts as the OAuth 2.1 authorization server, so no
 external identity provider is needed.
 
 OAuth is on by default with `mcp_enabled` and starts once its tables exist:
 
 ```bash
-rails generate cm_admin:add_mcp_oauth
+rails generate catalyst:add_mcp_oauth
 rails db:migrate
 ```
 
 To keep MCP on PATs only, turn it off:
 
 ```ruby
-# config/initializers/cm_admin.rb
-CmAdmin.configure do |config|
+# config/initializers/catalyst.rb
+Catalyst.configure do |config|
   config.mcp_enabled = true
   config.mcp_oauth_enabled = false
 end
@@ -202,22 +202,22 @@ OAuth client ID and secret empty; Claude identifies itself, as described below.
 | `<mount_path>/.well-known/oauth-protected-resource`    | Protected resource metadata (RFC 9728), linked from the `401` on `/mcp`      |
 | `/.well-known/oauth-authorization-server/<mount_path>` | Authorization server metadata (RFC 8414), drawn on the host app's routes     |
 | `<mount_path>/oauth/register`                          | Dynamic Client Registration (RFC 7591); clients are public and must use PKCE |
-| `<mount_path>/oauth/authorize`                         | Sign-in (your normal cm-admin login) and consent screen                      |
+| `<mount_path>/oauth/authorize`                         | Sign-in (your normal Catalyst login) and consent screen                      |
 | `<mount_path>/oauth/token`                             | `authorization_code` and `refresh_token` grants                              |
 | `<mount_path>/oauth/revoke`                            | Token revocation (RFC 7009)                                                  |
 
 Clients identify themselves in one of two ways:
 
 - **Client ID Metadata Document (CIMD)**: the client's `client_id` is an `https` URL serving a JSON
-  document that names the client and lists its redirect URIs. Claude uses this whenever cm-admin
+  document that names the client and lists its redirect URIs. Claude uses this whenever Catalyst
   advertises it, so no registration call is made; Claude Code, for example, uses
-  `https://claude.ai/oauth/claude-code-client-metadata`. cm-admin keeps one `cm_oauth_clients` row
+  `https://claude.ai/oauth/claude-code-client-metadata`. Catalyst keeps one `ct_oauth_clients` row
   per document URL and fetches the document again once its cache period ends.
 - **Dynamic Client Registration (DCR)**: the fallback for clients without CIMD. Each fresh
   connection registers a new client at `<mount_path>/oauth/register`, so a busy server builds up
-  many `cm_oauth_clients` rows.
+  many `ct_oauth_clients` rows.
 
-When cm-admin fetches a metadata document, it:
+When Catalyst fetches a metadata document, it:
 
 - only fetches `https` URLs on the default port, without credentials, fragments or `.`/`..` path
   segments
@@ -227,8 +227,10 @@ When cm-admin fetches a metadata document, it:
   IPv6), it tries the next one. In development, private and loopback addresses are allowed so you
   can test against local servers
 - doesn't follow redirects, gives up after a few seconds and reads at most 5 KB
-- requires a JSON content type, a `client_id` equal to the URL and `token_endpoint_auth_method`
-  set to `none`; documents with a client secret are rejected
+- requires a JSON content type and a `client_id` equal to the URL; documents with a client secret are
+  rejected, and the client must be usable as a public client — `none` has to be among its
+  `token_endpoint_auth_methods_supported` (or its singular `token_endpoint_auth_method`, which defaults
+  to `none` when neither property is present)
 - caches the document for its `Cache-Control` `max-age`, kept between 5 minutes and 24 hours
   (1 hour when no `max-age` is sent); failed fetches are never cached, and a stale document is
   not used when fetching it again fails
@@ -241,7 +243,7 @@ client gets a **Verified domain: claude.ai** badge showing the host that serves 
 client registered through DCR gets an **Unverified app** badge, even if its name claims a domain.
 
 If your servers can't make outbound `https` requests directly (for example, they can only reach the
-internet through a proxy), set `config.mcp_oauth_client_metadata_documents = false`. cm-admin then
+internet through a proxy), set `config.mcp_oauth_client_metadata_documents = false`. Catalyst then
 stops advertising CIMD, and clients fall back to DCR.
 
 How it behaves:
@@ -254,7 +256,7 @@ How it behaves:
   ignored so Claude Code's ephemeral callback port works.
 - Tokens act as the user who approved access, with that user's role permissions. PATs keep working
   alongside OAuth.
-- Tokens are stored as SHA-256 digests in `cm_oauth_tokens`; set `revoked_at` on a row to cut off a
+- Tokens are stored as SHA-256 digests in `ct_oauth_tokens`; set `revoked_at` on a row to cut off a
   connection.
 
 The sign-in step uses your app's Devise login. After signing in, the user must land back on the
@@ -264,16 +266,16 @@ Policy, allow the client's callback (e.g. `https://claude.ai`), or the redirect 
 
 ## Tools
 
-| Tool                | Description                                                                                                     |
-| ------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `list_models`       | Returns every MCP-enabled cm-admin model and the actions exposed for each. Useful for discovery.                |
-| `fetch_options`     | Fetches options for select filters given a helper method name.                                                  |
-| `current_user`      | Returns `Current.user` (the PAT's owner) serialized with the user model's `cm_show` fields.                     |
-| `<model>_list`      | Paginated, sortable, filterable list of `<model>` records. Honors `CmAdmin::<Model>PolicyIndexScope`.           |
-| `<model>_get`       | Full record by ID or friendly ID, including nested-field associations. Honors `CmAdmin::<Model>Policy#show?`.   |
-| `<model>_aggregate` | `count`, `sum`, `avg`, `min`, `max`, optionally grouped by a column. Honors `CmAdmin::<Model>PolicyIndexScope`. |
-| `<model>_create`    | Opt-in. Creates a `<model>` from its cm-admin form fields. Honors `CmAdmin::<Model>Policy#create?`.             |
-| `<model>_update`    | Opt-in. Updates a `<model>` from its cm-admin edit form fields. Honors `CmAdmin::<Model>Policy#update?`.        |
+| Tool                | Description                                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `list_models`       | Returns every MCP-enabled Catalyst model and the actions exposed for each. Useful for discovery.                 |
+| `fetch_options`     | Fetches options for select filters given a helper method name.                                                   |
+| `current_user`      | Returns `Current.user` (the PAT's owner) serialized with the user model's `show` fields.                         |
+| `<model>_list`      | Paginated, sortable, filterable list of `<model>` records. Honors `Catalyst::<Model>PolicyIndexScope`.           |
+| `<model>_get`       | Full record by ID or friendly ID, including nested-field associations. Honors `Catalyst::<Model>Policy#show?`.   |
+| `<model>_aggregate` | `count`, `sum`, `avg`, `min`, `max`, optionally grouped by a column. Honors `Catalyst::<Model>PolicyIndexScope`. |
+| `<model>_create`    | Opt-in. Creates a `<model>` from its Catalyst form fields. Honors `Catalyst::<Model>Policy#create?`.             |
+| `<model>_update`    | Opt-in. Updates a `<model>` from its Catalyst edit form fields. Honors `Catalyst::<Model>Policy#update?`.        |
 
 Tool names are derived from `Model.name.underscore` (e.g. `User` → `user_list`,
 `ApiToken` → `api_token_get`). Names longer than 64 characters are truncated
@@ -305,7 +307,7 @@ the exact JSON shape varies by client; the universal fields are `serverUrl`
 
 ### Generating a PAT
 
-Either through the cm-admin UI (**API Tokens → Add API Token**, set
+Either through the Catalyst UI (**API Tokens → Add API Token**, set
 `token_type = pat`) or in a console:
 
 ```ruby
@@ -353,9 +355,9 @@ console starts:
 ```ruby
 Current.user = User.first    # policy scopes resolve against Current.user
 
-CmAdmin::Mcp::Tools::Models::ListTool::User.call(per_page: 5)
-CmAdmin::Mcp::Tools::Models::GetTool::User.call(id: "1")
-CmAdmin::Mcp::Tools::Models::ListTool::BlogManagementPost.call(page: 1)
+Catalyst::Mcp::Tools::Models::ListTool::User.call(per_page: 5)
+Catalyst::Mcp::Tools::Models::GetTool::User.call(id: "1")
+Catalyst::Mcp::Tools::Models::ListTool::BlogManagementPost.call(page: 1)
 ```
 
 `.call` returns an `MCP::Tool::Response`; use `.structured_content` for the
@@ -391,7 +393,7 @@ Returns:
 | `helper_method` | string | —       | Required. The helper method name (e.g., `select_options_for_currency`) |
 | `context`       | object | —       | Optional. Record-like context for parent-dependent helpers             |
 
-Only methods defined in `CmAdmin::CustomHelper` are resolved, matching how the admin UI
+Only methods defined in `Catalyst::CustomHelper` are resolved, matching how the admin UI
 resolves `helper_method`. Any other name returns an empty `options` list.
 
 Returns:
@@ -410,7 +412,7 @@ Returns:
 
 Takes no arguments. Returns `Current.user` — the user the PAT belongs to —
 serialized exactly like `<model>_get` on the user model: the fields declared on
-its `cm_show`, plus `id`, `friendly_id` (if supported), `record_url` and `nested_fields`.
+its `show`, plus `id`, `friendly_id` (if supported), `record_url` and `nested_fields`.
 
 ```json
 {
@@ -418,14 +420,14 @@ its `cm_show`, plus `id`, `friendly_id` (if supported), `record_url` and `nested
   "first_name": "Ada",
   "last_name": "Lovelace",
   "email": "ada@example.com",
-  "cm_role_name": "Admin",
+  "ct_role_name": "Admin",
   "created_at": "...",
   "updated_at": "...",
   "nested_fields": {}
 }
 ```
 
-The cm-admin model is resolved per call by exact match on `Current.user`'s
+The Catalyst model is resolved per call by exact match on `Current.user`'s
 class name — no output schema is declared since it can't be known before the
 record exists. The tool is self-scoped — it can only ever return the
 caller's own record, so no policy scope or `authorize!` check is applied.
@@ -438,10 +440,10 @@ caller's own record, so no policy scope or `authorize!` check is applied.
 | `per_page`       | integer | 20      | Records per page (max 100)                                |
 | `sort_column`    | string  | —       | Column to sort by (enum of columns configured via `sort`) |
 | `sort_direction` | string  | `asc`   | `asc` or `desc`                                           |
-| `filters`        | object  | `{}`    | Filter parameters based on cm_index filters               |
+| `filters`        | object  | `{}`    | Filter parameters based on index filters                  |
 
-Records are filtered through `CmAdmin::<Model>PolicyIndexScope` — the same
-scope used by the cm-admin index page and exports.
+Records are filtered through `Catalyst::<Model>PolicyIndexScope` — the same
+scope used by the Catalyst index page and exports.
 
 #### Response structure
 
@@ -459,7 +461,7 @@ scope used by the cm-admin index page and exports.
 ```
 
 - `data` — Array of records for the current page. Each record contains only the
-  fields declared on `cm_index` (plus `id`); records are empty when no fields are declared.
+  fields declared on `index` (plus `id`); records are empty when no fields are declared.
 - `pagination` — Metadata for pagination:
   - `current_page` — Current page number
   - `per_page` — Records per page
@@ -469,7 +471,7 @@ scope used by the cm-admin index page and exports.
 
 #### Filter schema
 
-The `filters` parameter accepts key-value pairs based on the model's `cm_index` filters.
+The `filters` parameter accepts key-value pairs based on the model's `index` filters.
 For select filters using `helper_method`, the filter schema includes `x-helper-method`
 metadata. Use the `fetch_options` tool with this value to retrieve the current options
 dynamically. This keeps the schema small and ensures options are
@@ -479,15 +481,15 @@ always fresh.
 
 | Argument | Type   | Default | Description                                                     |
 | -------- | ------ | ------- | --------------------------------------------------------------- |
-| `id`     | string | —       | Required. Record ID or friendly ID (e.g., "123" or "CMAD-123"). |
+| `id`     | string | —       | Required. Record ID or friendly ID (e.g., "123" or "CT-123"). |
 
-Returns the fields declared on `cm_show` (empty when none are declared), plus:
+Returns the fields declared on `show` (empty when none are declared), plus:
 
 ```json
 {
   "...": "...record fields...",
-  "friendly_id": "CMAD-123",
-  "record_url": "https://be.example.com/cm_admin/support_tickets/123",
+  "friendly_id": "CT-123",
+  "record_url": "https://be.example.com/cm_admin/ct_support_tickets/123",
   "nested_fields": {
     "<association_name>": [{ "id": 1, "<field>": "..." }]
   }
@@ -495,34 +497,34 @@ Returns the fields declared on `cm_show` (empty when none are declared), plus:
 ```
 
 - `friendly_id` — the friendly ID or formatted ID (only present if the model supports friendly_id)
-- `record_url` — the record's admin URL, resolved by `CmAdmin.record_url_for`:
-  `record.cm_link` when the record defines it, otherwise
-  `<be_url credential>/<cm_admin mount path>/<pluralized model>/<id>`.
+- `record_url` — the record's admin URL, resolved by `Catalyst.record_url_for`:
+  `record.ct_link` when the record defines it, otherwise
+  `<be_url credential>/<Catalyst mount path>/<pluralized model>/<id>`.
   `null` when the `be_url` credential isn't configured.
-- `nested_fields` — every `nested_form_field` declared inside a `cm_section`
-  under `cm_show`, with the fields you declared in the DSL.
+- `nested_fields` — every `nested_form_field` declared inside a `section`
+  under `show`, with the fields you declared in the DSL.
 
 ### `<model>_aggregate`
 
-| Argument   | Type   | Default | Description                                                                            |
-| ---------- | ------ | ------- | -------------------------------------------------------------------------------------- |
-| `function` | string | —       | Required. One of `count`, `sum`, `avg`, `min`, `max`                                   |
-| `column`   | string | —       | A numeric column of the model. Required for every function except `count`              |
-| `group_by` | string | —       | Optional. A column declared in the model's `cm_index` (or `id`) to group the result by |
-| `filters`  | object | `{}`    | Filter parameters based on cm_index filters                                            |
+| Argument   | Type   | Default | Description                                                                         |
+| ---------- | ------ | ------- | ----------------------------------------------------------------------------------- |
+| `function` | string | —       | Required. One of `count`, `sum`, `avg`, `min`, `max`                                |
+| `column`   | string | —       | A numeric column of the model. Required for every function except `count`           |
+| `group_by` | string | —       | Optional. A column declared in the model's `index` (or `id`) to group the result by |
+| `filters`  | object | `{}`    | Filter parameters based on index filters                                            |
 
 Returns `{ "function": "sum", "column": "age", "result": 90 }`, or
 `{ "function": "sum", "column": "age", "group_by": "status", "results": { "draft": 50, "published": 40 } }`
-when grouped. Records are filtered through `CmAdmin::<Model>PolicyIndexScope`.
+when grouped. Records are filtered through `Catalyst::<Model>PolicyIndexScope`.
 
 ## Per-model control
 
 By default, models are **not** MCP-enabled. You must explicitly call `mcp_actions`
-inside the `cm_admin` block to enable MCP for a model:
+inside the `catalyst` block to enable MCP for a model:
 
 ```ruby
 class Article < ApplicationRecord
-  cm_admin do
+  catalyst do
     mcp_actions                    # enables list + get + aggregate
     # mcp_actions only: %i[list]  # list only
     # mcp_actions except: %i[aggregate]  # everything except aggregate
@@ -533,7 +535,7 @@ end
 
 `create` is never enabled by default; list it in `only:` to opt in. The
 `<model>_create` tool is built only when the model has a `create` action and a
-`cm_new` form. Its input schema comes from the `cm_new` form: fields in sections
+`new` form. Its input schema comes from the `new` form: fields in sections
 (top-level or inside `step` blocks of progressive forms), rows, sections inside
 rows and [`nested_form_section`s](../views/sections.md#nested_form_section), plus each `nested_form_field` as
 `<association>_attributes` (needs `accepts_nested_attributes_for`). Hidden
@@ -578,11 +580,11 @@ Values for option-scoped inputs (`single_select`, `multi_select`,
 must come from the field's options — the `helper_method`'s return values, the
 `collection` array, or the model's enum. Out-of-scope values fail the call with
 a `Validation failed` error (same shape as model validation errors), including
-inside `nested_form_field` rows. Fields populated from `options_url` can't be
+inside `nested_form_field` rows. Fields populated from `fetch_config` can't be
 checked locally and are exempt.
 
 Attaching a new record to a parent needs no extra host configuration. Every
-`belongs_to` foreign key that the `cm_new` form doesn't already declare is
+`belongs_to` foreign key that the `new` form doesn't already declare is
 exposed as an optional `<association>_id` input (e.g. `collection_id` on
 `collection_field_create`), with `x-model-name` pointing at the parent model —
 find IDs with the parent's `<parent>_list` / `<parent>_get` tools. Every
@@ -590,12 +592,12 @@ find IDs with the parent's `<parent>_list` / `<parent>_get` tools. Every
 exposed this way, must be a parent the caller can see: it is resolved through
 the parent's index scope and must pass its `show` permission, otherwise the call
 fails with `Record not found` or `Forbidden`. Foreign keys aren't exposed for
-polymorphic associations, for parents without a cm-admin model, on
+polymorphic associations, for parents without a Catalyst model, on
 `<model>_update`, or inside `nested_form_field` rows.
 
 `update` is also opt-in only. The `<model>_update` tool is built when the model
-has an `update` action and a `cm_edit` form. Its input schema is a required `id`
-plus the `cm_edit` form fields — all optional, so clients send only what needs
+has an `update` action and a `edit` form. Its input schema is a required `id`
+plus the `edit` form fields — all optional, so clients send only what needs
 to change. Unsent fields keep their current values: form `default_value`s are
 _not_ applied on update, and `hidden` fields resolve to the record's existing
 value. The same `display_if`, `disabled` and option-scope filtering described
@@ -614,16 +616,16 @@ In `<association>_attributes` rows, `id` selects an existing child to update
 
 The MCP server respects the same policy classes used by the web UI:
 
-| Action              | Policy hook                                                                             |
-| ------------------- | --------------------------------------------------------------------------------------- |
-| `<model>_list`      | `CmAdmin::<Model>Policy#index?` + `CmAdmin::<Model>PolicyIndexScope#resolve`            |
-| `<model>_get`       | `CmAdmin::<Model>PolicyIndexScope#resolve` + `CmAdmin::<Model>Policy#show?`             |
-| `<model>_aggregate` | `CmAdmin::<Model>Policy#index?` + `CmAdmin::<Model>PolicyIndexScope#resolve`            |
-| `<model>_create`    | `CmAdmin::<Model>PolicyCreateScope` permission scope + `CmAdmin::<Model>Policy#create?` |
-| `<model>_update`    | `CmAdmin::<Model>PolicyUpdateScope` permission scope + `CmAdmin::<Model>Policy#update?` |
+| Action              | Policy hook                                                                               |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| `<model>_list`      | `Catalyst::<Model>Policy#index?` + `Catalyst::<Model>PolicyIndexScope#resolve`            |
+| `<model>_get`       | `Catalyst::<Model>PolicyIndexScope#resolve` + `Catalyst::<Model>Policy#show?`             |
+| `<model>_aggregate` | `Catalyst::<Model>Policy#index?` + `Catalyst::<Model>PolicyIndexScope#resolve`            |
+| `<model>_create`    | `Catalyst::<Model>PolicyCreateScope` permission scope + `Catalyst::<Model>Policy#create?` |
+| `<model>_update`    | `Catalyst::<Model>PolicyUpdateScope` permission scope + `Catalyst::<Model>Policy#update?` |
 
 MCP fails closed: if a model has no policy scope for the action, or the user has no
-`cm_role`, `list`, `get` and `aggregate` read no records and `create` and `update`
+`ct_role`, `list`, `get` and `aggregate` read no records and `create` and `update`
 are forbidden; every tool raises `Pundit::NotAuthorizedError` when the model has no
 `Policy` class. When
 `Pundit::NotAuthorizedError` is raised, MCP returns a structured `Forbidden`
@@ -646,7 +648,7 @@ Errors are returned as MCP tool errors with a JSON-encoded body:
 ## Observability
 
 The endpoint is a controller, so Scout APM records each MCP request as a web
-transaction. When `ScoutApm` is loaded, cm-admin renames the transaction after
+transaction. When `ScoutApm` is loaded, Catalyst renames the transaction after
 its [OpenTelemetry MCP span name](https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/),
 prefixed with `MCP/`, so each tool gets its own endpoint in Scout:
 
@@ -657,7 +659,7 @@ prefixed with `MCP/`, so each tool gets its own endpoint in Scout:
 | `initialize`                 | `MCP/initialize`           |
 
 No configuration is needed. Requests rejected by the PAT check are not renamed
-and appear as `CmAdmin::McpController#handle`.
+and appear as `Catalyst::McpController#handle`.
 
 ## Architecture (for the curious)
 
@@ -665,7 +667,7 @@ and appear as `CmAdmin::McpController#handle`.
 HTTP POST /cm_admin/mcp
        │
        ▼
-CmAdmin::McpController                  ← ActionController::API; before_action validates Bearer PAT, sets Current/CmCurrent
+Catalyst::McpController                  ← ActionController::API; before_action validates Bearer PAT, sets Current/Catalyst::Current
        │
        ▼
 MCP::Server + StreamableHTTPTransport   ← built per request (stateless), per the ruby-sdk controller flow
@@ -680,18 +682,18 @@ Tools: MCP::Tool subclasses
 
 Source files:
 
-- `app/controllers/cm_admin/mcp_controller.rb` — Bearer PAT auth + per-request server/transport
-- `lib/cm_admin/mcp/server.rb` — builds `MCP::Server` instance
-- `lib/cm_admin/mcp/registry.rb` — MCP-enabled model catalog
-- `lib/cm_admin/mcp/filters.rb` — MCP filter arguments → `CmAdmin::Models::Filter` queries
-- `lib/cm_admin/mcp/tools/base.rb` — `MCP::Tool` base class (build, naming, response + error handling)
-- `lib/cm_admin/mcp/tools/global/list_models_tool.rb` — discovery tool
-- `lib/cm_admin/mcp/tools/global/fetch_options_tool.rb` — select filter options fetcher
-- `lib/cm_admin/mcp/tools/global/current_user_tool.rb` — whoami tool (`Current.user` via `cm_show`)
-- `lib/cm_admin/mcp/tools/models/` — per-model `list`, `get`, `aggregate` tool classes
-- `lib/cm_admin/authorization.rb` — shared `CmAdmin::Authorization` (permission loading, `policy_scope`, `authorize!`)
-- `lib/cm_admin/mcp/tool_schema.rb` — cm_admin fields/filters → tool input/output schemas
-- `lib/cm_admin/mcp/record_serializer.rb` — record → field-values hash (`fields`) and full show response (`show`)
+- `app/controllers/catalyst/mcp_controller.rb` — Bearer PAT auth + per-request server/transport
+- `lib/catalyst/mcp/server.rb` — builds `MCP::Server` instance
+- `lib/catalyst/mcp/registry.rb` — MCP-enabled model catalog
+- `lib/catalyst/mcp/filters.rb` — MCP filter arguments → `Catalyst::Models::Filter` queries
+- `lib/catalyst/mcp/tools/base.rb` — `MCP::Tool` base class (build, naming, response + error handling)
+- `lib/catalyst/mcp/tools/global/list_models_tool.rb` — discovery tool
+- `lib/catalyst/mcp/tools/global/fetch_options_tool.rb` — select filter options fetcher
+- `lib/catalyst/mcp/tools/global/current_user_tool.rb` — whoami tool (`Current.user` via `show`)
+- `lib/catalyst/mcp/tools/models/` — per-model `list`, `get`, `aggregate` tool classes
+- `lib/catalyst/authorization.rb` — shared `Catalyst::Authorization` (permission loading, `policy_scope`, `authorize!`)
+- `lib/catalyst/mcp/tool_schema.rb` — Catalyst fields/filters → tool input/output schemas
+- `lib/catalyst/mcp/record_serializer.rb` — record → field-values hash (`fields`) and full show response (`show`)
 
 ## Related
 
