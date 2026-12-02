@@ -1,3 +1,4 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
 // Pagination bar under index-style tables, dashboard widgets and card views
 // (Catalyst::UI::Pagination::Component). The index and dashboard page scopes add
 // their own positioning (sticky bar, z-index) in table.scss and dashboard.scss.
