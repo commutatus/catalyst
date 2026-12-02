@@ -17,6 +17,14 @@ module Catalyst
           render Component.new(pagy: Pagy.new(count: 3, page: 1, items: 20))
         end
 
+        # Embedded in a self-contained Turbo Frame (e.g. the remote table_select):
+        # pager and per-page links reload only that frame — no index-preference
+        # storage and no history entry.
+        def embedded
+          pagy = Pagy.new(count: 235, page: 3, items: 20)
+          render Component.new(pagy:, turbo_frame: "order_item_ids_table_select", embedded: true)
+        end
+
         # Without a pagy object only the per-page dropdown renders.
         def without_pagy
           render Component.new
