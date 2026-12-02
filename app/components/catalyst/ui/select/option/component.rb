@@ -14,7 +14,7 @@ module Catalyst
 
           def normalized_attrs(attrs, value)
             attrs = attrs.deep_dup
-            data = {bs_value: value}
+            data = {bs_value: value.to_s}
             nested = attrs.delete(:data)
             data.merge!(nested) if nested.is_a?(Hash)
             attrs.keys.grep(/\Adata-/).each do |key|

@@ -7,7 +7,7 @@ module Catalyst
         def initialize(name: nil, options: [], value: nil, placeholder: "Select…", multiple: false,
           pills_placement: :toggle, toggle_class: "field-control", include_blank: false, clearable: true, **attrs)
           @name = name
-          @options = options.map { |option| option.is_a?(Array) ? option : [option, option] }
+          @options = options.map { |option| normalize_option(option) }
           @values = Array(value).map(&:to_s)
           @placeholder = placeholder
           @multiple = multiple
@@ -19,6 +19,14 @@ module Catalyst
         end
 
         private
+
+        def normalize_option(option)
+          return [option, option.to_s] unless option.is_a?(Array)
+          return option if option.size < 2
+
+          label, value, *option_attrs = option
+          [label, value.to_s, *option_attrs]
+        end
 
         def remote?
           (@attrs[:data] || {}).keys.any? { |key| key.to_s.tr("_", "-") == "select-fetch-url-value" }
