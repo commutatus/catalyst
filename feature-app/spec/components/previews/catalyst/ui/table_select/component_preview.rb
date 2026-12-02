@@ -14,7 +14,28 @@ module Catalyst
           render Component.new(input_name: "order[item_ids]", columns:, records:, selected: 2, disabled:)
         end
 
+        # The remote variant (`fetch_config`): rows load into a Turbo Frame from
+        # the signed fetch_options URL with search and the index pagination bar,
+        # like the demo form's category picker.
+        #
+        # @param disabled toggle
+        def remote(disabled: false)
+          render Component.new(input_name: "demo_form[category_ids]", selected: [1], disabled:,
+            fetch_url: fetch_url(disabled:))
+        end
+
         private
+
+        def fetch_url(disabled: false)
+          columns = [
+            Catalyst::Models::Column.new("name", field_type: :string, header: "Name"),
+            Catalyst::Models::Column.new("short_code", field_type: :string, header: "Short Code")
+          ]
+          config = Catalyst::Models::FetchConfig.new(model: "Constant", scope_name: :category)
+            .for_table(columns: columns.map { |column| Catalyst::TableColumn.wrap(column).to_h },
+              input_name: "demo_form[category_ids]", value_method: :id, disabled:, input_html: {})
+          Catalyst::Engine.routes.url_helpers.fetch_options_path(config: config.signed_payload)
+        end
 
         def columns
           [
