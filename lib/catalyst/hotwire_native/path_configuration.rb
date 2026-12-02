@@ -1,7 +1,7 @@
 module Catalyst
   module HotwireNative
-    # Builds the path configuration a Hotwire Native app loads on launch: the tab bar from each
-    # model's `mobile_tab`, and rules that open every form page as a native modal.
+    # Builds the path configuration a Hotwire Native app loads: the tab bar from the signed-in user's
+    # sidebar, and rules that open every form page as a native modal.
     class PathConfiguration
       PLATFORMS = %w[ios android].freeze
 
@@ -15,41 +15,56 @@ module Catalyst
         "android" => {context: "modal", uri: "hotwire://fragment/web/modal/sheet", pull_to_refresh_enabled: false}
       }.freeze
 
-      attr_reader :platform, :models, :mount_path
+      MAX_TABS = 5
 
-      def initialize(platform:, models: Catalyst.config.catalyst_models, mount_path: Catalyst::Engine.mount_path)
+      attr_reader :platform, :navigation, :models, :mount_path
+
+      # `navigation` is the signed-in user's sidebar (`navigation_entries`); leave it out for a signed-out caller.
+      def initialize(platform:, navigation: nil, models: Catalyst.config.catalyst_models, mount_path: Catalyst::Engine.mount_path)
         raise ArgumentError, "Unknown Hotwire Native platform: #{platform}" unless PLATFORMS.include?(platform.to_s)
 
         @platform = platform.to_s
+        @navigation = navigation
         @models = models
         @mount_path = mount_path
       end
 
+      # A signed-out caller only learns how to show the sign-in pages: no tabs and no model paths.
       def as_json(*)
-        {
-          settings: {tabs:},
-          rules: [
-            {patterns: [".*"], properties: DEFAULT_PROPERTIES[platform]},
-            {patterns: modal_patterns, properties: MODAL_PROPERTIES[platform]}
-          ]
-        }
+        rules = [{patterns: [".*"], properties: DEFAULT_PROPERTIES[platform]}]
+        rules << {patterns: modal_patterns, properties: MODAL_PROPERTIES[platform]} if navigation
+
+        {settings: {tabs:}, rules:}
       end
 
       private
 
+      # A tab bar holds five tabs at most, so a longer sidebar gets its first four links and a tab for the rest.
       def tabs
-        tab_models.map do |model|
-          tab = model.mobile_tab_config
-          {title: tab.title.presence || model.formatted_name.pluralize, path: model_path(model), icon: tab.icon(platform)}
-        end
+        links = tab_links
+        return links.map { |link| tab(link) } if links.size < MAX_TABS
+
+        links.first(MAX_TABS - 1).map { |link| tab(link) } << more_tab
       end
 
-      # Tabs without a position keep the order the models were declared in, after the positioned ones.
-      def tab_models
-        models.select(&:mobile_tab_config).each_with_index.sort_by do |model, index|
-          position = model.mobile_tab_config.position
-          [position ? 0 : 1, position.to_i, index]
-        end.map(&:first)
+      # The sidebar's links in the order it shows them, a group's links in the group's place.
+      # A tab loads its page from the app's server, so links to other sites are left to the More page.
+      def tab_links
+        navigation.to_a.flat_map { |entry| entry[:children].presence || [entry] }
+          .select { |link| link[:path].to_s.match?(%r{\A/(?!/)}) }
+          .uniq { |link| link[:path] }
+      end
+
+      def tab(link)
+        {title: link[:title], path: link[:path], icon: TabIcon.for(link[:icon], platform)}
+      end
+
+      def more_tab
+        {
+          title: I18n.t("catalyst.hotwire_native.more", default: "More"),
+          path: "#{mount_path}/hotwire_native/menu",
+          icon: TabIcon::MORE.fetch(platform.to_sym)
+        }
       end
 
       def modal_patterns

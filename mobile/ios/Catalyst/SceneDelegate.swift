@@ -15,14 +15,16 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     /// Fetches the path configuration, then builds one tab (and one Navigator) per `settings.tabs` entry.
+    /// Runs at launch and again after sign-in, when the server starts listing the user's tabs.
     private func load() {
         window?.rootViewController = StatusViewController(message: nil, retry: nil)
 
         Task { @MainActor in
             do {
                 let configuration = try await RemoteConfiguration.fetch()
-                // Rules first from the response we already have, then refreshed (and cached) from the server.
-                Hotwire.loadPathConfiguration(from: [.data(configuration.data), .server(AppConfig.pathConfigurationURL)])
+                // Only from the response fetched with the web view's cookies: Hotwire's own request to the
+                // server would be signed out, and replace these rules with the ones for the sign-in pages.
+                Hotwire.loadPathConfiguration(from: [.data(configuration.data)])
                 show(configuration.hotwireTabs)
             } catch {
                 window?.rootViewController = StatusViewController(
@@ -35,7 +37,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     private func show(_ tabs: [HotwireTab]) {
         if tabs.isEmpty {
-            // No model has a `mobile_tab`: run a single navigator on the admin root instead.
+            // Signed out (or nothing the user can open): a single navigator on the admin root, which leads to sign-in.
             let navigator = Navigator(configuration: .init(name: "main", startLocation: AppConfig.url(for: AppConfig.mountPath)))
             window?.rootViewController = navigator.rootViewController
             navigator.start()

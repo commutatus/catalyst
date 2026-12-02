@@ -8,8 +8,8 @@ import dev.hotwire.navigation.fragments.HotwireWebFragment
 /**
  * The app's web screen. Catalyst's sign-in forms aren't Turbo forms, so signing in leaves the email
  * and OTP screens on the tab's back stack. Once a visit lands outside the sign-in pages after them,
- * MainActivity starts over with fresh tabs: the session cookie is shared, so every tab opens signed in
- * and Back doesn't lead to sign-in.
+ * the app starts over from LaunchActivity, which fetches the signed-in user's tabs: the session cookie
+ * is shared, so every tab opens signed in and Back doesn't lead to sign-in.
  */
 @HotwireDestinationDeepLink(uri = "hotwire://fragment/web")
 class WebFragment : HotwireWebFragment() {
@@ -21,7 +21,7 @@ class WebFragment : HotwireWebFragment() {
             signingIn = false
             val activity = activity ?: return
             activity.startActivity(
-                Intent(activity, MainActivity::class.java)
+                Intent(activity, LaunchActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             )
             return

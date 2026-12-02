@@ -60,6 +60,6 @@ html data-bs-theme="light" data-hotwire-native=hotwire_native_app?
         = export_modal(@model, action_name: :associated, associated_klass: @associated_model, columns: @selected_columns, modal_id: 'exportModalAssociated')
       - elsif @model && Catalyst::Authorization.allowed?(@model.name, @model.ar_model, :export)
         = export_modal(@model, columns: @selected_columns, modal_id: 'exportModalIndex')
-    = render 'layouts/custom_action_modals'
+    = render 'layouts/custom_action_modals' if @model
     = render 'layouts/global_search'
     = render 'catalyst/chat_widget/widget'

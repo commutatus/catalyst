@@ -1,0 +1,19 @@
+nav.ct-native-menu aria-label="Navigation"
+  - navigation_entries.each do |entry|
+    - if entry[:children].present?
+      .ct-native-menu__group
+        span.ct-native-menu__icon
+          i class=entry[:icon]
+        span = entry[:title]
+      - entry[:children].each do |link|
+        = link_to link[:path], class: "ct-native-menu__link ct-native-menu__link--nested" do
+          span.ct-native-menu__icon
+            i class=link[:icon]
+          span.ct-native-menu__title = link[:title]
+          i.fa.fa-chevron-right.ct-native-menu__arrow
+    - else
+      = link_to entry[:path], class: "ct-native-menu__link" do
+        span.ct-native-menu__icon
+          i class=entry[:icon]
+        span.ct-native-menu__title = entry[:title]
+        i.fa.fa-chevron-right.ct-native-menu__arrow

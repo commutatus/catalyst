@@ -1,6 +1,7 @@
 package com.commutatus.catalyst
 
 import android.content.Context
+import android.webkit.CookieManager
 import androidx.core.content.edit
 
 /**
@@ -21,6 +22,13 @@ object AppConfig {
 
     /** Catalyst's Hotwire Native path configuration endpoint for Android. */
     fun pathConfigurationUrl(context: Context) = url(context, "$mountPath/hotwire_native/android")
+
+    /**
+     * The web view's cookies for the server. Catalyst only lists tabs for a signed-in user, and the
+     * session lives in the web view, so native requests for the path configuration send these along.
+     */
+    fun requestHeaders(context: Context): Map<String, String> =
+        CookieManager.getInstance().getCookie(baseUrl(context))?.let { mapOf("Cookie" to it) }.orEmpty()
 
     fun url(context: Context, path: String) = baseUrl(context).trimEnd('/') + path
 

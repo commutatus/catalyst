@@ -52,9 +52,9 @@ final class WalkthroughTests: XCTestCase {
     }
 
     private func walk() throws {
-        // Demo Forms index (cards).
+        // Demo Forms index (cards). The tab bar only appears once the app has fetched the signed-in user's tabs.
         let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 10))
+        XCTAssertTrue(tabBar.waitForExistence(timeout: 30))
         app.tabBars.buttons["Demo Forms"].tap()
         XCTAssertTrue(app.webViews.links.element(boundBy: 0).waitForExistence(timeout: 30))
         sleep(2)
@@ -85,8 +85,8 @@ final class WalkthroughTests: XCTestCase {
         if app.navigationBars.buttons["Done"].exists { app.navigationBars.buttons["Done"].tap() }
         sleep(1)
 
-        // Other tabs.
-        for (index, tab) in ["Leave Requests", "Blog Posts", "Users"].enumerated() {
+        // Other tabs: the first sidebar entries of feature-app's admin, and "More" for the rest of the sidebar.
+        for (index, tab) in ["Constants", "Users", "More"].enumerated() {
             app.tabBars.buttons[tab].tap()
             sleep(4)
             checkpoint("0\(6 + index)-\(tab.lowercased().replacingOccurrences(of: " ", with: "-"))")

@@ -19,7 +19,7 @@ data class RemoteTab(val title: String, val path: String, val icon: String?) {
 }
 
 /**
- * Fetches the path configuration and keeps its tabs in SharedPreferences, so MainActivity can
+ * Fetches the path configuration as the web view's signed-in user and keeps its tabs in SharedPreferences, so MainActivity can
  * rebuild the same tabs after the process is restored.
  */
 object RemoteTabs {
@@ -32,6 +32,7 @@ object RemoteTabs {
         connection.connectTimeout = 15_000
         connection.readTimeout = 15_000
         connection.useCaches = false
+        AppConfig.requestHeaders(context).forEach { (name, value) -> connection.setRequestProperty(name, value) }
         try {
             val status = connection.responseCode
             if (status !in 200..299) error("HTTP $status")

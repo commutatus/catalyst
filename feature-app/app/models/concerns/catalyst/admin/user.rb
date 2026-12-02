@@ -7,7 +7,6 @@ module Catalyst
       catalyst do
         actions only: []
         icon_name "fa fa-user"
-        mobile_tab ios_icon: "person.2", android_icon: "group"
         policy_scopes [{scope_name: "admin_role", display_name: "Admin Role Only"}]
         mcp_actions
         index do

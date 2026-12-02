@@ -22,7 +22,6 @@ require_relative "models/chart"
 require_relative "models/metric_card"
 require_relative "models/table"
 require_relative "models/step"
-require_relative "models/mobile_tab"
 
 require "pagy"
 require "axlsx"
@@ -48,7 +47,7 @@ module Catalyst
     attr_writer :additional_permitted_fields, :icon_name, :display_name, :override_policy, :visible_on_sidebar,
       :global_search_fields, :mcp_enabled, :description
 
-    attr_reader :name, :ar_model, :importer, :mobile_tab_config
+    attr_reader :name, :ar_model, :importer
 
     def initialize(entity, &)
       @name = entity.name
@@ -218,10 +217,6 @@ module Catalyst
       return @description if value.equal?(CONFIG_OPTION_NOT_SET)
 
       self.description = value
-    end
-
-    def mobile_tab(title: nil, position: nil, ios_icon: nil, android_icon: nil)
-      @mobile_tab_config = Catalyst::Models::MobileTab.new(title:, position:, ios_icon:, android_icon:)
     end
 
     def actions(only: [], except: [])

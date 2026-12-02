@@ -8,7 +8,6 @@ module Catalyst
       catalyst do
         actions only: []
         icon_name "fa-solid fa-newspaper"
-        mobile_tab position: 3, ios_icon: "newspaper", android_icon: "article"
 
         index do
           page_title "Blog Posts"

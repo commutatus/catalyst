@@ -1,5 +1,5 @@
 // Inside a Hotwire Native app the native navigation bar shows the page title and back button,
-// and the native tab bar replaces the sidebar, so the web versions of both are hidden.
+// and the native tab bar (with its "More" page) replaces the sidebar, so the web versions of both are hidden.
 [data-hotwire-native] .catalyst {
   .ct-sidebar,
   .entity-header__info h4,
@@ -132,5 +132,56 @@
         }
       }
     }
+  }
+}
+
+// The page behind the app's "More" tab: the sidebar's entries as a full-screen list.
+.ct-native-menu {
+  padding: 8px 16px 24px;
+
+  &__group,
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding-block: 8px;
+    border-bottom: 1px solid $grey-light-clr;
+  }
+
+  &__group {
+    margin-top: 8px;
+    color: $ink-lighter-clr;
+    font-size: $t5-text;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  &__link {
+    color: inherit;
+    font-size: $t3-text;
+    text-decoration: none;
+
+    &--nested {
+      padding-left: 28px;
+    }
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    width: 16px;
+    color: $ink-lighter-clr;
+    text-align: center;
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__arrow {
+    color: $ink-lightest-clr;
+    font-size: $t5-text;
   }
 }

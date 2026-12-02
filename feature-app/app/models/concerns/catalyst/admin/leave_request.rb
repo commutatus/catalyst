@@ -11,7 +11,6 @@ module Catalyst
       catalyst do
         actions only: []
         icon_name "fa-solid fa-paper-plane"
-        mobile_tab position: 2, ios_icon: "calendar", android_icon: "event"
         policy_scopes [
           {scope_name: "user_only", display_name: "User Only"},
           {scope_name: "approved_or_availed", display_name: "Approved/Availed Only"}

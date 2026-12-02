@@ -1,9 +1,12 @@
 import Foundation
 import HotwireNative
 import UIKit
+import WebKit
 
 /// The path configuration Catalyst serves at `<mount>/hotwire_native/ios`.
 /// Its `rules` go to Hotwire Native as-is; `settings.tabs` builds the tab bar.
+/// Catalyst only lists tabs for a signed-in user, and the session lives in the web view, so the
+/// request carries the web view's cookies.
 struct RemoteConfiguration {
     struct Tab: Decodable {
         let title: String
@@ -24,11 +27,17 @@ struct RemoteConfiguration {
         tabs = try JSONDecoder().decode(Payload.self, from: data).settings?.tabs ?? []
     }
 
+    @MainActor
     static func fetch() async throws -> RemoteConfiguration {
+        let sessionConfiguration = URLSessionConfiguration.ephemeral
+        for cookie in await WKWebsiteDataStore.default().httpCookieStore.allCookies() {
+            sessionConfiguration.httpCookieStorage?.setCookie(cookie)
+        }
+
         var request = URLRequest(url: AppConfig.pathConfigurationURL)
         request.cachePolicy = .reloadIgnoringLocalCacheData
         request.timeoutInterval = 15
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await URLSession(configuration: sessionConfiguration).data(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw URLError(.badServerResponse, userInfo: [NSLocalizedDescriptionKey: "\(AppConfig.pathConfigurationURL) returned HTTP \(http.statusCode)."])
         }

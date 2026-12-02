@@ -7,7 +7,6 @@ module Catalyst
     included do
       catalyst do
         actions only: []
-        mobile_tab position: 1, ios_icon: "doc.text", android_icon: "description"
         mcp_actions only: %i[list get aggregate create update approve activate assign_user
           quick_edit bulk_approve bulk_status_update bulk_delete export_all filtered_count]
         icon_name "fa fa-database"

@@ -1,26 +1,66 @@
 require "rails_helper"
 
 RSpec.describe Catalyst::HotwireNative::PathConfiguration do
-  def configuration(platform) = described_class.new(platform:).as_json
+  def link(title, icon: "fa fa-th-large", path: "/catalyst/#{title.parameterize(separator: "_")}")
+    {title:, icon:, path:, children: []}
+  end
+
+  def configuration(platform, navigation: [link("Users")]) = described_class.new(platform:, navigation:).as_json
+
+  def tabs(platform = "ios", navigation:) = configuration(platform, navigation:).dig(:settings, :tabs)
 
   def modal_rule(platform) = configuration(platform)[:rules].find { |rule| rule[:properties][:context] == "modal" }
 
   describe "tabs" do
-    it "lists the models with a mobile_tab, positioned ones first" do
-      tabs = configuration("ios").dig(:settings, :tabs)
+    it "gives each sidebar link a tab while they fit, without a More tab" do
+      navigation = [link("Users"), link("Jobs"), link("Holidays"), link("Roles")]
 
-      expect(tabs.pluck(:title)).to eq(["Demo Forms", "Leave Requests", "Blog Posts", "Users"])
-      expect(tabs.first).to eq(title: "Demo Forms", path: "/catalyst/demo_forms", icon: "doc.text")
+      expect(tabs(navigation:).pluck(:title)).to eq(%w[Users Jobs Holidays Roles])
+      expect(tabs(navigation:).first).to eq(title: "Users", path: "/catalyst/users", icon: "square.grid.2x2")
     end
 
-    it "uses each platform's own icon" do
-      expect(configuration("android").dig(:settings, :tabs).first[:icon]).to eq("description")
+    it "keeps the first four links and sends the rest to a More tab" do
+      navigation = %w[Users Jobs Holidays Roles Constants Invoices].map { |title| link(title) }
+
+      expect(tabs(navigation:).pluck(:title)).to eq(%w[Users Jobs Holidays Roles More])
+      expect(tabs(navigation:).last).to eq(title: "More", path: "/catalyst/hotwire_native/menu", icon: "ellipsis")
+      expect(tabs("android", navigation:).last[:icon]).to eq("more_horiz")
     end
 
-    it "falls back to a default icon when none is given for the platform" do
-      tab = Catalyst::Models::MobileTab.new(ios_icon: "person")
+    it "takes a group's links in the group's place" do
+      group = {title: "Leave", icon: "fa fa-calendar", children: [link("Leave Requests"), link("Holidays")]}
 
-      expect(tab.icon(:android)).to eq("apps")
+      expect(tabs(navigation: [link("Users"), group, link("Jobs")]).pluck(:title)).to eq(["Users", "Leave Requests", "Holidays", "Jobs"])
+    end
+
+    it "leaves links to other sites to the More page" do
+      navigation = [link("Docs", path: "https://docs.example.com"), link("CDN", path: "//cdn.example.com"), link("Users")]
+
+      expect(tabs(navigation:).pluck(:title)).to eq(["Users"])
+    end
+
+    it "picks each platform's nearest icon for a Font Awesome icon" do
+      navigation = [link("Users", icon: "fa-solid fa-users"), link("Rockets", icon: "fa-regular fa-rocket")]
+
+      expect(tabs("ios", navigation:).pluck(:icon)).to eq(["person.2", "square.grid.2x2"])
+      expect(tabs("android", navigation:).pluck(:icon)).to eq(%w[group apps])
+    end
+
+    it "lets the host app map more icons" do
+      allow(Catalyst.config).to receive(:hotwire_native_icons).and_return("rocket" => {ios: "paperplane", android: "rocket_launch"})
+      navigation = [link("Rockets", icon: "fa-regular fa-rocket")]
+
+      expect(tabs("ios", navigation:).first[:icon]).to eq("paperplane")
+      expect(tabs("android", navigation:).first[:icon]).to eq("rocket_launch")
+    end
+  end
+
+  describe "for a signed-out caller" do
+    it "has no tabs and no model paths" do
+      configuration = described_class.new(platform: "ios").as_json
+
+      expect(configuration[:settings]).to eq(tabs: [])
+      expect(configuration[:rules]).to eq([{patterns: [".*"], properties: {context: "default", pull_to_refresh_enabled: true}}])
     end
   end
 

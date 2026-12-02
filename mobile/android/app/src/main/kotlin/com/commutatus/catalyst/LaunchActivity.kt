@@ -12,7 +12,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Loads Catalyst's path configuration, then opens MainActivity with one tab per `settings.tabs` entry. */
+/**
+ * Loads Catalyst's path configuration, then opens MainActivity with one tab per `settings.tabs` entry.
+ * Signed out there are no tabs, so this runs again once the user signs in (see WebFragment).
+ */
 class LaunchActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,7 +32,11 @@ class LaunchActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { RemoteTabs.fetch(this@LaunchActivity) } }
             result.onSuccess {
-                Hotwire.loadPathConfiguration(this@LaunchActivity, PathConfiguration.Location(remoteFileUrl = url))
+                Hotwire.loadPathConfiguration(
+                    context = this@LaunchActivity,
+                    location = PathConfiguration.Location(remoteFileUrl = url),
+                    options = PathConfiguration.LoaderOptions(httpHeaders = AppConfig.requestHeaders(this@LaunchActivity))
+                )
                 startActivity(Intent(this@LaunchActivity, MainActivity::class.java))
                 finish()
             }.onFailure { showError(getString(R.string.config_load_failed, url, it.message ?: it.toString())) }

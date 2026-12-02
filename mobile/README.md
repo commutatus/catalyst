@@ -2,6 +2,8 @@
 
 Hotwire Native apps for a Catalyst panel. Both apps fetch `<mount>/hotwire_native/<platform>` on launch,
 build one tab (and one navigator) per `settings.tabs` entry, and hand the `rules` to Hotwire Native.
+The server lists tabs for the signed-in user only (up to four sidebar entries, plus a "More" tab that
+opens the full sidebar as a web page), so the apps send the web view's cookies with that request.
 Everything else comes from the web pages, so DSL changes reach the apps without a store release.
 See `docs-site/docs/features/mobile-app.md` for the server side.
 
@@ -13,9 +15,12 @@ See `docs-site/docs/features/mobile-app.md` for the server side.
 | Base URL | `CATALYST_BASE_URL` in `Config/Catalyst.xcconfig` (default `http://localhost:3000`), or launch with `-CatalystBaseURL <url>` | `catalystBaseUrl` in `gradle.properties` (default `http://10.0.2.2:3000`, the host from the emulator), `-PcatalystBaseUrl=<url>`, or launch with `-e baseUrl <url>` |
 | Mount path | `CATALYST_MOUNT_PATH` (default `/catalyst`) | `catalystMountPath` (default `/catalyst`) |
 | Tab icons | SF Symbols names, as sent | Material Symbols names map to bundled `res/drawable/ic_symbol_<name>.xml` vectors; add a drawable for each new name (unknown names show `apps`) |
+| Session for the tabs request | The web view's cookies (`WKWebsiteDataStore.default()`) are copied into the `URLSession` that fetches the configuration | The web view's cookies (`CookieManager`) are sent as a `Cookie` header, by `RemoteTabs` and by Hotwire's own loader |
 
-Both apps rebuild their tabs once the user signs in. Catalyst's sign-in forms aren't Turbo forms, so
-without this the email and OTP screens stay on the first tab's back stack.
+Signed out, the configuration has no tabs and the apps show a single screen that leads to sign-in. Once
+the user signs in, both apps fetch the configuration again and build that user's tabs. (Catalyst's
+sign-in forms aren't Turbo forms, so this also keeps the email and OTP screens off the back stack.)
+After a sign-out the old tabs stay until the next sign-in or launch; each shows the sign-in page.
 
 ## Run locally
 
@@ -33,7 +38,7 @@ xcrun simctl launch booted com.commutatus.catalyst
 ```
 
 `script/walkthrough [output-dir]` signs in as `test@commutatus.com` (reading the OTP from the
-development database with `psql`), visits an index, a show page, a new form and every tab, and
+development database with `psql`), visits an index, a show page, a new form, other tabs and the More page, and
 saves a simulator screenshot of each.
 
 **Android** (Android SDK with an emulator image; JDK 17+, e.g. Android Studio's bundled JBR):
