@@ -21,7 +21,7 @@ RSpec.describe "DemoForms", type: :system do
   let(:categories) { [category1, category2, category3] }
 
   it "fills and submits the demo form" do
-    visit "/cm_admin/demo_forms/new"
+    visit "/catalyst/demo_forms/new"
 
     expect(page).to have_selector("#new_demo_form")
 
@@ -87,8 +87,8 @@ RSpec.describe "DemoForms", type: :system do
   end
 
   it "discards the wizard and purges the draft" do
-    visit "/cm_admin/demo_forms"
-    visit "/cm_admin/demo_forms/new"
+    visit "/catalyst/demo_forms"
+    visit "/catalyst/demo_forms/new"
 
     within "#new_demo_form" do
       fill_in "demo_form_name", with: "John Doe"
@@ -99,13 +99,13 @@ RSpec.describe "DemoForms", type: :system do
       click_button "Discard"
     end
 
-    expect(page).to have_current_path("/cm_admin/demo_forms")
+    expect(page).to have_current_path("/catalyst/demo_forms")
     expect(Catalyst::FormDraft.for_owner(user).count).to eq(0)
   end
 
   describe "form field behaviors" do
     it "displays date picker with date mode" do
-      visit "/cm_admin/demo_forms/new"
+      visit "/catalyst/demo_forms/new"
 
       fill_progressive_step0_required
       navigate_to_progressive_field("birth_date")
@@ -115,7 +115,7 @@ RSpec.describe "DemoForms", type: :system do
     end
 
     it "displays datetime picker with datetime mode" do
-      visit "/cm_admin/demo_forms/new"
+      visit "/catalyst/demo_forms/new"
 
       fill_progressive_step0_required
       navigate_to_progressive_field("last_login_at")
@@ -125,14 +125,14 @@ RSpec.describe "DemoForms", type: :system do
     end
 
     it "displays integer field with correct behaviour attribute" do
-      visit "/cm_admin/demo_forms/new"
+      visit "/catalyst/demo_forms/new"
 
       integer_field = find('input[name="demo_form[age]"]')
       expect(integer_field["data-behaviour"]).to eq("integer-only")
     end
 
     it "displays decimal field with correct behaviour attribute" do
-      visit "/cm_admin/demo_forms/new"
+      visit "/catalyst/demo_forms/new"
 
       decimal_field = find('input[name="demo_form[price]"]')
       expect(decimal_field["data-behaviour"]).to eq("decimal-only")
@@ -141,14 +141,14 @@ RSpec.describe "DemoForms", type: :system do
 
   describe "form field parameters" do
     it "displays placeholder text on decimal field" do
-      visit "/cm_admin/demo_forms/new"
+      visit "/catalyst/demo_forms/new"
 
       price_field = find('input[name="demo_form[price]"]')
       expect(price_field[:placeholder]).to eq("Enter price")
     end
 
     it "displays placeholder text on date field" do
-      visit "/cm_admin/demo_forms/new"
+      visit "/catalyst/demo_forms/new"
 
       fill_progressive_step0_required
       navigate_to_progressive_field("birth_date")
@@ -158,7 +158,7 @@ RSpec.describe "DemoForms", type: :system do
     end
 
     it "displays placeholder text on datetime field" do
-      visit "/cm_admin/demo_forms/new"
+      visit "/catalyst/demo_forms/new"
 
       fill_progressive_step0_required
       navigate_to_progressive_field("last_login_at")
@@ -168,7 +168,7 @@ RSpec.describe "DemoForms", type: :system do
     end
 
     it "displays placeholder text on color field" do
-      visit "/cm_admin/demo_forms/new"
+      visit "/catalyst/demo_forms/new"
 
       fill_progressive_step0_required
       navigate_to_progressive_field("theme_color")
@@ -178,13 +178,13 @@ RSpec.describe "DemoForms", type: :system do
     end
 
     it "displays helper text for price field" do
-      visit "/cm_admin/demo_forms/new"
+      visit "/catalyst/demo_forms/new"
 
       expect(page).to have_content("Price in USD")
     end
 
     it "displays helper text for phone field" do
-      visit "/cm_admin/demo_forms/new"
+      visit "/catalyst/demo_forms/new"
 
       fill_progressive_step0_required
       navigate_to_progressive_field("phone")
@@ -193,7 +193,7 @@ RSpec.describe "DemoForms", type: :system do
     end
 
     it "displays helper text for URL field" do
-      visit "/cm_admin/demo_forms/new"
+      visit "/catalyst/demo_forms/new"
 
       fill_progressive_step0_required
       navigate_to_progressive_field("form_url")
@@ -202,7 +202,7 @@ RSpec.describe "DemoForms", type: :system do
     end
 
     it "sets default value for is_featured checkbox to unchecked" do
-      visit "/cm_admin/demo_forms/new"
+      visit "/catalyst/demo_forms/new"
 
       fill_progressive_step0_required
       navigate_to_progressive_field("is_featured")
@@ -224,7 +224,7 @@ RSpec.describe "DemoForms", type: :system do
     end
 
     it "displays search input with correct placeholder" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       search_input = find(search_input_selector)
       expect(search_input).to be_present
@@ -232,7 +232,7 @@ RSpec.describe "DemoForms", type: :system do
     end
 
     it "shows all demo forms when search input is cleared" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       search_index_for("Test Form")
       expect(page).not_to have_content("Another Form")
@@ -244,7 +244,7 @@ RSpec.describe "DemoForms", type: :system do
     end
 
     it "requires every word of a multi-word search to match" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       search_index_for("Form Two")
 

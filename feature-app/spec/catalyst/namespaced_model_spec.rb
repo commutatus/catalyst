@@ -21,14 +21,14 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
         constant_name: "BillingInvoice")
       expect(Catalyst::BillingInvoiceController.superclass).to eq(Catalyst::ResourceController)
       expect(Catalyst::BillingInvoicePolicy).to be < ApplicationPolicy
-      expect(Catalyst::Engine.routes.url_helpers.ct_index_billing_invoice_path).to eq("/cm_admin/billing_invoices")
+      expect(Catalyst::Engine.routes.url_helpers.ct_index_billing_invoice_path).to eq("/catalyst/billing_invoices")
     end
 
     it "leaves the names of models without a namespace unchanged" do
       ct_role_model = Catalyst::Model.find_by(name: "Catalyst::Role")
 
       expect(ct_role_model).to have_attributes(singular_route_key: "ct_role", route_key: "ct_roles", constant_name: "CtRole")
-      expect(Catalyst::Engine.routes.url_helpers.ct_index_ct_role_path).to eq("/cm_admin/ct_roles")
+      expect(Catalyst::Engine.routes.url_helpers.ct_index_ct_role_path).to eq("/catalyst/ct_roles")
       expect(Catalyst::CtRolePolicy).to be < ApplicationPolicy
     end
   end
@@ -51,7 +51,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     before { grant("Billing::Invoice", "index", "show", "edit", "destroy", "mark_paid") }
 
     it "lists the records" do
-      get "/cm_admin/billing_invoices"
+      get "/catalyst/billing_invoices"
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Invoices", "INV-0001", "Acme Ltd")
@@ -60,18 +60,18 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     it "filters by search" do
       FactoryBot.create(:billing_invoice, number: "INV-0002", customer_name: "Globex")
 
-      get "/cm_admin/billing_invoices", params: {filters: Catalyst::Utils.encode_filter_params({search: "Globex"})}
+      get "/catalyst/billing_invoices", params: {filters: Catalyst::Utils.encode_filter_params({search: "Globex"})}
 
       expect(response.body).to include("INV-0002")
       expect(response.body).not_to include("INV-0001")
     end
 
     it "renders the row actions" do
-      get "/cm_admin/billing_invoices/#{invoice.id}/row_actions", params: {referrer: "/cm_admin/billing_invoices"},
+      get "/catalyst/billing_invoices/#{invoice.id}/row_actions", params: {referrer: "/catalyst/billing_invoices"},
         headers: {"Accept" => "text/vnd.turbo-stream.html"}
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Mark as Paid", "/cm_admin/billing_invoices/#{invoice.id}/edit")
+      expect(response.body).to include("Mark as Paid", "/catalyst/billing_invoices/#{invoice.id}/edit")
     end
   end
 
@@ -79,7 +79,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     before { grant("Billing::Invoice", "index", "show", "line_items") }
 
     it "renders the record" do
-      get "/cm_admin/billing_invoices/#{invoice.id}"
+      get "/catalyst/billing_invoices/#{invoice.id}"
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("INV-0001", "Invoice details", "Line Items")
@@ -89,7 +89,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
       grant("Billing::LineItem", "index", "show")
       FactoryBot.create(:billing_line_item, invoice:, description: "Design work")
 
-      get "/cm_admin/billing_invoices/#{invoice.id}/line_items"
+      get "/catalyst/billing_invoices/#{invoice.id}/line_items"
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Design work")
@@ -100,7 +100,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     before { grant("Billing::Invoice", "index", "show", "new", "edit", "destroy") }
 
     it "renders the new form with the namespaced param key" do
-      get "/cm_admin/billing_invoices/new"
+      get "/catalyst/billing_invoices/new"
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Add Invoice", 'name="billing_invoice[number]"')
@@ -108,24 +108,24 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
 
     it "creates a record" do
       expect {
-        post "/cm_admin/billing_invoices", params: {billing_invoice: {number: "INV-0100", customer_name: "Initech"}}
+        post "/catalyst/billing_invoices", params: {billing_invoice: {number: "INV-0100", customer_name: "Initech"}}
       }.to change(Billing::Invoice, :count).by(1)
 
-      expect(response).to redirect_to("/cm_admin/billing_invoices/#{Billing::Invoice.last.id}")
+      expect(response).to redirect_to("/catalyst/billing_invoices/#{Billing::Invoice.last.id}")
     end
 
     it "renders the edit form and updates the record" do
-      get "/cm_admin/billing_invoices/#{invoice.id}/edit"
+      get "/catalyst/billing_invoices/#{invoice.id}/edit"
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Edit Invoice")
 
-      patch "/cm_admin/billing_invoices/#{invoice.id}", params: {billing_invoice: {customer_name: "Acme Group"}}
+      patch "/catalyst/billing_invoices/#{invoice.id}", params: {billing_invoice: {customer_name: "Acme Group"}}
 
       expect(invoice.reload.customer_name).to eq("Acme Group")
     end
 
     it "destroys a record" do
-      expect { delete "/cm_admin/billing_invoices/#{invoice.id}" }.to change(Billing::Invoice, :count).by(-1)
+      expect { delete "/catalyst/billing_invoices/#{invoice.id}" }.to change(Billing::Invoice, :count).by(-1)
     end
   end
 
@@ -133,7 +133,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     before { grant("Billing::Invoice", "index", "show", "mark_paid") }
 
     it "runs a member action" do
-      patch "/cm_admin/billing_invoices/#{invoice.id}/mark_paid"
+      patch "/catalyst/billing_invoices/#{invoice.id}/mark_paid"
 
       expect(invoice.reload).to be_paid
     end
@@ -141,15 +141,15 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
 
   describe "permissions" do
     it "denies access without a permission" do
-      get "/cm_admin/billing_invoices"
+      get "/catalyst/billing_invoices"
 
-      expect(response).to redirect_to("/cm_admin/access-denied")
+      expect(response).to redirect_to("/catalyst/access-denied")
     end
 
     it "lists the model on the role permissions page" do
       grant("Catalyst::Role", "index", "show", "permissions")
 
-      get "/cm_admin/ct_roles/#{ct_role.id}/permissions"
+      get "/catalyst/ct_roles/#{ct_role.id}/permissions"
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Billing Invoice")
@@ -162,7 +162,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     it "renders the record's history" do
       invoice.update!(customer_name: "Acme Group")
 
-      get "/cm_admin/billing_invoices/#{invoice.id}/history"
+      get "/catalyst/billing_invoices/#{invoice.id}/history"
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Acme Group")
@@ -174,16 +174,16 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
 
     it "saves a view and reopens the index with it" do
       ct_page_view = {name: "Unpaid", ar_model_name: "Billing::Invoice", associated_ar_model_name: "", visible_columns: '["number"]'}
-      post "/cm_admin/billing_invoices/ct_page_views", params: {ct_page_view:},
-        headers: {"Referer" => "http://www.example.com/cm_admin/billing_invoices"}
+      post "/catalyst/billing_invoices/ct_page_views", params: {ct_page_view:},
+        headers: {"Referer" => "http://www.example.com/catalyst/billing_invoices"}
 
       page_view = Catalyst::PageView.find_by!(ar_model_name: "Billing::Invoice", name: "Unpaid")
-      expect(response).to redirect_to(%r{/cm_admin/billing_invoices\?.*current_ct_page_view_id=#{page_view.id}})
+      expect(response).to redirect_to(%r{/catalyst/billing_invoices\?.*current_ct_page_view_id=#{page_view.id}})
 
-      get "/cm_admin/billing_invoices", params: {current_ct_page_view_id: page_view.id}
+      get "/catalyst/billing_invoices", params: {current_ct_page_view_id: page_view.id}
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Unpaid", "/cm_admin/billing_invoices/ct_page_views/#{page_view.id}")
+      expect(response.body).to include("Unpaid", "/catalyst/billing_invoices/ct_page_views/#{page_view.id}")
     end
   end
 
@@ -194,16 +194,16 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     end
 
     it "links matching records to their pages" do
-      get "/cm_admin/global_search", params: {q: "INV-0001"}, headers: {"Accept" => "text/vnd.turbo-stream.html"}
+      get "/catalyst/global_search", params: {q: "INV-0001"}, headers: {"Accept" => "text/vnd.turbo-stream.html"}
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("/cm_admin/billing_invoices/#{invoice.id}", "Billing Invoice")
+      expect(response.body).to include("/catalyst/billing_invoices/#{invoice.id}", "Billing Invoice")
     end
 
     it "suggests the model by its display name" do
-      get "/cm_admin/global_search", params: {q: "Billing"}, headers: {"Accept" => "text/vnd.turbo-stream.html"}
+      get "/catalyst/global_search", params: {q: "Billing"}, headers: {"Accept" => "text/vnd.turbo-stream.html"}
 
-      expect(response.body).to include('href="/cm_admin/billing_invoices"', "Billing Invoices")
+      expect(response.body).to include('href="/catalyst/billing_invoices"', "Billing Invoices")
     end
   end
 
@@ -225,7 +225,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
 
       expect(File.basename(path)).to start_with("BillingInvoice_data_")
       expect(rows.flatten).to include("INV-0001", "Acme Ltd")
-      expect(rows.flatten.grep(%r{/cm_admin/billing_invoices/#{invoice.id}})).to be_present
+      expect(rows.flatten.grep(%r{/catalyst/billing_invoices/#{invoice.id}})).to be_present
     ensure
       File.delete(path) if path && File.exist?(path)
     end

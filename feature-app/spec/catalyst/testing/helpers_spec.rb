@@ -53,17 +53,17 @@ RSpec.describe Catalyst::Testing::Helpers, type: :request do
     let(:demo_form) { FactoryBot.create(:demo_form) }
 
     it "builds collection paths" do
-      expect(catalyst_path(DemoForm, :index)).to eq("/cm_admin/demo_forms")
-      expect(catalyst_path(DemoForm, :new)).to eq("/cm_admin/demo_forms/new")
+      expect(catalyst_path(DemoForm, :index)).to eq("/catalyst/demo_forms")
+      expect(catalyst_path(DemoForm, :new)).to eq("/catalyst/demo_forms/new")
     end
 
     it "builds member paths from the record" do
-      expect(catalyst_path(DemoForm, :edit, demo_form)).to eq("/cm_admin/demo_forms/#{demo_form.id}/edit")
-      expect(catalyst_path(DemoForm, :approve, demo_form)).to eq("/cm_admin/demo_forms/#{demo_form.id}/approve")
+      expect(catalyst_path(DemoForm, :edit, demo_form)).to eq("/catalyst/demo_forms/#{demo_form.id}/edit")
+      expect(catalyst_path(DemoForm, :approve, demo_form)).to eq("/catalyst/demo_forms/#{demo_form.id}/approve")
     end
 
     it "uses the action name when the action declares no path" do
-      expect(catalyst_path(User, :dashboard_user)).to eq("/cm_admin/users/dashboard_user")
+      expect(catalyst_path(User, :dashboard_user)).to eq("/catalyst/users/dashboard_user")
     end
 
     it "raises when a member action gets no record" do
@@ -98,7 +98,7 @@ RSpec.describe Catalyst::Testing::Helpers, type: :request do
       expect(response).to have_http_status(:ok)
 
       get catalyst_path(DemoForm, :edit, demo_form)
-      expect(response).to redirect_to("/cm_admin/access-denied")
+      expect(response).to redirect_to("/catalyst/access-denied")
       expect(user.ct_role.ct_permissions.pluck(:action_name)).to eq(["show"])
     end
 
@@ -108,7 +108,7 @@ RSpec.describe Catalyst::Testing::Helpers, type: :request do
       expect(catalyst_sign_in(user)).to eq(user)
 
       get catalyst_path(DemoForm, :index)
-      expect(response).to redirect_to("/cm_admin/access-denied")
+      expect(response).to redirect_to("/catalyst/access-denied")
     end
 
     it "keeps helper requests signed in after a request that ended in an exception" do

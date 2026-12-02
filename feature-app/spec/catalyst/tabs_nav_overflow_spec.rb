@@ -15,7 +15,7 @@ RSpec.describe "Show page tabs nav-overflow", type: :system do
   end
 
   it "collapses overflowing tabs into a More menu instead of clipping them" do
-    visit "/cm_admin/demo_forms/#{demo_form.id}"
+    visit "/catalyst/demo_forms/#{demo_form.id}"
 
     expect(page).to have_css(".nav-overflow")
     expect(page).to have_css("ul.tabs.nav")
@@ -44,7 +44,7 @@ RSpec.describe "Show page tabs nav-overflow", type: :system do
   end
 
   it "re-initializes after Turbo navigation" do
-    visit "/cm_admin/demo_forms/#{demo_form.id}"
+    visit "/catalyst/demo_forms/#{demo_form.id}"
     shrink_tabs_wrapper(200)
 
     find(".nav-overflow-toggle").click

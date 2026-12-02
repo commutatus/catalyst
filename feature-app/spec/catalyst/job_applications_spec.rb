@@ -10,7 +10,7 @@ RSpec.describe "Job applications", type: :system do
   end
 
   it "creates a job listing with questions" do
-    visit "/cm_admin/jobs/new"
+    visit "/catalyst/jobs/new"
 
     within "#new_job" do
       fill_in "job_title", with: "Backend Engineer"
@@ -40,7 +40,7 @@ RSpec.describe "Job applications", type: :system do
   end
 
   it "blocks submission and flags the upload when the required file is missing" do
-    visit "/cm_admin/jobs/new"
+    visit "/catalyst/jobs/new"
 
     within "#new_job" do
       fill_in "job_title", with: "Backend Engineer"
@@ -60,7 +60,7 @@ RSpec.describe "Job applications", type: :system do
     let!(:optional_question) { FactoryBot.create(:job_question, :optional, job:, question: "Share your portfolio link") }
 
     def open_application_form
-      visit "/cm_admin/jobs/#{job.id}"
+      visit "/catalyst/jobs/#{job.id}"
       within("ul.tabs") { click_link "Applications" }
       click_on "Add", match: :first
       expect(page).to have_content("Apply for Job")
@@ -88,7 +88,7 @@ RSpec.describe "Job applications", type: :system do
       expect(page).to have_content("1 job application found")
       expect(page).to have_content(user.full_name)
 
-      visit "/cm_admin/job_applications/#{application.id}"
+      visit "/catalyst/job_applications/#{application.id}"
       expect(page).to have_content("Why do you want to join?")
       expect(page).to have_content("I love design")
     end

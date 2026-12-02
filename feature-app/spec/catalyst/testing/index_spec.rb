@@ -70,7 +70,7 @@ RSpec.describe "catalyst_index", type: :request do
 
       index = catalyst_index(DemoForm, as: other)
 
-      expect(index.response).to redirect_to("/cm_admin/access-denied")
+      expect(index.response).to redirect_to("/catalyst/access-denied")
     end
   end
 

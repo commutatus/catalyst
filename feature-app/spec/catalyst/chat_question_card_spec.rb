@@ -12,7 +12,7 @@ RSpec.describe "Chat question card", type: :system do
     user.ct_role.update!(is_catalyst_ai_enabled: true)
     allow(Catalyst::BotReplyJob).to receive(:perform_later)
     login_as(user)
-    visit "/cm_admin/demo_forms"
+    visit "/catalyst/demo_forms"
     find(".chat-widget__toggle").click
   end
 

@@ -38,7 +38,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "Text Input Fields" do
     context "String input type" do
       it "displays string input field with correct value" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         name_field = first("input[name='demo_form[name]']")
         expect(name_field).to be_present
@@ -46,7 +46,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "accepts and saves string input" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         first("input[name='demo_form[name]']").set("Updated Form Name", clear: :backspace)
 
@@ -64,7 +64,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
     context "URL input field" do
       it "displays URL input field with correct value" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("form_url")
 
@@ -74,7 +74,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "accepts and saves URL input" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("form_url")
 
@@ -89,7 +89,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "Numeric Input Fields" do
     context "Integer input type" do
       it "displays integer input field with correct value" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         age_field = find("input[name='demo_form[age]']")
         expect(age_field).to be_present
@@ -99,7 +99,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "accepts and saves integer input" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         fill_in "demo_form[age]", with: "30", fill_options: {clear: :backspace}
         complete_progressive_form
@@ -110,7 +110,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
     context "Decimal input type" do
       it "displays decimal input field with correct value" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         price_field = find("input[name='demo_form[price]']")
         expect(price_field).to be_present
@@ -119,7 +119,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "accepts and saves decimal input" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         fill_in "demo_form[price]", with: "149.50", fill_options: {clear: :backspace}
         complete_progressive_form
@@ -132,7 +132,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "Select Input Fields" do
     context "Single select input type" do
       it "displays single select dropdown with correct option selected" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         currency_input = find("input[name='demo_form[currency_id]']", visible: :all)
         expect(currency_input.value).to eq(currency.id.to_s)
@@ -140,7 +140,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
       it "accepts and saves single select input" do
         new_currency = FactoryBot.create(:constant, :currency, name: "EUR")
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         select_combobox_option "EUR", "input[name='demo_form[currency_id]']"
         complete_progressive_form
@@ -151,7 +151,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
     context "Multi select input type" do
       it "displays multi select dropdown with correct options selected" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("tag_ids")
 
@@ -160,7 +160,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "accepts and saves multi select input" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("tag_ids")
 
@@ -175,7 +175,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "Checkbox and Radio Input Fields" do
     context "Checkbox group input type" do
       it "displays checkbox group with correct options checked" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("category_ids")
 
@@ -187,7 +187,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "accepts and saves checkbox group input" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("category_ids")
 
@@ -201,7 +201,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
     context "Radio button group input type" do
       it "displays radio button group with correct option selected" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("user_id")
 
@@ -214,7 +214,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "accepts and saves radio button group input" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("user_id")
 
@@ -228,7 +228,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
     context "Radio button input type" do
       it "displays radio button options with correct selection" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("preference")
 
@@ -240,7 +240,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "accepts and saves radio button input" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("preference")
 
@@ -255,7 +255,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "Boolean Input Fields" do
     context "Switch input type" do
       it "displays switch toggle with correct state" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("is_active")
 
@@ -265,7 +265,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "toggles and saves switch input" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("is_active")
 
@@ -279,7 +279,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
     context "Checkbox input type" do
       it "displays checkbox with correct state" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("is_featured")
 
@@ -289,7 +289,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "checks and saves checkbox input" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("is_featured")
 
@@ -304,7 +304,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "Date and Time Input Fields" do
     context "Date input type" do
       it "displays date input with correct value" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("birth_date")
 
@@ -317,7 +317,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
       it "shows and reads the date in display_date_format" do
         allow(Catalyst.config).to receive(:display_date_format).and_return("%d/%m/%Y")
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
         navigate_to_progressive_field("birth_date")
 
         expect(page).to have_field("demo_form_birth_date", with: "15/01/2000")
@@ -328,7 +328,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "widens the year range when data-default-year-selector is set" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
         navigate_to_progressive_field("birth_date")
 
         year = Date.current.year
@@ -359,7 +359,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
     context "DateTime input type" do
       it "displays datetime input with correct value" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("last_login_at")
 
@@ -369,7 +369,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "shows the picked time in 12-hour format" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
         navigate_to_progressive_field("last_login_at")
 
         set_datepicker_date("demo_form_last_login_at", "2023-05-01T14:45")
@@ -382,7 +382,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "Text Area Input Fields" do
     context "Text input type" do
       it "displays textarea with correct value" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         # Description field has display_if condition - need active form
         expect(demo_form.is_active).to be true
@@ -395,7 +395,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "accepts and saves textarea input" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("description")
 
@@ -410,7 +410,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "Rich Content Input Fields" do
     context "Rich text input type" do
       it "displays rich text editor" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("content")
 
@@ -420,7 +420,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "accepts and saves rich text content" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
         # Fill in the hidden input that trix uses
         navigate_to_progressive_field("content")
 
@@ -437,7 +437,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "File Upload Input Fields" do
     context "Single file upload input type" do
       it "displays single file upload field" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("image")
 
@@ -447,7 +447,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "enables Active Storage direct upload" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("image")
 
@@ -458,7 +458,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
     context "Multi file upload input type" do
       it "displays multiple file upload field" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("documents")
 
@@ -468,7 +468,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "enables Active Storage direct upload" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("documents")
 
@@ -481,7 +481,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       let!(:constant_map) { FactoryBot.create(:constant_map, mappable: demo_form, constant: tag2) }
 
       it "enables Active Storage direct upload" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("constant_maps_attributes")
 
@@ -494,7 +494,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "Additional Input Types" do
     context "Phone input type" do
       it "displays phone input field" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("phone")
 
@@ -504,7 +504,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "accepts and saves phone input" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("phone")
 
@@ -516,7 +516,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
     context "Email input type" do
       it "displays email input field with type=email" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("email")
 
@@ -526,7 +526,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "accepts and saves email input" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("email")
 
@@ -539,7 +539,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
     context "Color picker input type" do
       it "displays color picker input field with type=color" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("theme_color")
 
@@ -549,7 +549,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "accepts and saves color picker input" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("theme_color")
 
@@ -563,26 +563,26 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
   describe "form_field parameter: placeholder" do
     it "renders configured placeholder on string field" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       expect(first("input[name='demo_form[name]']")[:placeholder]).to eq("Enter form name")
     end
 
     it "renders configured placeholder on integer field" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       expect(find("input[name='demo_form[age]']")[:placeholder]).to eq("Enter age")
     end
 
     it "renders configured placeholder on single select field" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       box = combobox_for("input[name='demo_form[currency_id]']")
       expect(box).to have_css(".combobox-toggle[data-bs-placeholder='Select currency']", visible: :all)
     end
 
     it "renders configured placeholder on email field" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       navigate_to_progressive_field("email")
 
@@ -590,7 +590,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     end
 
     it "renders configured placeholder on phone field" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       navigate_to_progressive_field("phone")
 
@@ -600,19 +600,19 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
   describe "form_field parameter: helper_text" do
     it "renders helper text for string field" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       expect(page).to have_content("The name should be unique")
     end
 
     it "renders helper text for integer field" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       expect(page).to have_content("Must be a positive number")
     end
 
     it "renders helper text for email field" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       navigate_to_progressive_field("email")
 
@@ -620,7 +620,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     end
 
     it "renders helper text for color picker field" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       navigate_to_progressive_field("theme_color")
 
@@ -630,19 +630,19 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
   describe "form_field parameter: is_required" do
     it "marks name field as required via data-ct-required attribute" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       expect(first("input[name='demo_form[name]']")[:"data-ct-required"]).to eq("true")
     end
 
     it "marks age field as required via data-ct-required attribute" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       expect(find("input[name='demo_form[age]']")[:"data-ct-required"]).to eq("true")
     end
 
     it "does not mark price field as required" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       expect(find("input[name='demo_form[price]']")[:"data-ct-required"]).not_to eq("true")
     end
@@ -651,7 +651,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "form_field parameter: display_if" do
     context "when condition evaluates to true" do
       it "renders the field" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         expect(demo_form.is_active).to be true
         navigate_to_progressive_field("description")
@@ -663,7 +663,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     context "when condition evaluates to false" do
       it "hides the field" do
         demo_form.update!(is_active: false)
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_step(3)
 
@@ -674,7 +674,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
   describe "form_field parameter: default_value" do
     it "pre-populates a switch field with default_value: true on the new form" do
-      visit "/cm_admin/demo_forms/new"
+      visit "/catalyst/demo_forms/new"
       within "#new_demo_form" do
         fill_in "demo_form_name", with: "Test Form"
         fill_in "demo_form_age", with: 10
@@ -686,7 +686,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     end
 
     it "pre-populates a single_select field with a string default_value on the new form" do
-      visit "/cm_admin/demo_forms/new"
+      visit "/catalyst/demo_forms/new"
 
       fill_progressive_step0_required
       navigate_to_progressive_field("status")
@@ -700,7 +700,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
   describe "form_field parameter: label" do
     it "renders the default titleized field name as the label" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       navigate_to_progressive_field("is_active")
 
@@ -708,7 +708,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     end
 
     it "renders a custom label when label option is set" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       navigate_to_progressive_step(7)
 
@@ -718,7 +718,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
   describe "form_field parameter: collection" do
     it "renders select options from a static collection array" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       navigate_to_progressive_step(7)
 
@@ -728,7 +728,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     end
 
     it "renders radio button group options from a static collection array" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       navigate_to_progressive_step(7)
 
@@ -741,7 +741,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "form_field parameter: disabled" do
     context "when disabled condition evaluates to false" do
       it "renders the field as enabled" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         expect(demo_form.is_featured).to be false
         navigate_to_progressive_step(7)
@@ -754,7 +754,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     context "when disabled condition evaluates to true" do
       it "renders the field as disabled" do
         demo_form.update!(is_featured: true)
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_step(7)
 
@@ -766,7 +766,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
   describe "form_field parameter: html_attrs" do
     it "renders custom data attributes on the input element" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       navigate_to_progressive_step(7)
 
@@ -776,7 +776,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
   describe "form_field parameter: col_size" do
     it "wraps the field in a col-N div matching the configured col_size" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       navigate_to_progressive_step(7)
 
@@ -787,7 +787,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
   describe "form_field parameter: header_html_attrs" do
     it "renders radio button group labels with the specified CSS classes" do
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       navigate_to_progressive_step(7)
 
@@ -807,7 +807,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       end
 
       it "renders an img thumbnail inside the upload wrapper" do
-        visit "/cm_admin/demo_forms/#{demo_form_with_image.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form_with_image.id}/edit"
 
         navigate_to_progressive_field("image")
 
@@ -819,7 +819,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
     context "when no image is attached" do
       it "renders the upload label without a thumbnail" do
-        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
         navigate_to_progressive_field("image")
 

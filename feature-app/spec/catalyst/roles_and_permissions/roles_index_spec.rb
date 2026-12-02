@@ -17,23 +17,23 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
 
     context "with roles" do
       let!(:admin_role) do
-        FactoryBot.create(:ct_role, name: "Admin Role", default_redirect_path: "/cm_admin/users",
+        FactoryBot.create(:ct_role, name: "Admin Role", default_redirect_path: "/catalyst/users",
           created_at: 1.day.ago, updated_at: 1.day.ago)
       end
       let!(:user_role) do
-        FactoryBot.create(:ct_role, name: "User Role", default_redirect_path: "/cm_admin/demo_forms",
+        FactoryBot.create(:ct_role, name: "User Role", default_redirect_path: "/catalyst/demo_forms",
           created_at: 1.year.ago, updated_at: 1.year.ago)
       end
 
       context "page elements" do
         it "displays correct page title" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           expect(page).to have_content("Roles & Permissions")
         end
 
         it "displays search input with correct placeholder" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           search_input = find(search_input_selector)
           expect(search_input).to be_present
@@ -41,20 +41,20 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
         end
 
         it "displays Add button" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           expect(page).to have_link("Add")
         end
 
         it "displays bulk action dropdown" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           first('input[data-behaviour="bulk-action-checkbox"]').check
           expect(page).to have_button("Export")
         end
 
         it "opens export permissions modal when Export is clicked" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           first('input[data-behaviour="bulk-action-checkbox"]').check
           find(".bulk-action-bar [data-bs-toggle='menu']").click
@@ -65,7 +65,7 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
         end
 
         it "displays Import button" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           expect(page).to have_link("Import")
         end
@@ -73,7 +73,7 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
 
       context "table columns" do
         it "displays Name column" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           expect(page).to have_content("NAME")
           expect(page).to have_content("Admin Role")
@@ -81,21 +81,21 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
         end
 
         it "displays Created At column with formatted date" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           expect(page).to have_content("CREATED AT")
           expect(page).to have_content(1.day.ago.strftime("%d %b, %Y"))
         end
 
         it "displays Updated At column with formatted date" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           expect(page).to have_content("UPDATED AT")
           expect(page).to have_content(1.day.ago.strftime("%d %b, %Y"))
         end
 
         it "displays record count" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           expect(page).to have_content("#{2 + extra_role_count} roles found")
         end
@@ -103,7 +103,7 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
 
       context "sorting buttons" do
         it "displays sort buttons for Created At and Updated At" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           expect(page).to have_css("button.sort-button")
         end
@@ -111,22 +111,22 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
 
       context "row actions" do
         it "displays view action for each role" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
-          expect(page).to have_css("a[href*='/cm_admin/ct_roles/#{admin_role.id}']")
-          expect(page).to have_css("a[href*='/cm_admin/ct_roles/#{user_role.id}']")
+          expect(page).to have_css("a[href*='/catalyst/ct_roles/#{admin_role.id}']")
+          expect(page).to have_css("a[href*='/catalyst/ct_roles/#{user_role.id}']")
         end
       end
 
       context "bulk selection" do
         it "displays bulk checkbox for each row" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           expect(page).to have_css('input[data-behaviour="bulk-action-checkbox"]', count: 2 + extra_role_count)
         end
 
         it "displays select all checkbox in header" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           expect(page).to have_css('input[data-behaviour="bulk-action-select-all"]')
         end
@@ -134,11 +134,11 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
 
       context "CRUD operations" do
         it "creates a new role with valid attributes" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
           click_link "Add"
 
           fill_in "Name", with: "New Test Role"
-          fill_in "ct_role_default_redirect_path", with: "/cm_admin/users"
+          fill_in "ct_role_default_redirect_path", with: "/catalyst/users"
           click_button "Submit"
 
           expect(page).to have_content("New Test Role")
@@ -146,7 +146,7 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
         end
 
         it "shows validation error when creating role with invalid redirect path" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
           click_link "Add"
 
           fill_in "Name", with: "Invalid Path Role"
@@ -157,32 +157,32 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
         end
 
         it "edits an existing role" do
-          visit "/cm_admin/ct_roles"
-          find("a[href*='/cm_admin/ct_roles/#{admin_role.id}']").click
+          visit "/catalyst/ct_roles"
+          find("a[href*='/catalyst/ct_roles/#{admin_role.id}']").click
 
           click_link "Edit"
           fill_in "Name", with: "Updated Admin Role"
-          fill_in "ct_role_default_redirect_path", with: "/cm_admin/demo_forms"
+          fill_in "ct_role_default_redirect_path", with: "/catalyst/demo_forms"
           click_button "Submit"
 
           expect(page).to have_content("Updated Admin Role")
           expect(admin_role.reload.name).to eq("Updated Admin Role")
-          expect(admin_role.reload.default_redirect_path).to eq("/cm_admin/demo_forms")
+          expect(admin_role.reload.default_redirect_path).to eq("/catalyst/demo_forms")
         end
 
         it "views role details on show page" do
-          visit "/cm_admin/ct_roles"
-          find("a[href*='/cm_admin/ct_roles/#{admin_role.id}']").click
+          visit "/catalyst/ct_roles"
+          find("a[href*='/catalyst/ct_roles/#{admin_role.id}']").click
 
           expect(page).to have_content("Admin Role")
-          expect(page).to have_content("/cm_admin/users")
+          expect(page).to have_content("/catalyst/users")
           expect(page).to have_content("Profile")
           expect(page).to have_content("Permissions")
           expect(page).to have_content("History")
         end
 
         it "deletes a role" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           rows = all("tbody tr")
 
@@ -203,7 +203,7 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
 
       context "search functionality" do
         it "filters roles by name using search input" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           search_index_for("Admin")
 
@@ -212,7 +212,7 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
         end
 
         it "shows all roles when search input is cleared" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           search_index_for("Admin")
           expect(page).not_to have_content("User Role")
@@ -224,7 +224,7 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
         end
 
         it "displays no results when search term does not match any role" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           search_index_for("NonExistent")
 
@@ -233,7 +233,7 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
         end
 
         it "filters roles with partial match" do
-          visit "/cm_admin/ct_roles"
+          visit "/catalyst/ct_roles"
 
           search_index_for("Adm")
 

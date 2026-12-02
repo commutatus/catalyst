@@ -10,7 +10,7 @@ RSpec.describe "DemoForm Bulk Actions", type: :system do
 
   it "shows the error alert inside the bulk form modal when a record fails" do
     demo_form.update_column(:name, nil)
-    visit "/cm_admin/demo_forms"
+    visit "/catalyst/demo_forms"
 
     first('input[data-behaviour="bulk-action-checkbox"]').check
     find(".bulk-action-bar [data-bs-toggle='menu']").click
@@ -31,7 +31,7 @@ RSpec.describe "DemoForm Bulk Actions", type: :system do
   describe "button display type" do
     it "shows the error alert in the page alerts region when a record fails" do
       demo_form.update_column(:name, nil)
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       first('input[data-behaviour="bulk-action-checkbox"]').check
       find(".bulk-action-bar [data-bs-toggle='menu']").click
@@ -44,7 +44,7 @@ RSpec.describe "DemoForm Bulk Actions", type: :system do
     end
 
     it "shows the banner after the redirect when all records succeed" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       first('input[data-behaviour="bulk-action-checkbox"]').check
       find(".bulk-action-bar [data-bs-toggle='menu']").click

@@ -17,7 +17,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
 
     context "tab navigation" do
       it "displays Profile, Permissions, and History tabs" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
 
         expect(page).to have_link("Profile")
         expect(page).to have_link("Permissions")
@@ -25,17 +25,17 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "navigates to Permissions tab when clicked" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
-        expect(page).to have_current_path("/cm_admin/ct_roles/#{test_role.id}/permissions")
+        expect(page).to have_current_path("/catalyst/ct_roles/#{test_role.id}/permissions")
         expect(page).to have_css(".permission-form")
       end
     end
 
     context "model toggle switches" do
       it "displays toggle switch for each model" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         expect(page).to have_css("#toggle-User", visible: false)
@@ -43,7 +43,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "displays model name next to toggle" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         expect(page).to have_content("User")
@@ -51,7 +51,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "toggle is unchecked when model has no permissions" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -61,7 +61,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       it "toggle is checked when model has permissions" do
         test_role.ct_permissions.create(action_name: "index", ar_model_name: "User", scope_name: "all")
 
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -69,7 +69,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "inner container is hidden when toggle is unchecked" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_container = find(".form-container__inner[data-target='User']", visible: false)
@@ -79,7 +79,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       it "inner container is visible when toggle is checked" do
         test_role.ct_permissions.create(action_name: "index", ar_model_name: "User", scope_name: "all")
 
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_container = find(".form-container__inner[data-target='User']")
@@ -87,7 +87,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "enables all actions for a model when toggle is turned on" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -111,7 +111,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
         test_role.ct_permissions.create(action_name: "index", ar_model_name: "User", scope_name: "all")
         test_role.ct_permissions.create(action_name: "show", ar_model_name: "User", scope_name: "all")
 
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -130,7 +130,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "displays All checkbox" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -140,7 +140,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "displays individual action checkboxes" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -150,7 +150,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "individual checkbox is checked when permission exists" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -160,7 +160,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "individual checkbox is unchecked when permission does not exist" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -170,7 +170,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "creates permission when individual action checkbox is checked" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -187,7 +187,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "removes permission when individual action checkbox is unchecked" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -207,7 +207,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "displays scope dropdown when action is checked" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -217,7 +217,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "scope dropdown is hidden when action is unchecked" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -230,7 +230,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "scope dropdown has correct options" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -244,7 +244,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       it "scope dropdown is pre-populated with existing scope value" do
         test_role.ct_permissions.create(action_name: "show", ar_model_name: "User", scope_name: "all")
 
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -254,7 +254,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "displays scope dropdown when permission checkbox is checked" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -273,7 +273,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "saves scope when dropdown selection is changed" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -292,7 +292,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "updates scope when existing permission scope is changed" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -309,7 +309,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
 
     context "select all checkbox" do
       it "checks all actions when All checkbox is selected" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -328,7 +328,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       it "removes all permissions when individual actions are unchecked" do
         test_role.ct_permissions.create(action_name: "index", ar_model_name: "User", scope_name: "all")
         test_role.ct_permissions.create(action_name: "show", ar_model_name: "User", scope_name: "all")
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -340,7 +340,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
 
         expect(page).to have_content("Create Role Permission was successful")
         test_role.reload
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -357,7 +357,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
         end
 
         it "All checkbox is checked when all actions are selected" do
-          visit "/cm_admin/ct_roles/#{test_role.id}"
+          visit "/catalyst/ct_roles/#{test_role.id}"
           click_link "Permissions"
 
           within(".form-container__inner[data-target='User']") do
@@ -370,7 +370,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
 
     context "hidden permissions (create/update)" do
       it "does not display create, update, custom_action, custom_action_modal actions" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -383,7 +383,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "automatically creates create permission when new is checked" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -401,7 +401,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "automatically creates update permission when edit is checked" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -422,7 +422,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
         test_role.ct_permissions.create(action_name: "new", ar_model_name: "User", scope_name: "all")
         test_role.ct_permissions.create(action_name: "create", ar_model_name: "User", scope_name: "all")
 
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -440,7 +440,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
         test_role.ct_permissions.create(action_name: "edit", ar_model_name: "User", scope_name: "all")
         test_role.ct_permissions.create(action_name: "update", ar_model_name: "User", scope_name: "all")
 
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -457,7 +457,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
 
     context "multiple models" do
       it "saves permissions for multiple models at once" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -482,7 +482,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
 
     context "form buttons" do
       it "Save Changes button has correct data attributes" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         save_button = find('input[type="submit"][data-behaviour="form_submit"]')
@@ -490,7 +490,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "navigates back to index page when Discard is clicked" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -500,12 +500,12 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
 
         page.driver.browser.switch_to.alert.accept if page.driver.browser.switch_to.alert.present?
 
-        expect(page).to have_current_path("/cm_admin/ct_roles")
+        expect(page).to have_current_path("/catalyst/ct_roles")
         expect(page).to have_content("Roles & Permissions")
       end
 
       it "shows loading state while submitting" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         user_toggle = find("#toggle-User", visible: false)
@@ -524,7 +524,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "checked actions have scope dropdowns visible" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -534,7 +534,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
 
       it "unchecked actions have scope dropdowns hidden" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -546,7 +546,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
 
     context "models with override_policy" do
       it "does not display models with override_policy set to true" do
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         expect(page).to have_css(".permission-form")
@@ -557,7 +557,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       it "submits form with no changes without error" do
         test_role.ct_permissions.create(action_name: "index", ar_model_name: "User", scope_name: "all")
 
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         click_button "Save Changes"
@@ -569,7 +569,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       it "handles mixed changes: add, remove, and update permissions in one submission" do
         test_role.ct_permissions.create(action_name: "index", ar_model_name: "User", scope_name: "all")
 
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -591,7 +591,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       it "removes scope when action checkbox is unchecked" do
         test_role.ct_permissions.create(action_name: "index", ar_model_name: "User", scope_name: "all")
 
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do
@@ -607,7 +607,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       it "adds and removes permissions for multiple models in one submission" do
         test_role.ct_permissions.create(action_name: "index", ar_model_name: "User", scope_name: "all")
 
-        visit "/cm_admin/ct_roles/#{test_role.id}"
+        visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
         within(".form-container__inner[data-target='User']") do

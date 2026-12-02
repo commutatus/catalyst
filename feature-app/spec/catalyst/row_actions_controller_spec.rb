@@ -4,8 +4,8 @@ RSpec.describe "DemoForm row actions", type: :request do
   let(:user) { catalyst_sign_in }
   let!(:demo_form) { FactoryBot.create(:demo_form, :draft, name: "Draft Record", age: 25, user:) }
 
-  def get_row_actions(id: demo_form.id, referrer: "/cm_admin/demo_forms")
-    get "/cm_admin/demo_forms/#{id}/row_actions", params: {referrer:}, headers: {"Accept" => "text/vnd.turbo-stream.html"}
+  def get_row_actions(id: demo_form.id, referrer: "/catalyst/demo_forms")
+    get "/catalyst/demo_forms/#{id}/row_actions", params: {referrer:}, headers: {"Accept" => "text/vnd.turbo-stream.html"}
   end
 
   it "offers the actions the record's state and the user's permissions allow" do
@@ -18,14 +18,14 @@ RSpec.describe "DemoForm row actions", type: :request do
   end
 
   context "when referrer contains a ct_bc breadcrumb chain" do
-    before { get_row_actions(referrer: "/cm_admin/demo_forms?ct_bc[0][model]=demo_form&ct_bc[0][id]=#{demo_form.id}") }
+    before { get_row_actions(referrer: "/catalyst/demo_forms?ct_bc[0][model]=demo_form&ct_bc[0][id]=#{demo_form.id}") }
 
     it "returns an OK status response" do
       expect(response).to have_http_status(:ok)
     end
 
     it "renders an edit link that preserves the ct_bc chain" do
-      expect(response.body).to include("/cm_admin/demo_forms/#{demo_form.id}/edit")
+      expect(response.body).to include("/catalyst/demo_forms/#{demo_form.id}/edit")
       expect(response.body).to include("ct_bc%5B0%5D%5Bmodel%5D=demo_form")
       expect(response.body).to include("ct_bc%5B0%5D%5Bid%5D=#{demo_form.id}")
     end
@@ -35,8 +35,8 @@ RSpec.describe "DemoForm row actions", type: :request do
     before { get_row_actions }
 
     it "renders an edit link with the referrer but no ct_bc param" do
-      expect(response.body).to include("/cm_admin/demo_forms/#{demo_form.id}/edit")
-      expect(response.body).to include("referrer=%2Fcm_admin%2Fdemo_forms")
+      expect(response.body).to include("/catalyst/demo_forms/#{demo_form.id}/edit")
+      expect(response.body).to include("referrer=%2Fcatalyst%2Fdemo_forms")
       expect(response.body).not_to include("ct_bc")
     end
 

@@ -40,14 +40,14 @@ RSpec.describe "Page Views - Functionality", type: :system do
       end
 
       it "applies the default view when visiting the index page" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         expect(page).to have_current_path(/current_ct_page_view_id=/)
         expect(page).to have_css(".ct-page-view-button__name", text: "My View")
       end
 
       it "shows only visible columns in the table headers" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         within("thead") do
           expect(page).to have_content("ID")
@@ -56,7 +56,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
       end
 
       it "does not render hidden column headers" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         within("thead") do
           expect(page).not_to have_content("STATUS")
@@ -64,14 +64,14 @@ RSpec.describe "Page Views - Functionality", type: :system do
       end
 
       it "does not render hidden column data" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         expect(page).to have_content("Alpha Record")
         expect(page).not_to have_css(".ct-badge-green", text: "PUBLISHED")
       end
 
       it "shows visible columns in the Shown section of the modal" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         open_manage_columns
 
         within("#columnActionModal .visible-columns-wrapper") do
@@ -81,7 +81,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
       end
 
       it "shows hidden columns in the Hidden section of the modal" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         open_manage_columns
 
         within("#columnActionModal .hidden-columns-wrapper") do
@@ -91,7 +91,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
       end
 
       it "reveals the Hidden section when hidden columns exist" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         open_manage_columns
 
         within("#columnActionModal") do
@@ -107,7 +107,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
       end
 
       it "displays all column headers in the table" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         within("thead") do
           expect(page).to have_content("ID")
@@ -117,7 +117,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
       end
 
       it "hides the Hidden section in the modal" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         open_manage_columns
 
         within("#columnActionModal") do
@@ -132,14 +132,14 @@ RSpec.describe "Page Views - Functionality", type: :system do
       end
 
       it "renders columns in the saved order in the table" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         headers = all("thead th").map(&:text).reject(&:blank?)
         expect(headers.index("NAME")).to be < headers.index("ID")
       end
 
       it "renders columns in the saved order in the modal Shown section" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         open_manage_columns
 
         within("#columnActionModal .visible-columns-list") do
@@ -152,7 +152,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
 
   describe "Applying Columns Without Saving" do
     it "hides the column in the table without creating a saved view" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       open_manage_columns
 
       within("#columnActionModal") do
@@ -169,7 +169,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
 
   describe "Saving a View" do
     it "creates a Catalyst::PageView with the applied column configuration" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       open_manage_columns
 
       within("#columnActionModal") do
@@ -201,7 +201,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
     end
 
     it "applies the view only to the owning user" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       within("thead") do
         expect(page).to have_content("NAME")
@@ -211,7 +211,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
 
     it "does not affect other users index view" do
       login_as(other_user)
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       within("thead") do
         expect(page).to have_content("ID")
@@ -222,7 +222,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
 
     it "does not show other users saved views" do
       login_as(other_user)
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).not_to have_css(".ct-page-view-button__name")
       expect(page).to have_css(".ct-page-view-button__primary", text: "Save View")
@@ -236,7 +236,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
       end
 
       it "adds new fields to visible columns by default" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         within("thead") do
           expect(page).to have_content("ID")
@@ -252,7 +252,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
       end
 
       it "ignores stale column names and renders valid columns" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         within("thead") do
           expect(page).to have_content("ID")
@@ -270,13 +270,13 @@ RSpec.describe "Page Views - Functionality", type: :system do
       end
 
       it "displays the saved per-page value in the dropdown button" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         expect(page).to have_content("50 / Page")
       end
 
       it "highlights the saved per-page option as active" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         find('[data-section="per-page-dropdown"]').click
 
@@ -290,7 +290,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
       end
 
       it "paginates records according to default per-page" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         expect(page).to have_css(".pagination-bar")
         expect(page).to have_content("Showing 1 to 20")
@@ -304,7 +304,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
       end
 
       it "paginates records according to the view per-page" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         expect(page).to have_content("10 / Page")
         expect(page).to have_content("Showing 1 to 10")
@@ -318,7 +318,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
     end
 
     it "restores the default columns when the applied view is cleared" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       within("thead") do
         expect(page).not_to have_content("STATUS")
@@ -338,7 +338,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
     end
 
     it "keeps the saved view after clearing it" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       find(".ct-page-view-button__clear").click
 
       expect(page).to have_current_path(/clear_ct_page_view=true/)
@@ -348,7 +348,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
 
   describe "Reset to Default Button" do
     it "is hidden when no view is applied and no columns were changed" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       open_manage_columns
 
       within("#columnActionModal .dialog-footer") do
@@ -359,7 +359,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
     it "is shown when a saved view is applied" do
       create_default_view(visible_columns: %w[id name], hidden_columns: %w[status user_id])
 
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       open_manage_columns
 
       within("#columnActionModal .dialog-footer") do
@@ -368,7 +368,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
     end
 
     it "restores the default columns after columns were applied without saving" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       open_manage_columns
 
       within("#columnActionModal") do
@@ -394,7 +394,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
 
   describe "Default Column Visibility" do
     it "displays all column headers in the index table" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       within("thead") do
         expect(page).to have_content("ID")
@@ -404,7 +404,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
     end
 
     it "displays record data for all visible columns" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_content(demo_form.id)
       expect(page).to have_content("Alpha Record")
@@ -412,7 +412,7 @@ RSpec.describe "Page Views - Functionality", type: :system do
     end
 
     it "shows all columns in the Shown section of the modal" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       open_manage_columns
 
       within("#columnActionModal .visible-columns-list") do

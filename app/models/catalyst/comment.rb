@@ -78,14 +78,15 @@ class Catalyst::Comment < ApplicationRecord
 
   def comment_created_notification_base
     subject = "💬 New Comment on Support Ticket [##{commentable.id}]"
-    bridge_app_url = Rails.application.routes.default_url_options[:host]
-    bridge_link = "#{bridge_app_url}/cm_admin/ct_support_tickets/#{commentable.id}"
+    app_host = Rails.application.routes.default_url_options[:host]
+    ticket_route_key = Catalyst::Model.route_key_for(commentable.class.name)
+    ticket_link = "#{app_host}#{Catalyst::Engine.mount_path}/#{ticket_route_key}/#{commentable.id}"
     email_base = {
       subject: subject,
       partial_file_path: "catalyst/mailers/ct_comment/created_notification",
       partial_locals: {comment: self},
       button_text: "View Comments"
     }
-    [email_base, bridge_link]
+    [email_base, ticket_link]
   end
 end

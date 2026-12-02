@@ -18,7 +18,7 @@ RSpec.describe "Leave Management", type: :system do
     end
 
     it "lists requests with applicant, leave type, duration, and status" do
-      visit "/cm_admin/leave_requests"
+      visit "/catalyst/leave_requests"
 
       expect(page).to have_content("Leave Requests")
       expect(page).to have_content(applicant.full_name)
@@ -27,7 +27,7 @@ RSpec.describe "Leave Management", type: :system do
     end
 
     it "shows request details and status actions" do
-      visit "/cm_admin/leave_requests/#{leave_request.id}"
+      visit "/catalyst/leave_requests/#{leave_request.id}"
 
       expect(page).to have_content("Leave Request details")
       expect(page).to have_content("Family appointment")
@@ -36,7 +36,7 @@ RSpec.describe "Leave Management", type: :system do
     end
 
     it "renders the request history" do
-      visit "/cm_admin/leave_requests/#{leave_request.id}/history"
+      visit "/catalyst/leave_requests/#{leave_request.id}/history"
 
       expect(page).to have_content("created")
       expect(page).to have_content("Leave Request")
@@ -54,7 +54,7 @@ RSpec.describe "Leave Management", type: :system do
 
   describe "leave types" do
     it "lists leave types and provides status actions" do
-      visit "/cm_admin/leave_types"
+      visit "/catalyst/leave_types"
 
       expect(page).to have_content("Leave Types")
       expect(page).to have_content(leave_type.name)
@@ -62,7 +62,7 @@ RSpec.describe "Leave Management", type: :system do
     end
 
     it "creates a leave type from the admin form" do
-      visit "/cm_admin/leave_types/new"
+      visit "/catalyst/leave_types/new"
 
       fill_in "leave_type_name", with: "Personal Leave"
       fill_in "leave_type_annual_quota", with: 12
@@ -74,7 +74,7 @@ RSpec.describe "Leave Management", type: :system do
     end
 
     it "reveals and requires the carry-forward quota when enabled" do
-      visit "/cm_admin/leave_types/new"
+      visit "/catalyst/leave_types/new"
 
       quota_field = find('input[name="leave_type[maximum_carry_forward_quota]"]', visible: false)
       expect([nil, "false"]).to include(quota_field["required"])
@@ -93,7 +93,7 @@ RSpec.describe "Leave Management", type: :system do
     end
 
     it "shows leave balances from the user profile" do
-      visit "/cm_admin/users/#{applicant.id}"
+      visit "/catalyst/users/#{applicant.id}"
 
       expect(page).to have_content(applicant.full_name)
       expect(page).to have_content("Leave Balances")
@@ -130,7 +130,7 @@ RSpec.describe "Leave Management", type: :system do
     end
 
     it "limits leave requests to the signed-in user" do
-      visit "/cm_admin/leave_requests"
+      visit "/catalyst/leave_requests"
 
       expect(page).to have_content(employee_user.full_name)
       expect(page).not_to have_content(other_user.full_name)
@@ -145,7 +145,7 @@ RSpec.describe "Leave Management", type: :system do
     end
 
     it "shows credited, used, and available leave" do
-      visit "/cm_admin/employee_leave_balances"
+      visit "/catalyst/employee_leave_balances"
 
       expect(page).to have_content(applicant.full_name)
       expect(page).to have_content(leave_type.name)
@@ -160,7 +160,7 @@ RSpec.describe "Leave Management", type: :system do
     end
 
     it "lists credits with their status" do
-      visit "/cm_admin/compensatory_leave_credits"
+      visit "/catalyst/compensatory_leave_credits"
 
       expect(page).to have_content("Compensatory Leave Credits")
       expect(page).to have_content(applicant.full_name)
@@ -181,7 +181,7 @@ RSpec.describe "Leave Management", type: :system do
     let!(:holiday) { FactoryBot.create(:holiday, name: "Company Day") }
 
     it "lists holiday dates in the admin" do
-      visit "/cm_admin/holidays"
+      visit "/catalyst/holidays"
 
       expect(page).to have_content("Holidays")
       expect(page).to have_content(holiday.name)

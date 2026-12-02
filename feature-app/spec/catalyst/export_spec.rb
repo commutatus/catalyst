@@ -22,23 +22,23 @@ RSpec.describe "Export Feature", type: :system do
 
   let!(:queued_export) do
     FactoryBot.create(:ct_file_export, :custom_export, associated_model_name: "DemoForm", status: :queued,
-      exported_by: user, url: "/cm_admin/demo_forms", created_at: 1.day.ago)
+      exported_by: user, url: "/catalyst/demo_forms", created_at: 1.day.ago)
   end
   let!(:success_export) do
     FactoryBot.create(:ct_file_export, :success, :custom_export, associated_model_name: "User",
-      exported_by: user, url: "/cm_admin/users", created_at: 2.days.ago)
+      exported_by: user, url: "/catalyst/users", created_at: 2.days.ago)
   end
   let!(:failed_export) do
     FactoryBot.create(:ct_file_export, :failed, :custom_export, associated_model_name: "DemoForm",
-      exported_by: user, url: "/cm_admin/demo_forms", created_at: 3.days.ago)
+      exported_by: user, url: "/catalyst/demo_forms", created_at: 3.days.ago)
   end
   let!(:other_user_export) do
     FactoryBot.create(:ct_file_export, :custom_export, associated_model_name: "DemoForm",
-      exported_by: other_user, url: "/cm_admin/demo_forms", created_at: 4.days.ago)
+      exported_by: other_user, url: "/catalyst/demo_forms", created_at: 4.days.ago)
   end
   let!(:in_progress_export) do
     FactoryBot.create(:ct_file_export, :in_progress, :custom_export, associated_model_name: "DemoForm",
-      exported_by: user, url: "/cm_admin/demo_forms", created_at: 2.hours.ago)
+      exported_by: user, url: "/catalyst/demo_forms", created_at: 2.hours.ago)
   end
 
   before do
@@ -48,26 +48,26 @@ RSpec.describe "Export Feature", type: :system do
   context "Export Modal UI" do
     describe "Export button visibility and permissions" do
       it "displays the Export button when user has permission" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         expect(page).to have_css(".export-container")
         expect(page).to have_button("Export")
       end
 
       it "renders the export modal container in the page" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         expect(page).to have_css("#exportModalIndex", visible: :all)
       end
 
       it "does not display the Export button when user lacks export permission" do
         user.ct_role.ct_permissions.where(action_name: "export", ar_model_name: "DemoForm").destroy_all
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         expect(page).not_to have_css(".export-container")
       end
     end
 
     describe "Modal structure and elements" do
       before do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         find(".export-container button").click
       end
 
@@ -141,7 +141,7 @@ RSpec.describe "Export Feature", type: :system do
 
     describe "Modal interactions" do
       before do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         find(".export-container button", wait: 5).click
       end
 
@@ -207,7 +207,7 @@ RSpec.describe "Export Feature", type: :system do
   context "Export Success Banner" do
     describe "Banner display and navigation" do
       it "displays export success banner with link to Catalyst::FileExport record" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         find(".export-container button").click
 
         within('[data-behaviour="export-modal"]') do
@@ -224,7 +224,7 @@ RSpec.describe "Export Feature", type: :system do
         latest_export = Catalyst::FileExport.where(exported_by: user, associated_model_name: "DemoForm").order(created_at: :desc).first
         click_link "View the File Export record."
 
-        expect(page).to have_current_path("/cm_admin/ct_file_exports/#{latest_export.id}")
+        expect(page).to have_current_path("/catalyst/ct_file_exports/#{latest_export.id}")
         expect(page).to have_content("Export Details")
         expect(page).to have_content("Log Details")
         expect(page).to have_content(latest_export.id)
@@ -235,14 +235,14 @@ RSpec.describe "Export Feature", type: :system do
   context "Catalyst::FileExport Management UI" do
     describe "Catalyst::FileExport index page" do
       it "displays the page title and basic structure" do
-        visit "/cm_admin/ct_file_exports"
+        visit "/catalyst/ct_file_exports"
         expect(page).to have_content("File Exports")
         expect(page).to have_css(search_input_selector)
         expect(page).to have_button("Filters")
       end
 
       it "displays all column headers" do
-        visit "/cm_admin/ct_file_exports"
+        visit "/catalyst/ct_file_exports"
         expect(page).to have_content("ID")
         expect(page).to have_content("MODEL NAME")
         expect(page).to have_content("RECORD ID")
@@ -255,7 +255,7 @@ RSpec.describe "Export Feature", type: :system do
       end
 
       it "displays all file export records and statuses" do
-        visit "/cm_admin/ct_file_exports"
+        visit "/catalyst/ct_file_exports"
         expect(page).to have_content(queued_export.id)
         expect(page).to have_content(success_export.id)
         expect(page).to have_content(failed_export.id)
@@ -268,25 +268,25 @@ RSpec.describe "Export Feature", type: :system do
       end
 
       it "displays the exported by name" do
-        visit "/cm_admin/ct_file_exports"
+        visit "/catalyst/ct_file_exports"
         expect(page).to have_content(user.first_name)
       end
 
       describe "Filtering functionality" do
         it "filters records by search term via URL" do
-          visit "/cm_admin/ct_file_exports?filters[search]=#{queued_export.id}"
+          visit "/catalyst/ct_file_exports?filters[search]=#{queued_export.id}"
           expect(page).to have_content(queued_export.id)
         end
 
         it "filters by associated_model_name via single_select" do
-          visit "/cm_admin/ct_file_exports?filters[single_select][associated_model_name]=User"
+          visit "/catalyst/ct_file_exports?filters[single_select][associated_model_name]=User"
           expect(page).to have_content(success_export.id)
           expect(page).not_to have_content(queued_export.id)
           expect(page).not_to have_content(failed_export.id)
         end
 
         it "filters records by associated_model_name via search" do
-          visit "/cm_admin/ct_file_exports"
+          visit "/catalyst/ct_file_exports"
           search_index_for("DemoForm")
           expect(page).to have_content(queued_export.id)
           expect(page).to have_content(failed_export.id)
@@ -295,7 +295,7 @@ RSpec.describe "Export Feature", type: :system do
         end
 
         it "displays filter chips for active filters" do
-          visit "/cm_admin/ct_file_exports?filters[single_select][associated_model_name]=User"
+          visit "/catalyst/ct_file_exports?filters[single_select][associated_model_name]=User"
           expect(page).to have_css(".filter-chip")
         end
 
@@ -304,14 +304,14 @@ RSpec.describe "Export Feature", type: :system do
           let(:to_date) { Date.today.strftime("%Y-%m-%d") }
 
           it "filters by created_at date range via URL" do
-            visit "/cm_admin/ct_file_exports?filters[date][created_at]=#{from_date}+to+#{to_date}"
+            visit "/catalyst/ct_file_exports?filters[date][created_at]=#{from_date}+to+#{to_date}"
             expect(page).to have_content(queued_export.id)
             expect(page).to have_content(success_export.id)
             expect(page).to have_content(failed_export.id)
           end
 
           it "displays the Exported At filter chip when applied" do
-            visit "/cm_admin/ct_file_exports?filters[date][created_at]=#{from_date}+to+#{to_date}"
+            visit "/catalyst/ct_file_exports?filters[date][created_at]=#{from_date}+to+#{to_date}"
             expect(page).to have_css(".filter-chip")
             expect(page).to have_content("Exported At")
           end
@@ -319,7 +319,7 @@ RSpec.describe "Export Feature", type: :system do
 
         describe "Combined filters" do
           it "applies search and single_select filters together" do
-            visit "/cm_admin/ct_file_exports?filters[search]=#{success_export.id}&filters[single_select][associated_model_name]=User"
+            visit "/catalyst/ct_file_exports?filters[search]=#{success_export.id}&filters[single_select][associated_model_name]=User"
             expect(page).to have_content(success_export.id)
             expect(page).not_to have_content(queued_export.id)
             expect(page).not_to have_content(failed_export.id)
@@ -329,7 +329,7 @@ RSpec.describe "Export Feature", type: :system do
 
       describe "Sorting and policy scope" do
         it "defaults to sorting by created_at descending" do
-          visit "/cm_admin/ct_file_exports"
+          visit "/catalyst/ct_file_exports"
           rows = all("table.index-table tbody tr")
           first_row_id = rows.first.text
           expect(first_row_id).to include(in_progress_export.id.to_s)
@@ -342,7 +342,7 @@ RSpec.describe "Export Feature", type: :system do
             ar_model_name: "Catalyst::FileExport"
           )
           permission.update(scope_name: "only_current_user")
-          visit "/cm_admin/ct_file_exports"
+          visit "/catalyst/ct_file_exports"
           expect(page).to have_content(queued_export.id)
           expect(page).to have_content(success_export.id)
           expect(page).to have_content(failed_export.id)
@@ -351,7 +351,7 @@ RSpec.describe "Export Feature", type: :system do
         end
 
         it "shows all exports when scope is all" do
-          visit "/cm_admin/ct_file_exports"
+          visit "/catalyst/ct_file_exports"
           expect(page).to have_content(queued_export.id)
           expect(page).to have_content(other_user_export.id)
         end
@@ -360,7 +360,7 @@ RSpec.describe "Export Feature", type: :system do
       describe "Empty and edge cases" do
         it "shows zero results message when no exports match" do
           Catalyst::FileExport.destroy_all
-          visit "/cm_admin/ct_file_exports"
+          visit "/catalyst/ct_file_exports"
           expect(page).to have_content("0 file exports found")
         end
       end
@@ -368,14 +368,14 @@ RSpec.describe "Export Feature", type: :system do
 
     describe "Catalyst::FileExport show page" do
       it "displays the basic page structure" do
-        visit "/cm_admin/ct_file_exports/#{queued_export.id}"
+        visit "/catalyst/ct_file_exports/#{queued_export.id}"
         expect(page).to have_content("Export Details")
         expect(page).to have_content("Log Details")
         expect(page).to have_content(queued_export.id)
       end
 
       it "displays export information fields" do
-        visit "/cm_admin/ct_file_exports/#{queued_export.id}"
+        visit "/catalyst/ct_file_exports/#{queued_export.id}"
         expect(page).to have_content("Demo Form")
         expect(page).to have_content("Export")
         expect(page).to have_css(".status-tag", text: "QUEUED")
@@ -384,18 +384,18 @@ RSpec.describe "Export Feature", type: :system do
 
       describe "Status-based field differences" do
         it "displays Exported File always" do
-          visit "/cm_admin/ct_file_exports/#{success_export.id}"
+          visit "/catalyst/ct_file_exports/#{success_export.id}"
           expect(page).to have_content("Exported File")
 
-          visit "/cm_admin/ct_file_exports/#{queued_export.id}"
+          visit "/catalyst/ct_file_exports/#{queued_export.id}"
           expect(page).to have_content("Exported File")
         end
 
         it "displays error message only for failed exports" do
-          visit "/cm_admin/ct_file_exports/#{failed_export.id}"
+          visit "/catalyst/ct_file_exports/#{failed_export.id}"
           expect(page).to have_content("Something went wrong")
 
-          visit "/cm_admin/ct_file_exports/#{success_export.id}"
+          visit "/catalyst/ct_file_exports/#{success_export.id}"
           expect(page).not_to have_content("Something went wrong")
         end
       end
@@ -405,7 +405,7 @@ RSpec.describe "Export Feature", type: :system do
   context "Export Form Submission" do
     describe "Basic export creation" do
       it "creates a Catalyst::FileExport record and shows success flash" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         find(".export-container button").click
 
         within('[data-behaviour="export-modal"]') do
@@ -418,7 +418,7 @@ RSpec.describe "Export Feature", type: :system do
       end
 
       it "increments the Catalyst::FileExport count after submission" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         find(".export-container button").click
 
         within('[data-behaviour="export-modal"]') do
@@ -459,7 +459,7 @@ RSpec.describe "Export Feature", type: :system do
 
     describe "Parameter validation and storage" do
       it "creates Catalyst::FileExport with correct parameters when export is submitted" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         find(".export-container button").click
 
         within('[data-behaviour="export-modal"]') do
@@ -484,7 +484,7 @@ RSpec.describe "Export Feature", type: :system do
       end
 
       it "captures current filters in export parameters" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         search_index_for("test")
         open_export_modal
 
@@ -503,7 +503,7 @@ RSpec.describe "Export Feature", type: :system do
       end
 
       it "stores URL and action_name in export parameters" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         find(".export-container button", wait: 5).click
 
         within('[data-behaviour="export-modal"]') do
@@ -517,7 +517,7 @@ RSpec.describe "Export Feature", type: :system do
         expect(latest_export).not_to be_nil
         expect(latest_export.persisted?).to be true
 
-        expect(latest_export.params["url"]).to eq("/cm_admin/demo_forms") if latest_export.params["url"].present?
+        expect(latest_export.params["url"]).to eq("/catalyst/demo_forms") if latest_export.params["url"].present?
 
         expect(latest_export.params["action_name"]).to eq("index") if latest_export.params["action_name"].present?
       end
@@ -525,7 +525,7 @@ RSpec.describe "Export Feature", type: :system do
 
     describe "Background job processing" do
       it "queues and processes background job for file generation" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         find(".export-container button").click
 
         within('[data-behaviour="export-modal"]') do
@@ -551,7 +551,7 @@ RSpec.describe "Export Feature", type: :system do
       it "handles export failure gracefully" do
         allow(Catalyst::FileExport).to receive(:create!).and_raise(StandardError, "Database error")
 
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         find(".export-container button").click
 
         within('[data-behaviour="export-modal"]') do
@@ -566,7 +566,7 @@ RSpec.describe "Export Feature", type: :system do
       it "does not queue job when Catalyst::FileExport creation fails" do
         allow(Catalyst::FileExport).to receive(:create!).and_raise(StandardError, "Database error")
 
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
         find(".export-container button").click
 
         within('[data-behaviour="export-modal"]') do

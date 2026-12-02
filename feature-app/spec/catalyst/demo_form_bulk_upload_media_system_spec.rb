@@ -77,7 +77,7 @@ RSpec.describe "DemoForm bulk media upload", type: :system do
 
   it "asks for confirmation before leaving the page during an upload" do
     throttle_uploads
-    visit "/cm_admin/demo_forms/new"
+    visit "/catalyst/demo_forms/new"
     fill_progressive_step0_required
     navigate_to_progressive_field("documents")
 
@@ -85,11 +85,11 @@ RSpec.describe "DemoForm bulk media upload", type: :system do
     expect(page).to have_css("form[data-uploading='true']")
 
     dismiss_confirm { find(".ct-sidebar__logo-header a").click }
-    expect(page).to have_current_path("/cm_admin/demo_forms/new")
+    expect(page).to have_current_path("/catalyst/demo_forms/new")
     expect(page).to have_css("form[data-uploading='true']")
 
     accept_confirm { find(".ct-sidebar__logo-header a").click }
-    eventually { expect(page.current_path).not_to eq("/cm_admin/demo_forms/new") }
+    eventually { expect(page.current_path).not_to eq("/catalyst/demo_forms/new") }
   ensure
     restore_network
   end
@@ -103,7 +103,7 @@ RSpec.describe "DemoForm bulk media upload", type: :system do
         content_type: "application/pdf"
       )
 
-      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+      visit "/catalyst/demo_forms/#{demo_form.id}/edit"
       navigate_to_progressive_step(8)
 
       card = find(".grid-table .nested-fields")
@@ -117,7 +117,7 @@ RSpec.describe "DemoForm bulk media upload", type: :system do
   private
 
   def open_bulk_upload_modal
-    visit "/cm_admin/demo_forms"
+    visit "/catalyst/demo_forms"
 
     row = all("tbody tr").find { |table_row| table_row.text.include?("Gallery Form") }
     row.hover

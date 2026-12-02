@@ -18,7 +18,7 @@ RSpec.describe "Catalyst action helpers", type: :request do
       result = catalyst_run(draft_form, :approve)
 
       expect(request.method).to eq("PATCH")
-      expect(request.path).to eq("/cm_admin/demo_forms/#{draft_form.id}/approve")
+      expect(request.path).to eq("/catalyst/demo_forms/#{draft_form.id}/approve")
       expect(result).to succeed
       expect(draft_form.reload).to be_published
     end
@@ -26,7 +26,7 @@ RSpec.describe "Catalyst action helpers", type: :request do
     it "sends the record's show page as the Referer, where the engine redirects back to" do
       catalyst_run(draft_form, :approve)
 
-      expect(response).to redirect_to("/cm_admin/demo_forms/#{draft_form.id}#row-#{draft_form.id}")
+      expect(response).to redirect_to("/catalyst/demo_forms/#{draft_form.id}#row-#{draft_form.id}")
     end
 
     it "nests the params of a form_modal action under the model's param key" do
@@ -41,7 +41,7 @@ RSpec.describe "Catalyst action helpers", type: :request do
       result = catalyst_run(blog_post, :retitle, params: {title: "New title"})
 
       expect(request.method).to eq("POST")
-      expect(request.path).to eq("/cm_admin/blog_posts/#{blog_post.id}/retitle")
+      expect(request.path).to eq("/catalyst/blog_posts/#{blog_post.id}/retitle")
       expect(result).to succeed
       expect(blog_post.reload.title).to eq("New title")
     end
@@ -112,7 +112,7 @@ RSpec.describe "Catalyst action helpers", type: :request do
       result = catalyst_run_bulk(DemoForm, :bulk_status_update, [draft_form, rejected_form], params: {status: "archived"})
 
       expect(request.method).to eq("POST")
-      expect(request.path).to eq("/cm_admin/demo_forms/bulk_status_update")
+      expect(request.path).to eq("/catalyst/demo_forms/bulk_status_update")
       expect(request.request_parameters).to eq(
         "demo_form" => {"status" => "archived"}, "selected_ids" => "#{draft_form.id},#{rejected_form.id}"
       )
