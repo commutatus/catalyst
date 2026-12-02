@@ -9,7 +9,7 @@
           = link_to 'Members', '#', class: 'cm-omni-inbox__members-btn', data: { action: 'click->omni-thread#toggleMembers' }
         - elsif conversation.contact.present? && catalyst.respond_to?(:"ct_show_#{conversation.contact.class.name.underscore}_path")
           = link_to 'Profile', catalyst.send(:"ct_show_#{conversation.contact.class.name.underscore}_path", conversation.contact), data: { turbo_frame: '_top' }, class: 'cm-omni-inbox__profile-btn'
-        - if Current.user.present? && conversation.ct_conversation_reads.exists?(user_id: Current.user.id)
+        - if ::Current.user.present? && conversation.ct_conversation_reads.exists?(user_id: ::Current.user.id)
           = link_to 'Mark unread', catalyst.omni_channel_mark_unread_conversation_path(conversation),
               data: { turbo_method: :post, turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__profile-btn'
 

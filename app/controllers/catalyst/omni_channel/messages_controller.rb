@@ -3,7 +3,7 @@ module Catalyst
     class MessagesController < BaseController
       def create
         conversation = Catalyst::Conversation.find(params[:conversation_id])
-        result = MessageSender.new(user: Current.user, conversation: conversation, attributes: message_params).call
+        result = MessageSender.new(user: ::Current.user, conversation: conversation, attributes: message_params).call
         respond_to do |format|
           format.json { render_send_result(result) }
           format.turbo_stream { render_send_stream(result, conversation: conversation) }

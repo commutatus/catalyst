@@ -11,9 +11,41 @@ Catalyst ships Rails generators that create the migrations, initializers and boi
 
 ## Quick Reference
 
+| Command                                                        | Description                                                                  |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `rails generate catalyst:install`                              | Initial setup - creates migrations, initializer, and mounts the engine       |
+| `rails generate catalyst:install_role`                         | Sets up role-based access control with permissions                           |
+| `rails generate catalyst:install_user_groups`                  | Creates User Groups tables and seeds the Enable User Groups setting          |
+| `rails generate catalyst:add_authentication`                   | Adds Devise authentication if no auth system exists                          |
+| `rails generate catalyst:add_graphql`                          | Installs GraphQL API with types, mutations, and queries                      |
+| `rails generate catalyst:add_scheduler`                        | Creates cron job and job log tables for scheduled tasks                      |
+| `rails generate catalyst:add_comments_with_mentions`           | Adds commenting system with @mentions support                                |
+| `rails generate catalyst:add_ct_support_ticket`                | Sets up support ticket system for customer requests                          |
+| `rails generate catalyst:add_ct_platform_setting`              | Creates platform settings table for app configuration                        |
+| `rails generate catalyst:add_ct_index_preference`              | Adds user-customizable column preferences for lists                          |
+| `rails generate catalyst:add_cron_job_notifications`           | Creates notification system for cron job alerts                              |
+| `rails generate catalyst:add_prompts_with_constants`           | Adds Lexxy rich text templates with category support                         |
+| `rails generate catalyst:add_token_type_to_api_token`          | Migration to add token types to API tokens                                   |
+| `rails generate catalyst:add_name_to_api_token`                | Migration to add a name field to API tokens                                  |
+| `rails generate catalyst:remove_status_from_api_token`         | Drops api_tokens.status; expiry is derived from expires_at                   |
+| `rails generate catalyst:add_unique_index_to_permissions`      | Migration to prevent duplicate permissions                                   |
+| `rails generate catalyst:file_import_improvement`              | Migration to add tracking columns to file imports                            |
+| `rails generate catalyst:file_export_improvement`              | Migration to upgrade file export functionality                               |
+| `rails generate catalyst:add_audit_metadata_to_versions`       | Adds action_type and action_name columns to PaperTrail versions              |
+| `rails generate catalyst:add_otp_requests`                     | Creates otp_requests table for OTP-based authentication                      |
+| `rails generate catalyst:add_email_logs`                       | Creates the ct_email_logs table for recording Catalyst.send_email deliveries |
+| `rails generate catalyst:rename_file_import_and_export_tables` | Rename file_imports and file_exports tables                                  |
+| `rails generate catalyst:add_webhook_events`                   | Creates the ct_webhook_events table for webhook logging                      |
+| `rails generate catalyst:add_webhook_event_recipient`          | Adds recipient link and original_link columns to ct_webhook_events           |
 | `rails generate catalyst:ct_page_view`                         | Creates ct_page_views table for Saved Views (replaces index preferences)     |
 | `rails generate catalyst:add_omni_channel`                     | Creates the omni-channel message store (conversations, messages, attachments, drafts, participants, reads) |
 | `rails generate catalyst:add_bot_conversations`                | Creates the tables for the Catalyst AI (CT Bot) chat feature                 |
+| `rails generate catalyst:add_bot_transcriptions`               | Creates the ct_bot_transcriptions table for Catalyst AI voice input          |
+| `rails generate catalyst:add_ruby_llm_persistence`             | Upgrades an existing Catalyst AI install to RubyLLM persistence tables       |
+| `rails generate catalyst:add_trackable_columns`                | Adds `created_by_id` / `updated_by_id` to models that include `Trackable`    |
+| `rails generate catalyst:ct_cron_improvements`                 | Adds `notification_emails` to `ct_cron_jobs`                                 |
+| `rails generate catalyst:form_draft`                           | Creates the `ct_form_drafts` table used by progressive forms                 |
+| `rails generate catalyst:add_mcp_oauth`                        | Creates the OAuth tables that let MCP clients sign in without a PAT          |
 
 ## Copying All Pending Migrations
 

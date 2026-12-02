@@ -13,7 +13,7 @@ module Catalyst
       private
 
       def authenticate_omni_user!
-        return if Current.user.present?
+        return if ::Current.user.present?
 
         respond_to do |format|
           format.html { redirect_to root_path, alert: "Please sign in to continue." }
@@ -23,7 +23,7 @@ module Catalyst
       end
 
       def set_current_user_permission
-        CmCurrent.user_permissions = Current.user.cm_role.cm_permissions if Current.user&.cm_role.present?
+        Catalyst::Current.user_permissions = ::Current.user.ct_role.ct_permissions if ::Current.user&.ct_role.present?
       end
 
       # "index" gates reads, "show" gates sends, retries, edits and member
@@ -55,7 +55,7 @@ module Catalyst
               locals: thread_locals(conversation)),
             turbo_stream.replace("ct_conversation_rows",
               partial: "catalyst/omni_channel/inbox/conversation_rows",
-              locals: {rows: ConversationList.rows(user: Current.user)})
+              locals: {rows: ConversationList.rows(user: ::Current.user)})
           ]
         elsif conversation
           render turbo_stream: turbo_stream.replace("cm_thread",

@@ -9,7 +9,7 @@ class Catalyst::Message < ApplicationRecord
   belongs_to :conversation, class_name: "Catalyst::Conversation", inverse_of: :ct_messages
   belongs_to :ct_email_log, class_name: "Catalyst::EmailLog", optional: true
   belongs_to :sent_by, class_name: Catalyst.config.user_class.to_s, optional: true, foreign_key: :sent_by_id
-  has_many :ct_message_attachments, foreign_key: :message_id, dependent: :destroy
+  has_many :ct_message_attachments, foreign_key: :message_id, dependent: :destroy, class_name: "Catalyst::MessageAttachment"
 
   validates :channel, :provider, presence: true
   validate :channel_matches_conversation, on: :create

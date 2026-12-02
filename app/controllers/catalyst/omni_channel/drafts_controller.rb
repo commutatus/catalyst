@@ -4,12 +4,12 @@ module Catalyst
       def show
         conversation = params[:conversation_id] ? Catalyst::Conversation.find(params[:conversation_id]) : nil
         channel = params[:channel].presence || conversation&.channel || :email
-        draft = Catalyst::MessageDraft.find_by(user: Current.user, channel: channel, conversation: conversation)
+        draft = Catalyst::MessageDraft.find_by(user: ::Current.user, channel: channel, conversation: conversation)
         render json: {draft: draft&.slice(:subject, :body, :to_identifiers, :cc, :bcc, :attachment_data)}
       end
 
       def upsert
-        draft = Catalyst::MessageDraft.upsert_for!(user: Current.user, channel: params[:channel],
+        draft = Catalyst::MessageDraft.upsert_for!(user: ::Current.user, channel: params[:channel],
           conversation: conversation, attributes: draft_params)
         render json: {id: draft.id}
       rescue ActiveRecord::RecordNotUnique

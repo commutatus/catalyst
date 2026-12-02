@@ -48,7 +48,7 @@ module Catalyst
           Catalyst::Conversation.for_identifier(other_channels, conversation.identifier)
             .where(sender_identifier: conversation.sender_identifier).recent.index_by(&:channel)
         end
-        unread = Catalyst::OmniChannel::ConversationList.unread_counts_for(Current.user,
+        unread = Catalyst::OmniChannel::ConversationList.unread_counts_for(::Current.user,
           siblings.values.compact.map(&:id) + [conversation.id])
         channels.map do |channel|
           sibling = (channel == conversation.channel) ? conversation : siblings[channel]

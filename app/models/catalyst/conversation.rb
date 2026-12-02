@@ -2,15 +2,15 @@ require "digest"
 
 class Catalyst::Conversation < ApplicationRecord
   self.table_name = "ct_conversations"
-  include Catalyst::InboxRegistration
+  include Catalyst::Admin::InboxRegistration
 
   enum :channel, {email: 0, whatsapp: 1, sms: 2}
   enum :status, {open: 0, closed: 1, archived: 2}
 
-  has_many :ct_messages, foreign_key: :conversation_id, dependent: :destroy
-  has_many :ct_message_drafts, foreign_key: :conversation_id, dependent: :destroy
-  has_many :ct_conversation_participants, foreign_key: :conversation_id, dependent: :destroy
-  has_many :ct_conversation_reads, foreign_key: :conversation_id, dependent: :destroy
+  has_many :ct_messages, foreign_key: :conversation_id, dependent: :destroy, class_name: "Catalyst::Message"
+  has_many :ct_message_drafts, foreign_key: :conversation_id, dependent: :destroy, class_name: "Catalyst::MessageDraft"
+  has_many :ct_conversation_participants, foreign_key: :conversation_id, dependent: :destroy, class_name: "Catalyst::ConversationParticipant"
+  has_many :ct_conversation_reads, foreign_key: :conversation_id, dependent: :destroy, class_name: "Catalyst::ConversationRead"
   belongs_to :contact, polymorphic: true, optional: true
 
   validates :identifier, presence: true

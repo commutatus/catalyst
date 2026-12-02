@@ -2,28 +2,28 @@ module Catalyst
   module OmniChannel
     class ConversationsController < BaseController
       def index
-        rows = ConversationList.rows(channel: params[:channel].presence, q: params[:q].presence, user: Current.user)
+        rows = ConversationList.rows(channel: params[:channel].presence, q: params[:q].presence, user: ::Current.user)
         render partial: "catalyst/omni_channel/inbox/conversation_list", locals: {rows: rows}
       end
 
       def show
         conversation = Catalyst::Conversation.find(params[:id])
-        conversation.mark_read_for!(Current.user)
+        conversation.mark_read_for!(::Current.user)
         channel = params[:channel] || conversation.channel
-        draft = Catalyst::MessageDraft.find_by(user: Current.user, channel: channel, conversation: conversation)
+        draft = Catalyst::MessageDraft.find_by(user: ::Current.user, channel: channel, conversation: conversation)
         render partial: "catalyst/omni_channel/inbox/thread",
           locals: thread_locals(conversation, draft: draft, channel: channel)
       end
 
       def mark_unread
         conversation = Catalyst::Conversation.find(params[:id])
-        conversation.ct_conversation_reads.where(user_id: Current.user.id).destroy_all
+        conversation.ct_conversation_reads.where(user_id: ::Current.user.id).destroy_all
         Broadcasts.list_updated
         render partial: "catalyst/omni_channel/inbox/thread", locals: thread_locals(conversation)
       end
 
       def create
-        result = MessageSender.new(user: Current.user, attributes: message_params).call
+        result = MessageSender.new(user: ::Current.user, attributes: message_params).call
         respond_to do |format|
           format.json { render_send_result(result) }
           format.turbo_stream { render_send_stream(result) }
