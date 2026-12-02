@@ -77,12 +77,23 @@ RSpec.describe Catalyst::TableColumn do
   describe "#to_h" do
     it "round-trips a column through plain data, dropping procs" do
       source = Catalyst::Models::Column.new("status", field_type: :badge, header: "State",
-        badge_class: {live: "ct-badge-green"}, display_if: ->(_user) { true })
+        badge_class: {live: "ct-badge-green"}, ct_css_class: "status-col", display_if: ->(_user) { true })
       data = described_class.wrap(source).to_h
 
-      expect(data).to include(field: "status", header: "State", field_type: :badge, badge_class: {live: "ct-badge-green"})
+      expect(data).to include(field: "status", header: "State", field_type: :badge,
+        badge_class: {live: "ct-badge-green"}, ct_css_class: "status-col")
       expect(data.values).to all(satisfy { |value| !value.is_a?(Proc) })
-      expect(described_class.wrap(data)).to have_attributes(name: "status", label: "State", field_type: "badge")
+      expect(described_class.wrap(data)).to have_attributes(
+        name: "status", label: "State", field_type: "badge", css_class: "status-col"
+      )
+    end
+
+    it "round-trips hidden and html_attrs" do
+      column = described_class.new(name: "secret", hidden: true, html_attrs: {data: {foo: "bar"}})
+      restored = described_class.wrap(column.to_h)
+
+      expect(restored.hidden?).to be(true)
+      expect(restored.html_attrs).to eq(data: {foo: "bar"})
     end
   end
 end

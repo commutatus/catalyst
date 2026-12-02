@@ -65,8 +65,10 @@ module Catalyst
         field_type: hash[:field_type],
         source: hash,
         renderable: Catalyst::Models::Column.new(name, hash.slice(*HASH_RENDERABLE_ATTRIBUTES)),
+        hidden: hash[:hidden],
         no_wrap: hash[:no_wrap],
         css_class: hash[:ct_css_class],
+        html_attrs: hash[:html_attrs],
         display_if: hash[:display_if],
         **overrides
       )
@@ -111,11 +113,13 @@ module Catalyst
     end
 
     # Plain data for a signed payload (table_select's remote rows); rebuilt with
-    # .from_hash. Procs (display_if, a lambda link_text) can't be signed and are dropped.
+    # .from_hash. Procs (display_if, a lambda link_text) can't be signed and are dropped,
+    # so callers must filter display_if columns with visible_to? before signing.
     def to_h
       renderable_attrs = HASH_RENDERABLE_ATTRIBUTES.index_with { |key| renderable.try(key) }
-      {field: name, header: label, no_wrap: @no_wrap}.merge(renderable_attrs, field_type: @field_type)
-        .reject { |_key, value| value.nil? || value.is_a?(Proc) }
+      {field: name, header: label, hidden: hidden?, no_wrap: @no_wrap, ct_css_class: @css_class, html_attrs: @html_attrs}
+        .merge(renderable_attrs, field_type: @field_type)
+        .reject { |_key, value| value.nil? || value.is_a?(Proc) || value == {} }
     end
 
     def hidden?

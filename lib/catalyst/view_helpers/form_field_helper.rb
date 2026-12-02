@@ -448,7 +448,9 @@ module Catalyst
       # table; dependent fields map to their input names for reloading on change.
       # Without a block the endpoint uses the config model's index columns itself.
       def table_select_remote_attrs(config, form_obj, block_columns, options)
-        columns = block_columns.map { |column| Catalyst::TableColumn.wrap(column).to_h }
+        columns = block_columns.map { |column| Catalyst::TableColumn.wrap(column) }
+          .select { |column| column.visible_to?(::Current.user) }
+          .map(&:to_h)
         signed = config.with_object(form_obj.object).for_table(columns:, **options)
         {
           fetch_url: catalyst.fetch_options_path(config: signed.signed_payload),
