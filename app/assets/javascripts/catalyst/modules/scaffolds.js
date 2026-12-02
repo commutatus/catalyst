@@ -390,12 +390,13 @@ document.addEventListener("turbo:load", () => {
 document.addEventListener("turbo:load", () => {
   $(document).on(
     "click",
-    "[data-behaviour='kanban-view'], [data-behaviour='card-view']",
+    "[data-behaviour='kanban-view'], [data-behaviour='card-view'], [data-behaviour='calendar-view']",
     function () {
       const url = new URL(window.location.href);
       const view_type = $(this).data("behaviour").split("-")[0];
       url.searchParams.delete("view_type");
-      if (view_type === "kanban") url.searchParams.delete("page");
+      if (view_type === "kanban" || view_type === "calendar")
+        url.searchParams.delete("page");
       url.searchParams.set("view_type", view_type);
       markViewChanged();
       window.location.replace(url.toString());

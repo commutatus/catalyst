@@ -10,6 +10,7 @@ module Catalyst
     include Catalyst::RouteHelper
     include ActionDropdownHelper
     include AdvancedFilterHelper
+    include CalendarHelper
     include CtEmailLogHelper
     include CtWebhookEventHelper
     include FieldDisplayHelper

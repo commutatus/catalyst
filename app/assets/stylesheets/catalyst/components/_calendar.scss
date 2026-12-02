@@ -1,0 +1,176 @@
+.ct-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &__header {
+    align-items: center;
+    display: flex;
+    gap: 16px;
+  }
+
+  &__nav {
+    align-items: center;
+    display: flex;
+    gap: 4px;
+  }
+
+  &__jump {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  &__jump-month {
+    width: 160px;
+  }
+
+  &__jump-year {
+    width: 110px;
+  }
+
+  &__grid {
+    border: 1px solid $grey-lighter-clr;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  &__weekdays,
+  &__week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  &__weekday {
+    background: $grey-lightest-clr;
+    border-bottom: 1px solid $grey-lighter-clr;
+    color: $ink-lighter-clr;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px;
+    text-transform: uppercase;
+  }
+
+  &__day {
+    border-bottom: 1px solid $grey-lighter-clr;
+    border-right: 1px solid $grey-lighter-clr;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 112px;
+    min-width: 0;
+    padding: 6px;
+
+    &:nth-child(7n) {
+      border-right: 0;
+    }
+
+    &--outside {
+      background: $grey-lightest-clr;
+
+      .ct-calendar__date {
+        color: $ink-lightest-clr;
+      }
+    }
+
+    &--today .ct-calendar__date {
+      background: $brand-color;
+      border-radius: 50%;
+      color: $white;
+    }
+  }
+
+  &__week:last-child &__day {
+    border-bottom: 0;
+  }
+
+  &__date {
+    align-items: center;
+    color: $ink-light-clr;
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 600;
+    height: 24px;
+    justify-content: center;
+    width: 24px;
+  }
+
+  &__event {
+    display: block;
+    font-size: 12px;
+    max-width: 100%;
+    overflow: hidden;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:hover {
+      filter: brightness(0.95);
+    }
+  }
+
+  &__more {
+    color: $ink-lighter-clr;
+    font-size: 12px;
+    text-decoration: none;
+
+    &:hover {
+      color: $brand-color;
+      text-decoration: underline;
+    }
+  }
+
+  &__agenda {
+    display: none;
+  }
+
+  &__agenda-day {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 0;
+
+    & + & {
+      border-top: 1px solid $grey-lighter-clr;
+    }
+  }
+
+  &__agenda-date {
+    color: $ink-light-clr;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  &__empty {
+    color: $ink-lighter-clr;
+  }
+
+  @media (width < 768px) {
+    &__grid {
+      display: none;
+    }
+
+    &__agenda {
+      display: block;
+    }
+  }
+}
+
+// Shown above the table when a calendar day's "+N more" opens it.
+.ct-calendar-day-notice {
+  align-items: center;
+  margin-bottom: 16px;
+
+  .alert-banner-content {
+    flex: 1;
+  }
+
+  &__body {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+  }
+}

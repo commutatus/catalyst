@@ -30,6 +30,9 @@ module Catalyst
           filter :currently_on_leave, :single_select, helper_method: :ct_boolean_filter_options,
             filter_with: :currently_on_leave
 
+          calendar_view :start_date, end_field: :end_date, title: :user_full_name,
+            color_by: :status, badge_class: STATUS_TAG_CLASS
+
           custom_action name: "cancel", route_type: "member", verb: "patch", path: ":id/cancel",
             icon_name: "fa-solid fa-xmark", display_type: :modal,
             modal_configuration: {title: "Cancel Leave Request",

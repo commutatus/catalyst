@@ -9,7 +9,7 @@ module Catalyst
       # @param page_title [String] the title of page
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
-      # @param view_type [Symbol] view type of page +:table+, +:card+ or +:kanban+
+      # @param view_type [Symbol] view type of page +:table+, +:card+, +:kanban+ or +:calendar+
       # @example Index page
       #  index do
       #    page_title 'Post'
@@ -231,6 +231,23 @@ module Catalyst
         @current_action.kanban_attr[:column_name] = column_name
         @current_action.kanban_attr[:exclude] = exclude
         @current_action.kanban_attr[:only] = only
+      end
+
+      # Add a month calendar view to the index page, placing each record on its date.
+      #
+      # @param date_field [Symbol] the date or datetime column a record starts on
+      # @param end_field [Symbol] the column a record ends on, so it shows on every day in between
+      # @param title [Symbol] the method that labels a record on the calendar (defaults to +id+)
+      # @param color_by [Symbol] the enum column whose value picks the record's colour
+      # @param badge_class [Hash] the CSS class per +color_by+ value, example: { approved: 'ct-badge-green' }
+      # @example Leave requests on a calendar
+      #   calendar_view :start_date, end_field: :end_date, title: :user_full_name,
+      #     color_by: :status, badge_class: { approved: 'ct-badge-green', pending: 'ct-badge-yellow' }
+      def calendar_view(date_field, end_field: nil, title: nil, color_by: nil, badge_class: {})
+        return unless @current_action
+
+        @current_action.calendar_attr.merge!(date_field:, end_field:, title:, color_by:,
+          badge_class: badge_class.with_indifferent_access)
       end
 
       # Set scopes for current action
