@@ -7,8 +7,6 @@ class Catalyst::OtpRequest < ApplicationRecord
   enum :status, {created: 0, verified: 1, resent: 2, time_out: 3, cancelled: 4}
   enum :delivery_channel, {email: 0, phone: 1}
 
-  include Catalyst::Customisation::OtpRequest
-
   after_create :deliver_otp
 
   validate :validate_otp_sent_recently, on: :create
@@ -124,4 +122,6 @@ class Catalyst::OtpRequest < ApplicationRecord
 
     errors.add(:base, "You've reached the resend limit. Please wait 30 seconds before trying again.")
   end
+
+  include Catalyst::Customisation::OtpRequest
 end

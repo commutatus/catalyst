@@ -26,7 +26,6 @@ class Catalyst::EmailLog < ApplicationRecord
   }.freeze
 
   include Catalyst::Admin::EmailLog
-  include Catalyst::Customisation::EmailLog
 
   serialize :to, coder: JSON
   serialize :cc, coder: JSON
@@ -225,4 +224,6 @@ class Catalyst::EmailLog < ApplicationRecord
        failed_at: nil}
     end
   end
+
+  include Catalyst::Customisation::EmailLog
 end

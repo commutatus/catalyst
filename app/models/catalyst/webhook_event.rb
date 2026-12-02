@@ -5,7 +5,6 @@ class Catalyst::WebhookEvent < ApplicationRecord
   enum :ct_service, {postmark: 0}
 
   include Catalyst::Admin::WebhookEvent
-  include Catalyst::Customisation::WebhookEvent
 
   has_one_attached :raw_payload
 
@@ -98,9 +97,36 @@ class Catalyst::WebhookEvent < ApplicationRecord
     ct_service.blank? && host_service.blank?
   end
 
+  def process!
+    return if log_only?
+
+    perform_processing
+    update!(status: :processed, processed_at: Time.current, error_message: processing_note)
+  rescue => e
+    update!(status: :failed, error_message: e.message, processed_at: Time.current)
+  end
+
+  def perform_processing
+    perform_ct_processing
+    perform_host_processing
+  end
+
+  def perform_ct_processing
+    return unless ct_service.present?
+    return unless respond_to?(:"process_#{ct_service}_event")
+
+    public_send(:"process_#{ct_service}_event")
+  end
+
+  def process_postmark_event
+    PostmarkWebhookService.process(payload)
+  end
+
   private
 
   def assign_uuid
     self.uuid ||= SecureRandom.uuid
   end
+
+  include Catalyst::Customisation::WebhookEvent
 end

@@ -24,22 +24,6 @@ Install the gem
 
     $ rails g catalyst:install
 
-## Customisation
-
-Override Catalyst model behavior from your app with `Catalyst::Customisation::` concerns instead of monkey-patching gem models — for example, run your own logic when an OTP is verified:
-
-```ruby
-Rails.application.config.to_prepare do
-  Catalyst::Customisation::OtpRequest.class_eval do
-    def after_verified
-      user&.mark_channel_verified(delivery_channel)
-    end
-  end
-end
-```
-
-See [Model Customisation](https://docs.catalyst.commutatus.com/docs/customization/model-customization) for all available hooks.
-
 ## Documentation
 
 You can find more detailed documentation [here](https://docs.catalyst.commutatus.com/)

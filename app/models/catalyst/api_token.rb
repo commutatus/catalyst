@@ -7,7 +7,7 @@ class Catalyst::ApiToken < ApplicationRecord
 
   include Catalyst::Admin::ApiToken
 
-  belongs_to :user
+  belongs_to :user, class_name: Catalyst.config.user_class.to_s
 
   scope :user_only, -> { where(user_id: Current.user&.id) }
   scope :live, -> { where(expires_at: [nil, Time.current..]) }

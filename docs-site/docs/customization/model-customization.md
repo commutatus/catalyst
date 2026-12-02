@@ -8,16 +8,16 @@ doc_type: guide
 
 # Model Customisation
 
-Catalyst models ship per-model customisation concerns under `Catalyst::Customisation::`. Each concern holds empty overridable hook methods that the gem calls at meaningful lifecycle points, so host apps extend behavior from an initializer instead of monkey-patching gem models.
+Catalyst models ship per-model customisation concerns under `Catalyst::Customisation::`. Each concern defines the model's overridable hooks as no-op defaults, and the gem's fixed behavior lives in the model itself. Override a hook by adding a file at the same path in your app — your file replaces the gem's default.
 
 ## Quick example
 
 Mark the sign-in channel as verified when an OTP is verified:
 
 ```ruby
-# config/initializers/catalyst.rb
-Rails.application.config.to_prepare do
-  Catalyst::Customisation::OtpRequest.class_eval do
+# app/models/concerns/catalyst/customisation/otp_request.rb (in your app)
+module Catalyst
+  module Customisation::OtpRequest
     def after_verified
       user&.mark_channel_verified(delivery_channel)
     end
@@ -25,7 +25,7 @@ Rails.application.config.to_prepare do
 end
 ```
 
-The hook runs on the verified `Catalyst::OtpRequest` record, so `user`, `email` and `delivery_channel` are available on `self`.
+Your file replaces the gem's default wholesale, so start from the default's structure and keep every hook defined — the gem's model calls each hook directly. The hook runs on the verified `Catalyst::OtpRequest` record, so `user`, `email` and `delivery_channel` are available on `self`.
 
 ## Available hooks
 
@@ -47,8 +47,9 @@ The quick example above is the full recipe: override `after_verified` and call y
 ### React to bounced emails
 
 ```ruby
-Rails.application.config.to_prepare do
-  Catalyst::Customisation::EmailLog.class_eval do
+# app/models/concerns/catalyst/customisation/email_log.rb (in your app)
+module Catalyst
+  module Customisation::EmailLog
     def after_recipient_status_update(email:, new_status:)
       return unless %w[hard_bounce undeliverable failed].include?(new_status)
 
@@ -64,8 +65,9 @@ The hook fires once per recipient whose status actually transitions — rejected
 ### Add app-specific webhook processing
 
 ```ruby
-Rails.application.config.to_prepare do
-  Catalyst::Customisation::WebhookEvent.class_eval do
+# app/models/concerns/catalyst/customisation/webhook_event.rb (in your app)
+module Catalyst
+  module Customisation::WebhookEvent
     def perform_host_processing
       MyStripeSync.new.process(payload)
     end
@@ -74,10 +76,6 @@ end
 ```
 
 See [Webhooks](../features/webhooks.md) for the full processing flow.
-
-## Legacy names
-
-`Catalyst::WebhookEventHandler` and `Catalyst::CommentNotifiable` remain as aliases of `Catalyst::Customisation::WebhookEvent` and `Catalyst::Customisation::Comment`. Prefer the new names in new code.
 
 ## Related
 

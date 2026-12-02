@@ -247,12 +247,11 @@ The lambda receives the raw `identifier` string from the login form (which accep
 
 ### Run custom logic after OTP verification
 
-Override the `after_verified` hook to react when an OTP request is verified, e.g. mark the sign-in channel as verified on the user:
+Add `app/models/concerns/catalyst/customisation/otp_request.rb` to your app — it replaces the gem's default concern, which only defines no-op hooks — and override the `after_verified` hook to react when an OTP request is verified, e.g. mark the sign-in channel as verified on the user:
 
 ```ruby
-# config/initializers/catalyst.rb
-Rails.application.config.to_prepare do
-  Catalyst::Customisation::OtpRequest.class_eval do
+module Catalyst
+  module Customisation::OtpRequest
     def after_verified
       user&.mark_channel_verified(delivery_channel)
     end

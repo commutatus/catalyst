@@ -7,6 +7,4 @@ module Catalyst
       end
     end
   end
-
-  CommentNotifiable = Customisation::Comment
 end
