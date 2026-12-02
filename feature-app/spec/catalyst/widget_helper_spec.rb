@@ -39,6 +39,28 @@ RSpec.describe Catalyst::ViewHelpers::WidgetHelper do
     end
   end
 
+  describe "#dashboard_widget_id" do
+    let(:widget) { double(field_name: "recent_activity") }
+    let(:widgets) { [double(field_name: "total_users"), widget] }
+
+    before { allow(helper).to receive(:dashboard_widgets).and_return(widgets) }
+
+    it "does not change when unrelated widgets shift the widget's index" do
+      id = helper.dashboard_widget_id(widget)
+
+      widgets.unshift(double(field_name: "extra_widget"))
+
+      expect(helper.dashboard_widget_id(widget)).to eq(id)
+    end
+
+    it "keeps same-named widgets distinct" do
+      duplicate = double(field_name: "recent_activity")
+      widgets.push(duplicate)
+
+      expect(helper.dashboard_widget_id(duplicate)).not_to eq(helper.dashboard_widget_id(widget))
+    end
+  end
+
   describe "#scoped_sort_params" do
     it "permits only configured sort columns and their supported keys" do
       helper.params = ActionController::Parameters.new(
