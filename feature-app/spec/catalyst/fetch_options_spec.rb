@@ -94,49 +94,60 @@ RSpec.describe "Fetch options", type: :request do
       expect(response.parsed_body.size).to eq(10)
     end
 
-    describe "table row response" do
+    describe "table_select response" do
+      let(:table) do
+        {input_name: "demo_form[user_ids]", value_method: "id",
+         columns: [{field: "first_name", header: "First name"}, {field: "email", header: "Email"}]}
+      end
       let(:config) do
-        Catalyst::Models::FetchConfig.new(model: "FetchUser", scope_name: :catalyst_search,
-          table_columns: %w[first_name email])
+        Catalyst::Models::FetchConfig.new(model: "FetchUser", scope_name: :catalyst_search).for_table(**table)
+      end
+      let(:headers) { {"Turbo-Frame" => "demo_form_user_ids_table_select"} }
+
+      def fetch(**params)
+        get "/catalyst/fetch_options", params: {config: config.signed_payload, **params}, headers: headers
+        Capybara.string(response.body)
       end
 
-      it "returns cell values for the signed columns plus the pagination bar" do
+      it "renders a page of rows inside the requesting frame with the signed columns and row inputs" do
         alice = FactoryBot.create(:admin_user, first_name: "Alice", email: "alice@example.com")
+
+        html = fetch(search: "alice")
+
+        frame = html.find("turbo-frame#demo_form_user_ids_table_select")
+        expect(frame).to have_css("thead th", text: "First name")
+        expect(frame).to have_css("tr.body-row", count: 1, text: "alice@example.com")
+        expect(frame).to have_css("tbody input[type='checkbox'][name='demo_form[user_ids][]'][value='#{alice.id}']")
+      end
+
+      it "renders the embedded pagination bar, paging by the requested per_page" do
         FetchUser.insert_all(11.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
 
-        get "/catalyst/fetch_options", params: {config: config.signed_payload, search: "bulk", per_page: 10}
+        html = fetch(search: "bulk", per_page: 10)
 
-        expect(response.parsed_body["rows"].size).to eq(10)
-        expect(response.parsed_body["pagination"]).to include("pagination-bar", "page=2")
-
-        get "/catalyst/fetch_options", params: {config: config.signed_payload, search: "alice"}
-
-        expect(response.parsed_body["rows"]).to eq(
-          [{"value" => alice.id, "cells" => ["Alice", "alice@example.com"]}]
-        )
+        expect(html).to have_css("tr.body-row", count: 10)
+        expect(html).to have_css("nav.pagination-actions a[href*='page=2'][data-turbo-frame='demo_form_user_ids_table_select']")
+        expect(html).to have_no_css("[data-controller='index-preference'], [data-turbo-action='advance']")
+        expect(html).to have_css("a.menu-item[href*='per_page=50'][data-turbo-frame='demo_form_user_ids_table_select']",
+          visible: :all)
       end
 
       it "paginates by the host app's DEFAULT_PER_PAGE when no per_page is given" do
         FetchUser.insert_all(25.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
 
-        get "/catalyst/fetch_options", params: {config: config.signed_payload, search: "bulk"}
-
-        expect(response.parsed_body["rows"].size).to eq(20)
-        expect(response.parsed_body["pagination"]).to include("page=2")
+        expect(fetch(search: "bulk")).to have_css("tr.body-row", count: 20)
       end
 
-      it "applies search and dependent params like the pairs response" do
+      it "applies dependent params like the pairs response" do
         role = FactoryBot.create(:ct_role, :with_full_permissions)
-        matching = FactoryBot.create(:admin_user, first_name: "Alice", ct_role: role)
-        FactoryBot.create(:admin_user, first_name: "Alice")
+        FactoryBot.create(:admin_user, first_name: "Alice", email: "match@example.com", ct_role: role)
+        FactoryBot.create(:admin_user, first_name: "Alice", email: "other@example.com")
         config = Catalyst::Models::FetchConfig.new(model: "FetchUser", scope_name: :catalyst_search,
-          dependent_fields: [:ct_role_id], table_columns: %w[first_name])
+          dependent_fields: [:ct_role_id]).for_table(**table)
 
-        get "/catalyst/fetch_options", params: {config: config.signed_payload, ct_role_id: role.id}
+        get "/catalyst/fetch_options", params: {config: config.signed_payload, ct_role_id: role.id}, headers: headers
 
-        expect(response.parsed_body["rows"]).to eq(
-          [{"value" => matching.id, "cells" => ["Alice"]}]
-        )
+        expect(Capybara.string(response.body)).to have_css("tr.body-row", count: 1, text: "match@example.com")
       end
     end
 

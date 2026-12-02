@@ -73,4 +73,16 @@ RSpec.describe Catalyst::TableColumn do
     expect(described_class.new(name: "title", label: "Title").header_text).to eq("Title")
     expect(described_class.new(name: "title").header_text).to eq("")
   end
+
+  describe "#to_h" do
+    it "round-trips a column through plain data, dropping procs" do
+      source = Catalyst::Models::Column.new("status", field_type: :badge, header: "State",
+        badge_class: {live: "ct-badge-green"}, display_if: ->(_user) { true })
+      data = described_class.wrap(source).to_h
+
+      expect(data).to include(field: "status", header: "State", field_type: :badge, badge_class: {live: "ct-badge-green"})
+      expect(data.values).to all(satisfy { |value| !value.is_a?(Proc) })
+      expect(described_class.wrap(data)).to have_attributes(name: "status", label: "State", field_type: "badge")
+    end
+  end
 end

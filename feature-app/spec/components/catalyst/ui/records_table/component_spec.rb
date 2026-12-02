@@ -149,7 +149,7 @@ RSpec.describe Catalyst::UI::RecordsTable::Component do
     it "renders the same table with a checkbox per row that submits the row value" do
       render_inline(described_class.new(**options))
 
-      expect(page).to have_css(".records-table-field[data-controller='table-select'] .table-wrapper table.index-table[data-bulk-actions='present']")
+      expect(page).to have_css(".table-wrapper table.index-table[data-bulk-actions='present']")
       expect(page).to have_css("tr.body-row#row-2 td.check-box-space input.check[type='checkbox'][name='order[post_ids][]'][value='2']")
       expect(page).to have_css("tr.body-row[data-action='click->table-select#toggle']", count: 2)
     end
@@ -168,11 +168,10 @@ RSpec.describe Catalyst::UI::RecordsTable::Component do
       expect(page).to have_no_css("input[value='1'][checked]")
     end
 
-    it "adds a select-all checkbox and a blank value so clearing the selection submits" do
+    it "adds a select-all checkbox" do
       render_inline(described_class.new(**options))
 
       expect(page).to have_css("thead th.check-box-space input[type='checkbox'][data-table-select-target='all']")
-      expect(page).to have_css("input[type='hidden'][name='order[post_ids][]'][value='']", visible: :hidden)
     end
 
     it "submits the value_method of each record" do

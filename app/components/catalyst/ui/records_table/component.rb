@@ -21,8 +21,9 @@ module Catalyst
     # bulk_action_bar: lambda -> html for the hidden bulk-action bar (bulk_action_items)
     # pagination:     Catalyst::UI::Pagination::Component rendered under the table; nil renders none
     #
-    # As a form input the selection column submits with the form instead of driving
-    # bulk actions, and clicking a row selects it (table-select Stimulus controller):
+    # As a form input (UI::TableSelect) the selection column submits with the form
+    # instead of driving bulk actions, and clicking a row selects it (table-select
+    # Stimulus controller):
     #
     # input_name:     input name without the trailing [] ("order[product_ids]");
     #                 giving one turns the table into a form input
@@ -35,8 +36,7 @@ module Catalyst
         def initialize(columns:, records:, viewer: nil, selectable: false, bulk_actions: false, hidden_columns: [],
           actions_model: nil, record_link: nil, link_text: nil, empty_message: nil,
           info_count: nil, bulk_action_bar: nil, pagination: nil,
-          input_name: nil, selected: [], value_method: :id, disabled: false, input_html: {},
-          fetch_url: nil, dependent_fields: {})
+          input_name: nil, selected: [], value_method: :id, disabled: false, input_html: {})
           @columns = columns || []
           @records = records || []
           @viewer = viewer
@@ -51,43 +51,14 @@ module Catalyst
           @bulk_action_bar = bulk_action_bar
           @pagination = pagination
           @input_name = input_name
-          @selected = Array(selected).map(&:to_s)
+          @selected = Array(selected).map(&:to_s).compact_blank
           @value_method = value_method
           @disabled = disabled
           @input_html = (input_html || {}).to_h
-          @fetch_url = fetch_url
-          @dependent_fields = dependent_fields || {}
-        end
-
-        # Remote row fetching (table_select with a fetch_config): the table ships
-        # empty and the table-select Stimulus controller fills it from the
-        # signed fetch_options URL.
-        def remote?
-          @fetch_url.present?
         end
 
         def form_input?
           @input_name.present?
-        end
-
-        def field_attrs
-          attrs = {"data-controller" => "table-select"}
-          return attrs unless remote?
-
-          attrs.merge(
-            "data-table-select-fetch-url-value" => @fetch_url,
-            "data-table-select-dependent-fields-value" => @dependent_fields.to_json,
-            "data-table-select-input-name-value" => input_name,
-            "data-table-select-input-attrs-value" => remote_input_attrs.to_json
-          )
-        end
-
-        # The extra attrs (ct_id, ct_required, custom data/classes) that generated
-        # remote row inputs must carry — the same extras row_input_attrs applies.
-        def remote_input_attrs
-          extra = @input_html.except(:class, "class", :data, "data")
-          (@input_html[:data] || @input_html["data"] || {}).each { |key, data| extra["data-#{key.to_s.dasherize}"] = data }
-          extra.merge(disabled: @disabled)
         end
 
         # The selection column drives bulk actions and export on index pages.

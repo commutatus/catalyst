@@ -113,9 +113,10 @@ Every record is rendered, so keep the collection small. MCP tools see the record
 `label`/`value` options, labelled by the first column.
 
 A `fetch_config` — the same config selects and filters use — fetches the records remotely
-from a model scope instead of a collection. The table ships empty and loads rows through the
-signed `fetch_options` endpoint with a search box, `dependent_fields` and "load more" paging;
-selections survive page changes:
+from a model scope instead of a collection. The table loads into a Turbo Frame from the
+signed `fetch_options` endpoint and looks like the index table: the same search box above it,
+the same pagination bar (with the per-page menu) below it. It reloads when you search or a
+`dependent_fields` input changes, and rows picked on other pages stay selected:
 
 ```ruby
 form_field :tag_ids, input_type: :table_select,
@@ -123,7 +124,10 @@ form_field :tag_ids, input_type: :table_select,
 ```
 
 Columns and `value_method` default from the configured model's index fields; the scope must
-accept a `search:` keyword argument, plus one keyword per `dependent_fields` entry.
+accept a `search:` keyword argument, plus one keyword per `dependent_fields` entry. Columns
+from a block are signed into the endpoint URL, so only their plain options carry over
+(`header`, `field_type`, `badge_class`, `format`, `prefix`, `suffix`, `precision`); lambdas
+such as `display_if` are dropped.
 
 ### Radio buttons and checkboxes
 

@@ -4,7 +4,7 @@ module Catalyst
       PURPOSE = :catalyst_fetch_config
       RESULTS_LIMIT = 10
 
-      attr_reader :model, :scope_name, :dependent_fields, :title_method, :value_method, :override_search, :table_columns
+      attr_reader :model, :scope_name, :dependent_fields, :title_method, :value_method, :override_search, :table
 
       def initialize(config)
         config = config.symbolize_keys
@@ -16,7 +16,7 @@ module Catalyst
         @override_search = ActiveModel::Type::Boolean.new.cast(config[:override_search]) || false
         @object_class = config[:object_class].presence
         @object_id = config[:object_id].presence
-        @table_columns = Array(config[:table_columns]).map(&:to_s)
+        @table = config[:table]&.to_h&.deep_symbolize_keys
       end
 
       def self.from_signed(token)
@@ -38,7 +38,7 @@ module Catalyst
       def to_h
         {
           model:, scope_name:, dependent_fields:, title_method:, value_method:, override_search:,
-          object_class: @object_class, object_id: @object_id, table_columns:
+          object_class: @object_class, object_id: @object_id, table:
         }.compact
       end
 
@@ -46,17 +46,11 @@ module Catalyst
         self.class.new(to_h.merge(object_class: record.class.name, object_id: record.id))
       end
 
-      # The columns a table_select shows for each fetched row, so the endpoint can
-      # return cells instead of just label/value pairs.
-      def with_columns(names)
-        self.class.new(to_h.merge(table_columns: Array(names)))
-      end
-
-      # Page size for table-mode fetches follows the host app's per-page setting
-      # (DEFAULT_PER_PAGE in config/initializers/constants.rb), falling back to
-      # RESULTS_LIMIT outside a catalyst app.
-      def self.default_table_per_page
-        defined?(::DEFAULT_PER_PAGE) ? ::DEFAULT_PER_PAGE : RESULTS_LIMIT
+      # A table_select's columns and row-input settings (input_name, value_method,
+      # disabled, input_html), so the endpoint renders its rows with the same
+      # RecordsTable component as the form.
+      def for_table(**table)
+        self.class.new(to_h.merge(table:))
       end
 
       def fetch_results(search:, params:, page: 1, items: nil)

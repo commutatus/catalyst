@@ -1,0 +1,22 @@
+.records-table-field *wrapper_attrs
+  .table-select-toolbar
+    - if remote?
+      .filter-search
+        .input-group.input-group-sm
+          span.input-group-text
+            i.fa.fa-search
+          input.form-control[type="search" placeholder="Search" aria-label="Search" disabled=@disabled
+            data-table-select-target="search"
+            data-action="input->table-select#search keydown.enter->table-select#search:prevent"]
+    p.table-selected-count.hidden data-table-select-target="count"
+  / Submits an empty selection when every row is cleared.
+  input[type="hidden" name=field_name value="" disabled=@disabled]
+  - if remote?
+    / Picks the current page doesn't show; the controller keeps this in sync.
+    div hidden=true data-table-select-target="selection"
+      - @selected.each do |value|
+        input[type="hidden" name=field_name value=value disabled=@disabled]
+    turbo-frame id=frame_id data-table-select-target="frame" data-action="turbo:frame-load->table-select#restore"
+      = render Catalyst::UI::Loading::Component.new
+  - else
+    = render records_table

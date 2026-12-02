@@ -293,21 +293,17 @@ module Catalyst
         object = form_obj.object
         config = fetch_config_for_field(ct_field, object)
         records = config ? [] : select_collection_value(object, ct_field)
-        columns = ct_field.columns_for(records, object)
-        render Catalyst::UI::RecordsTable::Component.new(
-          columns:,
-          records:,
-          viewer: ::Current.user,
-          empty_message: "No records found",
+        options = {
           input_name: form_obj.field_name(ct_field.field_name),
-          selected: value,
           value_method: ct_field.resolved_value_method(records, object),
           disabled: ct_field.disabled.call(object),
           input_html: merge_wrapper_options(
             {class: additional_class, data: {ct_id: ct_field.field_name, ct_required: ct_field.is_required}}, ct_field.html_attrs
-          ),
-          **table_select_remote_attrs(config, form_obj, columns)
-        )
+          )
+        }
+        remote = config ? table_select_remote_attrs(config, form_obj, ct_field.table_columns, options) : {}
+        render Catalyst::UI::TableSelect::Component.new(columns: ct_field.columns_for(records, object), records:,
+          viewer: ::Current.user, selected: value, **options, **remote)
       end
 
       def ct_hidden_field(form_obj, ct_field, value, _additional_class)
@@ -447,15 +443,13 @@ module Catalyst
         end
       end
 
-      # A table_select with a fetch_config fetches its rows remotely: the field
-      # carries a signed URL (columns folded into the payload) plus its dependent
-      # fields' input names so the controller can rebuild the query on change.
-      def table_select_remote_attrs(config, form_obj, columns)
-        return {} unless config
-
-        signed = config.with_object(form_obj.object).with_columns(
-          columns.map { |column| Catalyst::TableColumn.wrap(column).name }
-        )
+      # A table_select with a fetch_config loads its rows from a signed URL that
+      # carries the columns and row-input options, so the endpoint renders the same
+      # table; dependent fields map to their input names for reloading on change.
+      # Without a block the endpoint uses the config model's index columns itself.
+      def table_select_remote_attrs(config, form_obj, block_columns, options)
+        columns = block_columns.map { |column| Catalyst::TableColumn.wrap(column).to_h }
+        signed = config.with_object(form_obj.object).for_table(columns:, **options)
         {
           fetch_url: catalyst.fetch_options_path(config: signed.signed_payload),
           dependent_fields: config.dependent_fields.index_with { |field| dependent_field_name(form_obj, field) }

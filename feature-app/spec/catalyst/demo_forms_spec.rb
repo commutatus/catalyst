@@ -38,7 +38,7 @@ RSpec.describe "DemoForms", type: :system do
       select_combobox_options tags.map(&:name), "input[name='demo_form[tag_ids][]']"
 
       categories.each do |category|
-        find(".table-select-search").set(category.name)
+        find("input[data-table-select-target='search']").set(category.name)
         find("input[type='checkbox'][value='#{category.id}']").set(true)
       end
     end
