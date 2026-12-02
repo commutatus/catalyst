@@ -36,7 +36,7 @@ Gem::Specification.new do |spec|
       Dir.glob("**/*").select { |f| File.file?(f) }
     end
     tracked_files.select do |f|
-      f.match?(%r{\A(app|config|deploy-config|lib|vendor)/}) ||
+      f.match?(%r{\A(app|config|deploy-config|lib|mobile-template|vendor)/}) ||
         f.match?(%r{\Adocs-site/docs/.*\.md\z}) ||
         %w[package.json package-lock.json README.md LICENSE.txt CHANGELOG.md].include?(f)
     end

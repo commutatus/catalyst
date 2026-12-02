@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Signs the iOS app in against a local feature-app and screenshots each screen of the walkthrough.
-# Usage: mobile/ios/script/walkthrough [output-dir]
-# Needs: feature-app running on localhost:3000, a booted simulator, `psql` access to the dev database.
+# Signs the iOS app in against the local Rails app and screenshots each screen of the walkthrough.
+# Usage: script/walkthrough [output-dir]
+# Needs: the Rails app running on localhost:3000, XcodeGen, a booted simulator, `psql` access to the dev database.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 OUT="${1:-$PWD/build/walkthrough}"
-DB="${CATALYST_DB:-$(cd ../../feature-app && bundle exec rails runner 'print ActiveRecord::Base.connection_db_config.database' 2>/dev/null)}"
+DB="${CATALYST_DB:-$(cd "../../feature-app" && bundle exec rails runner 'print ActiveRecord::Base.connection_db_config.database' 2>/dev/null)}"
 EMAIL="${WALKTHROUGH_EMAIL:-test@commutatus.com}"
 rm -rf "$OUT" && mkdir -p "$OUT"
+xcodegen generate --quiet
 
 TEST_RUNNER_WALKTHROUGH_DIR="$OUT" TEST_RUNNER_WALKTHROUGH_EMAIL="$EMAIL" \
   xcodebuild -project Catalyst.xcodeproj -scheme Catalyst -destination "platform=iOS Simulator,id=$(xcrun simctl list devices booted | grep -oE '[0-9A-F-]{36}' | head -1)" \

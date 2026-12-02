@@ -1,0 +1,41 @@
+# Settings for this app's iOS and Android apps (Hotwire Native shells around the Catalyst panel).
+# `rails catalyst:mobile:sync` generates both apps from this file. After changing anything here,
+# or the logo, run it again and commit the result. Keep secrets out of this file: signing is set
+# up in Xcode and Gradle.
+# Docs: https://docs.catalyst.commutatus.com/features/mobile-app
+
+# The name shown under the app's icon.
+app_name: <%= app_name %>
+
+ios:
+  # Unique on the App Store, and fixed once the app is published.
+  bundle_id: <%= app_id %>
+  # The server the iOS app loads. Defaults to `base_url`, then to http://localhost:3000.
+  # base_url: http://localhost:3000
+
+android:
+  # Unique on the Play Store, and fixed once the app is published.
+  application_id: <%= app_id %>
+  # The server the Android app loads. Defaults to `base_url`, then to http://10.0.2.2:3000
+  # (the Android emulator's address for the machine it runs on).
+  # base_url: http://10.0.2.2:3000
+
+# The server both apps load, when it is the same for both (a deployed app).
+# base_url: https://admin.example.com
+
+# Where Catalyst::Engine is mounted. Defaults to the mount path in config/routes.rb.
+# mount_path: /catalyst
+
+# A square 1024x1024 PNG, relative to the app's root: your mark, centred, with the padding you want
+# around it, ideally on a transparent background. Defaults to the Catalyst logo.
+# logo: config/catalyst_mobile_logo.png
+
+# Shown behind the logo: in the app icon and on the launch screen.
+# background_color: "#1A1D1F"
+
+# The version users see, and the build number the stores use to order uploads (raise it for each upload).
+version: 1.0.0
+build_number: 1
+
+# Where the apps are generated, relative to the app's root.
+# output_dir: mobile

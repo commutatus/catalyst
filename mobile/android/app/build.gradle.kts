@@ -15,8 +15,8 @@ android {
         applicationId = providers.gradleProperty("catalystApplicationId").get()
         minSdk = 28
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = providers.gradleProperty("catalystVersionCode").get().toInt()
+        versionName = providers.gradleProperty("catalystVersionName").get()
 
         resValue("string", "app_name", providers.gradleProperty("catalystAppName").get())
         buildConfigField("String", "CATALYST_BASE_URL", quoted(providers.gradleProperty("catalystBaseUrl").get()))

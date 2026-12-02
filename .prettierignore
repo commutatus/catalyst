@@ -21,3 +21,4 @@ app/assets/stylesheets/catalyst/dependency/
 
 # Xcode writes these in its own format
 mobile/ios/**/*.xcassets/
+mobile-template/ios/**/*.xcassets/
