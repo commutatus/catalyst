@@ -35,6 +35,7 @@ Your file replaces the gem's default wholesale, so start from the default's stru
 | `EmailLog`   | `Catalyst::Customisation::EmailLog`    | `after_recipient_status_update(email:, new_status:)` | A recipient's delivery status transitions (e.g. `delivered`, `hard_bounce`) |
 | `WebhookEvent` | `Catalyst::Customisation::WebhookEvent` | `perform_host_processing`                   | `process!` runs, after gem-managed processing                          |
 | `Comment`    | `Catalyst::Customisation::Comment`     | `notify_comment_created`                      | A comment is created                                                   |
+| `UserMention` | `Catalyst::Customisation::UserMention` | `send_email_to_mentioned_user`                | A mention is created — the default sends the notification email        |
 
 Hooks fire only on the gem's own code paths — writes your app makes directly to these records bypass them.
 
