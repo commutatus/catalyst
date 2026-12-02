@@ -59,6 +59,14 @@ RSpec.describe Catalyst::ViewHelpers::WidgetHelper do
 
       expect(helper.dashboard_widget_id(duplicate)).not_to eq(helper.dashboard_widget_id(widget))
     end
+
+    it "reports a widget that is not in the dashboard's widget list" do
+      allow(Catalyst).to receive(:report_error)
+
+      helper.dashboard_widget_id(double(field_name: "orphan"))
+
+      expect(Catalyst).to have_received(:report_error).with(an_instance_of(ArgumentError), widget: "orphan")
+    end
   end
 
   describe "#scoped_sort_params" do

@@ -145,20 +145,17 @@ RSpec.describe Catalyst::UserController, type: :controller do
       expect(links).to all(satisfy { |link| link["data-turbo-action"].blank? })
     end
 
-    it "resolves widget ids after a dynamic section's widgets change between renders" do
-      get :dashboard_user, params: default_params
-      get :dashboard_user, params: default_params
-      widget_id = response.body[%r{/widget/(signups_per_month_[0-9a-f]{8})}, 1]
-
+    it "does not mutate the shared dynamic section while rendering" do
       section = dynamic_section
       widgets = section.widgets
-      section.widgets = []
-      begin
-        get :ct_dashboard_widget, params: default_params.merge(widget_id:, dashboard_action_name: "dashboard_user")
-        expect(response).to have_http_status(:ok)
-      ensure
-        section.widgets = widgets
-      end
+
+      get :dashboard_user, params: default_params
+      widget_id = response.body[%r{/widget/(dynamic_total_[0-9a-f]{8})}, 1]
+      get :ct_dashboard_widget, params: default_params.merge(widget_id:, dashboard_action_name: "dashboard_user")
+
+      expect(response).to have_http_status(:ok)
+      expect(section.widgets).to be(widgets)
+      expect(section.widgets).to be_empty
     end
 
     it "resolves widget ids declared by a dynamic section" do
