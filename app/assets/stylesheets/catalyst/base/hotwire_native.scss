@@ -1,5 +1,11 @@
 // Inside a Hotwire Native app the native navigation bar shows the page title and back button,
 // and the native tab bar (with its "More" page) replaces the sidebar, so the web versions of both are hidden.
+// The web layout never scrolls the document, only containers inside it. In the app the document
+// has to scroll, or anything below the first screen of a page without such a container is out of reach.
+html[data-hotwire-native] {
+  overflow: auto;
+}
+
 [data-hotwire-native] .catalyst {
   .ct-sidebar,
   .entity-header__info h4,
@@ -165,6 +171,15 @@
     &--nested {
       padding-left: 28px;
     }
+  }
+
+  &__sign-out {
+    width: 100%;
+    margin-top: 24px;
+    padding-inline: 0;
+    border-width: 0 0 1px;
+    background: none;
+    text-align: start;
   }
 
   &__icon {

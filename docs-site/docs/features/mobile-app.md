@@ -30,7 +30,7 @@ That is all: models are not enabled for the app one by one. The app loads its co
 The app shows what the signed-in user sees in the web sidebar: every model they may open (the `index` permission, and `visible_on_sidebar`), or the entries of your custom `config.sidebar` that pass their `display_if` and permission checks.
 
 - **Up to four entries**: each gets a tab, in sidebar order.
-- **Five or more**: the first four get a tab and a fifth **More** tab opens `<mount_path>/hotwire_native/menu`, a page that lists the whole sidebar (groups, names and icons included). A tab bar never gets more than five tabs.
+- **Five or more**: the first four get a tab and a fifth **More** tab opens `<mount_path>/hotwire_native/menu`, a page that lists the whole sidebar (groups, names and icons included). and ends with a **Logout** button. A tab bar never gets more than five tabs.
 - **Custom sidebar**: a group has no page of its own, so its entries count in the group's place. Links to other sites don't get a tab; they stay on the More page.
 - **Signed out**: there are no tabs, and the app shows the sign-in page. It asks for its tabs again once the user has signed in.
 

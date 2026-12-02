@@ -57,6 +57,17 @@ RSpec.describe "Hotwire Native layout", type: :system do
     end
   end
 
+  context "on the More page" do
+    before { driven_by :selenium_chrome_hotwire_native }
+
+    it "signs the user out from the end of a list longer than the screen" do
+      visit "/catalyst/hotwire_native/menu"
+      click_button "Logout"
+
+      expect(page).to have_current_path("/users/sign_in")
+    end
+  end
+
   context "in a browser" do
     it "keeps the web layout" do
       visit "/catalyst/demo_forms"

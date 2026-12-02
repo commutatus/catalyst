@@ -17,3 +17,8 @@ nav.ct-native-menu aria-label="Navigation"
           i class=entry[:icon]
         span.ct-native-menu__title = entry[:title]
         i.fa.fa-chevron-right.ct-native-menu__arrow
+  / Not a Turbo form, like the sidebar's: signing out ends on the host app's sign-in page.
+  = button_to destroy_user_session_path, method: :delete, class: "ct-native-menu__link ct-native-menu__sign-out", data: {turbo: false} do
+    span.ct-native-menu__icon
+      i.fa-solid.fa-arrow-right-from-bracket
+    span.ct-native-menu__title Logout
