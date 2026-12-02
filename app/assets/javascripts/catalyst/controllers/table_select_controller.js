@@ -15,7 +15,6 @@ export default class extends Controller {
     fetchUrl: String,
     dependentFields: Object,
     inputName: String,
-    multiple: Boolean,
     inputAttrs: Object,
   };
 
@@ -48,7 +47,6 @@ export default class extends Controller {
       event.currentTarget.contains(target),
     );
     if (!input || input.disabled) return;
-    if (input.type === "radio" && input.checked) return;
 
     input.checked = !input.checked;
     input.dispatchEvent(new Event("change", { bubbles: true }));
@@ -136,17 +134,10 @@ export default class extends Controller {
   }
 
   recordSelection(input) {
-    if (this.multipleValue) {
-      if (input.checked) this.selected.add(input.value);
-      else this.selected.delete(input.value);
-    } else if (input.checked) {
-      this.selected = new Set([input.value]);
-      this.inputTargets.forEach((other) => {
-        if (other !== input) other.checked = false;
-      });
-    }
+    if (input.checked) this.selected.add(input.value);
+    else this.selected.delete(input.value);
 
-    const hidden = this.selected_entries().map((value) => {
+    const hidden = [...this.selected].map((value) => {
       const field = document.createElement("input");
       field.type = "hidden";
       field.name = this.inputNameValue;
@@ -154,10 +145,6 @@ export default class extends Controller {
       return field;
     });
     this.selectionTarget.replaceChildren(...hidden);
-  }
-
-  selected_entries() {
-    return [...this.selected];
   }
 
   buildRow(row) {
@@ -184,7 +171,7 @@ export default class extends Controller {
 
   buildInput(row) {
     const input = document.createElement("input");
-    input.type = this.multipleValue ? "checkbox" : "radio";
+    input.type = "checkbox";
     input.title = "Select";
     input.value = row.value;
     input.checked = this.selected.has(String(row.value));
@@ -192,12 +179,7 @@ export default class extends Controller {
     input.dataset.action = "change->table-select#sync";
 
     const attrs = this.hasInputAttrsValue ? this.inputAttrsValue : {};
-    input.className = [
-      this.multipleValue ? "check check-sm" : "radio",
-      attrs.class,
-    ]
-      .filter(Boolean)
-      .join(" ");
+    input.className = ["check check-sm", attrs.class].filter(Boolean).join(" ");
     Object.entries(attrs).forEach(([key, value]) => {
       if (key === "class") return;
       if (key === "disabled") {

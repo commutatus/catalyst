@@ -301,7 +301,6 @@ module Catalyst
           empty_message: "No records found",
           input_name: form_obj.field_name(ct_field.field_name),
           selected: value,
-          multiple: ct_field.multiple_for?(object.class),
           value_method: ct_field.resolved_value_method(records, object),
           disabled: ct_field.disabled.call(object),
           input_html: merge_wrapper_options(

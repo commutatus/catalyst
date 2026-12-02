@@ -40,22 +40,6 @@ RSpec.describe "table_select form field", type: :helper do
     expect(render_field(field)).to have_css(".records-table-field thead th", text: "Tag")
   end
 
-  describe "selection mode" do
-    def field(name, **options)
-      Catalyst::Models::FormField.new(name, :table_select, collection: [], table_columns: columns, **options)
-    end
-
-    it "picks many rows for an array column and one row for a scalar column" do
-      expect(field(:tag_ids).multiple_for?(DemoForm)).to be(true)
-      expect(field(:name).multiple_for?(DemoForm)).to be(false)
-    end
-
-    it "lets the multiple option override what the model says" do
-      expect(field(:tag_ids, multiple: false).multiple_for?(DemoForm)).to be(false)
-      expect(field(:name, multiple: true).multiple_for?(DemoForm)).to be(true)
-    end
-  end
-
   describe "submitted value" do
     it "submits the primary key for an association, whatever the first column is" do
       field = Catalyst::Models::FormField.new(:tag_ids, :table_select, collection: options) do
@@ -112,13 +96,6 @@ RSpec.describe "table_select form field", type: :helper do
     expect(page).to have_css(".records-table-field table.index-table thead th", text: "Tag")
     expect(page).to have_css("input[type='checkbox'][name='demo_form[tag_ids][]'][value='1'][data-ct-id='tag_ids']")
     expect(page).to have_css("tr.body-row input[name='demo_form[tag_ids][]'][value='2'][checked]")
-  end
-
-  it "renders radio buttons when multiple is false" do
-    field = Catalyst::Models::FormField.new(:tag_ids, :table_select, collection: options, table_columns: columns, multiple: false)
-    page = render_field(field)
-
-    expect(page).to have_css("input[type='radio'][name='demo_form[tag_ids]']", count: 2)
   end
 
   describe "with a fetch_config" do

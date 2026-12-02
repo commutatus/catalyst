@@ -175,14 +175,6 @@ RSpec.describe Catalyst::UI::RecordsTable::Component do
       expect(page).to have_css("input[type='hidden'][name='order[post_ids][]'][value='']", visible: :hidden)
     end
 
-    it "renders radio buttons for a single selection" do
-      render_inline(described_class.new(**options, input_name: "order[post_id]", multiple: false, selected: 1))
-
-      expect(page).to have_css("input.radio[type='radio'][name='order[post_id]'][value='1'][checked]")
-      expect(page).to have_no_css("[data-table-select-target='all']")
-      expect(page).to have_no_css("input[type='hidden']", visible: :all)
-    end
-
     it "submits the value_method of each record" do
       render_inline(described_class.new(**options, value_method: :status, selected: ["live"]))
 

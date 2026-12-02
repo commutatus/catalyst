@@ -55,7 +55,7 @@ module Catalyst
 
         def form_field_schema(field, ar_model)
           input_type = field.input_type.to_sym
-          multi_value = MULTI_VALUE_FORM_INPUT_TYPES.include?(input_type) || (field.table_select? && field.multiple_for?(ar_model))
+          multi_value = MULTI_VALUE_FORM_INPUT_TYPES.include?(input_type) || field.table_select?
           column = ar_model.columns_hash[field.field_name.to_s]
           schema = if FormInput::FILE_INPUT_TYPES.include?(input_type)
             upload_schema(input_type)

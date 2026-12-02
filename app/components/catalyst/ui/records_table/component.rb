@@ -27,7 +27,6 @@ module Catalyst
     # input_name:     input name without the trailing [] ("order[product_ids]");
     #                 giving one turns the table into a form input
     # selected:       values that start selected
-    # multiple:       checkboxes and a select-all header, or radio buttons
     # value_method:   read from each record for the submitted value
     # disabled:       renders the inputs disabled
     # input_html:     extra attributes for every row input, classes are appended
@@ -36,7 +35,7 @@ module Catalyst
         def initialize(columns:, records:, viewer: nil, selectable: false, bulk_actions: false, hidden_columns: [],
           actions_model: nil, record_link: nil, link_text: nil, empty_message: nil,
           info_count: nil, bulk_action_bar: nil, pagination: nil,
-          input_name: nil, selected: [], multiple: true, value_method: :id, disabled: false, input_html: {},
+          input_name: nil, selected: [], value_method: :id, disabled: false, input_html: {},
           fetch_url: nil, dependent_fields: {})
           @columns = columns || []
           @records = records || []
@@ -53,7 +52,6 @@ module Catalyst
           @pagination = pagination
           @input_name = input_name
           @selected = Array(selected).map(&:to_s)
-          @multiple = multiple
           @value_method = value_method
           @disabled = disabled
           @input_html = (input_html || {}).to_h
@@ -80,7 +78,6 @@ module Catalyst
             "data-table-select-fetch-url-value" => @fetch_url,
             "data-table-select-dependent-fields-value" => @dependent_fields.to_json,
             "data-table-select-input-name-value" => input_name,
-            "data-table-select-multiple-value" => multiple?,
             "data-table-select-input-attrs-value" => remote_input_attrs.to_json
           )
         end
@@ -98,16 +95,12 @@ module Catalyst
           @selectable && !form_input?
         end
 
-        def multiple?
-          @multiple
-        end
-
         def input_name
-          multiple? ? "#{@input_name}[]" : @input_name
+          "#{@input_name}[]"
         end
 
         def select_all?
-          bulk_select? || multiple?
+          bulk_select? || form_input?
         end
 
         def select_all_attrs
@@ -132,9 +125,9 @@ module Catalyst
           extra = @input_html.except(:class, "class", :data, "data")
           (@input_html[:data] || @input_html["data"] || {}).each { |key, data| extra["data-#{key.to_s.dasherize}"] = data }
           extra.merge(
-            :type => multiple? ? "checkbox" : "radio", :name => input_name, :value => record_value(record),
+            :type => "checkbox", :name => input_name, :value => record_value(record),
             :checked => selected?(record), :disabled => @disabled, :title => "Select",
-            :class => class_names(multiple? ? "check check-sm" : "radio", @input_html[:class] || @input_html["class"]),
+            :class => class_names("check check-sm", @input_html[:class] || @input_html["class"]),
             "data-table-select-target" => "input", "data-action" => "change->table-select#sync"
           )
         end

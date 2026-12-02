@@ -47,7 +47,6 @@ form_field(field_name, input_type = :string, attributes = {})
 | `timezone`              | `String`, `Symbol`, `Proc` | Timezone to use when displaying and submitting `:datetime` fields. A `String` is used as a timezone name (e.g. `'Asia/Kolkata'`), a `Symbol` calls a helper method from `custom_helper.rb` with `(record, field_name)`, and a `Proc` receives the record and returns the timezone string.                                                                                                                    |
 | `label_link`            | `Hash`                     | Renders a link next to the field label. Accepts `:url` (required), `:text` (default: `'Download'`), `:icon` (CSS icon class), and `:html_attrs` (extra HTML attributes for the link). The link opens in a new tab by default and downloads the file at `:url`.                                                                                                                                                |
 | `value_method`          | `Symbol`                   | For `:table_select`: the attribute submitted for each selected row. Default: the primary key for `_id`/`_ids` fields, otherwise the first `column`. |
-| `multiple`              | `Boolean`                  | For `:table_select`: `true` for checkboxes, `false` for radio buttons. Defaults to what the attribute can hold: many for an array column or a `has_many` `_ids` field. |
 | `&block`                | `Block`                    | For `:table_select`: `column` calls listing the columns to show. Defaults to the index columns of the records' catalyst model. |
 
 ### Required fields
@@ -100,11 +99,11 @@ end
 ```
 
 The first `column` is the label. It is also the submitted value for fields that are not
-associations, so `owner_code` below submits each owner's code. `value_method` overrides that, and
-`multiple` decides between checkboxes and radio buttons:
+associations, so `owner_code` below submits each owner's code. `value_method` overrides that.
+Rows are always picked with checkboxes — multiple selection is the only mode:
 
 ```ruby
-form_field :owner_code, input_type: :table_select, helper_method: :owners_for_table, multiple: false do
+form_field :owner_code, input_type: :table_select, helper_method: :owners_for_table do
   column :code, header: "Code"
   column :name, header: "Owner"
 end

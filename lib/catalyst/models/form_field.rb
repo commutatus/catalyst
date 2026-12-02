@@ -13,7 +13,7 @@ module Catalyst
       attr_accessor :field_name, :label, :header, :input_type, :collection, :disabled, :helper_method,
         :placeholder, :display_if, :html_attrs, :col_size, :helper_text,
         :image_preview, :can_create_new_entity, :header_html_attrs, :is_required, :default_value,
-        :timezone, :label_link, :table_columns, :value_method, :multiple
+        :timezone, :label_link, :table_columns, :value_method
       attr_writer :fetch_config
 
       VALID_INPUT_TYPES = %i[
@@ -63,20 +63,6 @@ module Catalyst
 
       def table_select?
         input_type.to_sym == :table_select
-      end
-
-      # Whether a table_select picks many rows (checkboxes) or one (radio buttons):
-      # the `multiple` option when given, otherwise what the attribute can hold.
-      def multiple_for?(ar_model)
-        return multiple unless multiple.nil?
-        return false unless ar_model.respond_to?(:columns_hash)
-
-        column = ar_model.columns_hash[field_name.to_s]
-        return column.array.present? if column
-
-        ar_model.reflect_on_all_associations.any? do |reflection|
-          reflection.collection? && "#{reflection.name.to_s.singularize}_ids" == field_name.to_s
-        end
       end
 
       # Options as [label, value] pairs. A table_select's collection or helper_method

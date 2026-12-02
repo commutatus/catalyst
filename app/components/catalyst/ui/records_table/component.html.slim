@@ -43,8 +43,7 @@
         - @selected.each do |selected_value|
           input type="hidden" name=input_name value=selected_value
     / Submits an empty selection when every checkbox is cleared.
-    - if multiple?
-      input type="hidden" name=input_name value="" disabled=@disabled
+    input type="hidden" name=input_name value="" disabled=@disabled
     = table_markup
     - if remote?
       button.table-select-more type="button" hidden data-table-select-target="more" data-action="click->table-select#loadMore" Load more
