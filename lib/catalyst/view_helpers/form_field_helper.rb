@@ -291,9 +291,11 @@ module Catalyst
       # model.
       def ct_table_select_field(form_obj, ct_field, value, additional_class)
         object = form_obj.object
-        records = table_select_records(object, ct_field)
+        config = fetch_config_for_field(ct_field, object)
+        records = config ? [] : select_collection_value(object, ct_field)
+        columns = ct_field.columns_for(records, object)
         render Catalyst::UI::RecordsTable::Component.new(
-          columns: ct_field.columns_for(records, object),
+          columns:,
           records:,
           viewer: ::Current.user,
           empty_message: "No records found",
@@ -304,7 +306,8 @@ module Catalyst
           disabled: ct_field.disabled.call(object),
           input_html: merge_wrapper_options(
             {class: additional_class, data: {ct_id: ct_field.field_name, ct_required: ct_field.is_required}}, ct_field.html_attrs
-          )
+          ),
+          **table_select_remote_attrs(config, form_obj, columns)
         )
       end
 
@@ -445,17 +448,19 @@ module Catalyst
         end
       end
 
-      # A table_select's records: the fetch_config's scope when the field has one —
-      # its dependent fields read their current values off the object — otherwise
-      # the field's collection or helper_method.
-      def table_select_records(object, ct_field)
-        config = ct_field.fetch_config(object)
-        return select_collection_value(object, ct_field) unless config
+      # A table_select with a fetch_config fetches its rows remotely: the field
+      # carries a signed URL (columns folded into the payload) plus its dependent
+      # fields' input names so the controller can rebuild the query on change.
+      def table_select_remote_attrs(config, form_obj, columns)
+        return {} unless config
 
-        params = config.dependent_fields.to_h do |field|
-          [field, field.to_s.split(".").reduce(object) { |target, name| target&.public_send(name) }]
-        end
-        config.records(params:)
+        signed = config.with_object(form_obj.object).with_columns(
+          columns.map { |column| Catalyst::TableColumn.wrap(column).name }
+        )
+        {
+          fetch_url: catalyst.fetch_options_path(config: signed.signed_payload),
+          dependent_fields: config.dependent_fields.index_with { |field| dependent_field_name(form_obj, field) }
+        }
       end
 
       # Refactor: Collection argument can be removed.

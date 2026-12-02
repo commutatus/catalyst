@@ -131,15 +131,15 @@ RSpec.describe "table_select form field", type: :helper do
 
     before { stub_const("FetchDemoForm", fetchable_class) }
 
-    it "renders the scope's records" do
+    it "emits a signed fetch url instead of rendering records" do
       FactoryBot.create(:demo_form, name: "FetchActiveOne", is_active: true)
-      FactoryBot.create(:demo_form, name: "FetchInactiveOne", is_active: false)
       field = Catalyst::Models::FormField.new(:tag_ids, :table_select, table_columns: columns,
         fetch_config: {model: "FetchDemoForm", scope_name: "active"})
       page = render_field(field)
 
-      expect(page).to have_css("tbody tr.body-row", text: "FetchActiveOne")
-      expect(page).to have_no_css("tbody tr.body-row", text: "FetchInactiveOne")
+      url = page.find(".records-table-field")["data-table-select-fetch-url-value"]
+      expect(url).to include("/fetch_options?config=")
+      expect(page).to have_no_css("tbody tr.body-row")
     end
 
     it "takes its columns from the config's catalyst model" do
@@ -165,16 +165,13 @@ RSpec.describe "table_select form field", type: :helper do
       expect(field.option_pairs([record])).to eq([[record.name.to_s, record.id]])
     end
 
-    it "reads dependent field values off the object" do
-      FactoryBot.create(:demo_form, name: "FetchDraftOne", status: :draft)
-      FactoryBot.create(:demo_form, name: "FetchPublishedOne", status: :published)
-      demo_form.status = :draft
+    it "exposes its dependent fields' input names for remote refetching" do
       field = Catalyst::Models::FormField.new(:tag_ids, :table_select, table_columns: columns,
         fetch_config: {model: "FetchDemoForm", scope_name: "with_status", dependent_fields: ["status"]})
       page = render_field(field)
 
-      expect(page).to have_css("tbody tr.body-row", text: "FetchDraftOne")
-      expect(page).to have_no_css("tbody tr.body-row", text: "FetchPublishedOne")
+      dependent = JSON.parse(page.find(".records-table-field")["data-table-select-dependent-fields-value"])
+      expect(dependent).to eq("status" => "demo_form[status]")
     end
   end
 end

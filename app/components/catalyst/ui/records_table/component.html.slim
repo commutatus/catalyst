@@ -36,10 +36,17 @@
     - if @pagination
       = render @pagination
 - if form_input?
-  .records-table-field data-controller="table-select"
+  .records-table-field *field_attrs
+    - if remote?
+      input.table-select-search type="search" placeholder="Search" data-table-select-target="search" data-action="input->table-select#queueSearch"
+      .table-select-selection data-table-select-target="selection"
+        - @selected.each do |selected_value|
+          input type="hidden" name=input_name value=selected_value
     / Submits an empty selection when every checkbox is cleared.
     - if multiple?
       input type="hidden" name=input_name value="" disabled=@disabled
     = table_markup
+    - if remote?
+      button.table-select-more type="button" hidden data-table-select-target="more" data-action="click->table-select#loadMore" Load more
 - else
   = table_markup

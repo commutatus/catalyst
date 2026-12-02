@@ -38,7 +38,7 @@ form_field(field_name, input_type = :string, attributes = {})
 | `display_if`            | `Proc`                     | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                                                                                                                                                                    |
 | `html_attrs`            | `Hash`                     | HTML attributes for the input element. Default: `{}`.                                                                                                                                                                                                                                                                                                                                                         |
 | `col_size`              | `Integer`                  | Column size in grid layout.                                                                                                                                                                                                                                                                                                                                                                                   |
-| `fetch_config`          | `Hash`, `Proc`             | Fetch `:single_select`/`:multi_select` options remotely from a model scope as the user types, or supply a `:table_select`'s records at render time. See [Remote options](./select-options.md#remote-options).                                                                                                                                                                                                                                                       |
+| `fetch_config`          | `Hash`, `Proc`             | Fetch `:single_select`/`:multi_select`/`:table_select` options remotely from a model scope as the user types. See [Remote options](./select-options.md#remote-options).                                                                                                                                                                                                                                                       |
 | `helper_text`           | `String`                   | Helper text displayed below the input field.                                                                                                                                                                                                                                                                                                                                                                  |
 | `image_preview`         | `Boolean`                  | Show image preview for file upload fields. Default: `false`.                                                                                                                                                                                                                                                                                                                                                  |
 | `can_create_new_entity` | `Boolean`                  | Allow creating a new entity from select fields via a drawer form. Default: `false`.                                                                                                                                                                                                                                                                                                                           |
@@ -113,13 +113,18 @@ end
 Every record is rendered, so keep the collection small. MCP tools see the records as
 `label`/`value` options, labelled by the first column.
 
-A `fetch_config` — the same config selects and filters use — supplies the records from a
-model scope instead of a collection, including `dependent_fields` and a `value_method`:
+A `fetch_config` — the same config selects and filters use — fetches the records remotely
+from a model scope instead of a collection. The table ships empty and loads rows through the
+signed `fetch_options` endpoint with a search box, `dependent_fields` and "load more" paging;
+selections survive page changes:
 
 ```ruby
 form_field :tag_ids, input_type: :table_select,
                      fetch_config: { model: "Tag", scope_name: "catalyst_search" }
 ```
+
+Columns and `value_method` default from the configured model's index fields; the scope must
+accept a `search:` keyword argument, plus one keyword per `dependent_fields` entry.
 
 ### Radio buttons and checkboxes
 

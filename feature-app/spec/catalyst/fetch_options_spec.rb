@@ -94,6 +94,43 @@ RSpec.describe "Fetch options", type: :request do
       expect(response.parsed_body.size).to eq(10)
     end
 
+    describe "table row response" do
+      let(:config) do
+        Catalyst::Models::FetchConfig.new(model: "FetchUser", scope_name: :catalyst_search,
+          table_columns: %w[first_name email])
+      end
+
+      it "returns cell values for the signed columns plus the next page" do
+        alice = FactoryBot.create(:admin_user, first_name: "Alice", email: "alice@example.com")
+        FetchUser.insert_all(11.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
+
+        get "/catalyst/fetch_options", params: {config: config.signed_payload, search: "bulk"}
+
+        expect(response.parsed_body["rows"].size).to eq(10)
+        expect(response.parsed_body["next_page"]).to eq(2)
+
+        get "/catalyst/fetch_options", params: {config: config.signed_payload, search: "alice"}
+
+        expect(response.parsed_body["rows"]).to eq(
+          [{"value" => alice.id, "cells" => ["Alice", "alice@example.com"]}]
+        )
+      end
+
+      it "applies search and dependent params like the pairs response" do
+        role = FactoryBot.create(:ct_role, :with_full_permissions)
+        matching = FactoryBot.create(:admin_user, first_name: "Alice", ct_role: role)
+        FactoryBot.create(:admin_user, first_name: "Alice")
+        config = Catalyst::Models::FetchConfig.new(model: "FetchUser", scope_name: :catalyst_search,
+          dependent_fields: [:ct_role_id], table_columns: %w[first_name])
+
+        get "/catalyst/fetch_options", params: {config: config.signed_payload, ct_role_id: role.id}
+
+        expect(response.parsed_body["rows"]).to eq(
+          [{"value" => matching.id, "cells" => ["Alice"]}]
+        )
+      end
+    end
+
     describe "turbo frame response" do
       let(:headers) { {"Turbo-Frame" => "ct-combobox-options-1"} }
       let(:frame_params) { {config: config.signed_payload} }

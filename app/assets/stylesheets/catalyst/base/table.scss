@@ -578,6 +578,22 @@
 .records-table-field {
   @include ct-records-table-wrapper;
 
+  .table-select-search {
+    @extend .form-control;
+
+    margin-bottom: 8px;
+  }
+
+  .table-select-selection {
+    display: none;
+  }
+
+  .table-select-more {
+    @extend .btn-secondary;
+
+    margin-top: 8px;
+  }
+
   .records-table {
     width: 100%;
   }

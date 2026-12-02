@@ -4,7 +4,7 @@ module Catalyst
       PURPOSE = :catalyst_fetch_config
       RESULTS_LIMIT = 10
 
-      attr_reader :model, :scope_name, :dependent_fields, :title_method, :value_method, :override_search
+      attr_reader :model, :scope_name, :dependent_fields, :title_method, :value_method, :override_search, :table_columns
 
       def initialize(config)
         config = config.symbolize_keys
@@ -16,6 +16,7 @@ module Catalyst
         @override_search = ActiveModel::Type::Boolean.new.cast(config[:override_search]) || false
         @object_class = config[:object_class].presence
         @object_id = config[:object_id].presence
+        @table_columns = Array(config[:table_columns]).map(&:to_s)
       end
 
       def self.from_signed(token)
@@ -37,7 +38,7 @@ module Catalyst
       def to_h
         {
           model:, scope_name:, dependent_fields:, title_method:, value_method:, override_search:,
-          object_class: @object_class, object_id: @object_id
+          object_class: @object_class, object_id: @object_id, table_columns:
         }.compact
       end
 
@@ -45,10 +46,10 @@ module Catalyst
         self.class.new(to_h.merge(object_class: record.class.name, object_id: record.id))
       end
 
-      # Every record matching the scope — for inputs that render the whole set at
-      # once (table_select), unlike fetch_results which paginates for remote fetching.
-      def records(params: {})
-        call_scope(nil, params)
+      # The columns a table_select shows for each fetched row, so the endpoint can
+      # return cells instead of just label/value pairs.
+      def with_columns(names)
+        self.class.new(to_h.merge(table_columns: Array(names)))
       end
 
       def fetch_results(search:, params:, page: 1)
