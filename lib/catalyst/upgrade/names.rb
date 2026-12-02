@@ -10,7 +10,6 @@ module Catalyst
         "CmCronJobLog" => "Catalyst::CronJobLog",
         "CmCurrent" => "Catalyst::Current",
         "CmEmailLog" => "Catalyst::EmailLog",
-        "CmIndexPreference" => "Catalyst::IndexPreference",
         "CmNotifiable" => "Catalyst::Notifiable",
         "CmOauthClient" => "Catalyst::OauthClient",
         "CmOauthGrant" => "Catalyst::OauthGrant",

@@ -83,11 +83,6 @@ RSpec.describe Catalyst::Upgrade::MigrationChecker do
         expect(pending).to include("rename_file_import_and_export_tables")
         expect(pending).not_to include("create_ct_file_imports", "migrate_file_exports")
       end
-
-      it "excludes create_ct_index_preferences once ct_page_view has replaced the table" do
-        expect(described_class.pending_migrations(migrate_dir: migrate_dir))
-          .not_to include("create_ct_index_preferences")
-      end
     end
 
     context "when the schema cannot be read" do

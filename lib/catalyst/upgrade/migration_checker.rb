@@ -11,7 +11,6 @@ module Catalyst
       # it either conflicts with it (the creates below would make the rename's
       # guards skip, stranding data) or recreates a table the superseder drops.
       SUPERSEDED_BY = {
-        "create_ct_index_preferences" => "ct_page_view",
         "create_ct_file_imports" => "rename_file_import_and_export_tables",
         "migrate_file_exports" => "rename_file_import_and_export_tables"
       }.freeze
@@ -40,7 +39,6 @@ module Catalyst
         "create_ct_cron_job_logs" => "create_cm_cron_job_logs",
         "create_ct_cron_jobs" => "create_cm_cron_jobs",
         "create_ct_email_logs" => "create_cm_email_logs",
-        "create_ct_index_preferences" => "create_cm_index_preferences",
         "create_ct_notifiables" => "create_cm_notifiables",
         "create_ct_oauth_tables" => "create_cm_oauth_tables",
         "create_ct_platform_settings" => "create_cm_platform_settings",
@@ -50,12 +48,6 @@ module Catalyst
         "create_ct_user_mentions" => "create_cm_user_mentions",
         "create_ct_webhook_events" => "create_cm_webhook_events",
         "create_join_table_ct_role_ct_user_group" => "create_join_table_cm_role_ct_user_group"
-      }.freeze
-
-      # Output tables of each superseder — their presence means it already ran,
-      # so the superseded template stays excluded even without a migration file.
-      SUPERSEDER_TABLES = {
-        "ct_page_view" => %w[ct_page_views]
       }.freeze
 
       class << self
@@ -139,17 +131,15 @@ module Catalyst
           parse_migration_operations(forward_source(content)).any? { |op| check_operation(op, strict: strict) }
         end
 
-        # A superseded template is dropped when its superseder is itself pending,
-        # has a migration file, or already produced its tables.
+        # A superseded template is dropped when its superseder is itself pending
+        # or has a migration file.
         def superseded?(template_name, pending, migrate_dir, strict:)
           superseder = SUPERSEDED_BY[template_name]
           return false unless superseder
           return true if pending.include?(superseder)
 
           superseder_name = migration_name_for(File.read(template_path(superseder)))
-          return true if superseder_name && migration_file_exists?(migrate_dir, superseder_name)
-
-          SUPERSEDER_TABLES.fetch(superseder, []).any? { |table| table_exists?(table) }
+          !!(superseder_name && migration_file_exists?(migrate_dir, superseder_name))
         rescue => e
           raise if strict
 

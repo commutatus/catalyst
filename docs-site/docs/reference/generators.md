@@ -22,7 +22,6 @@ Catalyst ships Rails generators that create the migrations, initializers and boi
 | `rails generate catalyst:add_comments_with_mentions`           | Adds commenting system with @mentions support                                |
 | `rails generate catalyst:add_ct_support_ticket`                | Sets up support ticket system for customer requests                          |
 | `rails generate catalyst:add_ct_platform_setting`              | Creates platform settings table for app configuration                        |
-| `rails generate catalyst:add_ct_index_preference`              | Adds user-customizable column preferences for lists                          |
 | `rails generate catalyst:add_cron_job_notifications`           | Creates notification system for cron job alerts                              |
 | `rails generate catalyst:add_prompts_with_constants`           | Adds Lexxy rich text templates with category support                         |
 | `rails generate catalyst:add_token_type_to_api_token`          | Migration to add token types to API tokens                                   |
@@ -54,7 +53,7 @@ Instead of running each generator by hand, you can copy every Catalyst migration
 rails catalyst:install_migrations
 ```
 
-This detects the same pending migrations the development boot warning lists ("The following Catalyst migrations may not be applied") and generates them into `db/migrate` — it does not run `db:migrate`, so you can review the files and apply them yourself. Migrations the app already has a file for are not reported as pending, templates superseded by a later migration (like `create_ct_index_preferences`, whose table `ct_page_view` drops) are left out, and templates that need generator-specific input are skipped with a hint to run their generator instead.
+This detects the same pending migrations the development boot warning lists ("The following Catalyst migrations may not be applied") and generates them into `db/migrate` — it does not run `db:migrate`, so you can review the files and apply them yourself. Migrations the app already has a file for are not reported as pending, templates superseded by a later migration (like `create_ct_file_imports`, which `rename_file_import_and_export_tables` replaces) are left out, and templates that need generator-specific input are skipped with a hint to run their generator instead.
 
 The generated files are versioned so that a migration always runs after the migrations creating the tables its foreign keys point at (for example `create_ct_cron_jobs` before `create_ct_cron_job_logs`). Migrations that add columns to a Catalyst table are only reported once that table exists, so on a fresh app run the task again after `rails db:migrate`.
 
@@ -77,7 +76,7 @@ rails generate catalyst:install
 - Sets up custom JavaScript and CSS files
 - Creates the application policy for authorization
 - Mounts the Catalyst engine in routes
-- Creates migrations for the `ct_file_imports`, `ct_file_exports` and `ct_index_preferences` tables
+- Creates migrations for the `ct_file_imports` and `ct_file_exports` tables
 - Installs i18n ActiveRecord for translations
 - Runs database migrations
 
@@ -263,28 +262,6 @@ rails generate catalyst:add_ct_platform_setting
 
 **Why you need it:**
 Add **platform settings management** to your admin panel. Store and manage application-wide configuration values.
-
----
-
-### Add CT Index Preference Generator
-
-**Command:**
-
-```bash
-rails generate catalyst:add_ct_index_preference
-```
-
-**What it does:**
-
-- Creates migration for Catalyst::IndexPreference (user column preferences)
-- Creates constants initializer
-
-**Next steps:**
-
-- Run `rails db:migrate`
-
-**Why you need it:**
-Allow users to **customize which columns** appear in list views. Each user can save their preferred column visibility and order.
 
 ---
 
