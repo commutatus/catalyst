@@ -12,11 +12,11 @@ RSpec.describe "Chat widget", type: :request do
     login_as(user, scope: :user)
   end
 
-  describe "GET /cm_admin/bot_conversations" do
+  describe "GET /catalyst/bot_conversations" do
     it "renders the signed-in user's conversation history" do
       FactoryBot.create(:ct_bot_conversation, title: "Other user chat")
 
-      get "/cm_admin/bot_conversations"
+      get "/catalyst/bot_conversations"
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Chats")
@@ -27,16 +27,16 @@ RSpec.describe "Chat widget", type: :request do
     it "renders the empty state when there are no conversations" do
       conversation.destroy!
 
-      get "/cm_admin/bot_conversations"
+      get "/catalyst/bot_conversations"
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("No conversations yet")
     end
   end
 
-  describe "GET /cm_admin/bot_conversations/new" do
+  describe "GET /catalyst/bot_conversations/new" do
     it "renders the composer with the greeting message" do
-      get "/cm_admin/bot_conversations/new"
+      get "/catalyst/bot_conversations/new"
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("New Chat")
@@ -44,13 +44,13 @@ RSpec.describe "Chat widget", type: :request do
     end
   end
 
-  describe "GET /cm_admin/bot_conversations/:id" do
+  describe "GET /catalyst/bot_conversations/:id" do
     before do
       FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation, content: "I need a refund")
     end
 
     it "renders the conversation with its messages" do
-      get "/cm_admin/bot_conversations/#{conversation.id}"
+      get "/catalyst/bot_conversations/#{conversation.id}"
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Refund help")
@@ -58,7 +58,7 @@ RSpec.describe "Chat widget", type: :request do
     end
 
     it "shows a waiting indicator while the latest user message awaits a reply" do
-      get "/cm_admin/bot_conversations/#{conversation.id}"
+      get "/catalyst/bot_conversations/#{conversation.id}"
 
       expect(response.body).to include('id="chat_widget_waiting"')
     end
@@ -67,7 +67,7 @@ RSpec.describe "Chat widget", type: :request do
       blank = FactoryBot.create(:ct_bot_message, :pending_reply, ct_bot_conversation: conversation)
       blank.update!(finish_reason: "tool_calls")
 
-      get "/cm_admin/bot_conversations/#{conversation.id}"
+      get "/catalyst/bot_conversations/#{conversation.id}"
 
       expect(response.body).not_to include(ActionView::RecordIdentifier.dom_id(blank))
       expect(response.body).not_to include('id="chat_widget_waiting"')
@@ -76,7 +76,7 @@ RSpec.describe "Chat widget", type: :request do
     it "renders messages oldest first" do
       FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation, content: "Here is your answer")
 
-      get "/cm_admin/bot_conversations/#{conversation.id}"
+      get "/catalyst/bot_conversations/#{conversation.id}"
 
       expect(response.body.index("I need a refund")).to be < response.body.index("Here is your answer")
     end
@@ -88,7 +88,7 @@ RSpec.describe "Chat widget", type: :request do
         FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation, content: "Reply")
       end
 
-      get "/cm_admin/bot_conversations/#{conversation.id}"
+      get "/catalyst/bot_conversations/#{conversation.id}"
 
       expect(response.body).to include("chat_widget_messages_page_2")
       expect(response.body).to include("ct-loading")
@@ -96,9 +96,9 @@ RSpec.describe "Chat widget", type: :request do
 
     it "renders message links with target blank" do
       FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation,
-        content: %(<a href="https://example.com/cm_admin/posts/1" target="_blank">View post</a>))
+        content: %(<a href="https://example.com/catalyst/posts/1" target="_blank">View post</a>))
 
-      get "/cm_admin/bot_conversations/#{conversation.id}"
+      get "/catalyst/bot_conversations/#{conversation.id}"
 
       expect(response.body).to include('target="_blank"')
     end
@@ -107,7 +107,7 @@ RSpec.describe "Chat widget", type: :request do
       bot_message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
       FactoryBot.create(:ct_bot_artifact, :confirmation, ct_bot_message: bot_message)
 
-      get "/cm_admin/bot_conversations/#{conversation.id}"
+      get "/catalyst/bot_conversations/#{conversation.id}"
 
       expect(response.body).to include("Demo form create")
       expect(response.body).to include("Bot Form")
@@ -118,7 +118,7 @@ RSpec.describe "Chat widget", type: :request do
       bot_message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
       FactoryBot.create(:ct_bot_artifact, ct_bot_message: bot_message)
 
-      get "/cm_admin/bot_conversations/#{conversation.id}"
+      get "/catalyst/bot_conversations/#{conversation.id}"
 
       expect(response.body).to include('name="answers[0][selected][]"', 'value="Option A"', "Continue")
       expect(response.body).not_to include("chat-widget__question-progress", "Submit answers")
@@ -128,7 +128,7 @@ RSpec.describe "Chat widget", type: :request do
       bot_message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
       FactoryBot.create(:ct_bot_artifact, :multiple_questions, ct_bot_message: bot_message)
 
-      get "/cm_admin/bot_conversations/#{conversation.id}"
+      get "/catalyst/bot_conversations/#{conversation.id}"
 
       expect(response.body).to include("chat-widget__question-progress", "1 of 2", "Next", "Submit answers")
       expect(response.body).to include("Which option do you prefer?", "What should the form be called?")
@@ -139,16 +139,16 @@ RSpec.describe "Chat widget", type: :request do
     it "returns 404 for another user's conversation" do
       other_conversation = FactoryBot.create(:ct_bot_conversation)
 
-      get "/cm_admin/bot_conversations/#{other_conversation.id}"
+      get "/catalyst/bot_conversations/#{other_conversation.id}"
 
       expect(response).to have_http_status(:not_found)
     end
   end
 
-  describe "POST /cm_admin/bot_conversations" do
+  describe "POST /catalyst/bot_conversations" do
     it "creates a conversation with the greeting and the first user message" do
       expect do
-        post "/cm_admin/bot_conversations", params: {ct_bot_message: {content: "I need a refund"}}
+        post "/catalyst/bot_conversations", params: {ct_bot_message: {content: "I need a refund"}}
       end.to change(Catalyst::BotConversation, :count).by(1)
 
       new_conversation = Catalyst::BotConversation.order(:id).last
@@ -163,11 +163,11 @@ RSpec.describe "Chat widget", type: :request do
       expect(messages.third.content.to_plain_text).to include("I need a refund")
 
       expect(response).to have_http_status(:see_other)
-      expect(response.location).to end_with("/cm_admin/bot_conversations/#{new_conversation.id}")
+      expect(response.location).to end_with("/catalyst/bot_conversations/#{new_conversation.id}")
     end
 
     it "queues the reply job for the first user message" do
-      post "/cm_admin/bot_conversations", params: {ct_bot_message: {content: "I need a refund"}}
+      post "/catalyst/bot_conversations", params: {ct_bot_message: {content: "I need a refund"}}
 
       new_conversation = Catalyst::BotConversation.order(:id).last
       expect(Catalyst::BotReplyJob).to have_received(:perform_later).with(new_conversation.id)
@@ -177,7 +177,7 @@ RSpec.describe "Chat widget", type: :request do
       file = Rack::Test::UploadedFile.new(Rails.root.join("spec/support/fixtures/download.txt"), "text/plain")
 
       expect do
-        post "/cm_admin/bot_conversations", params: {ct_bot_message: {attachments: [file]}}
+        post "/catalyst/bot_conversations", params: {ct_bot_message: {attachments: [file]}}
       end.to change(Catalyst::BotConversation, :count).by(1)
 
       expect(Catalyst::BotConversation.order(:id).last.title).to eq("download.txt")
@@ -191,7 +191,7 @@ RSpec.describe "Chat widget", type: :request do
       )
 
       expect do
-        post "/cm_admin/bot_conversations", params: {ct_bot_message: {attachments: [blob.signed_id]}}
+        post "/catalyst/bot_conversations", params: {ct_bot_message: {attachments: [blob.signed_id]}}
       end.to change(Catalyst::BotConversation, :count).by(1)
 
       expect(Catalyst::BotConversation.order(:id).last.title).to eq("download.txt")
@@ -199,15 +199,15 @@ RSpec.describe "Chat widget", type: :request do
 
     it "redirects to the new form without creating anything when the first message is invalid" do
       expect do
-        post "/cm_admin/bot_conversations", params: {ct_bot_message: {content: ""}}
+        post "/catalyst/bot_conversations", params: {ct_bot_message: {content: ""}}
       end.not_to change(Catalyst::BotConversation, :count)
 
       expect(response).to have_http_status(:see_other)
-      expect(response.location).to end_with("/cm_admin/bot_conversations/new")
+      expect(response.location).to end_with("/catalyst/bot_conversations/new")
     end
   end
 
-  describe "PATCH /cm_admin/bot_conversations/:id/read" do
+  describe "PATCH /catalyst/bot_conversations/:id/read" do
     let!(:unread_message) do
       FactoryBot.create(:ct_bot_message, :unread, ct_bot_conversation: conversation)
     end
@@ -215,7 +215,7 @@ RSpec.describe "Chat widget", type: :request do
     it "marks all unread messages in the conversation as read" do
       expect(Catalyst::CtBotUnreadChannel).to receive(:broadcast_count).with(user.id)
 
-      patch "/cm_admin/bot_conversations/#{conversation.id}/read"
+      patch "/catalyst/bot_conversations/#{conversation.id}/read"
 
       expect(response).to have_http_status(:no_content)
       expect(unread_message.reload.read).to be(true)
@@ -224,16 +224,16 @@ RSpec.describe "Chat widget", type: :request do
     it "returns 404 for another user's conversation" do
       other_conversation = FactoryBot.create(:ct_bot_conversation)
 
-      patch "/cm_admin/bot_conversations/#{other_conversation.id}/read"
+      patch "/catalyst/bot_conversations/#{other_conversation.id}/read"
 
       expect(response).to have_http_status(:not_found)
     end
   end
 
-  describe "POST /cm_admin/bot_conversations/:conversation_id/messages" do
+  describe "POST /catalyst/bot_conversations/:conversation_id/messages" do
     it "creates a user message and queues the bot reply" do
       expect do
-        post "/cm_admin/bot_conversations/#{conversation.id}/messages",
+        post "/catalyst/bot_conversations/#{conversation.id}/messages",
           params: {ct_bot_message: {content: "Hello"}}
       end.to change { conversation.ct_bot_messages.count }.by(1)
 
@@ -241,29 +241,29 @@ RSpec.describe "Chat widget", type: :request do
       expect(user_message).to have_attributes(role: "user", status: "success")
       expect(Catalyst::BotReplyJob).to have_received(:perform_later).with(conversation.id)
       expect(response).to have_http_status(:see_other)
-      expect(response.location).to end_with("/cm_admin/bot_conversations/#{conversation.id}")
+      expect(response.location).to end_with("/catalyst/bot_conversations/#{conversation.id}")
     end
 
     it "returns 404 for another user's conversation" do
       other_conversation = FactoryBot.create(:ct_bot_conversation)
 
-      post "/cm_admin/bot_conversations/#{other_conversation.id}/messages",
+      post "/catalyst/bot_conversations/#{other_conversation.id}/messages",
         params: {ct_bot_message: {content: "Hello"}}
 
       expect(response).to have_http_status(:not_found)
     end
   end
 
-  describe "POST /cm_admin/bot_conversations/:conversation_id/artifacts/:id/answer" do
+  describe "POST /catalyst/bot_conversations/:conversation_id/artifacts/:id/answer" do
     let(:bot_message) { FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation) }
     let!(:artifact) { FactoryBot.create(:ct_bot_artifact, ct_bot_message: bot_message) }
-    let(:answer_url) { "/cm_admin/bot_conversations/#{conversation.id}/artifacts/#{artifact.id}/answer" }
+    let(:answer_url) { "/catalyst/bot_conversations/#{conversation.id}/artifacts/#{artifact.id}/answer" }
 
     it "records the selected option, closes the question and posts it as a user message" do
       post answer_url, params: {answers: {"0" => {selected: ["Option A"]}}}
 
       expect(response).to have_http_status(:see_other)
-      expect(response.location).to end_with("/cm_admin/bot_conversations/#{conversation.id}")
+      expect(response.location).to end_with("/catalyst/bot_conversations/#{conversation.id}")
       expect(artifact.reload).not_to be_open
       expect(artifact.response["answers"]).to eq([{"question_id" => artifact.questions[0]["id"], "selected" => ["Option A"]}])
       answer_message = conversation.ct_bot_messages.where(role: :user).last
@@ -273,7 +273,7 @@ RSpec.describe "Chat widget", type: :request do
     it "records a typed answer for a text question" do
       text_artifact = FactoryBot.create(:ct_bot_artifact, :text, ct_bot_message: bot_message)
 
-      post "/cm_admin/bot_conversations/#{conversation.id}/artifacts/#{text_artifact.id}/answer",
+      post "/catalyst/bot_conversations/#{conversation.id}/artifacts/#{text_artifact.id}/answer",
         params: {answers: {"0" => {text: "Leave form"}}}
 
       expect(text_artifact.reload.response["answers"])
@@ -284,7 +284,7 @@ RSpec.describe "Chat widget", type: :request do
     it "records every answer of a multi-question artifact in one user message" do
       multi = FactoryBot.create(:ct_bot_artifact, :multiple_questions, ct_bot_message: bot_message)
 
-      post "/cm_admin/bot_conversations/#{conversation.id}/artifacts/#{multi.id}/answer",
+      post "/catalyst/bot_conversations/#{conversation.id}/artifacts/#{multi.id}/answer",
         params: {answers: {"0" => {selected: ["Option B"], text: ""}, "1" => {text: "Leave form"}}}
 
       first_id, second_id = multi.questions.pluck("id")
@@ -299,7 +299,7 @@ RSpec.describe "Chat widget", type: :request do
     it "keeps a multi-question artifact open when a question is unanswered" do
       multi = FactoryBot.create(:ct_bot_artifact, :multiple_questions, ct_bot_message: bot_message)
 
-      post "/cm_admin/bot_conversations/#{conversation.id}/artifacts/#{multi.id}/answer",
+      post "/catalyst/bot_conversations/#{conversation.id}/artifacts/#{multi.id}/answer",
         params: {answers: {"0" => {selected: ["Option B"]}}}
 
       expect(response).to have_http_status(:see_other)
@@ -310,7 +310,7 @@ RSpec.describe "Chat widget", type: :request do
     it "submits while an optional question is left unanswered" do
       mixed = FactoryBot.create(:ct_bot_artifact, :mixed_requirement, ct_bot_message: bot_message)
 
-      post "/cm_admin/bot_conversations/#{conversation.id}/artifacts/#{mixed.id}/answer",
+      post "/catalyst/bot_conversations/#{conversation.id}/artifacts/#{mixed.id}/answer",
         params: {answers: {"0" => {selected: ["Option B"]}, "1" => {text: ""}}}
 
       expect(mixed.reload).not_to be_open
@@ -337,16 +337,16 @@ RSpec.describe "Chat widget", type: :request do
     end
   end
 
-  describe "POST /cm_admin/bot_conversations/:conversation_id/artifacts/:id/confirm" do
+  describe "POST /catalyst/bot_conversations/:conversation_id/artifacts/:id/confirm" do
     let(:bot_message) { FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation) }
     let!(:artifact) { FactoryBot.create(:ct_bot_artifact, :confirmation, ct_bot_message: bot_message) }
-    let(:confirm_url) { "/cm_admin/bot_conversations/#{conversation.id}/artifacts/#{artifact.id}/confirm" }
+    let(:confirm_url) { "/catalyst/bot_conversations/#{conversation.id}/artifacts/#{artifact.id}/confirm" }
 
     it "records the confirmation and posts it as a user message" do
       post confirm_url, params: {decision: "confirm"}
 
       expect(response).to have_http_status(:see_other)
-      expect(response.location).to end_with("/cm_admin/bot_conversations/#{conversation.id}")
+      expect(response.location).to end_with("/catalyst/bot_conversations/#{conversation.id}")
       expect(artifact.reload).to be_approved
       expect(conversation.ct_bot_messages.where(role: :user).last.content.to_plain_text).to eq("Confirmed")
     end
@@ -383,7 +383,7 @@ RSpec.describe "Chat widget", type: :request do
     let!(:transcription) { FactoryBot.create(:ct_bot_transcription, user:, ct_bot_conversation: conversation) }
 
     it "links an unlinked transcription to a message created in a conversation" do
-      post "/cm_admin/bot_conversations/#{conversation.id}/messages",
+      post "/catalyst/bot_conversations/#{conversation.id}/messages",
         params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [transcription.id]}}
 
       message = conversation.ct_bot_messages.user.last
@@ -394,7 +394,7 @@ RSpec.describe "Chat widget", type: :request do
     it "links an unlinked transcription to the message when a conversation is created" do
       transcription.update!(ct_bot_conversation: nil)
 
-      post "/cm_admin/bot_conversations",
+      post "/catalyst/bot_conversations",
         params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [transcription.id]}}
 
       new_conversation = Catalyst::BotConversation.order(:id).last
@@ -407,7 +407,7 @@ RSpec.describe "Chat widget", type: :request do
       message = FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
       transcription.update!(ct_bot_message: message)
 
-      post "/cm_admin/bot_conversations/#{conversation.id}/messages",
+      post "/catalyst/bot_conversations/#{conversation.id}/messages",
         params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [transcription.id]}}
 
       expect(transcription.reload.ct_bot_message_id).to eq(message.id)
@@ -416,7 +416,7 @@ RSpec.describe "Chat widget", type: :request do
     it "does not link another user's transcription" do
       other = FactoryBot.create(:ct_bot_transcription, ct_bot_conversation: conversation)
 
-      post "/cm_admin/bot_conversations/#{conversation.id}/messages",
+      post "/catalyst/bot_conversations/#{conversation.id}/messages",
         params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [other.id]}}
 
       expect(other.reload.ct_bot_message_id).to be_nil
@@ -427,19 +427,19 @@ RSpec.describe "Chat widget", type: :request do
     let(:user) { FactoryBot.create(:user) }
 
     it "returns 404 for the chat widget endpoints" do
-      get "/cm_admin/bot_conversations"
+      get "/catalyst/bot_conversations"
       expect(response).to have_http_status(:not_found)
 
-      get "/cm_admin/bot_conversations/new"
+      get "/catalyst/bot_conversations/new"
       expect(response).to have_http_status(:not_found)
 
-      get "/cm_admin/bot_conversations/#{conversation.id}"
+      get "/catalyst/bot_conversations/#{conversation.id}"
       expect(response).to have_http_status(:not_found)
 
-      patch "/cm_admin/bot_conversations/#{conversation.id}/read"
+      patch "/catalyst/bot_conversations/#{conversation.id}/read"
       expect(response).to have_http_status(:not_found)
 
-      post "/cm_admin/bot_conversations/#{conversation.id}/messages", params: {ct_bot_message: {content: "Hello"}}
+      post "/catalyst/bot_conversations/#{conversation.id}/messages", params: {ct_bot_message: {content: "Hello"}}
       expect(response).to have_http_status(:not_found)
     end
   end
@@ -450,7 +450,7 @@ RSpec.describe "Chat widget", type: :request do
     end
 
     it "redirects to the sign-in page" do
-      get "/cm_admin/bot_conversations"
+      get "/catalyst/bot_conversations"
 
       expect(response).to have_http_status(:found)
       expect(response.location).to end_with(new_user_session_path)

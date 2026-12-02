@@ -14,7 +14,7 @@ RSpec.describe "Card Title", type: :system do
 
   describe "explicit card_title column (card view)" do
     it "renders the card_title column as the card title" do
-      visit "/cm_admin/demo_forms?view_type=card"
+      visit "/catalyst/demo_forms?view_type=card"
 
       within(".item-card", match: :first) do
         expect(page).to have_css("h6.card-title", text: "Alpha Card")
@@ -25,7 +25,7 @@ RSpec.describe "Card Title", type: :system do
 
   describe "kanban toggle" do
     it "shows the kanban view toggle on the index toolbar" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css('[data-behaviour="kanban-view"]')
     end
@@ -34,7 +34,7 @@ RSpec.describe "Card Title", type: :system do
   describe "explicit card_title column (kanban view)" do
     it "renders the card_title column as the kanban card title" do
       FactoryBot.create(:demo_form, name: "Kanban Card", status: :draft, user: user)
-      visit "/cm_admin/demo_forms?view_type=kanban"
+      visit "/catalyst/demo_forms?view_type=kanban"
 
       within(".kanban-list", match: :first) do
         within(".item-card", match: :first) do
@@ -47,7 +47,7 @@ RSpec.describe "Card Title", type: :system do
 
   describe "fallback to first column" do
     it "uses the first column as the card title when no card_title is set" do
-      visit "/cm_admin/constants?view_type=card"
+      visit "/catalyst/constants?view_type=card"
 
       within(".item-card", match: :first) do
         expect(page).to have_css("h6.card-title", text: "Beta Constant")

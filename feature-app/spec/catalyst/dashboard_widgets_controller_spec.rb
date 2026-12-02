@@ -26,7 +26,7 @@ RSpec.describe Catalyst::UserController, type: :controller do
 
     it "renders lazy widget frames with concrete widget ids" do
       expect(response.body).to include('loading="lazy"')
-      widget_ids = response.body.scan(%r{/cm_admin/users/dashboard_user/widget/([a-z0-9_]+)}).flatten
+      widget_ids = response.body.scan(%r{/catalyst/users/dashboard_user/widget/([a-z0-9_]+)}).flatten
       expect(widget_ids.size).to eq(11)
       expect(widget_ids.uniq.size).to eq(11)
       expect(widget_ids).to all(match(/^[a-z0-9_]+_[0-9a-f]{8}$/))
@@ -38,7 +38,7 @@ RSpec.describe Catalyst::UserController, type: :controller do
   describe "GET #ct_dashboard_widget" do
     it "renders the widget partial for a valid widget id" do
       get :dashboard_user, params: default_params
-      widget_id = response.body[%r{/cm_admin/users/dashboard_user/widget/([a-z0-9_]+)}, 1]
+      widget_id = response.body[%r{/catalyst/users/dashboard_user/widget/([a-z0-9_]+)}, 1]
       get :ct_dashboard_widget, params: default_params.merge(widget_id:, dashboard_action_name: "dashboard_user")
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("dashboard_widget_#{widget_id}")

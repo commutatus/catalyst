@@ -26,7 +26,7 @@ RSpec.describe Catalyst::Testing::Smoke do
 
   it "lists custom page and form_page actions" do
     expect(page("DemoForm", "DemoForm#detailed_view_page").path(demo_form))
-      .to eq("/cm_admin/demo_forms/#{demo_form.id}/detailed_view_page")
+      .to eq("/catalyst/demo_forms/#{demo_form.id}/detailed_view_page")
     expect(page("DemoForm", "DemoForm#quick_edit_page")).to be_needs_record
   end
 
@@ -34,7 +34,7 @@ RSpec.describe Catalyst::Testing::Smoke do
     approve = page("DemoForm", "DemoForm#approve")
 
     expect(approve).to be_needs_record.and be_turbo_stream
-    expect(approve.path(demo_form)).to eq("/cm_admin/demo_forms/#{demo_form.id}/custom_action_modal/approve")
+    expect(approve.path(demo_form)).to eq("/catalyst/demo_forms/#{demo_form.id}/custom_action_modal/approve")
     expect(page("DemoForm", "DemoForm#assign_user").kind).to eq(:modal)
   end
 
@@ -44,12 +44,12 @@ RSpec.describe Catalyst::Testing::Smoke do
 
     expect(ids).to include("User#dashboard_user", "User#dashboard_admin")
     expect(widget.id).to match(%r{\AUser#dashboard_user/\w+\z})
-    expect(widget.path).to eq("/cm_admin/users/dashboard_user/widget/#{widget.widget_id}")
+    expect(widget.path).to eq("/catalyst/users/dashboard_user/widget/#{widget.widget_id}")
     expect(widget).not_to be_needs_record
   end
 
   it "lists the import form of importable models only" do
-    expect(page("Catalyst::Role", "Catalyst::Role#import").path).to eq("/cm_admin/ct_roles/import")
+    expect(page("Catalyst::Role", "Catalyst::Role#import").path).to eq("/catalyst/ct_roles/import")
     expect(pages("DemoForm").map(&:id)).not_to include("DemoForm#import")
   end
 

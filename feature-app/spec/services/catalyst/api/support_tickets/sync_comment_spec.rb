@@ -50,7 +50,7 @@ RSpec.describe Catalyst::Api::SupportTickets::SyncComment do
       described_class.call(params_for)
 
       expect(Catalyst).to have_received(:send_email).with(
-        hash_including(button_link: "https://app.example.com/cm_admin/ct_support_tickets/#{ticket.id}")
+        hash_including(button_link: "https://app.example.com/catalyst/ct_support_tickets/#{ticket.id}")
       )
     end
   end

@@ -44,16 +44,16 @@ RSpec.describe "History action and PaperTrail", type: :request do
       let(:job) { FactoryBot.create(:job) }
 
       it "has no history route" do
-        get "/cm_admin/jobs/#{job.id}/history"
+        get "/catalyst/jobs/#{job.id}/history"
 
         expect(response).to have_http_status(:not_found)
       end
 
       it "renders the show page without a history tab" do
-        get "/cm_admin/jobs/#{job.id}"
+        get "/catalyst/jobs/#{job.id}"
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).not_to include("/cm_admin/jobs/#{job.id}/history")
+        expect(response.body).not_to include("/catalyst/jobs/#{job.id}/history")
       end
 
       it "does not grant a history permission through the full-permissions role" do
@@ -67,14 +67,14 @@ RSpec.describe "History action and PaperTrail", type: :request do
         end
 
         it "still renders the show page without a history tab" do
-          get "/cm_admin/jobs/#{job.id}"
+          get "/catalyst/jobs/#{job.id}"
 
           expect(response).to have_http_status(:ok)
-          expect(response.body).not_to include("/cm_admin/jobs/#{job.id}/history")
+          expect(response.body).not_to include("/catalyst/jobs/#{job.id}/history")
         end
 
         it "renders the permissions page without a history checkbox for the model" do
-          get "/cm_admin/ct_roles/#{user.ct_role.id}/permissions"
+          get "/catalyst/ct_roles/#{user.ct_role.id}/permissions"
 
           expect(response).to have_http_status(:ok)
           expect(response.body).not_to include("role_permission[Job][history]")
@@ -87,16 +87,16 @@ RSpec.describe "History action and PaperTrail", type: :request do
       let(:ct_role) { user.ct_role }
 
       it "renders the history page" do
-        get "/cm_admin/ct_roles/#{ct_role.id}/history"
+        get "/catalyst/ct_roles/#{ct_role.id}/history"
 
         expect(response).to have_http_status(:ok)
       end
 
       it "links to the history tab from the show page" do
-        get "/cm_admin/ct_roles/#{ct_role.id}"
+        get "/catalyst/ct_roles/#{ct_role.id}"
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("/cm_admin/ct_roles/#{ct_role.id}/history")
+        expect(response.body).to include("/catalyst/ct_roles/#{ct_role.id}/history")
       end
     end
   end

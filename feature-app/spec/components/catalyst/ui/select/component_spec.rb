@@ -67,7 +67,7 @@ RSpec.describe Catalyst::UI::Select::Component do
 
   it "renders a loading options container for remote option fetching" do
     render_inline(described_class.new(name: "status", options: [],
-      data: {controller: "select", select_fetch_url_value: "/cm_admin/fetch_options?config=x"}))
+      data: {controller: "select", select_fetch_url_value: "/catalyst/fetch_options?config=x"}))
 
     expect(page).to have_css(".menu .combobox-options .ct-loading", visible: :all)
   end

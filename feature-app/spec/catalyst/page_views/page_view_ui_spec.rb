@@ -38,12 +38,12 @@ RSpec.describe "Page Views - UI", type: :system do
 
   describe "Manage Columns Modal Elements" do
     before do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       open_manage_columns
     end
 
     it "displays the column management button on the index page" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css(".column-btn")
     end
@@ -104,7 +104,7 @@ RSpec.describe "Page Views - UI", type: :system do
 
   describe "Column Interactions" do
     it "closes the modal after applying columns" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       open_manage_columns
 
       within("#columnActionModal") do
@@ -116,7 +116,7 @@ RSpec.describe "Page Views - UI", type: :system do
     end
 
     it "hides the column in the table after applying" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       open_manage_columns
 
       within("#columnActionModal") do
@@ -134,14 +134,14 @@ RSpec.describe "Page Views - UI", type: :system do
 
   describe "Per-page Dropdown" do
     it "displays per-page dropdown with default value" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css('[data-section="per-page-dropdown"]')
       expect(page).to have_content("20 / Page")
     end
 
     it "displays all per-page options in the dropdown" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       find('[data-section="per-page-dropdown"]').click
 
@@ -151,7 +151,7 @@ RSpec.describe "Page Views - UI", type: :system do
     end
 
     it "highlights the default per-page option as active" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       find('[data-section="per-page-dropdown"]').click
 
@@ -161,7 +161,7 @@ RSpec.describe "Page Views - UI", type: :system do
 
   describe "First Column Behavior in Modal" do
     before do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       open_manage_columns
     end
 
@@ -213,7 +213,7 @@ RSpec.describe "Page Views - UI", type: :system do
 
   describe "JavaScript Interactions - Column Search" do
     before do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       open_manage_columns
     end
 
@@ -250,7 +250,7 @@ RSpec.describe "Page Views - UI", type: :system do
 
   describe "JavaScript Interactions - Column Toggling" do
     it "moves column to Hidden section when toggled off" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       open_manage_columns
 
       within("#columnActionModal") do
@@ -263,7 +263,7 @@ RSpec.describe "Page Views - UI", type: :system do
     end
 
     it "reveals Hidden section when first column is toggled off" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       open_manage_columns
 
       within("#columnActionModal") do
@@ -278,7 +278,7 @@ RSpec.describe "Page Views - UI", type: :system do
     it "moves column back to Shown section when toggled on" do
       create_default_view(visible_columns: %w[id name user_id], hidden_columns: %w[status])
 
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       open_manage_columns
 
       within("#columnActionModal") do
@@ -294,7 +294,7 @@ RSpec.describe "Page Views - UI", type: :system do
     it "hides Hidden section when last hidden column is toggled on" do
       create_default_view(visible_columns: %w[id name user_id], hidden_columns: %w[status])
 
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
       open_manage_columns
 
       within("#columnActionModal") do
@@ -309,7 +309,7 @@ RSpec.describe "Page Views - UI", type: :system do
 
   describe "Saved Views Controls" do
     it "displays the Save View button when the user has no saved views" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css(".ct-page-view-button__primary", text: "Save View")
     end
@@ -317,14 +317,14 @@ RSpec.describe "Page Views - UI", type: :system do
     it "displays the applied view name with a clear control" do
       create_default_view(visible_columns: %w[id name status user_id])
 
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css(".ct-page-view-button__name", text: "My View")
       expect(page).to have_css(".ct-page-view-button__clear")
     end
 
     it "includes the view state key on the per-page dropdown" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css('.pagination-bar [data-controller="index-preference"][data-storage-key]')
     end

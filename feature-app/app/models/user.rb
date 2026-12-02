@@ -71,7 +71,7 @@ class User < ApplicationRecord
     button_link = if ::Catalyst.config.auth_method == :password
       "#{Rails.application.credentials[:be_url]}/users/password/edit?reset_password_token=#{reset_password_token}"
     else
-      "#{Rails.application.credentials[:be_url]}/cm_admin/users/#{id}"
+      "#{Rails.application.credentials[:be_url]}/catalyst/users/#{id}"
     end
     body = <<~HTML
       <p>Hi,</p>

@@ -19,7 +19,7 @@ RSpec.describe "DemoForm custom actions", type: :request do
       approve(turbo_stream)
 
       expect(response).to have_http_status(:see_other)
-      expect(response.location).to include("/cm_admin/demo_forms/#{demo_form.id}")
+      expect(response.location).to include("/catalyst/demo_forms/#{demo_form.id}")
       expect(demo_form.reload.status).to eq("published")
     end
 
@@ -44,9 +44,9 @@ RSpec.describe "DemoForm custom actions", type: :request do
       end
 
       it "redirects HTML requests back with a flash alert" do
-        approve("Referer" => "/cm_admin/demo_forms")
+        approve("Referer" => "/catalyst/demo_forms")
 
-        expect(response).to redirect_to("/cm_admin/demo_forms#row-#{demo_form.id}")
+        expect(response).to redirect_to("/catalyst/demo_forms#row-#{demo_form.id}")
         expect(flash[:alert]).to include("cannot be approved")
       end
     end

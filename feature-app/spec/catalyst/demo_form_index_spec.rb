@@ -15,13 +15,13 @@ RSpec.describe "DemoForm Index Pages", type: :system do
 
   describe "Basic Index Page Display" do
     it "displays the index page with correct title" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_content("Demo Form")
     end
 
     it "displays status tags with correct styling" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css(".ct-badge-green", text: "PUBLISHED")
       expect(page).to have_css(".ct-badge-yellow", text: "DRAFT")
@@ -34,13 +34,13 @@ RSpec.describe "DemoForm Index Pages", type: :system do
     end
 
     it "displays pagination controls when records exceed page size" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css(".pagination-bar")
     end
 
     it "navigates between pages correctly" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       if page.has_link?("2")
         click_link "2"
@@ -51,7 +51,7 @@ RSpec.describe "DemoForm Index Pages", type: :system do
 
   describe "Index Page View Types" do
     it "displays default table view" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       expect(page).to have_css("table.index-table")
       expect(page).to have_css("thead")
@@ -61,32 +61,32 @@ RSpec.describe "DemoForm Index Pages", type: :system do
 
   describe "Index Page Actions" do
     it "displays Add button for creating records" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
-      expect(page).to have_link("Add", href: "/cm_admin/demo_forms/new")
+      expect(page).to have_link("Add", href: "/catalyst/demo_forms/new")
     end
 
     it "provides links to show individual records" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
-      expect(page).to have_link(href: "/cm_admin/demo_forms/#{demo_forms.first.id}")
+      expect(page).to have_link(href: "/catalyst/demo_forms/#{demo_forms.first.id}")
     end
 
     it "navigates to new form when Add button is clicked" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       click_link "Add"
 
       expect(page).to have_css("#new_demo_form", wait: 10)
-      expect(page).to have_current_path("/cm_admin/demo_forms/new")
+      expect(page).to have_current_path("/catalyst/demo_forms/new")
     end
 
     it "navigates to show page when record link is clicked" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
-      click_link href: "/cm_admin/demo_forms/#{demo_forms.first.id}"
+      click_link href: "/catalyst/demo_forms/#{demo_forms.first.id}"
 
-      expect(page).to have_current_path("/cm_admin/demo_forms/#{demo_forms.first.id}")
+      expect(page).to have_current_path("/catalyst/demo_forms/#{demo_forms.first.id}")
     end
   end
 end
