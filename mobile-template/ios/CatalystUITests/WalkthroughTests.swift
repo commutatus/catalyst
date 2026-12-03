@@ -91,6 +91,22 @@ final class WalkthroughTests: XCTestCase {
             sleep(4)
             checkpoint("0\(6 + index)-\(tab.lowercased().replacingOccurrences(of: " ", with: "-"))")
         }
+        verifyMoreTabReturnsToMenu()
+    }
+
+    private func verifyMoreTabReturnsToMenu() {
+        let logout = app.webViews.buttons["Logout"]
+        XCTAssertTrue(logout.waitForExistence(timeout: 10))
+
+        let menuLink = app.webViews.links["Constants"].firstMatch
+        XCTAssertTrue(menuLink.waitForExistence(timeout: 10))
+        tapOnScreen(menuLink)
+        XCTAssertTrue(logout.waitForNonExistence(timeout: 10))
+
+        app.tabBars.buttons["Users"].tap()
+        sleep(2)
+        app.tabBars.buttons["More"].tap()
+        XCTAssertTrue(logout.waitForExistence(timeout: 10))
     }
 
     /// Taps the element's on-screen position. `XCUIElement.tap()` on web content can scroll the page

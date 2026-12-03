@@ -3,6 +3,7 @@ package com.commutatus.catalyst
 import android.content.Intent
 import android.os.Bundle
 import android.view.ViewGroup
+import android.webkit.CookieManager
 import android.widget.FrameLayout
 import androidx.activity.enableEdgeToEdge
 import androidx.fragment.app.FragmentContainerView
@@ -18,6 +19,7 @@ import dev.hotwire.navigation.util.applyDefaultImeWindowInsets
 /** A bottom tab (and its own Navigator) per `settings.tabs` entry in Catalyst's path configuration. */
 class MainActivity : HotwireActivity() {
     private lateinit var tabs: List<HotwireBottomTab>
+    private var menuTabIndex: Int? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Built before super.onCreate(): HotwireActivity reads navigatorConfigurations() there.
@@ -37,8 +39,18 @@ class MainActivity : HotwireActivity() {
 
         val bottomNavigationView = findViewById<BottomNavigationView>(R.id.bottom_nav)
         bottomNavigationView.visibility = if (tabs.size > 1) ViewGroup.VISIBLE else ViewGroup.GONE
-        HotwireBottomNavigationController(activity = this, view = bottomNavigationView, lazyLoadTabs = true)
-            .load(tabs)
+        val bottomNavigationController = HotwireBottomNavigationController(
+            activity = this,
+            view = bottomNavigationView,
+            lazyLoadTabs = true
+        )
+        bottomNavigationController.load(tabs)
+        bottomNavigationController.setOnTabSelectedListener { _, _ -> resetMenuTab() }
+    }
+
+    override fun onStop() {
+        CookieManager.getInstance().flush()
+        super.onStop()
     }
 
     override fun navigatorConfigurations() = tabs.navigatorConfigurations.ifEmpty {
@@ -49,8 +61,11 @@ class MainActivity : HotwireActivity() {
     private fun buildTabs(): List<HotwireBottomTab> {
         val remoteTabs = RemoteTabs.cached(this) ?: return emptyList()
         val entries = remoteTabs.ifEmpty { listOf(RemoteTab(getString(R.string.app_name), AppConfig.mountPath, null)) }
+            .take(HOST_IDS.size)
+        val menuPath = "${AppConfig.mountPath}/hotwire_native/menu"
+        menuTabIndex = entries.indexOfFirst { it.path == menuPath }.takeIf { it >= 0 }
 
-        return entries.take(HOST_IDS.size).mapIndexed { index, tab ->
+        return entries.mapIndexed { index, tab ->
             HotwireBottomTab(
                 title = tab.title,
                 iconResId = tab.iconResId(this),
@@ -61,6 +76,14 @@ class MainActivity : HotwireActivity() {
                 )
             )
         }
+    }
+
+    // More is a menu, not a content section, so its pushed pages don't survive tab selection.
+    private fun resetMenuTab() {
+        val index = menuTabIndex ?: return
+        val hostId = tabs.getOrNull(index)?.configuration?.navigatorHostId ?: return
+        val host = supportFragmentManager.findFragmentById(hostId) as? NavigatorHost ?: return
+        host.navigator.clearAll()
     }
 
     /** NavigatorHosts normally come from the layout; here there is one per server-defined tab. */

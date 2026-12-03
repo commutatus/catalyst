@@ -1,6 +1,6 @@
 # Written by `rails catalyst:mobile:sync`. Do not edit: it records what the files in this folder were generated from.
-source: 2ae58c4e46daaf9e64907129d4270d62f0f33c19e3afd3a0888d8e5d7a3669d8
-output: 8b24d6153815289cd0304dc8da9870cdb40b3c34b4f5ad528befc76f73768a96
+source: 00f625b49c68e67041208b122cff68e6c3bf951663934d909c856ebc6935ff4e
+output: '0981d8c327fca601571dfbc69c1a53af15f0d816ba568fec0bdef9b643ac5e42'
 files:
 - README.md
 - android/.gitignore
@@ -58,6 +58,7 @@ files:
 - ios/Catalyst/RemoteConfiguration.swift
 - ios/Catalyst/SceneDelegate.swift
 - ios/Catalyst/StatusViewController.swift
+- ios/Catalyst/TabBarDelegate.swift
 - ios/CatalystUITests/WalkthroughTests.swift
 - ios/Config/Catalyst.xcconfig
 - ios/project.yml

@@ -3,6 +3,7 @@ package com.commutatus.catalyst
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.webkit.CookieManager
 import dev.hotwire.navigation.destinations.HotwireDestinationDeepLink
 import dev.hotwire.navigation.fragments.HotwireWebFragment
 
@@ -21,11 +22,13 @@ class WebFragment : HotwireWebFragment() {
         val onSignInPage = isSignInPage(location)
         if (!onSignInPage && signingIn) {
             signingIn = false
+            CookieManager.getInstance().flush()
             restart(activity ?: return)
             return
         }
         if (onSignInPage && !signingIn) {
             signingIn = true
+            CookieManager.getInstance().flush()
             // Signed out, or the session ended: the tabs on screen belong to a user who is gone.
             val activity = activity ?: return
             if (RemoteTabs.cached(activity).orEmpty().isNotEmpty()) restart(activity)
@@ -41,7 +44,7 @@ class WebFragment : HotwireWebFragment() {
     }
 
     companion object {
-        private val signInPaths = listOf("/users/sign_in", "/sign_in_with_credentials", "/users/password")
+        private val signInPaths = listOf("/users/sign_in", "/sign_in_with_credentials", "/users/password", "/validate_")
         private var signingIn = false
 
         fun isSignInPage(location: String) =

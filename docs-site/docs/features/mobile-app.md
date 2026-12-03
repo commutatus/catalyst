@@ -190,6 +190,7 @@ On Android the app also needs a drawable for each Material Symbols name it shows
 ## Things to know
 
 - **The endpoint answers for the signed-in user.** It reads the same session as your web pages, through `current_user`. The app's native HTTP client doesn't share the web view's cookies by default, so the generated apps send them with this request, at launch and again after sign-in.
+- **Users stay signed in when the app closes.** Catalyst's OTP and password sign-ins enable Devise's remember-me cookie for Hotwire Native requests. Your user model needs Devise's `:rememberable` module (already included in the [authentication setup](../access-control/authentication-otp.md#3-update-the-user-model)); adjust `config.remember_for` in your Devise initializer if the default two weeks is too short for your apps. Ordinary browser sign-ins remain browser-session sign-ins.
 - **The response is per user**, so it is sent with `Cache-Control: no-store`. A change in someone's permissions reaches their tab bar the next time the app starts or they sign in.
 - **The More page works in a browser too**, where it is shown inside the normal layout.
 - **Detecting the app.** Catalyst uses turbo-rails' `hotwire_native_app?` (the `Hotwire Native` user agent). The layout sets a `data-hotwire-native` attribute on `<html>`, so your own styles can target the app with `[data-hotwire-native]`.

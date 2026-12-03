@@ -5,6 +5,9 @@ import WebKit
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     private var signedOutObservations: [NSKeyValueObservation] = []
+    // NavigationHierarchyController references its navigator as unowned.
+    private var signedOutNavigator: Navigator?
+    private var tabBarDelegate: TabBarDelegate?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
@@ -21,6 +24,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private func load() {
         signedOutObservations = []
         window?.rootViewController = StatusViewController(message: nil, retry: nil)
+        signedOutNavigator = nil
+        tabBarDelegate = nil
 
         Task { @MainActor in
             do {
@@ -42,6 +47,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         if tabs.isEmpty {
             // Signed out (or nothing the user can open): a single navigator on the admin root, which leads to sign-in.
             let navigator = Navigator(configuration: .init(name: "main", startLocation: AppConfig.url(for: AppConfig.mountPath)))
+            signedOutNavigator = navigator
             window?.rootViewController = navigator.rootViewController
             navigator.start()
             return
@@ -50,6 +56,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let tabBarController = HotwireTabBarController(lazyLoadTabs: true)
         window?.rootViewController = tabBarController
         tabBarController.load(tabs)
+        let tabBarDelegate = TabBarDelegate(controller: tabBarController, tabs: tabs)
+        tabBarController.delegate = tabBarDelegate
+        self.tabBarDelegate = tabBarDelegate
         // A tab that ends up on the sign-in page (the user signed out, or the session expired) means these
         // tabs belong to someone who is gone: load again, which shows the sign-in screen without them.
         signedOutObservations = tabs.compactMap { tabBarController.navigator(for: $0) }.map { navigator in
