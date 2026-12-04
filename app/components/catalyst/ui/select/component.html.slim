@@ -2,6 +2,8 @@
   - unless @attrs[:disabled]
     - if @multiple
       input type="hidden" name=@name value=""
+      template data-combobox-chip=""
+        = render Catalyst::UI::Select::Chip::Component.new
       - @values.each do |value|
         input type="hidden" name=@name value=value data-combobox-value=""
     - else
