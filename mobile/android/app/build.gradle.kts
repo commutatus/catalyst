@@ -9,12 +9,12 @@ fun quoted(value: String) = "\"${value.replace("\"", "\\\"")}\""
 
 android {
     namespace = "com.commutatus.catalyst"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = providers.gradleProperty("catalystApplicationId").get()
         minSdk = 28
-        targetSdk = 35
+        targetSdk = 36
         versionCode = providers.gradleProperty("catalystVersionCode").get().toInt()
         versionName = providers.gradleProperty("catalystVersionName").get()
 

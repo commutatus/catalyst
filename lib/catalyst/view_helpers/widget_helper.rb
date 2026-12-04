@@ -63,6 +63,7 @@ module Catalyst
       end
 
       def collect_section_widgets(section, widgets)
+        section = evaluate_dynamic_fields(section, @ar_object) if respond_to?(:evaluate_dynamic_fields, true)
         section.widgets&.each { |widget| widgets << widget }
       end
 
@@ -83,9 +84,16 @@ module Catalyst
         @dashboard_widgets ||= collect_dashboard_widgets(@model.available_fields[@current_action.name.to_sym])
       end
 
+      # Ids are resolved on a later request, so they must not depend on the widget's absolute position in the list.
       def dashboard_widget_id(widget)
         name = widget_name(widget)
-        digest = Digest::SHA256.hexdigest("#{name}-#{dashboard_widgets.index(widget)}").first(8)
+        position = dashboard_widgets.index(widget)
+        if position.nil?
+          Catalyst.report_error(ArgumentError.new("dashboard widget not in dashboard_widgets"), widget: name)
+          position = dashboard_widgets.size
+        end
+        ordinal = dashboard_widgets.take(position).count { |candidate| widget_name(candidate) == name }
+        digest = Digest::SHA256.hexdigest("#{name}-#{ordinal}").first(8)
         "#{name}_#{digest}"
       end
 

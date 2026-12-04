@@ -45,30 +45,30 @@ Edit the settings, run `rails catalyst:mobile:sync` again and commit `config/cat
 
 `config/catalyst_mobile.yml` holds everything that differs between one client's apps and another's. It has no secrets: those are [environment variables](#environment-variables).
 
-| Setting | Default | What it sets |
-| --- | --- | --- |
-| `app_name` | Your Rails app's name | The name under the app icon, on both platforms. |
-| `ios.bundle_id` | `com.example.<app>` | The App Store id. It can't change once the app is published. |
-| `android.application_id` | `com.example.<app>` | The Play Store id. It can't change once the app is published. |
-| `base_url` | none | The server both apps load, e.g. `https://admin.acme.com`. |
-| `ios.base_url` | `base_url`, else `http://localhost:3000` | The server the iOS app loads, when it differs. |
-| `android.base_url` | `base_url`, else `http://10.0.2.2:3000` | The server the Android app loads, when it differs. `10.0.2.2` is how the Android emulator reaches your machine. |
-| `mount_path` | Where `Catalyst::Engine` is mounted in `config/routes.rb` | The path the apps add to the base URL. |
-| `logo` | The Catalyst logo | A 1024x1024 PNG, relative to the app's root. See [Branding](#branding). |
-| `background_color` | `"#1A1D1F"` | A six-digit hex colour (in quotes) shown behind the logo. |
-| `version` | `1.0.0` | The version users see (`CFBundleShortVersionString`, `versionName`). |
-| `build_number` | `1` | The number the stores order uploads by (`CFBundleVersion`, `versionCode`). Only for local builds: the deploy lanes take the store's latest plus 1. |
-| `output_dir` | `mobile` | Where the apps are generated, relative to the app's root. |
-| `github_actions` | `true` | Generate `.github/workflows/catalyst-mobile.yml` for manual TestFlight and Play Store deploys. The output directory must be inside the app root when enabled. |
+| Setting                  | Default                                                   | What it sets                                                                                                                                                  |
+| ------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app_name`               | Your Rails app's name                                     | The name under the app icon, on both platforms.                                                                                                               |
+| `ios.bundle_id`          | `com.example.<app>`                                       | The App Store id. It can't change once the app is published.                                                                                                  |
+| `android.application_id` | `com.example.<app>`                                       | The Play Store id. It can't change once the app is published.                                                                                                 |
+| `base_url`               | none                                                      | The server both apps load, e.g. `https://admin.acme.com`.                                                                                                     |
+| `ios.base_url`           | `base_url`, else `http://localhost:3000`                  | The server the iOS app loads, when it differs.                                                                                                                |
+| `android.base_url`       | `base_url`, else `http://10.0.2.2:3000`                   | The server the Android app loads, when it differs. `10.0.2.2` is how the Android emulator reaches your machine.                                               |
+| `mount_path`             | Where `Catalyst::Engine` is mounted in `config/routes.rb` | The path the apps add to the base URL.                                                                                                                        |
+| `logo`                   | The Catalyst logo                                         | A 1024x1024 PNG, relative to the app's root. See [Branding](#branding).                                                                                       |
+| `background_color`       | `"#1A1D1F"`                                               | A six-digit hex colour (in quotes) shown behind the logo.                                                                                                     |
+| `version`                | `1.0.0`                                                   | The version users see (`CFBundleShortVersionString`, `versionName`).                                                                                          |
+| `build_number`           | `1`                                                       | The number the stores order uploads by (`CFBundleVersion`, `versionCode`). Only for local builds: the deploy lanes take the store's latest plus 1.            |
+| `output_dir`             | `mobile`                                                  | Where the apps are generated, relative to the app's root.                                                                                                     |
+| `github_actions`         | `true`                                                    | Generate `.github/workflows/catalyst-mobile.yml` for manual TestFlight and Play Store deploys. The output directory must be inside the app root when enabled. |
 
 A setting the generator doesn't know, or a value in the wrong format, stops the sync with a message naming the setting.
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `rails catalyst:mobile:sync` | Generates `mobile/ios` and `mobile/android` from the gem's templates and your settings, and records what it generated in `mobile/.catalyst-mobile`. Creates `config/catalyst_mobile.yml` with defaults when it is missing. Runs `xcodegen generate` when [XcodeGen](https://github.com/yonaskolb/XcodeGen) is installed. |
-| `rails catalyst:mobile:check` | Exits non-zero when the apps are out of date or were edited by hand. Changes nothing, so it suits a CI step. |
+| Command                       | What it does                                                                                                                                                                                                                                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `rails catalyst:mobile:sync`  | Generates `mobile/ios` and `mobile/android` from the gem's templates and your settings, and records what it generated in `mobile/.catalyst-mobile`. Creates `config/catalyst_mobile.yml` with defaults when it is missing. Runs `xcodegen generate` when [XcodeGen](https://github.com/yonaskolb/XcodeGen) is installed. |
+| `rails catalyst:mobile:check` | Exits non-zero when the apps are out of date or were edited by hand. Changes nothing, so it suits a CI step.                                                                                                                                                                                                             |
 
 Run the sync on your machine and commit the result. Nothing runs it for you on deploy or in CI, though both commands work unchanged in a pipeline: they need nothing beyond your app's bundle (no image tools, no Xcode).
 
@@ -76,12 +76,12 @@ Run the sync on your machine and commit the result. Nothing runs it for you on d
 
 One logo and one colour make every icon and launch screen:
 
-| Output | Made from |
-| --- | --- |
-| iOS app icon | The logo flattened onto the background colour (Apple rejects icons with transparency). |
-| iOS launch screen | The logo, centred on the background colour. |
-| Android adaptive icon | The logo as the foreground layer, inset so launchers that crop to a circle or squircle show all of it, over the background colour. |
-| Android 12+ splash screen | The app icon on the background colour. |
+| Output                    | Made from                                                                                                                          |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| iOS app icon              | The logo flattened onto the background colour (Apple rejects icons with transparency).                                             |
+| iOS launch screen         | The logo, centred on the background colour.                                                                                        |
+| Android adaptive icon     | The logo as the foreground layer, inset so launchers that crop to a circle or squircle show all of it, over the background colour. |
+| Android 12+ splash screen | The app icon on the background colour.                                                                                             |
 
 The logo must be a **square 1024x1024 PNG**, 8-bit RGB or RGBA (a standard export), in sRGB. Draw your mark centred with the padding you want around it (the Catalyst logo fills about half the canvas) and leave the background transparent so the background colour shows through. An opaque logo works too: it is then used as it is. The sync stops with a message if the file is missing, isn't a PNG or has another size.
 
@@ -141,25 +141,25 @@ With no `base_url` set, the apps load your development server on port 3000. Plai
 
 The generated `mobile/` folder includes Fastlane (`mobile/fastlane/Fastfile`). Syncing also writes a manual GitHub Actions workflow, `.github/workflows/catalyst-mobile.yml` (`github_actions: false` removes it). It only runs when started, so adding it never publishes anything.
 
-| Lane | What it does |
-| --- | --- |
+| Lane                | What it does                                                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ios setup_signing` | One time, on your machine: creates the App Store certificate and profile, encrypted on the repository's `fastlane-match-ios-signing` branch. |
-| `ios beta` | Builds, signs, uploads to TestFlight. |
-| `ios promote` | Sends the latest TestFlight build of `APP_VERSION` to App Store review. You release it by hand. |
-| `android build` | One time, on your machine: builds the first `.aab` to upload by hand in Play Console. |
-| `android beta` | Builds, signs, uploads to Play internal testing. |
-| `android promote` | Moves the latest internal testing build to production. |
+| `ios beta`          | Builds, signs, uploads to TestFlight.                                                                                                        |
+| `ios promote`       | Sends the latest TestFlight build of `APP_VERSION` to App Store review. You release it by hand.                                              |
+| `android build`     | One time, on your machine: builds the first `.aab` to upload by hand in Play Console.                                                        |
+| `android beta`      | Builds, signs, uploads to Play internal testing.                                                                                             |
+| `android promote`   | Moves the latest internal testing build to production.                                                                                       |
 
 Build numbers come from the stores (latest plus 1), so you never bump `build_number` for a release.
 
 ### Signing
 
-| | iOS | Android |
-| --- | --- | --- |
-| Signing files | Certificate, private key, App Store profile | `upload.keystore` |
-| Created by | `ios setup_signing` ([Fastlane match](https://docs.fastlane.tools/actions/match/)) | `keytool` |
-| Locked with | `FASTLANE_IOS_MATCH_PASSWORD` | `ANDROID_KEYSTORE_PASSWORD` |
-| Stored in | Branch `fastlane-match-ios-signing`, encrypted | GitHub secret `ANDROID_KEYSTORE_BASE64` (the file as text), never in git |
+|               | iOS                                                                                | Android                                                                  |
+| ------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Signing files | Certificate, private key, App Store profile                                        | `upload.keystore`                                                        |
+| Created by    | `ios setup_signing` ([Fastlane match](https://docs.fastlane.tools/actions/match/)) | `keytool`                                                                |
+| Locked with   | `FASTLANE_IOS_MATCH_PASSWORD`                                                      | `ANDROID_KEYSTORE_PASSWORD`                                              |
+| Stored in     | Branch `fastlane-match-ios-signing`, encrypted                                     | GitHub secret `ANDROID_KEYSTORE_BASE64` (the file as text), never in git |
 
 match only supports Apple apps, which is why the keystore lives in a secret.
 
@@ -167,26 +167,26 @@ match only supports Apple apps, which is why the keystore lives in a secret.
 
 Required:
 
-| Variable | Lanes | Why |
-| --- | --- | --- |
-| `APP_STORE_CONNECT_KEY_ID` | all iOS | App Store Connect login: API key id. |
-| `APP_STORE_CONNECT_ISSUER_ID` | all iOS | App Store Connect login: issuer id. |
-| `APP_STORE_CONNECT_PRIVATE_KEY` | all iOS | App Store Connect login: `.p8` file contents. |
-| `FASTLANE_IOS_MATCH_PASSWORD` | `ios setup_signing`, `ios beta` | Encrypts and decrypts the iOS signing files. Passed to match as `MATCH_PASSWORD`. |
-| `PLAY_STORE_SERVICE_ACCOUNT_JSON` | `android beta`, `android promote` | Google Play login: service account JSON key. |
-| `ANDROID_KEYSTORE_PASSWORD` | `android build`, `android beta` | Opens `upload.keystore`. |
-| `ANDROID_KEYSTORE_BASE64` | `android beta`, GitHub only | Decoded into `mobile/android/upload.keystore` before the build. |
+| Variable                          | Lanes                             | Why                                                                               |
+| --------------------------------- | --------------------------------- | --------------------------------------------------------------------------------- |
+| `APP_STORE_CONNECT_KEY_ID`        | all iOS                           | App Store Connect login: API key id.                                              |
+| `APP_STORE_CONNECT_ISSUER_ID`     | all iOS                           | App Store Connect login: issuer id.                                               |
+| `APP_STORE_CONNECT_PRIVATE_KEY`   | all iOS                           | App Store Connect login: `.p8` file contents.                                     |
+| `FASTLANE_IOS_MATCH_PASSWORD`     | `ios setup_signing`, `ios beta`   | Encrypts and decrypts the iOS signing files. Passed to match as `MATCH_PASSWORD`. |
+| `PLAY_STORE_SERVICE_ACCOUNT_JSON` | `android beta`, `android promote` | Google Play login: service account JSON key.                                      |
+| `ANDROID_KEYSTORE_PASSWORD`       | `android build`, `android beta`   | Opens `upload.keystore`.                                                          |
+| `ANDROID_KEYSTORE_BASE64`         | `android beta`, GitHub only       | Decoded into `mobile/android/upload.keystore` before the build.                   |
 
 Optional:
 
-| Variable | Default | Why |
-| --- | --- | --- |
-| `APP_VERSION` | `version` setting | App version, such as `1.2.0`. `ios promote` submits the latest build of it. |
-| `APP_BASE_URL` | `base_url` setting | Server the app opens (`https://host`, no path). Build lanes only. |
-| `CHANGELOG` | none | "What's new" text for TestFlight, App Store review and Play internal testing. Not used by `android promote`. |
-| `PLAY_RELEASE_STATUS` | `completed` | `draft` uploads without releasing, for a roll-out in Play Console. Play requires it until the app's first release is reviewed. |
-| `ANDROID_KEY_ALIAS` | `upload` | Key name inside the keystore, if created with another alias. |
-| `ANDROID_KEY_PASSWORD` | the keystore password | The key's own password, if different. |
+| Variable               | Default               | Why                                                                                                                            |
+| ---------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `APP_VERSION`          | `version` setting     | App version, such as `1.2.0`. `ios promote` submits the latest build of it.                                                    |
+| `APP_BASE_URL`         | `base_url` setting    | Server the app opens (`https://host`, no path). Build lanes only.                                                              |
+| `CHANGELOG`            | none                  | "What's new" text for TestFlight, App Store review and Play internal testing. Not used by `android promote`.                   |
+| `PLAY_RELEASE_STATUS`  | `completed`           | `draft` uploads without releasing, for a roll-out in Play Console. Play requires it until the app's first release is reviewed. |
+| `ANDROID_KEY_ALIAS`    | `upload`              | Key name inside the keystore, if created with another alias.                                                                   |
+| `ANDROID_KEY_PASSWORD` | the keystore password | The key's own password, if different.                                                                                          |
 
 GitHub sets `CI` (Fastlane uses a temporary keychain), `GITHUB_TOKEN`, `GITHUB_ACTIONS`, `GITHUB_SERVER_URL` and `GITHUB_REPOSITORY` (match reads the signing branch with them).
 
@@ -194,12 +194,12 @@ GitHub sets `CI` (Fastlane uses a temporary keychain), `GITHUB_TOKEN`, `GITHUB_A
 
 Add the required variables (and `ANDROID_KEY_PASSWORD` if needed) as repository secrets, and `ANDROID_KEY_ALIAS` as a variable. Then open **Actions → Mobile deployment → Run workflow**:
 
-| Field | Becomes |
-| --- | --- |
-| `action` (`beta`, `promote`) | The lane. |
+| Field                                 | Becomes                                          |
+| ------------------------------------- | ------------------------------------------------ |
+| `action` (`beta`, `promote`)          | The lane.                                        |
 | `platform` (`both`, `ios`, `android`) | Which jobs run: iOS on macOS, Android on Ubuntu. |
-| `version`, `base_url`, `changelog` | `APP_VERSION`, `APP_BASE_URL`, `CHANGELOG`. |
-| `android_release_status` | `PLAY_RELEASE_STATUS`. |
+| `version`, `base_url`, `changelog`    | `APP_VERSION`, `APP_BASE_URL`, `CHANGELOG`.      |
+| `android_release_status`              | `PLAY_RELEASE_STATUS`.                           |
 
 The one-time lanes can't run in the workflow.
 
@@ -248,13 +248,23 @@ On Android the app also needs a drawable for each Material Symbols name it shows
   "settings": {
     "tabs": [
       { "title": "Users", "path": "/catalyst/users", "icon": "person" },
-      { "title": "More", "path": "/catalyst/hotwire_native/menu", "icon": "ellipsis" }
+      {
+        "title": "More",
+        "path": "/catalyst/hotwire_native/menu",
+        "icon": "ellipsis"
+      }
     ]
   },
   "rules": [
-    { "patterns": [".*"], "properties": { "context": "default", "pull_to_refresh_enabled": true } },
     {
-      "patterns": ["^/catalyst/demo_forms/new$", "^/catalyst/demo_forms/[^/]+/edit$"],
+      "patterns": [".*"],
+      "properties": { "context": "default", "pull_to_refresh_enabled": true }
+    },
+    {
+      "patterns": [
+        "^/catalyst/demo_forms/new$",
+        "^/catalyst/demo_forms/[^/]+/edit$"
+      ],
       "properties": { "context": "modal", "pull_to_refresh_enabled": false }
     }
   ]
