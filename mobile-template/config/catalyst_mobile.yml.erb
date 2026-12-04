@@ -1,7 +1,7 @@
 # Settings for this app's iOS and Android apps (Hotwire Native shells around the Catalyst panel).
 # `rails catalyst:mobile:sync` generates both apps from this file. After changing anything here,
-# or the logo, run it again and commit the result. Keep secrets out of this file: signing is set
-# up in Xcode and Gradle.
+# or the logo, run it again and commit the result. Keep secrets out of this file: signing and
+# store credentials belong in CI secrets or your local environment.
 # Docs: https://docs.catalyst.commutatus.com/features/mobile-app
 
 # The name shown under the app's icon.
@@ -33,9 +33,14 @@ android:
 # Shown behind the logo: in the app icon and on the launch screen.
 # background_color: "#1A1D1F"
 
-# The version users see, and the build number the stores use to order uploads (raise it for each upload).
+# The version users see, and the build number local release builds start from. Store deployment lanes
+# ask the stores for the next build number instead.
 version: 1.0.0
 build_number: 1
 
 # Where the apps are generated, relative to the app's root.
 # output_dir: mobile
+
+# Generate .github/workflows/catalyst-mobile.yml for manual TestFlight and Play Store deploys.
+# Set it to false and sync again to remove the generated workflow.
+github_actions: true

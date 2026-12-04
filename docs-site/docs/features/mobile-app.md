@@ -43,7 +43,7 @@ Edit the settings, run `rails catalyst:mobile:sync` again and commit `config/cat
 
 ## Settings
 
-`config/catalyst_mobile.yml` holds everything that differs between one client's apps and another's. It has no secrets: signing certificates and keystores are set up in Xcode and Gradle.
+`config/catalyst_mobile.yml` holds everything that differs between one client's apps and another's. It has no secrets: those are [environment variables](#environment-variables).
 
 | Setting | Default | What it sets |
 | --- | --- | --- |
@@ -57,8 +57,9 @@ Edit the settings, run `rails catalyst:mobile:sync` again and commit `config/cat
 | `logo` | The Catalyst logo | A 1024x1024 PNG, relative to the app's root. See [Branding](#branding). |
 | `background_color` | `"#1A1D1F"` | A six-digit hex colour (in quotes) shown behind the logo. |
 | `version` | `1.0.0` | The version users see (`CFBundleShortVersionString`, `versionName`). |
-| `build_number` | `1` | The number the stores order uploads by (`CFBundleVersion`, `versionCode`). Raise it for every upload. |
+| `build_number` | `1` | The number the stores order uploads by (`CFBundleVersion`, `versionCode`). Only for local builds: the deploy lanes take the store's latest plus 1. |
 | `output_dir` | `mobile` | Where the apps are generated, relative to the app's root. |
+| `github_actions` | `true` | Generate `.github/workflows/catalyst-mobile.yml` for manual TestFlight and Play Store deploys. The output directory must be inside the app root when enabled. |
 
 A setting the generator doesn't know, or a value in the wrong format, stops the sync with a message naming the setting.
 
@@ -135,6 +136,83 @@ cd mobile/android && ./gradlew assembleDebug
 ```
 
 With no `base_url` set, the apps load your development server on port 3000. Plain `http` is only allowed for `localhost` and `10.0.2.2`; a deployed server needs `https`.
+
+## Store deployment
+
+The generated `mobile/` folder includes Fastlane (`mobile/fastlane/Fastfile`). Syncing also writes a manual GitHub Actions workflow, `.github/workflows/catalyst-mobile.yml` (`github_actions: false` removes it). It only runs when started, so adding it never publishes anything.
+
+| Lane | What it does |
+| --- | --- |
+| `ios setup_signing` | One time, on your machine: creates the App Store certificate and profile, encrypted on the repository's `fastlane-match-ios-signing` branch. |
+| `ios beta` | Builds, signs, uploads to TestFlight. |
+| `ios promote` | Sends the latest TestFlight build of `APP_VERSION` to App Store review. You release it by hand. |
+| `android build` | One time, on your machine: builds the first `.aab` to upload by hand in Play Console. |
+| `android beta` | Builds, signs, uploads to Play internal testing. |
+| `android promote` | Moves the latest internal testing build to production. |
+
+Build numbers come from the stores (latest plus 1), so you never bump `build_number` for a release.
+
+### Signing
+
+| | iOS | Android |
+| --- | --- | --- |
+| Signing files | Certificate, private key, App Store profile | `upload.keystore` |
+| Created by | `ios setup_signing` ([Fastlane match](https://docs.fastlane.tools/actions/match/)) | `keytool` |
+| Locked with | `FASTLANE_IOS_MATCH_PASSWORD` | `ANDROID_KEYSTORE_PASSWORD` |
+| Stored in | Branch `fastlane-match-ios-signing`, encrypted | GitHub secret `ANDROID_KEYSTORE_BASE64` (the file as text), never in git |
+
+match only supports Apple apps, which is why the keystore lives in a secret.
+
+### Environment variables
+
+Required:
+
+| Variable | Lanes | Why |
+| --- | --- | --- |
+| `APP_STORE_CONNECT_KEY_ID` | all iOS | App Store Connect login: API key id. |
+| `APP_STORE_CONNECT_ISSUER_ID` | all iOS | App Store Connect login: issuer id. |
+| `APP_STORE_CONNECT_PRIVATE_KEY` | all iOS | App Store Connect login: `.p8` file contents. |
+| `FASTLANE_IOS_MATCH_PASSWORD` | `ios setup_signing`, `ios beta` | Encrypts and decrypts the iOS signing files. Passed to match as `MATCH_PASSWORD`. |
+| `PLAY_STORE_SERVICE_ACCOUNT_JSON` | `android beta`, `android promote` | Google Play login: service account JSON key. |
+| `ANDROID_KEYSTORE_PASSWORD` | `android build`, `android beta` | Opens `upload.keystore`. |
+| `ANDROID_KEYSTORE_BASE64` | `android beta`, GitHub only | Decoded into `mobile/android/upload.keystore` before the build. |
+
+Optional:
+
+| Variable | Default | Why |
+| --- | --- | --- |
+| `APP_VERSION` | `version` setting | App version, such as `1.2.0`. `ios promote` submits the latest build of it. |
+| `APP_BASE_URL` | `base_url` setting | Server the app opens (`https://host`, no path). Build lanes only. |
+| `CHANGELOG` | none | "What's new" text for TestFlight, App Store review and Play internal testing. Not used by `android promote`. |
+| `PLAY_RELEASE_STATUS` | `completed` | `draft` uploads without releasing, for a roll-out in Play Console. Play requires it until the app's first release is reviewed. |
+| `ANDROID_KEY_ALIAS` | `upload` | Key name inside the keystore, if created with another alias. |
+| `ANDROID_KEY_PASSWORD` | the keystore password | The key's own password, if different. |
+
+GitHub sets `CI` (Fastlane uses a temporary keychain), `GITHUB_TOKEN`, `GITHUB_ACTIONS`, `GITHUB_SERVER_URL` and `GITHUB_REPOSITORY` (match reads the signing branch with them).
+
+### GitHub Actions
+
+Add the required variables (and `ANDROID_KEY_PASSWORD` if needed) as repository secrets, and `ANDROID_KEY_ALIAS` as a variable. Then open **Actions → Mobile deployment → Run workflow**:
+
+| Field | Becomes |
+| --- | --- |
+| `action` (`beta`, `promote`) | The lane. |
+| `platform` (`both`, `ios`, `android`) | Which jobs run: iOS on macOS, Android on Ubuntu. |
+| `version`, `base_url`, `changelog` | `APP_VERSION`, `APP_BASE_URL`, `CHANGELOG`. |
+| `android_release_status` | `PLAY_RELEASE_STATUS`. |
+
+The one-time lanes can't run in the workflow.
+
+### CLI
+
+From `mobile/`, with Ruby plus Xcode and XcodeGen (iOS) or JDK 17 and the Android SDK (Android). Export the required variables, keep the keystore at `android/upload.keystore`, and pass optional ones inline:
+
+```bash
+bundle install
+APP_VERSION=1.2.0 CHANGELOG="Bug fixes" bundle exec fastlane ios beta
+```
+
+The generated `mobile/README.md` lists the one-time steps Apple and Google require.
 
 ## What the app shows
 

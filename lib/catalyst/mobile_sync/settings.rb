@@ -13,14 +13,14 @@ module Catalyst
       DEFAULT_MOUNT_PATH = "/catalyst"
       # The Android emulator reaches the host machine at 10.0.2.2, not localhost.
       DEFAULT_BASE_URLS = {"ios" => "http://localhost:3000", "android" => "http://10.0.2.2:3000"}.freeze
-      KNOWN_KEYS = %w[app_name ios android base_url mount_path logo background_color version build_number output_dir].freeze
+      KNOWN_KEYS = %w[app_name ios android base_url mount_path logo background_color version build_number output_dir github_actions].freeze
       BUNDLE_ID = /\A[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+\z/
       APPLICATION_ID = /\A[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+\z/
       # Play Store version codes stop at 2,100,000,000.
       MAX_BUILD_NUMBER = 2_100_000_000
 
       attr_reader :app_name, :ios_bundle_id, :android_application_id, :ios_base_url, :android_base_url,
-        :mount_path, :logo, :background_color, :version, :build_number, :output_dir
+        :mount_path, :logo, :background_color, :version, :build_number, :output_dir, :github_actions
 
       def self.load(path, default_mount_path: nil)
         data = YAML.safe_load_file(path) || {}
@@ -49,6 +49,7 @@ module Catalyst
         @version = (data["version"].presence || "1.0.0").to_s
         @build_number = (data["build_number"].presence || 1).to_s
         @output_dir = (data["output_dir"].presence || DEFAULT_OUTPUT_DIR).to_s
+        @github_actions = data.fetch("github_actions") { !@output_dir.split("/").include?("..") }
         validate!
       end
 
@@ -59,7 +60,7 @@ module Catalyst
       def to_h
         {
           app_name:, ios_bundle_id:, android_application_id:, ios_base_url:, android_base_url:,
-          mount_path:, logo:, background_color:, version:, build_number:, output_dir:
+          mount_path:, logo:, background_color:, version:, build_number:, output_dir:, github_actions:
         }
       end
 
@@ -91,6 +92,9 @@ module Catalyst
         check(build_number.match?(/\A[1-9]\d*\z/) && build_number.to_i <= MAX_BUILD_NUMBER, "build_number", build_number,
           "a whole number from 1 to #{MAX_BUILD_NUMBER}")
         check(!output_dir.start_with?("/"), "output_dir", output_dir, "a path relative to the app's root")
+        check([true, false].include?(github_actions), "github_actions", github_actions, "true or false")
+        check(!github_actions || !output_dir.split("/").include?(".."), "output_dir", output_dir,
+          "a path inside the app's root when github_actions is true")
       end
 
       def http_url?(value)

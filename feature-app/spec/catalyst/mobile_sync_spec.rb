@@ -33,6 +33,8 @@ RSpec.describe Catalyst::MobileSync do
 
   def generated(path) = File.read(File.join(app_dir, "mobile", path))
 
+  def app_generated(path) = File.read(File.join(app_dir, path))
+
   def png(width, height, color_type: 2)
     channels = (color_type == 6) ? 4 : 3
     chunk = ->(type, body) { [body.bytesize].pack("N") + type + body + [Zlib.crc32(type + body)].pack("N") }
@@ -109,6 +111,37 @@ RSpec.describe Catalyst::MobileSync do
 
       expect(generated("android/app/build.gradle.kts")).to eq("// our build file")
     end
+
+    it "generates the fastlane deployment files without a GitHub workflow when disabled" do
+      write_settings(settings.merge("github_actions" => false))
+      generator.sync!
+
+      expect(generated("Gemfile")).to include('gem "fastlane"')
+      expect(generated("fastlane/Fastfile")).to include('IOS_BUNDLE_ID = "com.acme.ops"', 'ANDROID_APPLICATION_ID = "com.acme.ops.admin"')
+      expect(File).not_to exist(File.join(app_dir, ".github/workflows/catalyst-mobile.yml"))
+    end
+
+    it "writes the manual GitHub deployment workflow at the app root by default" do
+      generator.sync!
+
+      workflow = app_generated(".github/workflows/catalyst-mobile.yml")
+      expect(workflow).to include(
+        "name: Mobile deployment",
+        "workflow_dispatch:",
+        'working-directory: "mobile"',
+        "bundle exec fastlane ios ${{ inputs.action }}",
+        "bundle exec fastlane android ${{ inputs.action }}"
+      )
+    end
+
+    it "removes the generated GitHub workflow when the setting is turned off" do
+      write_settings(settings.merge("github_actions" => true))
+      generator.sync!
+      write_settings(settings.merge("github_actions" => false))
+      generator.sync!
+
+      expect(File).not_to exist(File.join(app_dir, ".github/workflows/catalyst-mobile.yml"))
+    end
   end
 
   describe "synced?" do
@@ -142,6 +175,14 @@ RSpec.describe Catalyst::MobileSync do
 
       generator.sync!
       FileUtils.rm(File.join(app_dir, "mobile/ios/project.yml"))
+      expect(generator).not_to be_synced
+    end
+
+    it "goes stale when the generated GitHub workflow is edited by hand" do
+      write_settings(settings.merge("github_actions" => true))
+      generator.sync!
+      File.write(File.join(app_dir, ".github/workflows/catalyst-mobile.yml"), "# edited\n", mode: "a")
+
       expect(generator).not_to be_synced
     end
 
@@ -186,6 +227,24 @@ RSpec.describe Catalyst::MobileSync do
 
       expect { generator.sync! }.to raise_error(described_class::SettingsError, /unknown setting: backgroud_color/)
     end
+
+    it "rejects a non-boolean github_actions setting" do
+      write_settings(settings.merge("github_actions" => "yes"))
+
+      expect { generator.sync! }.to raise_error(described_class::SettingsError, /`github_actions` is "yes"\. It must be true or false/)
+    end
+
+    it "skips the GitHub workflow by default when the apps are generated outside the app" do
+      write_settings(settings.merge("output_dir" => "../mobile"))
+
+      expect(described_class::Settings.load(File.join(app_dir, "config/catalyst_mobile.yml")).github_actions).to be(false)
+    end
+
+    it "rejects a GitHub workflow when the apps are generated outside the app" do
+      write_settings(settings.merge("github_actions" => true, "output_dir" => "../mobile"))
+
+      expect { generator.sync! }.to raise_error(described_class::SettingsError, /`output_dir` is "\.\.\/mobile"\. It must be a path inside the app's root/)
+    end
   end
 
   describe "create_settings" do
@@ -218,5 +277,13 @@ RSpec.describe Catalyst::MobileSync do
 
   it "keeps this repository's mobile/ in sync with the templates (run `rails catalyst:mobile:sync` in feature-app/)" do
     expect(described_class.generator).to be_synced
+  end
+
+  it "keeps this repository's mobile deployment workflow identical to the template" do
+    template = File.read(File.join(described_class::TEMPLATE_DIR, ".github/workflows/catalyst-mobile.yml.erb"))
+    context = described_class::TemplateContext.new(Struct.new(:output_dir).new("mobile"), nil)
+
+    expect(File.read(Rails.root.join("../.github/workflows/catalyst-mobile.yml")))
+      .to eq(ERB.new(template, trim_mode: "-").result(context.template_binding))
   end
 end

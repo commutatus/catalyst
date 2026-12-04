@@ -1,7 +1,9 @@
 # Written by `rails catalyst:mobile:sync`. Do not edit: it records what the files in this folder were generated from.
-source: 00f625b49c68e67041208b122cff68e6c3bf951663934d909c856ebc6935ff4e
-output: '0981d8c327fca601571dfbc69c1a53af15f0d816ba568fec0bdef9b643ac5e42'
+source: 774d7ce33a3c0ece1953b1558d56223182aa7d8008a0184d5f4489381f4b0fa1
+output: 9e2553cbf612f9c7a0db9838bf48cbef68d874873b7ed01a2ec3d02ba119a58a
 files:
+- ".gitignore"
+- Gemfile
 - README.md
 - android/.gitignore
 - android/app/build.gradle.kts
@@ -44,6 +46,7 @@ files:
 - android/gradlew
 - android/gradlew.bat
 - android/settings.gradle.kts
+- fastlane/Fastfile
 - ios/.gitignore
 - ios/Catalyst/AppConfig.swift
 - ios/Catalyst/AppDelegate.swift
@@ -63,3 +66,4 @@ files:
 - ios/Config/Catalyst.xcconfig
 - ios/project.yml
 - ios/script/walkthrough
+app_files: []

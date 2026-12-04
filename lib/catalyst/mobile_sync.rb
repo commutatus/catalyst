@@ -53,7 +53,8 @@ module Catalyst
     class Generator
       # Template files that become output, relative to the template directory. Everything else in
       # it (the starter settings file, the default logo) is input only.
-      OUTPUT_ROOTS = %w[ios android README.md.erb].freeze
+      OUTPUT_ROOTS = %w[ios android fastlane Gemfile .gitignore README.md.erb].freeze
+      APP_OUTPUT_ROOTS = %w[.github].freeze
       BRANDING = {
         ios_icon: "ios/Catalyst/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
         ios_launch_logo: "ios/Catalyst/Assets.xcassets/LaunchLogo.imageset/LaunchLogo.png",
@@ -100,19 +101,18 @@ module Catalyst
 
       def sync!
         files = render
+        app_files = render_app_files
         (marker.fetch("files", []) - files.keys).each { |path| FileUtils.rm_f(File.join(output_dir, path)) }
-        files.each do |path, (content, mode)|
-          target = File.join(output_dir, path)
-          FileUtils.mkdir_p(File.dirname(target))
-          File.binwrite(target, content)
-          File.chmod(mode, target)
-        end
-        write_marker(files.keys)
+        (marker.fetch("app_files", []) - app_files.keys).each { |path| FileUtils.rm_f(File.join(app_dir, path)) }
+        write_files(files, output_dir)
+        write_files(app_files, app_dir)
+        write_marker(files.keys, app_files.keys)
         true
       end
 
       def synced?
-        configured? && marker["source"] == source_checksum && marker["output"] == output_checksum(marker.fetch("files", []))
+        configured? && marker["source"] == source_checksum &&
+          marker["output"] == output_checksum(marker.fetch("files", []), marker.fetch("app_files", []))
       rescue Error, SystemCallError
         false
       end
@@ -125,17 +125,30 @@ module Catalyst
 
       # { "ios/project.yml" => [content, file mode] } for every file the shells are made of.
       def render
+        render_templates(template_files.reject { |path, _| app_output_path?(path) }).merge(branding_files)
+      end
+
+      def render_app_files
+        return {} unless settings.github_actions
+
+        render_templates(template_files.select { |path, _| app_output_path?(path) })
+      end
+
+      def render_templates(templates)
         context = TemplateContext.new(settings, rails_root_from_platform_dir)
-        files = template_files.to_h do |path, source|
+        templates.to_h do |path, source|
           content = path.end_with?(".erb") ? render_erb(source, context) : File.binread(source)
           [path.delete_suffix(".erb"), [content, File.stat(source).mode & 0o777]]
         end
-        files.merge(branding_files)
+      end
+
+      def app_output_path?(path)
+        path.delete_suffix(".erb").start_with?(".github/")
       end
 
       # Relative path => source file, with the host app's overrides replacing the gem's templates.
       def template_files
-        bundled = OUTPUT_ROOTS.flat_map { |root| files_under(File.join(template_dir, root), template_dir) }
+        bundled = (OUTPUT_ROOTS + APP_OUTPUT_ROOTS).flat_map { |root| files_under(File.join(template_dir, root), template_dir) }
         overrides = files_under(overrides_dir, overrides_dir)
         without_overridden = bundled.reject { |path, _| overrides.any? { |other, _| other.delete_suffix(".erb") == path.delete_suffix(".erb") } }
         (without_overridden + overrides).sort.to_h
@@ -183,14 +196,28 @@ module Catalyst
         Pathname.new(app_dir).relative_path_from(Pathname.new(File.join(output_dir, "ios"))).to_s
       end
 
+      def write_files(files, base_dir)
+        files.each do |path, (content, mode)|
+          target = File.join(base_dir, path)
+          FileUtils.mkdir_p(File.dirname(target))
+          File.binwrite(target, content)
+          File.chmod(mode, target)
+        end
+      end
+
       def marker
         @marker ||= (File.exist?(marker_path) && YAML.safe_load_file(marker_path)) || {}
       rescue Psych::Exception
         {}
       end
 
-      def write_marker(paths)
-        @marker = {"source" => source_checksum, "output" => output_checksum(paths), "files" => paths.sort}
+      def write_marker(paths, app_paths)
+        @marker = {
+          "source" => source_checksum,
+          "output" => output_checksum(paths, app_paths),
+          "files" => paths.sort,
+          "app_files" => app_paths.sort
+        }
         header = "# Written by `#{SYNC_COMMAND}`. Do not edit: it records what the files in this folder were generated from.\n"
         File.write(marker_path, header + @marker.to_yaml.delete_prefix("---\n"))
       end
@@ -207,11 +234,16 @@ module Catalyst
         digest.hexdigest
       end
 
-      def output_checksum(paths)
+      def output_checksum(paths, app_paths = [])
         digest = Digest::SHA256.new
         paths.sort.each do |path|
           digest.update(path)
           file = File.join(output_dir, path)
+          File.file?(file) ? digest.file(file) : digest.update("missing")
+        end
+        app_paths.sort.each do |path|
+          digest.update(path)
+          file = File.join(app_dir, path)
           File.file?(file) ? digest.file(file) : digest.update("missing")
         end
         digest.hexdigest
@@ -236,6 +268,14 @@ module Catalyst
 
       def template_binding
         binding
+      end
+
+      def ruby_string(value)
+        value.to_s.inspect
+      end
+
+      def json_string(value)
+        value.to_s.to_json
       end
 
       # `//` starts a comment in an xcconfig file, so `http://host` is written `http:/$()/host`.

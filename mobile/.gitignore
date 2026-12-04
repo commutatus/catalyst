@@ -1,0 +1,11 @@
+build/
+.bundle/
+fastlane/.env
+fastlane/report.xml
+fastlane/README.md
+fastlane/preview.html
+*.p8
+*.p12
+*.mobileprovision
+*.keystore
+*.jks

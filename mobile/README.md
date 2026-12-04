@@ -65,6 +65,136 @@ adb shell am start -n com.commutatus.catalyst/com.commutatus.catalyst.LaunchActi
 To use `localhost` from the emulator (some third-party scripts, such as a Font Awesome kit, only load
 on allowed domains), run `adb reverse tcp:3000 tcp:3000` and launch with `-e baseUrl http://localhost:3000`.
 
+## Deploy to TestFlight and Google Play
+
+Fastlane (`fastlane/Fastfile`) builds, signs and uploads the apps. Run it from GitHub Actions or from this folder.
+
+### Lanes
+
+| Lane | What it does |
+| --- | --- |
+| `ios setup_signing` | One time, on your machine: creates the signing files (see [Signing](#signing)) |
+| `ios beta` | Builds, signs, uploads to TestFlight |
+| `ios promote` | Sends the latest TestFlight build of `APP_VERSION` to App Store review. You release it by hand after approval |
+| `android build` | One time, on your machine: builds the first `.aab` to upload by hand |
+| `android beta` | Builds, signs, uploads to Play internal testing |
+| `android promote` | Moves the latest internal testing build to production |
+
+Build numbers are automatic: each lane asks the store for the latest one and adds 1. `build_number` in
+`config/catalyst_mobile.yml` is only used by local builds and `android build`.
+
+### Signing
+
+The stores only accept apps signed by you.
+
+| | iOS | Android |
+| --- | --- | --- |
+| Signing files | Certificate (`.cer`), its private key (`.p12`), App Store profile (`.mobileprovision`) | `android/upload.keystore` (holds the key) |
+| Created by | `ios setup_signing` (Fastlane match) | `keytool` (see below) |
+| Locked with | `FASTLANE_IOS_MATCH_PASSWORD` | `ANDROID_KEYSTORE_PASSWORD` |
+| Stored in | Branch `fastlane-match-ios-signing` of this repository, encrypted | Not in git. GitHub secret `ANDROID_KEYSTORE_BASE64` (the file as text) |
+
+match is a Fastlane tool for Apple apps only, so the Android keystore is kept in a secret instead. Keep a copy of the
+keystore and both passwords in your password manager.
+
+### Environment variables
+
+Required:
+
+| Variable | Lanes | Used for |
+| --- | --- | --- |
+| `APP_STORE_CONNECT_KEY_ID` | all iOS | Login to App Store Connect: API key id |
+| `APP_STORE_CONNECT_ISSUER_ID` | all iOS | Login to App Store Connect: issuer id |
+| `APP_STORE_CONNECT_PRIVATE_KEY` | all iOS | Login to App Store Connect: contents of the `.p8` file |
+| `FASTLANE_IOS_MATCH_PASSWORD` | `ios setup_signing`, `ios beta` | Encrypts and decrypts the iOS signing files (Fastlane passes it to match as `MATCH_PASSWORD`) |
+| `PLAY_STORE_SERVICE_ACCOUNT_JSON` | `android beta`, `android promote` | Login to Google Play: contents of the service account JSON key |
+| `ANDROID_KEYSTORE_PASSWORD` | `android build`, `android beta` | Opens `upload.keystore` |
+| `ANDROID_KEYSTORE_BASE64` | `android beta` (GitHub only) | The workflow decodes it into `android/upload.keystore` |
+
+Optional:
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `APP_VERSION` | `version` in `config/catalyst_mobile.yml` | App version, such as `1.2.0`. `ios promote` submits the latest build of this version |
+| `APP_BASE_URL` | `base_url` in `config/catalyst_mobile.yml` | Server the app opens (`https://host`, no path). Build lanes only |
+| `CHANGELOG` | none | "What's new" text: TestFlight notes, App Store release notes, Play internal release notes. Not used by `android promote` |
+| `PLAY_RELEASE_STATUS` | `completed` | `completed` releases right away. `draft` only uploads, you roll it out in Play Console. Play requires `draft` until the app's first release is reviewed |
+| `ANDROID_KEY_ALIAS` | `upload` | Name of the key inside the keystore. Only if it was created with another alias |
+| `ANDROID_KEY_PASSWORD` | `ANDROID_KEYSTORE_PASSWORD` | The key's own password. Only if it differs from the keystore password |
+
+Set by GitHub Actions: `CI` (Fastlane creates a temporary keychain for the signing files), `GITHUB_ACTIONS`,
+`GITHUB_SERVER_URL`, `GITHUB_REPOSITORY` and `GITHUB_TOKEN` (match reads the signing branch with them; locally it uses
+`git remote get-url origin`).
+
+### With GitHub Actions
+
+The workflow is `.github/workflows/catalyst-mobile.yml` in the Rails app's root. Set `github_actions: false` in
+`config/catalyst_mobile.yml` and sync again to remove it. It only runs when started, one run at a time.
+
+1. Add the secrets in **Settings → Secrets and variables → Actions**: all required variables above, plus
+   `ANDROID_KEY_PASSWORD` if needed. `ANDROID_KEY_ALIAS` goes under **Variables**.
+2. Open **Actions → Mobile deployment → Run workflow** and fill in the form:
+
+| Field | Becomes |
+| --- | --- |
+| `action` (`beta`, `promote`) | The lane |
+| `platform` (`both`, `ios`, `android`) | Which jobs run |
+| `version` | `APP_VERSION` |
+| `base_url` | `APP_BASE_URL` |
+| `changelog` | `CHANGELOG` |
+| `android_release_status` | `PLAY_RELEASE_STATUS` |
+
+Jobs: iOS on macOS (Ruby, XcodeGen, `fastlane ios <action>`), Android on Ubuntu (Ruby, Java 17, Gradle, decodes the
+keystore for `beta`, `fastlane android <action>`). The one-time lanes can't run here.
+
+### With the CLI
+
+Needs Ruby, plus Xcode and XcodeGen for iOS or JDK 17 and the Android SDK for Android. Export the required variables,
+put optional ones in front of the command, and keep the keystore at `android/upload.keystore`:
+
+```bash
+bundle install
+APP_VERSION=1.2.0 CHANGELOG="Bug fixes" bundle exec fastlane ios beta
+```
+
+### One-time iOS setup
+
+1. Create the app in App Store Connect with bundle id `com.commutatus.catalyst`.
+2. In App Store Connect → Users and Access → Integrations, create a **Team Key** with the **Admin** role. Download
+   the `.p8` file and note the key id and issuer id.
+3. Create the signing files. This pushes to `fastlane-match-ios-signing`, so you need push access:
+
+   ```bash
+   export APP_STORE_CONNECT_KEY_ID=<key id>
+   export APP_STORE_CONNECT_ISSUER_ID=<issuer id>
+   export APP_STORE_CONNECT_PRIVATE_KEY="$(cat /path/to/AuthKey_<key id>.p8)"
+   export FASTLANE_IOS_MATCH_PASSWORD=<a strong password>
+   bundle exec fastlane ios setup_signing
+   ```
+
+### One-time Android setup
+
+1. Create the keystore. The password you enter is `ANDROID_KEYSTORE_PASSWORD`; with this command the alias is
+   `upload` and the key password is the same:
+
+   ```bash
+   keytool -genkeypair -v -keystore android/upload.keystore -alias upload -keyalg RSA -keysize 2048 -validity 10000
+   base64 -i android/upload.keystore   # the output is ANDROID_KEYSTORE_BASE64
+   ```
+
+2. Create the app in Play Console. Google only accepts Fastlane uploads after one manual upload, so build and upload
+   `android/app/build/outputs/bundle/release/app-release.aab` by hand:
+
+   ```bash
+   ANDROID_KEYSTORE_PASSWORD=<keystore password> bundle exec fastlane android build
+   ```
+
+3. In Google Cloud, enable the Google Play Android Developer API and create a service account with a JSON key. Invite
+   it in Play Console → Users and permissions, with permission to release apps.
+4. Use `PLAY_RELEASE_STATUS=draft` until the first release is reviewed.
+
+The generated `Info.plist` tells Apple the app uses no non-exempt encryption. Change it if your own code does.
+
 ## Native changes of your own
 
 - **A new file** (a Swift file under `ios/Catalyst/`, a Kotlin file, a drawable such as

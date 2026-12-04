@@ -24,6 +24,8 @@
 	<string>$(CATALYST_BASE_URL)</string>
 	<key>CatalystMountPath</key>
 	<string>$(CATALYST_MOUNT_PATH)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
