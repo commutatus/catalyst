@@ -86,6 +86,8 @@ module Catalyst
             error_response("ArgumentError", e.message)
           rescue ActiveRecord::RecordInvalid => e
             error_response("Validation failed", e.message)
+          rescue ActiveRecord::RecordNotDestroyed => e
+            error_response("Not deleted", e.record.errors.full_messages.to_sentence.presence || e.message)
           rescue => e
             Rails.logger.error "[mcp] tool #{tool_name} error: #{e.class}: #{e.message}"
             error_response("InternalError", "Something went wrong")
@@ -122,7 +124,7 @@ module Catalyst
           end
 
           def model_tools
-            [Models::ListTool, Models::GetTool, Models::AggregateTool, Models::CreateTool, Models::UpdateTool]
+            [Models::ListTool, Models::GetTool, Models::AggregateTool, Models::CreateTool, Models::UpdateTool, Models::DestroyTool]
           end
 
           def error_response(error, message = error)

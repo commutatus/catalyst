@@ -38,11 +38,12 @@ module Catalyst
     include Models::DslMethod
     include Catalyst::Engine.routes.url_helpers
 
-    MCP_ALL_ACTIONS = %i[list get aggregate create update].freeze
+    MCP_ALL_ACTIONS = %i[list get aggregate create update destroy].freeze
     MCP_DEFAULT_ACTIONS = %i[list get aggregate].freeze
     CONFIG_OPTION_NOT_SET = Object.new.freeze
 
-    attr_accessor :available_actions, :actions_set, :available_fields, :filters,
+    attr_writer :available_actions, :available_fields
+    attr_accessor :actions_set, :filters,
       :available_tabs, :bulk_actions, :alerts, :sort_columns, :tables
     attr_writer :additional_permitted_fields, :icon_name, :display_name, :override_policy, :visible_on_sidebar,
       :global_search_fields, :mcp_enabled, :description
@@ -239,6 +240,21 @@ module Catalyst
       end
       @actions_set = true
     end
+
+    # Code-defined actions plus, while Catalyst::Extensions is active for the request, the stored extensions.
+    def available_actions
+      overlay = Catalyst::Extensions.overlay_for(self)
+      (overlay.nil? || overlay.actions.empty?) ? @available_actions : @available_actions + overlay.actions
+    end
+
+    def available_fields
+      overlay = Catalyst::Extensions.overlay_for(self)
+      (overlay.nil? || overlay.fields.empty?) ? @available_fields : @available_fields.merge(overlay.fields)
+    end
+
+    def defined_actions = @available_actions
+
+    def defined_fields = @available_fields
 
     def find_action(name)
       available_actions.find { |action| action.name == name.to_s }

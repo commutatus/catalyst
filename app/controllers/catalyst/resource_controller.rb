@@ -11,6 +11,7 @@ module Catalyst
 
     before_action :set_current_user_permission
     before_action :set_current_request_context
+    before_action :activate_extensions
     after_action :reset_audit_context
 
     def ct_index(params) = run_action(Catalyst::Actions::Index, params, name: "index")
@@ -59,7 +60,42 @@ module Catalyst
 
     def duplicate_ct_page_view = run_action(Catalyst::Actions::PageViews::Duplicate, params)
 
+    # Serves every stored extension of the model: finds the request's extension action and hands it to the same
+    # controller method a code-defined action of that type uses.
+    def ct_extension
+      return head(:not_found) unless load_extension_action
+
+      @model.params = params
+      @model.current_action = @action
+      self.action_name = @action.name
+      send(@action.controller_action_name, params)
+    end
+
+    def ct_extension_widget
+      return head(:not_found) unless load_extension_action && @action.action_type == :dashboard
+
+      params[:dashboard_action_name] = @action.name
+      self.action_name = @action.name
+      ct_dashboard_widget
+    end
+
     private
+
+    def load_extension_action
+      @model = current_model
+      @action = @model && Catalyst::Extensions.find_action(@model, params[:extension_key])
+      return false if @action.nil? || (@action.route_type.to_s == "member") != params[:id].present?
+
+      action_name == "ct_extension_widget" || extension_verb_matches?(@action)
+    end
+
+    def extension_verb_matches?(action)
+      verbs = [action.verb.to_s.downcase]
+      verbs |= %w[patch put] if verbs.intersect?(%w[patch put])
+      verbs.include?(request.request_method.downcase)
+    end
+
+    def activate_extensions = Catalyst::Extensions.activate!
 
     def current_model
       @current_model ||= Model.find_by_singular_route_key(controller_name)

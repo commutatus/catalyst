@@ -5,6 +5,10 @@ module Catalyst
     class Action
       include Actions::Blocks
 
+      # Set on actions built from stored extensions (Catalyst::Extensions): extension_key is the row's key and
+      # permission_name the code-defined action whose permission governs it (e.g. "edit").
+      attr_accessor :extension_key
+      attr_writer :permission_name
       attr_accessor :name, :display_name, :verb, :layout_type, :layout, :partial, :path, :page_title, :page_description,
         :child_records, :is_nested_field, :nested_table_name, :parent, :display_if, :route_type, :code_block,
         :display_type, :action_type, :redirection_url, :icon_name, :icon_style, :scopes, :view_type, :kanban_attr,
@@ -59,6 +63,8 @@ module Catalyst
         self.show_on_index = false
         self.steps = []
       end
+
+      def permission_name = @permission_name || name
 
       def has_one?
         relationship_type.to_sym == :has_one
@@ -130,6 +136,8 @@ module Catalyst
       end
 
       def display_on_permission_page?
+        # Extensions are governed by the permission of the action they stand in for (permission_name), not their own.
+        return false if extension_key.present?
         return true if action_type.to_s != "tab_scoped"
 
         associated_model = Catalyst::Model.find_by(name: associated_model_name)

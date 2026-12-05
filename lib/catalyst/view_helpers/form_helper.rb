@@ -47,9 +47,15 @@ module Catalyst
         form_with_mentioned_fields(resource, ct_model.available_fields[action], method, @current_action)
       end
 
+      # The admin route segment for the record's model. model_name.collection is "catalyst/extensions" for namespaced
+      # models, which is not a route; the Catalyst route key ("catalyst_extensions", "ct_prompts") is.
+      def form_route_key(resource)
+        Catalyst::Model.find_by(name: resource.class.name)&.route_key || resource.model_name.collection
+      end
+
       def form_with_all_fields(resource, method)
         columns = resource.class.columns.dup
-        table_name = resource.model_name.collection
+        table_name = form_route_key(resource)
         columns.reject! { |i| REJECTABLE.include?(i.name) }
         url = Catalyst::Engine.mount_path + "/#{table_name}/#{resource.id}"
         section = Catalyst::Models::Section.new(nil, @current_action, @model, nil, nil, nil)
@@ -167,7 +173,7 @@ module Catalyst
       end
 
       def form_with_mentioned_fields(resource, entities, method, action = nil, progressive: false)
-        table_name = resource.model_name.collection
+        table_name = form_route_key(resource)
         if @current_action.name == "import"
           model_table_name = @model.route_key
           url = if action.route_type == :member && resource.associated_model_id.present?

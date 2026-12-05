@@ -77,6 +77,8 @@ module Catalyst
       end
 
       def dashboard_widget_path_base
+        return Catalyst::Extensions.path_for(@current_action.name, @model) if @current_action.extension_key
+
         "#{Catalyst::Engine.mount_path}/#{@model.route_key}/#{@current_action.name}"
       end
 

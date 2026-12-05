@@ -25,7 +25,8 @@ module Catalyst
       end
 
       def scope_class(model_name, action_name)
-        scope_class_name(model_name, action_name).safe_constantize
+        action_name = Catalyst::Extensions.permission_action_name(model_name, action_name)
+        action_name && scope_class_name(model_name, action_name).safe_constantize
       end
 
       def policy_class_name(model_name)
@@ -41,6 +42,9 @@ module Catalyst
       end
 
       def allowed?(model_name, record, action_name, missing: :deny)
+        action_name = Catalyst::Extensions.permission_action_name(model_name, action_name)
+        return false if action_name.nil?
+
         instance = policy(model_name, record)
         return instance.send(:"#{action_name}?") if instance.respond_to?(:"#{action_name}?")
 
@@ -63,6 +67,8 @@ module Catalyst
 
       def policy_scope(model_name, action_name, relation = nil, missing: :raise)
         relation ||= model_name.to_s.constantize
+        return relation.none if Catalyst::Extensions.permission_action_name(model_name, action_name).nil?
+
         klass = scope_class(model_name, action_name)
         return relation.none if missing == :none && klass.nil?
         return relation.none if missing == :none && ::Current.user.try(:ct_role).nil?
@@ -72,6 +78,9 @@ module Catalyst
       end
 
       def authorize!(model_name, record, action_name, missing: :allow)
+        action_name = Catalyst::Extensions.permission_action_name(model_name, action_name)
+        raise ::Pundit::NotAuthorizedError if action_name.nil?
+
         klass = policy_class(model_name)
         return ::Pundit.authorize(::Current.user, record, :"#{action_name}?", policy_class: klass) if klass
 

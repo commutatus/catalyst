@@ -12,6 +12,8 @@ module Catalyst
     extend self
 
     def ct_path(action, model, *args, **opts)
+      return Catalyst::Extensions.path_for(action, model, *args.first(1), **opts) if Catalyst::Extensions.extension_action_name?(action)
+
       routes = respond_to?(:catalyst, true) ? catalyst : Catalyst::Engine.routes.url_helpers
       routes.public_send(:"ct_#{action}_#{RouteHelper.route_model_name(model)}_path", *args, **opts)
     end
