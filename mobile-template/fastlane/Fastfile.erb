@@ -75,6 +75,9 @@ def validate_app_overrides!
   unless app_version.match?(/\A\d+(\.\d+){0,2}\z/)
     UI.user_error!("APP_VERSION must be up to three numbers separated by dots, such as 1.2.0")
   end
+  if staging? && !app_base_url
+    UI.user_error!("Set staging.base_url in config/catalyst_mobile.yml (or APP_BASE_URL), so the staging app doesn't open the production server")
+  end
   return unless app_base_url
 
   uri = URI.parse(app_base_url)

@@ -45,22 +45,22 @@ Edit the settings, run `rails catalyst:mobile:sync` again and commit `config/cat
 
 `config/catalyst_mobile.yml` holds everything that differs between one client's apps and another's. It has no secrets: those are [environment variables](#environment-variables).
 
-| Setting                  | Default                                                   | What it sets                                                                                                                                                  |
-| ------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app_name`               | Your Rails app's name                                     | The name under the app icon, on both platforms.                                                                                                               |
-| `ios.bundle_id`          | `com.example.<app>`                                       | The App Store id. It can't change once the app is published.                                                                                                  |
-| `android.application_id` | `com.example.<app>`                                       | The Play Store id. It can't change once the app is published.                                                                                                 |
-| `base_url`               | none                                                      | The server both apps load, e.g. `https://admin.acme.com`.                                                                                                     |
-| `ios.base_url`           | `base_url`, else `http://localhost:3000`                  | The server the iOS app loads, when it differs.                                                                                                                |
-| `android.base_url`       | `base_url`, else `http://10.0.2.2:3000`                   | The server the Android app loads, when it differs. `10.0.2.2` is how the Android emulator reaches your machine.                                               |
-| `mount_path`             | Where `Catalyst::Engine` is mounted in `config/routes.rb` | The path the apps add to the base URL.                                                                                                                        |
-| `logo`                   | The Catalyst logo                                         | A 1024x1024 PNG, relative to the app's root. See [Branding](#branding).                                                                                       |
-| `background_color`       | `"#1A1D1F"`                                               | A six-digit hex colour (in quotes) shown behind the logo.                                                                                                     |
-| `version`                | `1.0.0`                                                   | The version users see (`CFBundleShortVersionString`, `versionName`).                                                                                          |
-| `build_number`           | `1`                                                       | The number the stores order uploads by (`CFBundleVersion`, `versionCode`). Only for local builds: the deploy lanes take the store's latest plus 1.            |
-| `staging.base_url`       | The production server                                     | The server the [staging apps](#staging-apps) load.                                                                                                            |
-| `staging.app_name`       | `app_name` followed by " Staging"                         | The name under the staging apps' icon.                                                                                                                        |
-| `output_dir`             | `mobile`                                                  | Where the apps are generated, relative to the app's root.                                                                                                     |
+| Setting                  | Default                                                   | What it sets                                                                                                                                           |
+| ------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `app_name`               | Your Rails app's name                                     | The name under the app icon, on both platforms.                                                                                                        |
+| `ios.bundle_id`          | `com.example.<app>`                                       | The App Store id. It can't change once the app is published.                                                                                           |
+| `android.application_id` | `com.example.<app>`                                       | The Play Store id. It can't change once the app is published.                                                                                          |
+| `base_url`               | none                                                      | The server both apps load, e.g. `https://admin.acme.com`.                                                                                              |
+| `ios.base_url`           | `base_url`, else `http://localhost:3000`                  | The server the iOS app loads, when it differs.                                                                                                         |
+| `android.base_url`       | `base_url`, else `http://10.0.2.2:3000`                   | The server the Android app loads, when it differs. `10.0.2.2` is how the Android emulator reaches your machine.                                        |
+| `mount_path`             | Where `Catalyst::Engine` is mounted in `config/routes.rb` | The path the apps add to the base URL.                                                                                                                 |
+| `logo`                   | The Catalyst logo                                         | A 1024x1024 PNG, relative to the app's root. See [Branding](#branding).                                                                                |
+| `background_color`       | `"#1A1D1F"`                                               | A six-digit hex colour (in quotes) shown behind the logo.                                                                                              |
+| `version`                | `1.0.0`                                                   | The version users see (`CFBundleShortVersionString`, `versionName`).                                                                                   |
+| `build_number`           | `1`                                                       | The number the stores order uploads by (`CFBundleVersion`, `versionCode`). Only for local builds: the deploy lanes take the store's latest plus 1.     |
+| `staging.base_url`       | none                                                      | The server the [staging apps](#staging-apps) load. Staging builds stop without it (or `APP_BASE_URL`).                                                 |
+| `staging.app_name`       | `app_name` followed by " Staging"                         | The name under the staging apps' icon.                                                                                                                 |
+| `output_dir`             | `mobile`                                                  | Where the apps are generated, relative to the app's root.                                                                                              |
 | `github_actions`         | `true`                                                    | Generate `.github/workflows/catalyst-mobile.yml` for TestFlight and Play Store deploys. The output directory must be inside the app root when enabled. |
 
 A setting the generator doesn't know, or a value in the wrong format, stops the sync with a message naming the setting.
@@ -154,6 +154,8 @@ The generated `mobile/` folder includes Fastlane (`mobile/fastlane/Fastfile`). S
 
 Build numbers come from the stores (latest plus 1), so you never bump `build_number` for a release.
 
+Before the first deployment, follow [Mobile Store Setup](../deployment/mobile-store-setup.md) for the one-time store, signing and GitHub secrets steps.
+
 ### Signing
 
 |               | iOS                                                                                | Android                                                                  |
@@ -181,15 +183,15 @@ Required:
 
 Optional:
 
-| Variable               | Default               | Why                                                                                                                            |
-| ---------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `APP_VERSION`          | `version` setting     | App version, such as `1.2.0`. `ios promote` submits the latest build of it.                                                    |
-| `APP_BASE_URL`         | `base_url` setting    | Server the app opens (`https://host`, no path). Build lanes only.                                                              |
-| `MOBILE_ENV`           | `production`          | `staging` builds the [staging apps](#staging-apps). `promote` refuses it.                                                      |
-| `CHANGELOG`            | none                  | "What's new" text for TestFlight, App Store review and Play internal testing. Not used by `android promote`.                   |
+| Variable               | Default               | Why                                                                                                                                                                                       |
+| ---------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_VERSION`          | `version` setting     | App version, such as `1.2.0`. `ios promote` submits the latest build of it.                                                                                                               |
+| `APP_BASE_URL`         | `base_url` setting    | Server the app opens (`https://host`, no path). Build lanes only.                                                                                                                         |
+| `MOBILE_ENV`           | `production`          | `staging` builds the [staging apps](#staging-apps). `promote` refuses it.                                                                                                                 |
+| `CHANGELOG`            | none                  | "What's new" text for TestFlight, App Store review and Play internal testing. Not used by `android promote`.                                                                              |
 | `PLAY_RELEASE_STATUS`  | `completed`           | `completed` sends the build to internal testers right away. `draft` only uploads it, for you to roll out in Play Console. Needed for the [first Android release](#first-android-release). |
-| `ANDROID_KEY_ALIAS`    | `upload`              | Key name inside the keystore, if created with another alias.                                                                   |
-| `ANDROID_KEY_PASSWORD` | the keystore password | The key's own password, if different.                                                                                          |
+| `ANDROID_KEY_ALIAS`    | `upload`              | Key name inside the keystore, if created with another alias.                                                                                                                              |
+| `ANDROID_KEY_PASSWORD` | the keystore password | The key's own password, if different.                                                                                                                                                     |
 
 GitHub sets `CI` (Fastlane uses a temporary keychain), `GITHUB_TOKEN`, `GITHUB_ACTIONS`, `GITHUB_SERVER_URL` and `GITHUB_REPOSITORY` (match reads the signing branch with them).
 
@@ -197,13 +199,13 @@ GitHub sets `CI` (Fastlane uses a temporary keychain), `GITHUB_TOKEN`, `GITHUB_A
 
 Add the required variables (and `ANDROID_KEY_PASSWORD` if needed) as repository secrets, and `ANDROID_KEY_ALIAS` as a variable. Then open **Actions → Mobile deployment → Run workflow**:
 
-| Field                                 | Becomes                                          |
-| ------------------------------------- | ------------------------------------------------ |
-| `action` (`beta`, `promote`)          | The lane.                                        |
+| Field                                   | Becomes                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------- |
+| `action` (`beta`, `promote`)            | The lane.                                                                       |
 | `environment` (`production`, `staging`) | `MOBILE_ENV`. Pushes use `production` from `main` and `staging` from `staging`. |
-| `platform` (`both`, `ios`, `android`) | Which jobs run: iOS on macOS, Android on Ubuntu. |
-| `version`, `base_url`, `changelog`    | `APP_VERSION`, `APP_BASE_URL`, `CHANGELOG`.      |
-| `android_release_status`              | `PLAY_RELEASE_STATUS`.                           |
+| `platform` (`both`, `ios`, `android`)   | Which jobs run: iOS on macOS, Android on Ubuntu.                                |
+| `version`, `base_url`, `changelog`      | `APP_VERSION`, `APP_BASE_URL`, `CHANGELOG`.                                     |
+| `android_release_status`                | `PLAY_RELEASE_STATUS`.                                                          |
 
 Left empty, `changelog` becomes "Improvements and bug fixes.". The one-time lanes can't run in the workflow.
 
@@ -211,7 +213,7 @@ Other workflows can call it with `uses: ./.github/workflows/catalyst-mobile.yml`
 
 ### Staging apps
 
-Every app also has a staging twin for testers: the same app with `.staging` added to both ids (`com.acme.ops.staging`), named "Acme Ops Staging", loading `staging.base_url`. It installs next to the store app. Pushes to the `staging` branch and review app builds go to it, and `promote` refuses it, so a test build can never ship to production.
+Every app also has a staging twin for testers: the same app with `.staging` added to both ids (`com.acme.ops.staging`), named "Acme Ops Staging", loading `staging.base_url`. It installs next to the store app. Without `staging.base_url` or an `APP_BASE_URL`, staging builds stop rather than point testers at production. Pushes to the `staging` branch and review app builds go to it, and `promote` refuses it, so a test build can never ship to production.
 
 ```yaml title="config/catalyst_mobile.yml"
 staging:
@@ -322,5 +324,6 @@ On Android the app also needs a drawable for each Material Symbols name it shows
 
 ## Related
 
+- [Mobile Store Setup](../deployment/mobile-store-setup.md): one-time App Store Connect, Play Console and GitHub setup
 - [Catalyst Config](../deployment/catalyst-config.md): the same sync-and-checksum approach, for deploy scripts
 - [Hotwire Native](https://native.hotwired.dev)
