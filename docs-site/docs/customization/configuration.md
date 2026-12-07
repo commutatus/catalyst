@@ -253,6 +253,13 @@ See [Webhooks](../features/webhooks.md) for the full pipeline, including dedupli
 
 When `true`, Catalyst injects Google Tag Manager snippets into the layout head and body. Use this only in environments where GTM is configured.
 
+The GTM container is shared by every Catalyst app, so traffic across all of them lands in one place. To keep each app's data separable, Catalyst pushes these values to `dataLayer` before the GTM loader runs, so tags firing on the container-loaded event can read them:
+
+| Key           | Value                                                                                                                                         |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projectName` | `config.project_name`, prefixed with `[DEV] ` or `[STG] ` outside production. Filter on it to separate apps and to drop non-production data. |
+| `userId`      | `"<project_name>:<user id>"` (for example `"Acme:42"`), so the same id in two apps counts as two users. Left out when nobody is signed in.     |
+
 ```ruby
 config.enable_tracking = true
 ```
