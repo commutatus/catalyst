@@ -604,6 +604,70 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
     t.index ["uuid"], name: "index_ct_webhook_events_on_uuid", unique: true
   end
 
+  create_table "ct_workflow_runs", force: :cascade do |t|
+    t.bigint "workflow_id", null: false
+    t.bigint "workflow_version_id", null: false
+    t.datetime "scheduled_for", null: false
+    t.string "trigger", default: "schedule", null: false
+    t.integer "state", default: 0, null: false
+    t.bigint "triggered_by_id"
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.text "output_summary"
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["state"], name: "index_ct_workflow_runs_on_state"
+    t.index ["workflow_id", "scheduled_for"], name: "index_ct_workflow_runs_on_workflow_id_and_scheduled_for", unique: true
+    t.index ["workflow_id"], name: "index_ct_workflow_runs_on_workflow_id"
+    t.index ["workflow_version_id"], name: "index_ct_workflow_runs_on_workflow_version_id"
+  end
+
+  create_table "ct_workflow_step_runs", force: :cascade do |t|
+    t.bigint "workflow_run_id", null: false
+    t.integer "position", null: false
+    t.string "kind", null: false
+    t.integer "state", default: 0, null: false
+    t.jsonb "output", default: {}, null: false
+    t.text "error_message"
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["workflow_run_id", "position"], name: "index_ct_workflow_step_runs_on_workflow_run_id_and_position", unique: true
+    t.index ["workflow_run_id"], name: "index_ct_workflow_step_runs_on_workflow_run_id"
+  end
+
+  create_table "ct_workflow_versions", force: :cascade do |t|
+    t.bigint "workflow_id", null: false
+    t.integer "number", null: false
+    t.jsonb "definition", default: {}, null: false
+    t.bigint "created_by_id"
+    t.datetime "created_at", null: false
+    t.index ["workflow_id", "number"], name: "index_ct_workflow_versions_on_workflow_id_and_number", unique: true
+    t.index ["workflow_id"], name: "index_ct_workflow_versions_on_workflow_id"
+  end
+
+  create_table "ct_workflows", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "description"
+    t.bigint "owner_id", null: false
+    t.integer "status", default: 0, null: false
+    t.bigint "current_version_id"
+    t.string "trigger_type", default: "schedule", null: false
+    t.string "cron_string", null: false
+    t.string "time_zone", default: "UTC", null: false
+    t.datetime "next_run_at"
+    t.datetime "last_run_at"
+    t.integer "failure_streak", default: 0, null: false
+    t.string "created_via", default: "admin", null: false
+    t.bigint "inbox_conversation_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_id"], name: "index_ct_workflows_on_owner_id"
+    t.index ["status", "next_run_at"], name: "index_ct_workflows_on_status_and_next_run_at"
+  end
+
   create_table "demo_forms", force: :cascade do |t|
     t.integer "age"
     t.string "api_token"
@@ -1119,6 +1183,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
   add_foreign_key "ct_support_ticket_employees", "ct_support_tickets"
   add_foreign_key "ct_support_tickets", "users", column: "created_by_id"
   add_foreign_key "ct_support_tickets", "users", column: "updated_by_id"
+  add_foreign_key "ct_workflow_runs", "ct_workflow_versions", column: "workflow_version_id"
+  add_foreign_key "ct_workflow_runs", "ct_workflows", column: "workflow_id"
+  add_foreign_key "ct_workflow_step_runs", "ct_workflow_runs", column: "workflow_run_id"
+  add_foreign_key "ct_workflow_versions", "ct_workflows", column: "workflow_id"
   add_foreign_key "demo_forms", "constants", column: "currency_id"
   add_foreign_key "demo_forms", "users"
   add_foreign_key "employee_leave_balances", "constants", column: "calendar_year_id"

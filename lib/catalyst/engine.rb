@@ -10,6 +10,7 @@ require "rswag/ui"
 require "ruby_llm"
 require_relative "mcp"
 require_relative "scheduling"
+require_relative "workflows"
 require_relative "webhook_router"
 require_relative "components_inflector"
 
@@ -178,11 +179,17 @@ module Catalyst
           cap.queues = [::Catalyst::Scheduling::DISPATCHER_QUEUE]
         end
 
+        config.capsule("catalyst_workflows") do |cap|
+          cap.concurrency = ENV.fetch("CATALYST_WORKFLOW_CONCURRENCY", 2).to_i
+          cap.queues = [::Catalyst::Workflows::QUEUE]
+        end
+
         # No shutdown hook: the schedule lives in the database, and wiping Redis when one of several Sidekiq processes
         # stopped used to remove every cron entry for the others too.
         config.on(:startup) do
           ::Catalyst::Scheduling.remove_legacy_cron_entries!
           ::Catalyst::Scheduling.schedule_dispatcher!
+          ::Catalyst::Workflows.schedule_dispatcher!
           Rails.logger.info "Catalyst scheduler registered."
         end
       end

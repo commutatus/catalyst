@@ -18,6 +18,7 @@ Optional features you can turn on in a Catalyst app. Most need a generator and a
 | [Email](./email.md)                           | `Catalyst.send_email` with templates, attachments and logging. |
 | [Webhooks](./webhooks.md)                     | Receives, logs and processes incoming webhooks.               |
 | [Cron jobs](./cron-jobs.md)                   | Schedules and monitors shell commands on Sidekiq.             |
+| [Workflows](./workflows.md)                   | Scheduled reports created by users or Catalyst AI.            |
 | [Support tickets](./support-tickets.md)       | Support tickets synced with Bridge.                           |
 | [Platform settings](./platform-settings.md)   | Runtime key-value settings edited by admins.                  |
 | [Dashboards](./dashboards.md)                 | Metric cards, charts and tables with `dashboard`.          |

@@ -3,7 +3,8 @@ Catalyst.configure do |config|
   config.layout = "admin"
   config.included_models = [Constant, User, Catalyst::Role, DemoForm, LeaveRequest, LeaveType, Holiday,
     EmployeeLeaveBalance, CompensatoryLeaveCredit, BlogPost, BlogCategory, Catalyst::PlatformSetting, Catalyst::SupportTicket, Catalyst::CronJob,
-    Catalyst::CronJobLog, Catalyst::ApiToken, Catalyst::Prompt, Catalyst::FileExport, Catalyst::FileImport, Job, JobApplication, Billing::Invoice, Billing::LineItem]
+    Catalyst::CronJobLog, Catalyst::ApiToken, Catalyst::Prompt, Catalyst::FileExport, Catalyst::FileImport, Job, JobApplication, Billing::Invoice, Billing::LineItem,
+    Catalyst::Workflow, Catalyst::WorkflowRun, Catalyst::WorkflowVersion]
   config.project_name = Rails.configuration.x.project_settings.name
   config.auth_method = :otp
   config.mcp_enabled = true
@@ -29,6 +30,8 @@ Catalyst.configure do |config|
     - BlogPost / BlogCategory — blog records with draft/published/archived
       lifecycle actions used to exercise custom actions and filters.
     - Holiday — holiday dates excluded from leave duration calculations.
+    - Catalyst::Workflow — scheduled reports that run as their owner. To create one, call
+      workflow_options, then workflow_preview, then the workflow create tool.
     - Job / JobApplication — job listings with questions, and applications
       submitted by users with an answer to each job question.
     - DemoForm / Constant — demo/test models, not production data.

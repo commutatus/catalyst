@@ -19,6 +19,7 @@ Catalyst ships Rails generators that create the migrations, initializers and boi
 | `rails generate catalyst:add_authentication`                   | Adds Devise authentication if no auth system exists                          |
 | `rails generate catalyst:add_graphql`                          | Installs GraphQL API with types, mutations, and queries                      |
 | `rails generate catalyst:add_scheduler`                        | Creates cron job and job log tables for scheduled tasks                      |
+| `rails generate catalyst:add_workflows`                        | Creates tables for scheduled workflows (reports Catalyst AI can set up)      |
 | `rails generate catalyst:add_comments_with_mentions`           | Adds commenting system with @mentions support                                |
 | `rails generate catalyst:add_ct_support_ticket`                | Sets up support ticket system for customer requests                          |
 | `rails generate catalyst:add_ct_platform_setting`              | Creates platform settings table for app configuration                        |

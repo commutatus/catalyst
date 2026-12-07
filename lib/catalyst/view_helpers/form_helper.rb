@@ -49,7 +49,7 @@ module Catalyst
 
       def form_with_all_fields(resource, method)
         columns = resource.class.columns.dup
-        table_name = resource.model_name.collection
+        table_name = Catalyst::Model.route_key_for(resource.class.name)
         columns.reject! { |i| REJECTABLE.include?(i.name) }
         url = Catalyst::Engine.mount_path + "/#{table_name}/#{resource.id}"
         section = Catalyst::Models::Section.new(nil, @current_action, @model, nil, nil, nil)
@@ -167,7 +167,7 @@ module Catalyst
       end
 
       def form_with_mentioned_fields(resource, entities, method, action = nil, progressive: false)
-        table_name = resource.model_name.collection
+        table_name = Catalyst::Model.route_key_for(resource.class.name)
         if @current_action.name == "import"
           model_table_name = @model.route_key
           url = if action.route_type == :member && resource.associated_model_id.present?

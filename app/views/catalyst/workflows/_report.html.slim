@@ -1,0 +1,38 @@
+/ Rendered outside the admin screens, where the Catalyst stylesheet isn't loaded: the table carries inline styles for
+/ email clients, and the list layout (Catalyst AI messages) uses only tags rich text keeps.
+- layout = local_assigns.fetch(:layout, :table).to_sym
+- columns = report["columns"]
+- rows = report["rows"]
+- cell_style = "border: 1px solid #DEE2E5; padding: 8px; text-align: left; vertical-align: top;"
+- link_or_text = ->(row) { text = row["values"][columns.first&.first].presence || "View"; row["url"].present? ? link_to(text, row["url"]) : text }
+
+- if report["intro"].present?
+  p = report["intro"]
+
+p
+  strong = "#{number_with_delimiter(report["total_count"])} #{report["model_name"]} found"
+  - if report["generated_at"].present?
+    span style="color: #6c757d;" =< "· #{report["generated_at"]}"
+
+- if rows.empty?
+  p Nothing matched this time.
+- elsif layout == :list
+  ul
+    - rows.each do |row|
+      - details = columns.drop(1).filter_map { |(key, label)| "#{label}: #{row["values"][key]}" if row["values"][key].present? }
+      li
+        = link_or_text.call(row)
+        - if details.any?
+          =< "— #{details.join(" · ")}"
+- else
+  table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 13px;"
+    tr
+      - columns.each do |(_key, label)|
+        th style="#{cell_style} background: #F8F9FA; font-weight: 600;" = label
+    - rows.each do |row|
+      tr
+        - columns.each_with_index do |(key, _label), index|
+          td style=cell_style = index.zero? ? link_or_text.call(row) : row["values"][key]
+
+- if rows.any? && report["total_count"].to_i > rows.size
+  p style="color: #6c757d;" = "Showing the first #{rows.size} of #{number_with_delimiter(report["total_count"])}."

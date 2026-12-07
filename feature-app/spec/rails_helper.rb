@@ -7,6 +7,7 @@ require_relative "support/catalyst_helpers"
 require_relative "support/screenshot_helper"
 require_relative "support/mcp_helpers"
 require_relative "support/error_reporting_helpers"
+require_relative "support/workflow_helpers"
 
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
