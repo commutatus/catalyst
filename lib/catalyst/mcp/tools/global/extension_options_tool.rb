@@ -32,7 +32,7 @@ module Catalyst
                 existing_keys: Catalyst::Extension.where(target_model: ct_model.name).pluck(:key),
                 kinds: kinds_for(ct_model),
                 edit_form_fields: Catalyst::Extensions::FieldAllowlist.form_fields(ct_model).keys,
-                index_filters: Array(ct_model.find_action(:index)&.filters).compact.map { |filter| filter_entry(filter) },
+                index_filters: index_filters_for(ct_model),
                 columns: Catalyst::Extensions::FieldAllowlist.readable_columns(ct_model.ar_model).index_with { |name| ct_model.ar_model.columns_hash[name].type },
                 associations: associations_for(ct_model)
               }
@@ -48,8 +48,9 @@ module Catalyst
               end
             end
 
-            def filter_entry(filter)
-              {name: (filter.filter_type == :search) ? "search" : filter.db_column_name.to_s, type: filter.filter_type}
+            def index_filters_for(ct_model)
+              dashboard = Catalyst::Extensions::Kinds::Dashboard
+              dashboard.index_filters(ct_model).map { |filter| {name: dashboard.filter_name(filter), type: filter.filter_type} }
             end
 
             def associations_for(ct_model)

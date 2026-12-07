@@ -1,7 +1,6 @@
 module Catalyst
   module Extensions
     module Kinds
-      # A bulk action on the index: writes fixed values to the selected records' edit-form fields.
       class BulkAction < Base
         permission :edit
         describe "An index bulk action that sets fixed values on the selected records.",
@@ -12,14 +11,12 @@ module Catalyst
 
         def build
           action = Catalyst::Models::BulkAction.new(
-            name: action_name, display_name: extension.label, model_name: ct_model.name, action_type: :bulk_action,
-            verb: :post, path: path(member: false), icon_name:, execution_mode: :individual,
-            display_type: :modal, modal_configuration: {title: extension.label, description: settings[:confirm].presence || "Are you sure?",
-                                                        confirmation_text: "Confirm"},
+            **action_attributes(member: false), action_type: :bulk_action, verb: :post, execution_mode: :individual,
+            display_type: :modal, modal_configuration: confirm_modal,
             success_message: message_block(settings[:success_message]), error_message: ->(*) {}
           )
-          action.code_block = update_block(settings[:values].to_h.transform_keys(&:to_s))
-          Catalyst::Extension::Built.new(mark(action), nil)
+          action.code_block = update_block
+          built(action)
         end
 
         private
@@ -27,18 +24,17 @@ module Catalyst
         def validate
           return error("#{ct_model.name} has no edit action") unless code_action(:edit)
 
-          validate_values(settings[:values], FieldAllowlist.form_fields(ct_model))
-          text_setting(:confirm)
-          text_setting(:success_message)
+          validate_values
+          validate_text(:confirm)
+          validate_text(:success_message)
         end
 
         # Ids are checked against the scope before the block runs (Catalyst::Actions::Bulk); the lookup here is scoped
         # again so a record that left the scope meanwhile fails instead of being written.
-        def update_block(values)
-          ct_model = self.ct_model
-          action_name = self.action_name
+        def update_block
+          values = fixed_values
           lambda do |id|
-            scope = Catalyst::Authorization.policy_scope(ct_model.name, action_name, ct_model.ar_model)
+            scope = policy_scope
             record = scope.find(id)
             record.assign_attributes(values)
             Catalyst::Authorization.save_within_scope(record, scope) || raise(ActiveRecord::RecordInvalid, record)

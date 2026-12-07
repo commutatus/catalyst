@@ -20,8 +20,10 @@ module Catalyst
       end
 
       def permit_list(form_fields)
-        form_fields.map { |field| ARRAY_INPUT_TYPES.include?(field.input_type.to_sym) ? {field.field_name.to_s => []} : field.field_name.to_sym }
+        form_fields.map { |field| array_input?(field) ? {field.field_name.to_s => []} : field.field_name.to_sym }
       end
+
+      def array_input?(form_field) = ARRAY_INPUT_TYPES.include?(form_field.input_type.to_sym)
 
       # Columns that may be read to decide whether an action shows, or grouped and summed on a dashboard.
       def readable_columns(ar_model)

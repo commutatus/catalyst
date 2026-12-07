@@ -19,8 +19,13 @@ module Catalyst
           icon: "optional Font Awesome class, e.g. \"fa-solid fa-user-pen\""
 
         def build
-          action = form? ? form_action : set_values_action
-          Catalyst::Extension::Built.new(mark(action), form? ? [form_section(action)] : nil)
+          action = Catalyst::Models::CustomAction.new(
+            **action_attributes(member: true), action_type: :custom, route_type: :member, verb: :patch, parent: "show",
+            show_on_index: true, display_if: condition_block, success_message: message_block(settings[:success_message]),
+            **display_attributes
+          )
+          action.code_block = submit_block
+          built(action, form? ? [form_section(action)] : nil)
         end
 
         private
@@ -29,18 +34,16 @@ module Catalyst
 
         def form? = mode == "form"
 
-        def allowed_fields = @allowed_fields ||= FieldAllowlist.form_fields(ct_model)
-
         def chosen_fields = Array(settings[:fields]).map(&:to_s)
 
         def validate
           return error("mode must be one of #{MODES.to_sentence}") unless MODES.include?(mode)
           return error("#{ct_model.name} has no edit action") unless code_action(:edit)
 
-          form? ? validate_fields : validate_values(settings[:values], allowed_fields)
+          form? ? validate_fields : validate_values
           validate_condition
-          text_setting(:confirm)
-          text_setting(:success_message)
+          validate_text(:confirm)
+          validate_text(:success_message)
         end
 
         def validate_fields
@@ -55,30 +58,12 @@ module Catalyst
             "(allowed: #{allowed_fields.keys.to_sentence})")
         end
 
-        def common_attributes
-          {
-            name: action_name, display_name: extension.label, model_name: ct_model.name, action_type: :custom,
-            route_type: :member, verb: :patch, path: path(member: true), parent: "show", icon_name:, show_on_index: true,
-            display_if: condition_block, success_message: message_block(settings[:success_message])
-          }
-        end
-
-        def form_action
-          action = Catalyst::Models::CustomAction.new(
-            **common_attributes, display_type: :form_modal, modal_configuration: {title: extension.label, confirmation_text: "Save"}
-          )
-          action.code_block = submit_block(FieldAllowlist.permit_list(chosen_fields.map { |name| allowed_fields[name] }))
-          action
-        end
-
-        def set_values_action
-          action = Catalyst::Models::CustomAction.new(
-            **common_attributes, display_type: :modal,
-            modal_configuration: {title: extension.label, description: settings[:confirm].presence || "Are you sure?", confirmation_text: "Confirm"}
-          )
-          values = settings[:values].to_h.transform_keys(&:to_s)
-          action.code_block = submit_block(nil, values)
-          action
+        def display_attributes
+          if form?
+            {display_type: :form_modal, modal_configuration: {title: label, confirmation_text: "Save"}}
+          else
+            {display_type: :modal, modal_configuration: confirm_modal}
+          end
         end
 
         def form_section(action)
@@ -89,15 +74,15 @@ module Catalyst
 
         # Runs in the request: the record is found inside the permission scope of "edit", only the listed fields are
         # permitted, and the save is checked against the scope in the same transaction, exactly like the edit form.
-        def submit_block(permit_list, fixed_values = nil)
-          ct_model = self.ct_model
-          action_name = self.action_name
+        def submit_block
+          values = (fixed_values unless form?)
+          permit_list = (FieldAllowlist.permit_list(chosen_fields.map { |name| allowed_fields[name] }) if form?)
           param_key = ar_model.model_name.param_key
           lambda do |_response_object|
             params = ct_model.params
-            scope = Catalyst::Authorization.policy_scope(ct_model.name, action_name, ct_model.ar_model)
+            scope = policy_scope
             record = Catalyst::Authorization.find_record(scope, params[:id])
-            record.assign_attributes(fixed_values || params.fetch(param_key, {}).permit(*permit_list))
+            record.assign_attributes(values || params.fetch(param_key, {}).permit(*permit_list))
             Catalyst::Authorization.save_within_scope(record, scope)
             record
           end
