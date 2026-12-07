@@ -11,7 +11,7 @@ module Catalyst
             url: ct_path(:show, record, record),
             starts_on:,
             ends_on: calendar[:end_field] && record.public_send(calendar[:end_field])&.to_date,
-            badge_class: calendar[:color_by] && calendar[:badge_class][record.public_send(calendar[:color_by])]
+            badge_class: calendar[:color_by] && (calendar[:badge_class] || {})[record.public_send(calendar[:color_by])]
           )
         end
       end

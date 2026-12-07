@@ -1,0 +1,66 @@
+# spec/system/calendar_view_spec.rb
+require "rails_helper"
+
+RSpec.describe "Calendar view", type: :system do
+  include Warden::Test::Helpers
+
+  let(:user) { FactoryBot.create(:admin_user) }
+  let(:month) { Date.current.strftime("%Y-%m") }
+  let!(:leave_request) { FactoryBot.create(:leave_request, user:) }
+
+  before do
+    login_as(user)
+    leave_request.update!(start_date: Date.current, end_date: Date.current)
+  end
+
+  it "renders the calendar_title column as the event chip" do
+    visit "/catalyst/leave_requests?view_type=calendar&month=#{month}"
+
+    within(".ct-calendar__event", match: :first) do
+      expect(page).to have_text(leave_request.user_full_name)
+    end
+  end
+
+  it "colours the chip with the calendar_view column's badge_class" do
+    visit "/catalyst/leave_requests?view_type=calendar&month=#{month}"
+
+    expect(page).to have_css(".ct-calendar__event.ct-badge-yellow", count: 1)
+  end
+
+  it "falls back to a gray chip when the colour column has no badge_class" do
+    helper = Object.new.extend(Catalyst::ViewHelpers::CalendarHelper)
+    def helper.ct_path(*) = "/catalyst/leave_requests/1"
+    calendar = {date_field: :start_date, color_by: :status, title: :user_full_name, badge_class: nil}
+
+    event = helper.calendar_events([leave_request], calendar).sole
+
+    expect(event.badge_class).to eq("ct-badge-gray")
+  end
+
+  it "shows the chip only on the start date when no end_field is set" do
+    visit "/catalyst/leave_requests?view_type=calendar&month=#{month}"
+
+    expect(page).to have_css(".ct-calendar__event", count: 1)
+  end
+
+  it "rejects a second calendar_title column" do
+    model = Class.new(ApplicationRecord) do
+      self.table_name = "leave_requests"
+
+      catalyst do
+        actions only: %i[index]
+        index view_type: :calendar do
+          calendar_view :status, date_field: :start_date
+          column :user_full_name, calendar_title: true
+          column :reason, calendar_title: true
+        end
+      end
+    end
+    stub_const("CalendarTestLeaveRequest", model)
+
+    expect { Catalyst.initialize_pending_model(model) }
+      .to raise_error(/Only one column can title a calendar event/)
+  ensure
+    Catalyst::Model.delete_entity("CalendarTestLeaveRequest")
+  end
+end

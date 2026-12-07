@@ -235,20 +235,39 @@ module Catalyst
 
       # Add a month calendar view to the index page, placing each record on its date.
       #
-      # @param date_field [Symbol] the date or datetime column a record starts on
-      # @param end_field [Symbol] the column a record ends on, so it shows on every day in between
-      # @param title [Symbol] the method that labels a record on the calendar (defaults to +id+)
-      # @param color_by [Symbol] the enum column whose value picks the record's colour
-      # @param badge_class [Hash] the CSS class per +color_by+ value, example: { approved: 'ct-badge-green' }
-      # @example Leave requests on a calendar
-      #   calendar_view :start_date, end_field: :end_date, title: :user_full_name,
-      #     color_by: :status, badge_class: { approved: 'ct-badge-green', pending: 'ct-badge-yellow' }
-      def calendar_view(date_field, end_field: nil, title: nil, color_by: nil, badge_class: {})
+      # The colour column is the first argument, like kanban_view's grouping column; the chip's colours come
+      # from that column's badge_class. The record's date is +date_field:+ and its chip label comes from the
+      # column flagged calendar_title:
+      #   calendar_view :status, date_field: :start_date
+      #   column :user_full_name, calendar_title: true
+      #   column :status, badge_class: { approved: 'ct-badge-green', pending: 'ct-badge-yellow' }
+      #
+      # The flat form is kept for backwards compatibility: calendar_view date_field: :start_date,
+      # end_field: :end_date, title: :user_full_name, color_by: :status, badge_class: { ... }.
+      def calendar_view(column = nil, date_field: nil, end_field: nil, title: nil, color_by: nil, badge_class: nil)
         return unless @current_action
 
-        @current_action.calendar_attr.merge!(date_field:, end_field:, title:, color_by:,
-          badge_class: badge_class.with_indifferent_access)
+        calendar = @current_action.calendar_attr
+        calendar[:date_field] = date_field.to_sym if date_field.present?
+        calendar[:end_field] = end_field.to_sym if end_field.present?
+        calendar[:title] = title.to_sym if title.present?
+        calendar[:color_by] = (column || color_by).to_sym if column.present? || color_by.present?
+        calendar[:badge_class] = badge_class.with_indifferent_access if badge_class.present?
+        resolve_calendar_badge_class
       end
+
+      # The chip's colours come from the colour column's badge_class; the column can be declared before or
+      # after calendar_view.
+      def resolve_calendar_badge_class
+        calendar = @current_action.calendar_attr
+        return if calendar[:badge_class].present? || calendar[:color_by].blank?
+
+        column = Array(@available_fields[@current_action.name.to_sym]).find do |field|
+          field.is_a?(Catalyst::Models::Column) && field.field_name.to_s == calendar[:color_by].to_s
+        end
+        calendar[:badge_class] = column.badge_class.to_h.with_indifferent_access if column&.badge_class.present?
+      end
+      private :resolve_calendar_badge_class
 
       # Set scopes for current action
       # @param scopes [Array] the array of scopes
@@ -396,6 +415,7 @@ module Catalyst
           raise "Only one column can be card image in a card view." if existing_columns.count(&:card_image).positive? && options[:card_image]
           raise "Only one column can be card title in a card view." if existing_columns.count(&:card_title).positive? && options[:card_title]
           raise "Only two columns can be card footer in a card view." if existing_columns.count(&:card_footer) >= 2 && options[:card_footer]
+          raise "Only one column can title a calendar event." if existing_columns.count(&:calendar_title).positive? && options[:calendar_title]
         end
 
         duplicate_columns = existing_columns.filter do |x|
@@ -418,6 +438,19 @@ module Catalyst
 
         options[:ar_model] = ar_model unless options.key?(:ar_model)
         @available_fields[@current_action.name.to_sym] << Catalyst::Models::Column.new(field_name, options)
+        set_calendar_attributes(field_name, options)
+      end
+
+      # The calendar view's title is declared with a column flag, matching how the card view uses card_title. The
+      # dates come from calendar_view's keywords: whichever runs last for a role wins.
+      def set_calendar_attributes(field_name, options)
+        return unless @current_action.name == "index"
+
+        calendar = @current_action.calendar_attr
+        calendar[:title] = field_name.to_sym if options[:calendar_title]
+        return unless calendar[:color_by].to_s == field_name.to_s && calendar[:badge_class].blank?
+
+        calendar[:badge_class] = options[:badge_class].to_h.with_indifferent_access if options[:badge_class].present?
       end
 
       # Get all columns for a model for index layout.

@@ -36,7 +36,7 @@ index(display_name: nil, page_title: nil, page_description: nil, partial: nil, v
 | `page_title`       | `String` | Model name, pluralized | Page title.                                                      |
 | `page_description` | `String` | `nil`                  | Text below the title. See [Page header](./index.md#page-header). |
 | `partial`          | `String` | `nil`                  | Render this partial instead of the default page.                 |
-| `view_type`        | `Symbol` | `:table`               | `:table`, `:card` or `:kanban`.                                  |
+| `view_type`        | `Symbol` | `:table`               | `:table`, `:card`, `:kanban` or `:calendar`.                    |
 
 Inside the block you can use:
 
@@ -46,6 +46,7 @@ Inside the block you can use:
 | `filter`                       | Filters. See [Filters](../filters-search/filters.md).        |
 | `sort`                         | Sort options. See [Sorting](../filters-search/sorting.md).   |
 | `kanban_view`                  | Group a `:kanban` view by a column. See below.               |
+| `calendar_view`                | Declare a `:calendar` view. See below.                       |
 | `scope_list`                   | Model scopes always applied to this listing. See below.      |
 | `eager_load_associations`      | Preload associations to avoid N+1 queries. See below.        |
 | `custom_action`, `bulk_action` | Actions on the listing. See [Actions](/docs/actions).        |
@@ -57,6 +58,7 @@ Inside the block you can use:
 | `:table`  | Default table layout with pagination.                                              |
 | `:card`   | Media-rich models. Mark columns with `card_title`, `card_image` and `card_footer`. |
 | `:kanban` | A board grouped by a status-like column. Needs `kanban_view`.                      |
+| `:calendar` | A month calendar, one record per day. Needs `calendar_view`.                   |
 
 ## Recipes
 
@@ -71,6 +73,18 @@ end
 ```
 
 The column must be an enum: each enum key becomes a board column. Pass enum keys (as strings) to `only:` to keep just those columns, or to `exclude:` to drop some (`only:` wins when both are set).
+
+### Calendar view
+
+```ruby
+index view_type: :calendar do
+  calendar_view :status, date_field: :start_date
+  column :user_full_name, calendar_title: true
+  column :status, badge_class: STATUS_TAG_CLASS
+end
+```
+
+`calendar_view` takes the colour column as its first argument, like `kanban_view` takes the grouping column; the chip's colours come from that column's `badge_class`. `date_field:` names the date the record starts on, and `calendar_title` flags the column that labels the chip. For a record that spans several days, add `end_field: :end_date` to `calendar_view`; without it, the chip shows only on the start date. The flat form is kept for backwards compatibility: `calendar_view date_field: :start_date, end_field: :end_date, title: :user_full_name, color_by: :status, badge_class: { ... }`.
 
 ### Card view
 

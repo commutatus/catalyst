@@ -17,7 +17,7 @@ module Catalyst
         ]
         sort column: "start_date", display_name: "Start Date", default_direction: "asc", default: true
 
-        index do
+        index view_type: :calendar do
           page_title "Leave Requests"
           filter [:reason], :search, placeholder: "Search"
           filter :user_id, :multi_select, helper_method: :select_options_for_user,
@@ -30,8 +30,7 @@ module Catalyst
           filter :currently_on_leave, :single_select, helper_method: :ct_boolean_filter_options,
             filter_with: :currently_on_leave
 
-          calendar_view :start_date, end_field: :end_date, title: :user_full_name,
-            color_by: :status, badge_class: STATUS_TAG_CLASS
+          calendar_view :status, date_field: :start_date
 
           custom_action name: "cancel", route_type: "member", verb: "patch", path: ":id/cancel",
             icon_name: "fa-solid fa-xmark", display_type: :modal,
@@ -43,7 +42,7 @@ module Catalyst
             request
           end
 
-          column :user_full_name, header: "Leave Applicant"
+          column :user_full_name, header: "Leave Applicant", calendar_title: true
           column :leave_type_name, header: "Leave Type"
           column :duration_type, field_type: :enum, header: "Duration Type"
           column :start_date, field_type: :date, format: "%d %b %Y"
