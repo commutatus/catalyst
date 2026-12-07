@@ -47,8 +47,6 @@ module Catalyst
         params[:month].presence || Catalyst::Models::CalendarMonth.param(Date.current)
       end
 
-      private
-
       def index_url_with(changes)
         query = request.query_parameters
         query = yield(query) if block_given?
