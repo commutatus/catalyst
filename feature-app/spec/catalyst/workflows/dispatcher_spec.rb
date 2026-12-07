@@ -44,7 +44,7 @@ RSpec.describe Catalyst::Workflows::Dispatcher do
     travel_to(1.month.from_now) { expect(described_class.call).to eq(0) }
   end
 
-  it "fails runs stuck in running past the timeout" do
+  it "fails runs stuck in running past the timeout and emails the owner" do
     workflow = create_workflow(owner:)
     run = workflow.runs.create!(workflow_version: workflow.current_version, scheduled_for: 2.hours.ago, state: :running,
       started_at: 2.hours.ago)
@@ -53,5 +53,6 @@ RSpec.describe Catalyst::Workflows::Dispatcher do
 
     expect(run.reload).to be_failed
     expect(workflow.reload.failure_streak).to eq(1)
+    expect(Catalyst).to have_received(:send_email).with(hash_including(to: owner.email, subject: "Workflow failed: #{workflow.name}"))
   end
 end

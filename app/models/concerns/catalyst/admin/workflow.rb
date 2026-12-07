@@ -9,7 +9,7 @@ module Catalyst
 
     included do
       catalyst do
-        actions except: %i[import]
+        actions except: %i[import history]
         display_name "Workflow"
         icon_name "fa-solid fa-diagram-project"
         description "Scheduled reports created by users or Catalyst AI. Each runs as its owner on a cron schedule, " \

@@ -5,6 +5,12 @@ RSpec.describe Catalyst::Workflow do
 
   include_context "with workflow access"
 
+  it "does not offer the history action, whose page needs PaperTrail versions" do
+    actions = Catalyst::Model.find_by(name: "Catalyst::Workflow").available_actions.map(&:name)
+
+    expect(actions).not_to include("history")
+  end
+
   it "records the creator as owner, the first version and the next run" do
     travel_to(Time.utc(2026, 12, 7, 0, 0)) do
       workflow = create_workflow(owner:)

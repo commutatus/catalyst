@@ -59,7 +59,9 @@ module Catalyst
 
         Catalyst::WorkflowRun.running.where(started_at: ..(@now - STUCK_RUN_AFTER)).limit(BATCH_SIZE).find_each do |run|
           run.update!(state: :failed, error_message: "the run did not finish within #{STUCK_RUN_AFTER.inspect}", completed_at: @now)
-          run.workflow.record_failure!
+          workflow = run.workflow
+          workflow.record_failure!
+          Workflows.notify_failure(workflow, run)
         end
       end
     end

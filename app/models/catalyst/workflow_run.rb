@@ -2,7 +2,7 @@ class Catalyst::WorkflowRun < ApplicationRecord
   self.table_name = "ct_workflow_runs"
 
   STATE_BADGE_CLASS = {queued: "ct-badge-gray", running: "ct-badge-orange", succeeded: "ct-badge-green",
-                       skipped: "ct-badge-yellow", failed: "ct-badge-red"}.freeze
+                       skipped: "ct-badge-yellow", failed: "ct-badge-red", never_run: "ct-badge-gray"}.freeze
 
   include Catalyst::Admin::WorkflowRun
 

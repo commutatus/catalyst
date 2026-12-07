@@ -59,6 +59,33 @@ module Catalyst
         [Error, ArgumentError, ActiveRecord::RecordInvalid, ::Pundit::NotAuthorizedError].any? { |klass| error.is_a?(klass) }
       end
 
+      # Emails the owner after a failed run, on the first failure and again when the workflow is auto-paused. Used by
+      # both the executor and the dispatcher's stuck-run recovery, so an owner hears about every failure either way.
+      def notify_failure(workflow, run)
+        paused = workflow.auto_paused?
+        return unless paused || workflow.failure_streak == 1
+
+        email = workflow.owner.try(:email)
+        return if email.blank?
+
+        Catalyst.send_email(
+          to: email,
+          subject: paused ? "Workflow paused: #{workflow.name}" : "Workflow failed: #{workflow.name}",
+          body: failure_body(workflow, run, paused),
+          button_text: ("View run" if run&.id),
+          button_link: run&.id && Catalyst.record_url_for(run)
+        )
+      rescue => e
+        Catalyst.report_error(e, workflow_id: workflow.id, workflow_run_id: run&.id)
+      end
+
+      def failure_body(workflow, run, paused)
+        message = "\"#{workflow.name}\" failed: #{run.error_message}."
+        return "#{message} It has failed #{workflow.failure_streak} times in a row and has been paused; resume it once the problem is fixed." if paused
+
+        "#{message} It will try again at its next scheduled time."
+      end
+
       # Runs the block with the user's identity and permissions, as a Sidekiq job has neither.
       def as_user(user)
         previous_user = ::Current.user
