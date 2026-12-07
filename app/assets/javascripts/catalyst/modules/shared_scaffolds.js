@@ -360,64 +360,17 @@ window.toastMessage = function (message, type = "success") {
   }
 };
 
-$(document).ready(() => {
-  $(".nested-field-wrapper").each(function () {
-    replaceAccordionTitle($(this));
-  });
-});
+// Rows added or cloned by the ct-nested-forms controller may hold phone inputs.
+document.addEventListener("ct-nested-forms:added", () =>
+  intlTelInputInitialization(),
+);
+document.addEventListener("ct-nested-forms:cloned", () =>
+  intlTelInputInitialization(),
+);
 
-const replaceAccordionTitle = function (element) {
-  let i = 0;
-  const table_name = $(element).data("table-name");
-  const model_name = $(element).data("model-name");
-  $(element)
-    .find(`[data-card-name='${table_name}']`)
-    .each(function () {
-      i++;
-      const accordion_title = `${model_name} ${i}`;
-      const accordion_id = `${table_name}-${i}`;
-      $(this).find(".card-title").text(accordion_title);
-      $(this).find(".card-title").attr("data-bs-target", `#${accordion_id}`);
-      $(this).find(".accordion-collapse").attr("id", accordion_id);
-    });
-  initializeComponents();
-};
-
-$(document).on("turbo:load", () => {
-  $(document).on(
-    "ct-nested-forms:added ct-nested-forms:initialized",
-    ".nested-field-wrapper, .nested-form-table-wrapper",
-    function (e) {
-      e.stopPropagation();
-      replaceAccordionTitle($(this));
-      updateSerialNumbers($(this));
-      intlTelInputInitialization();
-    },
-  );
-
-  $(document).on(
-    "ct-nested-forms:removed",
-    ".nested-field-wrapper, .nested-form-table-wrapper",
-    function (e) {
-      e.stopPropagation();
-      replaceAccordionTitle($(this));
-      updateSerialNumbers($(this));
-    },
-  );
-
-  updateSerialNumbers($(".nested-field-wrapper"));
+document.addEventListener("turbo:load", () => {
   intlTelInputInitialization();
 });
-
-const updateSerialNumbers = (wrapper) => {
-  const visible_elements = $(wrapper).find(".nested-fields:visible");
-  const serialNoInputs = visible_elements.find(
-    'input[data-ct-id="ct_serial_no"]',
-  );
-  serialNoInputs.each((index, input) => {
-    $(input).val(index + 1);
-  });
-};
 
 $(document).on("submit", "[data-behaviour='change-password']", function (e) {
   e.preventDefault();

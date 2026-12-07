@@ -1,5 +1,14 @@
 import { Controller } from "@hotwired/stimulus";
 
+import { initializeComponents } from "catalyst/modules/initialize_components";
+
+const ROW_SELECTOR = '[data-section="draggable"]';
+const ANIMATION_MS = 200;
+
+// Owns everything a nested form does: adding, removing and cloning rows,
+// drag-to-reorder, and keeping positions, serial numbers and card titles in
+// step with the rows on screen. Fires ct-nested-forms:initialized|added|
+// removed|cloned for host apps that hook into those moments.
 export default class extends Controller {
   static targets = ["template", "container", "wrapper"];
   static values = {
@@ -11,14 +20,14 @@ export default class extends Controller {
   };
 
   connect() {
-    this.wrapperClassValue = this.data.get("wrapperClass") || "nested-fields";
-    document
-      .querySelectorAll(`.${this.wrapperClassValue}`)
-      .forEach((element) => {
-        element.dispatchEvent(
-          this.dispatch("initialized", { detail: { wrapper: element } }),
-        );
-      });
+    this.initializeSortable();
+    this.refresh();
+    this.dispatch("initialized", { detail: { wrapper: this.element } });
+  }
+
+  disconnect() {
+    this.sortable?.destroy();
+    this.sortable = null;
   }
 
   add(event) {
@@ -39,18 +48,10 @@ export default class extends Controller {
         element.htmlFor = element.htmlFor.replace(/NEW_RECORD/g, timestamp);
     });
 
-    let insertionNode = this.containerTarget;
-    if (this.insertionNodeValue) {
-      insertionNode =
-        this.element.querySelector(this.insertionNodeValue) ||
-        document.querySelector(this.insertionNodeValue);
-    }
-
+    const insertionNode = this.bodyElement;
     if (!insertionNode) {
       console.error(
-        "ct-nested-forms: Insertion node not found. containerTarget:",
-        this.containerTarget,
-        "insertionNodeValue:",
+        "ct-nested-forms: Insertion node not found. insertionNodeValue:",
         this.insertionNodeValue,
       );
       return;
@@ -81,10 +82,10 @@ export default class extends Controller {
       });
     }
 
-    const firstInput = wrapper.querySelector("input, select, textarea");
-    if (firstInput) {
-      firstInput.focus();
-    }
+    initializeComponents();
+    this.refresh();
+
+    wrapper.querySelector("input, select, textarea")?.focus();
 
     this.dispatch("added", { detail: { wrapper } });
   }
@@ -93,70 +94,55 @@ export default class extends Controller {
     event.preventDefault();
 
     const wrapper =
-      event.target.closest("tr.nested-fields") ||
-      event.target.closest("div.nested-fields") ||
+      event.target.closest(ROW_SELECTOR) ||
       event.target.closest(`.${this.wrapperClassValue}`);
     if (!wrapper) {
       console.warn("ct-nested-forms: No wrapper found for remove action");
       return;
     }
 
-    const destroyField =
-      wrapper.querySelector("[data-nested-destroy-field]") ||
-      wrapper.querySelector('input[name*="_destroy"]') ||
-      wrapper.querySelector(".destroy-field");
+    const destroyField = this.destroyFieldFor(wrapper);
+    const idField = this.ownElement(wrapper, 'input[name*="[id]"]');
+    const markForDestroy = Boolean(destroyField && idField?.value);
 
-    const idField = wrapper.querySelector('input[name*="[id]"]');
-    const isPersisted = idField && idField.value && idField.value !== "";
+    if (markForDestroy) {
+      destroyField.value = "1";
+      destroyField.setAttribute("value", "1");
+      destroyField.disabled = false;
+    } else {
+      // The row stays in the form until its fade-out ends; a submit in that
+      // window must not send it.
+      wrapper.querySelectorAll("input, select, textarea").forEach((field) => {
+        field.disabled = true;
+      });
+    }
 
-    if (destroyField) {
-      if (isPersisted) {
-        destroyField.value = "1";
-        destroyField.setAttribute("value", "1");
-        destroyField.disabled = false;
-        destroyField.removeAttribute("disabled");
-        if (this.animateValue) {
-          wrapper.style.transition = "all 0.2s ease-out";
-          wrapper.style.opacity = "0";
-          wrapper.style.transform = "translateY(-10px)";
-
-          setTimeout(() => {
-            wrapper.style.display = "none";
-          }, 200);
-        } else {
-          wrapper.style.display = "none";
-        }
-      } else if (this.animateValue) {
-        wrapper.style.transition = "all 0.2s ease-out";
-        wrapper.style.opacity = "0";
-        wrapper.style.transform = "translateY(-10px)";
-
-        setTimeout(() => {
-          wrapper.remove();
-        }, 200);
+    const finish = () => {
+      if (markForDestroy) {
+        wrapper.style.display = "none";
       } else {
         wrapper.remove();
       }
-    } else if (this.animateValue) {
+      this.refresh();
+      this.dispatch("removed", { detail: { wrapper } });
+    };
+
+    if (this.animateValue) {
       wrapper.style.transition = "all 0.2s ease-out";
       wrapper.style.opacity = "0";
       wrapper.style.transform = "translateY(-10px)";
-
-      setTimeout(() => {
-        wrapper.remove();
-      }, 200);
+      setTimeout(finish, ANIMATION_MS);
     } else {
-      wrapper.remove();
+      finish();
     }
-
-    // Dispatch event for any listeners
-    this.dispatch("removed", { detail: { wrapper } });
   }
 
   clone(event) {
     event.preventDefault();
 
-    const wrapper = event.target.closest(`.${this.wrapperClassValue}`);
+    const wrapper =
+      event.target.closest(ROW_SELECTOR) ||
+      event.target.closest(`.${this.wrapperClassValue}`);
     if (!wrapper) return;
 
     const clone = wrapper.cloneNode(true);
@@ -169,6 +155,10 @@ export default class extends Controller {
       }
     });
 
+    // The copy is a new record: drop the source row's id and destroy flag.
+    clone.querySelectorAll('input[name*="[id]"]').forEach((field) => {
+      field.remove();
+    });
     const destroyField = clone.querySelector('input[name*="_destroy"]');
     if (destroyField) {
       destroyField.value = "false";
@@ -202,26 +192,17 @@ export default class extends Controller {
 
     wrapper.parentNode.insertBefore(clone, wrapper.nextSibling);
 
-    this.initializeWidgets(clone);
+    initializeComponents();
+    this.refresh();
 
-    const firstInput = clone.querySelector("input, select, textarea");
-    if (firstInput) {
-      firstInput.focus();
-    }
+    clone.querySelector("input, select, textarea")?.focus();
 
     this.dispatch("cloned", { detail: { original: wrapper, clone } });
   }
 
-  reorder(_event) {
-    const wrappers = this.containerTarget.querySelectorAll(
-      `.${this.wrapperClassValue}`,
-    );
-    wrappers.forEach((wrapper, index) => {
-      const positionField = wrapper.querySelector('input[name*="position"]');
-      if (positionField) {
-        positionField.value = index;
-      }
-    });
+  // Kept as an action name for host apps that wire data-action to it.
+  reorder() {
+    this.refresh();
   }
 
   toggleView(event) {
@@ -229,11 +210,7 @@ export default class extends Controller {
     const view = event.currentTarget.dataset.view;
     const table = this.element.querySelector(".nested-form-table");
 
-    if (view === "grid") {
-      table.classList.add("grid-table");
-    } else {
-      table.classList.remove("grid-table");
-    }
+    table.classList.toggle("grid-table", view === "grid");
 
     this.element
       .querySelectorAll('[data-toggle="nested-form-view"]')
@@ -241,5 +218,106 @@ export default class extends Controller {
         btn.classList.remove("active");
       });
     event.currentTarget.classList.add("active");
+  }
+
+  // Renumbers the rows that will be saved: position fields, the "Sl No."
+  // column and card titles all follow on-screen order, starting at 1.
+  refresh() {
+    this.activeRows().forEach((row, index) => {
+      const number = index + 1;
+
+      const position = this.ownElement(row, ".hidden-position");
+      if (position) position.value = number;
+
+      const serialNo = this.ownElement(row, 'input[data-ct-id="ct_serial_no"]');
+      if (serialNo) serialNo.value = number;
+
+      this.updateCardTitle(row, number);
+    });
+  }
+
+  initializeSortable() {
+    const body = this.bodyElement;
+    if (!body || typeof Sortable === "undefined" || Sortable.get(body)) return;
+
+    this.sortable = Sortable.create(body, {
+      draggable: ROW_SELECTOR,
+      handle: ".drag-handle",
+      animation: 150,
+      ghostClass: "ghost-class",
+      dragClass: "sortable-drag",
+      chosenClass: "sortable-chosen",
+      forceFallback: true,
+      fallbackClass: "sortable-fallback",
+      fallbackOnBody: false,
+      fallbackTolerance: 0,
+      delay: 0,
+      touchStartThreshold: 0,
+      setData(dataTransfer) {
+        dataTransfer.effectAllowed = "move";
+      },
+      onStart: (evt) => evt.from.classList.add("sortable--dragging"),
+      onEnd: (evt) => {
+        evt.from.classList.remove("sortable--dragging");
+        evt.to.classList.remove("sortable--dragging");
+      },
+      onUpdate: () => this.refresh(),
+    });
+  }
+
+  updateCardTitle(row, number) {
+    const title = this.ownElement(row, ".card-title");
+    if (!title) return;
+
+    const { modelName, tableName } = this.element.dataset;
+    const accordionId = `${tableName}-${number}`;
+    title.textContent = `${modelName} ${number}`;
+    title.setAttribute("data-bs-target", `#${accordionId}`);
+    const collapse = this.ownElement(row, ".accordion-collapse");
+    if (collapse) collapse.id = accordionId;
+  }
+
+  // The element new rows go into: the tbody or card list for this form.
+  get bodyElement() {
+    if (this.insertionNodeValue) {
+      const node = this.element.querySelector(this.insertionNodeValue);
+      if (node) return node;
+    }
+    return this.hasContainerTarget ? this.containerTarget : null;
+  }
+
+  // This form's own rows, in on-screen order. Rows of nested forms inside a
+  // card are not direct children of the body, so they are left out.
+  get rows() {
+    const body = this.bodyElement;
+    if (!body) return [];
+    return Array.from(body.children).filter((child) =>
+      child.matches(ROW_SELECTOR),
+    );
+  }
+
+  // Rows marked for destruction are skipped by their _destroy value, not by
+  // visibility: rows inside a collapsed accordion or an inactive form step
+  // are hidden too, but they are still saved.
+  activeRows() {
+    return this.rows.filter((row) => this.destroyFieldFor(row)?.value !== "1");
+  }
+
+  destroyFieldFor(row) {
+    return (
+      this.ownElement(row, "[data-nested-destroy-field]") ||
+      this.ownElement(row, 'input[name*="_destroy"]') ||
+      this.ownElement(row, ".destroy-field")
+    );
+  }
+
+  // First match inside the row that belongs to the row itself, not to a
+  // nested form rendered inside it.
+  ownElement(row, selector) {
+    return (
+      Array.from(row.querySelectorAll(selector)).find(
+        (element) => element.closest(ROW_SELECTOR) === row,
+      ) ?? null
+    );
   }
 }
