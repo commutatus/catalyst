@@ -18,7 +18,7 @@ module Catalyst
         @run.update!(state: context.halted? ? :skipped : :succeeded, output_summary: context.summary, completed_at: Time.current)
         @workflow.record_success!
       rescue => e
-        Rails.error.report(e, handled: true, context: {workflow_id: @workflow.id, workflow_run_id: @run.id}) unless Workflows.expected_failure?(e)
+        Catalyst.report_error(e, workflow_id: @workflow.id, workflow_run_id: @run.id) unless Workflows.expected_failure?(e)
         @run.update!(state: :failed, error_message: Workflows.failure_message(e), completed_at: Time.current)
         paused = @workflow.record_failure!
         notify_owner(paused:) if paused || @workflow.failure_streak == 1
@@ -38,7 +38,7 @@ module Catalyst
           button_link: run_url
         )
       rescue => e
-        Rails.error.report(e, handled: true, context: {workflow_id: @workflow.id})
+        Catalyst.report_error(e, workflow_id: @workflow.id)
       end
 
       def failure_body(paused)
