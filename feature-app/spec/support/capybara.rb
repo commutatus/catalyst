@@ -28,7 +28,7 @@ Capybara.default_driver = :selenium_chrome_headless
 # so a form submit's redirect can take longer than Capybara's 2s default.
 Capybara.default_max_wait_time = 5
 
-# Skip CSS transitions and jQuery animations so specs don't wait on modal and
+# Skip CSS transitions so specs don't wait on modal and
 # dropdown fades (and can't click elements that are still animating).
 Capybara.disable_animation = true
 
