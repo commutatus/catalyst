@@ -537,55 +537,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_140000) do
     t.index ["ct_user_group_id", "ct_role_id"], name: "index_ct_roles_user_groups_on_ct_user_group_id_and_ct_role_id"
   end
 
-  create_table "ct_studio_collections", force: :cascade do |t|
-    t.bigint "ct_studio_tenant_id", null: false
-    t.string "name", null: false
-    t.string "slug", null: false
-    t.string "icon_name", default: "fa-solid fa-table", null: false
-    t.jsonb "definition", default: {}, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["ct_studio_tenant_id", "slug"], name: "index_ct_studio_collections_on_ct_studio_tenant_id_and_slug", unique: true
-    t.index ["ct_studio_tenant_id"], name: "index_ct_studio_collections_on_ct_studio_tenant_id"
-  end
-
-  create_table "ct_studio_fields", force: :cascade do |t|
-    t.bigint "ct_studio_collection_id", null: false
-    t.string "name", null: false
-    t.string "field_type", default: "string", null: false
-    t.boolean "required", default: false, null: false
-    t.string "choices"
-    t.string "target_collection"
-    t.string "on_delete"
-    t.integer "position", default: 0, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["ct_studio_collection_id"], name: "index_ct_studio_fields_on_ct_studio_collection_id"
-  end
-
-  create_table "ct_studio_tenants", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "slug", null: false
-    t.bigint "ct_role_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["ct_role_id"], name: "index_ct_studio_tenants_on_ct_role_id"
-    t.index ["slug"], name: "index_ct_studio_tenants_on_slug", unique: true
-  end
-
-  create_table "ct_studio_transitions", force: :cascade do |t|
-    t.bigint "ct_studio_collection_id", null: false
-    t.string "field_name", null: false
-    t.string "name", null: false
-    t.string "label"
-    t.string "from_values", null: false
-    t.string "to_value", null: false
-    t.integer "position", default: 0, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["ct_studio_collection_id"], name: "index_ct_studio_transitions_on_ct_studio_collection_id"
-  end
-
   create_table "ct_support_ticket_employees", force: :cascade do |t|
     t.bigint "ct_support_ticket_id", null: false
     t.datetime "created_at", null: false
@@ -1177,10 +1128,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_140000) do
   add_foreign_key "ct_platform_settings", "constants", column: "category_id"
   add_foreign_key "ct_roles", "users", column: "created_by_id"
   add_foreign_key "ct_roles", "users", column: "updated_by_id"
-  add_foreign_key "ct_studio_collections", "ct_studio_tenants", on_delete: :cascade
-  add_foreign_key "ct_studio_fields", "ct_studio_collections", on_delete: :cascade
-  add_foreign_key "ct_studio_tenants", "ct_roles"
-  add_foreign_key "ct_studio_transitions", "ct_studio_collections", on_delete: :cascade
   add_foreign_key "ct_support_ticket_employees", "ct_support_tickets"
   add_foreign_key "ct_support_tickets", "users", column: "created_by_id"
   add_foreign_key "ct_support_tickets", "users", column: "updated_by_id"
