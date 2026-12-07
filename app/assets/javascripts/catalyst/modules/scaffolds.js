@@ -397,7 +397,6 @@ document.addEventListener("turbo:load", () => {
       url.searchParams.delete("view_type");
       if (view_type === "kanban" || view_type === "calendar")
         url.searchParams.delete("page");
-      // The day drill-down is a table-only view; switching modes leaves it.
       url.searchParams.delete("calendar_day");
       url.searchParams.set("view_type", view_type);
       markViewChanged();

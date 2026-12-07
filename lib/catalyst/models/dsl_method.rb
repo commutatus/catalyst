@@ -233,17 +233,7 @@ module Catalyst
         @current_action.kanban_attr[:only] = only
       end
 
-      # Add a month calendar view to the index page, placing each record on its date.
-      #
-      # The colour column is the first argument, like kanban_view's grouping column; the chip's colours come
-      # from that column's badge_class. The record's date is +date_field:+ and its chip label comes from the
-      # card_title column:
-      #   calendar_view :status, date_field: :start_date
-      #   column :user_full_name, card_title: true
-      #   column :status, badge_class: { approved: 'ct-badge-green', pending: 'ct-badge-yellow' }
-      #
-      # The flat form is kept for backwards compatibility: calendar_view date_field: :start_date,
-      # end_field: :end_date, title: :user_full_name, color_by: :status, badge_class: { ... }.
+      # Add a month calendar view to the index page.
       def calendar_view(column = nil, date_field: nil, end_field: nil, title: nil, color_by: nil, badge_class: nil)
         return unless @current_action
 
@@ -256,8 +246,6 @@ module Catalyst
         resolve_calendar_badge_class
       end
 
-      # The chip's colours come from the colour column's badge_class; the column can be declared before or
-      # after calendar_view.
       def resolve_calendar_badge_class
         calendar = @current_action.calendar_attr
         return if calendar[:badge_class].present? || calendar[:color_by].blank?
@@ -440,8 +428,6 @@ module Catalyst
         set_calendar_attributes(field_name, options)
       end
 
-      # The calendar view's chip label comes from the card_title column, reusing the card view's flag. The dates
-      # come from calendar_view's keywords: whichever runs last for a role wins.
       def set_calendar_attributes(field_name, options)
         return unless @current_action.name == "index"
 

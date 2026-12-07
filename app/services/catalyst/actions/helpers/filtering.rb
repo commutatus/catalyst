@@ -101,7 +101,6 @@ module Catalyst
 
           records = Catalyst::Models::Filter.filtered_data(filter_params, records, filter_definitions)
           records = records_on_dates(records, month.visible_range)
-          # The toolbar sort decides which records the per-day cap shows, so it applies here like on the table.
           sort_params = params[:sort]&.permit!&.to_h
           records = Catalyst::Models::Sort.apply_sorts(ct_model: model, records:, sort_params:,
             ar_object: ar_object || model.ar_model.new)

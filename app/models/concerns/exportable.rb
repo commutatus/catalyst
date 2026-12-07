@@ -167,7 +167,6 @@ module Exportable
     end
   end
 
-  # An export opened from a calendar drill-down covers that day only, matching the table it came from.
   def apply_calendar_day_restriction(records, params, current_action)
     return records unless params[:calendar_day].present? && current_action&.calendar?
     return records unless records.respond_to?(:where)
