@@ -19,18 +19,22 @@ module Catalyst
         def call(context)
           report = build_report(context)
           if context.preview?
-            context.deliveries << {channel:, to: recipient_label(context.owner), subject: report[:title], rows_shown: report[:rows].size}
+            context.deliveries << delivery_entry(context, report)
             return {previewed: true}
           end
 
           raise Error, "the owner has no email address to deliver to" if channel == "email" && context.owner.try(:email).blank?
 
           (channel == "email") ? deliver_email(context, report) : deliver_in_app(context, report)
-          context.deliveries << {channel:, to: recipient_label(context.owner), subject: report[:title], rows_shown: report[:rows].size}
+          context.deliveries << delivery_entry(context, report)
           {channel:, rows_shown: report[:rows].size}
         end
 
         private
+
+        def delivery_entry(context, report)
+          {channel:, to: recipient_label(context.owner), subject: report[:title], rows_shown: report[:rows].size}
+        end
 
         def channel = config.fetch("channel", "email")
 
