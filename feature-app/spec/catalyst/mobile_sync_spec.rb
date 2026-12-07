@@ -139,6 +139,15 @@ RSpec.describe Catalyst::MobileSync do
       expect(generated("fastlane/Fastfile")).to include('STAGING_APP_NAME = "Acme QA"', 'STAGING_BASE_URL = "https://staging.acme.example"')
     end
 
+    it "stops staging builds that have no staging server, instead of opening production" do
+      generator.sync!
+
+      expect(generated("fastlane/Fastfile")).to include(
+        "if staging? && !app_base_url",
+        "Set staging.base_url in config/catalyst_mobile.yml (or APP_BASE_URL)"
+      )
+    end
+
     it "writes the GitHub deployment workflow at the app root by default" do
       generator.sync!
 
