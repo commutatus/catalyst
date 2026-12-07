@@ -16,7 +16,8 @@ module Catalyst
         state_machine :status, initial: :draft do
           transition :submitted, from: :draft, display_name: "Submit", call: :submit, allow_bulk: true
           transition :approved, from: :submitted, display_name: "Approve", icon_name: "fa-solid fa-check", allow_bulk: true
-          transition :rejected, from: :submitted, display_name: "Reject", icon_name: "fa-solid fa-xmark", call: :reject do
+          transition :rejected, from: :submitted, display_name: "Reject", icon_name: "fa-solid fa-xmark", call: :reject,
+            error_message: ->(_claim, errors) { {header: "Couldn't reject the claim", body: errors.full_messages.to_sentence} } do
             form_field :rejection_comment, input_type: :text, is_required: true
           end
           transition :draft, from: :submitted, display_name: "Request changes", call: :request_changes do

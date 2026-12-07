@@ -70,6 +70,16 @@ RSpec.describe "ExpenseClaim state machine actions", type: :request do
       expect(claim.reload).to be_submitted
     end
 
+    it "passes the record and its errors to the transition's error_message" do
+      claim.transition_to!(:submitted)
+      action = Catalyst::Model.find_by(name: "ExpenseClaim").available_actions.find { |entry| entry.name == "status_to_rejected" }
+      allow(action.error_message).to receive(:call).and_call_original
+
+      expect(catalyst_run(claim, :status_to_rejected)).to fail_with("Rejection comment can't be blank")
+      expect(action.error_message).to have_received(:call)
+        .with(claim, having_attributes(full_messages: ["Rejection comment can't be blank"]))
+    end
+
     it "fails when the record can't make the move" do
       expect(catalyst_run(claim, :status_to_reimbursed)).to fail_with("Status can't change from draft to reimbursed")
       expect(claim.reload).to be_draft

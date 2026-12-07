@@ -22,7 +22,7 @@ module Catalyst
       end
 
       ACTION_OPTIONS = %i[display_name call allow_bulk icon_name icon_style display_if modal_configuration
-        success_message background].freeze
+        success_message error_message background].freeze
 
       attr_reader :model, :column, :initial
 

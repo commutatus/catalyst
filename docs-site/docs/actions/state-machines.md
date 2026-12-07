@@ -87,6 +87,7 @@ Allows moving to `to` from each state in `from` (a symbol or an array), and adds
 | `icon_style`          | `String`  | `nil`                     | Inline icon style.                                                                                        |
 | `modal_configuration` | `Hash`    | `{}`                      | Overrides the modal's `title`, `description` or `confirmation_text`.                                      |
 | `success_message`     | `Proc`    | "… moved to …"            | Receives the record; returns `{ header:, body:, icon: }`.                                                 |
+| `error_message`       | `Proc`    | the record's errors       | Receives the record and its errors; returns `{ header:, body:, icon: }`. Not used by the bulk action.     |
 | `background`          | `Boolean` | `false`                   | `true` keeps the rule but adds no action, for moves only your code makes (a job, a webhook).            |
 
 The block takes the same `form_field` calls as a [form](../fields/form-fields.md).

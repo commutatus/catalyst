@@ -54,16 +54,25 @@ module Catalyst
             record.can_transition_to?(transition.to, on: column) && (user_display_if.nil? || user_display_if.call(record))
           },
           success_message: transition.options[:success_message] || transition_success_message(transition),
+          **transition.options.slice(:error_message),
           **transition_action_options(transition)
         ) do
           # A :modal action's block is the submit code itself; on_submit only exists for form modals.
           if transition.form_block
             transition_form(transition)
-            on_submit { perform_state_transition(definition, transition, params[:id], action_name) }
+            on_submit { transitioned_record(definition, transition, params[:id], action_name) }
           else
-            perform_state_transition(definition, transition, params[:id], action_name)
+            transitioned_record(definition, transition, params[:id], action_name)
           end
         end
+      end
+
+      # Returns the record with its errors rather than raising, so custom_action passes error_message the
+      # record and its errors. Bulk actions need the raise: it is how they mark a record as failed.
+      def transitioned_record(...)
+        perform_state_transition(...)
+      rescue ActiveRecord::RecordInvalid => error
+        error.record
       end
 
       def define_bulk_transition_action(definition, transition)
