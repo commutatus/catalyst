@@ -45,7 +45,9 @@ RSpec.describe "Calendar view", type: :system do
   it "colours the chip with the calendar_view column's badge_class" do
     visit "/catalyst/leave_requests?view_type=calendar&month=#{month}"
 
-    expect(page).to have_css(".ct-calendar__event.ct-badge-yellow", count: 1)
+    expect(page).to have_css(
+      ".ct-calendar__event.ct-badge-yellow[href$='/leave_requests/#{leave_request.id}']", count: 1
+    )
   end
 
   it "falls back to a gray chip when the colour column has no badge_class" do
@@ -61,6 +63,8 @@ RSpec.describe "Calendar view", type: :system do
   it "shows the chip only on the start date when no end_field is set" do
     visit "/catalyst/leave_requests?view_type=calendar&month=#{month}"
 
-    expect(page).to have_css(".ct-calendar__event", count: 1)
+    expect(page).to have_css(
+      ".ct-calendar__event[href$='/leave_requests/#{leave_request.id}']", count: 1
+    )
   end
 end
