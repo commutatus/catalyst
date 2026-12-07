@@ -177,7 +177,6 @@ module Catalyst
       "#{env_prefix}#{Catalyst.config.project_name}"
     end
 
-    # Sent to GTM so analytics can tell the Hotwire Native shells apart from web traffic.
     def tracking_platform
       user_agent = request.user_agent.to_s
       if user_agent.include?("Hotwire Native iOS")
