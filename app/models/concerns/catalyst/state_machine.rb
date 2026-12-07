@@ -1,25 +1,4 @@
 module Catalyst
-  # Column-backed state machines, declared once: each transition holds both the rule (which states it leaves)
-  # and how the admin shows it. The state is an ordinary string or enum column, so it filters, sorts and
-  # exports like any other column, and a model can have one machine per column.
-  #
-  # @example
-  #   catalyst do
-  #     state_machine :status, initial: :draft do
-  #       transition :submitted, from: :draft, display_name: "Submit", allow_bulk: true
-  #       transition :approved, from: :submitted
-  #       transition :rejected, from: :submitted, call: :reject do
-  #         form_field :rejection_comment, input_type: :text, is_required: true
-  #       end
-  #
-  #       after_transition to: :approved, after_commit: true do
-  #         OrderMailer.approved(self).deliver_later
-  #       end
-  #     end
-  #   end
-  #
-  #   order.transition_to!(:submitted)
-  #   order.allowed_transitions # => [:approved, :rejected]
   module StateMachine
     extend ActiveSupport::Concern
 
@@ -30,7 +9,6 @@ module Catalyst
         end
       end
 
-      # How a transition appears in the admin: one action per target state, whichever states it leaves.
       Action = Struct.new(:to, :options, :form_block) do
         def action_name(column) = "#{column}_to_#{to}"
 
@@ -158,8 +136,6 @@ module Catalyst
       end
     end
 
-    # Saves the new state and +attributes+ in one transaction, running the callbacks around it. Raises
-    # ActiveRecord::RecordInvalid when the move isn't allowed or validation fails, and puts the attributes back.
     def transition_to!(state, on: nil, **attributes)
       definition = state_machine_definition(on)
       from = self[definition.column]&.to_sym

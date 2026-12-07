@@ -3,23 +3,14 @@ module Catalyst
     module StateMachineDsl
       DEFAULT_TRANSITION_ICON = "fa-solid fa-arrow-right".freeze
 
-      # Declares a state machine from inside the `catalyst` block, with the same arguments as the model's
-      # state_machine. The machine is registered on the model when `catalyst` is called (see
-      # Catalyst::StateMachine::Collector), so this only registers it if that early pass couldn't.
-      #
-      # @example
-      #   catalyst do
-      #     state_machine :status, initial: :draft do
-      #       transition :submitted, from: :draft
-      #     end
-      #   end
+      # Catalyst::StateMachine::Collector registers the machine when `catalyst` is called, so this only
+      # registers it if that early pass couldn't.
       def state_machine(column = :status, **options, &)
         return if ar_model.try(:state_machines)&.key?(column.to_sym)
 
         ar_model.state_machine(column, **options, &)
       end
 
-      # The states of the machine on +column+, offered by its filter, or nil when the column has no machine.
       def state_machine_states(column)
         admin_state_machines.find { |definition| definition.column.to_s == column.to_s }&.states
       end
@@ -30,8 +21,6 @@ module Catalyst
         (ar_model.try(:state_machines) || {}).values.select(&:admin?)
       end
 
-      # Each state machine becomes admin UI here: an action per target state (shown only when the record can
-      # make that move), a bulk action where allow_bulk: true and a multi-select filter for the state column.
       def build_state_machines
         index_action = find_action(:index)
         return unless index_action
