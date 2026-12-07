@@ -19,7 +19,6 @@ module Catalyst
         @kinds ||= {}
       end
 
-      # A kind turns one stored row into actions and fields. See Catalyst::Extensions::Kinds::Base.
       def register_kind(name, klass)
         kinds[name.to_s] = klass
       end
@@ -59,7 +58,7 @@ module Catalyst
       def find_action(ct_model, key)
         return if key.blank? || !KEY_FORMAT.match?(key.to_s)
 
-        overlay_for(ct_model)&.actions&.find { |action| action.name == action_name(key) }
+        overlay_action(ct_model, action_name(key))
       end
 
       # The permission an extension action is checked against, e.g. a form action uses "edit". Returns nil for an
@@ -68,7 +67,7 @@ module Catalyst
         return action_name.to_s unless extension_action_name?(action_name)
 
         ct_model = Catalyst::Model.find_by(name: model_name.to_s)
-        ct_model && overlay_for(ct_model)&.actions&.find { |action| action.name == action_name.to_s }&.permission_name
+        ct_model && overlay_action(ct_model, action_name.to_s)&.permission_name
       end
 
       def path_for(action_name, model, record_id = nil, **query)
@@ -82,6 +81,8 @@ module Catalyst
       end
 
       private
+
+      def overlay_action(ct_model, name) = overlay_for(ct_model)&.actions&.find { |action| action.name == name }
 
       def build_overlay(ct_model)
         rows = rows_by_model[ct_model.name]

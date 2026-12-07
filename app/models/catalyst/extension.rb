@@ -54,15 +54,7 @@ class Catalyst::Extension < ApplicationRecord
   # Forms and the generic MCP create tool send settings as JSON text.
   def settings=(value)
     @settings_parse_error = nil
-    if value.is_a?(String)
-      value = value.strip.empty? ? {} : JSON.parse(value)
-      @settings_parse_error = "must be a JSON object" unless value.is_a?(Hash)
-      value = {} if @settings_parse_error
-    end
-    super
-  rescue JSON::ParserError => e
-    @settings_parse_error = "is not valid JSON (#{e.message.truncate(80)})"
-    super({})
+    super(value.is_a?(String) ? parse_settings(value) : value)
   end
 
   # Rows are checked again on every use, so a field later removed from the edit form, or a filter removed from the
@@ -97,13 +89,17 @@ class Catalyst::Extension < ApplicationRecord
     errors.add(:key, "is already used by an action on #{target_model}") if taken.include?(key) || key == Catalyst::Extensions::ROUTE_SEGMENT
   end
 
-  # No user (console, jobs) means a system delete; an extension whose model is gone can always be cleaned up.
-  def ensure_target_permission
-    return if ::Current.user.nil? || ct_model.nil? || permission_name.blank?
-    return if Catalyst::Authorization.allowed?(target_model, ct_model.ar_model, permission_name)
+  def parse_settings(text)
+    return {} if text.strip.empty?
 
-    errors.add(:base, "You need the #{permission_name.humanize.downcase} permission on #{target_model} to delete this extension")
-    throw :abort
+    parsed = JSON.parse(text)
+    return parsed if parsed.is_a?(Hash)
+
+    @settings_parse_error = "must be a JSON object"
+    {}
+  rescue JSON::ParserError => e
+    @settings_parse_error = "is not valid JSON (#{e.message.truncate(80)})"
+    {}
   end
 
   def settings_parse
@@ -111,12 +107,28 @@ class Catalyst::Extension < ApplicationRecord
   end
 
   # Adding an extension changes another model's screens, so the user needs the kind's permission there too (edit for
-  # forms, index for dashboards). No user means a console or job.
+  # forms, index for dashboards).
   def target_permission
-    return if ::Current.user.nil? || ct_model.nil? || permission_name.blank?
-    return if Catalyst::Authorization.allowed?(target_model, ct_model.ar_model, permission_name)
+    return if target_permission_granted?
 
-    errors.add(:base, "You need the #{permission_name.humanize.downcase} permission on #{target_model} to add this extension")
+    errors.add(:base, target_permission_message("add"))
+  end
+
+  def ensure_target_permission
+    return if target_permission_granted?
+
+    errors.add(:base, target_permission_message("delete"))
+    throw :abort
+  end
+
+  # No user (console, jobs) means a system change; an extension whose model is gone can always be cleaned up.
+  def target_permission_granted?
+    ::Current.user.nil? || ct_model.nil? || permission_name.blank? ||
+      Catalyst::Authorization.allowed?(target_model, ct_model.ar_model, permission_name)
+  end
+
+  def target_permission_message(verb)
+    "You need the #{permission_name.humanize.downcase} permission on #{target_model} to #{verb} this extension"
   end
 
   def assign_position

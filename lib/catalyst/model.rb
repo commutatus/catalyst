@@ -243,13 +243,13 @@ module Catalyst
 
     # Code-defined actions plus, while Catalyst::Extensions is active for the request, the stored extensions.
     def available_actions
-      overlay = Catalyst::Extensions.overlay_for(self)
-      (overlay.nil? || overlay.actions.empty?) ? @available_actions : @available_actions + overlay.actions
+      extension_actions = Catalyst::Extensions.overlay_for(self)&.actions
+      extension_actions.blank? ? @available_actions : @available_actions + extension_actions
     end
 
     def available_fields
-      overlay = Catalyst::Extensions.overlay_for(self)
-      (overlay.nil? || overlay.fields.empty?) ? @available_fields : @available_fields.merge(overlay.fields)
+      extension_fields = Catalyst::Extensions.overlay_for(self)&.fields
+      extension_fields.blank? ? @available_fields : @available_fields.merge(extension_fields)
     end
 
     def defined_actions = @available_actions
