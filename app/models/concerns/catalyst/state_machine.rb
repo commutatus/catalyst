@@ -137,7 +137,7 @@ module Catalyst
     end
 
     def transition_to!(state, on: nil, **attributes)
-      unsaved_changes = changed
+      snapshot = attribute_names.to_h { |name| [name, [self[name], attribute_in_database(name)].deep_dup] }
       definition = state_machine_definition(on)
       from = self[definition.column]&.to_sym
       to = state.to_sym
@@ -149,7 +149,7 @@ module Catalyst
       end
       true
     rescue
-      restore_attributes(changed - unsaved_changes) if persisted?
+      restore_attributes_from(snapshot) if persisted?
       raise
     end
 
@@ -185,6 +185,19 @@ module Catalyst
     def state_machine_definition(column)
       definition = column ? self.class.state_machines.fetch(column.to_sym) : self.class.state_machines.values.first
       definition || raise(ArgumentError, "#{self.class.name} has no state machine")
+    end
+
+    # A transition can fail before the save (validation) or after it, when an after_transition callback raises
+    # and the transaction rolls back. Rails restores neither, and after a save dirty tracking no longer knows
+    # the old values. Rebuild each attribute on its database value, then reapply edits made before the call.
+    def restore_attributes_from(snapshot)
+      snapshot.each do |name, (value, database_value)|
+        next if self[name] == value && attribute_in_database(name) == database_value
+
+        write_attribute(name, database_value)
+        clear_attribute_changes([name])
+        write_attribute(name, value) unless value == database_value
+      end
     end
 
     def state_predicate_machine(method_name)

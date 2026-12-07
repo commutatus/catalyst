@@ -165,6 +165,38 @@ RSpec.describe Catalyst::StateMachine do
       end
     end
 
+    context "when an after_transition callback raises" do
+      let(:model) do
+        Class.new(ExpenseClaim) do
+          def self.name = "ExpenseClaim"
+
+          state_machine :status, initial: :draft do
+            transition :submitted, from: :draft
+            transition :rejected, from: :submitted
+            after_transition(to: :submitted) { raise "Mailer down" }
+          end
+        end
+      end
+      let(:record) { model.find(claim.id) }
+
+      it "puts the record back to the state in the database" do
+        expect { record.transition_to!(:submitted) }.to raise_error("Mailer down")
+
+        expect(record).to have_attributes(status: "draft", submitted_at: nil)
+        expect(record).not_to be_changed
+        expect(model.find(claim.id).status).to eq("draft")
+      end
+
+      it "keeps edits made before the call unsaved" do
+        record.title = "Airport taxi"
+
+        expect { record.transition_to!(:submitted) }.to raise_error("Mailer down")
+
+        expect(record).to have_attributes(status: "draft", title: "Airport taxi", changed: ["title"])
+        expect(model.find(claim.id).title).not_to eq("Airport taxi")
+      end
+    end
+
     it "runs each machine on its own column" do
       approved = FactoryBot.create(:expense_claim, :approved)
 
