@@ -1,5 +1,5 @@
 - if Catalyst.config.enable_tracking
-  - gtm_data = {projectName: project_name_with_env}
+  - gtm_data = {projectName: project_name_with_env, catalystVersion: Catalyst::VERSION, platform: tracking_platform}
   - gtm_data[:userId] = "#{Catalyst.config.project_name}:#{current_user.id}" if current_user
   script
     | window.dataLayer = window.dataLayer || [];
