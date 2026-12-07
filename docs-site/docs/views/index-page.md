@@ -79,12 +79,12 @@ The column must be an enum: each enum key becomes a board column. Pass enum keys
 ```ruby
 index view_type: :calendar do
   calendar_view :status, date_field: :start_date
-  column :user_full_name, calendar_title: true
+  column :user_full_name, card_title: true
   column :status, badge_class: STATUS_TAG_CLASS
 end
 ```
 
-`calendar_view` takes the colour column as its first argument, like `kanban_view` takes the grouping column; the chip's colours come from that column's `badge_class`. `date_field:` names the date the record starts on, and `calendar_title` flags the column that labels the chip. For a record that spans several days, add `end_field: :end_date` to `calendar_view`; without it, the chip shows only on the start date. The flat form is kept for backwards compatibility: `calendar_view date_field: :start_date, end_field: :end_date, title: :user_full_name, color_by: :status, badge_class: { ... }`.
+`calendar_view` takes the colour column as its first argument, like `kanban_view` takes the grouping column; the chip's colours come from that column's `badge_class`. `date_field:` names the date the record starts on, and the chip is labelled by the `card_title` column — the same flag the card and kanban views use; without one, the chip shows the record id. For a record that spans several days, add `end_field: :end_date` to `calendar_view`; without it, the chip shows only on the start date. The flat form is kept for backwards compatibility: `calendar_view date_field: :start_date, end_field: :end_date, title: :user_full_name, color_by: :status, badge_class: { ... }`.
 
 ### Card view
 

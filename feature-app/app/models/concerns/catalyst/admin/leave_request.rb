@@ -42,7 +42,7 @@ module Catalyst
             request
           end
 
-          column :user_full_name, header: "Leave Applicant", calendar_title: true
+          column :user_full_name, header: "Leave Applicant", card_title: true
           column :leave_type_name, header: "Leave Type"
           column :duration_type, field_type: :enum, header: "Duration Type"
           column :start_date, field_type: :date, format: "%d %b %Y"

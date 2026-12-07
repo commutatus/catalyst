@@ -19,6 +19,12 @@
     display: flex;
     gap: 8px;
     margin-left: auto;
+
+    .ct-combobox button {
+      min-height: var(--btn-input-sm-min-height);
+      height: var(--btn-input-sm-min-height);
+      padding: 4px 10px;
+    }
   }
 
   &__jump-month {

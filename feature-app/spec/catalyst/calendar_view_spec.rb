@@ -13,12 +13,33 @@ RSpec.describe "Calendar view", type: :system do
     leave_request.update!(start_date: Date.current, end_date: Date.current)
   end
 
-  it "renders the calendar_title column as the event chip" do
+  it "labels the chip from the card_title column" do
     visit "/catalyst/leave_requests?view_type=calendar&month=#{month}"
 
     within(".ct-calendar__event", match: :first) do
       expect(page).to have_text(leave_request.user_full_name)
     end
+  end
+
+  it "rejects a second card_title column" do
+    model = Class.new(ApplicationRecord) do
+      self.table_name = "leave_requests"
+
+      catalyst do
+        actions only: %i[index]
+        index view_type: :calendar do
+          calendar_view :status, date_field: :start_date
+          column :user_full_name, card_title: true
+          column :reason, card_title: true
+        end
+      end
+    end
+    stub_const("CalendarTestLeaveRequest", model)
+
+    expect { Catalyst.initialize_pending_model(model) }
+      .to raise_error(/Only one column can be card title/)
+  ensure
+    Catalyst::Model.delete_entity("CalendarTestLeaveRequest")
   end
 
   it "colours the chip with the calendar_view column's badge_class" do
@@ -41,26 +62,5 @@ RSpec.describe "Calendar view", type: :system do
     visit "/catalyst/leave_requests?view_type=calendar&month=#{month}"
 
     expect(page).to have_css(".ct-calendar__event", count: 1)
-  end
-
-  it "rejects a second calendar_title column" do
-    model = Class.new(ApplicationRecord) do
-      self.table_name = "leave_requests"
-
-      catalyst do
-        actions only: %i[index]
-        index view_type: :calendar do
-          calendar_view :status, date_field: :start_date
-          column :user_full_name, calendar_title: true
-          column :reason, calendar_title: true
-        end
-      end
-    end
-    stub_const("CalendarTestLeaveRequest", model)
-
-    expect { Catalyst.initialize_pending_model(model) }
-      .to raise_error(/Only one column can title a calendar event/)
-  ensure
-    Catalyst::Model.delete_entity("CalendarTestLeaveRequest")
   end
 end

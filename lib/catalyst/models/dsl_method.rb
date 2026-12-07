@@ -237,9 +237,9 @@ module Catalyst
       #
       # The colour column is the first argument, like kanban_view's grouping column; the chip's colours come
       # from that column's badge_class. The record's date is +date_field:+ and its chip label comes from the
-      # column flagged calendar_title:
+      # card_title column:
       #   calendar_view :status, date_field: :start_date
-      #   column :user_full_name, calendar_title: true
+      #   column :user_full_name, card_title: true
       #   column :status, badge_class: { approved: 'ct-badge-green', pending: 'ct-badge-yellow' }
       #
       # The flat form is kept for backwards compatibility: calendar_view date_field: :start_date,
@@ -415,7 +415,6 @@ module Catalyst
           raise "Only one column can be card image in a card view." if existing_columns.count(&:card_image).positive? && options[:card_image]
           raise "Only one column can be card title in a card view." if existing_columns.count(&:card_title).positive? && options[:card_title]
           raise "Only two columns can be card footer in a card view." if existing_columns.count(&:card_footer) >= 2 && options[:card_footer]
-          raise "Only one column can title a calendar event." if existing_columns.count(&:calendar_title).positive? && options[:calendar_title]
         end
 
         duplicate_columns = existing_columns.filter do |x|
@@ -441,13 +440,13 @@ module Catalyst
         set_calendar_attributes(field_name, options)
       end
 
-      # The calendar view's title is declared with a column flag, matching how the card view uses card_title. The
-      # dates come from calendar_view's keywords: whichever runs last for a role wins.
+      # The calendar view's chip label comes from the card_title column, reusing the card view's flag. The dates
+      # come from calendar_view's keywords: whichever runs last for a role wins.
       def set_calendar_attributes(field_name, options)
         return unless @current_action.name == "index"
 
         calendar = @current_action.calendar_attr
-        calendar[:title] = field_name.to_sym if options[:calendar_title]
+        calendar[:title] = field_name.to_sym if options[:card_title]
         return unless calendar[:color_by].to_s == field_name.to_s && calendar[:badge_class].blank?
 
         calendar[:badge_class] = options[:badge_class].to_h.with_indifferent_access if options[:badge_class].present?
