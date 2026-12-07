@@ -51,7 +51,7 @@ module Catalyst
           end
 
           tab :transcriptions, "ct_bot_transcriptions", associated_model: "ct_bot_transcriptions",
-            layout_type: "ct_association_index" do
+            layout_type: "ct_association_index", associated_model_name: "Catalyst::BotTranscription" do
             column :id
             column :status, field_type: :badge, badge_class: Catalyst::Admin::BotTranscription::STATUS_TAG_COLOR
             column :text
@@ -60,7 +60,7 @@ module Catalyst
           end
 
           tab :cost_trackings, "cost_trackings", associated_model: "ruby_llm_usages",
-            layout_type: "ct_association_index" do
+            layout_type: "ct_association_index", associated_model_name: "Catalyst::RubyLlmUsage" do
             column :id
             column :operation
             column :provider
