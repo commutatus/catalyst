@@ -81,7 +81,8 @@ Fastlane (`fastlane/Fastfile`) builds, signs and uploads the apps. Run it from G
 | `android promote` | Moves the latest internal testing build to production |
 
 Build numbers are automatic: each lane asks the store for the latest one and adds 1. `build_number` in
-`config/catalyst_mobile.yml` is only used by local builds and `android build`.
+`config/catalyst_mobile.yml` is only used by local builds and `android build`, and `android beta` starts above it, since
+Play keeps the version code of the bundle uploaded by hand even when that bundle isn't on any track.
 
 ### Signing
 

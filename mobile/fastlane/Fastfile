@@ -126,11 +126,12 @@ def play_release_status
   optional_env("PLAY_RELEASE_STATUS") || "completed"
 end
 
+# Play reserves the version code of the bundle uploaded by hand (`android build`) even when it's on no track.
 def next_play_version_code
   version_codes = PLAY_TRACKS.flat_map do |track|
     google_play_track_version_codes(package_name: android_application_id, track: track, **play_credentials)
   end
-  (version_codes.max || 0) + 1
+  [version_codes.max.to_i, CATALYST_BUILD_NUMBER.to_i].max + 1
 end
 
 def build_android_bundle(version_code)
