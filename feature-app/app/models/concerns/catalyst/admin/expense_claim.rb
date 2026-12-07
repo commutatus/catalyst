@@ -14,20 +14,15 @@ module Catalyst
         icon_name "fa-solid fa-receipt"
 
         state_machine :status, initial: :draft do
-          transition :submitted, from: :draft, display_name: "Submit", call: :submit, allow_bulk: true
+          transition :submitted, from: :draft, display_name: "Submit", method: :submit, allow_bulk: true
           transition :approved, from: :submitted, display_name: "Approve", icon_name: "fa-solid fa-check", allow_bulk: true
-          transition :rejected, from: :submitted, display_name: "Reject", icon_name: "fa-solid fa-xmark", call: :reject,
-            error_message: ->(_claim, errors) { {header: "Couldn't reject the claim", body: errors.full_messages.to_sentence} } do
+          transition :rejected, from: :submitted, display_name: "Reject", icon_name: "fa-solid fa-xmark", method: :reject do
             form_field :rejection_comment, input_type: :text, is_required: true
           end
-          transition :draft, from: :submitted, display_name: "Request changes", call: :request_changes do
+          transition :draft, from: :submitted, display_name: "Request changes", method: :request_changes do
             form_field :revision_comment, input_type: :text, is_required: true
           end
           transition :reimbursed, from: :approved, display_name: "Mark reimbursed"
-
-          after_transition to: :submitted do
-            update_column(:submitted_at, Time.current)
-          end
         end
 
         state_machine :payment_state, initial: :unpaid do
@@ -53,7 +48,6 @@ module Catalyst
               field :amount
               field :status, field_type: :badge, badge_class: STATUS_TAG_CLASS
               field :payment_state, field_type: :badge, badge_class: PAYMENT_STATE_TAG_CLASS
-              field :submitted_at, field_type: :date, format: "%d %b, %Y", display_if: ->(claim) { claim.submitted_at.present? }
               field :rejection_comment, display_if: ->(claim) { claim.rejection_comment.present? }
               field :revision_comment, display_if: ->(claim) { claim.revision_comment.present? }
             end

@@ -54,7 +54,7 @@ module Catalyst
             record.can_transition_to?(transition.to, on: column) && (user_display_if.nil? || user_display_if.call(record))
           },
           success_message: transition.options[:success_message] || transition_success_message(transition),
-          **transition.options.slice(:error_message),
+          error_message: transition_error_message(transition),
           **transition_action_options(transition)
         ) do
           # A :modal action's block is the submit code itself; on_submit only exists for form modals.
@@ -78,7 +78,7 @@ module Catalyst
       def define_bulk_transition_action(definition, transition)
         action_name = transition.bulk_action_name(definition.column)
 
-        bulk_action(name: action_name, **transition_action_options(transition)) do |id|
+        bulk_action(name: action_name, **transition_action_options(transition, bulk: true)) do |id|
           if transition.form_block
             transition_form(transition)
             on_submit { |id| perform_state_transition(definition, transition, id, action_name) }
@@ -88,13 +88,19 @@ module Catalyst
         end
       end
 
-      def transition_action_options(transition)
+      def transition_action_options(transition, bulk: false)
+        label = transition_label(transition, bulk:)
         {
-          display_name: transition.display_name, display_type: transition.form_block ? :form_modal : :modal,
+          display_name: label, display_type: transition.form_block ? :form_modal : :modal,
           icon_name: transition.options[:icon_name] || DEFAULT_TRANSITION_ICON, icon_style: transition.options[:icon_style],
-          modal_configuration: {title: transition.display_name, confirmation_text: transition.display_name}
+          modal_configuration: {title: label, confirmation_text: label}
               .merge(transition.options[:modal_configuration].to_h)
         }
+      end
+
+      def transition_label(transition, bulk:)
+        prefix = bulk ? "Bulk Transition: " : "Transition: "
+        "#{prefix}#{transition.display_name}"
       end
 
       def transition_form(transition)
@@ -109,21 +115,28 @@ module Catalyst
         ->(_record) { {header: "#{model_label} moved to #{transition.to.to_s.humanize.downcase}."} }
       end
 
+      def transition_error_message(transition)
+        model_label = ar_model.model_name.human
+        target = transition.to.to_s.humanize.downcase
+        ->(_record, errors) { {header: "#{model_label} couldn't be moved to #{target}", body: errors.full_messages.to_sentence} }
+      end
+
       def perform_state_transition(definition, transition, id, action_name)
         record = Catalyst::Authorization.find_record(Catalyst::Authorization.policy_scope(name, action_name), id)
         column = definition.column
         unless record.can_transition_to?(transition.to, on: column)
-          record.errors.add(column, definition.invalid_transition_message(record[column], transition.to))
+          record.errors.add(column, definition.transition_error(record, record[column], transition.to) ||
+            definition.invalid_transition_message(record[column], transition.to))
           raise ActiveRecord::RecordInvalid, record
         end
 
         values = transition_form_values(action_name)
-        method_name = transition.options[:call]
-        method_name ? call_transition_method(record, method_name, values) : record.transition_to!(transition.to, on: column, **values)
+        method_name = transition.options[:method]
+        method_name ? run_transition_method(record, method_name, values) : record.transition_to!(transition.to, on: column, **values)
         record
       end
 
-      def call_transition_method(record, method_name, values)
+      def run_transition_method(record, method_name, values)
         parameter_types = record.method(method_name).parameters.map(&:first)
         if parameter_types.intersect?(%i[key keyreq keyrest])
           record.public_send(method_name, **values)
@@ -140,7 +153,7 @@ module Catalyst
         end
         return {} if field_names.empty?
 
-        # Every declared field is passed, blank or not, so positional call: methods always get the same arity
+        # Every declared field is passed, blank or not, so positional method: methods always get the same arity
         # and the model's own validations report missing values.
         submitted = params.fetch(ar_model.model_name.param_key, {}).permit(*field_names)
         field_names.to_h { |field_name| [field_name.to_sym, submitted[field_name]] }

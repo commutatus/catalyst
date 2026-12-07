@@ -21,8 +21,8 @@ module Catalyst
         def admin? = !options[:background]
       end
 
-      ACTION_OPTIONS = %i[display_name call allow_bulk icon_name icon_style display_if modal_configuration
-        success_message error_message background].freeze
+      ACTION_OPTIONS = %i[display_name method guard allow_bulk icon_name icon_style display_if modal_configuration
+        success_message background].freeze
 
       attr_reader :model, :column, :initial
 
@@ -32,6 +32,7 @@ module Catalyst
         @initial = initial&.to_sym
         @background = background
         @transitions = Hash.new { |hash, key| hash[key] = [] }
+        @guards = {}
         @actions = {}
         @callbacks = {before: [], after: []}
       end
@@ -39,12 +40,16 @@ module Catalyst
       def transition(target, from:, **options, &form_block)
         unknown = options.keys - ACTION_OPTIONS
         raise ArgumentError, "Unknown option(s) #{unknown.to_sentence} for transition on #{model.name}.#{column}" if unknown.any?
+        validate_guard!(options[:guard])
 
         target = target.to_sym
-        Array(from).each { |state| @transitions[state.to_sym] |= [target] }
+        Array(from).each do |state|
+          @transitions[state.to_sym] |= [target]
+          @guards[[state.to_sym, target]] = options[:guard] if options.key?(:guard)
+        end
 
         existing = @actions[target]
-        @actions[target] = Action.new(target, existing&.options.to_h.merge(options), form_block || existing&.form_block)
+        @actions[target] = Action.new(target, existing&.options.to_h.merge(options.except(:guard)), form_block || existing&.form_block)
       end
 
       def before_transition(method_name = nil, from: [], to: [], &)
@@ -74,6 +79,24 @@ module Catalyst
         "can't change from #{from.to_s.humanize.downcase} to #{to.to_s.humanize.downcase}"
       end
 
+      def guard_failure_message(to)
+        "can't change to #{to.to_s.humanize.downcase} under the current conditions"
+      end
+
+      # The error for a move the record is trying to make, or nil when the move is allowed. A guard failure gets
+      # its own message, so it isn't mistaken for a rule violation.
+      def transition_error(record, from, to)
+        return invalid_transition_message(from, to) unless allowed?(from, to)
+        return guard_failure_message(to) unless guard_allows?(record, from, to)
+
+        nil
+      end
+
+      def guard_allows?(record, from, to)
+        guard = @guards[[from&.to_sym, to.to_sym]]
+        guard.nil? || evaluate_guard(record, guard)
+      end
+
       def run_callbacks(kind, record, from, to)
         @callbacks[kind].select { |callback| callback.matches?(from, to) }.each do |callback|
           run = -> { record.instance_exec(from, to, &callback.handler) }
@@ -82,6 +105,19 @@ module Catalyst
       end
 
       private
+
+      def evaluate_guard(record, guard)
+        case guard
+        when Symbol then record.public_send(guard)
+        else guard.call(record)
+        end
+      end
+
+      def validate_guard!(guard)
+        return if guard.nil? || guard.is_a?(Symbol) || guard.respond_to?(:call)
+
+        raise ArgumentError, "guard for #{model.name}.#{column} must be a method name or a lambda"
+      end
 
       def add_callback(kind, method_name, from:, to:, after_commit:, &block)
         raise ArgumentError, "#{kind}_transition needs a method name or a block" unless method_name || block
@@ -187,7 +223,11 @@ module Catalyst
       definition.targets_from(saved_state(definition))
     end
 
-    def can_transition_to?(state, on: nil) = allowed_transitions(on:).include?(state.to_sym)
+    def can_transition_to?(state, on: nil)
+      definition = state_machine_definition(on)
+      from = saved_state(definition)
+      definition.targets_from(from).include?(state.to_sym) && definition.guard_allows?(self, from, state.to_sym)
+    end
 
     # State predicates (draft?) for string columns are answered here rather than defined up front, so a
     # machine can be declared before its column's enum (as in an admin concern included at the top of the
@@ -252,8 +292,8 @@ module Catalyst
         to = self[column]
         if definition.states.exclude?(to&.to_sym)
           errors.add(column, :inclusion, value: to)
-        elsif persisted? && !definition.allowed?(from, to)
-          errors.add(column, definition.invalid_transition_message(from, to))
+        elsif persisted? && (message = definition.transition_error(self, from, to))
+          errors.add(column, message)
         end
       end
     end

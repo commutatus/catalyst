@@ -86,18 +86,20 @@ Allows moving to `to` from each state in `from` (a symbol or an array), and adds
 
 | Option                | Type      | Default                   | Description                                                                                               |
 | --------------------- | --------- | ------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `display_name`        | `String`  | `to`, titleized           | Button label, modal title and confirmation text.                                                          |
-| `call`                | `Symbol`  | `nil`                     | Model method to run instead of `transition_to!`. See [Running your own method](#running-your-own-method). |
+| `display_name`        | `String`  | `"Transition: <to, titleized>"` | Button label, modal title and confirmation text. Bulk actions use `"Bulk Transition: …"`. |
+| `method`             | `Symbol`  | `nil`                     | Model method to run instead of `transition_to!`. See [Running your own method](#running-your-own-method). |
+| `guard`              | `Symbol`/`Proc` | `nil`              | Condition the record must meet for the move: a method name or a lambda receiving the record. Checked when offering the action, and for `transition_to!` and direct updates. |
 | `allow_bulk`          | `Boolean` | `false`                   | Also add a bulk action.                                                                                   |
 | `display_if`          | `Proc`    | `nil`                     | Extra condition for showing the action, checked after the transition rules.                               |
 | `icon_name`           | `String`  | `fa-solid fa-arrow-right` | Font Awesome icon class.                                                                                  |
 | `icon_style`          | `String`  | `nil`                     | Inline icon style.                                                                                        |
 | `modal_configuration` | `Hash`    | `{}`                      | Overrides the modal's `title`, `description` or `confirmation_text`.                                      |
 | `success_message`     | `Proc`    | "… moved to …"            | Receives the record; returns `{ header:, body:, icon: }`.                                                 |
-| `error_message`       | `Proc`    | the record's errors       | Receives the record and its errors; returns `{ header:, body:, icon: }`. Not used by the bulk action.     |
 | `background`          | `Boolean` | `false`                   | `true` keeps the rule but adds no action, for moves only your code makes (a job, a webhook).            |
 
 The block takes the same `form_field` calls as a [form](../fields/form-fields.md).
+
+A failed transition reports `"<Model> couldn't be moved to <state>"` with the record's errors; the message is not configurable.
 
 A target state reached from several states is one action. Pass an array (`from: %i[submitted approved]`), or repeat `transition` with the same target, in which case the options are merged.
 
@@ -124,7 +126,7 @@ end
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `transition_to!(state, on: nil, **attrs)` | Saves the new state and `attrs` in one transaction and runs the callbacks. Raises `ActiveRecord::RecordInvalid` if the move isn't allowed or validation fails, and puts back the attributes it set. |
 | `transition_to(state, on: nil, **attrs)`  | Same, but returns `false` instead of raising.                                                                                                                                                       |
-| `can_transition_to?(state, on: nil)`      | Whether the move is allowed from the current state.                                                                                                                                                 |
+| `can_transition_to?(state, on: nil)`      | Whether the move is allowed from the current state and passes its `guard`.                                                                                                     |
 | `allowed_transitions(on: nil)`            | The states the record can move to from its current state.                                                                                                                                           |
 | `draft?`, `submitted?`, …                 | A predicate per state for string columns. Enums already have them.                                                                                                                                  |
 
@@ -144,7 +146,7 @@ validates :status, inclusion: {in: %w[draft]}, on: :create
 
 ### Running your own method
 
-Use `call:` when the transition does more than change the state, such as sending an email. The method should call `transition_to!` itself. The form values are passed the way the method's parameters ask for them:
+Use `method:` when the transition does more than change the state, such as sending an email. The method should call `transition_to!` itself. The form values are passed the way the method's parameters ask for them:
 
 | Method signature                 | Called as                                   |
 | -------------------------------- | ------------------------------------------- |
@@ -153,7 +155,7 @@ Use `call:` when the transition does more than change the state, such as sending
 | `def reject(rejection_comment:)` | `reject(rejection_comment: "No receipt")`   |
 
 ```ruby
-transition :rejected, from: :submitted, call: :reject do
+transition :rejected, from: :submitted, method: :reject do
   form_field :rejection_comment, input_type: :text, is_required: true
 end
 
@@ -165,7 +167,7 @@ end
 
 Every field in the transition's block is passed, with `nil` for one left blank, so the model's validations report missing values.
 
-Moving side effects into an `after_transition` callback often removes the need for `call:`, and it also covers transitions made outside the admin.
+Moving side effects into an `after_transition` callback often removes the need for `method:`, and it also covers transitions made outside the admin.
 
 ### Two machines on one model
 
@@ -187,7 +189,25 @@ Each machine gets its own actions and filter. From code, pick the machine with `
 
 ### Rules that depend on other fields
 
-A transition says which moves exist. A rule that depends on other data belongs in a validation, so it also covers saves outside the admin:
+A transition says which moves exist. A rule that depends on other data is a `guard:` — a method name or a lambda receiving the record. The action is offered, and the move allowed, only while the guard passes:
+
+```ruby
+transition :approved, from: :submitted, guard: :under_approval_cap?
+
+def under_approval_cap? = amount <= 50_000
+```
+
+A lambda works too: `guard: ->(claim) { claim.amount <= 50_000 }`. While the guard fails, `transition_to!` and direct updates are blocked with "… can't change to approved under the current conditions".
+
+For "above the cap, require additional approval", route high values to an intermediate state that a second approver clears. Guards apply per source state, so the second step needs none:
+
+```ruby
+transition :pending_approval, from: :submitted, guard: ->(claim) { claim.amount > 50_000 }
+transition :approved, from: :pending_approval
+transition :approved, from: :submitted, guard: ->(claim) { claim.amount <= 50_000 }
+```
+
+When the rule needs a custom error message, keep it in a validation instead — it also covers saves outside the admin:
 
 ```ruby
 validate :payment_scheduled_only_when_approved
@@ -199,7 +219,7 @@ def payment_scheduled_only_when_approved
 end
 ```
 
-Add a matching `display_if:` on the transition so the button is hidden when it would fail.
+A `guard:` hides the button itself when it would fail; with a validation, add a matching `display_if:` instead.
 
 ### Background transitions
 

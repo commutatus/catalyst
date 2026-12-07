@@ -159,11 +159,10 @@ RSpec.describe Catalyst::StateMachine do
   end
 
   describe "#transition_to!" do
-    it "moves along an allowed transition and runs after_transition callbacks" do
+    it "moves along an allowed transition" do
       claim.transition_to!(:submitted)
 
       expect(claim.reload).to be_submitted
-      expect(claim.submitted_at).to be_present
     end
 
     it "saves the given attributes with the new state" do
@@ -300,6 +299,86 @@ RSpec.describe Catalyst::StateMachine do
       expect(claim.allowed_transitions).to eq(%i[approved rejected draft])
       expect(claim.can_transition_to?(:approved)).to be(true)
       expect(claim.can_transition_to?(:paid, on: :payment_state)).to be(false)
+    end
+  end
+
+  describe "guards" do
+    let(:model) do
+      Class.new(ExpenseClaim) do
+        def self.name = "ExpenseClaim"
+
+        state_machine :status, initial: :draft do
+          transition :approved, from: :submitted, guard: :under_approval_cap?
+          transition :rejected, from: :submitted, guard: ->(claim) { claim.amount < 10_000 }
+        end
+
+        def under_approval_cap? = amount <= 50_000
+      end
+    end
+    let(:record) { model.find(claim.id) }
+
+    it "accepts a method name or a lambda and rejects other values" do
+      definition = Catalyst::StateMachine::Definition.new(ExpenseClaim, :status, initial: :draft)
+      definition.transition :approved, from: :submitted, guard: :under_approval_cap?
+      definition.transition :rejected, from: :submitted, guard: ->(_claim) { true }
+
+      expect { definition.transition :reimbursed, from: :approved, guard: "under_approval_cap" }
+        .to raise_error(ArgumentError, /guard .* must be a method name or a lambda/)
+    end
+
+    it "allows the move only while the guard passes" do
+      record.update_columns(status: "submitted", amount: 40_000)
+
+      expect(record.can_transition_to?(:approved)).to be(true)
+      record.transition_to!(:approved)
+
+      expect(record.reload).to be_approved
+    end
+
+    it "blocks transition_to! and direct updates while the guard fails" do
+      record.update_columns(status: "submitted", amount: 60_000)
+
+      expect(record.can_transition_to?(:approved)).to be(false)
+      expect { record.transition_to!(:approved) }
+        .to raise_error(ActiveRecord::RecordInvalid, /Status can't change to approved under the current conditions/)
+      expect(record.reload).to be_submitted
+
+      record.update(status: "approved")
+      expect(record.errors[:status]).to include("can't change to approved under the current conditions")
+      expect(record.reload).to be_submitted
+    end
+
+    it "evaluates a lambda guard with the record" do
+      record.update_columns(status: "submitted", amount: 20_000)
+
+      expect(record.can_transition_to?(:rejected)).to be(false)
+
+      record.update_columns(amount: 5_000)
+      expect(record.can_transition_to?(:rejected)).to be(true)
+    end
+
+    it "applies a guard per source state, for a two-step approval" do
+      model = Class.new(ExpenseClaim) do
+        def self.name = "ExpenseClaim"
+
+        state_machine :status, initial: :draft do
+          transition :pending_approval, from: :submitted, guard: ->(claim) { claim.amount > 50_000 }
+          transition :approved, from: :pending_approval
+          transition :approved, from: :submitted, guard: ->(claim) { claim.amount <= 50_000 }
+          transition :rejected, from: :submitted
+        end
+      end
+      record = model.find(claim.id)
+
+      record.update_columns(status: "submitted", amount: 60_000)
+      expect(record.can_transition_to?(:approved)).to be(false)
+      expect(record.can_transition_to?(:pending_approval)).to be(true)
+      record.transition_to!(:pending_approval)
+
+      expect(record.can_transition_to?(:approved)).to be(true)
+      record.transition_to!(:approved)
+
+      expect(record.reload).to be_approved
     end
   end
 

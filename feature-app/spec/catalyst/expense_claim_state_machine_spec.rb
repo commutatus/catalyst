@@ -13,6 +13,13 @@ RSpec.describe "ExpenseClaim state machine actions", type: :request do
       expect(names).not_to include("bulk_status_to_rejected")
     end
 
+    it "labels transitions and bulk transitions with their prefixes" do
+      actions = Catalyst::Model.find_by(name: "ExpenseClaim").available_actions
+
+      expect(actions.find { |entry| entry.name == "status_to_submitted" }).to have_attributes(display_name: "Transition: Submit")
+      expect(actions.find { |entry| entry.name == "bulk_status_to_submitted" }).to have_attributes(display_name: "Bulk Transition: Submit")
+    end
+
     it "offers only the moves allowed from the record's state" do
       user
       expect(catalyst_offered_actions(claim)).to include("status_to_submitted")
@@ -37,7 +44,7 @@ RSpec.describe "ExpenseClaim state machine actions", type: :request do
   describe "running a transition" do
     before { user }
 
-    it "transitions directly when there is no call:" do
+    it "transitions directly when there is no method:" do
       claim.update_columns(status: "submitted")
 
       expect(catalyst_run(claim, :status_to_approved)).to succeed
@@ -46,7 +53,7 @@ RSpec.describe "ExpenseClaim state machine actions", type: :request do
 
     it "calls a method that takes no arguments" do
       expect(catalyst_run(claim, :status_to_submitted)).to succeed
-      expect(claim.reload).to have_attributes(status: "submitted", submitted_at: be_present)
+      expect(claim.reload).to be_submitted
     end
 
     it "passes form values positionally" do
@@ -70,7 +77,7 @@ RSpec.describe "ExpenseClaim state machine actions", type: :request do
       expect(claim.reload).to be_submitted
     end
 
-    it "passes the record and its errors to the transition's error_message" do
+    it "passes the record and its errors to the transition's default error_message" do
       claim.transition_to!(:submitted)
       action = Catalyst::Model.find_by(name: "ExpenseClaim").available_actions.find { |entry| entry.name == "status_to_rejected" }
       allow(action.error_message).to receive(:call).and_call_original
@@ -78,6 +85,16 @@ RSpec.describe "ExpenseClaim state machine actions", type: :request do
       expect(catalyst_run(claim, :status_to_rejected)).to fail_with("Rejection comment can't be blank")
       expect(action.error_message).to have_received(:call)
         .with(claim, having_attributes(full_messages: ["Rejection comment can't be blank"]))
+    end
+
+    it "builds a default error message naming the model and the target state" do
+      claim.transition_to!(:submitted)
+      action = Catalyst::Model.find_by(name: "ExpenseClaim").available_actions.find { |entry| entry.name == "status_to_rejected" }
+      errors = instance_double(ActiveModel::Errors, full_messages: ["Rejection comment can't be blank"])
+
+      expect(action.error_message.call(claim, errors)).to eq(
+        header: "Expense claim couldn't be moved to rejected", body: "Rejection comment can't be blank"
+      )
     end
 
     it "fails when the record can't make the move" do

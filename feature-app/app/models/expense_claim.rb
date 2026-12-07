@@ -11,7 +11,6 @@ class ExpenseClaim < ApplicationRecord
   validates :title, :amount, presence: true
   validates :amount, numericality: {greater_than: 0}, allow_nil: true
   validates :rejection_comment, presence: true, if: :rejected?
-  validates :revision_comment, presence: true, if: -> { draft? && submitted_at.present? }
   validate :payment_scheduled_only_when_approved
 
   def submit
