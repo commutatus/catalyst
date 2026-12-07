@@ -123,8 +123,6 @@ module Catalyst
         record
       end
 
-      # Passes the form values the way the method asks for them, so both reject(comment) and
-      # reject(comment:) work, and a method that takes nothing gets nothing.
       def call_transition_method(record, method_name, values)
         parameter_types = record.method(method_name).parameters.map(&:first)
         if parameter_types.intersect?(%i[key keyreq keyrest])

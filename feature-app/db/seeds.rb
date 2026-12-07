@@ -230,7 +230,6 @@ end
 puts "<------------------- Job Management Examples Created -------------------->"
 
 puts "<------------------- Creating Expense Claim Examples -------------------->"
-# One claim in each state, so every transition, the bulk actions and the state filters have something to act on.
 claimant = User.find_by!(email: "test@commutatus.com")
 expense_claim_steps = {
   "Team lunch" => [],

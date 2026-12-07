@@ -43,7 +43,6 @@ module Catalyst
         target = target.to_sym
         Array(from).each { |state| @transitions[state.to_sym] |= [target] }
 
-        # A state reached from several places is still one admin action; later declarations add to it.
         existing = @actions[target]
         @actions[target] = Action.new(target, existing&.options.to_h.merge(options), form_block || existing&.form_block)
       end
@@ -52,8 +51,6 @@ module Catalyst
         add_callback(:before, method_name, from:, to:, after_commit: false, &)
       end
 
-      # after_commit: true defers the callback until the outermost transaction commits, for side effects
-      # (emails, jobs) that must not run when the transition is rolled back.
       def after_transition(method_name = nil, from: [], to: [], after_commit: false, &)
         add_callback(:after, method_name, from:, to:, after_commit:, &)
       end
@@ -213,9 +210,8 @@ module Catalyst
       definition || raise(ArgumentError, "#{self.class.name} has no state machine")
     end
 
-    # A transition can fail before the save (validation) or after it, when an after_transition callback raises
-    # and the transaction rolls back. Rails restores neither, and after a save dirty tracking no longer knows
-    # the old values. Rebuild each attribute on its database value, then reapply edits made before the call.
+    # Rails restores no attributes on rollback, and once update! has saved, dirty tracking no longer knows the
+    # old values, so each attribute is rebuilt on its database value with earlier unsaved edits reapplied.
     def restore_attributes_from(snapshot)
       snapshot.each do |name, (value, database_value)|
         next if self[name] == value && attribute_in_database(name) == database_value
