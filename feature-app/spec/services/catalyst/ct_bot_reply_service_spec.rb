@@ -7,6 +7,7 @@ RSpec.describe Catalyst::CtBotReplyService do
   let(:create_args) { {"name" => "Bot Form", "age" => 30, "user_id" => user.id} }
   let(:llm_responses) { [] }
   let(:sent_messages) { [] }
+  let(:sent_tool_names) { [] }
 
   before do
     %w[index show new create].each do |action|
@@ -24,6 +25,7 @@ RSpec.describe Catalyst::CtBotReplyService do
     allow(Catalyst::BotReplyJob).to receive(:perform_later)
     allow_any_instance_of(RubyLLM::Chat).to receive(:generate_once) do |chat|
       sent_messages.replace(chat.messages.dup)
+      sent_tool_names << chat.send(:request_tools).keys
       chat.send(:run_callbacks, :before_message)
       message = chat.add_message(llm_responses.shift)
       chat.send(:run_callbacks, :after_message, message)
@@ -56,6 +58,31 @@ RSpec.describe Catalyst::CtBotReplyService do
       "call_1" => {id: "call_1", name: "demo_form_create", arguments: create_args}
     })
     reply_to("Create a demo form called Bot Form")
+  end
+
+  it "defers model tools behind tool_search and keeps the global tools up front" do
+    ::Current.user = user
+    chat = Catalyst::BotAgent.find(conversation.id)
+
+    expect(chat.deferred_tools.keys).to include(:demo_form_create, :user_list)
+    expect(chat.deferred_tools.keys).not_to include(:list_models, :fetch_options, :current_user,
+      :file_upload_request, AskUserQuestionTool.tool_name.to_sym)
+    expect(chat.tools.keys).to include(:tool_search, :list_models, AskUserQuestionTool.tool_name.to_sym)
+  end
+
+  it "sends a model tool once tool_search loads it" do
+    llm_responses << assistant_message(tool_calls: {
+      "call_search" => {id: "call_search", name: "tool_search", arguments: {query: "select:demo_form_create"}}
+    })
+    llm_responses << assistant_message(content: "I can create demo forms.")
+
+    reply = reply_to("Can you create demo forms?")
+
+    expect(reply).to have_attributes(status: "success")
+    expect(sent_tool_names.first).to include(:tool_search, :list_models)
+    expect(sent_tool_names.first).not_to include(:demo_form_create)
+    expect(sent_tool_names.last).to include(:demo_form_create)
+    expect(sent_tool_names.last).not_to include(:user_list)
   end
 
   it "pauses create tool calls for confirmation without running them" do
