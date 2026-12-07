@@ -60,7 +60,7 @@ RSpec.describe Catalyst::UI::Select::Component do
       options: [["Yes", true], ["No", false]]))
 
     expect(page).to have_css("input[type='hidden'][name='active'][value='false'][data-combobox-value]", visible: :all)
-    expect(page).to have_css(".ct-combobox-pill[data-bs-value='false']", text: "No")
+    expect(page).to have_css(".ct-combobox-pills .chip[data-bs-value='false']", text: "No")
   end
 
   it "renders per-option html attributes" do
