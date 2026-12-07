@@ -1,32 +1,44 @@
+import { delegate, queryAll } from "catalyst/utils/dom";
+
+const CHECKBOX = '[data-behaviour="bulk-action-checkbox"]';
+const SELECT_ALL = '[data-behaviour="bulk-action-select-all"]';
+const BULK_ACTION_SECTION = '[data-section="ct-bulk-action"]';
+
 let lastCheckedCheckbox = null;
 
-function toggleBulkActionSection() {
-  const isChecked =
-    $('[data-behaviour="bulk-action-checkbox"]:checked').length > 0;
-  $('[data-section="ct-bulk-action"]').toggleClass("hidden", !isChecked);
+function setChecked(selector, checked) {
+  queryAll(selector).forEach((checkbox) => {
+    checkbox.checked = checked;
+  });
+}
+
+function toggleBulkActionSection(show) {
+  queryAll(BULK_ACTION_SECTION).forEach((section) => {
+    section.classList.toggle("hidden", !show);
+  });
 }
 
 function updateSelectedCount(count) {
-  $('[data-section="ct-selected-count"]').toggleClass("hidden", count === 0);
-  $('[data-behaviour="selected-count-number"]').text(count);
+  queryAll('[data-section="ct-selected-count"]').forEach((element) => {
+    element.classList.toggle("hidden", count === 0);
+  });
+  queryAll('[data-behaviour="selected-count-number"]').forEach((element) => {
+    element.textContent = count;
+  });
 }
 
 function setSelectedIds() {
-  const selectedIds = $('[data-behaviour="bulk-action-checkbox"]:checked')
-    .map(function () {
-      return $(this).data("ar-object-id");
-    })
-    .get();
+  const selectedIds = queryAll(`${CHECKBOX}:checked`).map(
+    (checkbox) => checkbox.dataset.arObjectId,
+  );
 
   const url = new URL(window.location.href);
-
   if (selectedIds.length > 0) {
     url.searchParams.set("selected_ids", selectedIds.join(","));
-    $('[data-section="ct-bulk-action"]').removeClass("hidden");
   } else {
     url.searchParams.delete("selected_ids");
-    $('[data-section="ct-bulk-action"]').addClass("hidden");
   }
+  toggleBulkActionSection(selectedIds.length > 0);
 
   window.history.replaceState({}, "", url.toString());
   updateSelectedCount(selectedIds.length);
@@ -34,16 +46,15 @@ function setSelectedIds() {
 }
 
 function updateBulkActionForm(selectedIds) {
-  const bulkActionForm = '[data-section="ct-bulk-action"] form';
-
-  $(bulkActionForm).each(function () {
-    let input = $(this).find('[name="selected_ids"]');
-    if (input.length === 0) {
-      input = $("<input>")
-        .attr({ type: "hidden", name: "selected_ids" })
-        .appendTo(this);
+  queryAll(`${BULK_ACTION_SECTION} form`).forEach((form) => {
+    let input = form.querySelector('[name="selected_ids"]');
+    if (!input) {
+      input = document.createElement("input");
+      input.type = "hidden";
+      input.name = "selected_ids";
+      form.appendChild(input);
     }
-    input.val(selectedIds.join(","));
+    input.value = selectedIds.join(",");
   });
 }
 
@@ -53,19 +64,15 @@ export function checkSelectedIds() {
     ? urlParams.get("selected_ids").split(",")
     : [];
 
-  $('[data-behaviour="bulk-action-checkbox"]').prop("checked", false);
-  $('[data-behaviour="bulk-action-select-all"]').prop("checked", false);
+  setChecked(CHECKBOX, false);
+  setChecked(SELECT_ALL, false);
 
   if (selectedIds.length) {
     selectedIds.forEach((id) => {
-      $(
-        `[data-behaviour="bulk-action-checkbox"][data-ar-object-id="${id}"]`,
-      ).prop("checked", true);
+      setChecked(`${CHECKBOX}[data-ar-object-id="${CSS.escape(id)}"]`, true);
     });
-    if (
-      selectedIds.length === $('[data-behaviour="bulk-action-checkbox"]').length
-    ) {
-      $('[data-behaviour="bulk-action-select-all"]').prop("checked", true);
+    if (selectedIds.length === queryAll(CHECKBOX).length) {
+      setChecked(SELECT_ALL, true);
     }
   } else {
     urlParams.delete("selected_ids");
@@ -79,44 +86,37 @@ export function checkSelectedIds() {
   setSelectedIds();
 }
 
-$(document).on("turbo:load", () => {
+document.addEventListener("turbo:load", () => {
   lastCheckedCheckbox = null;
-  if ($("div.ct-index-page").length > 0) return checkSelectedIds();
+  if (document.querySelector("div.ct-index-page")) checkSelectedIds();
 });
 
-$(document).on(
-  "click",
-  '[data-behaviour="bulk-action-checkbox"]',
-  function (e) {
-    const allCheckboxes = $(
-      '[data-behaviour="bulk-action-checkbox"]',
-    ).toArray();
+delegate("click", CHECKBOX, (event, checkbox) => {
+  // Shift-click checks or unchecks every box between this one and the last.
+  if (
+    event.shiftKey &&
+    lastCheckedCheckbox &&
+    lastCheckedCheckbox !== checkbox
+  ) {
+    const allCheckboxes = queryAll(CHECKBOX);
+    const currentIndex = allCheckboxes.indexOf(checkbox);
+    const lastIndex = allCheckboxes.indexOf(lastCheckedCheckbox);
+    allCheckboxes
+      .slice(
+        Math.min(currentIndex, lastIndex),
+        Math.max(currentIndex, lastIndex) + 1,
+      )
+      .forEach((box) => {
+        box.checked = checkbox.checked;
+      });
+  }
 
-    if (e.shiftKey && lastCheckedCheckbox && lastCheckedCheckbox !== this) {
-      const currentIndex = allCheckboxes.indexOf(this);
-      const lastIndex = allCheckboxes.indexOf(lastCheckedCheckbox);
-      const start = Math.min(currentIndex, lastIndex);
-      const end = Math.max(currentIndex, lastIndex);
-      const isChecked = $(this).is(":checked");
+  lastCheckedCheckbox = checkbox;
+  setSelectedIds();
+});
 
-      for (let i = start; i <= end; i++) {
-        $(allCheckboxes[i]).prop("checked", isChecked);
-      }
-    }
-
-    lastCheckedCheckbox = this;
-    setSelectedIds();
-  },
-);
-
-$(document).on(
-  "click",
-  '[data-behaviour="bulk-action-select-all"]',
-  function () {
-    const isChecked = $(this).is(":checked");
-    $('[data-behaviour="bulk-action-checkbox"]').prop("checked", isChecked);
-    lastCheckedCheckbox = null;
-    toggleBulkActionSection();
-    setSelectedIds();
-  },
-);
+delegate("click", SELECT_ALL, (_event, selectAll) => {
+  setChecked(CHECKBOX, selectAll.checked);
+  lastCheckedCheckbox = null;
+  setSelectedIds();
+});
