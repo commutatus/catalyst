@@ -1,0 +1,213 @@
+require "rails_helper"
+
+RSpec.describe Catalyst::StateMachine do
+  let(:claim) { FactoryBot.create(:expense_claim) }
+
+  describe "declaring machines" do
+    it "keeps one machine per column" do
+      expect(ExpenseClaim.state_machines.keys).to eq(%i[status payment_state])
+    end
+
+    it "infers states from the transitions of a string column" do
+      expect(ExpenseClaim.state_machines[:status].states).to eq(%i[draft submitted approved rejected reimbursed])
+    end
+
+    it "takes the states of an enum column from the enum" do
+      expect(ExpenseClaim.state_machines[:payment_state].states).to eq(%i[unpaid scheduled paid])
+    end
+
+    it "takes the admin options with the rule, one action per target state" do
+      actions = ExpenseClaim.state_machines[:status].admin_actions
+
+      expect(actions.map(&:to)).to eq(%i[submitted approved rejected draft reimbursed])
+      expect(actions.find { |action| action.to == :rejected }).to have_attributes(display_name: "Reject", form_block: be_a(Proc))
+    end
+
+    it "merges a target state declared from several states into one action" do
+      definition = Catalyst::StateMachine::Definition.new(ExpenseClaim, :status, initial: :draft)
+      definition.transition :draft, from: :submitted, display_name: "Request changes"
+      definition.transition :draft, from: :approved, icon_name: "fa-solid fa-rotate-left"
+
+      expect(definition.admin_actions.sole.options).to eq(display_name: "Request changes", icon_name: "fa-solid fa-rotate-left")
+      expect(definition.targets_from(:approved)).to eq([:draft])
+    end
+
+    it "rejects options it doesn't know" do
+      definition = Catalyst::StateMachine::Definition.new(ExpenseClaim, :status, initial: :draft)
+
+      expect { definition.transition :submitted, from: :draft, label: "Submit" }
+        .to raise_error(ArgumentError, /Unknown option\(s\) label/)
+    end
+
+    it "leaves background transitions and machines out of the admin" do
+      definition = Catalyst::StateMachine::Definition.new(ExpenseClaim, :status, initial: :draft, background: true)
+      definition.transition :submitted, from: :draft
+      definition.transition :cancelled, from: :draft, background: true
+
+      expect(definition).not_to be_admin
+      expect(definition.admin_actions.map(&:to)).to eq([:submitted])
+    end
+
+    it "rejects state_machine options it doesn't know" do
+      model = Class.new(ApplicationRecord) { self.table_name = "expense_claims" }
+
+      expect { model.state_machine :status, intial: :draft }.to raise_error(ArgumentError, /unknown keyword: :intial/)
+    end
+
+    it "is available on any model without an include" do
+      expect(ExpenseClaim).to include(described_class)
+      expect(ExpenseClaim.ancestors).to include(described_class)
+    end
+
+    it "registers machines declared inside the catalyst block when the model calls catalyst" do
+      allow(Catalyst).to receive(:defer_model_initialization)
+      model = Class.new(ApplicationRecord) do
+        self.table_name = "expense_claims"
+        def self.name = "ExpenseClaim"
+
+        catalyst do
+          icon_name "fa-solid fa-receipt"
+          state_machine(:status, initial: :draft) { transition :submitted, from: :draft }
+          index { column :status }
+        end
+      end
+
+      expect(model.state_machines.keys).to eq([:status])
+    end
+
+    it "registers them in tasks that skip the catalyst block" do
+      allow(ApplicationRecord).to receive(:db_task_running?).and_return(true)
+      model = Class.new(ApplicationRecord) do
+        self.table_name = "expense_claims"
+        def self.name = "ExpenseClaim"
+
+        catalyst { state_machine(:status, initial: :draft) { transition :submitted, from: :draft } }
+      end
+
+      expect(model.state_machines.keys).to eq([:status])
+    end
+
+    it "works when declared before the column's enum" do
+      expect(claim).to be_unpaid
+      expect(claim).to respond_to(:draft?, :unpaid?)
+      expect(claim).not_to respond_to(:archived?)
+    end
+
+    it "defines predicates for string-column states" do
+      expect(claim).to be_draft
+      expect(claim).not_to be_submitted
+    end
+  end
+
+  describe "initial state" do
+    it "starts new records in the initial state of each machine" do
+      expect(claim.status).to eq("draft")
+      expect(claim.payment_state).to eq("unpaid")
+    end
+
+    it "keeps a state given on create" do
+      expect(FactoryBot.create(:expense_claim, :approved).status).to eq("approved")
+    end
+  end
+
+  describe "#transition_to!" do
+    it "moves along an allowed transition and runs after_transition callbacks" do
+      claim.transition_to!(:submitted)
+
+      expect(claim.reload).to be_submitted
+      expect(claim.submitted_at).to be_present
+    end
+
+    it "saves the given attributes with the new state" do
+      claim.transition_to!(:submitted)
+      claim.transition_to!(:rejected, rejection_comment: "Missing receipt")
+
+      expect(claim.reload.rejection_comment).to eq("Missing receipt")
+    end
+
+    it "raises and leaves the record unchanged when the move isn't allowed" do
+      expect { claim.transition_to!(:approved) }
+        .to raise_error(ActiveRecord::RecordInvalid, /Status can't change from draft to approved/)
+      expect(claim.status).to eq("draft")
+      expect(claim.reload.status).to eq("draft")
+    end
+
+    it "rolls the state back when the record fails validation" do
+      claim.transition_to!(:submitted)
+
+      expect(claim.transition_to(:rejected)).to be(false)
+      expect(claim.errors[:rejection_comment]).to be_present
+      expect(claim.status).to eq("submitted")
+    end
+
+    it "runs each machine on its own column" do
+      approved = FactoryBot.create(:expense_claim, :approved)
+
+      approved.transition_to!(:scheduled, on: :payment_state)
+
+      expect(approved.reload).to have_attributes(status: "approved", payment_state: "scheduled")
+    end
+  end
+
+  describe "the transition rules" do
+    it "apply to plain updates too" do
+      expect(claim.update(status: "reimbursed")).to be(false)
+      expect(claim.errors[:status]).to include("can't change from draft to reimbursed")
+    end
+
+    it "reject states the machine doesn't know" do
+      expect(claim.update(status: "archived")).to be(false)
+      expect(claim.errors[:status]).to be_present
+    end
+
+    it "apply to enum columns" do
+      expect(claim.update(payment_state: :paid)).to be(false)
+      expect(claim.errors[:payment_state]).to include("can't change from unpaid to paid")
+    end
+  end
+
+  describe "#state_machine" do
+    it "lists the moves allowed from the current state" do
+      claim.transition_to!(:submitted)
+
+      expect(claim.allowed_transitions).to eq(%i[approved rejected draft])
+      expect(claim.can_transition_to?(:approved)).to be(true)
+      expect(claim.can_transition_to?(:paid, on: :payment_state)).to be(false)
+    end
+  end
+
+  describe "after_commit callbacks" do
+    let(:model) do
+      Class.new(ExpenseClaim) do
+        def self.name = "ExpenseClaim"
+
+        cattr_accessor :committed, default: []
+
+        state_machine :status, initial: :draft do
+          transition :submitted, from: :draft
+          transition :rejected, from: :submitted
+          after_transition(to: :submitted, after_commit: true) { committed << id }
+        end
+      end
+    end
+
+    it "runs once the transaction commits" do
+      record = model.create!(title: "Taxi", amount: 10)
+
+      record.transition_to!(:submitted)
+
+      expect(model.committed).to eq([record.id])
+    end
+
+    it "doesn't run when the transaction rolls back" do
+      record = model.create!(title: "Taxi", amount: 10)
+
+      ActiveRecord::Base.transaction do
+        record.transition_to!(:submitted)
+        raise ActiveRecord::Rollback
+      end
+
+      expect(model.committed).to be_empty
+    end
+  end
+end

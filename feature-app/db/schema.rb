@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -643,6 +643,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
     t.index ["user_id"], name: "index_employee_leave_balances_on_user_id"
   end
 
+  create_table "expense_claims", force: :cascade do |t|
+    t.string "title", null: false
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.string "status", null: false
+    t.integer "payment_state", default: 0, null: false
+    t.text "rejection_comment"
+    t.text "revision_comment"
+    t.datetime "submitted_at"
+    t.bigint "user_id"
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_expense_claims_on_created_by_id"
+    t.index ["status"], name: "index_expense_claims_on_status"
+    t.index ["updated_by_id"], name: "index_expense_claims_on_updated_by_id"
+    t.index ["user_id"], name: "index_expense_claims_on_user_id"
+  end
+
   create_table "holidays", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.date "date", null: false
@@ -1119,6 +1138,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
   add_foreign_key "employee_leave_balances", "constants", column: "calendar_year_id"
   add_foreign_key "employee_leave_balances", "leave_types"
   add_foreign_key "employee_leave_balances", "users"
+  add_foreign_key "expense_claims", "users"
+  add_foreign_key "expense_claims", "users", column: "created_by_id"
+  add_foreign_key "expense_claims", "users", column: "updated_by_id"
   add_foreign_key "job_application_answers", "job_applications"
   add_foreign_key "job_application_answers", "job_questions"
   add_foreign_key "job_application_answers", "users", column: "created_by_id"

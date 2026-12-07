@@ -1,0 +1,214 @@
+---
+title: State Machines
+sidebar_label: 🔀 State Machines
+description: Declare a record's states and transitions once on the model with state_machine, and get the admin actions, bulk actions and filter for free.
+sidebar_position: 7
+---
+
+# State Machines
+
+`state_machine` declares, in one place on the model, which state changes a record allows and how the admin offers them. Each `transition` line is both the rule and the button. Catalyst builds an action for it on every row and show page, and only shows that action when the record can make the move.
+
+The state lives in an ordinary column (a string or an `enum`), so it filters, sorts and exports like any other column. A model can have one machine per column, such as `status` and `payment_state`.
+
+## Quick example
+
+Declare the machine inside the model's `catalyst` block:
+
+```ruby
+module Catalyst
+  module Admin::ExpenseClaim
+    extend ActiveSupport::Concern
+
+    included do
+      catalyst do
+        state_machine :status, initial: :draft do
+          transition :submitted, from: :draft, display_name: "Submit", allow_bulk: true
+          transition :approved, from: :submitted, display_name: "Approve", allow_bulk: true
+          transition :rejected, from: :submitted, display_name: "Reject" do
+            form_field :rejection_comment, input_type: :text, is_required: true
+          end
+          transition :draft, from: :submitted, display_name: "Request changes"
+          transition :reimbursed, from: :approved, display_name: "Mark reimbursed"
+        end
+
+        index do
+          column :status, field_type: :badge, badge_class: { approved: "ct-badge-green", rejected: "ct-badge-red" }
+        end
+      end
+    end
+  end
+end
+```
+
+There is nothing to include. The `state_machine` lines are read as soon as the model calls `catalyst`, so the rules exist wherever the model is used, including migrations, seeds and other tasks where the rest of the `catalyst` block doesn't run. The same call also works in the model itself, before or after the column's `enum`.
+
+:::note
+If your app also uses the `state_machines` gem, which owns `state_machine` too, declare Catalyst's machines inside `catalyst do`, or add `include Catalyst::StateMachine` to the model first.
+:::
+
+This gives you:
+
+- A modal action for every transition, offered only when the record can make that move. With a block, the modal asks for the fields in it and saves them with the new state.
+- A bulk action for each transition marked `allow_bulk: true`. Records that can't make the move fail on their own row, and the rest still run.
+- A multi-select filter on the state column, which you don't have to declare.
+
+The state column is an ordinary column, so show it as a badge the usual way, with `field_type: :badge` and `badge_class` (see [Status badges](../fields/status-badges.md)).
+
+The rules also apply outside the admin. A plain `update(status: "reimbursed")` from `draft` fails validation with "Status can't change from draft to reimbursed", whether it comes from a form, the console, a job or an API.
+
+## `state_machine`
+
+```ruby
+state_machine(column = :status, initial: nil, background: false, &block)
+```
+
+| Name            | Type      | Default   | Description                                                      |
+| --------------- | --------- | --------- | ---------------------------------------------------------------- |
+| `column`        | `Symbol`  | `:status` | The column that holds the state: a `string` column or an `enum`. |
+| `initial`       | `Symbol`  | `nil`     | State given to new records when the column is blank.             |
+| `background`    | `Boolean` | `false`   | `true` keeps the rules but adds nothing to the admin, for states only your code sets. |
+
+### `transition`
+
+```ruby
+transition(to, from:, **options, &form_block)
+```
+
+Allows moving to `to` from each state in `from` (a symbol or an array), and adds the admin action for it:
+
+| Option                | Type      | Default                   | Description                                                                                               |
+| --------------------- | --------- | ------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `display_name`        | `String`  | `to`, titleized           | Button label, modal title and confirmation text.                                                          |
+| `call`                | `Symbol`  | `nil`                     | Model method to run instead of `transition_to!`. See [Running your own method](#running-your-own-method). |
+| `allow_bulk`          | `Boolean` | `false`                   | Also add a bulk action.                                                                                   |
+| `display_if`          | `Proc`    | `nil`                     | Extra condition for showing the action, checked after the transition rules.                               |
+| `icon_name`           | `String`  | `fa-solid fa-arrow-right` | Font Awesome icon class.                                                                                  |
+| `icon_style`          | `String`  | `nil`                     | Inline icon style.                                                                                        |
+| `modal_configuration` | `Hash`    | `{}`                      | Overrides the modal's `title`, `description` or `confirmation_text`.                                      |
+| `success_message`     | `Proc`    | "… moved to …"            | Receives the record; returns `{ header:, body:, icon: }`.                                                 |
+| `background`          | `Boolean` | `false`                   | `true` keeps the rule but adds no action, for moves only your code makes (a job, a webhook).            |
+
+The block takes the same `form_field` calls as a [form](../fields/form-fields.md).
+
+A target state reached from several states is one action. Pass an array (`from: %i[submitted approved]`), or repeat `transition` with the same target, in which case the options are merged.
+
+The actions are named `<column>_to_<state>` (`status_to_approved`) and the bulk actions `bulk_<column>_to_<state>`. Grant them to roles on the permissions screen like any other action.
+
+### Other methods in the block
+
+| Method                                                                          | What it does                                                                                                  |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `before_transition(method = nil, from: [], to: [], &block)`                     | Runs before the state is saved, inside the transaction. Raise to stop the transition.                         |
+| `after_transition(method = nil, from: [], to: [], after_commit: false, &block)` | Runs after the state is saved. `after_commit: true` waits until the transaction commits, for emails and jobs. |
+
+Callbacks run on the record, and a block receives `from` and `to`. An empty `from:` or `to:` matches any state:
+
+```ruby
+after_transition to: :approved, after_commit: true do |from, _to|
+  ExpenseMailer.approved(self, previous_state: from).deliver_later
+end
+```
+
+## What a record gets
+
+| Method                                    | What it does                                                                                                                                                                                        |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `transition_to!(state, on: nil, **attrs)` | Saves the new state and `attrs` in one transaction and runs the callbacks. Raises `ActiveRecord::RecordInvalid` if the move isn't allowed or validation fails, and puts back the attributes it set. |
+| `transition_to(state, on: nil, **attrs)`  | Same, but returns `false` instead of raising.                                                                                                                                                       |
+| `can_transition_to?(state, on: nil)`      | Whether the move is allowed from the current state.                                                                                                                                                 |
+| `allowed_transitions(on: nil)`            | The states the record can move to from its current state.                                                                                                                                           |
+| `draft?`, `submitted?`, …                 | A predicate per state for string columns. Enums already have them.                                                                                                                                  |
+
+`on:` picks the machine, and defaults to the model's first one. Only `transition_to!` and `transition_to` run the callbacks. A plain `update` is checked against the rules but runs none.
+
+## Recipes
+
+### Running your own method
+
+Use `call:` when the transition does more than change the state, such as sending an email. The method should call `transition_to!` itself. The form values are passed the way the method's parameters ask for them:
+
+| Method signature                 | Called as                                   |
+| -------------------------------- | ------------------------------------------- |
+| `def submit`                     | `submit`                                    |
+| `def reject(rejection_comment)`  | `reject("No receipt")`, in form field order |
+| `def reject(rejection_comment:)` | `reject(rejection_comment: "No receipt")`   |
+
+```ruby
+transition :rejected, from: :submitted, call: :reject do
+  form_field :rejection_comment, input_type: :text, is_required: true
+end
+
+def reject(rejection_comment)
+  transition_to!(:rejected, rejection_comment:)
+  ExpenseMailer.rejected(self).deliver_later
+end
+```
+
+Every field in the transition's block is passed, with `nil` for one left blank, so the model's validations report missing values.
+
+Moving side effects into an `after_transition` callback often removes the need for `call:`, and it also covers transitions made outside the admin.
+
+### Two machines on one model
+
+```ruby
+enum :payment_state, { unpaid: 0, scheduled: 1, paid: 2 }
+
+state_machine :status, initial: :draft do
+  transition :submitted, from: :draft
+  transition :approved, from: :submitted
+end
+
+state_machine :payment_state, initial: :unpaid do
+  transition :scheduled, from: :unpaid
+  transition :paid, from: :scheduled
+end
+```
+
+Each machine gets its own actions and filter. From code, pick the machine with `on:`: `claim.transition_to!(:paid, on: :payment_state)`.
+
+### Rules that depend on other fields
+
+A transition says which moves exist. A rule that depends on other data belongs in a validation, so it also covers saves outside the admin:
+
+```ruby
+validate :payment_scheduled_only_when_approved
+
+def payment_scheduled_only_when_approved
+  return unless will_save_change_to_payment_state? && scheduled? && !approved?
+
+  errors.add(:payment_state, "can be scheduled only for approved claims")
+end
+```
+
+Add a matching `display_if:` on the transition so the button is hidden when it would fail.
+
+### Background transitions
+
+Mark moves that only your code makes, such as a job or a webhook, with `background: true`. The rule still applies, but the admin offers no action for it. It works on one transition or on the whole machine:
+
+```ruby
+state_machine :sync_state, initial: :pending, background: true do
+  transition :synced, from: :pending
+end
+
+state_machine :status, initial: :draft do
+  transition :ai_processing, from: :draft, background: true
+end
+```
+
+### Testing transitions
+
+The [testing helpers](../getting-started/testing.md) run the generated actions like any custom or bulk action:
+
+```ruby
+expect(catalyst_run(claim, :status_to_rejected, params: { rejection_comment: "No receipt" })).to succeed
+expect(catalyst_run_bulk(ExpenseClaim, :bulk_status_to_submitted, [claim])).to succeed
+expect(catalyst_offered_actions(claim)).to include("status_to_submitted")
+```
+
+## Related
+
+- [Custom actions](./custom-actions.md)
+- [Bulk actions](./bulk-actions.md)
+- [Record history](../features/record-history.md): keep a log of every state change

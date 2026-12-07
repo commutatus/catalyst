@@ -1,0 +1,115 @@
+require "rails_helper"
+
+RSpec.describe "ExpenseClaim state machine actions", type: :request do
+  let(:user) { catalyst_sign_in }
+  let!(:claim) { FactoryBot.create(:expense_claim, user:) }
+
+  describe "the generated actions" do
+    it "adds an action per transition and a bulk action where allow_bulk is set" do
+      names = Catalyst::Model.find_by(name: "ExpenseClaim").available_actions.map(&:name)
+
+      expect(names).to include("status_to_submitted", "status_to_rejected", "payment_state_to_paid",
+        "bulk_status_to_submitted", "bulk_status_to_approved")
+      expect(names).not_to include("bulk_status_to_rejected")
+    end
+
+    it "offers only the moves allowed from the record's state" do
+      user
+      expect(catalyst_offered_actions(claim)).to include("status_to_submitted")
+      expect(catalyst_offered_actions(claim)).not_to include("status_to_approved", "payment_state_to_scheduled")
+
+      claim.transition_to!(:submitted)
+
+      expect(catalyst_offered_actions(claim)).to include("status_to_approved", "status_to_rejected", "status_to_draft")
+      expect(catalyst_offered_actions(claim)).not_to include("status_to_submitted")
+    end
+
+    it "respects the transition's display_if" do
+      user
+      approved = FactoryBot.create(:expense_claim, :approved, user:)
+      rejected = FactoryBot.create(:expense_claim, status: :rejected, rejection_comment: "No", user:)
+
+      expect(catalyst_offered_actions(approved)).to include("payment_state_to_scheduled")
+      expect(catalyst_offered_actions(rejected)).not_to include("payment_state_to_scheduled")
+    end
+  end
+
+  describe "running a transition" do
+    before { user }
+
+    it "transitions directly when there is no call:" do
+      claim.update_columns(status: "submitted")
+
+      expect(catalyst_run(claim, :status_to_approved)).to succeed
+      expect(claim.reload).to be_approved
+    end
+
+    it "calls a method that takes no arguments" do
+      expect(catalyst_run(claim, :status_to_submitted)).to succeed
+      expect(claim.reload).to have_attributes(status: "submitted", submitted_at: be_present)
+    end
+
+    it "passes form values positionally" do
+      claim.transition_to!(:submitted)
+
+      expect(catalyst_run(claim, :status_to_rejected, params: {rejection_comment: "No receipt"})).to succeed
+      expect(claim.reload).to have_attributes(status: "rejected", rejection_comment: "No receipt")
+    end
+
+    it "passes form values as keywords" do
+      claim.transition_to!(:submitted)
+
+      expect(catalyst_run(claim, :status_to_draft, params: {revision_comment: "Add the date"})).to succeed
+      expect(claim.reload).to have_attributes(status: "draft", revision_comment: "Add the date")
+    end
+
+    it "fails with the record's errors when the form value is missing" do
+      claim.transition_to!(:submitted)
+
+      expect(catalyst_run(claim, :status_to_rejected)).to fail_with("Rejection comment can't be blank")
+      expect(claim.reload).to be_submitted
+    end
+
+    it "fails when the record can't make the move" do
+      expect(catalyst_run(claim, :status_to_reimbursed)).to fail_with("Status can't change from draft to reimbursed")
+      expect(claim.reload).to be_draft
+    end
+  end
+
+  describe "bulk transitions" do
+    before { user }
+
+    it "moves every record that can make the move and reports the rest" do
+      other = FactoryBot.create(:expense_claim, user:)
+      submitted = FactoryBot.create(:expense_claim, :submitted, user:)
+
+      result = catalyst_run_bulk(ExpenseClaim, :bulk_status_to_submitted, [claim, other, submitted])
+
+      expect(result).to fail_for(submitted).with_message("Status can't change from submitted to submitted")
+      expect([claim.reload, other.reload]).to all(be_submitted)
+    end
+  end
+
+  describe "the index" do
+    before { user }
+
+    it "filters by state without a declared filter" do
+      submitted = FactoryBot.create(:expense_claim, :submitted, user:)
+
+      index = catalyst_index(ExpenseClaim, filters: {status: ["submitted"]})
+
+      expect(index).to include_records(submitted)
+      expect(index).not_to list_records(claim)
+    end
+
+    it "offers the machine's states as filter options for a string column" do
+      helper = Object.new.extend(Catalyst::ViewHelpers::FilterHelper)
+      helper.instance_variable_set(:@model, Catalyst::Model.find_by(name: "ExpenseClaim"))
+      filter = helper.instance_variable_get(:@model).find_filter(:status)
+
+      options = helper.filter_options_for(filter).map(&:last)
+
+      expect(options).to include("draft", "submitted", "approved", "rejected", "reimbursed")
+    end
+  end
+end
