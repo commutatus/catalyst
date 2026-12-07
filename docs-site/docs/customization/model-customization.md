@@ -1,7 +1,7 @@
 ---
 title: Model Customisation
 sidebar_label: 🪝 Model Hooks
-description: Override Catalyst model behavior in your app with Catalyst::Customisation:: concerns instead of monkey-patching.
+description: "Override Catalyst model behavior in your app with Catalyst::Customisation:: concerns instead of monkey-patching."
 sidebar_position: 5
 doc_type: guide
 ---
