@@ -259,6 +259,8 @@ The GTM container is shared by every Catalyst app, so traffic across all of them
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `projectName` | `config.project_name`, prefixed with `[DEV] ` or `[STG] ` outside production. Filter on it to separate apps and to drop non-production data. |
 | `userId`      | `"<project_name>:<user id>"` (for example `"Acme:42"`), so the same id in two apps counts as two users. Left out when nobody is signed in.     |
+| `catalystVersion` | The Catalyst gem version (`Catalyst::VERSION`), to see adoption by release. |
+| `platform` | `ios` or `android` when the page is loaded in a [Hotwire Native](../features/mobile-app.md) shell (read from the user agent), else `web`. |
 
 ```ruby
 config.enable_tracking = true
