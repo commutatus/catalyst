@@ -140,6 +140,31 @@ RSpec.describe Catalyst::StateMachine do
       expect(claim.status).to eq("submitted")
     end
 
+    context "with a store_accessor attribute" do
+      let(:model) do
+        Class.new(ExpenseClaim) do
+          def self.name = "ExpenseClaim"
+
+          store :revision_comment, accessors: %i[reviewer_note], coder: JSON
+        end
+      end
+      let(:record) { model.find(claim.id) }
+
+      it "saves it with the new state" do
+        record.transition_to!(:submitted, reviewer_note: "Receipt attached")
+
+        expect(model.find(claim.id)).to have_attributes(status: "submitted", reviewer_note: "Receipt attached")
+      end
+
+      it "puts it back when the transition fails" do
+        record.transition_to!(:submitted)
+
+        expect(record.transition_to(:rejected, reviewer_note: "Missing receipt")).to be(false)
+        expect(record).to have_attributes(status: "submitted", reviewer_note: nil)
+        expect(record).not_to be_changed
+      end
+    end
+
     it "runs each machine on its own column" do
       approved = FactoryBot.create(:expense_claim, :approved)
 

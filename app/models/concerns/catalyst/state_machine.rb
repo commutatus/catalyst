@@ -137,6 +137,7 @@ module Catalyst
     end
 
     def transition_to!(state, on: nil, **attributes)
+      unsaved_changes = changed
       definition = state_machine_definition(on)
       from = self[definition.column]&.to_sym
       to = state.to_sym
@@ -148,7 +149,7 @@ module Catalyst
       end
       true
     rescue
-      restore_attributes([definition.column, *attributes.keys].map(&:to_s)) if definition && persisted?
+      restore_attributes(changed - unsaved_changes) if persisted?
       raise
     end
 
