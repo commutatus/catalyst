@@ -1,4 +1,11 @@
 - if Catalyst.config.enable_tracking
+  / Every Catalyst app reports to one shared GTM container, so prefix the user id with the project to keep
+  / ids from colliding across apps. Pushed before the loader so tags firing on gtm.js can read these values.
+  - gtm_data = {projectName: project_name_with_env}
+  - gtm_data[:userId] = "#{Catalyst.config.project_name}:#{current_user.id}" if current_user
+  script
+    | window.dataLayer = window.dataLayer || [];
+    | dataLayer.push(#{{json_escape(gtm_data.to_json)}});
   / Google Tag Manager
   script
     | (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -7,9 +14,3 @@
     | 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
     | })(window,document,'script','dataLayer','GTM-N6898ZX9');
   / End Google Tag Manager
-  script
-    | window.dataLayer = window.dataLayer || [];
-    | dataLayer.push({
-    |   'projectName': "#{project_name_with_env}",
-    |   'userId': "#{current_user&.id}"
-    | });
