@@ -1,0 +1,54 @@
+# Settings for this app's iOS and Android apps (Hotwire Native shells around the Catalyst panel).
+# `rails catalyst:mobile:sync` generates both apps from this file. After changing anything here,
+# or the logo, run it again and commit the result. Keep secrets out of this file: signing and
+# store credentials belong in CI secrets or your local environment.
+# Docs: https://docs.catalyst.commutatus.com/features/mobile-app
+
+# The name shown under the app's icon.
+app_name: <%= app_name %>
+
+ios:
+  # Unique on the App Store, and fixed once the app is published.
+  bundle_id: <%= app_id %>
+  # The server the iOS app loads. Defaults to `base_url`, then to http://localhost:3000.
+  # base_url: http://localhost:3000
+
+android:
+  # Unique on the Play Store, and fixed once the app is published.
+  application_id: <%= app_id %>
+  # The server the Android app loads. Defaults to `base_url`, then to http://10.0.2.2:3000
+  # (the Android emulator's address for the machine it runs on).
+  # base_url: http://10.0.2.2:3000
+
+# The server both apps load, when it is the same for both (a deployed app).
+# base_url: https://admin.example.com
+
+# Where Catalyst::Engine is mounted. Defaults to the mount path in config/routes.rb.
+# mount_path: /catalyst
+
+# A square 1024x1024 PNG, relative to the app's root: your mark, centred, with the padding you want
+# around it, ideally on a transparent background. Defaults to the Catalyst logo.
+# logo: config/catalyst_mobile_logo.png
+
+# Shown behind the logo: in the app icon and on the launch screen.
+# background_color: "#1A1D1F"
+
+# The version users see, and the build number local release builds start from. Store deployment lanes
+# ask the stores for the next build number instead.
+version: 1.0.0
+build_number: 1
+
+# A separate staging app for testers, with `.staging` added to both ids (com.example.app.staging).
+# Pushes to the staging branch upload beta builds of it; pushes to main upload beta builds of the store app.
+# staging:
+#   # The server the staging app loads. Defaults to the production server.
+#   base_url: https://staging.example.com
+#   # The name under its icon. Defaults to the app name followed by " Staging".
+#   app_name: My App Staging
+
+# Where the apps are generated, relative to the app's root.
+# output_dir: mobile
+
+# Generate .github/workflows/catalyst-mobile.yml for TestFlight and Play Store deploys.
+# Set it to false and sync again to remove the generated workflow.
+github_actions: true

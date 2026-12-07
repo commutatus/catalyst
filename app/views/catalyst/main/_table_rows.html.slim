@@ -7,7 +7,7 @@ tbody
             input.check.check-sm type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
         - columns.each_with_index do |column, index|
           - if column.display_if.call(Current.user) && column.viewable
-            td *ct_field_attributes(column)
+            td data-label=I18n.t(column.header, default: column.header) *ct_field_attributes(column)
               span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.no_wrap ? '' : 'text-ellipsis'}"
                 - if index == 0 && local_assigns[:show_links] && is_show_action_available(local_assigns[:model], ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
                   - link_field_text = safe_first_column_field_text(ar_object, column) || ct_path(:show, ar_object, ar_object)

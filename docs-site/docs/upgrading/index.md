@@ -19,6 +19,10 @@ A guide is published for every release that needs action from the host app, such
 
 ## Versions
 
+- [v10.1.0](./v10.1.0.md)
+- [v10.0.5](./v10.0.5.md)
+- [v10.0.4](./v10.0.4.md)
+- [v10.0.0](./v10.0.0.md)
 - [v9.5.4](./v9.5.4.md)
 - [v9.5.2](./v9.5.2.md)
 - [v9.3.0](./v9.3.0.md)

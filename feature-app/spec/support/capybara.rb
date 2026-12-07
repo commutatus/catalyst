@@ -31,3 +31,17 @@ Capybara.default_max_wait_time = 5
 # Skip CSS transitions and jQuery animations so specs don't wait on modal and
 # dropdown fades (and can't click elements that are still animating).
 Capybara.disable_animation = true
+
+# An iPhone-sized Chrome that identifies itself the way Hotwire Native's web view does.
+Capybara.register_driver :selenium_chrome_hotwire_native do |app|
+  options = Selenium::WebDriver::Chrome::Options.new
+  options.browser_version = "157"
+  %w[--headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --disable-extensions].each { |arg| options.add_argument(arg) }
+  options.add_argument("--user-data-dir=/tmp/chrome-user-data-#{SecureRandom.hex(8)}")
+  options.add_emulation(
+    device_metrics: {width: 390, height: 844, pixelRatio: 2, touch: true},
+    user_agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Hotwire Native iOS; Turbo Native iOS;"
+  )
+
+  Capybara::Selenium::Driver.new(app, browser: :chrome, options: options)
+end

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigator host ids; BottomNavigationView shows at most five tabs. -->
+    <item name="navigator_host_0" type="id" />
+    <item name="navigator_host_1" type="id" />
+    <item name="navigator_host_2" type="id" />
+    <item name="navigator_host_3" type="id" />
+    <item name="navigator_host_4" type="id" />
+</resources>

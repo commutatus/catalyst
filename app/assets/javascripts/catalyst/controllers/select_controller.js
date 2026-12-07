@@ -65,13 +65,13 @@ window.addEventListener(
       toggle.dispatchEvent(new Event("change", { bubbles: true }));
       return;
     }
-    const remove = event.target.closest(".ct-combobox-pill-remove");
+    const remove = event.target.closest(".ct-combobox .chip-dismiss");
     if (!remove) return;
     event.stopPropagation();
     const toggle = remove
       .closest(".ct-combobox")
       .querySelector(":scope > .combobox-toggle");
-    const value = CSS.escape(remove.parentElement.dataset.bsValue);
+    const value = CSS.escape(remove.closest(".chip").dataset.bsValue);
     bootstrap.Combobox.getOrCreateInstance(toggle);
     toggle.nextElementSibling
       .querySelector(`.menu-item[data-bs-value="${value}"]`)
@@ -104,7 +104,7 @@ export function syncCombobox(toggle) {
   });
   toggle.parentElement
     .querySelector(".ct-combobox-pills")
-    ?.replaceChildren(...items.map(buildPill));
+    ?.replaceChildren(...items.map((item) => buildChip(toggle, item)));
 }
 
 function menuItems(toggle) {
@@ -154,16 +154,13 @@ export function selectComboboxValues(toggle, values) {
   syncCombobox(toggle);
 }
 
-function buildPill(item) {
-  const pill = document.createElement("span");
-  pill.className = "ct-combobox-pill";
-  pill.dataset.bsValue = item.dataset.bsValue;
-  pill.textContent = item.textContent.trim();
-  pill.insertAdjacentHTML(
-    "beforeend",
-    '<span class="ct-combobox-pill-remove">×</span>',
-  );
-  return pill;
+function buildChip(toggle, item) {
+  const chip = toggle.parentElement
+    .querySelector("template[data-combobox-chip]")
+    .content.firstElementChild.cloneNode(true);
+  chip.dataset.bsValue = item.dataset.bsValue;
+  chip.prepend(item.textContent.trim());
+  return chip;
 }
 
 function addMenuItem(toggle, label, value, data = {}) {

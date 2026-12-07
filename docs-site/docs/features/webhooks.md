@@ -109,7 +109,7 @@ The job calls `event.process!` which:
 
 - Returns early if the event is log-only (no service set)
 - Calls `perform_ct_processing` (dispatches to `process_#{ct_service}_event`)
-- Calls `perform_host_processing` (empty by default — override in host app via class_eval)
+- Calls `perform_host_processing` (empty by default — override it by adding `app/models/concerns/catalyst/customisation/webhook_event.rb` in the host app)
 - Updates status to `processed` on success (with `error_message` set from `processing_note` when provided) or `failed` with the raised error message on failure
 
 #### Methods to Override
@@ -258,7 +258,7 @@ When `process!` is called (via `ProcessWebhookEventJob`):
 
 1. Returns early if the event is log-only (neither `ct_service` nor `host_service` set)
 2. **perform_ct_processing** — if `ct_service` is set, calls `process_#{ct_service}_event` (e.g. `process_postmark_event`)
-3. **perform_host_processing** — empty by default; host apps override via class_eval to add app-specific processing
+3. **perform_host_processing** — empty by default; host apps override it by adding `app/models/concerns/catalyst/customisation/webhook_event.rb` to add app-specific processing
 4. Updates status to `processed` on success or `failed` on error
 
 ### Log-only Events

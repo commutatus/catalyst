@@ -52,6 +52,14 @@ module Catalyst
           end
 
           row do
+            section "Dynamic widgets", dynamic_fields: lambda { |_scope, _assoc_record|
+              metric_card "Dynamic total" do |records|
+                records.count
+              end
+            }
+          end
+
+          row do
             section "", col_size: 8 do
               chart "Signups per month", chart_type: :area, date_format: "%b %Y", chart_attrs: {height: "300px"} do |scope|
                 scope.where(created_at: 1.year.ago..).group_by_month(:created_at).count

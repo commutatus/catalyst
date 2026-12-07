@@ -16,10 +16,6 @@ module Auth
         true
       end
 
-      def remember_me?
-        true
-      end
-
       protected
 
       def password_match?
