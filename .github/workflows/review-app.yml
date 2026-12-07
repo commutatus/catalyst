@@ -9,6 +9,7 @@ name: Review app
 # Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, CATALYST_AI_OPENROUTER_API_KEY and variables FLY_ORG and NEON_PROJECT_ID.
 # Reviewers are the users in feature-app/db/seeds/review.rb; they sign in with an emailed OTP.
 # PRs from forks and from Dependabot get no Actions secrets, so they are skipped.
+# When a push changes mobile/, the mobile workflow uploads app builds that open the review app.
 
 on:
   workflow_call:
@@ -37,9 +38,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read
       pull-requests: read
     outputs:
       open: ${{ steps.state.outputs.open }}
+      mobile_changed: ${{ steps.mobile.outputs.changed }}
     steps:
       - name: Check the PR is still open
         id: state
@@ -50,6 +53,22 @@ jobs:
           state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .state)
           echo "PR #$PR_NUMBER is $state"
           echo "open=$([ "$state" = open ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      # Only the latest push counts on synchronize, so pushes that don't touch mobile/ don't upload new builds.
+      - name: Check for mobile app changes
+        id: mobile
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          EVENT_ACTION: ${{ github.event.action }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT_ACTION" != synchronize ] ||
+            ! files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE_SHA...$HEAD_SHA" --jq '.files[].filename'); then
+            files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename')
+          fi
+          echo "changed=$(grep -q '^mobile/' <<< "$files" && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
   deploy:
     needs: pr-state
@@ -178,6 +197,17 @@ jobs:
             } else {
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
+
+  mobile:
+    needs: [pr-state, deploy]
+    if: needs.pr-state.outputs.mobile_changed == 'true'
+    uses: ./.github/workflows/catalyst-mobile.yml
+    secrets: inherit
+    permissions:
+      contents: read
+    with:
+      base_url: https://pr-${{ github.event.pull_request.number }}.catalyst.platforms.commutatus.com
+      changelog: "This build is for PR #${{ github.event.pull_request.number }}."
 
   teardown:
     if: >-

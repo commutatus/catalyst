@@ -121,17 +121,46 @@ RSpec.describe Catalyst::MobileSync do
       expect(File).not_to exist(File.join(app_dir, ".github/workflows/catalyst-mobile.yml"))
     end
 
-    it "writes the manual GitHub deployment workflow at the app root by default" do
+    it "derives the staging apps from the store apps, adding .staging to both ids" do
+      generator.sync!
+
+      expect(generated("fastlane/Fastfile")).to include(
+        'STAGING_APP_NAME = "Acme Ops Staging"',
+        'STAGING_IOS_BUNDLE_ID = "com.acme.ops.staging"',
+        'STAGING_ANDROID_APPLICATION_ID = "com.acme.ops.admin.staging"',
+        "STAGING_BASE_URL = nil"
+      )
+    end
+
+    it "uses the staging settings for the staging apps" do
+      write_settings(settings.merge("staging" => {"base_url" => "https://staging.acme.example/", "app_name" => "Acme QA"}))
+      generator.sync!
+
+      expect(generated("fastlane/Fastfile")).to include('STAGING_APP_NAME = "Acme QA"', 'STAGING_BASE_URL = "https://staging.acme.example"')
+    end
+
+    it "writes the GitHub deployment workflow at the app root by default" do
       generator.sync!
 
       workflow = app_generated(".github/workflows/catalyst-mobile.yml")
       expect(workflow).to include(
         "name: Mobile deployment",
         "workflow_dispatch:",
+        "workflow_call:",
         'working-directory: "mobile"',
-        "bundle exec fastlane ios ${{ inputs.action }}",
-        "bundle exec fastlane android ${{ inputs.action }}"
+        'bundle exec fastlane ios "$LANE"',
+        'bundle exec fastlane android "$LANE"',
+        "MOBILE_ENV: ${{ inputs.environment || (github.ref_name == 'staging' && 'staging') || 'production' }}",
+        "CHANGELOG: ${{ inputs.changelog || 'Improvements and bug fixes.' }}"
       )
+    end
+
+    it "uploads beta builds when the generated apps change on main or staging" do
+      write_settings(settings.merge("output_dir" => "./apps/mobile/"))
+      generator.sync!
+
+      workflow = YAML.safe_load(app_generated(".github/workflows/catalyst-mobile.yml"))
+      expect(workflow.dig(true, "push")).to eq("branches" => %w[main staging], "paths" => ["apps/mobile/**"])
     end
 
     it "removes the generated GitHub workflow when the setting is turned off" do
@@ -228,6 +257,18 @@ RSpec.describe Catalyst::MobileSync do
       expect { generator.sync! }.to raise_error(described_class::SettingsError, /unknown setting: backgroud_color/)
     end
 
+    it "rejects a staging server URL with a path" do
+      write_settings(settings.merge("staging" => {"base_url" => "https://staging.acme.example/admin"}))
+
+      expect { generator.sync! }.to raise_error(described_class::SettingsError, /`staging\.base_url` is "https:\/\/staging\.acme\.example\/admin"\. It must be an http\(s\) URL/)
+    end
+
+    it "rejects a staging setting it does not know" do
+      write_settings(settings.merge("staging" => {"bundle_id" => "com.acme.qa"}))
+
+      expect { generator.sync! }.to raise_error(described_class::SettingsError, /unknown staging setting: bundle_id/)
+    end
+
     it "rejects a non-boolean github_actions setting" do
       write_settings(settings.merge("github_actions" => "yes"))
 
@@ -279,11 +320,11 @@ RSpec.describe Catalyst::MobileSync do
     expect(described_class.generator).to be_synced
   end
 
-  it "keeps this repository's mobile deployment workflow identical to the template" do
-    template = File.read(File.join(described_class::TEMPLATE_DIR, ".github/workflows/catalyst-mobile.yml.erb"))
-    context = described_class::TemplateContext.new(Struct.new(:output_dir).new("mobile"), nil)
+  it "deploys this repository's apps from review apps and by hand, never on push" do
+    workflow = YAML.safe_load_file(Rails.root.join("../.github/workflows/catalyst-mobile.yml"))
 
-    expect(File.read(Rails.root.join("../.github/workflows/catalyst-mobile.yml")))
-      .to eq(ERB.new(template, trim_mode: "-").result(context.template_binding))
+    expect(workflow[true].keys).to contain_exactly("workflow_call", "workflow_dispatch")
+    expect(workflow.dig("env", "MOBILE_ENV")).to eq("production")
+    expect(workflow["jobs"].keys).to contain_exactly("ios", "android")
   end
 end

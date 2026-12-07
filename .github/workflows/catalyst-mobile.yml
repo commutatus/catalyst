@@ -1,6 +1,16 @@
 name: Mobile deployment
 
+# Unlike the host app workflow in mobile-template/, review apps are this repo's only servers, so it has no push trigger.
+
 on:
+  workflow_call:
+    inputs:
+      base_url:
+        type: string
+        required: true
+      changelog:
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       action:
@@ -31,7 +41,7 @@ on:
         type: string
         required: false
       android_release_status:
-        description: Use draft until the Play Console app has had its first release
+        description: Use draft for an app's first Android release, until it has been rolled out to internal testing once
         type: choice
         default: completed
         options:
@@ -41,13 +51,20 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: catalyst-mobile
-  cancel-in-progress: false
+env:
+  LANE: ${{ inputs.action || 'beta' }}
+  MOBILE_ENV: production
+  APP_VERSION: ${{ inputs.version }}
+  APP_BASE_URL: ${{ inputs.base_url }}
+  CHANGELOG: ${{ inputs.changelog || 'Improvements and bug fixes.' }}
 
 jobs:
   ios:
     if: ${{ inputs.platform != 'android' }}
+    # Shared by every run: the next build number is read from TestFlight, so concurrent uploads would collide.
+    concurrency:
+      group: catalyst-mobile-ios
+      cancel-in-progress: false
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -69,13 +86,14 @@ jobs:
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           FASTLANE_IOS_MATCH_PASSWORD: ${{ secrets.FASTLANE_IOS_MATCH_PASSWORD }}
           GITHUB_TOKEN: ${{ github.token }}
-          APP_VERSION: ${{ inputs.version }}
-          APP_BASE_URL: ${{ inputs.base_url }}
-          CHANGELOG: ${{ inputs.changelog }}
-        run: bundle exec fastlane ios ${{ inputs.action }}
+        run: bundle exec fastlane ios "$LANE"
 
   android:
     if: ${{ inputs.platform != 'ios' }}
+    # Shared by every run: the next version code is read from Google Play, so concurrent uploads would collide.
+    concurrency:
+      group: catalyst-mobile-android
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -103,11 +121,8 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           PLAY_RELEASE_STATUS: ${{ inputs.android_release_status }}
-          APP_VERSION: ${{ inputs.version }}
-          APP_BASE_URL: ${{ inputs.base_url }}
-          CHANGELOG: ${{ inputs.changelog }}
         run: |
-          if [ "${{ inputs.action }}" = "beta" ]; then
+          if [ "$LANE" = "beta" ]; then
             printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/upload.keystore
           fi
-          bundle exec fastlane android ${{ inputs.action }}
+          bundle exec fastlane android "$LANE"

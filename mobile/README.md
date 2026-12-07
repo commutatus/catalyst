@@ -117,8 +117,9 @@ Optional:
 | --- | --- | --- |
 | `APP_VERSION` | `version` in `config/catalyst_mobile.yml` | App version, such as `1.2.0`. `ios promote` submits the latest build of this version |
 | `APP_BASE_URL` | `base_url` in `config/catalyst_mobile.yml` | Server the app opens (`https://host`, no path). Build lanes only |
+| `MOBILE_ENV` | `production` | `staging` builds the separate staging apps (`com.commutatus.catalyst.staging`, `com.commutatus.catalyst.staging`), named "Catalyst Staging". `promote` refuses it |
 | `CHANGELOG` | none | "What's new" text: TestFlight notes, App Store release notes, Play internal release notes. Not used by `android promote` |
-| `PLAY_RELEASE_STATUS` | `completed` | `completed` releases right away. `draft` only uploads, you roll it out in Play Console. Play requires `draft` until the app's first release is reviewed |
+| `PLAY_RELEASE_STATUS` | `completed` | `completed` sends the build to internal testers right away. `draft` only uploads it, for you to roll out in Play Console. Needed for the [first Android release](#first-android-release) |
 | `ANDROID_KEY_ALIAS` | `upload` | Name of the key inside the keystore. Only if it was created with another alias |
 | `ANDROID_KEY_PASSWORD` | `ANDROID_KEYSTORE_PASSWORD` | The key's own password. Only if it differs from the keystore password |
 
@@ -129,7 +130,10 @@ Set by GitHub Actions: `CI` (Fastlane creates a temporary keychain for the signi
 ### With GitHub Actions
 
 The workflow is `.github/workflows/catalyst-mobile.yml` in the Rails app's root. Set `github_actions: false` in
-`config/catalyst_mobile.yml` and sync again to remove it. It only runs when started, one run at a time.
+`config/catalyst_mobile.yml` and sync again to remove it. A push that changes this folder uploads beta builds,
+with the release notes "Improvements and bug fixes.": to the store apps from `main`, to the staging apps from
+`staging`. Promoting to production is always started by hand.
+iOS and Android run as separate jobs, one run at a time each.
 
 1. Add the secrets in **Settings → Secrets and variables → Actions**: all required variables above, plus
    `ANDROID_KEY_PASSWORD` if needed. `ANDROID_KEY_ALIAS` goes under **Variables**.
@@ -138,6 +142,7 @@ The workflow is `.github/workflows/catalyst-mobile.yml` in the Rails app's root.
 | Field | Becomes |
 | --- | --- |
 | `action` (`beta`, `promote`) | The lane |
+| `environment` (`production`, `staging`) | `MOBILE_ENV` |
 | `platform` (`both`, `ios`, `android`) | Which jobs run |
 | `version` | `APP_VERSION` |
 | `base_url` | `APP_BASE_URL` |
@@ -191,7 +196,39 @@ APP_VERSION=1.2.0 CHANGELOG="Bug fixes" bundle exec fastlane ios beta
 
 3. In Google Cloud, enable the Google Play Android Developer API and create a service account with a JSON key. Invite
    it in Play Console → Users and permissions, with permission to release apps.
-4. Use `PLAY_RELEASE_STATUS=draft` until the first release is reviewed.
+4. Make the [first Android release](#first-android-release) by hand.
+
+### First Android release
+
+Until an app has been rolled out to testers once, Google Play only accepts **draft** releases for it: uploads that
+testers can't see yet. Automatic builds always ask for a completed release, so they fail with "Only releases with
+status draft may be created on draft app" (nothing is uploaded, and iOS is unaffected). The first release is therefore
+a manual step, once per app (the store app and the staging app):
+
+1. Upload a draft, either from **Actions → Mobile deployment → Run workflow** (`action: beta`, `platform: android`,
+   `android_release_status: draft`), or from this folder:
+
+   ```bash
+   PLAY_RELEASE_STATUS=draft bundle exec fastlane android beta
+   ```
+
+   Pick `environment: staging` in the workflow, or add `MOBILE_ENV=staging` to the command, for the staging app.
+2. In Play Console → **Testing → Internal testing**, add your testers and roll out the draft. This only makes the build
+   available to those testers, not on the Play Store. Google may check an app's very first rollout, which can take
+   from a few hours to a few days.
+3. Once the app's status (under its name in Play Console) says **Internal testing**, you're done. From then on, leave
+   `android_release_status` at `completed`: pushes to `main` and `staging` and every other upload reach testers
+   right away, with nothing to roll out.
+
+If you already rolled out the bundle you uploaded by hand in the one-time setup, the app is past this step.
+
+### One-time staging setup
+
+The staging apps are separate store apps, so repeat both setups for them with `MOBILE_ENV=staging`: create
+`com.commutatus.catalyst.staging` in App Store Connect and run `MOBILE_ENV=staging bundle exec fastlane ios setup_signing`,
+then create `com.commutatus.catalyst.staging` in Play Console, upload the `.aab` from
+`MOBILE_ENV=staging bundle exec fastlane android build` by hand and make its [first Android release](#first-android-release).
+The keystore, secrets and service account are shared.
 
 The generated `Info.plist` tells Apple the app uses no non-exempt encryption. Change it if your own code does.
 

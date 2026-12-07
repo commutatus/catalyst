@@ -38,9 +38,17 @@ android:
 version: 1.0.0
 build_number: 1
 
+# A separate staging app for testers, with `.staging` added to both ids (com.example.app.staging).
+# Pushes to the staging branch upload beta builds of it; pushes to main upload beta builds of the store app.
+# staging:
+#   # The server the staging app loads. Defaults to the production server.
+#   base_url: https://staging.example.com
+#   # The name under its icon. Defaults to the app name followed by " Staging".
+#   app_name: My App Staging
+
 # Where the apps are generated, relative to the app's root.
 # output_dir: mobile
 
-# Generate .github/workflows/catalyst-mobile.yml for manual TestFlight and Play Store deploys.
+# Generate .github/workflows/catalyst-mobile.yml for TestFlight and Play Store deploys.
 # Set it to false and sync again to remove the generated workflow.
 github_actions: true

@@ -13,14 +13,17 @@ module Catalyst
       DEFAULT_MOUNT_PATH = "/catalyst"
       # The Android emulator reaches the host machine at 10.0.2.2, not localhost.
       DEFAULT_BASE_URLS = {"ios" => "http://localhost:3000", "android" => "http://10.0.2.2:3000"}.freeze
-      KNOWN_KEYS = %w[app_name ios android base_url mount_path logo background_color version build_number output_dir github_actions].freeze
+      KNOWN_KEYS = %w[app_name ios android base_url mount_path logo background_color version build_number output_dir github_actions staging].freeze
+      STAGING_KEYS = %w[app_name base_url].freeze
+      STAGING_ID_SUFFIX = ".staging"
       BUNDLE_ID = /\A[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+\z/
       APPLICATION_ID = /\A[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+\z/
       # Play Store version codes stop at 2,100,000,000.
       MAX_BUILD_NUMBER = 2_100_000_000
 
       attr_reader :app_name, :ios_bundle_id, :android_application_id, :ios_base_url, :android_base_url,
-        :mount_path, :logo, :background_color, :version, :build_number, :output_dir, :github_actions
+        :mount_path, :logo, :background_color, :version, :build_number, :output_dir, :github_actions,
+        :staging_app_name, :staging_base_url
 
       def self.load(path, default_mount_path: nil)
         data = YAML.safe_load_file(path) || {}
@@ -38,6 +41,10 @@ module Catalyst
 
         ios = platform(data, "ios")
         android = platform(data, "android")
+        staging = platform(data, "staging")
+        unknown_staging = staging.keys - STAGING_KEYS
+        raise SettingsError, "unknown staging setting#{"s" if unknown_staging.many?}: #{unknown_staging.join(", ")}" if unknown_staging.any?
+
         @app_name = data["app_name"].to_s.strip
         @ios_bundle_id = ios["bundle_id"].to_s
         @android_application_id = android["application_id"].to_s
@@ -50,7 +57,17 @@ module Catalyst
         @build_number = (data["build_number"].presence || 1).to_s
         @output_dir = (data["output_dir"].presence || DEFAULT_OUTPUT_DIR).to_s
         @github_actions = data.fetch("github_actions") { !@output_dir.split("/").include?("..") }
+        @staging_app_name = (staging["app_name"].presence || "#{@app_name} Staging").to_s.strip
+        @staging_base_url = staging["base_url"].presence&.to_s&.chomp("/")
         validate!
+      end
+
+      def staging_ios_bundle_id
+        ios_bundle_id + STAGING_ID_SUFFIX
+      end
+
+      def staging_android_application_id
+        android_application_id + STAGING_ID_SUFFIX
       end
 
       def background_rgb
@@ -60,7 +77,8 @@ module Catalyst
       def to_h
         {
           app_name:, ios_bundle_id:, android_application_id:, ios_base_url:, android_base_url:,
-          mount_path:, logo:, background_color:, version:, build_number:, output_dir:, github_actions:
+          mount_path:, logo:, background_color:, version:, build_number:, output_dir:, github_actions:,
+          staging_app_name:, staging_base_url:
         }
       end
 
@@ -86,6 +104,8 @@ module Catalyst
         {"ios.base_url" => ios_base_url, "android.base_url" => android_base_url}.each do |key, url|
           check(http_url?(url), key, url, "an http(s) URL with no path, such as https://admin.example.com")
         end
+        check(staging_app_name.present? && !staging_app_name.match?(/[\r\n]/), "staging.app_name", staging_app_name, "the name shown under the staging app's icon, on one line")
+        check(staging_base_url.nil? || http_url?(staging_base_url), "staging.base_url", staging_base_url, "an http(s) URL with no path, such as https://staging.example.com")
         check(mount_path.match?(%r{\A(/[A-Za-z0-9_.~-]+)+\z}), "mount_path", mount_path, "the path Catalyst::Engine is mounted at, such as /catalyst")
         check(background_color.match?(/\A#\h{6}\z/), "background_color", background_color, "a six-digit hex colour such as \"#1A1D1F\" (in quotes)")
         check(version.match?(/\A\d+(\.\d+){0,2}\z/), "version", version, "up to three numbers separated by dots, such as 1.2.0")

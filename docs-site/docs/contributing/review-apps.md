@@ -45,6 +45,10 @@ PR opened / reopened / pushed to / marked ready for review
        ├─ Set the Tigris bucket's CORS rules     (so browsers can direct-upload to it)
        ├─ Allocate a private Flycast address     (so the router can reach the app)
        └─ Post or update the "Review app:" comment on the PR
+  └─ mobile job                                  (only when the push changes mobile/)
+       └─ .github/workflows/catalyst-mobile.yml: ios beta and android beta
+            with APP_BASE_URL https://pr-<number>.catalyst.platforms.commutatus.com
+            and CHANGELOG "This build is for PR #<number>."
 
 PR closed or merged
   └─ teardown job
@@ -53,6 +57,21 @@ PR closed or merged
 ```
 
 Every step in the deploy job is safe to repeat, so a push to an existing PR simply redeploys the same app against the same database. Pushes that arrive while a deploy is running cancel it, so only the latest commit is deployed.
+
+### Mobile builds
+
+When a push to the PR changes `mobile/` (for a newly opened or ready PR, when any of its commits do), the mobile job
+uploads a TestFlight build and a Play internal testing build of the app (`com.commutatus.catalyst`) that open the review app.
+Their release notes say which PR they are for. They use the store secrets listed in the
+[mobile app docs](../features/mobile-app.md#environment-variables), and stop working once the PR closes and its review
+app is torn down.
+
+This repository's `.github/workflows/catalyst-mobile.yml` is written by hand, not generated from
+`mobile-template/.github/workflows/catalyst-mobile.yml.erb`: it has no push trigger,
+and it always deploys the production app, so its manual run (**Actions → Mobile deployment → Run workflow**) has no
+`environment` field. Uploads wait for each other, as each build number is the latest one in the store plus one. The
+app's [first Android release](../features/mobile-app.md#first-android-release) is a manual run with `action: beta`,
+`platform: android` and `android_release_status: draft`.
 
 ### When a PR does *not* get a review app
 

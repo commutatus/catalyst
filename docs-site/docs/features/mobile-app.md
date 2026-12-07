@@ -58,8 +58,10 @@ Edit the settings, run `rails catalyst:mobile:sync` again and commit `config/cat
 | `background_color`       | `"#1A1D1F"`                                               | A six-digit hex colour (in quotes) shown behind the logo.                                                                                                     |
 | `version`                | `1.0.0`                                                   | The version users see (`CFBundleShortVersionString`, `versionName`).                                                                                          |
 | `build_number`           | `1`                                                       | The number the stores order uploads by (`CFBundleVersion`, `versionCode`). Only for local builds: the deploy lanes take the store's latest plus 1.            |
+| `staging.base_url`       | The production server                                     | The server the [staging apps](#staging-apps) load.                                                                                                            |
+| `staging.app_name`       | `app_name` followed by " Staging"                         | The name under the staging apps' icon.                                                                                                                        |
 | `output_dir`             | `mobile`                                                  | Where the apps are generated, relative to the app's root.                                                                                                     |
-| `github_actions`         | `true`                                                    | Generate `.github/workflows/catalyst-mobile.yml` for manual TestFlight and Play Store deploys. The output directory must be inside the app root when enabled. |
+| `github_actions`         | `true`                                                    | Generate `.github/workflows/catalyst-mobile.yml` for TestFlight and Play Store deploys. The output directory must be inside the app root when enabled. |
 
 A setting the generator doesn't know, or a value in the wrong format, stops the sync with a message naming the setting.
 
@@ -139,7 +141,7 @@ With no `base_url` set, the apps load your development server on port 3000. Plai
 
 ## Store deployment
 
-The generated `mobile/` folder includes Fastlane (`mobile/fastlane/Fastfile`). Syncing also writes a manual GitHub Actions workflow, `.github/workflows/catalyst-mobile.yml` (`github_actions: false` removes it). It only runs when started, so adding it never publishes anything.
+The generated `mobile/` folder includes Fastlane (`mobile/fastlane/Fastfile`). Syncing also writes a GitHub Actions workflow, `.github/workflows/catalyst-mobile.yml` (`github_actions: false` removes it). A push that changes `mobile/` runs `ios beta` and `android beta` as separate jobs, with the release notes "Improvements and bug fixes.": for the store apps from `main`, for the [staging apps](#staging-apps) from `staging`. Promoting to production is always started by hand.
 
 | Lane                | What it does                                                                                                                                 |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -183,8 +185,9 @@ Optional:
 | ---------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `APP_VERSION`          | `version` setting     | App version, such as `1.2.0`. `ios promote` submits the latest build of it.                                                    |
 | `APP_BASE_URL`         | `base_url` setting    | Server the app opens (`https://host`, no path). Build lanes only.                                                              |
+| `MOBILE_ENV`           | `production`          | `staging` builds the [staging apps](#staging-apps). `promote` refuses it.                                                      |
 | `CHANGELOG`            | none                  | "What's new" text for TestFlight, App Store review and Play internal testing. Not used by `android promote`.                   |
-| `PLAY_RELEASE_STATUS`  | `completed`           | `draft` uploads without releasing, for a roll-out in Play Console. Play requires it until the app's first release is reviewed. |
+| `PLAY_RELEASE_STATUS`  | `completed`           | `completed` sends the build to internal testers right away. `draft` only uploads it, for you to roll out in Play Console. Needed for the [first Android release](#first-android-release). |
 | `ANDROID_KEY_ALIAS`    | `upload`              | Key name inside the keystore, if created with another alias.                                                                   |
 | `ANDROID_KEY_PASSWORD` | the keystore password | The key's own password, if different.                                                                                          |
 
@@ -197,11 +200,43 @@ Add the required variables (and `ANDROID_KEY_PASSWORD` if needed) as repository 
 | Field                                 | Becomes                                          |
 | ------------------------------------- | ------------------------------------------------ |
 | `action` (`beta`, `promote`)          | The lane.                                        |
+| `environment` (`production`, `staging`) | `MOBILE_ENV`. Pushes use `production` from `main` and `staging` from `staging`. |
 | `platform` (`both`, `ios`, `android`) | Which jobs run: iOS on macOS, Android on Ubuntu. |
 | `version`, `base_url`, `changelog`    | `APP_VERSION`, `APP_BASE_URL`, `CHANGELOG`.      |
 | `android_release_status`              | `PLAY_RELEASE_STATUS`.                           |
 
-The one-time lanes can't run in the workflow.
+Left empty, `changelog` becomes "Improvements and bug fixes.". The one-time lanes can't run in the workflow.
+
+Other workflows can call it with `uses: ./.github/workflows/catalyst-mobile.yml` and `secrets: inherit` to upload beta builds, passing optional `environment` (default `staging`), `base_url` and `changelog` inputs.
+
+### Staging apps
+
+Every app also has a staging twin for testers: the same app with `.staging` added to both ids (`com.acme.ops.staging`), named "Acme Ops Staging", loading `staging.base_url`. It installs next to the store app. Pushes to the `staging` branch and review app builds go to it, and `promote` refuses it, so a test build can never ship to production.
+
+```yaml title="config/catalyst_mobile.yml"
+staging:
+  base_url: https://staging.admin.acme.com
+```
+
+The stores treat it as a separate app, so it needs the same one-time setup with `MOBILE_ENV=staging`: create it in App Store Connect and run `ios setup_signing`, then create it in Play Console and upload the first `.aab` from `android build` by hand. The keystore, secrets and service account are shared with the store app. Like any new Android app, it needs its [first Android release](#first-android-release) made by hand before the automatic builds from `staging` work.
+
+### First Android release
+
+Until an app has been rolled out to testers once, Google Play only accepts **draft** releases for it, which testers can't see yet. The automatic builds from `main` and `staging` always ask for a completed release, so on a new app their Android job fails with "Only releases with status draft may be created on draft app". Nothing is uploaded, and the iOS job is unaffected.
+
+So each Android app's first release, for the store app and for the staging app, is made by hand, once:
+
+1. **Upload a draft.** Run the workflow by hand with `action: beta`, `platform: android` and `android_release_status: draft` (plus `environment: staging` for the staging app), or from `mobile/`:
+
+   ```bash
+   PLAY_RELEASE_STATUS=draft bundle exec fastlane android beta              # store app
+   MOBILE_ENV=staging PLAY_RELEASE_STATUS=draft bundle exec fastlane android beta   # staging app
+   ```
+
+2. **Roll it out to internal testing.** In Play Console → **Testing → Internal testing**, add your testers and roll out the draft. It goes to those testers only, not to the Play Store. Google may check an app's very first rollout, which can take from a few hours to a few days.
+3. **Switch to automatic builds.** Once the app's status under its name in Play Console reads **Internal testing**, leave `android_release_status` at `completed`. Every upload from then on, including the automatic ones, reaches testers right away.
+
+If you rolled out the bundle you uploaded by hand in Play Console during the one-time setup, the app is already past this step.
 
 ### CLI
 
