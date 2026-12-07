@@ -1,7 +1,7 @@
 import { csrfToken } from "catalyst/utils/dom";
 
-// Same-origin request with the headers $.ajax sent: the CSRF token, and
-// X-Requested-With so request.xhr? stays true on the Rails side.
+// The CSRF token, and X-Requested-With so request.xhr? stays true on the
+// Rails side.
 function headers(accept) {
   return {
     Accept: accept,

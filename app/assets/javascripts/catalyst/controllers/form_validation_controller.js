@@ -250,8 +250,7 @@ export default class extends Controller {
       delete form.dataset.lexxySubmitDeferred;
     }
     // Drawer forms are sent with fetch by a submit listener, so give them a
-    // cancelable submit event. Other forms submit natively; form.submit()
-    // fires no submit event, so Turbo stays out of it as before.
+    // cancelable submit event; form.submit() fires none.
     if (form.matches("[data-is-drawer-form='true']")) {
       const submitEvent = new Event("submit", {
         bubbles: true,
