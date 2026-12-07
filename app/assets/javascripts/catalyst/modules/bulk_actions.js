@@ -92,7 +92,6 @@ document.addEventListener("turbo:load", () => {
 });
 
 delegate("click", CHECKBOX, (event, checkbox) => {
-  // Shift-click checks or unchecks every box between this one and the last.
   if (
     event.shiftKey &&
     lastCheckedCheckbox &&
