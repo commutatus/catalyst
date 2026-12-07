@@ -1,7 +1,7 @@
 ---
 title: "Configuration"
 sidebar_label: ⚙️ Configuration
-description: "Every Catalyst.configure option \u2014 layout, models, auth, email, MCP, CSS and pagination."
+description: "Every Catalyst.configure option \u2014 layout, models, auth, email, MCP, Hotwire Native, CSS and pagination."
 sidebar_position: 1
 doc_type: reference
 ---
@@ -42,6 +42,8 @@ end
 | `enable_email_logging`                | `Boolean`               | `false`                                         | Logs every `Catalyst.send_email` delivery to the `ct_email_logs` table.                                                                                   |
 | `enable_webhook_processing`           | `Boolean`               | `false`                                         | Logs incoming webhooks to `ct_webhook_events` and processes them asynchronously.                                                                         |
 | `email_template_settings`             | `Hash`                  | `{ show_copyright: true, footer_content: nil }` | Default email template options (copyright footer, custom footer content).                                                                                |
+| `hotwire_native_enabled`              | `Boolean`               | `false`                                         | Mounts the Hotwire Native path-configuration and More-page routes used by the mobile apps.                                                                |
+| `hotwire_native_icons`                | `Hash`                  | `{}`                                            | Maps Font Awesome sidebar icon names to platform-native SF Symbols and Material Symbols names for mobile tabs.                                             |
 | `mcp_enabled`                         | `Boolean`               | `false`                                         | Mounts the built-in MCP server endpoint at `<mount_path>/mcp`.                                                                                           |
 | `mcp_oauth_enabled`                   | `Boolean`               | `false`                                         | Lets MCP clients such as Claude sign in through OAuth instead of a PAT. Needs `mcp_enabled`.                                                             |
 | `mcp_oauth_client_metadata_documents` | `Boolean`               | `true`                                          | Lets OAuth clients identify themselves with a Client ID Metadata Document instead of registering.                                                        |
@@ -255,6 +257,35 @@ When `true`, Catalyst injects Google Tag Manager snippets into the layout head a
 config.enable_tracking = true
 ```
 
+## Hotwire Native mobile apps
+
+Catalyst can back generated iOS and Android [Hotwire Native](../features/mobile-app.md) shells. These two settings control the server-side mobile configuration; the apps' name, ids, server URL, logo and output directory live separately in `config/catalyst_mobile.yml` and are applied by `rails catalyst:mobile:sync`.
+
+### `hotwire_native_enabled`
+
+When `true`, Catalyst draws the routes the mobile apps need:
+
+- `GET <mount_path>/hotwire_native/ios` and `GET <mount_path>/hotwire_native/android` — the signed-in user's tab configuration and the rules that decide which pages open as native modals.
+- `GET <mount_path>/hotwire_native/menu` — the mobile **More** page, which lists the full sidebar and logout action.
+
+Defaults to `false`; enable it before using the generated mobile apps.
+
+```ruby
+config.hotwire_native_enabled = true
+```
+
+### `hotwire_native_icons`
+
+Native tab bars cannot render Font Awesome icons, so Catalyst translates sidebar icon names to SF Symbols on iOS and Material Symbols on Android. Common icons are mapped by default; use this setting to add or override mappings. Keys are Font Awesome icon names without the `fa-` prefix.
+
+```ruby
+config.hotwire_native_icons = {
+  'rocket' => { ios: 'paperplane', android: 'rocket_launch' }
+}
+```
+
+Unmapped icons use a generic grid icon. On Android, a custom Material Symbols name also needs a matching `ic_symbol_<name>.xml` drawable in the generated app. See [Tab icons](../features/mobile-app.md#tab-icons).
+
 ## MCP Server
 
 Catalyst ships with a built-in [Model Context Protocol](https://modelcontextprotocol.io) server that exposes your admin-registered models to AI clients. See [McpServer](../features/mcp-server.md) for the full setup guide.
@@ -358,5 +389,6 @@ To suppress Hatchbox deployment Slack notifications, set `DEPLOYMENT_ALERTS` to 
 
 - [CSS bundler](./css-bundler.md)
 - [Translations](./translations.md)
+- [Mobile App (Hotwire Native)](../features/mobile-app.md)
 - [MCP server](../features/mcp-server.md)
 - [Installation](../getting-started/installation.md)

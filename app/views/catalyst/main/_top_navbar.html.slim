@@ -74,8 +74,10 @@
                 | #{I18n.t(new_action.display_name, default: new_action.display_name)}
           - mobile_index_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :collection && !act.import? }
           - mobile_index_actions.each do |custom_action|
-            li
-              = custom_action_items(custom_action, 'index')
+            - action_item = custom_action_items(custom_action, 'index')
+            - if action_item.present?
+              li
+                = action_item
     
     - elsif @current_action.name == 'show'
       .custom-action-list

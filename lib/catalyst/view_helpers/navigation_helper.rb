@@ -14,7 +14,37 @@ module Catalyst
         end
       end
 
+      # The sidebar as data, for pages that lay it out themselves: the same entries, names, icons and
+      # permission checks as `navigation_links`. Groups carry their links in `children` and have no path.
+      def navigation_entries
+        return Catalyst.config.sidebar.filter_map { |item| custom_navigation_entry(item) } if Catalyst.config.sidebar.present?
+
+        Catalyst.config.catalyst_models.filter_map do |model|
+          next unless model.visible_on_sidebar && Catalyst::Authorization.allowed?(model.name, model.ar_model, :index)
+
+          {
+            title: translate_name(model.formatted_name.pluralize),
+            icon: extract_icon_class(model.icon_name),
+            path: "#{Catalyst::Engine.mount_path}/#{model.route_key}",
+            children: []
+          }
+        end
+      end
+
       private
+
+      def custom_navigation_entry(item, group: true)
+        @policy_model = nil
+        return unless should_display_item?(item)
+
+        # Named before the children are visited: a group without a name takes it from `@policy_model`.
+        entry = {title: translate_name(item[:display_name]), icon: extract_icon_class(item[:icon_name])}
+        if group && item[:children].present?
+          entry.merge(children: item[:children].filter_map { |child| custom_navigation_entry(child, group: false) })
+        else
+          entry.merge(path: get_route(item[:path], item[:query]), children: [])
+        end
+      end
 
       def default_navigation_links(navigation_type)
         Catalyst.config.catalyst_models.map do |model|

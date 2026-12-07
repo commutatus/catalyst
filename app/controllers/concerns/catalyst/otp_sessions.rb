@@ -24,7 +24,7 @@ module Catalyst
       result = Catalyst::Auth::AuthenticateOtp.call(identifier: identifier_value, otp: params[:otp])
       if result[:success]
         user = result[:user]
-        sign_in(user)
+        sign_in_and_remember_for_native_app(user)
         flash[:success] = "Logged in successfully"
         update_last_active_at(user)
         after_successful_sign_in(user)
@@ -39,7 +39,7 @@ module Catalyst
       result = Catalyst::Auth::AuthenticatePassword.call(identifier: identifier_value, password: params[:password])
       if result[:success]
         user = result[:user]
-        sign_in(user)
+        sign_in_and_remember_for_native_app(user)
         flash[:success] = "Logged in successfully"
         update_last_active_at(user)
         after_successful_sign_in(user)
@@ -79,6 +79,11 @@ module Catalyst
       return if user.last_active_at&.to_date == Date.today
 
       user.update(last_active_at: Time.current)
+    end
+
+    def sign_in_and_remember_for_native_app(user)
+      user.remember_me = true if hotwire_native_app? && user.respond_to?(:remember_me=)
+      sign_in(user)
     end
 
     def after_successful_sign_in(user)
