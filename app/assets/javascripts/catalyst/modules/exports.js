@@ -39,6 +39,13 @@ $(document).on("click", '[data-behaviour="export-submit"]', function (_e) {
     .find('[data-behaviour="export-selected-ids-input"]')
     .val(selectedIds.join(","));
 
+  const calendarDay = new URLSearchParams(window.location.search).get(
+    "calendar_day",
+  );
+  $modal
+    .find('[data-behaviour="export-calendar-day-input"]')
+    .val(calendarDay || "");
+
   const $form = $modal.find('[data-behaviour="export-form-submit"]');
   buildSortInputs($form);
 

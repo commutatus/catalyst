@@ -100,9 +100,14 @@ module Catalyst
           month = Catalyst::Models::CalendarMonth.new(params[:month])
 
           records = Catalyst::Models::Filter.filtered_data(filter_params, records, filter_definitions)
+          records = records_on_dates(records, month.visible_range)
+          # The toolbar sort decides which records the per-day cap shows, so it applies here like on the table.
+          sort_params = params[:sort]&.permit!&.to_h
+          records = Catalyst::Models::Sort.apply_sorts(ct_model: model, records:, sort_params:,
+            ar_object: ar_object || model.ar_model.new)
           # The title and colour can read associations (e.g. user_full_name), so load them for all records at once.
           # One record past the cap is fetched so the calendar can tell the list was cut short.
-          records = records_on_dates(records, month.visible_range).order(current_action.calendar_attr[:date_field])
+          records = records.order(current_action.calendar_attr[:date_field])
             .preload_associations_lazily.limit(Catalyst::UI::Calendar::Component::MAX_EVENTS + 1)
 
           OpenStruct.new(data: records, month:)

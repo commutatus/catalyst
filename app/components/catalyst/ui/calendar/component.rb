@@ -67,9 +67,9 @@ module Catalyst
             title: event.title, data: {turbo_frame: "_top"})
         end
 
-        def nav_button(icon:, label:, date:, variant: :ghost)
-          render Catalyst::UI::Button::Component.new(variant:, icon:, href: url_for_month(date), title: label,
-            aria: {label:}, data: {turbo_action: "advance", bs_toggle: "tooltip"})
+        def nav_button(label:, date:, icon: nil, text: nil, variant: :ghost, disabled: false)
+          render Catalyst::UI::Button::Component.new(variant:, icon:, label: text, href: url_for_month(date),
+            disabled:, title: label, aria: {label:}, data: {turbo_action: "advance", bs_toggle: "tooltip"})
         end
 
         def picker(label:, options:, value:, target:)

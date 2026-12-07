@@ -1,24 +1,65 @@
 .ct-calendar {
   display: flex;
   flex-direction: column;
+  flex: 1;
   gap: 16px;
+  padding: 0 24px 24px 0;
+  min-height: 0;
 
   &__header {
     align-items: center;
     display: flex;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    justify-content: space-between;
   }
 
   &__nav {
     align-items: center;
     display: flex;
-    gap: 4px;
-    margin-left: auto;
+    gap: 8px;
+  }
+
+  // Previous and next read as one segmented control.
+  &__step {
+    border: 1px solid $btn-group-border-clr;
+    border-radius: 6px;
+    display: inline-flex;
+    overflow: hidden;
+
+    > a {
+      align-items: center;
+      border-radius: 0;
+      display: inline-flex;
+      height: calc(var(--btn-input-sm-min-height) - 2px);
+      justify-content: center;
+      min-height: 0;
+      width: var(--btn-input-sm-min-height);
+
+      &:hover {
+        background: $grey-lightest-clr;
+      }
+    }
+
+    > a + a {
+      border-left: 1px solid $btn-group-border-clr;
+    }
+  }
+
+  &__nav > .btn-secondary {
+    height: var(--btn-input-sm-min-height);
+    padding: 0 14px;
+
+    &[aria-disabled="true"] {
+      opacity: 0.5;
+      pointer-events: none;
+    }
   }
 
   &__jump {
     display: flex;
     gap: 8px;
+    margin-left: auto;
 
     .ct-combobox button {
       min-height: var(--btn-input-sm-min-height);
@@ -35,16 +76,24 @@
     width: 110px;
   }
 
+  // The grid scrolls on its own, so a scrollbar never pushes the header out of line with the toolbar above.
   &__grid {
     border: 1px solid $grey-lighter-clr;
     border-radius: 8px;
-    overflow: hidden;
+    min-height: 320px;
+    overflow-y: auto;
   }
 
   &__weekdays,
   &__week {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  &__weekdays {
+    position: sticky;
+    top: 0;
+    z-index: 1;
   }
 
   &__weekday {
@@ -128,6 +177,8 @@
 
   &__agenda {
     display: none;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   &__agenda-day {

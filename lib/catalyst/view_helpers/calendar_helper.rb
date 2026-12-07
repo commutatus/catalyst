@@ -22,9 +22,12 @@ module Catalyst
       end
 
       # The table view of one day, keeping the filters, with the day left as a placeholder for "+N more" to fill.
+      # The displayed month rides along so "Back to calendar" returns to the grid the user left, even when the
+      # day cell belongs to a neighbouring month.
       def calendar_day_url
-        index_url_with("calendar_day" => Catalyst::UI::Calendar::Component::DAY_PLACEHOLDER) do |query|
-          query.except("view_type", "month", "page")
+        index_url_with("calendar_day" => Catalyst::UI::Calendar::Component::DAY_PLACEHOLDER,
+          "month" => displayed_calendar_month) do |query|
+          query.except("view_type", "page")
         end
       end
 
@@ -34,9 +37,18 @@ module Catalyst
       end
 
       def calendar_day_back_url(day)
-        index_url_with("view_type" => "calendar", "month" => Catalyst::Models::CalendarMonth.param(day)) do |query|
+        index_url_with("view_type" => "calendar",
+          "month" => params[:month].presence || Catalyst::Models::CalendarMonth.param(day)) do |query|
           query.except("calendar_day", "page")
         end
+      end
+
+      private
+
+      # The month the calendar grid showed: the month param on the calendar view, falling back to the current
+      # month.
+      def displayed_calendar_month
+        params[:month].presence || Catalyst::Models::CalendarMonth.param(Date.current)
       end
 
       private
