@@ -177,16 +177,20 @@ can connect without a PAT: the user adds the server URL, signs in to Catalyst in
 approves access on a consent screen. Catalyst acts as the OAuth 2.1 authorization server, so no
 external identity provider is needed.
 
+OAuth is on by default with `mcp_enabled` and starts once its tables exist:
+
 ```bash
 rails generate catalyst:add_mcp_oauth
 rails db:migrate
 ```
 
+To keep MCP on PATs only, turn it off:
+
 ```ruby
 # config/initializers/catalyst.rb
 Catalyst.configure do |config|
   config.mcp_enabled = true
-  config.mcp_oauth_enabled = true
+  config.mcp_oauth_enabled = false
 end
 ```
 

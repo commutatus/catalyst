@@ -330,4 +330,38 @@ RSpec.describe "MCP OAuth", type: :request do
 
     expect(response).to have_http_status(:ok)
   end
+
+  it "is on by default once MCP is enabled" do
+    expect(Catalyst::Configuration.new.mcp_oauth_enabled).to be(true)
+  end
+
+  context "when the OAuth tables have not been migrated" do
+    before { allow(Catalyst::OauthToken).to receive(:table_exists?).and_return(false) }
+
+    it "stops advertising OAuth on the MCP endpoint" do
+      post "/catalyst/mcp", params: {}.to_json, headers: mcp_headers
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.headers["WWW-Authenticate"]).to be_nil
+    end
+
+    it "hides the OAuth endpoints" do
+      sign_in user
+      ["/catalyst/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/catalyst",
+        "/.well-known/oauth-protected-resource/catalyst/mcp", "/catalyst/oauth/authorize"].each do |path|
+        get path
+
+        expect(response).to have_http_status(:not_found)
+      end
+      post "/catalyst/oauth/register", params: {redirect_uris: [redirect_uri]}.to_json,
+        headers: {"Content-Type" => "application/json"}
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "keeps accepting personal access tokens" do
+      mcp_request(Catalyst::ApiToken.create!(user:, name: "PAT", token_type: :pat).token)
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
 end

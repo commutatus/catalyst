@@ -9,6 +9,23 @@ module Catalyst
         Catalyst.config.mcp_enabled && Catalyst.config.mcp_oauth_enabled
       end
 
+      def available?
+        return false unless enabled?
+        return true if tables_present?
+
+        unless @missing_tables_logged
+          @missing_tables_logged = true
+          Rails.logger.warn("[catalyst] MCP OAuth is off until its tables exist: run `rails generate catalyst:add_mcp_oauth` and `rails db:migrate`, or set `config.mcp_oauth_enabled = false`.")
+        end
+        false
+      end
+
+      def tables_present?
+        [Catalyst::OauthClient, Catalyst::OauthGrant, Catalyst::OauthToken].all?(&:table_exists?)
+      rescue ActiveRecord::ActiveRecordError
+        false
+      end
+
       def client_metadata_documents_enabled?
         Catalyst.config.mcp_oauth_client_metadata_documents
       end

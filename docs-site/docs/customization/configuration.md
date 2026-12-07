@@ -43,7 +43,7 @@ end
 | `enable_webhook_processing`           | `Boolean`               | `false`                                         | Logs incoming webhooks to `ct_webhook_events` and processes them asynchronously.                                                                         |
 | `email_template_settings`             | `Hash`                  | `{ show_copyright: true, footer_content: nil }` | Default email template options (copyright footer, custom footer content).                                                                                |
 | `mcp_enabled`                         | `Boolean`               | `false`                                         | Mounts the built-in MCP server endpoint at `<mount_path>/mcp`.                                                                                           |
-| `mcp_oauth_enabled`                   | `Boolean`               | `false`                                         | Lets MCP clients such as Claude sign in through OAuth instead of a PAT. Needs `mcp_enabled`.                                                             |
+| `mcp_oauth_enabled`                   | `Boolean`               | `true`                                          | Lets MCP clients such as Claude sign in through OAuth instead of a PAT. Needs `mcp_enabled` and the OAuth tables.                                        |
 | `mcp_oauth_client_metadata_documents` | `Boolean`               | `true`                                          | Lets OAuth clients identify themselves with a Client ID Metadata Document instead of registering.                                                        |
 | `mcp_system_prompt`                   | `String\|nil`           | `nil`                                           | Custom system prompt sent to MCP AI clients during the `initialize` handshake.                                                                           |
 | `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the Catalyst CSS bundle.                                                                                         |
@@ -269,10 +269,10 @@ config.mcp_enabled = true
 
 ### `mcp_oauth_enabled`
 
-When `true` (and `mcp_enabled` is `true`), Catalyst serves the OAuth 2.1 endpoints that let MCP clients such as Claude connect by signing in through the browser. Run `rails generate catalyst:add_mcp_oauth` first. See [Let clients sign in with OAuth](../features/mcp-server.md#6-optional-let-clients-sign-in-with-oauth). Defaults to `false`.
+When `true` (and `mcp_enabled` is `true`), Catalyst serves the OAuth 2.1 endpoints that let MCP clients such as Claude connect by signing in through the browser. They start once `rails generate catalyst:add_mcp_oauth` has created the OAuth tables; until then they return `404` and MCP accepts PATs only. Set it to `false` to keep MCP on PATs only. See [Let clients sign in with OAuth](../features/mcp-server.md#6-optional-let-clients-sign-in-with-oauth). Defaults to `true`.
 
 ```ruby
-config.mcp_oauth_enabled = true
+config.mcp_oauth_enabled = false
 ```
 
 ### `mcp_oauth_client_metadata_documents`

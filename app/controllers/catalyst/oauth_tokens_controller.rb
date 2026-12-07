@@ -1,5 +1,7 @@
 module Catalyst
   class OauthTokensController < ::ActionController::API
+    include Catalyst::McpOauthAvailability
+
     wrap_parameters false
 
     rate_limit to: 300, within: 1.minute

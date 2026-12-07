@@ -39,7 +39,7 @@ module Catalyst
     end
 
     def oauth_access_token(token)
-      return unless Catalyst::Mcp::Oauth.enabled?
+      return unless Catalyst::Mcp::Oauth.available?
 
       oauth_token = ::Catalyst::OauthToken.find_live_access_token(token)
       return unless oauth_token && Catalyst::Mcp::Oauth.resource_matches?(oauth_token.resource, request.base_url)
@@ -55,7 +55,7 @@ module Catalyst
     end
 
     def unauthorized(message, invalid_token: false)
-      if Catalyst::Mcp::Oauth.enabled?
+      if Catalyst::Mcp::Oauth.available?
         challenge = %(Bearer resource_metadata="#{Catalyst::Mcp::Oauth.protected_resource_metadata_url(request.base_url)}")
         challenge += %(, scope="#{Catalyst::Mcp::Oauth::SCOPE}")
         challenge += %(, error="invalid_token") if invalid_token
