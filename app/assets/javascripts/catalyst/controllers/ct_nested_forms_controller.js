@@ -5,10 +5,8 @@ import { initializeComponents } from "catalyst/modules/initialize_components";
 const ROW_SELECTOR = '[data-section="draggable"]';
 const ANIMATION_MS = 200;
 
-// Owns everything a nested form does: adding, removing and cloning rows,
-// drag-to-reorder, and keeping positions, serial numbers and card titles in
-// step with the rows on screen. Fires ct-nested-forms:initialized|added|
-// removed|cloned for host apps that hook into those moments.
+// Fires ct-nested-forms:initialized|added|removed|cloned for host apps that
+// hook into those moments.
 export default class extends Controller {
   static targets = ["template", "container", "wrapper"];
   static values = {
@@ -220,8 +218,7 @@ export default class extends Controller {
     event.currentTarget.classList.add("active");
   }
 
-  // Renumbers the rows that will be saved: position fields, the "Sl No."
-  // column and card titles all follow on-screen order, starting at 1.
+  // Numbers only the rows that will be saved, in on-screen order.
   refresh() {
     this.activeRows().forEach((row, index) => {
       const number = index + 1;
@@ -277,7 +274,6 @@ export default class extends Controller {
     if (collapse) collapse.id = accordionId;
   }
 
-  // The element new rows go into: the tbody or card list for this form.
   get bodyElement() {
     if (this.insertionNodeValue) {
       const node = this.element.querySelector(this.insertionNodeValue);
@@ -286,8 +282,8 @@ export default class extends Controller {
     return this.hasContainerTarget ? this.containerTarget : null;
   }
 
-  // This form's own rows, in on-screen order. Rows of nested forms inside a
-  // card are not direct children of the body, so they are left out.
+  // Direct children only: rows of nested forms inside a card belong to those
+  // forms.
   get rows() {
     const body = this.bodyElement;
     if (!body) return [];

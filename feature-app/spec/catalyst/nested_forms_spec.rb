@@ -1,7 +1,5 @@
 require "rails_helper"
 
-# Nested forms run on the ct-nested-forms Stimulus controller; these specs
-# cover adding and removing rows, for new rows and for saved records.
 RSpec.describe "Nested forms", type: :system do
   include Warden::Test::Helpers
 
