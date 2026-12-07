@@ -98,10 +98,16 @@ module Catalyst
     # the block is deferred, and skipped in db:/assets: tasks and generators, but the transition rules must
     # exist wherever the model is used: migrations and seeds included. Every other call is ignored here.
     class Collector < BasicObject
+      attr_reader :declaration_error
+
       def self.collect(model, &block)
-        new(model).instance_eval(&block)
+        collector = new(model)
+        collector.instance_eval(&block)
       rescue
-        # The block runs again in full later, and its state_machine lines register the machines then.
+        # Other lines can fail here (they run with no DSL behind them) and the block runs again in full later.
+        # A broken state_machine line is raised, as db: tasks skip that later run and would lose its rules.
+        raise collector.declaration_error if collector.declaration_error
+
         nil
       end
 
@@ -109,7 +115,12 @@ module Catalyst
         @model = model
       end
 
-      def state_machine(...) = @model.state_machine(...)
+      def state_machine(...)
+        @model.state_machine(...)
+      rescue => error
+        @declaration_error = error
+        ::Kernel.raise
+      end
 
       def lambda(&) = ::Kernel.lambda(&)
 
@@ -131,15 +142,30 @@ module Catalyst
       def state_machine(column = :status, initial: nil, background: false, &)
         definition = Definition.new(self, column, initial:, background:)
         definition.instance_eval(&) if block_given?
+        reject_clashing_predicates(definition)
         self.state_machines = state_machines.merge(definition.column => definition)
         definition
+      end
+
+      private
+
+      # String-column predicates are answered by method_missing, so a state whose predicate already exists
+      # (valid?, changed?, frozen?) would silently return the existing method's answer.
+      def reject_clashing_predicates(definition)
+        return if defined_enums.key?(definition.column.to_s)
+
+        clashing = definition.states.select { |state| method_defined?(:"#{state}?") || private_method_defined?(:"#{state}?") }
+        return if clashing.empty?
+
+        raise ArgumentError, "#{clashing.to_sentence} on #{name}.#{definition.column} would clash with existing " \
+          "#{"method".pluralize(clashing.size)} #{clashing.map { |state| "#{state}?" }.to_sentence}"
       end
     end
 
     def transition_to!(state, on: nil, **attributes)
       snapshot = attribute_names.to_h { |name| [name, [self[name], attribute_in_database(name)].deep_dup] }
       definition = state_machine_definition(on)
-      from = self[definition.column]&.to_sym
+      from = saved_state(definition)&.to_sym
       to = state.to_sym
 
       transaction do
@@ -161,7 +187,7 @@ module Catalyst
 
     def allowed_transitions(on: nil)
       definition = state_machine_definition(on)
-      definition.targets_from(self[definition.column])
+      definition.targets_from(saved_state(definition))
     end
 
     def can_transition_to?(state, on: nil) = allowed_transitions(on:).include?(state.to_sym)
@@ -198,6 +224,12 @@ module Catalyst
         clear_attribute_changes([name])
         write_attribute(name, value) unless value == database_value
       end
+    end
+
+    # Moves are checked from the saved state, as validate_state_transitions does, so an unsaved change to the
+    # column doesn't change which moves are allowed or which callbacks run.
+    def saved_state(definition)
+      persisted? ? attribute_in_database(definition.column) : self[definition.column]
     end
 
     def state_predicate_machine(method_name)

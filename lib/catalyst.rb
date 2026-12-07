@@ -79,13 +79,14 @@ ActiveSupport.on_load(:active_record) do
       false
     end
 
-    # Lets any model declare a state machine without including Catalyst::StateMachine first. Skipped when
-    # another gem (such as state_machines) already owns `state_machine`; include the concern there instead.
-    unless respond_to?(:state_machine)
-      def self.state_machine(...)
-        include(Catalyst::StateMachine) unless include?(Catalyst::StateMachine)
-        state_machine(...)
-      end
+    # Lets any model declare a state machine without including Catalyst::StateMachine first. When another gem
+    # (such as state_machines) also defines `state_machine`, its version is called instead, whichever loaded
+    # first; include the concern in a model to use Catalyst's there.
+    def self.state_machine(...)
+      return super if defined?(super)
+
+      include(Catalyst::StateMachine) unless include?(Catalyst::StateMachine)
+      state_machine(...)
     end
 
     def self.catalyst(&block)

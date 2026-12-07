@@ -87,6 +87,54 @@ RSpec.describe Catalyst::StateMachine do
       expect(model.state_machines.keys).to eq([:status])
     end
 
+    it "raises a broken state_machine line in tasks that skip the catalyst block" do
+      allow(ApplicationRecord).to receive(:db_task_running?).and_return(true)
+
+      expect {
+        Class.new(ApplicationRecord) do
+          self.table_name = "expense_claims"
+          def self.name = "ExpenseClaim"
+
+          catalyst { state_machine(:status, intial: :draft) }
+        end
+      }.to raise_error(ArgumentError, /unknown keyword: :intial/)
+    end
+
+    it "still ignores other lines of the catalyst block that fail without the DSL" do
+      allow(ApplicationRecord).to receive(:db_task_running?).and_return(true)
+      model = Class.new(ApplicationRecord) do
+        self.table_name = "expense_claims"
+        def self.name = "ExpenseClaim"
+
+        catalyst do
+          state_machine(:status, initial: :draft) { transition :submitted, from: :draft }
+          index { column :status }.fetch(:missing)
+        end
+      end
+
+      expect(model.state_machines.keys).to eq([:status])
+    end
+
+    it "rejects states whose predicate the model already has" do
+      model = Class.new(ApplicationRecord) do
+        self.table_name = "expense_claims"
+        def self.name = "ExpenseClaim"
+      end
+
+      expect { model.state_machine(:status, initial: :draft) { transition :valid, from: :draft } }
+        .to raise_error(ArgumentError, /valid on ExpenseClaim.status would clash with existing method valid\?/)
+    end
+
+    it "steps aside for another gem's state_machine, whichever loaded first" do
+      Object.singleton_class.define_method(:state_machine) { |*| :other_gem }
+      model = Class.new(ApplicationRecord) { self.table_name = "expense_claims" }
+
+      expect(model.state_machine(:status)).to eq(:other_gem)
+      expect(model).not_to include(described_class)
+    ensure
+      Object.singleton_class.remove_method(:state_machine)
+    end
+
     it "works when declared before the column's enum" do
       expect(claim).to be_unpaid
       expect(claim).to respond_to(:draft?, :unpaid?)
@@ -195,6 +243,28 @@ RSpec.describe Catalyst::StateMachine do
         expect(record).to have_attributes(status: "draft", title: "Airport taxi", changed: ["title"])
         expect(model.find(claim.id).title).not_to eq("Airport taxi")
       end
+    end
+
+    it "moves from the saved state when the column has an unsaved change" do
+      model = Class.new(ExpenseClaim) do
+        def self.name = "ExpenseClaim"
+
+        cattr_accessor :moves, default: []
+
+        state_machine :status, initial: :draft do
+          transition :submitted, from: :draft
+          transition :approved, from: :submitted
+          transition :rejected, from: :submitted
+          after_transition { |from, to| moves << [from, to] }
+        end
+      end
+      record = model.find(claim.id)
+      record.status = "approved"
+
+      expect(record.allowed_transitions).to eq([:submitted])
+      record.transition_to!(:submitted)
+
+      expect(model.moves).to eq([%i[draft submitted]])
     end
 
     it "runs each machine on its own column" do

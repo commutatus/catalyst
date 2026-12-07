@@ -69,6 +69,13 @@ state_machine(column = :status, initial: nil, background: false, &block)
 | `initial`       | `Symbol`  | `nil`     | State given to new records when the column is blank.             |
 | `background`    | `Boolean` | `false`   | `true` keeps the rules but adds nothing to the admin, for states only your code sets. |
 
+Declaring a machine again for the same column, in the model or a subclass, replaces it: repeat every transition you
+want to keep. A state whose predicate the model already has, such as `valid` or `changed`, raises an
+`ArgumentError` on a string column, as `valid?` couldn't answer for both.
+
+If another gem, such as [state_machines](https://github.com/state-machines/state_machines), also defines
+`state_machine`, its version is used. Add `include Catalyst::StateMachine` to a model to use Catalyst's there.
+
 ### `transition`
 
 ```ruby
@@ -122,6 +129,16 @@ end
 | `draft?`, `submitted?`, …                 | A predicate per state for string columns. Enums already have them.                                                                                                                                  |
 
 `on:` picks the machine, and defaults to the model's first one. Only `transition_to!` and `transition_to` run the callbacks. A plain `update` is checked against the rules but runs none.
+
+Moves are checked from the saved state, so an unsaved change to the column doesn't change what `allowed_transitions`
+returns or which callbacks run.
+
+The rules apply to changes, not to creating a record: a new record can start in any state the machine knows, which
+seeds, imports and factories rely on. To make every record start in the initial state, validate it on create:
+
+```ruby
+validates :status, inclusion: {in: %w[draft]}, on: :create
+```
 
 ## Recipes
 
