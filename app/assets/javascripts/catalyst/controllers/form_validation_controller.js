@@ -249,11 +249,15 @@ export default class extends Controller {
       await customElements.whenDefined("lexxy-editor");
       delete form.dataset.lexxySubmitDeferred;
     }
-    // Trigger jQuery submit handlers first; native form.submit() skips them.
-    if (window.jQuery) {
-      const event = window.jQuery.Event("submit");
-      window.jQuery(form).trigger(event);
-      if (typeof form.submit !== "function" && !event.isDefaultPrevented()) {
+    // Drawer forms are sent with fetch by a submit listener, so give them a
+    // cancelable submit event. Other forms submit natively; form.submit()
+    // fires no submit event, so Turbo stays out of it as before.
+    if (form.matches("[data-is-drawer-form='true']")) {
+      const submitEvent = new Event("submit", {
+        bubbles: true,
+        cancelable: true,
+      });
+      if (form.dispatchEvent(submitEvent)) {
         HTMLFormElement.prototype.submit.call(form);
       }
     } else {

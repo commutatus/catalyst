@@ -50,24 +50,21 @@ RSpec.describe "Blog Management", type: :system do
 
       page.execute_script(<<~JS)
         window.drawerSubmitState = null;
-        const originalAjax = window.jQuery.ajax;
-        window.jQuery.ajax = function (options) {
-          if (options.url === "/catalyst/blog_categories" && options.method === "post") {
-            const originalSuccess = options.success;
-            options.success = function (...args) {
-              const drawer = document.querySelector("dialog.drawer");
-              const submit = drawer.querySelector('[data-behaviour="form_submit"]');
-              const spinner = drawer.querySelector('[data-behaviour="form_submit_spinner"]');
-              window.drawerSubmitState = {
-                submitDisabled: submit.disabled,
-                submitHidden: submit.classList.contains("visually-hidden"),
-                spinnerVisible: !spinner.classList.contains("visually-hidden"),
-                spinnerText: spinner.textContent.trim()
-              };
-              return originalSuccess.apply(this, args);
+        const originalFetch = window.fetch;
+        window.fetch = async function (url, options = {}) {
+          const response = await originalFetch.apply(this, arguments);
+          if (String(url).endsWith("/catalyst/blog_categories") && String(options.method).toLowerCase() === "post") {
+            const drawer = document.querySelector("dialog.drawer");
+            const submit = drawer.querySelector('[data-behaviour="form_submit"]');
+            const spinner = drawer.querySelector('[data-behaviour="form_submit_spinner"]');
+            window.drawerSubmitState = {
+              submitDisabled: submit.disabled,
+              submitHidden: submit.classList.contains("visually-hidden"),
+              spinnerVisible: !spinner.classList.contains("visually-hidden"),
+              spinnerText: spinner.textContent.trim()
             };
           }
-          return originalAjax.apply(this, arguments);
+          return response;
         };
       JS
 

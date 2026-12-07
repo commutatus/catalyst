@@ -3,12 +3,7 @@ import intlTelInput from "intl-tel-input";
 import { addComboboxOption } from "catalyst/controllers/select_controller";
 import { initializeComponents } from "catalyst/modules/initialize_components";
 import { dataValue, delegate, hide, queryAll, show } from "catalyst/utils/dom";
-
-$.ajaxSetup({
-  headers: {
-    "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
-  },
-});
+import { requestHTML, requestJSON } from "catalyst/utils/request";
 
 delegate("keypress", "[data-behaviour='decimal-only']", (event) => {
   const charCode = event.which || event.keyCode;
@@ -144,30 +139,35 @@ document.addEventListener("click", (event) => {
   manageTableScroll();
 });
 
-$(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
-  e.preventDefault();
-  const drawerFetchUrl = $(this).attr("data-drawer-fetch-url");
-  const drawerContainer = $("[data-behaviour='ct-drawer-container']");
+const DRAWER_FORM = "[data-is-drawer-form='true']";
 
-  if (!drawerFetchUrl || !drawerContainer) return;
+// The drawer that is open, and the URL its form was loaded from (reused by
+// "Submit and add another" to fetch a fresh form).
+let openDrawer = null;
 
-  $.ajax({
-    url: drawerFetchUrl,
-    method: "GET",
-    success(response) {
-      drawerContainer.html(response);
-      const drawerForm = new bootstrap.Drawer(
-        drawerContainer.children().first()[0],
-      );
-      drawerForm.show();
-      initializeComponents();
-      intlTelInputInitialization();
-      handleDrawerFormSubmission(drawerForm, drawerFetchUrl);
-    },
-    error(error) {
-      console.error("Error:", error);
-    },
-  });
+function parseHTML(html) {
+  return new DOMParser().parseFromString(html, "text/html").body;
+}
+
+delegate("click", '[data-behaviour="offcanvas"]', async (event, trigger) => {
+  event.preventDefault();
+  const fetchUrl = trigger.getAttribute("data-drawer-fetch-url");
+  const container = document.querySelector(
+    "[data-behaviour='ct-drawer-container']",
+  );
+  if (!fetchUrl || !container) return;
+
+  try {
+    const html = await requestHTML(fetchUrl);
+    container.replaceChildren(...parseHTML(html).childNodes);
+    const drawer = new bootstrap.Drawer(container.firstElementChild);
+    drawer.show();
+    openDrawer = { drawer, fetchUrl };
+    initializeComponents();
+    intlTelInputInitialization();
+  } catch (error) {
+    console.error("Error:", error);
+  }
 });
 
 document.addEventListener("turbo:load", () => {
@@ -187,132 +187,144 @@ delegate("hide.bs.dialog", ".dialog", (_event, dialog) => {
   ).forEach((container) => container.replaceChildren());
 });
 
-$(document).on("click", '[data-bs-dismiss="drawer"]', () => {
-  $(document).off("submit", "[data-is-drawer-form='true']");
+delegate("click", '[data-bs-dismiss="drawer"]', () => {
+  openDrawer = null;
 });
 
-function handleDrawerFormSubmission(drawerForm, drawerFetchUrl) {
-  $(document).on("submit", "[data-is-drawer-form='true']", function (e) {
-    e.preventDefault();
-    const form = this;
-    const commitAction = $(form).find('input[name="commit_action"]').val();
-    let url = $(form).attr("action");
-    if (url.charAt(url.length - 1) === "/") {
-      url = url.slice(0, -1);
-    }
-    $.ajaxSetup({
-      headers: {
-        "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
-      },
-    });
-    const isMultipart = $(form).attr("enctype") === "multipart/form-data";
-    const ajaxOptions = {
-      url,
-      method: $(form).attr("method"),
-      dataType: "json",
-      data: null,
-      success(response) {
-        $('[data-behavior="flag-alert"]').addClass("hidden");
-        const drawerEl = $("[data-behavior='ct-drawer']");
-        const fromFieldId = drawerEl.attr("data-from-field-id");
-        const fromFieldName = drawerEl.attr("data-from-field-name");
-        window.toastMessage(
-          response?.message || "Form was successfully submitted",
-        );
-        if (fromFieldId) {
-          let fromFields = $(`#${fromFieldId}`);
-          if (!fromFields.length && fromFieldName) {
-            fromFields = $(`[id$="_${fromFieldName}"]`);
-          }
-          fromFields.each(function () {
-            const el = this;
-            if (el.matches(".combobox-toggle")) {
-              addComboboxOption(el, response?.data?.id, response?.data?.name);
-            }
-          });
-        }
-        if (commitAction === "submit_and_add_another") {
-          reloadDrawerForm(drawerEl[0], drawerFetchUrl);
-          return;
-        }
-        drawerForm.hide();
-        $(document).off("submit", "[data-is-drawer-form='true']");
-      },
-      error(error) {
-        window.ctFormValidationController?.resetButtons(form);
-        $('[data-behavior="flag-alert"]').removeClass("hidden");
-        $('[data-behavior="error-list"]').html(error?.responseJSON?.message);
-      },
-    };
-    if (isMultipart) {
-      ajaxOptions.data = new FormData(form);
-      ajaxOptions.contentType = false;
-      ajaxOptions.processData = false;
-      $.ajax(ajaxOptions);
-    } else {
-      ajaxOptions.data = $(form).serialize();
-      $.ajax(ajaxOptions);
-    }
+function showDrawerError(message) {
+  document
+    .querySelectorAll('[data-behavior="flag-alert"]')
+    .forEach((alert) => alert.classList.remove("hidden"));
+  document.querySelectorAll('[data-behavior="error-list"]').forEach((list) => {
+    list.textContent = message ?? "";
   });
 }
 
-function reloadDrawerForm(drawerElement, drawerFetchUrl) {
+function addCreatedRecordToSourceField(drawerElement, record) {
+  const fromFieldId = drawerElement?.getAttribute("data-from-field-id");
+  const fromFieldName = drawerElement?.getAttribute("data-from-field-name");
+  if (!fromFieldId) return;
+
+  let fromFields = queryAll(`#${CSS.escape(fromFieldId)}`);
+  if (!fromFields.length && fromFieldName) {
+    fromFields = queryAll(`[id$="_${CSS.escape(fromFieldName)}"]`);
+  }
+  fromFields
+    .filter((field) => field.matches(".combobox-toggle"))
+    .forEach((field) => addComboboxOption(field, record?.id, record?.name));
+}
+
+async function submitDrawerForm(form) {
+  const commitAction = form.querySelector('input[name="commit_action"]')?.value;
+  const url = (form.getAttribute("action") ?? "").replace(/\/$/, "");
+  const formData = new FormData(form);
+  const body =
+    form.getAttribute("enctype") === "multipart/form-data"
+      ? formData
+      : new URLSearchParams(formData);
+
+  let result;
+  try {
+    result = await requestJSON(url, {
+      method: form.getAttribute("method") ?? "post",
+      body,
+    });
+  } catch {
+    result = { ok: false, data: null };
+  }
+
+  if (!result.ok) {
+    window.ctFormValidationController?.resetButtons(form);
+    showDrawerError(result.data?.message);
+    return;
+  }
+
+  document
+    .querySelectorAll('[data-behavior="flag-alert"]')
+    .forEach((alert) => alert.classList.add("hidden"));
+  const drawerElement = document.querySelector("[data-behavior='ct-drawer']");
+  window.toastMessage(
+    result.data?.message || "Form was successfully submitted",
+  );
+  addCreatedRecordToSourceField(drawerElement, result.data?.data);
+
+  if (commitAction === "submit_and_add_another") {
+    reloadDrawerForm(drawerElement, openDrawer?.fetchUrl);
+    return;
+  }
+  openDrawer?.drawer.hide();
+  openDrawer = null;
+}
+
+delegate("submit", DRAWER_FORM, (event, form) => {
+  event.preventDefault();
+  submitDrawerForm(form);
+});
+
+async function reloadDrawerForm(drawerElement, drawerFetchUrl) {
   if (!drawerElement || !drawerFetchUrl) return;
 
-  $.ajax({
-    url: drawerFetchUrl,
-    method: "GET",
-    success(response) {
-      const replacement = new DOMParser()
-        .parseFromString(response, "text/html")
-        .querySelector("[data-behavior='ct-drawer']");
-      if (!replacement) {
-        window.ctFormValidationController?.resetButtons(
-          drawerElement.querySelector("form"),
-        );
-        return;
-      }
-      drawerElement.replaceChildren(...replacement.childNodes);
-      initializeComponents();
-      intlTelInputInitialization();
-    },
-    error(error) {
-      console.error("Error:", error);
+  try {
+    const replacement = parseHTML(
+      await requestHTML(drawerFetchUrl),
+    ).querySelector("[data-behavior='ct-drawer']");
+    if (!replacement) {
       window.ctFormValidationController?.resetButtons(
         drawerElement.querySelector("form"),
       );
-      window.toastMessage(
-        "Error reloading the form. Please close and reopen the drawer.",
-        "error",
-      );
-    },
-  });
+      return;
+    }
+    drawerElement.replaceChildren(...replacement.childNodes);
+    initializeComponents();
+    intlTelInputInitialization();
+  } catch (error) {
+    console.error("Error:", error);
+    window.ctFormValidationController?.resetButtons(
+      drawerElement.querySelector("form"),
+    );
+    window.toastMessage(
+      "Error reloading the form. Please close and reopen the drawer.",
+      "error",
+    );
+  }
 }
 
 window.toastMessage = function (message, type = "success") {
   if (!message) return;
 
   const toastClass = type === "error" ? "toast-danger" : "toast-success";
-  const toastHtml = ` 
-    <div class="ct-toast-container">
-      <div class="toast ${toastClass}" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
-        <div class="d-flex">
-          <div class="toast-body">${message}</div>
-          <button type="button" class="btn-close me-3 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-      </div>
-    </div>
-  `;
-  $('[data-behaviour="flash-container"]').html(toastHtml);
+  const container = document.createElement("div");
+  container.className = "ct-toast-container";
+  const toast = document.createElement("div");
+  toast.className = `toast ${toastClass}`;
+  toast.setAttribute("role", "alert");
+  toast.setAttribute("aria-live", "assertive");
+  toast.setAttribute("aria-atomic", "true");
+  toast.dataset.behaviour = "drawer-toast";
+  const row = document.createElement("div");
+  row.className = "d-flex";
+  const body = document.createElement("div");
+  body.className = "toast-body";
+  // Messages come from server responses; set them as text, not markup.
+  body.textContent = message;
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "btn-close me-3 m-auto";
+  close.dataset.bsDismiss = "toast";
+  close.setAttribute("aria-label", "Close");
+  row.append(body, close);
+  toast.append(row);
+  container.append(toast);
 
-  // Automatically show the toast
-  const bsToast = $('[data-behaviour="drawer-toast"]')[0];
+  document
+    .querySelectorAll('[data-behaviour="flash-container"]')
+    .forEach((flashContainer) =>
+      flashContainer.replaceChildren(container.cloneNode(true)),
+    );
+
+  const bsToast = document.querySelector('[data-behaviour="drawer-toast"]');
   if (bsToast) {
-    const toast = new bootstrap.Toast(bsToast, {
-      autohide: true,
-      delay: 3000,
-    });
-    toast.show();
+    new bootstrap.Toast(bsToast, { autohide: true, delay: 3000 }).show();
   }
 };
 
@@ -328,48 +340,52 @@ document.addEventListener("turbo:load", () => {
   intlTelInputInitialization();
 });
 
-$(document).on("submit", "[data-behaviour='change-password']", function (e) {
-  e.preventDefault();
-  const form = $(this);
-  const password = form.find("input[name='password']").val();
-  const password_confirmation = form
-    .find("input[name='password_confirmation']")
-    .val();
-  const current_password = form.find("input[name='current_password']").val();
-  $.ajaxSetup({
-    headers: {
-      "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
-    },
-  });
-  if (!password || !password_confirmation) {
-    $("[data-behaviour='change-password-error']")
-      .removeClass("hidden")
-      .html("Passwords are required");
-    return;
-  }
-  $.ajax({
-    url: "/update_password",
-    method: "POST",
-    data: {
-      current_password,
+function showChangePasswordError(message) {
+  document
+    .querySelectorAll("[data-behaviour='change-password-error']")
+    .forEach((alert) => {
+      alert.classList.remove("hidden");
+      alert.textContent = message ?? "";
+    });
+}
+
+delegate(
+  "submit",
+  "[data-behaviour='change-password']",
+  async (event, form) => {
+    event.preventDefault();
+    const value = (name) =>
+      form.querySelector(`input[name='${name}']`)?.value ?? "";
+    const password = value("password");
+    const passwordConfirmation = value("password_confirmation");
+    if (!password || !passwordConfirmation) {
+      showChangePasswordError("Passwords are required");
+      return;
+    }
+
+    const body = new URLSearchParams({
+      current_password: value("current_password"),
       password,
-      password_confirmation,
-    },
-    success(response) {
-      const modal = bootstrap.Dialog.getInstance(form.closest(".dialog")[0]);
-      modal.hide();
-      toastMessage(response?.message, "success");
-      setTimeout(() => {
-        window.location.reload();
-      }, 1000);
-    },
-    error(error) {
-      $("[data-behaviour='change-password-error']")
-        .removeClass("hidden")
-        .html(error?.responseJSON?.message);
-    },
-  });
-});
+      password_confirmation: passwordConfirmation,
+    });
+    let result;
+    try {
+      result = await requestJSON("/update_password", { method: "POST", body });
+    } catch {
+      result = { ok: false, data: null };
+    }
+    if (!result.ok) {
+      showChangePasswordError(result.data?.message);
+      return;
+    }
+
+    bootstrap.Dialog.getInstance(form.closest(".dialog"))?.hide();
+    toastMessage(result.data?.message, "success");
+    setTimeout(() => {
+      window.location.reload();
+    }, 1000);
+  },
+);
 
 const intlTelInputInitialization = () => {
   const telInputs = document.querySelectorAll("[type=tel]");
