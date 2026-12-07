@@ -1,6 +1,5 @@
-// Delegated listener, the DOM equivalent of $(document).on(event, selector, fn):
-// one listener on document survives Turbo swapping the page body. The handler
-// gets the event and the element matching the selector.
+// Delegated listener: one listener on document survives Turbo swapping the
+// page body. The handler gets the event and the element matching the selector.
 export function delegate(eventNames, selector, handler, options) {
   eventNames.split(" ").forEach((eventName) => {
     document.addEventListener(
@@ -23,9 +22,9 @@ export function csrfToken() {
   return document.querySelector('meta[name="csrf-token"]')?.content;
 }
 
-// Reads a data-* attribute the way jQuery's .data() did: "true", "false",
-// "null", numbers and JSON objects/arrays come back as values, the rest as
-// strings. Kept so markup written for .data() keeps its meaning.
+// Reads a data-* attribute: "true", "false", "null", numbers and JSON
+// objects/arrays come back as values, the rest as strings, so markup written
+// for jQuery's .data() keeps its meaning.
 export function dataValue(element, name) {
   const raw = element.getAttribute(`data-${name}`);
   if (raw === null) return undefined;
@@ -43,8 +42,8 @@ export function dataValue(element, name) {
   return raw;
 }
 
-// jQuery's .show(): clear the inline display, and if a stylesheet still hides
-// the element, force it visible.
+// Clears the inline display, and if a stylesheet still hides the element,
+// forces it visible.
 export function show(element) {
   element.style.display = "";
   if (getComputedStyle(element).display === "none") {
