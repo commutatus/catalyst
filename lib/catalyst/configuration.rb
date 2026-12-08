@@ -6,8 +6,9 @@ module Catalyst
     attr_accessor :layout, :included_models, :enable_tracking, :enable_email_logging, :enable_webhook_processing, :project_name, :sidebar,
       :email_template_settings, :display_date_format, :display_datetime_format,
       :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_oauth_enabled, :mcp_oauth_client_metadata_documents, :mcp_system_prompt, :layout_css_files,
-      :stylesheet_import_paths, :user_lookup, :count_threshold, :hotwire_native_enabled, :hotwire_native_icons
-    attr_reader :auth_method, :otp_delivery_provider, :otp_delivery_channel
+      :stylesheet_import_paths, :user_lookup, :count_threshold, :hotwire_native_enabled, :hotwire_native_icons,
+      :workflow_automation_enabled
+    attr_reader :auth_method, :otp_delivery_provider, :otp_delivery_channel, :workflow_event_fields
     attr_writer :catalyst_models
 
     def initialize
@@ -41,6 +42,8 @@ module Catalyst
       @count_threshold = 50_000
       @hotwire_native_enabled = false
       @hotwire_native_icons = {}
+      @workflow_automation_enabled = false
+      @workflow_event_fields = {}
     end
 
     def catalyst_models
@@ -83,6 +86,14 @@ module Catalyst
 
     def user_class
       @user_class.constantize
+    end
+
+    def workflow_event_fields=(fields)
+      raise ArgumentError, "workflow_event_fields must be a hash" unless fields.is_a?(Hash)
+
+      @workflow_event_fields = fields.each_with_object({}) do |(model_name, attributes), configured|
+        configured[model_name.to_s] = Array(attributes).map(&:to_s).uniq.freeze
+      end.freeze
     end
 
     private

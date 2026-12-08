@@ -13,6 +13,7 @@ require "catalyst/route_helper"
 require "catalyst/view_helpers"
 require "catalyst/utils"
 require "catalyst/configuration"
+require "catalyst/workflow_event_capture"
 require "catalyst/airbrake_error_subscriber"
 require "catalyst/upgrade/migration_checker"
 require "catalyst/upgrade/migration_installer"
@@ -100,6 +101,8 @@ ActiveSupport.on_load(:active_record) do
         Rake.application&.top_level_tasks&.any? { |task| task.include?("assets:") }
     end
   end
+
+  ActiveRecord::Base.include Catalyst::WorkflowEventCapture
 end
 
 module Catalyst
