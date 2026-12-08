@@ -48,7 +48,7 @@ You can help us to understand your problem if you will share some very
 useful information about your project environment (don't forget to
 remove any confidential data if it exists).
 
-**CM Admin version**:
+**Catalyst version**:
 
 **Rails version**:
 <!-- Requirement is v6.0+ -->

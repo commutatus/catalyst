@@ -1,0 +1,138 @@
+name: Mobile deployment
+
+on:
+  push:
+    branches: [main, staging]
+    paths:
+      - <%= json_string(File.join(Pathname(settings.output_dir).cleanpath.to_s, "**")) %>
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        default: staging
+      changelog:
+        type: string
+        required: false
+      base_url:
+        type: string
+        required: false
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "beta: upload a new test build. promote: send the latest test build to production"
+        type: choice
+        default: beta
+        options:
+          - beta
+          - promote
+      environment:
+        description: "production: the store app. staging: the separate .staging app for testers (beta only)"
+        type: choice
+        default: production
+        options:
+          - production
+          - staging
+      platform:
+        description: Platform to deploy
+        type: choice
+        default: both
+        options:
+          - both
+          - ios
+          - android
+      changelog:
+        description: What changed in this build (optional)
+        type: string
+        required: false
+      version:
+        description: App version, such as 1.2.0 (optional, defaults to config/catalyst_mobile.yml)
+        type: string
+        required: false
+      base_url:
+        description: Server URL the app opens (optional, defaults to config/catalyst_mobile.yml)
+        type: string
+        required: false
+      android_release_status:
+        description: Use draft for an app's first Android release, until it has been rolled out to internal testing once
+        type: choice
+        default: completed
+        options:
+          - completed
+          - draft
+
+permissions:
+  contents: read
+
+env:
+  LANE: ${{ inputs.action || 'beta' }}
+  MOBILE_ENV: ${{ inputs.environment || (github.ref_name == 'staging' && 'staging') || 'production' }}
+  APP_VERSION: ${{ inputs.version }}
+  APP_BASE_URL: ${{ inputs.base_url }}
+  CHANGELOG: ${{ inputs.changelog || 'Improvements and bug fixes.' }}
+
+jobs:
+  ios:
+    if: ${{ inputs.platform != 'android' }}
+    concurrency:
+      group: catalyst-mobile-ios-${{ inputs.environment || (github.ref_name == 'staging' && 'staging') || 'production' }}
+      cancel-in-progress: false
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: <%= json_string(settings.output_dir) %>
+
+      - run: brew install xcodegen
+
+      - name: Deploy iOS
+        working-directory: <%= json_string(settings.output_dir) %>
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          FASTLANE_IOS_MATCH_PASSWORD: ${{ secrets.FASTLANE_IOS_MATCH_PASSWORD }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bundle exec fastlane ios "$LANE"
+
+  android:
+    if: ${{ inputs.platform != 'ios' }}
+    concurrency:
+      group: catalyst-mobile-android-${{ inputs.environment || (github.ref_name == 'staging' && 'staging') || 'production' }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: <%= json_string(settings.output_dir) %>
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Deploy Android
+        working-directory: <%= json_string(settings.output_dir) %>
+        env:
+          PLAY_STORE_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PLAY_RELEASE_STATUS: ${{ inputs.android_release_status }}
+        run: |
+          if [ "$LANE" = "beta" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/upload.keystore
+          fi
+          bundle exec fastlane android "$LANE"

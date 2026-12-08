@@ -5,7 +5,7 @@ class CreateConstants < ActiveRecord::Migration[8.0]
     create_table :constants do |t|
       t.citext :name
       t.citext :short_code
-      t.references :parent, foreign_key: { to_table: :constants }
+      t.references :parent, foreign_key: {to_table: :constants}
       t.integer :constant_type, null: false
       t.jsonb :meta
       t.integer :position

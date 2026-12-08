@@ -3,18 +3,20 @@
 class PermissionsExportJob < ApplicationJob
   queue_as :default
 
+  UNUSED_ACTIONS = %w[custom_action_modal custom_action create update].freeze
+
   def perform(file_export, role_ids)
     xlsx_content = generate_xlsx_content(role_ids)
-    xlsx_filename = "permissions_export_#{Date.current.strftime('%Y%m%d')}.xlsx"
+    xlsx_filename = "permissions_export_#{Date.current.strftime("%Y%m%d")}.xlsx"
 
     file_export.export_file.attach(
       io: StringIO.new(xlsx_content),
       filename: xlsx_filename,
-      content_type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
 
     file_export.update!(status: :success)
-  rescue StandardError => e
+  rescue => e
     if defined?(file_export) && file_export
       file_export.mark_failed(e.message)
     end
@@ -25,54 +27,77 @@ class PermissionsExportJob < ApplicationJob
   private
 
   def generate_xlsx_content(role_ids)
-    roles_to_export = CmRole.where(id: role_ids).order(:name)
-    all_scopes = CmPermission.distinct.pluck(:scope_name).compact.sort.map(&:titleize)
+    roles_to_export = Catalyst::Role.where(id: role_ids).order(:name)
+    ct_models = Catalyst.config.catalyst_models.sort_by(&:display_name)
+      .reject { |model| model.override_policy == true }
+    all_scopes = (ct_models.flat_map(&:policy_scopes).pluck(:scope_name).compact.map(&:to_s).uniq.sort + [Catalyst::NO_ACCESS]).uniq
 
     package = Axlsx::Package.new do |p|
-      p.workbook.add_worksheet(name: 'Permissions Export') do |sheet|
+      p.workbook.add_worksheet(name: "Permissions Export") do |sheet|
         header_style = sheet.styles.add_style(
-          bg_color: 'D3D3D3',
-          fg_color: '000000',
+          bg_color: "D3D3D3",
+          fg_color: "000000",
           sz: 12,
           b: true,
-          alignment: { horizontal: :center, vertical: :center }
+          alignment: {horizontal: :center, vertical: :center}
         )
         sheet.add_row(
-          ['Role Name', 'Default Redirect Path', 'Model Name', 'Action Name', 'Scope Name'],
+          ["Role Name", "Default Redirect Path", "Model Name", "Action Name", "Scope Name"],
           style: header_style
         )
-        roles_to_export.includes(:cm_permissions).each do |role|
-          permissions = role.cm_permissions
 
-          if permissions.any?
-            permissions.each do |permission|
-              sheet.add_row([
-                              role.name&.titleize || 'N/A',
-                              role.default_redirect_path || 'N/A',
-                              permission.ar_model_name&.titleize || 'N/A',
-                              permission.action_name&.titleize || 'N/A',
-                              permission.scope_name&.titleize || 'N/A'
-                            ])
+        roles_to_export.includes(:ct_permissions).each do |role|
+          saved_permissions = role.ct_permissions.group_by(&:ar_model_name)
+
+          ct_models.each do |model|
+            model_saved = saved_permissions[model.name] || []
+            available_actions = model.available_actions.reject do |action|
+              UNUSED_ACTIONS.include?(action.name) || !action.display_on_permission_page?
             end
-          else
+
+            if available_actions.empty?
+              sheet.add_row([
+                role.name || "N/A",
+                role.default_redirect_path || "N/A",
+                model.name,
+                "N/A",
+                "N/A"
+              ])
+              next
+            end
+
+            available_actions.each do |action|
+              permission = model_saved.find { |perm| perm.action_name == action.name }
+              sheet.add_row([
+                role.name || "N/A",
+                role.default_redirect_path || "N/A",
+                model.name,
+                action.name,
+                permission&.scope_name || Catalyst::NO_ACCESS
+              ])
+            end
+
+            next unless model.name == "Catalyst::EmailLog"
+
+            notify_permission = model_saved.find { |perm| perm.action_name == "receive_email_notifications" }
             sheet.add_row([
-                            role.name&.titleize || 'N/A',
-                            role.default_redirect_path || 'N/A',
-                            'N/A',
-                            'N/A',
-                            'N/A'
-                          ])
+              role.name || "N/A",
+              role.default_redirect_path || "N/A",
+              model.name,
+              "receive_email_notifications",
+              notify_permission&.scope_name || Catalyst::NO_ACCESS
+            ])
           end
         end
 
         sheet.add_data_validation(
-          'E2:E1000',
+          "E2:E10000",
           type: :list,
-          formula1: %("#{all_scopes.join(',')}"),
+          formula1: %("#{all_scopes.join(",")}"),
           showDropDown: false,
           showErrorMessage: true,
-          errorTitle: 'Invalid Scope',
-          error: 'Please select a valid scope from the dropdown',
+          errorTitle: "Invalid Scope",
+          error: "Please select a valid scope from the dropdown",
           errorStyle: :stop
         )
 
@@ -81,7 +106,7 @@ class PermissionsExportJob < ApplicationJob
 
         # Freeze header row
         sheet.sheet_view.pane do |pane|
-          pane.top_left_cell = 'A2'
+          pane.top_left_cell = "A2"
           pane.state = :frozen_split
           pane.y_split = 1
         end

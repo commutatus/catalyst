@@ -1,0 +1,16 @@
+- template_path = @model&.importer&.sample_file_path || local_assigns[:sample_file_path]
+- acceptable_formats = @model&.importer&.acceptable_format.to_a
+
+= render Catalyst::UI::Alert::Component.new(header: "NOTE", type: :info, icon: "fa fa-info-circle") do
+  p.fw-semibold.mb-1 Follow these steps to import data:
+  ol
+    li
+      | Download this 
+      a href="#{template_path}" template file
+    li Add your data on the file without changing the format
+    - if acceptable_formats.present?
+      - acceptable_format_labels = acceptable_formats.map { |format| format.delete_prefix(".").upcase }
+      li Save the file as a #{acceptable_format_labels.join(" or ")}
+    - else
+      li Save the file in a supported import format
+    li Upload the file in the field above

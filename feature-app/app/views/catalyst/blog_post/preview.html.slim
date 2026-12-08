@@ -1,0 +1,21 @@
+.ct-page-content
+  .page-header
+    h1 = @ar_object.title
+    p.page-description = [@ar_object.blog_category_name, @ar_object.status.titleize].compact.join(" · ")
+
+  .page-body
+    .row
+      .col-md-8
+        - if @ar_object.featured_image.attached?
+          = image_tag url_for(@ar_object.featured_image), style: "max-width: 100%; margin-bottom: 16px;"
+        - if @ar_object.published_at.present?
+          p
+            strong Published on:&nbsp;
+            = @ar_object.published_at.strftime("%d %b, %Y")
+        - if @ar_object.is_featured?
+          p
+            span.badge.text-bg-warning Featured Post
+        - if @ar_object.description.present?
+          p.text-muted = @ar_object.description
+        hr
+        = @ar_object.content

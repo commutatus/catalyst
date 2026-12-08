@@ -1,0 +1,20 @@
+pre-commit:
+  commands:
+    standardrb:
+      glob: "*.rb"
+      run: |
+        if [ "$SKIP_STANDARDRB" = "1" ]; then
+          exit 0
+        fi
+        bundle exec standardrb --fix {staged_files}
+      stage_fixed: true
+    eslint:
+      glob: "*.{js,jsx,ts,tsx}"
+      run: npx eslint --fix --no-warn-ignored {staged_files}
+      stage_fixed: true
+      priority: 1
+    prettier:
+      glob: "*.{js,jsx,ts,tsx,css,scss,json}"
+      run: npx prettier --write {staged_files}
+      stage_fixed: true
+      priority: 2

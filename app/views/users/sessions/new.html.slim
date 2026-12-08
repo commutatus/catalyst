@@ -1,25 +1,56 @@
-- is_password_based = CmAdmin.config.auth_method == :password
+- is_password_based = Catalyst.config.auth_method == :password
+- is_phone_or_email = Catalyst.config.otp_delivery_channel == :phone_or_email
+- auth_opts = Catalyst::ViewHelpers::CT_AUTH_IDENTIFIER_OPTIONS[Catalyst.config.otp_delivery_channel] || Catalyst::ViewHelpers::CT_AUTH_IDENTIFIER_OPTIONS[:email]
+- identifier_field_type = Catalyst.config.otp_delivery_channel == :phone ? 'phone' : 'email'
+- if is_phone_or_email
+  - sub_heading_text = is_password_based ? 'Enter your mobile number to get started' : "Enter your mobile number to continue. You'll receive an OTP to log in."
+- else
+  - sub_heading_text = is_password_based ? "#{auth_opts[:placeholder]} to get started" : "#{auth_opts[:placeholder]} to continue. You'll receive an OTP to log in."
 
-.cm-admin.auth-wrapper#authWrapper class="#{cm_auth_layout_class}" style="#{cm_auth_style_for('background_image')}"
-  .auth-image-side style="#{cm_auth_style_for('split_screen')}"
+.catalyst.auth-wrapper#authWrapper class="#{ct_auth_layout_class}" style="#{ct_auth_style_for('background_image')}"
+  .auth-image-side style="#{ct_auth_style_for('split_screen')}"
   .auth-content-side
     .auth-card
       .auth-card__header
         - if Rails.configuration.x.project_settings.logo_url
           = image_tag Rails.configuration.x.project_settings.logo_url, class: 'header-logo'
-        h1.heading = Rails.configuration.x.project_settings.name 
-        h5.sub-heading
-          = CmAdmin.config.auth_method == :password ? 'Enter your email to get started' : 'Enter your email to continue. You’ll receive an OTP to log in.'
+        h1.heading = Rails.configuration.x.project_settings.name
+        h5.sub-heading = sub_heading_text
       .auth-card__form-body
         .success-alert
           = render '/layouts/shared/error_messages'
-        = simple_form_for(resource, as: resource_name, url: validate_email_path(params: resource_name)) do |f|
-          .form-field-wrapper
-            .d-flex
-              = f.label :email, 'Email'
-              - if is_password_based
-                - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path(email: @email) : '#'
-                = link_to 'Forgot Password?', reset_password_path, class: 'forgot-password-btn ms-auto', id: 'forgot-password-btn', data: { turbo: false }
-            = f.input :email, required: false, autofocus: true, input_html: { placeholder: 'Enter your email', autocomplete: 'email', class: 'field-control' }, label: false
+        = form_with url: validate_email_path, method: :post, data: { turbo: false, controller: 'auth-sessions submit-loading', action: 'submit->auth-sessions#submit submit->submit-loading#start' } do |f|
+          - if is_phone_or_email
+            / Phone field — shown by default (phone is prioritized)
+            .form-field-wrapper data-auth-mode="phone"
+              .d-flex
+                = f.label :identifier, 'Mobile Number', class: 'form-label', for: 'auth-identifier-phone'
+                = link_to 'Use email instead', '#', class: 'forgot-password-btn ms-auto auth-toggle-btn', data: { auth_toggle: 'email', action: 'click->auth-sessions#toggle' }
+              = f.telephone_field :identifier, id: 'auth-identifier-phone', required: true, autofocus: true, placeholder: 'Enter your mobile number', class: 'field-control', inputmode: 'tel', data: { auth_field: 'phone' }
+            / Email field — hidden until the user switches
+            .form-field-wrapper.hidden data-auth-mode="email"
+              .d-flex
+                = f.label :identifier, 'Email', class: 'form-label', for: 'auth-identifier-email'
+                .ms-auto.d-flex.gap-3
+                  - if is_password_based
+                    - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path : '#'
+                    = link_to 'Forgot Password?', reset_password_path, class: 'forgot-password-btn', id: 'forgot-password-btn', data: { turbo: false }
+                  = link_to 'Use phone instead', '#', class: 'auth-toggle-btn', data: { auth_toggle: 'phone', action: 'click->auth-sessions#toggle' }
+              = f.email_field :identifier, id: 'auth-identifier-email', required: true, placeholder: 'Enter your email', class: 'field-control', data: { auth_field: 'email' }
+            = hidden_field_tag :email, '', data: { auth_mirror: 'email' }
+            = hidden_field_tag :phone, '', data: { auth_mirror: 'phone' }
+            = hidden_field_tag 'user[email]', '', data: { auth_mirror: 'email' }
+            = hidden_field_tag 'user[phone_number]', '', data: { auth_mirror: 'phone' }
+          - else
+            .form-field-wrapper
+              .d-flex
+                = f.label :identifier, auth_opts[:label], class: 'form-label'
+                - if is_password_based
+                  - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path : '#'
+                  = link_to 'Forgot Password?', reset_password_path, class: 'forgot-password-btn ms-auto', id: 'forgot-password-btn', data: { turbo: false }
+              = f.send auth_opts[:field_method], :identifier, required: true, autofocus: true, placeholder: auth_opts[:placeholder], class: 'field-control', data: { auth_field: identifier_field_type }
+            = hidden_field_tag identifier_field_type, '', data: { auth_mirror: identifier_field_type }
+            = hidden_field_tag "user[#{identifier_field_type == 'phone' ? 'phone_number' : 'email'}]", '', data: { auth_mirror: identifier_field_type }
           .form-actions
-            = f.button :submit, 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta'
+            = f.submit 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta', data: { submit_loading_target: 'submit' }
+            = render Catalyst::UI::Loading::Component.new(class: 'btn-loading auth-btn-cta visually-hidden', data: { submit_loading_target: 'loading' })

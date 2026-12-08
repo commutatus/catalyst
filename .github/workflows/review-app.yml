@@ -1,0 +1,242 @@
+name: Review app
+
+# Deploys feature-app/ for a PR to https://pr-<number>.catalyst.platforms.commutatus.com with its own Neon branch,
+# and tears both down when the PR closes. Every non-draft PR to main gets one once its tests pass: the Tests
+# workflow calls this one after its test job, and this workflow's own pull_request trigger only handles teardown.
+# The Fly app is cm-admin-pr-<number> (also on its fly.dev URL); the custom domain reaches it through the
+# cm-admin-review-router app over Flycast (see feature-app/review-router), which must already be set up.
+#
+# Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, CATALYST_AI_OPENROUTER_API_KEY and variables FLY_ORG and NEON_PROJECT_ID.
+# Reviewers are the users in feature-app/db/seeds/review.rb; they sign in with an emailed OTP.
+# PRs from forks and from Dependabot get no Actions secrets, so they are skipped.
+# When a push changes mobile/, the mobile workflow uploads app builds that open the review app.
+
+on:
+  workflow_call:
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+concurrency:
+  group: review-app-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+  FLY_APP: cm-admin-pr-${{ github.event.pull_request.number }}
+  NEON_BRANCH: pr-${{ github.event.pull_request.number }}
+  APP_DOMAIN: pr-${{ github.event.pull_request.number }}.catalyst.platforms.commutatus.com
+
+jobs:
+  # The event payload predates the test jobs, so the PR may have closed (and been torn down) since.
+  pr-state:
+    if: >-
+      github.event.action != 'closed' &&
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      open: ${{ steps.state.outputs.open }}
+      mobile_changed: ${{ steps.mobile.outputs.changed }}
+    steps:
+      - name: Check the PR is still open
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .state)
+          echo "PR #$PR_NUMBER is $state"
+          echo "open=$([ "$state" = open ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      # Only the latest push counts on synchronize, so pushes that don't touch mobile/ don't upload new builds.
+      - name: Check for mobile app changes
+        id: mobile
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          EVENT_ACTION: ${{ github.event.action }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT_ACTION" != synchronize ] ||
+            ! files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE_SHA...$HEAD_SHA" --jq '.files[].filename'); then
+            files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename')
+          fi
+          echo "changed=$(grep -q '^mobile/' <<< "$files" && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: pr-state
+    if: needs.pr-state.outputs.open == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Create Neon branch
+        id: neon
+        uses: neondatabase/create-branch-action@v6
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch_name: ${{ env.NEON_BRANCH }}
+
+      - name: Create Fly app
+        env:
+          FLY_ORG: ${{ vars.FLY_ORG }}
+        run: |
+          if ! flyctl apps create "$FLY_APP" --org "$FLY_ORG" > create.log 2>&1; then
+            cat create.log
+            grep -qiE 'already|taken' create.log
+          fi
+
+      # Sets AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_ENDPOINT_URL_S3, AWS_REGION and BUCKET_NAME on the app.
+      - name: Create Tigris bucket
+        run: |
+          if ! flyctl storage create --app "$FLY_APP" --name "$FLY_APP" --yes > storage.log 2>&1; then
+            cat storage.log
+            grep -qi 'already exists' storage.log
+          fi
+
+      - name: Set secrets
+        env:
+          # Direct (unpooled) URL: PgBouncer's transaction mode breaks prepared statements and migration locks.
+          DATABASE_URL: ${{ steps.neon.outputs.db_url }}
+          POSTMARK_API_TOKEN: ${{ secrets.POSTMARK_API_TOKEN }}
+          CATALYST_AI_OPENROUTER_API_KEY: ${{ secrets.CATALYST_AI_OPENROUTER_API_KEY }}
+        run: |
+          {
+            echo "DATABASE_URL=$DATABASE_URL"
+            echo "POSTMARK_API_TOKEN=$POSTMARK_API_TOKEN"
+            echo "CATALYST_AI_OPENROUTER_API_KEY=$CATALYST_AI_OPENROUTER_API_KEY"
+            echo "APP_HOST=$APP_DOMAIN"
+            # Generated once per app so sessions survive redeploys.
+            if ! flyctl secrets list --app "$FLY_APP" --json | jq -e 'any(.[]; .name == "SECRET_KEY_BASE")' > /dev/null; then
+              echo "SECRET_KEY_BASE=$(openssl rand -hex 64)"
+            fi
+          } | flyctl secrets import --stage --app "$FLY_APP"
+
+      # Retried: the remote builder's push to Fly's internal registry occasionally flakes
+      # ("dial tcp [fdaa::3]:5000: connect: connection refused") and a rerun lands on a healthy path.
+      - name: Deploy
+        run: |
+          for attempt in 1 2 3; do
+            flyctl deploy . --config feature-app/fly.review.toml --app "$FLY_APP" \
+              --remote-only --ha=false --wait-timeout 10m && break
+            [ "$attempt" -lt 3 ] || exit 1
+            echo "Deploy attempt $attempt failed; retrying in 30s"
+            sleep 30
+          done
+
+      - name: Set up CORS for direct uploads to the Tigris bucket
+        shell: bash
+        run: |
+          machine=$(flyctl machine list --app "$FLY_APP" --json | jq -r '.[0].id')
+          for _ in {1..12}; do
+            flyctl machine start "$machine" --app "$FLY_APP" && break
+            sleep 10
+          done
+          flyctl machine wait "$machine" --app "$FLY_APP" --state started --wait-timeout 2m
+
+          bucket_env=$(flyctl ssh console --app "$FLY_APP" --machine "$machine" --quiet \
+            -C "printenv AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_ENDPOINT_URL_S3 BUCKET_NAME" | tr -d '\r')
+          { read -r access_key; read -r secret_key; read -r endpoint; read -r bucket; } <<< "$bucket_env"
+          echo "::add-mask::$access_key"
+          echo "::add-mask::$secret_key"
+
+          cors=$(jq -n --arg app "https://$APP_DOMAIN" --arg fly "https://$FLY_APP.fly.dev" '{CORSRules: [{
+            AllowedOrigins: [$app, $fly],
+            AllowedMethods: ["GET", "HEAD", "PUT", "POST"],
+            AllowedHeaders: ["*"],
+            ExposeHeaders: ["ETag"],
+            MaxAgeSeconds: 3600
+          }]}')
+          AWS_ACCESS_KEY_ID="$access_key" AWS_SECRET_ACCESS_KEY="$secret_key" \
+            aws s3api put-bucket-cors --endpoint-url "$endpoint" --region auto \
+            --bucket "$bucket" --cors-configuration "$cors"
+
+      # After the deploy: on an app with no IPs yet, the first deploy only adds public ones.
+      - name: Allocate Flycast address for the router
+        run: |
+          if ! flyctl ips list --app "$FLY_APP" --json | jq -e 'any(.[]; .Type == "private_v6")' > /dev/null; then
+            flyctl ips allocate-v6 --private --app "$FLY_APP"
+          fi
+
+      - name: Comment review app URL
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const marker = '<!-- review-app -->';
+            const url = `https://${process.env.APP_DOMAIN}`;
+            const body = [
+              marker,
+              `**Review app:** ${url}`,
+              `**Component previews (Lookbook):** ${url}/lookbook`,
+              '',
+              `Deployed \`${context.payload.pull_request.head.sha.slice(0, 7)}\`. Sign in with your email (it must be listed in \`feature-app/db/seeds/review.rb\`); a one-time code is emailed to you.`,
+              'The app sleeps when idle, so the first request after a while can take a few seconds. Emails from this app are really sent.',
+            ].join('\n');
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find((c) => c.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+  mobile:
+    needs: [pr-state, deploy]
+    if: needs.pr-state.outputs.mobile_changed == 'true'
+    uses: ./.github/workflows/catalyst-mobile.yml
+    secrets: inherit
+    permissions:
+      contents: read
+    with:
+      base_url: https://pr-${{ github.event.pull_request.number }}.catalyst.platforms.commutatus.com
+      changelog: "This build is for PR #${{ github.event.pull_request.number }}."
+
+  teardown:
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Set up flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      # Every closed PR lands here, including ones that never had a review app, so missing resources are fine.
+      - name: Destroy Fly app and its bucket
+        run: |
+          if flyctl status --app "$FLY_APP" > /dev/null 2>&1; then
+            # Destroying the app doesn't remove buckets made with `fly storage create`.
+            flyctl storage destroy --app "$FLY_APP" --yes || echo "No Tigris bucket for $FLY_APP"
+            flyctl apps destroy "$FLY_APP" --yes
+          else
+            echo "No Fly app $FLY_APP"
+          fi
+
+      - name: Delete Neon branch
+        continue-on-error: true
+        uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch: ${{ env.NEON_BRANCH }}

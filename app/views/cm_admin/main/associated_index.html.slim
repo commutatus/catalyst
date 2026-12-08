@@ -1,7 +1,0 @@
-.cm-index-page.associated-index
-  .cm-index-page__table-container
-    - if params[:view_type] == 'card' || @current_action.view_type == :card
-      == render partial: "cm_admin/main/associated_card"
-    - else
-      == render partial: 'cm_admin/main/associated_table'
-= cm_index_preference_pop_up(@model)

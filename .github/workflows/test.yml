@@ -1,13 +1,31 @@
 name: Tests
 
-on: [push]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths-ignore:
+      - "**/*.md"
+      - "**/*.mdx"
+      - "docs/**"
+      - "docs-site/docs/**"
+      - "docs-site/static/**"
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   test:
-    if: "!contains(github.event.head_commit.message, '[skip-tests]')"
-    runs-on: self-hosted
+    if: ${{ github.event_name == 'pull_request' || !contains(github.event.head_commit.message, '[skip-tests]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      BUNDLE_PATH: ${{ github.workspace }}/feature-app/vendor/bundle
 
     strategy:
+      fail-fast: false
       matrix:
         rails-version: ["8.0", "8.1"]
 
@@ -19,24 +37,58 @@ jobs:
           POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.3
+          working-directory: feature-app
+
+      - name: Restore Ruby gems
+        id: gem-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: feature-app/vendor/bundle
+          key: ${{ runner.os }}-${{ runner.arch }}-ruby-${{ hashFiles('feature-app/.ruby-version') }}-rails-${{ matrix.rails-version }}-${{ hashFiles('feature-app/Gemfile.lock', format('feature-app/gemfiles/rails_{0}.gemfile.lock', matrix.rails-version)) }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-ruby-${{ hashFiles('feature-app/.ruby-version') }}-rails-${{ matrix.rails-version }}-
 
       - name: Install dependencies
         working-directory: feature-app
         env:
-          BUNDLE_CM___GEMS__COMMUTATUS__COM: ${{ vars.CM_GEMS_PASSWORD }}
+          BUNDLE_GEMS__BETTERPLATFORMS__DEV: ${{ vars.CM_GEMS_PASSWORD }}
+          BUNDLE_JOBS: "4"
+          BUNDLE_RETRY: "3"
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: |
+          grep -qxF 'gem: --no-document' "$HOME/.gemrc" 2>/dev/null || echo 'gem: --no-document' >> "$HOME/.gemrc"
           bundle install
-          bundle exec appraisal install
+          # Only this job's Rails version; `appraisal install` would install every appraisal
+          bundle exec appraisal generate
+          BUNDLE_GEMFILE="$PWD/gemfiles/rails_${RAILS_TEST_VERSION}.gemfile" bundle install
+
+      - name: Save Ruby gems
+        if: steps.gem-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: feature-app/vendor/bundle
+          key: ${{ steps.gem-cache.outputs.cache-primary-key }}
+
+      - name: Install Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .tool-versions
+
+      - name: Install JS dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
 
       - name: Set up database
         working-directory: feature-app
@@ -44,9 +96,8 @@ jobs:
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: |
           cp config/database.yml.ci config/database.yml
-          RAILS_ENV=test bundle exec rails db:create
-          RAILS_ENV=test bundle exec rails db:migrate
-          RAILS_ENV=test bundle exec rails db:seed
+          RAILS_ENV=test bundle exec rails db:drop db:create db:migrate
+          RAILS_ENV=test bundle exec rake parallel:drop parallel:create parallel:load_schema parallel:seed
 
       - name: Precompile assets
         working-directory: feature-app
@@ -58,13 +109,23 @@ jobs:
         working-directory: feature-app
         env:
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
-        run: bundle exec appraisal rails-${{ matrix.rails-version }} rspec
+          SCREENSHOTS: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
+        run: bundle exec appraisal rails-${{ matrix.rails-version }} parallel_rspec spec
 
       - name: Upload screenshots
-        if: always() && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
+        if: always() && (github.ref == 'refs/heads/main' || failure())
+        uses: actions/upload-artifact@v6
         with:
           name: spec-screenshots-${{ matrix.rails-version }}
           path: feature-app/artifacts/screenshots
           retention-days: 30
           if-no-files-found: warn
+
+  review-app:
+    needs: test
+    if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'
+    uses: ./.github/workflows/review-app.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      pull-requests: write

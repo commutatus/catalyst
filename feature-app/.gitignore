@@ -30,13 +30,22 @@
 !/tmp/storage/
 !/tmp/storage/.keep
 
+app/assets/builds/*
+!app/assets/builds/.keep
+
 /public/assets
 
 # Ignore master key for decrypting credentials and more.
 /config/master.key
 /config/database.yml
 
-/config/credentials/development.key
+/config/credentials/*.key
 
 /node_modules
 .idea
+
+# Failure screenshots from system specs
+/artifacts
+
+# Gems installed with BUNDLE_PATH=vendor/bundle (as in CI)
+/vendor/bundle

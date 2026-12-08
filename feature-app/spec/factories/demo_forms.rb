@@ -15,9 +15,14 @@ FactoryBot.define do
     preference { Faker::Lorem.word }
     association :user
     currency_id { Constant.currency.all.sample&.id }
+    budget_cents { Faker::Number.between(from: 100, to: 100_000) }
 
     trait :published do
       status { :published }
+    end
+
+    trait :with_currency do
+      currency_id { FactoryBot.create(:constant, short_code: "INR").id }
     end
 
     trait :rejected do
@@ -48,26 +53,26 @@ FactoryBot.define do
 
     trait :with_image do
       after(:create) do |demo_form|
-        demo_form.image.attach(io: File.open(Rails.root.join('spec', 'support', 'fixtures', 'image1.jpg')),
-                               filename: 'image1.jpg',
-                               content_type: 'image/jpeg')
+        demo_form.image.attach(io: File.open(Rails.root.join("spec", "support", "fixtures", "Image1.jpg")),
+          filename: "image1.jpg",
+          content_type: "image/jpeg")
       end
     end
 
     trait :with_documents do
       after(:create) do |demo_form|
         demo_form.documents.attach([
-                                     {
-                                       io: File.open(Rails.root.join('spec', 'support', 'fixtures', 'download.txt')),
-                                       filename: 'download.txt',
-                                       content_type: 'text/plain'
-                                     },
-                                     {
-                                       io: File.open(Rails.root.join('spec', 'support', 'fixtures', 'sample.pdf')),
-                                       filename: 'sample.pdf',
-                                       content_type: 'application/pdf'
-                                     }
-                                   ])
+          {
+            io: File.open(Rails.root.join("spec", "support", "fixtures", "download.txt")),
+            filename: "download.txt",
+            content_type: "text/plain"
+          },
+          {
+            io: File.open(Rails.root.join("spec", "support", "fixtures", "sample.pdf")),
+            filename: "sample.pdf",
+            content_type: "application/pdf"
+          }
+        ])
       end
     end
 
@@ -77,13 +82,13 @@ FactoryBot.define do
       with_content
     end
 
-    factory :user_form, parent: :demo_form, class: 'UserForm' do
+    factory :user_form, parent: :demo_form, class: "UserForm" do
     end
 
-    factory :demo_form_default, parent: :demo_form, class: 'DemoFormDefault' do
+    factory :demo_form_default, parent: :demo_form, class: "DemoFormDefault" do
     end
 
-    factory :demo_form_default_filter_with, parent: :demo_form, class: 'DemoFormDefaultFilterWith' do
+    factory :demo_form_default_filter_with, parent: :demo_form, class: "DemoFormDefaultFilterWith" do
     end
   end
 end

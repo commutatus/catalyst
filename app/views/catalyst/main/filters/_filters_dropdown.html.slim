@@ -1,0 +1,18 @@
+- hidden_style = advanced_filters_active? ? 'display: none !important;' : ''
+button.btn-ghost style=hidden_style data={ 'bs-toggle' => 'menu', 'filter-target' => 'filtersToggle' }
+  i.fas.fa-filter
+  span Filters
+
+.menu.dropdown-popup
+  .popup-base
+    .popup-inner
+      .search-area
+        = tag.input placeholder: 'Search', data: { action: 'keyup->filter#searchOptions' }
+      .list-area
+        - filters.each do |filter|
+          .pointer.list-item data={ action: 'click->filter#showFilter', 'filter-type' => filter.filter_type, 'db-column' => filter.db_column_name }
+            span = filter.display_name
+      .filters-dropdown__footer
+        button type="button" data={ action: 'click->filter#openAdvancedFilters' }
+          i.fa-solid.fa-plus
+          | Add advanced filter

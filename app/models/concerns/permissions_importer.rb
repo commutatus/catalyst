@@ -1,7 +1,7 @@
-require 'roo'
-require 'tempfile'
+require "roo"
+require "tempfile"
 
-InvalidRow = Struct.new(:line_number, :identifier, :errors, keyword_init: true)
+InvalidRow = Struct.new(:line_number, :identifier, :errors)
 
 class PermissionsImporter
   attr_accessor :invalid_rows, :file_content
@@ -19,8 +19,8 @@ class PermissionsImporter
     tempfile = nil
 
     begin
-      extension = @file_content[0..3] == "PK\x03\x04" ? :xlsx : :csv
-      tempfile = Tempfile.new(['permissions_import', ".#{extension}"])
+      extension = (@file_content[0..3] == "PK\x03\x04") ? :xlsx : :csv
+      tempfile = Tempfile.new(["permissions_import", ".#{extension}"])
       tempfile.binmode
       tempfile.write(@file_content)
       tempfile.rewind
@@ -31,10 +31,10 @@ class PermissionsImporter
       headers = sheet.row(1).map(&:to_s)
 
       headers = headers.map do |header|
-        normalized = header.downcase.gsub(/\s+/, '_')
+        normalized = header.downcase.gsub(/\s+/, "_")
         case normalized
-        when 'model_name'
-          'ar_model_name'
+        when "model_name"
+          "ar_model_name"
         else
           normalized
         end
@@ -47,18 +47,18 @@ class PermissionsImporter
         row_values = sheet.row(row_index)
         row_data = headers.each_with_index.to_h { |header, i| [header, row_values[i]] }
 
-        row_data = row_data.transform_values { |value| value == 'N/A' ? nil : value&.to_s&.strip }
+        row_data = row_data.transform_values { |value| (value == "N/A") ? nil : value&.to_s&.strip }
 
         begin
-          role = CmRole.find_or_initialize_by(name: row_data['role_name']&.strip)
+          role = Catalyst::Role.find_or_initialize_by(name: row_data["role_name"]&.strip)
 
           if role.new_record?
-            role.default_redirect_path = row_data['default_redirect_path']&.strip
+            role.default_redirect_path = row_data["default_redirect_path"]&.strip
 
             unless role.valid?
               @invalid_rows << InvalidRow.new(
                 line_number: index + 2,
-                identifier: row_data['role_name'],
+                identifier: row_data["role_name"],
                 errors: role.errors.messages
               )
               next
@@ -67,28 +67,26 @@ class PermissionsImporter
             roles_to_create[role.name] = role
           end
 
-          if row_data['ar_model_name']&.strip.present? && row_data['action_name']&.strip.present?
+          if row_data["ar_model_name"]&.strip.present? && row_data["action_name"]&.strip.present?
+            scope_name = row_data["scope_name"]&.strip
+            # Skip rows with "No Access" scope — means the permission should not be granted
+            next if scope_name.blank? || scope_name == Catalyst::NO_ACCESS
+
             role_permissions_map[role.name] ||= []
             role_permissions_map[role.name] << {
-              ar_model_name: row_data['ar_model_name']&.strip,
-              action_name: row_data['action_name']&.strip,
-              scope_name: row_data['scope_name']&.strip || 'all',
+              ar_model_name: row_data["ar_model_name"]&.strip,
+              action_name: row_data["action_name"]&.strip,
+              scope_name: scope_name,
               line_number: index + 2,
-              identifier: "#{row_data['role_name']} - #{row_data['ar_model_name']}##{row_data['action_name']}"
+              identifier: "#{row_data["role_name"]} - #{row_data["ar_model_name"]}##{row_data["action_name"]}"
             }
           end
-        rescue StandardError => e
-          Airbrake.notify(
-            error: e,
-            context: {
-              line_number: index + 2,
-              identifier: row_data['role_name'] || ''
-            }
-          )
+        rescue => e
+          Catalyst.report_error(e, line_number: index + 2, identifier: row_data["role_name"] || "")
           @invalid_rows << InvalidRow.new(
             line_number: index + 2,
-            identifier: row_data['role_name'] || '',
-            errors: { error: e.message }
+            identifier: row_data["role_name"] || "",
+            errors: {error: e.message}
           )
         end
       end
@@ -108,11 +106,11 @@ class PermissionsImporter
           end
 
           role_permissions_map.each do |role_name, permission_data_list|
-            role = CmRole.find_by!(name: role_name)
+            role = Catalyst::Role.find_by!(name: role_name)
 
             permission_data_list.each do |permission_data|
-              existing_permission = CmPermission.find_by(
-                cm_role_id: role.id,
+              existing_permission = Catalyst::Permission.find_by(
+                ct_role_id: role.id,
                 ar_model_name: permission_data[:ar_model_name],
                 action_name: permission_data[:action_name],
                 scope_name: permission_data[:scope_name]
@@ -120,8 +118,8 @@ class PermissionsImporter
 
               next if existing_permission
 
-              conflicting_permission = CmPermission.find_by(
-                cm_role_id: role.id,
+              conflicting_permission = Catalyst::Permission.find_by(
+                ct_role_id: role.id,
                 ar_model_name: permission_data[:ar_model_name],
                 action_name: permission_data[:action_name]
               )
@@ -131,8 +129,8 @@ class PermissionsImporter
                 next
               end
 
-              permission = CmPermission.new(
-                cm_role_id: role.id,
+              permission = Catalyst::Permission.new(
+                ct_role_id: role.id,
                 ar_model_name: permission_data[:ar_model_name],
                 action_name: permission_data[:action_name],
                 scope_name: permission_data[:scope_name]
@@ -162,17 +160,17 @@ class PermissionsImporter
         end
 
         @import_status = if @invalid_rows.empty?
-                           :success
-                         elsif @roles_created_count.positive? || @permissions_created_count.positive?
-                           :partial_success
-                         else
-                           :failed
-                         end
+          :success
+        elsif @roles_created_count.positive? || @permissions_created_count.positive?
+          :partial_success
+        else
+          :failed
+        end
 
       else
         @import_status = :success
       end
-    rescue StandardError => e
+    rescue => e
       Sentry.capture_exception(e) if defined?(Sentry)
       @import_status = :failed
     ensure

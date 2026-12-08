@@ -1,10 +1,11 @@
-require 'json'
-require 'net/http'
-require 'uri'
-require 'base64'
+require "json"
+require "net/http"
+require "uri"
+require "base64"
 
 module BridgeSync
   extend ActiveSupport::Concern
+
   included do
     after_commit :sync_ticket, if: :should_sync_ticket?
     after_create_commit :sync_comment, if: :should_sync_comment?
@@ -17,23 +18,23 @@ module BridgeSync
       uri = URI.parse(url)
 
       http = Net::HTTP.new(uri.host, uri.port)
-      http.use_ssl = (uri.scheme == 'https')
+      http.use_ssl = (uri.scheme == "https")
 
       request = case request_type
-                when 'POST'
-                  Net::HTTP::Post.new(uri.request_uri, { 'Content-Type' => 'application/json' })
-                when 'GET'
-                  Net::HTTP::Get.new(uri.request_uri, { 'Content-Type' => 'application/json' })
-                else
-                  raise "Unsupported request type: #{request_type}"
-                end
+      when "POST"
+        Net::HTTP::Post.new(uri.request_uri, {"Content-Type" => "application/json"})
+      when "GET"
+        Net::HTTP::Get.new(uri.request_uri, {"Content-Type" => "application/json"})
+      else
+        raise "Unsupported request type: #{request_type}"
+      end
       request.body = payload.to_json
 
       response = http.request(request)
 
       begin
         JSON.parse(response.body)
-      rescue StandardError
+      rescue
         {}
       end
     end
@@ -42,13 +43,13 @@ module BridgeSync
   def should_sync_ticket?
     return false if skip_bridge_sync
 
-    self.class.name == 'CmSupportTicket'
+    instance_of?(::Catalyst::SupportTicket)
   end
 
   def should_sync_comment?
-    return false if skip_bridge_sync == true
+    return false if skip_bridge_sync
 
-    self.class.name == 'CmComment' && commentable_type == 'CmSupportTicket'
+    instance_of?(::Catalyst::Comment) && commentable_type == "Catalyst::SupportTicket"
   end
 
   def sync_ticket
@@ -60,31 +61,31 @@ module BridgeSync
   end
 
   def sync_to_bridge(url_path, request_payload)
-    response_json = self.class.make_request(host_url + url_path, 'POST', request_payload)
+    response_json = self.class.make_request(host_url + url_path, "POST", request_payload)
 
     raise "Sync failed: empty response for #{request_payload}" if response_json.blank?
-    raise "Sync failed for ticket #{response_json['errors']}" if response_json['errors'].present?
+    raise "Sync failed for ticket #{response_json["errors"]}" if response_json["errors"].present?
 
-    return unless self.class.name == 'CmSupportTicket'
+    return unless instance_of?(::Catalyst::SupportTicket)
 
-    bridge_ticket_id = response_json['id'] || response_json.dig('data', 'id')
+    bridge_ticket_id = response_json["id"] || response_json.dig("data", "id")
     raise "Sync failed for missing ticket #{request_payload}" if bridge_ticket_id.blank?
 
-    update_column(:cm_bridge_ticket_id, bridge_ticket_id)
+    update_column(:ct_bridge_ticket_id, bridge_ticket_id)
   end
 
   def sync_from_bridge(url_path, request_payload)
-    response_json = self.class.make_request(host_url + url_path, 'POST', request_payload)
-    raise "Sync failed: #{response_json['errors']}" if response_json.blank? || response_json['errors'].present?
+    response_json = self.class.make_request(host_url + url_path, "POST", request_payload)
+    raise "Sync failed: #{response_json["errors"]}" if response_json.blank? || response_json["errors"].present?
   end
 
   private
 
   def installation
-    if respond_to?(:cm_admin_installation)
-      cm_admin_installation
+    if respond_to?(:catalyst_installation)
+      catalyst_installation
     elsif respond_to?(:commentable)
-      commentable&.cm_admin_installation
+      commentable&.catalyst_installation
     end
   end
 

@@ -1,0 +1,27 @@
+name: security
+on:
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.mdx'
+      - 'docs/**'
+      - 'docs-site/docs/**'
+      - 'docs-site/static/**'
+
+jobs:
+  security:
+    name: Security
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - uses: ruby/setup-ruby@v1
+        env:
+          BUNDLE_GEMS__BETTERPLATFORMS__DEV: ${{ secrets.CM_GEMS_PASSWORD }}
+          BUNDLE_JOBS: 4
+
+      - name: brakeman
+        uses: reviewdog/action-brakeman@v2
+        with:
+          reporter: github-pr-review

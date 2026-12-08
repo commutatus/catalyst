@@ -1,23 +1,20 @@
-.offcanvas.cm-drawer tabindex="-1" id="cm-drawer" aria-labelledby="offcanvasExampleLabel" data-behavior="cm-drawer" data-from-field-id="#{params[:from_field_id]}" data-from-field-name="#{params[:field_name]}"
+dialog.drawer.drawer-end.ct-drawer id="ct-drawer" aria-labelledby="ct-drawer-title" data-behavior="ct-drawer" data-from-field-id="#{params[:from_field_id]}" data-from-field-name="#{params[:field_name]}"
   .drawer-btn-group
-    button.drawer-nav-btn type="button" data-bs-dismiss="offcanvas" aria-label="Close"
+    button.drawer-nav-btn type="button" data-bs-dismiss="drawer" aria-label="Close"
       i.fa-solid.fa-x
-  .offcanvas-header
-    h4 = drawer_title
-  .offcanvas-body
+  .drawer-header
+    h4#ct-drawer-title = drawer_title
+  .drawer-body
     .form-page
       .form-page__body
-        .flag-alert.mb-4.hidden data-behavior="flag-alert"
-          p.alert-header
-            span
-              i.fa.fa-exclamation-triangle
-            | Attention
-          .alert-body
-            p.body-title
+        .alert.theme-danger.flag-alert.mb-7.hidden role="alert" data-behavior="flag-alert"
+          .alert-banner-icon.flex-shrink-0 aria-hidden="true"
+            i.fa.fa-exclamation-triangle
+          .alert-banner-content
+            p.alert-heading.alert-banner-header.fw-semibold.mb-1
               | Error: unable to save #{@ar_object.class.name.downcase}
-            p.body-info
-              ul data-behavior="error-list"
-                - @ar_object.errors.full_messages.each do |error_message|
-                  li = error_message
+            ul.alert-banner-text data-behavior="error-list"
+              - @ar_object.errors.full_messages.each do |error_message|
+                li = error_message
         - if @model.present?
           = generate_form(@ar_object, @model, is_drawer_form: true)

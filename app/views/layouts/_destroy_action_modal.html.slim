@@ -1,18 +1,13 @@
-.modal.fade id="#{@model.name.classify}DestroyModal-#{ar_object.id}" aria-hidden="true" aria-labelledby="#{@model.name.classify}DestroyModalLabel" tabindex="1"
-  .modal-dialog
-    .modal-content
-      .modal-header
-        h5.modal-title id="#{@model.name.classify}DestroyModalLabel" = current_action.page_title
-        button.btn-close aria-label="Close" data-bs-dismiss="modal" type="button"
-      .modal-body
-        - if current_action.partial.present?
-          = render current_action.partial, ar_object: ar_object, from_action: from_action, current_action: current_action
-        - else
-          .custom-modal-body
-            .modal-info data-section="cm-bulk-action"
-              | #{current_action.page_description}
-      .modal-footer
-        = button_to cm_admin.send("cm_destroy_#{@model.name.underscore}_path", ar_object, from_action:), method: :delete, class: "btn btn-primary" do
-          - if current_action.icon_name.present?
-            i class="fa #{current_action.icon_name}"
-          | #{current_action.confirmation_text}
+= render Catalyst::UI::Modal::Component.new(id: "#{@model.constant_name}DestroyModal-#{ar_object.id}", title: current_action.page_title) do |modal|
+  - modal.with_body do
+    - if current_action.partial.present?
+      = render current_action.partial, ar_object: ar_object, from_action: from_action, current_action: current_action
+    - else
+      .custom-modal-body
+        .modal-info data-section="ct-bulk-action"
+          | #{current_action.page_description}
+  - modal.with_footer do
+    = button_to ct_path(:destroy, @model, ar_object, from_action:), method: :delete, class: "btn btn-primary" do
+      - if current_action.icon_name.present?
+        i class="fa #{current_action.icon_name}"
+      | #{current_action.confirmation_text}

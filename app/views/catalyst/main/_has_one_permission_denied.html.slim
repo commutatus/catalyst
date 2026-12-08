@@ -1,0 +1,7 @@
+.has-one-permission-denied
+  .empty-state-container
+    .empty-state-icon
+      i.fa-regular.fa-lock
+    .empty-state-content
+      h3.empty-state-title = catalyst_t('has_one.permission_denied_title', default: 'Permission Denied')
+      p.empty-state-description = catalyst_t('has_one.permission_denied_description', default: 'You do not have permission to view this record.')

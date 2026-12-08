@@ -1,0 +1,10 @@
+node_modules/
+vendor/
+app/assets/stylesheets/catalyst/dependency/
+feature-app/app/assets/builds/
+feature-app/vendor/
+feature-app/public/
+docs-site/
+tmp/
+coverage/
+**/*.min.css

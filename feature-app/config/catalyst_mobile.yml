@@ -1,0 +1,14 @@
+# Settings for the shells in this repository's `mobile/` folder, which are generated from
+# `mobile-template/` by `rails catalyst:mobile:sync` (run from feature-app/).
+app_name: Catalyst
+
+ios:
+  bundle_id: com.commutatus.catalyst
+
+android:
+  application_id: com.commutatus.catalyst
+
+version: 1.0.0
+build_number: 1
+
+output_dir: ../mobile

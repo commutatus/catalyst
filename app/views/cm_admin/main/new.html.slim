@@ -1,7 +1,0 @@
-.drawer-container data-behaviour="cm-drawer-container"
-.form-page
-  .form-page__header
-    == render 'cm_admin/main/top_navbar'
-  .form-page__body
-    == render partial: 'cm_admin/main/alerts', locals: { alert_class: 'mb-4' }
-    = generate_form(@ar_object, @model)

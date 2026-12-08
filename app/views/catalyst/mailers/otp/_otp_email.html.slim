@@ -1,0 +1,10 @@
+h2 style="font-size: 24px; font-weight: 600; color: #212529; margin: 0 0 16px;"
+  | Your 
+  = project_name
+  |  security code
+p style="font-size: 16px; color: #5F6166; margin: 0 0 16px;" Use this code to log in:
+div style="background: #E1EDFF; border-radius: 8px; padding: 32px; text-align: center; margin: 0 0 16px;"
+  span style="font-size: 48px; font-weight: 800; color: #212529; user-select: all; -webkit-user-select: all;"
+    = otp.to_s[0, 3]
+    span style="margin-left: 12px;" = otp.to_s[3, 3]
+p style="font-size: 16px; color: #5F6166B2; margin: 0 0 8px;" This code is valid for 15 minutes and can be used only once. If you didn't request this, ignore this email.

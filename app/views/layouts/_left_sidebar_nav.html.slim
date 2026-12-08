@@ -1,21 +1,21 @@
-.cm-sidebar data-controller="sidebar" data-section='sidebar' data-sidebar-target="sidebar"
-  .cm-sidebar__mobile-toggle data-sidebar-target="mobileToggle" data-action="click->sidebar#toggleMobile" aria-label="Toggle sidebar"
+.ct-sidebar data-controller="sidebar" data-section='sidebar' data-sidebar-target="sidebar"
+  .ct-sidebar__mobile-toggle data-sidebar-target="mobileToggle" data-action="click->sidebar#toggleMobile" aria-label="Toggle sidebar"
     i.fa.fa-bars
     i.fa.fa-times.hidden
-  .cm-sidebar__logo-header
+  .ct-sidebar__logo-header
     = link_to root_path do
-      .cm-sidebar__logo
+      .ct-sidebar__logo
         = image_tag(Rails.configuration.x.project_settings.logo_url.presence || '/assets/logo.png', alt: 'logo image')
         = image_tag(Rails.configuration.x.project_settings.favicon_url.presence || '/assets/favicon.png', alt: 'favicon image')
-    .cm-sidebar__desktop-toggle data-sidebar-target="desktopToggle" data-action="click->sidebar#toggleDesktop" aria-label="Collapse sidebar"
+    .ct-sidebar__desktop-toggle data-sidebar-target="desktopToggle" data-action="click->sidebar#toggleDesktop" aria-label="Collapse sidebar"
       i.fa-solid.fa-sidebar
 
-  .cm-sidebar__quick-search data-open-global-search="true"
+  .ct-sidebar__quick-search data-open-global-search="true"
     span data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Global Search"
       i.fa.fa-search.pointer
     input type="text" placeholder="Search..." aria-label="Global search" readonly="readonly"
 
-  .cm-sidebar__menu-wrapper
+  .ct-sidebar__menu-wrapper
     = navigation_links('sidebar')
 
   - if defined?(user_full_name)
@@ -30,13 +30,13 @@
           .profile-info__right
             p.name-text
               b = user_full_name
-            - if CmAdmin.config.display_role_on_sidebar && defined?(current_user.cm_role)
+            - if Catalyst.config.display_role_on_sidebar && defined?(current_user.ct_role)
               p.role-text
-                = current_user.cm_role&.name
+                = current_user.ct_role&.name
             p.email-text data-overflow-tooltip="true" data-bs-placement="top" data-bs-title=current_user.email = current_user.email
-        - if CmAdmin.config.auth_method == :password
+        - if Catalyst.config.auth_method == :password
           .auth-option
-            button class="auth-link" type="button" data-bs-toggle="modal" data-bs-target="#changePassword"
+            button class="auth-link" type="button" data-bs-toggle="dialog" data-bs-target="#changePassword"
               i.fa-solid.fa-key
               | Change Password
         .auth-option
@@ -44,44 +44,37 @@
             i.fa-solid.fa-arrow-right-from-bracket
             | Logout
 
-#changePassword.modal.fade tabindex="-1" role="dialog" aria-labelledby="changePasswordLabel" aria-hidden="true"
-  .modal-dialog role="document"
-    .modal-content
-      .modal-header
-        h5#changePasswordLabel.modal-title
-          | Change Password
-        button.btn-close aria-label="Close" data-bs-dismiss="modal" type="button"
-      div.p-3
-        .custom-auth-alert role="alert"
-          div.me-2
-            i class="fa fa-circle-info"
-          div
-            p.alert-heading
-              strong
-                | Password Requirements
-            p To keep your account secure, your password must meet the following minimum requirements:
-            ul
-              li At least 8 characters long
-              li Must include at least three of the following:
-              ul
-                li An uppercase letter (A–Z)
-                li A lowercase letter (a–z)
-                li A number (0–9)
-                li A special character (e.g., !@#$%^&*()-_=+[]{}|;:'",.<>?/)
-        .password-error-alert.hidden role="alert" data-behaviour="change-password-error"
+dialog.dialog#changePassword aria-labelledby="changePasswordLabel"
+  .dialog-header
+    h5#changePasswordLabel.dialog-title
+      | Change Password
+    button.btn-close aria-label="Close" data-bs-dismiss="dialog" type="button"
+  div.p-5
+    = render Catalyst::UI::Alert::Component.new(header: "Password Requirements", type: :info, icon: "fa fa-circle-info", class: "custom-auth-alert", role: "note") do
+      p To keep your account secure, your password must meet the following minimum requirements:
+      ul
+        li At least 8 characters long
+        li Must include at least three of the following:
+        ul
+          li An uppercase letter (A–Z)
+          li A lowercase letter (a–z)
+          li A number (0–9)
+          li A special character (e.g., !@#$%^&*()-_=+[]{}|;:'",.<>?/)
+    / password-error-alert is kept as a hook; the script fills this alert with the error message.
+    .alert.theme-danger.password-error-alert.mt-5.hidden role="alert" data-behaviour="change-password-error"
 
-      = form_tag('/update_password', data: { turbo: false, behaviour: 'change-password' }) do
-        = csrf_meta_tags
-        - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path(email: current_user.email) : '#'
-        .modal-body
-          .form-field-wrapper
-            div.d-flex
-              label class="field-label is_required required-label" for="currentPassword" Current Password
-              = link_to "Forgot Password?", reset_password_path, class: 'forgot-password-btn ms-auto', id: 'forgot-password-btn', data: { turbo: false }
-            = password_field_tag :current_password, nil, class: 'form-control mb-3', id: 'currentPassword', placeholder: 'Enter Current Password'
-            label class="field-label is_required required-label" for="newPassword" New Password
-            = password_field_tag :password, nil, class: 'form-control mb-3', id: 'newPassword', placeholder: 'Enter the Password'
-            label class="field-label is_required required-label" for="confirmNewPassword" Confirm New Password
-            = password_field_tag :password_confirmation, nil, class: 'form-control', id: 'confirmNewPassword', placeholder: 'Confirm the Password'
-        .modal-footer
-          = submit_tag "Change Password", class: 'btn-cta auth-btn-cta'
+  = form_tag('/update_password', data: { turbo: false, behaviour: 'change-password' }) do
+    = csrf_meta_tags
+    - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path(email: current_user.email) : '#'
+    .dialog-body
+      .form-field-wrapper
+        div.d-flex
+          label class="field-label is_required required-label" for="currentPassword" Current Password
+          = link_to "Forgot Password?", reset_password_path, class: 'forgot-password-btn ms-auto', id: 'forgot-password-btn', data: { turbo: false }
+        = password_field_tag :current_password, nil, class: 'form-control mb-5', id: 'currentPassword', placeholder: 'Enter Current Password'
+        label class="field-label is_required required-label" for="newPassword" New Password
+        = password_field_tag :password, nil, class: 'form-control mb-5', id: 'newPassword', placeholder: 'Enter the Password'
+        label class="field-label is_required required-label" for="confirmNewPassword" Confirm New Password
+        = password_field_tag :password_confirmation, nil, class: 'form-control', id: 'confirmNewPassword', placeholder: 'Confirm the Password'
+    .dialog-footer
+      = submit_tag "Change Password", class: 'btn-cta auth-btn-cta'

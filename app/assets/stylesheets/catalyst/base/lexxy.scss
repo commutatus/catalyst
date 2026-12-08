@@ -1,0 +1,236 @@
+/* stylelint-disable selector-class-pattern -- class names come from the Lexxy editor markup */
+// Lexxy editor toolbar
+.lexxy-editor__toolbar-dropdown-content {
+  max-inline-size: max-content !important;
+}
+
+// Define lexxy-editor as a container for size-based queries
+lexxy-editor {
+  container-type: inline-size;
+  container-name: lexxy-editor;
+
+  // Same corners as the other fields (Bootstrap 6 form controls).
+  border-radius: var(--control-border-radius, var(--radius-5));
+}
+
+// When container is narrow (toolbar items would overflow)
+// Adjust 500px to your toolbar's breakpoint
+@container lexxy-editor (max-width: 500px) {
+  lexxy-toolbar {
+    .lexxy-editor__toolbar-button {
+      block-size: 22px;
+
+      svg {
+        block-size: 14px;
+      }
+    }
+  }
+}
+
+@container lexxy-editor (max-width: 300px) {
+  lexxy-toolbar {
+    .lexxy-editor__toolbar-button {
+      block-size: 20px;
+
+      svg {
+        block-size: 12px;
+      }
+    }
+  }
+}
+
+// Lexxy editor content area
+.lexxy-editor__content {
+  max-height: 400px;
+  overflow-y: auto;
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p {
+    margin: 0;
+  }
+
+  img {
+    width: 100%;
+  }
+}
+
+// Lexxy editor list overrides
+.lexxy-editor__content ol,
+.lexxy-editor__content ul {
+  margin-inline-start: 1.5rem;
+  padding: 0;
+}
+
+.lexxy-editor__content ul {
+  list-style-type: disc;
+}
+
+.lexxy-editor__content ul ul {
+  list-style-type: circle;
+}
+
+.lexxy-editor__content ol {
+  list-style-type: decimal;
+}
+
+.lexxy-editor__content li.lexxy-nested-listitem {
+  list-style-type: none;
+}
+
+.lexxy-editor__content li.lexxy-nested-listitem ol,
+.lexxy-editor__content li.lexxy-nested-listitem ul {
+  margin-block-end: 0;
+}
+
+// Lexxy saved content - CSS counters ensure correct numbering
+// even when empty wrapper li.lexxy-nested-listitem elements are present
+.lexxy-content {
+  ol {
+    list-style: none;
+    counter-reset: lexxy-ol;
+
+    & > li {
+      counter-increment: lexxy-ol;
+
+      &::before {
+        content: counter(lexxy-ol) ". ";
+      }
+
+      &.lexxy-nested-listitem {
+        counter-increment: none;
+
+        &::before {
+          content: none;
+        }
+      }
+    }
+  }
+
+  ul {
+    list-style: none;
+
+    & > li:not(.lexxy-nested-listitem)::before {
+      content: "• ";
+    }
+
+    & > li.lexxy-nested-listitem::before {
+      content: none;
+    }
+
+    ul {
+      & > li:not(.lexxy-nested-listitem)::before {
+        content: "◦ ";
+      }
+    }
+  }
+}
+
+// Lexxy editor and saved content - shared styles
+.lexxy-editor,
+lexxy-editor,
+.lexxy-content {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p {
+    margin: 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    border: 1px solid var(--border-color);
+  }
+
+  th,
+  td {
+    border: 1px solid var(--border-color);
+    padding: 8px;
+    vertical-align: top;
+    position: relative;
+    transition: all 0.1s ease-in-out;
+  }
+
+  pre {
+    white-space: break-spaces !important;
+  }
+
+  img {
+    width: 100%;
+  }
+
+  // Lexxy attachment styling
+  .attachment-gallery {
+    display: flex;
+    gap: 14px;
+  }
+
+  .attachment {
+    width: 100%;
+    inline-size: 100% !important;
+    margin: 8px 0;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--gray-050);
+
+    .attachment__caption {
+      padding: 8px 12px;
+
+      .attachment__info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+
+        .attachment__name {
+          color: var(--primary-base);
+          text-decoration: none;
+          font-weight: 500;
+          font-size: 14px;
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+
+        .attachment__download {
+          color: var(--secondary-fg);
+          font-size: 12px;
+          padding: 4px 6px;
+          border-radius: 4px;
+          transition: all 0.2s ease;
+          display: inline-flex;
+          align-items: center;
+
+          &:hover {
+            color: var(--primary-base);
+            background-color: color-mix(
+              in oklch,
+              var(--primary-base) 10%,
+              transparent
+            );
+          }
+
+          i {
+            margin-right: 2px;
+          }
+        }
+
+        .attachment__size {
+          color: var(--secondary-fg);
+          font-size: 12px;
+          font-weight: normal;
+        }
+      }
+    }
+  }
+}

@@ -1,46 +1,96 @@
 # .github/workflows/linters.yml
 name: linters
-on: [pull_request]
+on:
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.mdx'
+      - 'docs/**'
+      - 'docs-site/docs/**'
+      - 'docs-site/static/**'
 
 jobs:
   linters:
     name: runner / linters
-    runs-on: self-hosted
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Read Ruby version
+        id: ruby-version
+        run: echo "version=$(awk '$1 == "ruby" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
+
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.3
-      - name: rubocop
-        uses: reviewdog/action-rubocop@v2
+          ruby-version: ${{ steps.ruby-version.outputs.version }}
+          bundler-cache: true
+
+      - uses: actions/setup-node@v7
         with:
-          rubocop_version: 1.66.1
-          rubocop_extensions: rubocop-rails:2.26.2
+          node-version-file: .tool-versions
+          cache: npm
+
+      - name: Install JS dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: StandardRB (changed files)
+        run: |
+          changed=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD")
+          set --
+          while IFS= read -r file; do
+            case "$file" in
+              *.rb | *.rake | *.gemspec | Gemfile | Rakefile | config.ru | */Gemfile | */Rakefile | */config.ru)
+                set -- "$@" "$file"
+                ;;
+            esac
+          done <<EOF
+          $changed
+          EOF
+          if [ "$#" -eq 0 ]; then
+            echo "No Ruby files changed in this PR; skipping StandardRB."
+            exit 0
+          fi
+          printf 'Linting changed Ruby files:\n%s\n' "$*"
+          bundle exec standardrb --format progress -- "$@"
+
+      - name: Prettier (changed files)
+        run: |
+          changed=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD")
+          set --
+          while IFS= read -r file; do
+            case "$file" in
+              *.js | *.jsx | *.ts | *.tsx | *.css | *.scss | *.json)
+                set -- "$@" "$file"
+                ;;
+            esac
+          done <<EOF
+          $changed
+          EOF
+          if [ "$#" -eq 0 ]; then
+            echo "No formattable files changed in this PR; skipping Prettier."
+            exit 0
+          fi
+          printf 'Checking changed files with Prettier:\n%s\n' "$*"
+          npx prettier --check -- "$@"
+
+      - name: eslint
+        uses: reviewdog/action-eslint@v1
+        with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          reporter: github-pr-check # Possible values are github-pr-check, github-pr-review
-          fail_level: none
-          fail_on_error: false
-      - uses: actions/checkout@v4
+          reporter: github-pr-review
+          filter_mode: added
+          level: warning
+          fail_level: error
+          eslint_flags: "."
+
       - name: stylelint
         uses: reviewdog/action-stylelint@v1
         with:
-          reporter: github-pr-review # Change reporter.
-          stylelint_input: "**/*.scss"
-
-  security:
-    name: Security
-    runs-on: self-hosted
-    steps:
-      - name: Check out code
-        uses: actions/checkout@v6
-
-      - uses: ruby/setup-ruby@v1
-        env:
-          BUNDLE_CM___GEMS__COMMUTATUS__COM: ${{ secrets.CM_GEMS_PASSWORD }}
-          BUNDLE_JOBS: 4
-
-      - name: brakeman
-        uses: reviewdog/action-brakeman@v2
-        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-review
+          filter_mode: added
+          stylelint_input: '**/*.scss'
+          packages: "stylelint@17 stylelint-config-standard-scss@17 stylelint-config-prettier-scss@1"
