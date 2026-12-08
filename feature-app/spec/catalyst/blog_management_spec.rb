@@ -38,7 +38,7 @@ RSpec.describe "Blog Management", type: :system do
   end
 
   describe "blog category drawer" do
-    it "shows a loader and disables submit while the drawer form is submitting" do
+    it "marks the submit button busy while the drawer form is submitting" do
       visit "/catalyst/blog_posts/new"
 
       find(".drawer-btn", text: "New Blog Category").click
@@ -53,12 +53,12 @@ RSpec.describe "Blog Management", type: :system do
         document.addEventListener("turbo:before-fetch-response", () => {
           const drawer = document.querySelector("dialog.drawer");
           const submit = drawer.querySelector('[data-behaviour="form_submit"]');
-          const spinner = drawer.querySelector('[data-behaviour="form_submit_spinner"]');
+          const loadingLabel = submit.querySelector(".btn-loading-label");
           window.drawerSubmitState = {
-            submitDisabled: submit.disabled,
-            submitHidden: submit.classList.contains("visually-hidden"),
-            spinnerVisible: !spinner.classList.contains("visually-hidden"),
-            spinnerText: spinner.textContent.trim()
+            busy: submit.getAttribute("aria-busy"),
+            ariaDisabled: submit.getAttribute("aria-disabled"),
+            spinnerVisible: getComputedStyle(submit.querySelector(".btn-spinner")).display !== "none",
+            loadingText: loadingLabel.checkVisibility() ? loadingLabel.textContent.trim() : null
           };
         }, { once: true });
       JS
@@ -69,10 +69,10 @@ RSpec.describe "Blog Management", type: :system do
 
       eventually do
         expect(page.evaluate_script("window.drawerSubmitState")).to include(
-          "submitDisabled" => true,
-          "submitHidden" => true,
+          "busy" => "true",
+          "ariaDisabled" => "true",
           "spinnerVisible" => true,
-          "spinnerText" => "Submitting..."
+          "loadingText" => "Submitting..."
         )
       end
       expect(BlogCategory.exists?(name: "Loading Category")).to be(true)

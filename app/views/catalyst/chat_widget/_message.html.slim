@@ -18,7 +18,6 @@
   - if copyable || local_assigns[:meta].present?
     .chat-widget__footer
       - if copyable
-        button.chat-widget__copy[type="button" aria-label="Copy" data-action="click->copy#copy" data-chat-widget-target="tooltip" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Copy"]
-          i.fa-regular.fa-copy
+        = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__copy', icon: 'fa-regular fa-copy', 'aria-label': 'Copy', data: { action: 'click->copy#copy', chat_widget_target: 'tooltip', bs_toggle: 'tooltip', bs_placement: 'top', bs_title: 'Copy' })
       - if local_assigns[:meta].present?
         span.chat-widget__meta = meta

@@ -1,7 +1,8 @@
 require "rails_helper"
 
-# The submit button on the sign-in forms swaps to a spinner and is disabled
-# while the request is in flight, so the form can't be submitted twice.
+# The submit button on the sign-in forms switches to a loading state
+# (aria-busy + aria-disabled, spinner shown) while the request is in
+# flight, so the form can't be submitted twice.
 RSpec.describe "Sign-in submit loading", type: :system do
   def submit_form_without_navigating
     page.execute_script(<<~JS)
@@ -20,22 +21,20 @@ RSpec.describe "Sign-in submit loading", type: :system do
   describe "the identifier form" do
     before { visit new_user_session_path }
 
-    it "shows the spinner and disables the button on submit" do
-      expect(page).to have_css(".ct-loading.visually-hidden", visible: :all)
-      expect(page).to have_no_css("#login-submit-btn[disabled]", visible: :all)
+    it "marks the button as loading on submit" do
+      expect(page).to have_no_css("#login-submit-btn[aria-busy]", visible: :all)
 
       submit_form_without_navigating
 
-      expect(page).to have_no_css(".ct-loading.visually-hidden", visible: :all)
-      expect(page).to have_css(".ct-loading")
-      expect(page).to have_css("#login-submit-btn[disabled].visually-hidden", visible: :all)
+      expect(page).to have_css("#login-submit-btn[aria-busy='true'][aria-disabled='true']")
+      expect(page).to have_css("#login-submit-btn .btn-spinner", visible: :all)
     end
 
     it "restores the button when the page is shown again" do
       submit_form_without_navigating
       restore_page_from_cache
 
-      expect(page).to have_css(".ct-loading.visually-hidden", visible: :all)
+      expect(page).to have_no_css("#login-submit-btn[aria-busy]", visible: :all)
       expect(page).to have_button("Continue")
     end
 
@@ -52,15 +51,12 @@ RSpec.describe "Sign-in submit loading", type: :system do
   describe "the credentials form" do
     before { visit sign_in_with_credentials_path(identifier: "person@example.com") }
 
-    it "shows the spinner and disables the Login button on submit" do
-      expect(page).to have_css(".ct-loading.visually-hidden", visible: :all)
+    it "marks the Login button as loading on submit" do
+      expect(page).to have_no_css("button[type='submit'][aria-busy]", visible: :all)
 
       submit_form_without_navigating
 
-      expect(page).to have_no_css(".ct-loading.visually-hidden", visible: :all)
-      expect(page).to have_css(".ct-loading")
-      expect(page).to have_no_button("Login")
-      expect(page).to have_css("input[type='submit'][disabled].visually-hidden", visible: :all)
+      expect(page).to have_css("button[type='submit'][aria-busy='true'][aria-disabled='true']")
     end
   end
 end

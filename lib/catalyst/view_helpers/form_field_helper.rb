@@ -414,13 +414,9 @@ module Catalyst
             end
           end)
           if ct_field.input_type == :single_file_upload
-            concat(content_tag(:button, "", class: "btn-ghost", type: "button", data: {action: "click->single-file-upload#removeAttachment"}) do
-              concat tag.i(class: "fa-regular fa-xmark")
-            end)
+            concat render(Catalyst::UI::Button::Component.new(variant: :ghost, icon: "fa-regular fa-xmark", data: {action: "click->single-file-upload#removeAttachment"}))
           elsif ct_field.input_type == :multi_file_upload
-            concat(content_tag(:button, "", class: "btn-ghost", type: "button", data: {action: "click->multi-file-upload#removeAttachment"}) do
-              concat tag.i(class: "fa-regular fa-xmark")
-            end)
+            concat render(Catalyst::UI::Button::Component.new(variant: :ghost, icon: "fa-regular fa-xmark", data: {action: "click->multi-file-upload#removeAttachment"}))
           end
         end
       end

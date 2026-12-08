@@ -23,13 +23,11 @@
 
         - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :collection}
         - if import_action && Catalyst::Authorization.allowed?(@model.name, @model.ar_model, 'import') && import_action.display_if.call(@ar_object)
-          = link_to 'Import', ct_path(:import, @model), class: 'btn-primary ms-3'
+          = render Catalyst::UI::Button::Component.new(label: 'Import', href: ct_path(:import, @model), variant: :primary, class: 'ms-3')
 
         - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
         - if new_action && Catalyst::Authorization.allowed?(@model.name, @model.ar_model, 'new') && new_action.allow_create_action.call
-          = link_to ct_path(:new, @model), class: 'btn-primary ms-3' do
-            i.fa-regular.fa-plus
-            | #{I18n.t(new_action.display_name, default: new_action.display_name)}
+          = render Catalyst::UI::Button::Component.new(href: ct_path(:new, @model), variant: :primary, class: 'ms-3', icon: 'fa-regular fa-plus', label: I18n.t(new_action.display_name, default: new_action.display_name))
 
         - available_index_actions = @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection}
         - non_group_index_actions = available_index_actions.select{ |act| act.group_name.blank? && !act.import? }
@@ -43,7 +41,7 @@
           - next if actions.blank?
 
           .custom-action-dropdown.show-custom-action-dropdown
-            button.btn.btn-secondary.ms-3[type="button" id="#{group_name.underscore}_Dropdown" data-bs-toggle="menu" aria-expanded="false"]
+            = render Catalyst::UI::Button::Component.new(variant: :secondary, class: "ms-3", id: "#{group_name.underscore}_Dropdown", data: { bs_toggle: "menu" }) do
               li.menu-header
                 i class="#{actions.first.group_icon_name} me-3" style="#{actions.first.group_icon_style};"
                 | #{group_name}
@@ -54,7 +52,7 @@
                   = custom_action_items(action, 'index')
     
       .custom-action-dropdown
-        button.btn-primary[type="button" id="mobileActionsDropdown" data-bs-toggle="menu" aria-expanded="false"]
+        = render Catalyst::UI::Button::Component.new(variant: :primary, id: "mobileActionsDropdown", data: { bs_toggle: "menu" }) do
           span
             i.fa.fa-bars.bolder
           i.fa-solid.fa-caret-down aria-hidden="true"
@@ -83,7 +81,7 @@
       .custom-action-list
         - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :member}
         - if import_action && Catalyst::Authorization.allowed?(@model.name, @ar_object, 'import') && import_action.display_if.call(@ar_object)
-          = link_to 'Import', ct_path(:import_form, @model, associated_model_id: @ar_object.id), class: 'btn-primary ms-3'
+          = render Catalyst::UI::Button::Component.new(label: 'Import', href: ct_path(:import_form, @model, associated_model_id: @ar_object.id), variant: :primary, class: 'ms-3')
         - available_member_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :member }
         - non_group_member_actions = available_member_actions.select{ |act| act.group_name.blank? && !act.import? }
         - grouped_member_actions = available_member_actions.select{ |act| act.group_name.present? && Catalyst::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name)
@@ -93,7 +91,7 @@
           - next if actions.blank?
 
           .custom-action-dropdown.show-custom-action-dropdown
-            button.btn.btn-secondary.ms-3[type="button" id="#{group_name.underscore}_Dropdown" data-bs-toggle="menu" aria-expanded="false"]
+            = render Catalyst::UI::Button::Component.new(variant: :secondary, class: "ms-3", id: "#{group_name.underscore}_Dropdown", data: { bs_toggle: "menu" }) do
               li.menu-header
                 i class="#{actions.first.group_icon_name} me-3" style="#{actions.first.group_icon_style};"
                 | #{group_name}
@@ -106,18 +104,12 @@
         - edit_action = @model.available_actions.find{|act| act.action_type.eql?(:default) && act.name.eql?('edit')}
         - destroy_action = available_actions(@model, @ar_object, 'destroy')&.first
         - if edit_action && Catalyst::Authorization.display_action?(@model.name, edit_action, @ar_object)
-          = link_to ct_path(:edit, @model, @ar_object), class: 'btn-primary ms-3' do
-            span
-              i.fa.fa-edit
-            | #{I18n.t(edit_action.display_name, default: edit_action.display_name)}
+          = render Catalyst::UI::Button::Component.new(href: ct_path(:edit, @model, @ar_object), variant: :primary, class: 'ms-3', icon: 'fa fa-edit', label: I18n.t(edit_action.display_name, default: edit_action.display_name))
         - if destroy_action && Catalyst::Authorization.display_action?(@model.name, destroy_action, @ar_object)
-          = link_to '', data: { bs_toggle: 'dialog', bs_target: "##{@model.constant_name}DestroyModal-#{@ar_object.id.to_s}" }, class: 'btn-danger ms-3' do
-            span
-              i.fa-regular.fa-trash-can
-            | #{I18n.t(destroy_action&.formatted_name, default: destroy_action&.formatted_name)}
+          = render Catalyst::UI::Button::Component.new(href: '', variant: :danger, class: 'ms-3', icon: 'fa-regular fa-trash-can', label: I18n.t(destroy_action&.formatted_name, default: destroy_action&.formatted_name), data: { bs_toggle: 'dialog', bs_target: "##{@model.constant_name}DestroyModal-#{@ar_object.id.to_s}" })
       
       .custom-action-dropdown
-        button.btn-primary[type="button" id="mobileActionsDropdown" data-bs-toggle="menu" aria-expanded="false"]
+        = render Catalyst::UI::Button::Component.new(variant: :primary, id: "mobileActionsDropdown", data: { bs_toggle: "menu" }) do
           span
             i.fa.fa-bars.bolder
           i.fa-solid.fa-caret-down aria-hidden="true"

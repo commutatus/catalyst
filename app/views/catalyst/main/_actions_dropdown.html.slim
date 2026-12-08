@@ -1,7 +1,7 @@
 td.row-action-cell
   .row-action-tool
     .btn-group data-controller="row-actions" data-row-actions-url-value=ct_path(:row_actions, ct_model, ar_object.id) data-row-actions-kanban-value=(is_kanban_view ? 'true' : 'false') data-row-actions-referrer-value=request.fullpath
-      button.btn-ghost[type="button" data-bs-toggle="menu" data-bs-placement="left-start" aria-expanded="false"]
+      = render Catalyst::UI::Button::Component.new(variant: :ghost, data: { bs_toggle: "menu", bs_placement: "left-start" }) do
         span
           i.fa.fa-bars.bolder
       ul.menu.table-action-dropdown id="row-actions-#{ar_object.id}" data-row-actions-target="list"

@@ -481,12 +481,12 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
     end
 
     context "form buttons" do
-      it "Save Changes button has correct data attributes" do
+      it "Save Changes button carries the loading label for its busy state" do
         visit "/catalyst/ct_roles/#{test_role.id}"
         click_link "Permissions"
 
-        save_button = find('input[type="submit"][data-behaviour="form_submit"]')
-        expect(save_button["data-turbo-submits-with"]).to eq("Submitting...")
+        save_button = find('button[type="submit"][data-behaviour="form_submit"]')
+        expect(save_button).to have_css(".btn-loading-label", text: "Submitting...", visible: :all)
       end
 
       it "navigates back to index page when Discard is clicked" do
@@ -511,9 +511,11 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
         user_toggle = find("#toggle-User", visible: false)
         user_toggle.set(true)
 
+        page.execute_script("HTMLFormElement.prototype.submit = function () {};")
         click_button "Save Changes"
 
-        expect(page).to have_content("Submitting...", wait: 5)
+        expect(page).to have_css('button[data-behaviour="form_submit"][aria-busy="true"][aria-disabled="true"]')
+        expect(page).to have_css(".btn-loading-label", text: "Submitting...")
       end
     end
 
