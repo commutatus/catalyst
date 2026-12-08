@@ -1,5 +1,5 @@
 doctype html
-html data-bs-theme="light"
+html data-bs-theme="light" data-hotwire-native=hotwire_native_app?
   head
     title
       | Admin
@@ -7,6 +7,10 @@ html data-bs-theme="light"
     = csrf_meta_tags
     = csp_meta_tag
     = stylesheet_link_tag 'catalyst/application', media: 'all', 'data-turbo-track': 'reload'
+    / Hotwire Native apps wait for Turbo to boot on every page, including these error pages.
+    - if hotwire_native_app?
+      = javascript_importmap_tags
+      = javascript_import_module_tag "catalyst/application"
   body
     - flash.each do |type, msg|
       .alert.m-5 class="theme-#{%w[alert error].include?(type.to_s) ? 'danger' : 'success'}" role="alert"

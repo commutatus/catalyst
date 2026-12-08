@@ -126,7 +126,7 @@ module Catalyst
         end
 
         tab :events, "ct_webhook_events", associated_model: :ct_webhook_events,
-          layout_type: "ct_association_index",
+          layout_type: "ct_association_index", associated_model_name: "Catalyst::WebhookEvent",
           eager_load_associations: [:recipient] do
           column :id
           column :recipient, header: "Recipient", field_type: :custom, helper_method: :format_event_recipient

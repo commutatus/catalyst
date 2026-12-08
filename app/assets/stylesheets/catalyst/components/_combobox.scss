@@ -28,6 +28,11 @@
     display: block;
   }
 
+  .menu-item {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .menu > .ct-combobox-pills {
     flex: none;
     align-content: flex-start;

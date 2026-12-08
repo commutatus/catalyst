@@ -178,7 +178,7 @@ module Catalyst
     end
 
     def title_name_with_env
-      "#{env_prefix}#{Loofah.fragment(action_title.to_s).text(encode_special_chars: false).presence || Catalyst.config.project_name}"
+      "#{env_prefix}#{Loofah.fragment((@model ? action_title : @page_title).to_s).text(encode_special_chars: false).presence || Catalyst.config.project_name}"
     end
 
     CT_AUTH_IDENTIFIER_OPTIONS = {

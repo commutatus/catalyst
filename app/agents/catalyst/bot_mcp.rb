@@ -1,4 +1,6 @@
 class Catalyst::BotMcp < RubyLLM::MCP
+  UPFRONT_TOOL_NAMES = Catalyst::Mcp::Server::GLOBAL_TOOLS.map(&:tool_name).freeze
+
   class Transport
     def request(message, **)
       JSON.parse(server.handle_json(message.to_json))
@@ -20,4 +22,8 @@ class Catalyst::BotMcp < RubyLLM::MCP
 
   transport { Transport.new }
   requires_approval if: ->(tool) { !tool.read_only? }
+
+  def tools
+    super.each { |tool| tool.defer unless UPFRONT_TOOL_NAMES.include?(tool.server_name) }
+  end
 end

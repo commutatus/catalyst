@@ -132,7 +132,7 @@ export default class extends Controller {
     this.onTurboSubmitEnd = () => this.resetButtons();
     document.addEventListener("click", this.onClick);
     document.addEventListener("turbo:submit-end", this.onTurboSubmitEnd);
-    this.onPageShow = this.resetButtons.bind(this);
+    this.onPageShow = () => this.resetButtons();
     window.addEventListener("pageshow", this.onPageShow);
 
     this.onFormInput = this.onFormInput.bind(this);

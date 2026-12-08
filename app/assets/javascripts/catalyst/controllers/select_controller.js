@@ -42,11 +42,16 @@ document.addEventListener("change.bs.combobox", (event) => {
 });
 
 document.addEventListener("show.bs.combobox", (event) => {
+  const { bsMinWidth, bsMaxWidth, bsMenuWidth } = event.target.dataset;
   const minWidth = Math.max(
     event.target.offsetWidth,
-    parseInt(event.target.dataset.bsMinWidth, 10) || 0,
+    parseInt(bsMinWidth, 10) || 0,
   );
-  event.target.nextElementSibling.style.minWidth = `${minWidth}px`;
+  const maxWidth =
+    bsMenuWidth === "toggle" ? minWidth : parseInt(bsMaxWidth, 10);
+  const menu = event.target.nextElementSibling;
+  menu.style.minWidth = `${minWidth}px`;
+  menu.style.maxWidth = maxWidth ? `${Math.max(minWidth, maxWidth)}px` : "";
   syncSelectAllState(event.target);
 });
 

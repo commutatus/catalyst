@@ -52,6 +52,23 @@ RSpec.describe Users::SessionsController, type: :controller do
       expect(flash[:alert]).to eq("Invalid password")
     end
 
+    it "remembers the user when password sign-in comes from a Hotwire Native app" do
+      request.headers["User-Agent"] = "Catalyst iOS; Hotwire Native"
+
+      post :validate_credentials, params: {identifier: user.email, password: "ValidPass1!"}
+
+      expect(response.headers["Set-Cookie"].to_s).to include("remember_user_token=")
+      expect(user.reload.remember_created_at).to be_present
+      expect(User.serialize_from_cookie(*User.serialize_into_cookie(user))).to eq(user)
+    end
+
+    it "does not remember the user when password sign-in comes from a browser" do
+      post :validate_credentials, params: {identifier: user.email, password: "ValidPass1!"}
+
+      expect(response.headers["Set-Cookie"].to_s).not_to include("remember_user_token=")
+      expect(user.reload.remember_created_at).to be_nil
+    end
+
     context "with OTP authentication enabled" do
       before do
         allow(Catalyst.config).to receive(:auth_method).and_return(:otp)
@@ -76,6 +93,16 @@ RSpec.describe Users::SessionsController, type: :controller do
         expect(controller.current_user).to be_nil
         expect(response).to have_http_status(:found)
         expect(flash[:alert]).to eq("Invalid OTP")
+      end
+
+      it "remembers the user when OTP sign-in comes from a Hotwire Native app" do
+        user.otp_requests.create!(otp: "123456", status: :created)
+        request.headers["User-Agent"] = "Catalyst Android; Hotwire Native"
+
+        post :validate_credentials, params: {identifier: user.email, otp: "123456"}
+
+        expect(response.headers["Set-Cookie"].to_s).to include("remember_user_token=")
+        expect(user.reload.remember_created_at).to be_present
       end
     end
   end
