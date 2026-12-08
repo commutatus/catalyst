@@ -112,11 +112,12 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+    grid-row: calc(var(--lanes, 0) + 1);
     min-height: 112px;
     min-width: 0;
     padding: 6px;
 
-    &:nth-child(7n) {
+    &:last-child {
       border-right: 0;
     }
 
@@ -157,6 +158,22 @@
     overflow: hidden;
     text-decoration: none;
     text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:hover {
+      filter: brightness(0.95);
+    }
+  }
+
+  // A spanning event stretches across its days in a lane above the date cells.
+  &__bar {
+    align-items: center;
+    display: flex;
+    font-size: 12px;
+    margin: 1px 2px;
+    min-width: 0;
+    overflow: hidden;
+    text-decoration: none;
     white-space: nowrap;
 
     &:hover {

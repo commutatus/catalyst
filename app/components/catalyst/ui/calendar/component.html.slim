@@ -21,12 +21,15 @@
       - weekday_names.each do |name|
         .ct-calendar__weekday role="columnheader" = name
     - @month.weeks.each do |week|
-      .ct-calendar__week role="row"
+      - bars = week_bars(week)
+      .ct-calendar__week role="row" style=week_style(bars)
+        - bars.each do |bar|
+          = bar_link(bar)
         - week.each do |date|
           - events = events_on(date)
           div class=day_classes(date) role="gridcell"
             span.ct-calendar__date = date.day
-            = day_events(date, events)
+            = day_chips(date, events)
 
   / Replaces the grid on narrow screens.
   .ct-calendar__agenda
@@ -36,4 +39,4 @@
     - days.each do |date, events|
       .ct-calendar__agenda-day
         h3.ct-calendar__agenda-date = date.strftime("%a, %-d %b")
-        = day_events(date, events)
+        = agenda_events(date, events)

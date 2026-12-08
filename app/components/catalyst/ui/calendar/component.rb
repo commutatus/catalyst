@@ -6,7 +6,12 @@ module Catalyst
           def initialize(title:, url:, starts_on:, ends_on: nil, badge_class: nil)
             super(title:, url:, starts_on:, ends_on: ends_on || starts_on, badge_class: badge_class || "ct-badge-gray")
           end
+
+          def spanning? = ends_on > starts_on
         end
+
+        # A spanning event drawn as one bar across the days it covers in a week row.
+        Bar = Data.define(:event, :start_col, :end_col, :lane)
 
         MONTH_PLACEHOLDER = "__MONTH__".freeze
         DAY_PLACEHOLDER = "__DAY__".freeze
@@ -22,7 +27,8 @@ module Catalyst
         def initialize(month:, events:, month_url:, day_url:)
           @month = month
           @truncated = events.size > MAX_EVENTS
-          @events_by_day = group_by_day(events.first(MAX_EVENTS))
+          @events = events.first(MAX_EVENTS)
+          @events_by_day = group_by_day(@events)
           @month_url = month_url
           @day_url = day_url
         end
@@ -51,15 +57,38 @@ module Catalyst
             "ct-calendar__day--today": date == Date.current)
         end
 
-        # A day's first few events, then a "+N more" link to that day in the table. Used by the grid and the phone list,
-        # so neither draws more than VISIBLE_EVENTS_PER_DAY chips for a day.
-        def day_events(date, events)
+        # A day's first few single-day events, then a "+N more" link to that day in the table. Spanning events
+        # render as bars above the cells, and each bar covering the day takes one of its visible slots.
+        def day_chips(date, events)
+          bars = events.count(&:spanning?)
+          slots = [VISIBLE_EVENTS_PER_DAY - bars, 0].max
+          links = events.reject(&:spanning?).first(slots).map { |event| event_link(event) }
+          hidden = events.size - bars - links.size
+          if hidden.positive?
+            links << link_to("+#{hidden} more", url_for_day(date), class: "ct-calendar__more", data: {turbo_frame: "_top"})
+          end
+          safe_join(links)
+        end
+
+        # The phone list shows every event on the days it covers, spanning ones included.
+        def agenda_events(date, events)
           links = events.first(VISIBLE_EVENTS_PER_DAY).map { |event| event_link(event) }
           hidden = events.size - VISIBLE_EVENTS_PER_DAY
           if hidden.positive?
             links << link_to("+#{hidden} more", url_for_day(date), class: "ct-calendar__more", data: {turbo_frame: "_top"})
           end
           safe_join(links)
+        end
+
+        def bar_link(bar)
+          link_to(bar.event.title, bar.event.url, class: ["ct-calendar__bar", "status-tag", bar.event.badge_class],
+            style: "grid-column: #{bar.start_col} / #{bar.end_col + 1}; grid-row: #{bar.lane + 1}",
+            title: bar.event.title, data: {turbo_frame: "_top"})
+        end
+
+        def week_style(bars)
+          lanes = bars.map(&:lane).max
+          "--lanes: #{lanes ? lanes + 1 : 0}"
         end
 
         def event_link(event)
@@ -85,6 +114,21 @@ module Catalyst
           events.each_with_object(Hash.new { |hash, date| hash[date] = [] }) do |event, by_day|
             ([event.starts_on, visible.first].max..[event.ends_on, visible.last].min).each { |date| by_day[date] << event }
           end
+        end
+
+        # Spanning events overlapping the week, clipped to it and stacked into lanes so overlapping
+        # events never share a row. A multi-week event gets one bar per week row.
+        def week_bars(week)
+          @events.select { |event| event.spanning? && event.starts_on <= week.last && event.ends_on >= week.first }
+            .sort_by { |event| [event.starts_on, event.title] }
+            .each_with_object([]) do |event, bars|
+              start_col = ([event.starts_on, week.first].max - week.first).to_i + 1
+              end_col = ([event.ends_on, week.last].min - week.first).to_i + 1
+              lane = (0..).find do |number|
+                bars.none? { |bar| bar.lane == number && bar.start_col <= end_col && bar.end_col >= start_col }
+              end
+              bars << Bar.new(event:, start_col:, end_col:, lane:)
+            end
         end
       end
     end

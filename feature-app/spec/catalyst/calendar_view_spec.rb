@@ -60,11 +60,20 @@ RSpec.describe "Calendar view", type: :system do
     expect(event.badge_class).to eq("ct-badge-gray")
   end
 
-  it "shows the chip only on the start date when no end_field is set" do
+  it "shows a single-day request's chip only on its start date" do
     visit "/catalyst/leave_requests?view_type=calendar&month=#{month}"
 
     expect(page).to have_css(
       ".ct-calendar__event[href$='/leave_requests/#{leave_request.id}']", count: 1
+    )
+  end
+
+  it "stretches a multi-day request across its days as a bar" do
+    leave_request.update!(duration_type: :multiple_days, start_date: Date.current, end_date: Date.current + 2.days)
+    visit "/catalyst/leave_requests?view_type=calendar&month=#{month}"
+
+    expect(page).to have_css(
+      ".ct-calendar__bar[href$='/leave_requests/#{leave_request.id}']", minimum: 1
     )
   end
 end

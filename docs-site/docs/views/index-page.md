@@ -84,7 +84,7 @@ index view_type: :calendar do
 end
 ```
 
-`calendar_view` is keyword-only; `date_field:` is required and names the date the record starts on. The chip's colours come from the `color_by` column's `badge_class`, and the chip is labelled by the `card_title` column — the same flag the card and kanban views use; without one, the chip shows the record id. For a record that spans several days, add `end_field: :end_date`; without it, the chip shows only on the start date.
+`calendar_view` is keyword-only; `date_field:` is required and names the date the record starts on. The chip's colours come from the `color_by` column's `badge_class`, and the chip is labelled by the `card_title` column — the same flag the card and kanban views use; without one, the chip shows the record id. For a record that spans several days, add `end_field: :end_date` and it renders as a bar stretching across its days; without it, the chip shows only on the start date.
 
 ### Card view
 

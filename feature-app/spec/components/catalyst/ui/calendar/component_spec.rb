@@ -20,10 +20,23 @@ RSpec.describe Catalyst::UI::Calendar::Component, type: :component do
     expect(page).to have_link(href: "#2027-01")
   end
 
-  it "shows a multi-day event on every day it covers" do
+  it "stretches a multi-day event across the days it covers" do
     render_example(:month)
 
-    expect(page).to have_css(".ct-calendar__grid .ct-calendar__event", text: "Rian", count: 3)
+    expect(page).to have_css(".ct-calendar__grid .ct-calendar__bar", text: "Rian", count: 1)
+    expect(page).to have_css(".ct-calendar__bar[style*='grid-column: 4 / 7'][style*='grid-row: 1']", text: "Rian")
+  end
+
+  it "splits a multi-week event into one bar per week row" do
+    render_example(:month)
+
+    expect(page).to have_css(".ct-calendar__grid .ct-calendar__bar", text: "Venky", count: 2)
+  end
+
+  it "still lists a multi-day event on every day it covers in the agenda" do
+    render_example(:month)
+
+    expect(page).to have_css(".ct-calendar__agenda .ct-calendar__event", text: "Rian", count: 3)
   end
 
   it "links a busy day's +N more to that day" do

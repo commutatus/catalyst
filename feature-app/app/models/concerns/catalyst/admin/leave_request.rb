@@ -30,7 +30,7 @@ module Catalyst
           filter :currently_on_leave, :single_select, helper_method: :ct_boolean_filter_options,
             filter_with: :currently_on_leave
 
-          calendar_view date_field: :start_date, color_by: :status
+          calendar_view date_field: :start_date, end_field: :end_date, color_by: :status
 
           custom_action name: "cancel", route_type: "member", verb: "patch", path: ":id/cancel",
             icon_name: "fa-solid fa-xmark", display_type: :modal,
