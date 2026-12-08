@@ -116,7 +116,7 @@ class Catalyst::SendEmailJob < ApplicationJob
     message.update!(ct_email_log_id: email_log&.id, provider_message_id: postmark_message_id)
     Catalyst::OmniChannel::SyncEmailStatus.sync!(message, email_log) if email_log
   rescue => e
-    Airbrake.notify(e, context: {message: "Omni message link failed"}) if defined?(Airbrake)
+    Catalyst.report_error(e, message: "Omni message link failed")
   end
 
   def create_email_log(to_recipients:, cc_recipients:, bcc_recipients:, reply_to:, from:, from_name:,

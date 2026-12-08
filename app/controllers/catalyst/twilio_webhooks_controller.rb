@@ -8,7 +8,7 @@ module Catalyst
     private
 
     def authenticate_webhook
-      return if adapter.webhook_authentic?(request)
+      return if twilio_adapter.webhook_authentic?(request)
 
       head :forbidden
     end

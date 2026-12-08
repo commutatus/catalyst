@@ -45,7 +45,7 @@ module Catalyst
       rescue => e
         # Transient lookup errors must not fail the message: `failed` is
         # terminal, so leave it in `sending` for the next sweep to retry.
-        Catalyst.report_error(e, message: "Omni message reconciliation failed") if defined?(Catalyst.report_error)
+        Catalyst.report_error(e, message: "Omni message reconciliation failed")
       end
 
       def requeue_stuck_queued

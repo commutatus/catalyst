@@ -51,26 +51,6 @@ module Catalyst
         conversation.ct_messages.outbound.exists?(from_identifier: author)
       end
 
-      def create_attachments(message)
-        inbound_media.each_with_index do |attachment, index|
-          content = adapter.download_media(attachment[:url])
-          next if content.blank? || content.bytesize > MAX_MEDIA_BYTES
-
-          row = message.ct_message_attachments.create!(
-            media_type: Catalyst::MessageAttachment.media_type_for(attachment[:content_type]),
-            disposition: :attachment,
-            filename: attachment[:filename] || "media-#{index + 1}#{extension_for(attachment[:content_type])}",
-            content_type: attachment[:content_type],
-            byte_size: content.bytesize
-          )
-          row.attachment.attach(
-            io: StringIO.new(content),
-            filename: row.filename,
-            content_type: attachment[:content_type]
-          )
-        end
-      end
-
       def inbound_media
         count = @payload["NumMedia"].to_i
         Array(0...count).filter_map do |index|

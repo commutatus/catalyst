@@ -3,7 +3,7 @@ module Catalyst
     # Strips quoted reply history (previous messages, signatures) from inbound
     # email bodies so threads render only the fresh reply text.
     class ReplyExtractor
-      Result = Struct.new(:text, :html, keyword_init: true)
+      Result = Struct.new(:text, :html)
 
       HTML_QUOTE_MARKERS = [
         '<div class="gmail_quote',

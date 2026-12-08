@@ -18,7 +18,7 @@ module Catalyst
         adapter_class.new.send_message(message)
       rescue => e
         message&.apply_status!(:failed, error_code: e.class.name, failure_reason: e.message)
-        Airbrake.notify(e, context: {message: "Omni message send failed"}) if defined?(Airbrake)
+        Catalyst.report_error(e, message: "Omni message send failed")
       end
     end
   end
