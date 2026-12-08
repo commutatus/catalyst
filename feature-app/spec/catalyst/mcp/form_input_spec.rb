@@ -278,6 +278,33 @@ RSpec.describe Catalyst::Mcp::FormInput do
     end
   end
 
+  describe "polymorphic parent exposure" do
+    let(:constant_map_form) { described_class.new(ConstantMap, []) }
+
+    it "exposes the type and id of a polymorphic parent, limited to Catalyst models with the inverse association" do
+      schema = constant_map_form.schema.deep_stringify_keys
+
+      expect(schema["properties"]["mappable_type"]).to include("enum" => ["Catalyst::Prompt", "DemoForm", nil])
+      expect(schema["properties"]["mappable_id"]).to include(
+        "type" => %w[string integer null],
+        "x-model-names" => ["Catalyst::Prompt", "DemoForm"],
+        "description" => a_string_including("prompt_list", "demo_form_list")
+      )
+    end
+
+    it "does not expose polymorphic parents on edit forms" do
+      form = described_class.new(ConstantMap, [], editing: true)
+
+      expect(form.schema.deep_stringify_keys["properties"].keys).not_to include("mappable_id", "mappable_type")
+    end
+
+    it "assigns polymorphic parent values passed as arguments" do
+      attributes = constant_map_form.attributes_for({"mappable_id" => 5, "mappable_type" => "DemoForm"})
+
+      expect(attributes).to include("mappable_id" => 5, "mappable_type" => "DemoForm")
+    end
+  end
+
   describe "editing mode" do
     let(:form_input) { described_class.new(DemoForm, entities, editing: true) }
     let(:record) do

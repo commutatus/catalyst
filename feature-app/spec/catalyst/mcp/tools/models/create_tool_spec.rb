@@ -235,6 +235,43 @@ RSpec.describe Catalyst::Mcp::Tools::Models::CreateTool do
       expect { tool_class.send(:ensure_foreign_keys_visible!, {"created_by_id" => 999_999}) }.not_to raise_error
     end
 
+    describe "polymorphic parents" do
+      let(:tool_class) do
+        Class.new(described_class).tap do |klass|
+          klass.model = ConstantMap
+          klass.form_input = Catalyst::Mcp::FormInput.new(ConstantMap, [])
+        end
+      end
+      let(:demo_form) { FactoryBot.create(:demo_form) }
+
+      it "binds the parent it authorized" do
+        args = {"mappable_id" => demo_form.id.to_s, "mappable_type" => "DemoForm"}
+
+        tool_class.send(:ensure_foreign_keys_visible!, args)
+
+        expect(args).to eq("mappable_id" => demo_form.id, "mappable_type" => "DemoForm")
+      end
+
+      it "rejects a parent model outside the allowed list" do
+        args = {"mappable_id" => user.id, "mappable_type" => "User"}
+
+        expect { tool_class.send(:ensure_foreign_keys_visible!, args) }
+          .to raise_error(ArgumentError, /mappable_type must be one of: Catalyst::Prompt, DemoForm/)
+      end
+
+      it "rejects an id without a type" do
+        expect { tool_class.send(:ensure_foreign_keys_visible!, {"mappable_id" => demo_form.id}) }
+          .to raise_error(ArgumentError, /must be given together/)
+      end
+
+      it "rejects a parent the caller cannot show" do
+        Catalyst::Permission.where(ct_role_id: role.id, ar_model_name: "DemoForm", action_name: "show").destroy_all
+        args = {"mappable_id" => demo_form.id, "mappable_type" => "DemoForm"}
+
+        expect { tool_class.send(:ensure_foreign_keys_visible!, args) }.to raise_error(Pundit::NotAuthorizedError)
+      end
+    end
+
     context "when the role cannot create" do
       let(:permitted_actions) { %w[index show] }
 
