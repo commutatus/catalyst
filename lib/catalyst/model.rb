@@ -246,6 +246,18 @@ module Catalyst
       available_actions.find { |action| action.name == name.to_s }
     end
 
+    # The list view of one of this model's actions (index, a has_many tab). Its
+    # columns are the same array as available_fields[action.name], which page
+    # views, export and the MCP tools read.
+    def view_for(action)
+      return if action.nil?
+
+      action.view.tap do |view|
+        view.owner = self
+        view.columns = (available_fields[action.name] ||= view.columns)
+      end
+    end
+
     # Filters belong to an action; the search filter spans several columns, so it is found by its type.
     def find_filter(name, action: "index")
       Array(find_action(action)&.filters).compact.find do |filter|

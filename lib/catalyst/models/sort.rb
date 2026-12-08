@@ -41,12 +41,10 @@ module Catalyst
           default_sort_hash
         end
 
-        def apply_sorts(ct_model:, records:, sort_params:, ar_object: nil)
-          visible_sorts = ct_model.sort_columns.select { |sort| sort.visible?(ar_object) }
-          sorts = applicable_sorts(visible_sorts, sort_params)
-          sorts = applicable_sorts(visible_sorts, default_sort_params(sort_entity: ct_model)) if sorts.empty?
-
-          sorts.each do |sort, params|
+        # sort_entity: whatever declares the sorts (a catalyst model or a list view);
+        # ct_model is still needed to resolve jsonb and association columns.
+        def apply_sorts(ct_model:, records:, sort_params:, ar_object: nil, sort_entity: ct_model)
+          requested_or_default_sorts(sort_entity, sort_params, ar_object).each do |sort, params|
             records = sort_records(
               ct_model:,
               records:,
@@ -57,6 +55,21 @@ module Catalyst
           end
 
           records
+        end
+
+        # [column, "asc"/"desc"] pairs for sources that sort outside SQL (arrays) or
+        # without a catalyst model (relation lambdas).
+        def applicable_sort_params(sort_entity, sort_params, ar_object = nil)
+          sort_params = sort_params.permit!.to_h if sort_params.respond_to?(:permit!)
+          requested_or_default_sorts(sort_entity, sort_params, ar_object).map do |sort, params|
+            [sort.column, normalized_direction(params["dir"] || params[:dir])]
+          end
+        end
+
+        def requested_or_default_sorts(sort_entity, sort_params, ar_object)
+          visible_sorts = sort_entity.sort_columns.select { |sort| sort.visible?(ar_object) }
+          sorts = applicable_sorts(visible_sorts, sort_params)
+          sorts.presence || applicable_sorts(visible_sorts, default_sort_params(sort_entity:))
         end
 
         def applicable_sorts(visible_sorts, sort_params)

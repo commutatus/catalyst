@@ -2,7 +2,7 @@ module Catalyst
   module UI
     # The bare table every catalyst page shares: wrapper, header row and tbody.
     # It knows nothing about records, forms or pagination; the feature components
-    # (RecordsTable, NestedTable, NestedFormTable) render it and pass the rows as the block.
+    # (Views::Base, NestedTable, NestedFormTable) render it and pass the rows as the block.
     #
     #   = render Catalyst::UI::Table::Component.new(columns:, variant: :nested) do |table|
     #     - table.with_leading_header do

@@ -74,7 +74,7 @@ end
 buttons = [
   {
     type: "button",
-    text: {type: "plain_text", text: "🏷️ View Release", emoji: true},
+    text: {type: "plain_text", text: "\u{1F3F7}\uFE0F View Release", emoji: true},
     style: "primary",
     url: release_url
   }
@@ -83,7 +83,7 @@ buttons = [
 if docs_url.to_s.strip.size.positive?
   buttons << {
     type: "button",
-    text: {type: "plain_text", text: "📖 Release Notes", emoji: true},
+    text: {type: "plain_text", text: "\u{1F4D6} Release Notes", emoji: true},
     url: docs_url
   }
 end
@@ -140,7 +140,7 @@ request.body = JSON.generate(payload)
 response = http.request(request)
 
 if response.is_a?(Net::HTTPSuccess)
-  puts "✅ Slack notification sent successfully!"
+  puts "\u2705 Slack notification sent successfully!"
 else
   warn "❌ Failed to send Slack notification: #{response.code} #{response.message}"
   exit 1

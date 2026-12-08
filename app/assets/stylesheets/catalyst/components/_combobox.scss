@@ -16,25 +16,6 @@
     }
   }
 
-  .ct-combobox-pill {
-    display: inline-flex;
-    gap: 4px;
-    align-items: center;
-    padding: 2px 8px;
-    font-size: $t6-text;
-    background-color: $grey-lighter-clr;
-    border-radius: $radius-4;
-  }
-
-  .ct-combobox-pill-remove {
-    color: $ink-lighter-clr;
-    cursor: pointer;
-
-    &:hover {
-      color: $ink-regular-clr;
-    }
-  }
-
   .menu:has(> .combobox-options) {
     --bs-menu-max-height: 240px;
     --bs-menu-overflow-y: auto;

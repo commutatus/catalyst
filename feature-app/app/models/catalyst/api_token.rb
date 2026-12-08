@@ -5,7 +5,7 @@ class Catalyst::ApiToken < ApplicationRecord
 
   include Catalyst::Admin::ApiToken
 
-  belongs_to :user
+  belongs_to :user, class_name: Catalyst.config.user_class.to_s
 
   enum :token_type, %i[access refresh pat]
 

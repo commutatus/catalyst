@@ -1,0 +1,275 @@
+# frozen_string_literal: true
+
+require "base64"
+require "fileutils"
+require "shellwords"
+require "uri"
+
+opt_out_usage
+
+APP_VERSION = "1.0.0"
+CATALYST_BUILD_NUMBER = "1"
+IOS_BUNDLE_ID = "com.commutatus.catalyst"
+ANDROID_APPLICATION_ID = "com.commutatus.catalyst"
+STAGING_APP_NAME = "Catalyst Staging"
+STAGING_IOS_BUNDLE_ID = "com.commutatus.catalyst.staging"
+STAGING_ANDROID_APPLICATION_ID = "com.commutatus.catalyst.staging"
+STAGING_BASE_URL = nil
+MOBILE_ENVS = %w[production staging].freeze
+MATCH_BRANCH = "fastlane-match-ios-signing"
+PLAY_TRACKS = %w[internal alpha beta production].freeze
+AAB_PATH = "android/app/build/outputs/bundle/release/app-release.aab"
+
+def required_env(name)
+  value = ENV[name].to_s
+  UI.user_error!("Set #{name} before running this lane") if value.empty?
+  value
+end
+
+def optional_env(name)
+  value = ENV[name].to_s.strip
+  value.empty? ? nil : value
+end
+
+# Lanes run inside fastlane/, while actions such as gradle run from the folder above it.
+def mobile_path(*parts)
+  File.expand_path(File.join("..", *parts), Dir.pwd)
+end
+
+def app_version
+  optional_env("APP_VERSION") || APP_VERSION
+end
+
+def mobile_env
+  value = optional_env("MOBILE_ENV") || "production"
+  UI.user_error!("MOBILE_ENV must be one of #{MOBILE_ENVS.join(", ")}") unless MOBILE_ENVS.include?(value)
+  value
+end
+
+def staging?
+  mobile_env == "staging"
+end
+
+def ios_bundle_id
+  staging? ? STAGING_IOS_BUNDLE_ID : IOS_BUNDLE_ID
+end
+
+def android_application_id
+  staging? ? STAGING_ANDROID_APPLICATION_ID : ANDROID_APPLICATION_ID
+end
+
+def app_base_url
+  optional_env("APP_BASE_URL") || (STAGING_BASE_URL if staging?)
+end
+
+# The staging app is only for testers, so it never goes to the stores' production tracks.
+def production_only!
+  UI.user_error!("Promote with MOBILE_ENV=production: the staging app is never released") if staging?
+end
+
+def changelog
+  optional_env("CHANGELOG")
+end
+
+def validate_app_overrides!
+  unless app_version.match?(/\A\d+(\.\d+){0,2}\z/)
+    UI.user_error!("APP_VERSION must be up to three numbers separated by dots, such as 1.2.0")
+  end
+  if staging? && !app_base_url
+    UI.user_error!("Set staging.base_url in config/catalyst_mobile.yml (or APP_BASE_URL), so the staging app doesn't open the production server")
+  end
+  return unless app_base_url
+
+  uri = URI.parse(app_base_url)
+  valid = uri.is_a?(URI::HTTP) && !uri.host.to_s.empty? && uri.userinfo.nil? && uri.path.empty? && uri.query.nil? && uri.fragment.nil?
+  UI.user_error!("APP_BASE_URL must be an http(s) URL with no path, such as https://admin.example.com") unless valid
+rescue URI::InvalidURIError
+  UI.user_error!("APP_BASE_URL must be an http(s) URL with no path, such as https://admin.example.com")
+end
+
+def app_store_api_key
+  app_store_connect_api_key(
+    key_id: required_env("APP_STORE_CONNECT_KEY_ID"),
+    issuer_id: required_env("APP_STORE_CONNECT_ISSUER_ID"),
+    key_content: required_env("APP_STORE_CONNECT_PRIVATE_KEY"),
+    duration: 1200,
+    in_house: false
+  )
+end
+
+# The encrypted certificates live on their own branch of this app's repository.
+def sync_signing(api_key, readonly:)
+  # match only reads its password from MATCH_PASSWORD.
+  ENV["MATCH_PASSWORD"] = required_env("FASTLANE_IOS_MATCH_PASSWORD")
+  options = {type: "appstore", app_identifier: ios_bundle_id, api_key: api_key, git_branch: MATCH_BRANCH, readonly: readonly}
+  if ENV["GITHUB_ACTIONS"]
+    options[:git_url] = "#{ENV["GITHUB_SERVER_URL"]}/#{ENV["GITHUB_REPOSITORY"]}.git"
+    options[:git_basic_authorization] = Base64.strict_encode64("x-access-token:#{required_env("GITHUB_TOKEN")}")
+  else
+    options[:git_url] = sh("git", "remote", "get-url", "origin", log: false).strip
+  end
+  match(options)
+  ENV.fetch("sigh_#{ios_bundle_id}_appstore_team-id")
+end
+
+def latest_ios_build_number(api_key, version: nil)
+  options = {app_identifier: ios_bundle_id, api_key: api_key, initial_build_number: 0}
+  options[:version] = version if version
+  latest_testflight_build_number(options).to_i
+end
+
+def play_credentials
+  {json_key_data: required_env("PLAY_STORE_SERVICE_ACCOUNT_JSON")}
+end
+
+def play_release_status
+  optional_env("PLAY_RELEASE_STATUS") || "completed"
+end
+
+# Play reserves the version code of the bundle uploaded by hand (`android build`) even when it's on no track.
+def next_play_version_code
+  version_codes = PLAY_TRACKS.flat_map do |track|
+    google_play_track_version_codes(package_name: android_application_id, track: track, **play_credentials)
+  end
+  [version_codes.max.to_i, CATALYST_BUILD_NUMBER.to_i].max + 1
+end
+
+def build_android_bundle(version_code)
+  keystore = mobile_path("android", "upload.keystore")
+  UI.user_error!("Put the Android upload keystore at #{keystore}, or set ANDROID_KEYSTORE_BASE64 in CI") unless File.size?(keystore)
+
+  keystore_password = required_env("ANDROID_KEYSTORE_PASSWORD")
+  properties = {
+    "android.injected.signing.store.file" => keystore,
+    "android.injected.signing.store.password" => keystore_password,
+    "android.injected.signing.key.alias" => optional_env("ANDROID_KEY_ALIAS") || "upload",
+    "android.injected.signing.key.password" => optional_env("ANDROID_KEY_PASSWORD") || keystore_password,
+    "catalystApplicationId" => android_application_id,
+    "catalystVersionCode" => version_code.to_s,
+    "catalystVersionName" => app_version
+  }
+  properties["catalystAppName"] = STAGING_APP_NAME if staging?
+  properties["catalystBaseUrl"] = app_base_url if app_base_url
+  gradle(task: "bundle", build_type: "Release", project_dir: "android", print_command: false, properties: properties)
+end
+
+# supply reads release notes from metadata/android/<locale>/changelogs/<version code>.txt.
+def with_play_changelog(version_code)
+  return yield unless changelog
+
+  path = mobile_path("fastlane", "metadata", "android", "en-US", "changelogs", "#{version_code}.txt")
+  FileUtils.mkdir_p(File.dirname(path))
+  File.write(path, changelog)
+  begin
+    yield
+  ensure
+    FileUtils.rm_f(path)
+  end
+end
+
+platform :ios do
+  desc "Create the App Store certificate and profile, and store them encrypted in this repository"
+  lane :setup_signing do
+    sync_signing(app_store_api_key, readonly: false)
+  end
+
+  desc "Build the app and upload it to TestFlight"
+  lane :beta do
+    setup_ci if ENV["CI"]
+    validate_app_overrides!
+    api_key = app_store_api_key
+    team_id = sync_signing(api_key, readonly: true)
+    build_settings = {
+      "CATALYST_BUNDLE_ID" => ios_bundle_id,
+      "CATALYST_BUILD_NUMBER" => (latest_ios_build_number(api_key) + 1).to_s,
+      "CATALYST_VERSION" => app_version,
+      "DEVELOPMENT_TEAM" => team_id
+    }
+    build_settings["CATALYST_BASE_URL"] = app_base_url if app_base_url
+    build_settings["CATALYST_APP_NAME"] = STAGING_APP_NAME if staging?
+
+    Dir.chdir(mobile_path("ios")) { sh("xcodegen", "generate") }
+    build_app(
+      project: "ios/Catalyst.xcodeproj",
+      scheme: "Catalyst",
+      configuration: "Release",
+      export_method: "app-store",
+      export_options: {provisioningProfiles: {ios_bundle_id => "match AppStore #{ios_bundle_id}"}},
+      output_directory: "build/ios",
+      output_name: "Catalyst",
+      xcargs: build_settings.map { |key, value| "#{key}=#{Shellwords.escape(value)}" }.join(" ")
+    )
+    upload_to_testflight({api_key: api_key, app_identifier: ios_bundle_id, uses_non_exempt_encryption: false, changelog: changelog}.compact)
+  end
+
+  desc "Submit the latest TestFlight build for App Store review, without releasing it automatically"
+  lane :promote do
+    production_only!
+    validate_app_overrides!
+    api_key = app_store_api_key
+    options = {
+      api_key: api_key,
+      app_identifier: ios_bundle_id,
+      app_version: app_version,
+      build_number: latest_ios_build_number(api_key, version: app_version).to_s,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      submit_for_review: true,
+      automatic_release: false,
+      force: true,
+      metadata_path: "fastlane/metadata/ios",
+      precheck_include_in_app_purchases: false,
+      submission_information: {add_id_info_uses_idfa: false}
+    }
+    options[:release_notes] = {"en-US" => changelog} if changelog
+    upload_to_app_store(options)
+  end
+end
+
+platform :android do
+  desc "Build a signed release AAB without uploading it, for the first manual Play Console upload"
+  lane :build do
+    validate_app_overrides!
+    build_android_bundle(CATALYST_BUILD_NUMBER)
+  end
+
+  desc "Build a signed release AAB and upload it to Google Play internal testing"
+  lane :beta do
+    validate_app_overrides!
+    version_code = next_play_version_code
+    build_android_bundle(version_code)
+    with_play_changelog(version_code) do
+      upload_to_play_store(
+        package_name: android_application_id,
+        track: "internal",
+        release_status: play_release_status,
+        version_name: app_version,
+        aab: AAB_PATH,
+        skip_upload_apk: true,
+        skip_upload_metadata: true,
+        skip_upload_changelogs: changelog.nil?,
+        skip_upload_images: true,
+        skip_upload_screenshots: true,
+        timeout: 600,
+        **play_credentials
+      )
+    end
+  end
+
+  desc "Promote the latest internal testing release to production"
+  lane :promote do
+    production_only!
+    upload_to_play_store(
+      package_name: android_application_id,
+      track: "internal",
+      track_promote_to: "production",
+      track_promote_release_status: play_release_status,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      timeout: 600,
+      **play_credentials
+    )
+  end
+end

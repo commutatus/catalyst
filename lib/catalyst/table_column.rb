@@ -148,8 +148,9 @@ module Catalyst
       attrs_with_visibility(html_attrs.merge(:scope => "col", "data-field-type" => field_type).merge(ct_field_attrs))
     end
 
+    # data-label is the field label the Hotwire Native card layout shows beside each value.
     def cell_attrs
-      attrs_with_visibility(html_attrs.merge(ct_field_attrs))
+      attrs_with_visibility(html_attrs.merge(ct_field_attrs, "data-label" => header_text))
     end
 
     private

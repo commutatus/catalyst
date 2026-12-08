@@ -82,37 +82,41 @@ RSpec.describe "Estimated pagination count" do
     end
   end
 
-  describe Catalyst::Actions::Helpers::Filtering do
-    let(:service) { Class.new { include Catalyst::Actions::Helpers::Filtering }.new }
-    let(:records) { double("records") }
+  describe Catalyst::Models::Views::Base do
+    let(:view) { described_class.new(name: "demo_forms", source: -> { DemoForm.all }) }
+    let(:load_pagy) { -> { view.load(params: {}).pagy } }
 
-    before { allow(Catalyst.config).to receive(:count_threshold).and_return(50_000) }
+    before do
+      allow(Catalyst.config).to receive(:count_threshold).and_return(50_000)
+      FactoryBot.create(:demo_form)
+    end
 
-    describe "#estimated_pagination_count" do
-      it "returns the estimate when it meets the threshold" do
-        allow(records).to receive(:fast_count).and_return(60_000)
+    it "pages by the estimate when it meets the threshold" do
+      allow_any_instance_of(ActiveRecord::Relation).to receive(:fast_count).and_return(60_000)
 
-        expect(service.estimated_pagination_count(records)).to eq(60_000)
-      end
+      expect(load_pagy.call).to have_attributes(count: 60_000, vars: include(estimated_count: true))
+    end
 
-      it "returns nil when the estimate is below the threshold" do
-        allow(records).to receive(:fast_count).and_return(100)
+    it "counts exactly when the estimate is below the threshold" do
+      allow_any_instance_of(ActiveRecord::Relation).to receive(:fast_count).and_return(100)
 
-        expect(service.estimated_pagination_count(records)).to be_nil
-      end
+      pagy = load_pagy.call
 
-      it "returns nil when there is no estimate" do
-        allow(records).to receive(:fast_count).and_return(nil)
+      expect(pagy.count).to eq(1)
+      expect(pagy.vars).not_to include(:estimated_count)
+    end
 
-        expect(service.estimated_pagination_count(records)).to be_nil
-      end
+    it "counts exactly when there is no estimate" do
+      allow_any_instance_of(ActiveRecord::Relation).to receive(:fast_count).and_return(nil)
 
-      it "skips fast_count when the threshold is disabled" do
-        allow(Catalyst.config).to receive(:count_threshold).and_return(nil)
-        expect(records).not_to receive(:fast_count)
+      expect(load_pagy.call.count).to eq(1)
+    end
 
-        expect(service.estimated_pagination_count(records)).to be_nil
-      end
+    it "skips fast_count when the threshold is disabled" do
+      allow(Catalyst.config).to receive(:count_threshold).and_return(nil)
+      expect_any_instance_of(ActiveRecord::Relation).not_to receive(:fast_count)
+
+      expect(load_pagy.call.count).to eq(1)
     end
   end
 end

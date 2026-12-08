@@ -1,4 +1,5 @@
 require_relative "actions/blocks"
+require_relative "views/base"
 
 module Catalyst
   module Models
@@ -7,10 +8,19 @@ module Catalyst
 
       attr_accessor :name, :display_name, :verb, :layout_type, :layout, :partial, :path, :page_title, :page_description,
         :child_records, :is_nested_field, :nested_table_name, :parent, :display_if, :route_type, :code_block,
-        :display_type, :action_type, :redirection_url, :icon_name, :icon_style, :scopes, :view_type, :kanban_attr,
-        :model_name, :redirect_to, :execution_mode, :eager_load_associations, :parent_path, :associated_model_name,
-        :alerts, :allow_create_action, :filters, :alert_type, :confirmation_text, :group_name, :relationship_type,
+        :display_type, :action_type, :redirection_url, :icon_name, :icon_style, :view_type, :kanban_attr,
+        :model_name, :redirect_to, :execution_mode, :parent_path, :associated_model_name,
+        :alerts, :allow_create_action, :alert_type, :confirmation_text, :group_name, :relationship_type,
         :show_on_index, :steps, :title_icon
+
+      # What the action lists (index, has_many tab): its columns, filters, scopes and
+      # eager loads. filters, scopes and eager_load_associations stay readable and
+      # writable here for the DSL and host apps.
+      def view
+        @view ||= Catalyst::Models::Views::Base.new(name:, action: self)
+      end
+
+      delegate :filters, :filters=, :scopes, :scopes=, :eager_load_associations, :eager_load_associations=, to: :view
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze

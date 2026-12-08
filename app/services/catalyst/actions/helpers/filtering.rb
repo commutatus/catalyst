@@ -19,35 +19,21 @@ module Catalyst
           records
         end
 
-        def filter_by(params, records, parent_record: nil, filter_params: {}, _sort_params: {}, filter_definition_list: nil)
-          filtered_result = OpenStruct.new
-          ct_model = associated_model || model
-          context_object = ar_object || ct_model.ar_model.new
-          sort_params = params[:sort]&.permit!&.to_h
-          if records.nil?
-            records = Catalyst::Authorization.policy_scope(model.name, current_action.name)
-          end
-          records = Catalyst::Models::Sort.apply_sorts(ct_model:, records:, sort_params:, ar_object: context_object)
-          filter_definition_list ||= filter_definitions
-          final_data = Catalyst::Models::Filter.filtered_data(filter_params, records, filter_definition_list)
-          estimated_count = estimated_pagination_count(final_data)
-          pagy_vars = estimated_count ? {count: estimated_count, estimated_count: true} : {}
-          pagy, records = pagy(final_data, pagy_vars)
-          filtered_result.data = records
-          filtered_result.pagy = pagy
-          filtered_result.parent_record = parent_record
-          filtered_result.associated_model = associated_model.name if associated_model
-          filtered_result
+        # Loads the current action's list view. `records` is the policy-scoped relation
+        # the caller authorized; the view applies its scopes, eager loads, sorts, filters
+        # and pagination.
+        def filter_by(params, records, parent_record: nil, filter_params: {}, view: model.view_for(current_action))
+          records ||= Catalyst::Authorization.policy_scope(model.name, current_action.name)
+          view.load(params:, filter_params:, records:, context: list_context(view, parent_record:))
         end
 
-        def estimated_pagination_count(records)
-          threshold = Catalyst.config.count_threshold
-          return nil if threshold.blank?
-
-          estimate = records.fast_count
-          return nil if estimate.nil? || estimate < threshold
-
-          estimate
+        def list_context(view, parent_record: nil)
+          Catalyst::Models::Views::Context.new(
+            viewer: ::Current.user,
+            parent_record:,
+            sort_context: ar_object || view.listed_model&.ar_model&.new,
+            per_page: controller.instance_variable_get(:@records_per_page)
+          )
         end
 
         def kanban_filter_by(params, records, filter_params = {}, _sort_params = {}, is_turbo_stream: false)
@@ -57,7 +43,7 @@ module Catalyst
           sort_params = params[:sort]&.permit!&.to_h
 
           records = Catalyst::Authorization.policy_scope(model.name, :index) if records.nil?
-          records = Catalyst::Models::Filter.filtered_data(filter_params, records, filter_definitions)
+          records = Catalyst::Models::Filter.filtered_data(filter_params, records, model.view_for(current_action).effective_filters)
           final_data_without_sort = records
           final_data = Catalyst::Models::Sort.apply_sorts(ct_model:, records:, sort_params:, ar_object: context_object)
 
@@ -96,56 +82,18 @@ module Catalyst
           filtered_result
         end
 
-        def filter_definitions
-          if associated_model.present?
-            associated_index_action = Catalyst::Models::Action.find_by(associated_model, name: "index")
-            associated_index_action&.filters || []
-          else
-            current_action&.filters || []
-          end
-        end
-
+        # Collection custom actions on the index (and tab-scoped ones) list through their
+        # own view, which borrows a tab's associated index filters.
         def setup_filtered_records(params, records)
-          records = prepare_records_with_scopes(records)
-          filter_model, filter_action = setup_filter_configuration
-          assign_instance_variable(:@applied_filter_params, filter_model.filter_params(params, action: filter_action))
+          view = model.view_for(current_action)
+          if view.tab?
+            assign_instance_variable(:@associated_model, view.listed_model)
+            assign_instance_variable(:@filters, view.effective_filters)
+          end
+          assign_instance_variable(:@applied_filter_params, view.listed_model.filter_params(params, action: view.filter_view.action))
           return handle_filter_redirect if should_redirect_with_filters?(params)
 
-          filter_by(params, records, filter_params: applied_filter_params)
-        end
-
-        def prepare_records_with_scopes(records)
-          records = apply_scopes(records)
-          records = records.lazy_preload(*current_action.eager_load_associations) if current_action.eager_load_associations.present?
-          records
-        end
-
-        def setup_filter_configuration
-          return [model, current_action] unless ctrl_action.tab_action?
-
-          setup_associated_model_filters || [model, current_action]
-        end
-
-        def setup_associated_model_filters
-          return unless current_action.associated_model_name.present?
-
-          assign_instance_variable(:@associated_model, Catalyst::Model.find_by(name: current_action.associated_model_name))
-          return unless associated_model
-
-          filter_action = determine_filter_action_for_associated_model
-          assign_instance_variable(:@filters, filter_action.filters)
-          [associated_model, filter_action]
-        end
-
-        def determine_filter_action_for_associated_model
-          associated_index_action = Catalyst::Models::Action.find_by(associated_model, name: "index")
-          if associated_index_action&.filters.present?
-            associated_index_action
-          elsif current_action.filters.present?
-            current_action
-          else
-            associated_index_action || current_action
-          end
+          filter_by(params, records, filter_params: applied_filter_params, view:)
         end
 
         def should_redirect_with_filters?(params)

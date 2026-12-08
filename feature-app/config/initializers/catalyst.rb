@@ -7,6 +7,7 @@ Catalyst.configure do |config|
   config.project_name = Rails.configuration.x.project_settings.name
   config.auth_method = :otp
   config.mcp_enabled = true
+  config.hotwire_native_enabled = true
   config.mcp_oauth_enabled = true
   config.count_threshold = Rails.env.test? ? nil : 5
   config.mcp_system_prompt = <<~PROMPT

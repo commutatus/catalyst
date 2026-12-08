@@ -63,6 +63,10 @@ RSpec.describe Catalyst::TableColumn do
     expect(column.cell_attrs).to include(:class => "d-none", "data-column-name" => "title")
   end
 
+  it "labels each cell with the translated header for the mobile card layout" do
+    expect(described_class.new(name: "title", label: "Title").cell_attrs).to include("data-label" => "Title")
+  end
+
   it "is visible unless display_if says otherwise" do
     expect(described_class.new(name: "title")).to be_visible_to(nil)
     expect(described_class.new(name: "title", display_if: ->(user) { user == :admin })).to be_visible_to(:admin)

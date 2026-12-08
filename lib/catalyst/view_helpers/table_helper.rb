@@ -34,6 +34,51 @@ module Catalyst
         end
       end
 
+      # The Views::Context for the index page's table.
+      def index_view_context
+        bulk_actions = actions_filter(@model, @model.ar_model, :bulk_action)
+        list_view_context(
+          bulk_actions:,
+          export: Catalyst::Authorization.allowed?(@model.name, @model.ar_model, :export),
+          actions_model: @model,
+          record_link: index_record_link(@model),
+          link_text: index_record_link_text,
+          records_name: @model.formatted_name
+        )
+      end
+
+      # The Views::Context for a has_many tab's table.
+      def associated_view_context
+        bulk_actions = actions_filter(@associated_model, @ar_object, :bulk_action, missing: :allow)
+        list_view_context(
+          bulk_actions:,
+          export: Catalyst::Authorization.allowed?(@model.name, @ar_object, "export_#{@action.name}"),
+          actions_model: (@associated_model if row_action_available?(@associated_model, @associated_ar_object)),
+          record_link: associated_record_link(@model, @associated_model, @action),
+          records_name: @action.child_records.to_s,
+          parent_record: @ar_object,
+          turbo_frame: "associated_records"
+        )
+      end
+
+      # The Views::Context for a dashboard table widget: no row links or actions, and a
+      # pager only when there is more than one page.
+      def dashboard_table_view_context
+        Catalyst::Models::Views::Context.new(
+          viewer: ::Current.user,
+          turbo_frame: params[:widget_id].present? ? "dashboard_widget_#{params[:widget_id]}" : "dashboard_records",
+          paginate: :when_multiple_pages,
+          empty_message: "No records found"
+        )
+      end
+
+      # Host apps rendering the dashboard_table partial with the old records/pagy
+      # locals get a Result built from them; a nil pagy means one page of everything.
+      def dashboard_table_result(records, pagy)
+        pagy ||= Pagy.new(count: records.size, items: [records.size, 1].max)
+        Catalyst::Models::Views::Result.new(rows: records, pagy:)
+      end
+
       # Read-only table of associated records in a show-page section.
       def nested_records_table(nested_field, ar_object)
         Catalyst::UI::NestedTable::Component.new(
@@ -55,6 +100,24 @@ module Catalyst
       # total is the planner estimate (see Catalyst::RecordRelation#fast_count).
       def table_records_count(pagy, records_name)
         humanized_ar_collection_count(pagy.count, records_name, estimated: pagy.vars[:estimated_count])
+      end
+
+      private
+
+      # Index and tab tables share the page view's columns and per-page size, and show
+      # the checkbox column for bulk actions or export.
+      def list_view_context(bulk_actions:, export:, **)
+        Catalyst::Models::Views::Context.new(
+          viewer: ::Current.user,
+          per_page: @records_per_page,
+          selected_columns: @selected_columns,
+          hidden_columns: @hidden_columns,
+          selectable: bulk_actions.present? || export,
+          bulk_actions:,
+          bulk_action_bar: (-> { bulk_action_items(bulk_actions, "index") } if bulk_actions.present?),
+          storage_key: index_view_state_key,
+          **
+        )
       end
     end
   end

@@ -427,7 +427,27 @@ def self.recent_users(records, _filters = {}, _sort = {})
 end
 ```
 
-Table widgets use the same records table as the index page (`Catalyst::UI::RecordsTable::Component`), so they share its look and behaviour:
+#### Rows from a lambda
+
+To list rows that don't come from a model method, such as a report object, pass `source:` instead. It is a lambda returning a relation or an array of records or hashes. Catalyst sorts and pages these rows itself, so `sort` and `paginate` work without a helper method:
+
+```ruby
+table :top_customers, title: "Top customers", source: -> { RevenueReport.top_customers } do
+  column :name
+  column :total, field_type: :money
+  sort column: "total", default: true, default_direction: "desc"
+  paginate 10
+end
+```
+
+| Rows the lambda returns | Sorting | Paging |
+| --- | --- | --- |
+| A relation | SQL `ORDER BY` on the sort column | `LIMIT`/`OFFSET` |
+| An array of records or hashes | In memory by the sort column; rows without a value go last | In memory |
+
+A table with a `source:` lambda has no Export button, because exports call the helper method again and a lambda-sourced table has none.
+
+Table widgets use the same records table as the index page (`Catalyst::Views::Base::Component`), so they share its look and behaviour:
 
 - **Sticky header and first column** with frozen-column shadows; the widget scrolls inside a fixed-height wrapper
 - **Columns accept the same options as `index` columns** — `field_type`, `badge_class`, `format`, `header`, `viewable`, and friends

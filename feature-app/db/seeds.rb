@@ -7,8 +7,7 @@
 #   Character.create(name: "Luke", movie: movies.first)
 
 ct_role = Catalyst::Role.find_or_create_by!(name: "Admin")
-models = %w[User Catalyst::Role Constant DemoForm LeaveRequest LeaveType Holiday EmployeeLeaveBalance
-  CompensatoryLeaveCredit Job JobApplication].freeze
+models = Catalyst.config.included_models.map(&:to_s)
 models.each do |model|
   ct_model = Catalyst::Model.find_by(name: model)
   next if ct_model.blank?

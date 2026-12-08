@@ -1,7 +1,7 @@
 module Catalyst
   module UI
     module Table
-      # The bare table shell. Pages render it through RecordsTable (index, associated
+      # The bare table shell. Pages render it through Views::Base (index, associated
       # index, dashboards), NestedTable (show page) or NestedFormTable (nested forms).
       class ComponentPreview < ViewComponent::Preview
         ROWS = [["Quarterly report", "draft"], ["Team announcement", "live"]].freeze
