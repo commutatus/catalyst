@@ -109,6 +109,7 @@ RSpec.describe Catalyst::ViewHelpers::FilterHelper do
       data = view.filter_input_data(build_filter)
 
       expect(data["bs-min-width"]).to eq("240")
+      expect(data["bs-max-width"]).to eq("400")
       expect(data[:action]).to include("click->filter#openFilter", "change->filter#commitSelectFilter")
       expect(data).not_to have_key("bs-toggle")
     end
