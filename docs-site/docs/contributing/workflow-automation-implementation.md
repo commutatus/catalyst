@@ -37,6 +37,12 @@ Build on these current components rather than adding parallel systems:
 
 Webhook events are inbound delivery records. They are not model-change events, so keep the new workflow outbox separate.
 
+### Related in-flight work
+
+Two open draft PRs already cover adjacent layers: [shared scheduler PR #2024](https://github.com/commutatus/catalyst/pull/2024) and [scheduled workflows PR #2018](https://github.com/commutatus/catalyst/pull/2018), which is based on #2024. PR #2018 adds the `Catalyst::Workflow`, version, run, and step-run models, scheduled report execution, MCP tools, and basic management pages. It does not add ActiveRecord lifecycle capture or event triggers.
+
+Treat these as existing in-flight code, not as mainline dependencies. Keep the Phase 2 event outbox independent, and do not introduce a second `Catalyst::Workflow` schema; later model, scheduler, Bot, and UI work must extend or reconcile with PRs #2018/#2024 before implementation.
+
 ## Target architecture
 
 ```mermaid
@@ -107,14 +113,12 @@ The current Phase 1 service uses `Current.user`; it does not yet provide tenant 
 
 ## Data model proposal
 
-Use Catalyst-owned `ct_workflow_*` tables and install them with a Catalyst migration generator. Keep definitions, event payloads, and run snapshots as JSONB; use relational columns for status, foreign keys, time queries, and unique constraints. Exact columns and indexes belong in migration PRs and must follow the repository's migration compatibility conventions.
+Install Catalyst-owned `ct_workflow_*` tables with a Catalyst migration generator. The Phase 2 addition is `Catalyst::WorkflowEvent`; existing draft PR #2018 already defines workflow, version, run, and step-run records. Extend those records when integrating the draft rather than adding duplicate tables. Keep event data JSONB and use relational columns for status, time queries, and unique constraints.
 
 | Model | Proposed responsibility and important constraints |
 | --- | --- |
-| `Catalyst::Workflow` | Name, status (draft/active/disabled), definition JSONB, schema version, published version, schedule configuration, timezone, next/last execution time, and audit timestamps. |
 | `Catalyst::WorkflowEvent` | UUID, event type, base model name, record ID, allowlisted field changes, actor context, status, attempts, lock/processed times, and error details. |
-| `Catalyst::WorkflowRun` | Workflow and immutable definition/version snapshot, trigger reference, actor context, idempotency key, status, retry timing, start/end times, and redacted result. |
-| `Catalyst::WorkflowStepRun` | Run, stable step ID/position, status, attempts, idempotency key, redacted inputs/results, and start/end/error details. |
+| Existing workflow/run models | PR #2018 provides `Catalyst::Workflow`, `WorkflowVersion`, `WorkflowRun`, and `WorkflowStepRun`; extend them for the final V1 definition and event-run contract. |
 
 Required database guarantees:
 
@@ -193,16 +197,15 @@ Each PR should have one reviewable concern, tests, and a clear dependency. Stack
 | --- | --- | --- |
 | 1 | Phase 1 shared capabilities | Current draft PR #2035 |
 | 2 | Phase 2 transactional event outbox, lifecycle instrumentation, explicit publish API | Phase 1 |
-| 3 | Phase 4 workflow/run/step persistence, versioned validator, admin-safe state transitions | Event data contract from PR 2 |
-| 4 | Phase 4 sequential executor, step/run history, idempotency and safe preview | PR 3 and Phase 1 |
-| 5 | Phase 3 event claiming, conditions, event-to-run dispatch, retries/recovery/dead letter | PRs 2–4 |
-| 6 | Phase 5 centralized scheduler and due-run creation | PR 4 |
-| 7 | Phase 7 email capability/idempotency behavior and action compatibility checks | PRs 1 and 4 |
-| 8 | Phase 6 CT Bot draft/validate/test/publish/disable tools | PRs 3, 4, 7 |
-| 9 | Phase 8 management and execution-history UI | PRs 3–5 |
-| 10 | Phase 9 high-volume, tenant, crash, monitoring, and security hardening | All previous PRs |
+| 3 | Phase 3 event claiming, conditions, event-to-run dispatch, retries/recovery/dead letter | PR 2 and workflow/run models from PR #2018 |
+| 4 | Phase 4 extend workflow definitions/execution for the V1 action contract; preserve idempotency and safe preview | Phase 1, PR #2018, and PR 3 |
+| 5 | Phase 5 use the shared schedule infrastructure; reconcile PR #2018's dispatcher with PR #2024 | PRs #2018 and #2024 |
+| 6 | Phase 6 extend CT Bot tools for event triggers, draft/validate/test/publish/disable | PRs 3–5 |
+| 7 | Phase 7 reuse Catalyst email and compatible actions with explicit duplicate-delivery behavior | Phase 1 and PR 4 |
+| 8 | Phase 8 extend the existing workflow management/history pages | PRs 3–6 |
+| 9 | Phase 9 high-volume, single-tenant boundary, crash, monitoring, and security hardening | All previous layers |
 
-The attachment groups phases in a different order; the dependency order above puts workflow persistence/execution before the dispatcher that creates runs.
+The attachment groups phases in a different order. This delivery order uses the in-flight workflow records and puts event dispatch after its outbox and run-model dependencies.
 
 ## Acceptance checks by layer
 
