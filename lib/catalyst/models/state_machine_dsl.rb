@@ -26,14 +26,23 @@ module Catalyst
         return unless index_action
 
         admin_state_machines.each do |definition|
-          definition.admin_actions.each do |transition|
-            on_index(index_action) { define_transition_action(definition, transition) }
-            on_index(index_action) { define_bulk_transition_action(definition, transition) } if transition.allow_bulk?
+          transitions = definition.admin_actions
+          transition_group(definition) do
+            transitions.each { |transition| on_index(index_action) { define_transition_action(definition, transition) } }
+          end
+          transitions.select(&:allow_bulk?).each do |transition|
+            on_index(index_action) { define_bulk_transition_action(definition, transition) }
           end
           on_index(index_action) { add_state_filter(index_action, definition) }
         end
       ensure
         @current_action = nil
+      end
+
+      def transition_group(definition, &)
+        return yield if definition.admin_actions.size < 2
+
+        action_group("Transition: #{definition.column.to_s.humanize}", icon_name: DEFAULT_TRANSITION_ICON, &)
       end
 
       # Defining an action moves @current_action (a bulk action's form leaves it unset), so each one starts
@@ -90,18 +99,20 @@ module Catalyst
       end
 
       def transition_action_options(transition, bulk: false)
-        label = transition_label(transition, bulk:)
+        label = bulk ? "Bulk Transition: #{transition.display_name}" : transition.display_name
+        modal_configuration = {title: label, confirmation_text: label}
+        modal_configuration[:description] = transition_description(transition, bulk:) unless transition.form_block
         {
           display_name: label, display_type: transition.form_block ? :form_modal : :modal,
           icon_name: transition.options[:icon_name] || DEFAULT_TRANSITION_ICON, icon_style: transition.options[:icon_style],
-          modal_configuration: {title: label, confirmation_text: label}
-              .merge(transition.options[:modal_configuration].to_h)
+          modal_configuration: modal_configuration.merge(transition.options[:modal_configuration].to_h)
         }
       end
 
-      def transition_label(transition, bulk:)
-        prefix = bulk ? "Bulk Transition: " : "Transition: "
-        "#{prefix}#{transition.display_name}"
+      def transition_description(transition, bulk:)
+        model_label = ar_model.model_name.human.downcase
+        subject = bulk ? "the selected #{model_label.pluralize}" : "this #{model_label}"
+        "You're moving #{subject} to #{transition.to.to_s.humanize}."
       end
 
       def transition_form(transition)

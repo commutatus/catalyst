@@ -90,7 +90,7 @@ Allows moving to `to` from each state in `from` (a symbol or an array), and adds
 
 | Option                | Type      | Default                   | Description                                                                                               |
 | --------------------- | --------- | ------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `display_name`        | `String`  | `"Transition: <to, titleized>"` | Button label, modal title and confirmation text. Bulk actions use `"Bulk Transition: …"`. |
+| `display_name`        | `String`  | `<to, titleized>`         | Button label, modal title and confirmation text. Bulk actions use `"Bulk Transition: …"`. A machine with more than one transition groups its buttons in a `"Transition: <column>"` dropdown (e.g. `Transition: Status`). A transition without a form gets a default confirmation text, `"You're moving this expense claim to Submitted."`; set `modal_configuration: {description: …}` to replace it. |
 | `action_name`         | `Symbol`  | `<column>_to_<to>`        | Name of the action, which role permissions are granted against; the bulk action is `bulk_<action_name>`. See [Renaming a state](#renaming-a-state). |
 | `method`             | `Symbol`  | `nil`                     | Model method to run instead of `transition_to!`. See [Running your own method](#running-your-own-method). |
 | `guard`              | `Symbol`/`Proc` | `nil`              | Condition the record must meet for the move: a method name or a lambda receiving the record. Checked when offering the action, and for `transition_to!` and direct updates. |

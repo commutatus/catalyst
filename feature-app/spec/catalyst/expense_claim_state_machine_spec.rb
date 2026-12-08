@@ -13,11 +13,41 @@ RSpec.describe "ExpenseClaim state machine actions", type: :request do
       expect(names).not_to include("bulk_status_to_rejected")
     end
 
-    it "labels transitions and bulk transitions with their prefixes" do
+    it "groups a machine's transitions under one dropdown, each labelled with just its name" do
       actions = Catalyst::Model.find_by(name: "ExpenseClaim").available_actions
 
-      expect(actions.find { |entry| entry.name == "status_to_submitted" }).to have_attributes(display_name: "Transition: Submit")
-      expect(actions.find { |entry| entry.name == "bulk_status_to_submitted" }).to have_attributes(display_name: "Bulk Transition: Submit")
+      expect(actions.find { |entry| entry.name == "status_to_submitted" })
+        .to have_attributes(display_name: "Submit", group_name: "Transition: Status")
+      expect(actions.find { |entry| entry.name == "payment_state_to_paid" }).to have_attributes(group_name: "Transition: Payment state")
+      expect(actions.find { |entry| entry.name == "bulk_status_to_submitted" })
+        .to have_attributes(display_name: "Bulk Transition: Submit", group_name: nil)
+    end
+
+    it "leaves the only transition of a machine ungrouped" do
+      definition = Catalyst::StateMachine::Definition.new(ExpenseClaim, :status, initial: :draft)
+      definition.transition :submitted, from: :draft
+      ct_model = Catalyst::Model.find_by(name: "ExpenseClaim")
+
+      expect(ct_model.send(:transition_group, definition) { :ungrouped }).to eq(:ungrouped)
+    end
+
+    it "describes a move without a form by its target" do
+      user
+      claim.update_columns(status: "submitted")
+
+      expect(catalyst_open(claim, :status_to_approved).text).to include("You're moving this expense claim to Approved.")
+    end
+
+    it "describes a bulk move by its target only" do
+      action = Catalyst::Model.find_by(name: "ExpenseClaim").available_actions.find { |entry| entry.name == "bulk_status_to_submitted" }
+
+      expect(action.modal_configuration[:description]).to eq("You're moving the selected expense claims to Submitted.")
+    end
+
+    it "gives a transition with a form no default description" do
+      action = Catalyst::Model.find_by(name: "ExpenseClaim").available_actions.find { |entry| entry.name == "status_to_rejected" }
+
+      expect(action.modal_configuration).not_to have_key(:description)
     end
 
     it "offers only the moves allowed from the record's state" do
