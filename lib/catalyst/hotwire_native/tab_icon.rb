@@ -1,6 +1,6 @@
 module Catalyst
   module HotwireNative
-    # Tab bars can't draw Font Awesome icons, so this picks the nearest native one for a sidebar icon:
+    # The nearest native icon for a sidebar icon, for apps that have no generated image for it:
     # an SF Symbols name on iOS, a Material Symbols name on Android.
     module TabIcon
       DEFAULT = {ios: "square.grid.2x2", android: "apps"}.freeze

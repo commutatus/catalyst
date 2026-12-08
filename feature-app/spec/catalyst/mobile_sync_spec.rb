@@ -172,6 +172,27 @@ RSpec.describe Catalyst::MobileSync do
       expect(workflow.dig(true, "push")).to eq("branches" => %w[main staging], "paths" => ["apps/mobile/**"])
     end
 
+    it "draws an Android vector and an iOS template image for each sidebar icon" do
+      described_class::Generator.new(app_dir:, template_dir:, tab_icons: ["fa-solid fa-house", "fa-solid fa-house fa-fw"]).sync!
+
+      vector = generated("android/app/src/main/res/drawable/fa_solid_house.xml")
+      expect(vector).to include('android:width="24dp"', 'android:viewportWidth="691.2"', 'android:translateX="57.6"', "Font Awesome Free 6.7.2")
+      expect(vector.scan("android:pathData=").size).to eq(1)
+      image_set = "ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_house.imageset"
+      expect(generated("#{image_set}/fa_solid_house.svg")).to include('width="25"', 'viewBox="0 0 691.2 691.2"', "translate(57.6 89.6)")
+      expect(JSON.parse(generated("#{image_set}/Contents.json"))["properties"]).to eq("preserves-vector-representation" => true, "template-rendering-intent" => "template")
+    end
+
+    it "draws renamed icons and falls back to a free style, leaving Pro-only icons to the native symbols" do
+      tab_icons = ["fa fa-th-large", "fa-regular fa-trash", "fa-light fa-calendar", "fa-regular fa-file-user"]
+      described_class::Generator.new(app_dir:, template_dir:, tab_icons:).sync!
+
+      drawables = Dir.children(File.join(app_dir, "mobile/android/app/src/main/res/drawable")).grep(/\Afa_/)
+      expect(drawables).to contain_exactly("fa_solid_th_large.xml", "fa_regular_trash.xml", "fa_light_calendar.xml")
+      solid_trash = File.read(File.join(described_class::TabIcons::DIR, "svgs/solid/trash.svg"))[/ d="([^"]+)"/, 1]
+      expect(generated("android/app/src/main/res/drawable/fa_regular_trash.xml")).to include(solid_trash)
+    end
+
     it "removes the generated GitHub workflow when the setting is turned off" do
       write_settings(settings.merge("github_actions" => true))
       generator.sync!
@@ -222,6 +243,13 @@ RSpec.describe Catalyst::MobileSync do
       File.write(File.join(app_dir, ".github/workflows/catalyst-mobile.yml"), "# edited\n", mode: "a")
 
       expect(generator).not_to be_synced
+    end
+
+    it "goes stale when the sidebar's icons change" do
+      described_class::Generator.new(app_dir:, template_dir:, tab_icons: ["fa-solid fa-house"]).sync!
+
+      expect(described_class::Generator.new(app_dir:, template_dir:, tab_icons: ["fa-solid fa-house fa-fw"])).to be_synced
+      expect(described_class::Generator.new(app_dir:, template_dir:, tab_icons: ["fa-solid fa-gear"])).not_to be_synced
     end
 
     it "goes stale when the engine is mounted somewhere else and the settings leave the mount path out" do

@@ -264,7 +264,18 @@ Each tab opens the entry's page (a model's index page, by default). Choosing whi
 
 ## Tab icons
 
-A native tab bar can't draw Font Awesome icons, so Catalyst translates an entry's `icon_name` into an [SF Symbols](https://developer.apple.com/sf-symbols/) name for iOS and a [Material Symbols](https://fonts.google.com/icons) name for Android. Common icons (users, calendars, files, charts, tags, …) are mapped out of the box; anything else gets a generic grid icon.
+Tabs show the same Font Awesome icons as the web sidebar. `rails catalyst:mobile:sync` draws an image for every icon the sidebar can show (each model's `icon_name` and every `icon_name` in `config.sidebar`), from [Font Awesome Free](https://fontawesome.com/search?ic=free) 6.7.2, the version the web pages load:
+
+- **iOS**: a template SVG in `Assets.xcassets/TabIcons/`, tinted like a system symbol.
+- **Android**: a vector drawable in `res/drawable/`.
+
+Images are named after the icon's style and name (`fa-solid fa-paper-plane` becomes `fa_solid_paper_plane`). Old Font Awesome 4 and 5 names such as `fa-th-large` are drawn as their current icon. A Pro style (light, thin, duotone) falls back to the regular or solid icon of the same name.
+
+Changing a sidebar icon makes the generated apps out of date, like a settings change: run the sync again and ship a new build. Until users update, their app shows the native symbol described below.
+
+### Fallback symbols
+
+Icons only Font Awesome Pro has get no image. The app then shows an [SF Symbols](https://developer.apple.com/sf-symbols/) name on iOS and a [Material Symbols](https://fonts.google.com/icons) name on Android, which the path configuration sends with every tab. Common icons (users, calendars, files, charts, tags, …) are mapped out of the box; anything else gets a generic grid icon.
 
 To give an icon a better match, map its Font Awesome name (without the `fa-` prefix):
 
@@ -284,7 +295,12 @@ On Android the app also needs a drawable for each Material Symbols name it shows
 {
   "settings": {
     "tabs": [
-      { "title": "Users", "path": "/catalyst/users", "icon": "person" },
+      {
+        "title": "Users",
+        "path": "/catalyst/users",
+        "icon": "person",
+        "image": "fa_solid_user"
+      },
       {
         "title": "More",
         "path": "/catalyst/hotwire_native/menu",
@@ -309,7 +325,7 @@ On Android the app also needs a drawable for each Material Symbols name it shows
 ```
 
 - `rules` follow Hotwire Native's [path configuration](https://native.hotwired.dev/reference/path-configuration) format. On Android they also carry the `uri` of the web fragment (`hotwire://fragment/web`, or `hotwire://fragment/web/modal/sheet` for modals).
-- `settings.tabs` is what the apps build their tab bar from.
+- `settings.tabs` is what the apps build their tab bar from. A tab shows its generated `image` when the app has it, and its native `icon` otherwise.
 - A signed-out caller gets `"tabs": []` and only the first rule, so the response names no model.
 
 ## Things to know
