@@ -36,6 +36,16 @@ RSpec.describe Catalyst::Extension do
       expect(extension.errors[:key]).to include("is already used by an action on User")
     end
 
+    it "rejects a key whose ext_ name matches a code-defined action" do
+      defined = user_model.defined_actions +
+        [Catalyst::Models::Action.new(name: "ext_sync", verb: :patch, path: ":id/ext_sync")]
+      allow(user_model).to receive(:defined_actions).and_return(defined)
+      extension = build_extension(key: "sync")
+
+      expect(extension).not_to be_valid
+      expect(extension.errors[:key]).to include("is already used by an action on User")
+    end
+
     it "rejects unknown kinds and models" do
       expect(build_extension(kind: "script")).not_to be_valid
       expect(build_extension(target_model: "Kernel")).not_to be_valid
@@ -159,6 +169,15 @@ RSpec.describe Catalyst::Extension do
       expect(Catalyst::Authorization.allowed?("User", User, "ext_missing")).to be(false)
       expect { Catalyst::Authorization.authorize!("User", User, "ext_missing") }.to raise_error(Pundit::NotAuthorizedError)
     end
+
+    it "treats a code-defined ext_ action as a code action, not an extension lookup" do
+      defined = user_model.defined_actions +
+        [Catalyst::Models::Action.new(name: "ext_sync", verb: :patch, path: ":id/ext_sync")]
+      allow(user_model).to receive(:defined_actions).and_return(defined)
+
+      expect(Catalyst::Extensions.permission_action_name("User", "ext_sync")).to eq("ext_sync")
+      expect(Catalyst::Extensions.path_for("ext_sync", user_model)).to be_nil
+    end
   end
 
   describe "deleting" do
@@ -192,6 +211,42 @@ RSpec.describe Catalyst::Extension do
 
     it "is allowed without a signed-in user, for consoles and jobs" do
       expect(extension.destroy).to be_truthy
+    end
+  end
+
+  describe "changing status" do
+    let!(:extension) { build_extension.tap(&:save!) }
+
+    def sign_in_with(*user_permissions)
+      role = FactoryBot.create(:ct_role)
+      user_permissions.each do |model_name, action_name|
+        Catalyst::Permission.create!(ct_role: role, ar_model_name: model_name, action_name:, scope_name: "all")
+      end
+      Current.user = FactoryBot.create(:user, ct_role: role)
+      Rails.cache.clear
+      Catalyst::Authorization.load_permissions(Current.user)
+    end
+
+    after { Current.user = nil }
+
+    it "is refused without the kind's permission on the target model, leaving the status unchanged" do
+      sign_in_with(["Catalyst::Extension", "disable"])
+
+      expect(extension.update(status: :disabled)).to be(false)
+      expect(extension.errors.full_messages).to eq(["You need the edit permission on User to change this extension"])
+      expect(extension.reload).to be_active
+    end
+
+    it "is allowed with the kind's permission on the target model" do
+      sign_in_with(["Catalyst::Extension", "disable"], ["User", "edit"])
+
+      expect(extension.update(status: :disabled)).to be(true)
+    end
+
+    it "does not block updates that leave the status unchanged" do
+      sign_in_with(["Catalyst::Extension", "index"])
+
+      expect(extension.update(label: "Renamed")).to be(true)
     end
   end
 

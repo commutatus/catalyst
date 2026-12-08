@@ -61,19 +61,23 @@ module Catalyst
         overlay_action(ct_model, action_name(key))
       end
 
-      # The permission an extension action is checked against, e.g. a form action uses "edit". Returns nil for an
-      # extension name that has no row, so callers deny it instead of looking for a policy method that never exists.
+      # The permission an extension action is checked against, e.g. a form action uses "edit". A name that belongs to
+      # a code-defined action is returned unchanged; nil means an extension name with no row, so callers deny it
+      # instead of looking for a policy method that never exists.
       def permission_action_name(model_name, action_name)
-        return action_name.to_s unless extension_action_name?(action_name)
+        name = action_name.to_s
+        return name unless extension_action_name?(name)
 
         ct_model = Catalyst::Model.find_by(name: model_name.to_s)
-        ct_model && overlay_action(ct_model, action_name.to_s)&.permission_name
+        return name if code_defined_action?(ct_model, name)
+
+        ct_model && overlay_action(ct_model, name)&.permission_name
       end
 
       def path_for(action_name, model, record_id = nil, **query)
         singular_key = Catalyst::RouteHelper.route_model_name(model)
         ct_model = Catalyst::Model.find_by_singular_route_key(singular_key)
-        return if ct_model.nil?
+        return if ct_model.nil? || code_defined_action?(ct_model, action_name.to_s)
 
         key = action_name.to_s.delete_prefix(ACTION_PREFIX)
         path = [Catalyst::Engine.mount_path, ct_model.route_key, record_id&.to_param, ROUTE_SEGMENT, key].compact.join("/")
@@ -83,6 +87,10 @@ module Catalyst
       private
 
       def overlay_action(ct_model, name) = overlay_for(ct_model)&.actions&.find { |action| action.name == name }
+
+      def code_defined_action?(ct_model, name)
+        ct_model&.defined_actions&.any? { |action| action.name == name }
+      end
 
       def build_overlay(ct_model)
         rows = rows_by_model[ct_model.name]

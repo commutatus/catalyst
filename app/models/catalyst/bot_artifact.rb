@@ -7,7 +7,7 @@ class Catalyst::BotArtifact < ApplicationRecord
     "text" => "the user types a free-text answer in a text box; options are not shown"
   }.freeze
 
-  enum :kind, {question: 0, confirmation: 1}
+  enum :kind, {question: 0, confirmation: 1}, validate: true
 
   belongs_to :ct_bot_message, inverse_of: :ct_bot_artifacts, class_name: "Catalyst::BotMessage"
 
@@ -105,8 +105,12 @@ class Catalyst::BotArtifact < ApplicationRecord
     return errors.add(:payload, "must include questions") if questions.blank?
 
     errors.add(:payload, "must give every question a text") if questions.any? { |question| question["question"].blank? }
-    errors.add(:payload, "must give every question a type from QUESTION_TYPES") unless questions.all? { |question| QUESTION_TYPES.key?(question["type"]) }
-    errors.add(:payload, "must give every question a boolean is_required") unless questions.all? { |question| question["is_required"].nil? || question["is_required"].in?([true, false]) }
+    errors.add(:payload, "must give every question a type from QUESTION_TYPES") unless questions.all? do |question|
+      QUESTION_TYPES.key?(question["type"])
+    end
+    errors.add(:payload, "must give every question a boolean is_required") unless questions.all? do |question|
+      question["is_required"].nil? || question["is_required"].in?([true, false])
+    end
   end
 
   def tool_calls_present

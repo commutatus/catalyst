@@ -49,7 +49,7 @@ module Catalyst
                                   description: "It shows again on its model's screens for users with its permission."},
             success_message: ->(_extension) { {header: "Extension activated."} } do
             extension = ::Catalyst::Extension.find(params[:id])
-            extension.active!
+            extension.update(status: :active)
             extension
           end
 
@@ -59,7 +59,7 @@ module Catalyst
                                   description: "It disappears from its model's screens until activated again. Nothing is deleted."},
             success_message: ->(_extension) { {header: "Extension disabled."} } do
             extension = ::Catalyst::Extension.find(params[:id])
-            extension.disabled!
+            extension.update(status: :disabled)
             extension
           end
 

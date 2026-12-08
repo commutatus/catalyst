@@ -28,7 +28,7 @@ class Catalyst::Extension < ApplicationRecord
   validate :key_is_free
   validate :settings_parse
   validate :settings_are_valid
-  validate :target_permission, on: :create
+  validate :target_permission, if: -> { new_record? || will_save_change_to_status? }
 
   before_create :assign_position
 
@@ -86,7 +86,9 @@ class Catalyst::Extension < ApplicationRecord
     return if ct_model.nil? || key.blank?
 
     taken = ct_model.defined_actions.flat_map { |action| [action.name, action.path.to_s.split("/").last] }.compact
-    errors.add(:key, "is already used by an action on #{target_model}") if taken.include?(key) || key == Catalyst::Extensions::ROUTE_SEGMENT
+    if taken.include?(key) || taken.include?(action_name) || key == Catalyst::Extensions::ROUTE_SEGMENT
+      errors.add(:key, "is already used by an action on #{target_model}")
+    end
   end
 
   def parse_settings(text)
@@ -106,12 +108,12 @@ class Catalyst::Extension < ApplicationRecord
     errors.add(:settings, @settings_parse_error) if @settings_parse_error
   end
 
-  # Adding an extension changes another model's screens, so the user needs the kind's permission there too (edit for
-  # forms, index for dashboards).
+  # Adding an extension or toggling its status changes another model's screens, so the user needs the kind's
+  # permission there too (edit for forms, index for dashboards).
   def target_permission
     return if target_permission_granted?
 
-    errors.add(:base, target_permission_message("add"))
+    errors.add(:base, target_permission_message(new_record? ? "add" : "change"))
   end
 
   def ensure_target_permission
