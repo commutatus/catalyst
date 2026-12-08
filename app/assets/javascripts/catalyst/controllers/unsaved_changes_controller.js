@@ -40,16 +40,45 @@ function serializeFile(file) {
   return `${file.name}:${file.size}:${file.lastModified}`;
 }
 
+function serializeTelInput(input) {
+  const value = input.value.trim();
+  if (!value) return "";
+
+  const digits = value.replace(/\D/g, "");
+  if (!digits) return "";
+  if (value.startsWith("+")) return `+${digits}`;
+
+  const dialCode = input.itiInstance?.getSelectedCountryData().dialCode;
+  if (!dialCode) return digits;
+  return `+${dialCode}${digits.replace(/^0+/, "")}`;
+}
+
+function telInputsByName(form) {
+  const inputs = new Map();
+  form.querySelectorAll('input[type="tel"]').forEach((input) => {
+    if (!input.itiInstance) return;
+
+    const name = input.name || input.dataset.originalName;
+    if (name && !inputs.has(name)) inputs.set(name, input);
+  });
+  return inputs;
+}
+
 export function serializeForm(form) {
   const ignoredNames = new Set(["authenticity_token"]);
   form
     .querySelectorAll("[data-unsaved-changes-ignore][name]")
     .forEach((field) => ignoredNames.add(field.name));
+  const telInputs = telInputsByName(form);
   return Array.from(new FormData(form).entries())
     .flatMap(([name, value]) => {
       if (ignoredNames.has(name)) return [];
-      const serializedValue =
-        value instanceof File ? serializeFile(value) : value;
+      let serializedValue = value;
+      if (telInputs.has(name)) {
+        serializedValue = serializeTelInput(telInputs.get(name));
+      } else if (value instanceof File) {
+        serializedValue = serializeFile(value);
+      }
       return [
         `${encodeURIComponent(name)}=${encodeURIComponent(serializedValue)}`,
       ];
@@ -149,17 +178,27 @@ export default class extends Controller {
     // Form enhancers normalize some values after connect, so capture them too.
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        if (
-          !this.element.isConnected ||
-          this.submissionInProgress ||
-          this.userInteracted ||
-          this.element.contains(document.activeElement)
-        ) {
-          return;
-        }
-        initialStates.set(this.element, serializeForm(this.element));
+        this.recaptureInitialState();
+        this.element.querySelectorAll('input[type="tel"]').forEach((input) => {
+          input.itiInstance?.promise?.then(
+            () => this.recaptureInitialState(),
+            () => this.recaptureInitialState(),
+          );
+        });
       });
     });
+  }
+
+  recaptureInitialState() {
+    if (
+      !this.element.isConnected ||
+      this.submissionInProgress ||
+      this.userInteracted ||
+      this.element.contains(document.activeElement)
+    ) {
+      return;
+    }
+    initialStates.set(this.element, serializeForm(this.element));
   }
 
   check() {

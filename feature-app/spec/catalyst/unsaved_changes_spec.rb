@@ -103,6 +103,23 @@ RSpec.describe "Unsaved changes detection", type: :system do
     expect(page).to have_current_path("/catalyst/leave_types/new")
   end
 
+  it "detects phone country changes when the digits stay the same" do
+    demo_form = FactoryBot.create(:demo_form, phone: "+18005551234")
+    visit "/catalyst/demo_forms/#{demo_form.id}/edit"
+    navigate_to_progressive_field("phone")
+    expect(page).to have_css(".iti__selected-country")
+    form_page_url = page.current_url
+
+    find(".iti__selected-country").click
+    find(".iti__country[data-country-code='gb']").click
+
+    dismiss_confirm(message) do
+      page.evaluate_script("Turbo.visit('/catalyst/demo_forms')")
+    end
+
+    expect(page.current_url).to eq(form_page_url)
+  end
+
   it "marks drawer forms saved after a successful save" do
     visit "/catalyst/blog_posts/new"
     find(".drawer-btn", text: "New Blog Category").click
