@@ -59,6 +59,8 @@ module Catalyst
           column = ar_model.columns_hash[field.field_name.to_s]
           schema = if FormInput::FILE_INPUT_TYPES.include?(input_type)
             upload_schema(input_type)
+          elsif input_type == :rich_text
+            rich_text_schema
           elsif column
             map_column_type_to_json_schema(column.type, enum_values: ar_model.defined_enums[column.name], array: column.array || multi_value)
           elsif multi_value
@@ -67,7 +69,7 @@ module Catalyst
             map_column_type_to_json_schema(FORM_INPUT_COLUMN_TYPES.fetch(input_type, :string))
           end
 
-          description = [(field.label if field.label.is_a?(String)), field.helper_text].compact_blank
+          description = [(field.label if field.label.is_a?(String)), field.helper_text, schema.delete(:description)].compact_blank
           if field.helper_method.present?
             schema["x-helper-method"] = field.helper_method.to_s
             schema["x-model-name"] = ar_model.name
@@ -96,6 +98,17 @@ module Catalyst
             }
           }
           (input_type == :multi_file_upload) ? {type: "array", items: file} : file
+        end
+
+        def rich_text_schema
+          {
+            :type => %w[string null],
+            "x-content-type" => "text/html",
+            :description => "Rich text as HTML, not Markdown. Use p, h1-h3, strong, em, u, s, a, ul, ol, li, blockquote, " \
+              "pre, code, br and hr; other tags and inline styles are stripped. Updates replace the whole body, so read the " \
+              "record first and send the full HTML. Embed files with <action-text-attachment signed-id=\"...\" " \
+              "caption=\"...\"></action-text-attachment> using a signed_id from file_upload_request, or url=\"https://...\" instead of signed-id"
+          }
         end
 
         def field_key(field)

@@ -15,6 +15,8 @@ module Catalyst
         def hidden? = field.input_type.to_sym == :hidden
 
         def file? = FILE_INPUT_TYPES.include?(field.input_type.to_sym)
+
+        def rich_text? = field.input_type.to_sym == :rich_text
       end
 
       NestedEntry = Struct.new(:nested_field, :conditions, :reflection, :form) do
@@ -158,7 +160,9 @@ module Catalyst
           end
           [entry.name, attachable]
         end
-        args.except(*files.map(&:name)).merge(uploads.to_h)
+        rich_texts = entries.select { |entry| entry.rich_text? && args.key?(entry.name) }
+          .to_h { |entry| [entry.name, RichText.with_attachments(args[entry.name])] }
+        args.except(*files.map(&:name)).merge(uploads.to_h, rich_texts)
       end
 
       def foreign_key_reflections

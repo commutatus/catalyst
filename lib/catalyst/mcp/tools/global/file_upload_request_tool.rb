@@ -6,7 +6,8 @@ module Catalyst
           tool_name "file_upload_request"
           description "Start a file upload without sending the file through the chat. Returns upload_url, upload_headers and signed_id. " \
             "PUT the file bytes to upload_url with upload_headers (for example with curl --upload-file), then pass " \
-            "{\"signed_id\": ...} as the value of a file field in a create or update tool. The URL expires in 15 minutes " \
+            "{\"signed_id\": ...} as the value of a file field in a create or update tool, or embed it in a rich text " \
+            "(HTML) field as <action-text-attachment signed-id=\"...\"></action-text-attachment>. The URL expires in 15 minutes " \
             "and the signed_id in 1 hour."
           input_schema({
             type: "object",
