@@ -185,7 +185,7 @@ $calendar-lane-step: 22px;
     margin: calc($calendar-lane-top + var(--lane, 0) * $calendar-lane-step) 2px
       0;
     position: relative;
-    z-index: 1;
+    z-index: 0;
     min-width: 0;
     overflow: hidden;
     text-decoration: none;
