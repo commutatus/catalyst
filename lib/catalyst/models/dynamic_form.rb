@@ -5,10 +5,10 @@ module Catalyst
     class DynamicForm
       include ReusableBlocks
 
-      def initialize(action, ct_model, dynamic_sections:)
+      def initialize(action, ct_model, dynamic:)
         @action = action
         @ct_model = ct_model
-        @dynamic_sections = dynamic_sections
+        @dynamic = dynamic
       end
 
       def ar_model = @ct_model&.ar_model
@@ -21,11 +21,11 @@ module Catalyst
 
       def section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic: false, &)
         @entities << Catalyst::Models::Section.new(section_name, @action, @ct_model, display_if, html_attrs, col_size, partial,
-          dynamic: @dynamic_sections || dynamic, &)
+          dynamic: @dynamic || dynamic, &)
       end
 
       def row(display_if: nil, html_attrs: nil, &)
-        @entities << Catalyst::Models::Row.new(@action, @ct_model, display_if, html_attrs, dynamic_sections: @dynamic_sections, &)
+        @entities << Catalyst::Models::Row.new(@action, @ct_model, display_if, html_attrs, dynamic: @dynamic, &)
       end
 
       def step(*)

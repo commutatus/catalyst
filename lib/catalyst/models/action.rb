@@ -84,9 +84,9 @@ module Catalyst
         return Array(ct_model.available_fields[name.to_sym]) unless dynamic_form?
 
         if DynamicOption.enabled?(dynamic, record, associated_record)
-          DynamicForm.new(self, ct_model, dynamic_sections: true).evaluate(record, associated_record)
+          DynamicForm.new(self, ct_model, dynamic: true).evaluate(record, associated_record)
         else
-          @static_form_entities ||= DynamicForm.new(self, ct_model, dynamic_sections: false).evaluate(nil, nil)
+          @static_form_entities ||= DynamicForm.new(self, ct_model, dynamic: false).evaluate(nil, nil)
         end
       end
 
