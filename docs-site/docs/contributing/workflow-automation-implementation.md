@@ -10,7 +10,7 @@ This document turns the Workflow Automation V1 product plan into an implementati
 ## Status
 
 - Phase 1 is implemented in draft [PR #2035](https://github.com/commutatus/catalyst/pull/2035): MCP tools use shared capability services, and custom/bulk actions can explicitly opt in.
-- Phases 2–9 below are planned. Their schemas and interfaces should be reviewed before implementation.
+- Phases 2–9 below are planned. The conservative V1 defaults in this document are used unless a later review changes them.
 - No workflow event tracking, workflow models, executor, scheduler, Bot tools, or management interface has been added.
 
 ## Goals and boundaries
@@ -112,8 +112,8 @@ Use Catalyst-owned `ct_workflow_*` tables and install them with a Catalyst migra
 | Model | Proposed responsibility and important constraints |
 | --- | --- |
 | `Catalyst::Workflow` | Name, status (draft/active/disabled), definition JSONB, schema version, published version, schedule configuration, timezone, next/last execution time, and audit timestamps. |
-| `Catalyst::WorkflowEvent` | UUID, event type, base model name, record ID, approved changes/snapshot, actor and tenant context, status, attempts, lock/processed times, and error details. |
-| `Catalyst::WorkflowRun` | Workflow and immutable definition/version snapshot, trigger reference, actor/tenant context, idempotency key, status, retry timing, start/end times, and redacted result. |
+| `Catalyst::WorkflowEvent` | UUID, event type, base model name, record ID, allowlisted field changes, actor context, status, attempts, lock/processed times, and error details. |
+| `Catalyst::WorkflowRun` | Workflow and immutable definition/version snapshot, trigger reference, actor context, idempotency key, status, retry timing, start/end times, and redacted result. |
 | `Catalyst::WorkflowStepRun` | Run, stable step ID/position, status, attempts, idempotency key, redacted inputs/results, and start/end/error details. |
 
 Required database guarantees:
@@ -128,9 +128,9 @@ Required database guarantees:
 ## Event capture and delivery
 
 1. Add a Rails engine initializer that instruments ActiveRecord lifecycle callbacks. Register it once, and test Rails reloads and STI.
-2. On create/update/destroy, insert an outbox row on the same database connection and inside the record's transaction. A rollback must remove both the record change and event. Do not promise this property from an after-commit callback that inserts a separate row.
-3. Persist the base model name and record ID, not a serialized ActiveRecord object. For updates, record changed field names/values; for destroys, capture the approved pre-delete snapshot.
-4. Exclude Catalyst-owned models, workflow execution internals, configured sensitive attributes, and unsupported payload types. Bound payload bytes. Never store arbitrary whole-record JSON.
+2. Capture events only for models explicitly configured in `workflow_event_fields`. On create/update/destroy, insert an outbox row on the same database connection and inside the record's transaction. A rollback must remove both the record change and event. Do not promise this property from an after-commit callback that inserts a separate row.
+3. Persist the base model name and record ID, not a serialized ActiveRecord object. For updates, record only changed allowlisted field names/values; for destroys, capture only allowlisted pre-delete values.
+4. Exclude Catalyst-owned models and workflow execution internals. Accept scalar values only and bound payload bytes. Never store arbitrary whole-record JSON or infer fields from the full model schema.
 5. Provide an explicit event-publish service for APIs such as `update_all` and `insert_all` that bypass callbacks; bulk callers supply safe model/IDs/changes.
 6. A dispatcher claims a small batch in a short PostgreSQL transaction using `FOR UPDATE SKIP LOCKED`, marks each event processing, matches active definitions, evaluates conditions, and inserts idempotent run rows. It does not hold a database lock while executing workflow steps.
 7. Queue run IDs after the transaction commits. A scheduled recovery pass reclaims stale processing rows/runs after worker crashes. Retry transient errors with bounded backoff; move permanent/over-limit failures to dead letter and retain inspectable error data.
@@ -140,7 +140,18 @@ Required database guarantees:
 
 Event creation must cover ordinary `save`/destroy paths while remaining inside the source transaction. Verify callback ordering and Rails 8.0/8.1 behavior before choosing callback hooks. Test transactions, rollbacks, nested transactions, STI, unchanged updates, multiple saves in one transaction, destroyed records, and Catalyst models.
 
-The global-capture default is a security decision. The proposed implementation captures only scalar, bounded data and excludes a conservative sensitive-name list plus explicit host configuration. It should not capture attachments, encrypted payloads, or arbitrary nested associations. A host must be able to disable capture for a model and add fields to exclusions. Confirm whether workflow triggers may read only declared event fields or may also re-fetch the current record.
+V1 is opt-in: no model event is captured until the host explicitly allowlists fields for that model. Trigger conditions can read only those event fields; they cannot fetch other record fields as an implicit fallback. Only scalar values are stored, with payload byte limits; attachments, encrypted fields, and nested associations are never copied. Catalyst-owned models are always excluded.
+
+Example host configuration:
+
+```ruby
+Catalyst.configure do |config|
+  config.workflow_automation_enabled = true
+  config.workflow_event_fields = {"Post" => %i[status]}
+end
+```
+
+Both settings default to disabled/empty. Hosts must consciously enable the feature and select event fields; adding a field to this allowlist is a data-sharing decision.
 
 ## Execution, failures, and side effects
 
@@ -148,7 +159,7 @@ The executor processes one step at a time from the immutable run definition snap
 
 Model writes and their run/step state should share a database transaction where practical. External jobs/email cannot be atomically committed with PostgreSQL: enqueue once from after-commit state and recover unqueued runs. Do not claim exactly-once email unless the delivery provider supports an idempotency key. Otherwise document at-least-once delivery and make duplicates detectable through the existing email log.
 
-For a test run, evaluate the same validator, trigger inputs, conditions, queries, and interpolations but do not persist model changes or deliver email. Custom Ruby blocks can have arbitrary side effects, so a compatible action must declare its dry-run behavior; skip/reject undeclared side-effecting actions rather than invoking them and hoping to roll back the database.
+For a test run, evaluate the same validator, trigger inputs, conditions, queries, and interpolations but do not persist model changes or deliver email. V1 preview evaluates read-only capabilities and rejects/skips write, email, and custom/bulk actions rather than invoking code with unknown side effects.
 
 ## Time-based triggers
 
@@ -205,15 +216,8 @@ The attachment groups phases in a different order; the dependency order above pu
 
 Run the engine specs under both Rails Appraisals (8.0 and 8.1). Exercise the feature app for end-to-end Bot/admin flows. Use transactional integration tests against PostgreSQL for outbox locking and `SKIP LOCKED`; mocks do not prove concurrency semantics.
 
-## Decisions required before implementation
+## V1 tenant boundary
 
-The current codebase has no tenant abstraction. Decide whether V1 is single-tenant-only or needs a host-supplied tenant resolver and tenant-scoped authorization; do not add a nullable tenant column and claim tenant isolation without enforcing it.
+The current codebase has no tenant abstraction. V1 is single-tenant-only: do not add a nullable tenant column or represent event capture as tenant isolation. A host application with tenant-shared records must keep workflow automation disabled until a future design adds and tests a tenant resolver and tenant-scoped authorization.
 
-Confirm these details while reviewing the schema PR:
-
-1. Whether event snapshots are allowlist-only per model, or whether safe-by-default snapshots plus a configurable exclusion list are acceptable.
-2. Whether tenant-aware apps may enable workflows only after providing a resolver/scope integration.
-3. Whether CT Bot workflow features are gated by the existing Catalyst AI setting or a separate feature flag.
-4. Whether compatible custom/bulk actions need a declared dry-run contract before they can be tested.
-
-No workflow behavior should be enabled by default until the event privacy and tenant decisions are resolved.
+The workflow feature and event capture both default off. Preview never executes mutating or custom actions. These defaults keep data capture and external side effects opt-in while the first implementation lands.
