@@ -7,6 +7,12 @@ sidebar_position: 14
 
 # Mobile App (Hotwire Native)
 
+:::warning[Commutatus apps: iOS signing is already set up]
+For apps in the Commutatus Apple Developer account, the signing branch (`fastlane-match-ios-signing`), the distribution certificate and the App Store Connect API key already exist, and their secrets are GitHub organization secrets. Don't create any of them again: only [register the bundle id](../deployment/mobile-store-setup.md#1-register-the-bundle-id) and [create the app in App Store Connect](../deployment/mobile-store-setup.md#2-create-the-app-in-app-store-connect), then run `ios beta`.
+
+The rest of the iOS steps are for apps in another Apple Developer account, and are done once per account.
+:::
+
 Catalyst can back a [Hotwire Native](https://native.hotwired.dev) app for iOS and Android. The app is a thin native shell around your admin panel's web pages, so changes to your `catalyst` DSL reach the app without an App Store or Play Store release. Catalyst provides:
 
 - **A path configuration endpoint** that tells the app which tabs the signed-in user gets and which pages open as native modals (every new, edit, import and `form_page` custom action).
