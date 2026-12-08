@@ -63,8 +63,8 @@ RSpec.describe "Hotwire Native path configuration endpoint", type: :request do
       get "/catalyst/hotwire_native/ios"
 
       expect(tabs).to eq([
-        {"title" => "Blog Posts", "path" => "/catalyst/blog_posts", "icon" => "newspaper"},
-        {"title" => "Team", "path" => "/catalyst/users", "icon" => "person.2"},
+        {"title" => "Blog Posts", "path" => "/catalyst/blog_posts", "icon" => "newspaper", "image" => "fa_solid_newspaper"},
+        {"title" => "Team", "path" => "/catalyst/users", "icon" => "person.2", "image" => "fa_solid_users"},
         {"title" => "More", "path" => "/catalyst/hotwire_native/menu", "icon" => "ellipsis"}
       ])
     end

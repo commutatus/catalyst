@@ -16,7 +16,7 @@ RSpec.describe Catalyst::HotwireNative::PathConfiguration do
       navigation = [link("Users"), link("Jobs")]
 
       expect(tabs(navigation:).pluck(:title)).to eq(%w[Users Jobs More])
-      expect(tabs(navigation:).first).to eq(title: "Users", path: "/catalyst/users", icon: "square.grid.2x2")
+      expect(tabs(navigation:).first).to eq(title: "Users", path: "/catalyst/users", icon: "square.grid.2x2", image: "fa_solid_th_large")
     end
 
     it "keeps the first four links and sends the rest to a More tab" do
@@ -44,6 +44,13 @@ RSpec.describe Catalyst::HotwireNative::PathConfiguration do
 
       expect(tabs("ios", navigation:).pluck(:icon)).to eq(["person.2", "square.grid.2x2", "ellipsis"])
       expect(tabs("android", navigation:).pluck(:icon)).to eq(%w[group apps more_horiz])
+    end
+
+    it "names the Font Awesome image the sync generated for each icon, and leaves it out of the More tab" do
+      navigation = [link("Users", icon: "fa-solid fa-users fa-fw"), link("Rockets", icon: "far fa-rocket"), link("Code", icon: "fa-brands fa-github")]
+
+      expect(tabs("ios", navigation:).map { |tab| tab[:image] }).to eq(["fa_solid_users", "fa_regular_rocket", "fa_brands_github", nil])
+      expect(tabs("android", navigation:).first[:image]).to eq("fa_solid_users")
     end
 
     it "lets the host app map more icons" do

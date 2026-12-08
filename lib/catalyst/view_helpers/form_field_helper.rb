@@ -79,6 +79,7 @@ module Catalyst
         data_attributes = {
           ct_helper_method: ct_field.helper_method&.to_s,
           controller: "select",
+          bs_menu_width: "toggle",
           **select_fetch_data_attributes(form_obj, ct_field)
         }
         attrs = build_field_attributes(form_obj, ct_field, additional_class, {id: form_obj.field_id(ct_field.field_name)},
@@ -92,7 +93,8 @@ module Catalyst
         field_name = ct_field.html_attrs[:name] || ct_field.field_name
         data_attributes = {
           ct_helper_method: ct_field.helper_method&.to_s,
-          controller: "select"
+          controller: "select",
+          bs_menu_width: "toggle"
         }
         attrs = build_field_attributes(form_obj, ct_field, additional_class, {id: sanitize_to_id(field_name)},
           data_attributes, add_placeholder: false)
@@ -105,6 +107,7 @@ module Catalyst
         data_attributes = {
           ct_helper_method: ct_field.helper_method&.to_s,
           controller: "select",
+          bs_menu_width: "toggle",
           **select_fetch_data_attributes(form_obj, ct_field)
         }
         attrs = build_field_attributes(form_obj, ct_field, additional_class, {id: form_obj.field_id(ct_field.field_name)},

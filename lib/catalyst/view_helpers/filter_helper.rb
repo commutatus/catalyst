@@ -84,6 +84,7 @@ module Catalyst
         case filter.filter_type
         when :single_select, :multi_select
           data["bs-min-width"] = "240"
+          data["bs-max-width"] = "400"
           data[:action] += " change->filter#commitSelectFilter" if filter.filter_type == :single_select
           data.merge!(select_filter_fetch_data(filter))
         when :range, :string
