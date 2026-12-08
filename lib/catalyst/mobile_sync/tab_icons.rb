@@ -46,7 +46,7 @@ module Catalyst
       def svg_for(icon)
         name = canonical_name(icon.name)
         fallbacks = THIN_STYLES.include?(icon.style) ? %w[regular solid brands] : %w[solid regular brands]
-        ([icon.style] + fallbacks).intersection(FREE_STYLES).each do |style|
+        ([shim_style(icon.name), icon.style] + fallbacks).compact.intersection(FREE_STYLES).each do |style|
           path = File.join(dir, "svgs", style, "#{name}.svg")
           return File.read(path) if File.file?(path)
         end
@@ -57,7 +57,12 @@ module Catalyst
       def canonical_name(name)
         return name if FREE_STYLES.any? { |style| File.file?(File.join(dir, "svgs", style, "#{name}.svg")) }
 
-        aliases.fetch(name) { shims.fetch(name, name) }
+        aliases.fetch(name) { shims.dig(name, "name") || name }
+      end
+
+      # Font Awesome 4's outlined names (`fa-clock-o`) are shimmed to the regular style.
+      def shim_style(name)
+        HotwireNative::FontAwesomeIcon::STYLES[shims.dig(name, "prefix")]
       end
 
       def aliases
@@ -67,7 +72,7 @@ module Catalyst
       end
 
       def shims
-        @shims ||= YAML.load_file(File.join(dir, "metadata/shims.yml")).to_h { |old_name, shim| [old_name, shim["name"] || old_name] }
+        @shims ||= YAML.load_file(File.join(dir, "metadata/shims.yml"))
       end
 
       def drawings(image_name, svg)

@@ -184,13 +184,14 @@ RSpec.describe Catalyst::MobileSync do
     end
 
     it "draws renamed icons and falls back to a free style, leaving Pro-only icons to the native symbols" do
-      tab_icons = ["fa fa-th-large", "fa-regular fa-trash", "fa-light fa-calendar", "fa-regular fa-file-user"]
+      tab_icons = ["fa fa-th-large", "fa fa-file-text-o", "fa-regular fa-trash", "fa-light fa-calendar", "fa-regular fa-file-user"]
       described_class::Generator.new(app_dir:, template_dir:, tab_icons:).sync!
 
       drawables = Dir.children(File.join(app_dir, "mobile/android/app/src/main/res/drawable")).grep(/\Afa_/)
-      expect(drawables).to contain_exactly("fa_solid_th_large.xml", "fa_regular_trash.xml", "fa_light_calendar.xml")
-      solid_trash = File.read(File.join(described_class::TabIcons::DIR, "svgs/solid/trash.svg"))[/ d="([^"]+)"/, 1]
-      expect(generated("android/app/src/main/res/drawable/fa_regular_trash.xml")).to include(solid_trash)
+      expect(drawables).to contain_exactly("fa_solid_th_large.xml", "fa_solid_file_text_o.xml", "fa_regular_trash.xml", "fa_light_calendar.xml")
+      path_data = ->(svg) { File.read(File.join(described_class::TabIcons::DIR, "svgs", svg))[/ d="([^"]+)"/, 1] }
+      expect(generated("android/app/src/main/res/drawable/fa_regular_trash.xml")).to include(path_data.call("solid/trash.svg"))
+      expect(generated("android/app/src/main/res/drawable/fa_solid_file_text_o.xml")).to include(path_data.call("regular/file-lines.svg"))
     end
 
     it "removes the generated GitHub workflow when the setting is turned off" do
