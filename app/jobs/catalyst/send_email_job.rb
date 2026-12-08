@@ -16,8 +16,7 @@ class Catalyst::SendEmailJob < ApplicationJob
 
   def perform(**options)
     if Catalyst::EmailUnsubscription.unsubscribable_purpose?(options[:email_purpose])
-      recipients = %i[to cc bcc].flat_map { |key| Array(options[key]) }.map { |email| email.to_s.strip }
-        .reject(&:blank?).uniq(&:downcase)
+      recipients = unique_recipients(options)
       if recipients.size > 1
         recipients.each { |email| self.class.perform_later(**options, to: email, cc: nil, bcc: nil) }
         return
@@ -29,13 +28,18 @@ class Catalyst::SendEmailJob < ApplicationJob
 
   private
 
+  def unique_recipients(options)
+    %i[to cc bcc].flat_map { |key| Array(options[key]) }.map { |email| email.to_s.strip }
+      .reject(&:blank?).uniq(&:downcase)
+  end
+
   def deliver(to:, subject:, cc: nil, bcc: nil, reply_to: nil, body: nil, from: nil, from_name: nil,
     template: :standard, partial_file_path: nil, partial_locals: {}, button_text: nil,
     button_link: nil, attachments: [], button_background_color: nil, message_id: nil,
     in_reply_to: nil, references: nil, delivery_method_options: {}, email_template_settings: {},
     logo_url: nil, full_width: false, module_name: nil, record_type: nil, record_id: nil,
     record_url: nil, triggered_by_type: "system", triggered_by_id: nil,
-    notify_on_failure: true, email_purpose: "transactional")
+    notify_on_failure: true, email_purpose: :transactional)
     @notify_on_failure = notify_on_failure
     email_purpose = email_purpose.presence&.to_s || "transactional"
     unsubscribable = Catalyst::EmailUnsubscription.unsubscribable_purpose?(email_purpose)
