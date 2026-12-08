@@ -11,7 +11,7 @@ module Catalyst
         show_action = Catalyst::Models::Action.find_by(@model, name: "show")
         title = @current_action.page_title.presence
         begin
-          if @action.present? && title.present? && @ar_object.present?
+          if @action.present? && title.present? && (!title.is_a?(Symbol) || @ar_object.present?)
             title.instance_of?(Symbol) ? @ar_object.send(title) : title
           elsif show_action.page_title.present? &&
               (%i[custom tab].include?(@action&.action_type) ||
