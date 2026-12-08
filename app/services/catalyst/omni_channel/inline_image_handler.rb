@@ -26,6 +26,10 @@ module Catalyst
         @referenced_ids.include?(content_id)
       end
 
+      def blobs
+        @blobs.values
+      end
+
       def blob_for(content_id)
         @blobs[content_id]
       end

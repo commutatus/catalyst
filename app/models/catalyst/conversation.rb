@@ -2,7 +2,6 @@ require "digest"
 
 class Catalyst::Conversation < ApplicationRecord
   self.table_name = "ct_conversations"
-  include Catalyst::Admin::InboxRegistration
 
   enum :channel, {email: 0, whatsapp: 1, sms: 2}
   enum :status, {open: 0, closed: 1, archived: 2}

@@ -12,14 +12,16 @@ module Catalyst
         return if inbound.provider_message_id.blank?
         return if Catalyst::Message.find_by(provider: :twilio, provider_message_id: inbound.provider_message_id)
 
-        ActiveRecord::Base.transaction do
+        media = fetch_media(inbound.attachments)
+        conversation, message = ActiveRecord::Base.transaction do
           conversation = ConversationResolver.resolve_sms(inbound) || create_conversation(inbound)
-          message = create_message(conversation, inbound)
+          message = create_message(conversation, inbound, media)
           conversation.register_inbound_message!
-          Broadcasts.thread_updated(conversation, :sms)
-          Broadcasts.list_updated
-          message
+          [conversation, message]
         end
+        Broadcasts.thread_updated(conversation, :sms)
+        Broadcasts.list_updated
+        message
       rescue ActiveRecord::RecordNotUnique
         nil
       end
@@ -37,7 +39,7 @@ module Catalyst
         conversation
       end
 
-      def create_message(conversation, inbound)
+      def create_message(conversation, inbound, media)
         message = conversation.ct_messages.create!(
           direction: :inbound,
           channel: :sms,
@@ -48,7 +50,7 @@ module Catalyst
           to_identifiers: Array(inbound.to),
           provider_message_id: inbound.provider_message_id
         )
-        create_attachments(message, inbound.attachments)
+        create_attachments(message, media)
         message
       end
 

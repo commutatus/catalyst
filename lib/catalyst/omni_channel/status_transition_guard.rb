@@ -11,6 +11,8 @@ module Catalyst
       OUTBOUND_RANKING = {"queued" => 0, "sending" => 1, "sent" => 2, "delivered" => 3, "read" => 4}.freeze
       TERMINAL_STATUSES = %w[failed].freeze
       CONFIRMED_STATUSES = %w[delivered read].freeze
+      CONFIRMED_SEND_STATUSES = %w[sent delivered read].freeze
+      UNKNOWN_OUTCOME_ERROR_CODE = "SendOutcomeUnknown"
 
       class << self
         def apply!(message, new_status, occurred_at: nil, error_code: nil, failure_reason: nil)
@@ -39,12 +41,21 @@ module Catalyst
 
         def transition_ignored?(message, current, new_status)
           return true if message.inbound?
+          return false if recovering_unknown_outcome?(message, current, new_status)
           return true if TERMINAL_STATUSES.include?(current)
           return true if new_status == "received"
           return true if new_status == "failed" && CONFIRMED_STATUSES.include?(current)
           return true if regresses?(current, new_status)
 
           false
+        end
+
+        # ReconcileMessagesJob fails sends it could not confirm with
+        # UNKNOWN_OUTCOME_ERROR_CODE. A later provider confirmation proves the send
+        # went out, so it must win — otherwise the agent sees "failed" and resends.
+        def recovering_unknown_outcome?(message, current, new_status)
+          current == "failed" && message.error_code == UNKNOWN_OUTCOME_ERROR_CODE &&
+            CONFIRMED_SEND_STATUSES.include?(new_status)
         end
 
         def regresses?(current, new_status)
@@ -58,6 +69,7 @@ module Catalyst
         def updates_for(new_status, occurred_at, error_code, failure_reason)
           timestamp = occurred_at || Time.current
           updates = {status: new_status}
+          updates.merge!(failed_at: nil, error_code: nil, failure_reason: nil) unless new_status == "failed"
           case new_status
           when "sent" then updates[:sent_at] = timestamp
           when "delivered" then updates[:delivered_at] = timestamp

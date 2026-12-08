@@ -6,11 +6,16 @@ module Catalyst
 
       helper Catalyst::OmniChannel::InboxHelper
 
+      before_action :ensure_omni_channel_enabled!
       before_action :authenticate_omni_user!
       before_action :set_current_user_permission
       before_action :authorize_omni_conversation!
 
       private
+
+      def ensure_omni_channel_enabled!
+        head :not_found unless Catalyst.config.omni_channel.enabled
+      end
 
       def authenticate_omni_user!
         return if ::Current.user.present?

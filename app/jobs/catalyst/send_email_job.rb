@@ -52,6 +52,7 @@ class Catalyst::SendEmailJob < ApplicationJob
       triggered_by_type: triggered_by_type,
       triggered_by_id: triggered_by_id
     )
+    attach_ct_message_log(email_job)
 
     if to_valid.empty?
       handle_email_failure(email_job, "Invalid recipient address", "InvalidRecipientDomainError",
@@ -107,14 +108,30 @@ class Catalyst::SendEmailJob < ApplicationJob
 
   private
 
-  def link_ct_message(email_log, postmark_message_id)
+  # Linked before delivery so ReconcileMessagesJob can tell a send that never
+  # started (no log) from one that crashed mid-delivery (log without sent_at).
+  def attach_ct_message_log(email_log)
+    return if @ct_message_id.blank? || email_log.nil?
+
+    Catalyst::Message.where(id: @ct_message_id).update_all(ct_email_log_id: email_log.id)
+  rescue => e
+    Catalyst.report_error(e, message: "Omni message link failed")
+  end
+
+  def link_ct_message(email_log, postmark_message_id, error_code: nil, failure_reason: nil)
     return if @ct_message_id.blank?
 
     message = Catalyst::Message.find_by(id: @ct_message_id)
     return unless message
 
     message.update!(ct_email_log_id: email_log&.id, provider_message_id: postmark_message_id)
-    Catalyst::OmniChannel::SyncEmailStatus.sync!(message, email_log) if email_log
+    if email_log
+      Catalyst::OmniChannel::SyncEmailStatus.sync!(message, email_log)
+    else
+      # Email logging is off, so there is no log to sync from.
+      Catalyst::OmniChannel::SyncEmailStatus.apply!(message, error_code ? "failed" : "sent",
+        error_code: error_code, failure_reason: failure_reason)
+    end
   rescue => e
     Catalyst.report_error(e, message: "Omni message link failed")
   end
@@ -168,7 +185,7 @@ class Catalyst::SendEmailJob < ApplicationJob
       cc: recipients_with_status(cc_recipients, "failed", "failed_at", Time.current.iso8601),
       bcc: recipients_with_status(bcc_recipients, "failed", "failed_at", Time.current.iso8601)
     )
-    link_ct_message(email_job, nil)
+    link_ct_message(email_job, nil, error_code: error_code, failure_reason: message)
     return unless @notify_on_failure && email_job.present?
 
     begin

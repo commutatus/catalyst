@@ -18,19 +18,23 @@ module Catalyst
         author = @payload["Author"].presence
         return if author.blank? || echo_from_business?(conversation, author)
 
-        message = conversation.ct_messages.create!(
-          direction: :inbound,
-          channel: :sms,
-          provider: :twilio,
-          status: :received,
-          body_text: @payload["Body"].presence,
-          from_identifier: author,
-          to_identifiers: [conversation.identifier],
-          provider_message_id: provider_message_id,
-          metadata: {"conversation_sid" => @payload["ConversationSid"]}.compact
-        )
-        create_attachments(message, inbound_media)
-        conversation.register_inbound_message!
+        media = fetch_media(inbound_media)
+        message = ActiveRecord::Base.transaction do
+          message = conversation.ct_messages.create!(
+            direction: :inbound,
+            channel: :sms,
+            provider: :twilio,
+            status: :received,
+            body_text: @payload["Body"].presence,
+            from_identifier: author,
+            to_identifiers: [conversation.identifier],
+            provider_message_id: provider_message_id,
+            metadata: {"conversation_sid" => @payload["ConversationSid"]}.compact
+          )
+          create_attachments(message, media)
+          conversation.register_inbound_message!
+          message
+        end
         Broadcasts.thread_updated(conversation, :sms)
         Broadcasts.list_updated
         message

@@ -66,6 +66,7 @@ module Catalyst
     config.to_prepare do
       Catalyst.apply_deferred_configuration! unless Catalyst::Engine.rake_task_excluded?
       Catalyst.config.omni_channel.validate!
+      Catalyst::Admin::InboxRegistration.register! unless Catalyst::Engine.excluded_process_running?
       if Catalyst.config.mcp_enabled && !Catalyst::Engine.excluded_process_running?
         Catalyst::Mcp::Server.build_tools!
       end

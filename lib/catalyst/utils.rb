@@ -60,7 +60,7 @@ module Catalyst::Utils
     end
 
     def inline_blob_path(blob)
-      Rails.application.routes.url_helpers.rails_blob_path(blob, disposition: "inline")
+      Rails.application.routes.url_helpers.rails_blob_path(blob, disposition: "inline", only_path: true)
     end
 
     # Encodes filter params as zlib-compressed, base64url-encoded JSON.

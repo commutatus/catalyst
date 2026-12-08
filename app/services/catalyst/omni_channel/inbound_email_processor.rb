@@ -12,16 +12,30 @@ module Catalyst
         return if inbound.provider_message_id.blank?
         return if Catalyst::Message.find_by(provider: :postmark, provider_message_id: inbound.provider_message_id)
 
-        ActiveRecord::Base.transaction do
+        # Blob uploads are storage network I/O, so they happen before the
+        # transaction opens; if it then fails, the unattached blobs are purged.
+        extracted = ReplyExtractor.extract(inbound.body_text, inbound.body_html)
+        inline_images = InlineImageHandler.new(inbound)
+        body_html = sanitize(inline_images.rewrite(extracted.html))
+        @uploaded_blobs = inline_images.blobs
+        attachments = prepare_attachments(inbound, inline_images)
+
+        conversation, message = ActiveRecord::Base.transaction do
           conversation = ConversationResolver.resolve_email(inbound) || create_conversation(inbound)
-          message = create_message(conversation, inbound)
+          message = create_message(conversation, inbound, extracted.text, body_html)
+          create_attachments(message, attachments)
           conversation.register_inbound_message!
-          Broadcasts.thread_updated(conversation, :email)
-          Broadcasts.list_updated
-          message
+          [conversation, message]
         end
+        Broadcasts.thread_updated(conversation, :email)
+        Broadcasts.list_updated
+        message
       rescue ActiveRecord::RecordNotUnique
+        purge_uploaded_blobs
         nil
+      rescue
+        purge_uploaded_blobs
+        raise
       end
 
       private
@@ -38,24 +52,20 @@ module Catalyst
         conversation
       end
 
-      def create_message(conversation, inbound)
-        extracted = ReplyExtractor.extract(inbound.body_text, inbound.body_html)
-        inline_images = InlineImageHandler.new(inbound)
-        message = conversation.ct_messages.create!(
+      def create_message(conversation, inbound, body_text, body_html)
+        conversation.ct_messages.create!(
           direction: :inbound,
           channel: :email,
           provider: :postmark,
           status: :received,
           subject: inbound.subject,
-          body_text: extracted.text,
-          body_html: sanitize(inline_images.rewrite(extracted.html)),
+          body_text: body_text,
+          body_html: body_html,
           from_identifier: inbound.from,
           to_identifiers: Array(inbound.to),
           provider_message_id: inbound.provider_message_id,
           metadata: build_metadata(inbound)
         )
-        create_attachments(message, inbound, inline_images)
-        message
       end
 
       def build_metadata(inbound)
@@ -67,23 +77,37 @@ module Catalyst
         }.compact
       end
 
-      def create_attachments(message, inbound, inline_images)
+      def prepare_attachments(inbound, inline_images)
         seen_checksums = Set.new
-        inbound.attachments.each do |attachment|
+        inbound.attachments.filter_map do |attachment|
           content = inline_images.content_for(attachment[:content_id]) || decoded_content(attachment)
           next if content.blank?
           next unless seen_checksums.add?(Digest::MD5.base64digest(content))
 
-          row = message.ct_message_attachments.create!(
-            media_type: Catalyst::MessageAttachment.media_type_for(attachment[:content_type]),
-            disposition: inline_images.inline?(attachment[:content_id]) ? :inline : :attachment,
-            filename: attachment[:filename],
-            content_type: attachment[:content_type],
-            byte_size: content.bytesize,
-            content_id: attachment[:content_id].presence
-          )
-          row.attachment.attach(inline_images.blob_for(attachment[:content_id]) || BlobUploader.upload(content, attachment))
+          blob = inline_images.blob_for(attachment[:content_id]) ||
+            BlobUploader.upload(content, attachment).tap { |uploaded| @uploaded_blobs << uploaded }
+          {
+            blob: blob,
+            attributes: {
+              media_type: Catalyst::MessageAttachment.media_type_for(attachment[:content_type]),
+              disposition: inline_images.inline?(attachment[:content_id]) ? :inline : :attachment,
+              filename: attachment[:filename],
+              content_type: attachment[:content_type],
+              byte_size: content.bytesize,
+              content_id: attachment[:content_id].presence
+            }
+          }
         end
+      end
+
+      def create_attachments(message, attachments)
+        attachments.each do |attachment|
+          message.ct_message_attachments.create!(attachment[:attributes]).attachment.attach(attachment[:blob])
+        end
+      end
+
+      def purge_uploaded_blobs
+        Array(@uploaded_blobs).each(&:purge_later)
       end
 
       def decoded_content(attachment)

@@ -2,6 +2,8 @@ module Catalyst
   module WebhookEventHandler
     extend ActiveSupport::Concern
 
+    OMNI_CHANNEL_SERVICES = %w[postmark_inbound twilio twilio_conversations].freeze
+
     def process!
       return if log_only?
 
@@ -11,7 +13,13 @@ module Catalyst
       update!(status: :failed, error_message: e.message, processed_at: Time.current)
       # Re-raise so ProcessWebhookEventJob retries transient failures instead
       # of dropping the event; the row stays failed if all attempts exhaust.
-      raise
+      # Limited to omni-channel events: other services (and host processing
+      # hooked onto them) were never retried and may not be idempotent.
+      raise if retry_on_failure?
+    end
+
+    def retry_on_failure?
+      OMNI_CHANNEL_SERVICES.include?(ct_service.to_s)
     end
 
     def perform_processing
