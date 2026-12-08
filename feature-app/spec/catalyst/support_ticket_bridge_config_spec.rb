@@ -37,15 +37,15 @@ RSpec.describe "Catalyst::SupportTicket admin configuration", type: :request do
       ticket = Catalyst::SupportTicket.new(name: "Export fails", description: "The CSV export times out")
       ticket.save!(validate: false)
 
-      get "/cm_admin/ct_support_tickets"
+      get "/catalyst/ct_support_tickets"
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Export fails")
 
-      get "/cm_admin/ct_support_tickets/#{ticket.id}"
+      get "/catalyst/ct_support_tickets/#{ticket.id}"
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include("Tasks", "Platform Ticket")
 
-      get "/cm_admin/ct_support_tickets/#{ticket.id}/tasks"
+      get "/catalyst/ct_support_tickets/#{ticket.id}/tasks"
       expect(response).to have_http_status(:not_found)
     end
   end

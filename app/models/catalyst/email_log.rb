@@ -146,6 +146,8 @@ class Catalyst::EmailLog < ApplicationRecord
 
   def update_recipient_delivery_status(email:, new_status:, timestamp_field: nil, timestamp_value: nil,
     first_opened_at: nil)
+    transitioned = false
+
     with_lock do
       updates = {}
 
@@ -166,7 +168,10 @@ class Catalyst::EmailLog < ApplicationRecord
 
           recipient["first_opened_at"] ||= first_opened_at if first_opened_at.present?
 
-          recipient["status"] = new_status if can_transition_recipient_status?(recipient["status"], new_status)
+          if can_transition_recipient_status?(recipient["status"], new_status)
+            transitioned = true
+            recipient["status"] = new_status
+          end
           recipient
         end
 
@@ -176,6 +181,8 @@ class Catalyst::EmailLog < ApplicationRecord
       updates[:status] = calculate_overall_status
       update!(updates)
     end
+
+    after_recipient_status_update(email:, new_status:) if transitioned
   end
 
   def calculate_overall_status
@@ -225,4 +232,6 @@ class Catalyst::EmailLog < ApplicationRecord
        failed_at: nil}
     end
   end
+
+  include Catalyst::Customisation::EmailLog
 end

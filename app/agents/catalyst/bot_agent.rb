@@ -13,6 +13,11 @@ class Catalyst::BotAgent < RubyLLM::Agent
     If the user cancels, ask what they would like to change.
   TEXT
 
+  TOOL_SEARCH_GUIDANCE = <<~TEXT.squish
+    The tools for each model (list, get, aggregate, create, update and actions) are not shown until you load them.
+    Call list_models to see the models, then tool_search with the model and task to load the tools you need.
+  TEXT
+
   model provider: :openrouter do
     Catalyst::PlatformSettings.fetch("ct-bot-model", "openai/gpt-5.6-sol")
   end
@@ -26,6 +31,7 @@ class Catalyst::BotAgent < RubyLLM::Agent
         #{Catalyst.config.mcp_system_prompt}
 
         Use the available tools to look up records and answer concisely.
+        #{TOOL_SEARCH_GUIDANCE}
         If the request is ambiguous, ask the user with the ask_user_question tool instead of guessing.
         #{WRITE_TOOLS_GUIDANCE}
 
@@ -35,6 +41,7 @@ class Catalyst::BotAgent < RubyLLM::Agent
       <<~TEXT.squish
         You are the #{Rails.application.config.x.project_settings.name} admin assistant.
         Use the available tools to look up records and answer concisely.
+        #{TOOL_SEARCH_GUIDANCE}
         If the request is ambiguous, ask the user with the ask_user_question tool instead of guessing.
         #{WRITE_TOOLS_GUIDANCE}
 

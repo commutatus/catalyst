@@ -29,14 +29,14 @@ RSpec.describe "Filters - Functionality in the browser", type: :system do
 
     context "search filter" do
       it "populates search input with the applied search value" do
-        visit "/cm_admin/demo_forms?filters[search]=Alpha"
+        visit "/catalyst/demo_forms?filters[search]=Alpha"
 
         search_input = find('[data-filter-target="searchInput"]')
         expect(search_input.value).to eq("Alpha")
       end
 
       it "filters records by typing into search input" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         search_index_for("Alpha Record")
 
@@ -47,26 +47,26 @@ RSpec.describe "Filters - Functionality in the browser", type: :system do
 
     context "clear filters" do
       it "shows clear all button when filters are applied" do
-        visit "/cm_admin/demo_forms?filters[search]=Alpha"
+        visit "/catalyst/demo_forms?filters[search]=Alpha"
 
         expect(page).to have_css(".clear-btn")
         expect(page).to have_content("Clear all")
       end
 
       it "hides clear all button when no filters are applied" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         expect(page).to have_css(".clear-btn.hidden", visible: :all)
       end
 
       it "removes filters when visiting with clear_filters param" do
-        visit "/cm_admin/demo_forms?clear_filters=true"
+        visit "/catalyst/demo_forms?clear_filters=true"
 
         expect(page).to have_css(".clear-btn.hidden", visible: :all)
       end
 
       it "clears all filters when clear all button is clicked" do
-        visit "/cm_admin/demo_forms?filters[search]=Alpha"
+        visit "/catalyst/demo_forms?filters[search]=Alpha"
 
         expect(page).to have_content("Alpha Record")
 
@@ -74,6 +74,34 @@ RSpec.describe "Filters - Functionality in the browser", type: :system do
 
         expect(page).to have_content("Alpha Record")
         expect(page).not_to have_content("Clear all", wait: 5)
+      end
+    end
+
+    context "advanced filters" do
+      it "restores the multi-select summary after a Turbo navigation" do
+        visit "/catalyst/demo_forms"
+
+        filters = Catalyst::Utils.encode_filter_params(
+          advanced: [{
+            filter_name: "status",
+            filter_type: "multi_select",
+            operator: "and",
+            condition: "is",
+            value: %w[draft published]
+          }]
+        )
+        path = "/catalyst/demo_forms?#{{filters:}.to_query}"
+        page.evaluate_script("Turbo.visit(#{path.to_json})")
+
+        expect(page).to have_css(".advanced-filters__toggle:not(.hidden)")
+        expect(page.evaluate_script(<<~JS)).to be(true)
+          window.bootstrap.Combobox.getInstance(
+            document.querySelector("button[aria-label='Filter value']")
+          ) !== null
+        JS
+        find(".advanced-filters__toggle").click
+
+        expect(find("button[aria-label='Filter value']")).to have_text("2 selected")
       end
     end
   end

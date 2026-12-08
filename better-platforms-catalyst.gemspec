@@ -36,7 +36,7 @@ Gem::Specification.new do |spec|
       Dir.glob("**/*").select { |f| File.file?(f) }
     end
     tracked_files.select do |f|
-      f.match?(%r{\A(app|config|deploy-config|lib|vendor)/}) ||
+      f.match?(%r{\A(app|config|deploy-config|lib|mobile-template|vendor)/}) ||
         f.match?(%r{\Adocs-site/docs/.*\.md\z}) ||
         %w[package.json package-lock.json README.md LICENSE.txt CHANGELOG.md].include?(f)
     end
@@ -68,7 +68,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "rails", ">= 8.0.2"
   spec.add_dependency "roo", ">= 2.10.0"
   spec.add_dependency "rswag-ui", "~> 2.17.0"
-  spec.add_dependency "ruby_llm", ">= 2.2.0"
+  spec.add_dependency "ruby_llm", ">= 2.2.3"
   spec.add_dependency "sidekiq", ">= 7.0.0"
   spec.add_dependency "sidekiq-cron", ">= 1.8.0"
   spec.add_dependency "slim", ">= 4.1.0"

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -265,6 +265,54 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
     t.index ["commenter_type", "commenter_id"], name: "index_ct_comments_on_commenter"
   end
 
+  create_table "ct_conversation_participants", force: :cascade do |t|
+    t.bigint "conversation_id", null: false
+    t.string "identifier", null: false
+    t.string "contact_type"
+    t.bigint "contact_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["contact_type", "contact_id"], name: "index_ct_conversation_participants_on_contact"
+    t.index ["conversation_id", "identifier"], name: "idx_ct_conversation_participants_uniq", unique: true
+    t.index ["conversation_id"], name: "index_ct_conversation_participants_on_conversation_id"
+    t.index ["identifier"], name: "index_ct_conversation_participants_on_identifier"
+  end
+
+  create_table "ct_conversation_reads", force: :cascade do |t|
+    t.bigint "conversation_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "last_read_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id", "user_id"], name: "idx_ct_conversation_reads_uniq", unique: true
+    t.index ["conversation_id"], name: "index_ct_conversation_reads_on_conversation_id"
+    t.index ["user_id"], name: "index_ct_conversation_reads_on_user_id"
+  end
+
+  create_table "ct_conversations", force: :cascade do |t|
+    t.integer "channel", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.string "identifier", null: false
+    t.string "sender_identifier"
+    t.string "subject"
+    t.boolean "is_group", default: false, null: false
+    t.string "group_key"
+    t.string "provider_conversation_sid"
+    t.string "contact_type"
+    t.bigint "contact_id"
+    t.datetime "last_message_at"
+    t.datetime "last_inbound_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["channel", "group_key"], name: "index_ct_conversations_on_channel_group_key", unique: true, where: "(group_key IS NOT NULL)"
+    t.index ["channel", "sender_identifier", "identifier"], name: "index_ct_conversations_on_channel_sender_identifier", unique: true, where: "(channel = ANY (ARRAY[1, 2]))"
+    t.index ["channel"], name: "index_ct_conversations_on_channel"
+    t.index ["contact_type", "contact_id"], name: "index_ct_conversations_on_contact"
+    t.index ["last_message_at"], name: "index_ct_conversations_on_last_message_at"
+    t.index ["provider_conversation_sid"], name: "index_ct_conversations_on_provider_conversation_sid"
+    t.index ["status"], name: "index_ct_conversations_on_status"
+  end
+
   create_table "ct_cron_job_logs", force: :cascade do |t|
     t.datetime "completed_at"
     t.datetime "created_at", null: false
@@ -325,54 +373,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
     t.index ["triggered_by_id"], name: "index_ct_email_logs_on_triggered_by_id"
   end
 
-  create_table "ct_conversation_participants", force: :cascade do |t|
-    t.bigint "conversation_id", null: false
-    t.string "identifier", null: false
-    t.string "contact_type"
-    t.bigint "contact_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["contact_type", "contact_id"], name: "index_ct_conversation_participants_on_contact"
-    t.index ["conversation_id", "identifier"], name: "idx_ct_conversation_participants_uniq", unique: true
-    t.index ["conversation_id"], name: "index_ct_conversation_participants_on_conversation_id"
-    t.index ["identifier"], name: "index_ct_conversation_participants_on_identifier"
-  end
-
-  create_table "ct_conversation_reads", force: :cascade do |t|
-    t.bigint "conversation_id", null: false
-    t.bigint "user_id", null: false
-    t.datetime "last_read_at", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["conversation_id", "user_id"], name: "idx_ct_conversation_reads_uniq", unique: true
-    t.index ["conversation_id"], name: "index_ct_conversation_reads_on_conversation_id"
-    t.index ["user_id"], name: "index_ct_conversation_reads_on_user_id"
-  end
-
-  create_table "ct_conversations", force: :cascade do |t|
-    t.integer "channel", default: 0, null: false
-    t.integer "status", default: 0, null: false
-    t.string "identifier", null: false
-    t.string "sender_identifier"
-    t.string "subject"
-    t.boolean "is_group", default: false, null: false
-    t.string "group_key"
-    t.string "provider_conversation_sid"
-    t.string "contact_type"
-    t.bigint "contact_id"
-    t.datetime "last_message_at"
-    t.datetime "last_inbound_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["channel", "group_key"], name: "index_ct_conversations_on_channel_group_key", unique: true, where: "(group_key IS NOT NULL)"
-    t.index ["channel", "sender_identifier", "identifier"], name: "index_ct_conversations_on_channel_sender_identifier", unique: true, where: "(channel = ANY (ARRAY[1, 2]))"
-    t.index ["channel"], name: "index_ct_conversations_on_channel"
-    t.index ["contact_type", "contact_id"], name: "index_ct_conversations_on_contact"
-    t.index ["last_message_at"], name: "index_ct_conversations_on_last_message_at"
-    t.index ["provider_conversation_sid"], name: "index_ct_conversations_on_provider_conversation_sid"
-    t.index ["status"], name: "index_ct_conversations_on_status"
-  end
-
   create_table "ct_file_exports", force: :cascade do |t|
     t.string "action_name"
     t.integer "associated_model_id"
@@ -422,65 +422,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
     t.datetime "updated_at", null: false
     t.index ["form_id"], name: "index_ct_form_drafts_on_form_id", unique: true
     t.index ["owner_type", "owner_id"], name: "index_ct_form_drafts_on_owner"
-  end
-
-  create_table "ct_notifiables", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.bigint "notifiable_id", null: false
-    t.string "notifiable_type", null: false
-    t.integer "notification_type", default: 0, null: false
-    t.datetime "updated_at", null: false
-    t.string "value", null: false
-    t.index ["notifiable_type", "notifiable_id"], name: "index_ct_notifiables_on_notifiable"
-    t.index ["notification_type"], name: "index_ct_notifiables_on_notification_type"
-  end
-
-  create_table "ct_oauth_clients", force: :cascade do |t|
-    t.string "client_id", null: false
-    t.string "client_name"
-    t.jsonb "redirect_uris", default: [], null: false
-    t.datetime "metadata_fetched_at"
-    t.datetime "metadata_expires_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["client_id"], name: "index_ct_oauth_clients_on_client_id", unique: true
-  end
-
-  create_table "ct_oauth_grants", force: :cascade do |t|
-    t.bigint "ct_oauth_client_id", null: false
-    t.bigint "user_id", null: false
-    t.string "code_digest", null: false
-    t.string "redirect_uri", null: false
-    t.string "code_challenge", null: false
-    t.string "resource", null: false
-    t.string "scope"
-    t.datetime "expires_at", null: false
-    t.datetime "used_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["code_digest"], name: "index_ct_oauth_grants_on_code_digest", unique: true
-    t.index ["ct_oauth_client_id"], name: "index_ct_oauth_grants_on_ct_oauth_client_id"
-    t.index ["user_id"], name: "index_ct_oauth_grants_on_user_id"
-  end
-
-  create_table "ct_oauth_tokens", force: :cascade do |t|
-    t.bigint "ct_oauth_client_id", null: false
-    t.bigint "ct_oauth_grant_id", null: false
-    t.bigint "user_id", null: false
-    t.string "access_token_digest", null: false
-    t.string "refresh_token_digest", null: false
-    t.string "resource", null: false
-    t.string "scope"
-    t.datetime "access_expires_at", null: false
-    t.datetime "refresh_expires_at", null: false
-    t.datetime "revoked_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["access_token_digest"], name: "index_ct_oauth_tokens_on_access_token_digest", unique: true
-    t.index ["ct_oauth_client_id"], name: "index_ct_oauth_tokens_on_ct_oauth_client_id"
-    t.index ["ct_oauth_grant_id"], name: "index_ct_oauth_tokens_on_ct_oauth_grant_id"
-    t.index ["refresh_token_digest"], name: "index_ct_oauth_tokens_on_refresh_token_digest", unique: true
-    t.index ["user_id"], name: "index_ct_oauth_tokens_on_user_id"
   end
 
   create_table "ct_message_attachments", force: :cascade do |t|
@@ -540,12 +481,71 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["channel"], name: "index_ct_messages_on_channel"
-    t.index ["ct_email_log_id"], name: "index_ct_messages_on_ct_email_log_id"
     t.index ["conversation_id", "created_at"], name: "index_ct_messages_on_conversation_id_and_created_at"
     t.index ["conversation_id"], name: "index_ct_messages_on_conversation_id"
+    t.index ["ct_email_log_id"], name: "index_ct_messages_on_ct_email_log_id"
     t.index ["provider", "provider_message_id"], name: "idx_ct_messages_provider_message_id", unique: true, where: "(provider_message_id IS NOT NULL)"
     t.index ["sent_by_id"], name: "index_ct_messages_on_sent_by_id"
     t.index ["status"], name: "index_ct_messages_on_status"
+  end
+
+  create_table "ct_notifiables", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "notifiable_id", null: false
+    t.string "notifiable_type", null: false
+    t.integer "notification_type", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.string "value", null: false
+    t.index ["notifiable_type", "notifiable_id"], name: "index_ct_notifiables_on_notifiable"
+    t.index ["notification_type"], name: "index_ct_notifiables_on_notification_type"
+  end
+
+  create_table "ct_oauth_clients", force: :cascade do |t|
+    t.string "client_id", null: false
+    t.string "client_name"
+    t.jsonb "redirect_uris", default: [], null: false
+    t.datetime "metadata_fetched_at"
+    t.datetime "metadata_expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id"], name: "index_ct_oauth_clients_on_client_id", unique: true
+  end
+
+  create_table "ct_oauth_grants", force: :cascade do |t|
+    t.bigint "ct_oauth_client_id", null: false
+    t.bigint "user_id", null: false
+    t.string "code_digest", null: false
+    t.string "redirect_uri", null: false
+    t.string "code_challenge", null: false
+    t.string "resource", null: false
+    t.string "scope"
+    t.datetime "expires_at", null: false
+    t.datetime "used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code_digest"], name: "index_ct_oauth_grants_on_code_digest", unique: true
+    t.index ["ct_oauth_client_id"], name: "index_ct_oauth_grants_on_ct_oauth_client_id"
+    t.index ["user_id"], name: "index_ct_oauth_grants_on_user_id"
+  end
+
+  create_table "ct_oauth_tokens", force: :cascade do |t|
+    t.bigint "ct_oauth_client_id", null: false
+    t.bigint "ct_oauth_grant_id", null: false
+    t.bigint "user_id", null: false
+    t.string "access_token_digest", null: false
+    t.string "refresh_token_digest", null: false
+    t.string "resource", null: false
+    t.string "scope"
+    t.datetime "access_expires_at", null: false
+    t.datetime "refresh_expires_at", null: false
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["access_token_digest"], name: "index_ct_oauth_tokens_on_access_token_digest", unique: true
+    t.index ["ct_oauth_client_id"], name: "index_ct_oauth_tokens_on_ct_oauth_client_id"
+    t.index ["ct_oauth_grant_id"], name: "index_ct_oauth_tokens_on_ct_oauth_grant_id"
+    t.index ["refresh_token_digest"], name: "index_ct_oauth_tokens_on_refresh_token_digest", unique: true
+    t.index ["user_id"], name: "index_ct_oauth_tokens_on_user_id"
   end
 
   create_table "ct_page_views", force: :cascade do |t|
@@ -617,7 +617,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
   create_table "ct_roles", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "created_by_id"
-    t.string "default_redirect_path", default: "/cm_admin/users"
+    t.string "default_redirect_path", default: "/catalyst/users"
     t.boolean "is_catalyst_ai_enabled", default: false, null: false
     t.string "name"
     t.datetime "updated_at", null: false
@@ -699,7 +699,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
     t.bigint "recipient_id"
     t.string "original_link"
     t.index ["created_at"], name: "index_ct_webhook_events_on_created_at"
-    t.index ["ct_service", "event_id", "event_type"], name: "idx_on_ct_service_event_id_event_type_8c6dc931e6"
+    t.index ["ct_service", "event_id", "event_type"], name: "idx_ct_webhook_events_service_event_dedupe", unique: true
     t.index ["ct_service"], name: "index_ct_webhook_events_on_ct_service"
     t.index ["event_id"], name: "index_ct_webhook_events_on_event_id"
     t.index ["event_type"], name: "index_ct_webhook_events_on_event_type"
@@ -1213,8 +1213,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
   add_foreign_key "ct_bot_transcriptions", "ct_bot_conversations"
   add_foreign_key "ct_bot_transcriptions", "ct_bot_messages"
   add_foreign_key "ct_bot_transcriptions", "users"
+  add_foreign_key "ct_conversation_participants", "ct_conversations", column: "conversation_id", on_delete: :cascade
+  add_foreign_key "ct_conversation_reads", "ct_conversations", column: "conversation_id", on_delete: :cascade
+  add_foreign_key "ct_conversation_reads", "users", on_delete: :cascade
   add_foreign_key "ct_cron_job_logs", "ct_cron_jobs", column: "cron_job_id"
   add_foreign_key "ct_email_logs", "users", column: "triggered_by_id"
+  add_foreign_key "ct_message_attachments", "ct_messages", column: "message_id", on_delete: :cascade
+  add_foreign_key "ct_message_drafts", "ct_conversations", column: "conversation_id", on_delete: :cascade
+  add_foreign_key "ct_message_drafts", "users", on_delete: :cascade
+  add_foreign_key "ct_messages", "ct_conversations", column: "conversation_id", on_delete: :cascade
+  add_foreign_key "ct_messages", "ct_email_logs"
+  add_foreign_key "ct_messages", "users", column: "sent_by_id", on_delete: :nullify
   add_foreign_key "ct_oauth_grants", "ct_oauth_clients"
   add_foreign_key "ct_oauth_grants", "users", on_delete: :cascade
   add_foreign_key "ct_oauth_tokens", "ct_oauth_clients"

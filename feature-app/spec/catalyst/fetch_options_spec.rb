@@ -23,12 +23,12 @@ RSpec.describe "Fetch options", type: :request do
     login_as(user, scope: :user)
   end
 
-  describe "GET /cm_admin/fetch_options" do
+  describe "GET /catalyst/fetch_options" do
     it "returns option pairs matching the search" do
       alice = FactoryBot.create(:admin_user, first_name: "Alice", last_name: "Fetch")
       FactoryBot.create(:admin_user, first_name: "Bob", last_name: "Other")
 
-      get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "alice"}
+      get "/catalyst/fetch_options", params: {config: config.signed_payload, search: "alice"}
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body).to eq([[alice.ct_display_name, alice.id]])
@@ -41,7 +41,7 @@ RSpec.describe "Fetch options", type: :request do
       config = Catalyst::Models::FetchConfig.new(model: "FetchUser", scope_name: :catalyst_search,
         dependent_fields: [:ct_role_id])
 
-      get "/cm_admin/fetch_options", params: {config: config.signed_payload, ct_role_id: role.id}
+      get "/catalyst/fetch_options", params: {config: config.signed_payload, ct_role_id: role.id}
 
       expect(response.parsed_body).to eq([[matching.ct_display_name, matching.id]])
     end
@@ -54,7 +54,7 @@ RSpec.describe "Fetch options", type: :request do
       FactoryBot.create(:admin_user, first_name: "Bobsledder")
       config = Catalyst::Models::FetchConfig.new(model: "User", scope_name: :catalyst_fetch_all)
 
-      get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "aliceinchainz"}
+      get "/catalyst/fetch_options", params: {config: config.signed_payload, search: "aliceinchainz"}
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body).to eq([[alice.ct_display_name, alice.id]])
@@ -69,7 +69,7 @@ RSpec.describe "Fetch options", type: :request do
       config = Catalyst::Models::FetchConfig.new(model: "User", scope_name: :catalyst_fetch_all,
         override_search: true)
 
-      get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "aliceinchainz"}
+      get "/catalyst/fetch_options", params: {config: config.signed_payload, search: "aliceinchainz"}
 
       expect(response.parsed_body).to include([alice.ct_display_name, alice.id],
         [other.ct_display_name, other.id])
@@ -79,7 +79,7 @@ RSpec.describe "Fetch options", type: :request do
     it "returns the requested page of options" do
       FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
 
-      get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "bulk", page: 2}
+      get "/catalyst/fetch_options", params: {config: config.signed_payload, search: "bulk", page: 2}
 
       expect(response.parsed_body.size).to eq(2)
     end
@@ -89,7 +89,7 @@ RSpec.describe "Fetch options", type: :request do
       config = Catalyst::Models::FetchConfig.new(model: "FetchUser", scope_name: :catalyst_search_array)
       FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
 
-      get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "bulk", page: 2}
+      get "/catalyst/fetch_options", params: {config: config.signed_payload, search: "bulk", page: 2}
 
       expect(response.parsed_body.size).to eq(10)
     end
@@ -101,7 +101,7 @@ RSpec.describe "Fetch options", type: :request do
       it "renders the page inside the requesting frame with a lazy frame for the next page" do
         FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
 
-        get "/cm_admin/fetch_options", params: frame_params.merge(search: "bulk"), headers: headers
+        get "/catalyst/fetch_options", params: frame_params.merge(search: "bulk"), headers: headers
 
         expect(response.body).to include('<turbo-frame id="ct-combobox-options-1"')
         expect(response.body.scan('class="menu-item').size).to eq(10)
@@ -111,7 +111,7 @@ RSpec.describe "Fetch options", type: :request do
       it "renders the last page inside the requesting frame without a next-page frame" do
         FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
 
-        get "/cm_admin/fetch_options", params: frame_params.merge(search: "bulk", page: 2),
+        get "/catalyst/fetch_options", params: frame_params.merge(search: "bulk", page: 2),
           headers: {"Turbo-Frame" => "ct-combobox-options-1-page-2"}
 
         expect(response.body).to include('<turbo-frame id="ct-combobox-options-1-page-2"')
@@ -122,20 +122,20 @@ RSpec.describe "Fetch options", type: :request do
       it "renders the check icon only for multiple selects" do
         FactoryBot.create(:admin_user, first_name: "Alice")
 
-        get "/cm_admin/fetch_options", params: frame_params.merge(search: "alice", multiple: "true"), headers: headers
+        get "/catalyst/fetch_options", params: frame_params.merge(search: "alice", multiple: "true"), headers: headers
 
         expect(response.body).to include("menu-item-check")
       end
     end
 
     it "returns 404 for a tampered config token" do
-      get "/cm_admin/fetch_options", params: {config: "tampered-token"}
+      get "/catalyst/fetch_options", params: {config: "tampered-token"}
 
       expect(response).to have_http_status(:not_found)
     end
 
     it "returns 404 when the config token is missing" do
-      get "/cm_admin/fetch_options"
+      get "/catalyst/fetch_options"
 
       expect(response).to have_http_status(:not_found)
     end

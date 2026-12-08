@@ -7,7 +7,7 @@ module Catalyst
         def initialize(name: nil, options: [], value: nil, placeholder: "Select…", multiple: false,
           pills_placement: :toggle, toggle_class: "field-control", include_blank: false, clearable: true, **attrs)
           @name = name
-          @options = options.map { |option| option.is_a?(Array) ? option : [option, option] }
+          @options = options.map { |option| normalize_option(option) }
           @values = Array(value).map(&:to_s)
           @placeholder = placeholder
           @multiple = multiple
@@ -20,6 +20,14 @@ module Catalyst
 
         private
 
+        def normalize_option(option)
+          return [option, option.to_s] unless option.is_a?(Array)
+          return option if option.size < 2
+
+          label, value, *option_attrs = option
+          [label, value.to_s, *option_attrs]
+        end
+
         def remote?
           (@attrs[:data] || {}).keys.any? { |key| key.to_s.tr("_", "-") == "select-fetch-url-value" }
         end
@@ -28,15 +36,17 @@ module Catalyst
 
         def selected_options = @options.select { |_label, value| selected?(value) }
 
+        def toggle_text
+          return "#{selected_options.size} selected" if @multiple && selected_options.size > 1
+
+          selected_options.first&.first || @placeholder
+        end
+
         def pills_in?(placement) = @multiple && @pills_placement == placement
 
         def pills
           tag.span(class: "ct-combobox-pills") do
-            safe_join(selected_options.map do |label, value|
-              tag.span(class: "ct-combobox-pill", data: {bs_value: value}) do
-                safe_join([label, tag.span("×", class: "ct-combobox-pill-remove")])
-              end
-            end)
+            safe_join(selected_options.map { |label, value| render Chip::Component.new(label:, value:) })
           end
         end
 

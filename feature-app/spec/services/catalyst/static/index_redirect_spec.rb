@@ -4,9 +4,9 @@ RSpec.describe Catalyst::Static::IndexRedirect do
   let(:user) { FactoryBot.create(:user) }
 
   it "uses the user's default redirect path when present" do
-    allow(user.ct_role).to receive(:default_redirect_path).and_return("/cm_admin/custom")
+    allow(user.ct_role).to receive(:default_redirect_path).and_return("/catalyst/custom")
 
-    expect(described_class.call(current_user: user)).to eq("/cm_admin/custom")
+    expect(described_class.call(current_user: user)).to eq("/catalyst/custom")
   end
 
   it "falls back to the users path for signed-in users" do

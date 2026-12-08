@@ -36,7 +36,7 @@ RSpec.describe "Hidden By Default Columns", type: :system do
 
   describe "Default Table Load" do
     before do
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
     end
 
     it "does not display the hidden-by-default column header" do
@@ -97,7 +97,7 @@ RSpec.describe "Hidden By Default Columns", type: :system do
 
   describe "Enabling a Hidden By Default Column" do
     it "shows the column in the table after enabling it via Manage Columns" do
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
       open_manage_columns
 
       within("#columnActionModal") do
@@ -113,7 +113,7 @@ RSpec.describe "Hidden By Default Columns", type: :system do
     end
 
     it "persists the enabled column when the view is saved" do
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
       open_manage_columns
 
       within("#columnActionModal") do
@@ -134,14 +134,14 @@ RSpec.describe "Hidden By Default Columns", type: :system do
       expect(ct_page_view.visible_columns).to include("slug")
       expect(ct_page_view.hidden_columns).not_to include("slug")
 
-      visit "/cm_admin/blog_posts?current_ct_page_view_id=#{ct_page_view.id}"
+      visit "/catalyst/blog_posts?current_ct_page_view_id=#{ct_page_view.id}"
       expect(page).to have_css("thead th[data-column-name='slug']:not(.d-none)")
       expect(page).to have_content(blog_post.slug)
     end
 
     it "persists hiding the column again through the applied view" do
       view = create_default_view(visible_columns: %w[id title slug], hidden_columns: [])
-      visit "/cm_admin/blog_posts?current_ct_page_view_id=#{view.id}"
+      visit "/catalyst/blog_posts?current_ct_page_view_id=#{view.id}"
       expect(page).to have_css("thead th[data-column-name='slug']:not(.d-none)")
 
       open_manage_columns
@@ -162,7 +162,7 @@ RSpec.describe "Hidden By Default Columns", type: :system do
 
   describe "Reset To Default" do
     it "restores the hidden-by-default state after the column was enabled" do
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
       open_manage_columns
 
       within("#columnActionModal") do
@@ -187,7 +187,7 @@ RSpec.describe "Hidden By Default Columns", type: :system do
   describe "Saved Views" do
     it "keeps hidden-by-default columns hidden when a saved view does not mention them" do
       create_default_view(visible_columns: %w[id title], hidden_columns: [])
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
 
       within("thead") do
         expect(page).to have_content("ID")
@@ -198,7 +198,7 @@ RSpec.describe "Hidden By Default Columns", type: :system do
 
     it "shows the column when the saved view includes it as visible" do
       create_default_view(visible_columns: %w[id title slug], hidden_columns: [])
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
 
       within("thead") do
         expect(page).to have_content("SLUG")
@@ -208,7 +208,7 @@ RSpec.describe "Hidden By Default Columns", type: :system do
 
     it "keeps the column hidden when the saved view lists it as hidden" do
       create_default_view(visible_columns: %w[id title], hidden_columns: %w[slug])
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
 
       within("thead") do
         expect(page).not_to have_content("SLUG")
@@ -218,9 +218,9 @@ RSpec.describe "Hidden By Default Columns", type: :system do
 
   describe "Client Side View State" do
     it "applies seeded client-side column state over the server defaults" do
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
       seed_index_view_state(visible: %w[id title slug], hidden: [])
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
 
       within("thead") do
         expect(page).to have_content("SLUG")
@@ -238,7 +238,7 @@ RSpec.describe "Hidden By Default Columns", type: :system do
         is_default: false,
         visible_columns: %w[id title]
       )
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
 
       expect(page).to have_css(".ct-page-view-button__label", text: "Saved Views")
     end

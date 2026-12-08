@@ -22,6 +22,13 @@ RSpec.describe Catalyst::UI::Select::Component do
     expect(page).to have_css(".menu-item.selected[data-bs-value='later']")
   end
 
+  it "summarizes multiple selected options in the toggle" do
+    render_inline(described_class.new(name: "tag_ids", multiple: true, value: %w[urgent later],
+      options: [["Urgent", "urgent"], ["Later", "later"], ["Important", "important"]]))
+
+    expect(page).to have_css(".combobox-toggle .combobox-value", text: "2 selected")
+  end
+
   it "shows the placeholder when nothing is selected" do
     render_inline(described_class.new(name: "status", placeholder: "Pick one",
       include_blank: true, options: [["Draft", "draft"]]))
@@ -36,6 +43,24 @@ RSpec.describe Catalyst::UI::Select::Component do
 
     expect(page).to have_no_css(".menu-item[data-bs-value='']")
     expect(page).to have_css(".menu-item[data-bs-value='and']", text: "And")
+  end
+
+  it "stringifies boolean option values" do
+    render_inline(described_class.new(name: "active", value: false,
+      options: [["Yes", true], ["No", false]]))
+
+    expect(page).to have_css("input[type='hidden'][name='active'][value='false'][data-combobox-value]", visible: :all)
+    expect(page.find(".combobox-toggle")[:value]).to eq("false")
+    expect(page).to have_css(".menu-item[data-bs-value='true']", text: "Yes")
+    expect(page).to have_css(".menu-item.selected[data-bs-value='false']", text: "No")
+  end
+
+  it "stringifies boolean option values in multiple-select pills" do
+    render_inline(described_class.new(name: "active", value: [false], multiple: true,
+      options: [["Yes", true], ["No", false]]))
+
+    expect(page).to have_css("input[type='hidden'][name='active'][value='false'][data-combobox-value]", visible: :all)
+    expect(page).to have_css(".ct-combobox-pills .chip[data-bs-value='false']", text: "No")
   end
 
   it "renders per-option html attributes" do
@@ -60,7 +85,7 @@ RSpec.describe Catalyst::UI::Select::Component do
 
   it "renders a loading options container for remote option fetching" do
     render_inline(described_class.new(name: "status", options: [],
-      data: {controller: "select", select_fetch_url_value: "/cm_admin/fetch_options?config=x"}))
+      data: {controller: "select", select_fetch_url_value: "/catalyst/fetch_options?config=x"}))
 
     expect(page).to have_css(".menu .combobox-options .ct-loading", visible: :all)
   end

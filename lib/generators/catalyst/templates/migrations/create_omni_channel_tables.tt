@@ -138,8 +138,10 @@ class CreateOmniChannelTables < ActiveRecord::Migration[<%= Rails::VERSION::STRI
           AND a.event_id = b.event_id
           AND a.event_type = b.event_type
       SQL
-      if index_exists?(:ct_webhook_events, name: 'idx_on_ct_service_event_id_event_type_a39dc27451')
-        remove_index :ct_webhook_events, name: 'idx_on_ct_service_event_id_event_type_a39dc27451'
+      # The table's existing (non-unique) index on these columns is named by
+      # whichever migration created or renamed it, so match it by columns.
+      if index_exists?(:ct_webhook_events, %i[ct_service event_id event_type])
+        remove_index :ct_webhook_events, column: %i[ct_service event_id event_type]
       end
       add_index :ct_webhook_events, %i[ct_service event_id event_type],
                 unique: true,
@@ -155,9 +157,8 @@ class CreateOmniChannelTables < ActiveRecord::Migration[<%= Rails::VERSION::STRI
     if index_exists?(:ct_webhook_events, name: 'idx_ct_webhook_events_service_event_dedupe')
       remove_index :ct_webhook_events, name: 'idx_ct_webhook_events_service_event_dedupe'
     end
-    if table_exists?(:ct_webhook_events) && !index_exists?(:ct_webhook_events, name: 'idx_on_ct_service_event_id_event_type_a39dc27451')
-      add_index :ct_webhook_events, %i[ct_service event_id event_type],
-                name: 'idx_on_ct_service_event_id_event_type_a39dc27451'
+    if table_exists?(:ct_webhook_events) && !index_exists?(:ct_webhook_events, %i[ct_service event_id event_type])
+      add_index :ct_webhook_events, %i[ct_service event_id event_type]
     end
 
     drop_table :ct_conversation_reads

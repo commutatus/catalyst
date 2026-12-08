@@ -24,7 +24,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       end
 
       it "opens modal when approve action is clicked" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         rows = all("tbody tr")
         draft_row = rows.find { |row| row.text.include?("Draft Form") }
@@ -46,7 +46,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       end
 
       it "opens form modal when assign user action is clicked" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         rows = all("tbody tr")
         form_row = rows.find { |row| row.text.include?("Test Form") }
@@ -60,7 +60,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       end
 
       it "displays user selection dropdown in modal" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         rows = all("tbody tr")
         form_row = rows.find { |row| row.text.include?("Test Form") }
@@ -79,7 +79,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       end
 
       it "displays export all action as button on index page" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         expect(page).to have_button("Export All")
       end
@@ -93,7 +93,7 @@ RSpec.describe "DemoForm Actions", type: :system do
     end
 
     it "displays icons with correct classes in dropdown" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       rows = all("tbody tr")
       form_row = rows.find { |row| row.text.include?("Inactive Form") }
@@ -113,7 +113,7 @@ RSpec.describe "DemoForm Actions", type: :system do
     end
 
     it "displays info alert in assign user modal" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       rows = all("tbody tr")
       form_row = rows.find { |row| row.text.include?("Test Form") }
@@ -127,7 +127,7 @@ RSpec.describe "DemoForm Actions", type: :system do
 
     it "displays warning alert in bulk status update modal" do
       FactoryBot.create_list(:demo_form, 2, currency_id: currency.id, user_id: user.id)
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       first('input[data-behaviour="bulk-action-checkbox"]').check
       expect(page).to have_selector(".bulk-action-bar:not(.hidden)")
@@ -146,7 +146,7 @@ RSpec.describe "DemoForm Actions", type: :system do
     end
 
     it "displays modal title from modal_configuration" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       rows = all("tbody tr")
       form_row = rows.find { |row| row.text.include?("Test Form") }
@@ -166,7 +166,7 @@ RSpec.describe "DemoForm Actions", type: :system do
     end
 
     it "displays form modal when quick_edit custom action is executed" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       rows = all("tbody tr")
       form_row = rows.find { |row| row.text.include?("Test Form") }
@@ -179,7 +179,7 @@ RSpec.describe "DemoForm Actions", type: :system do
     end
 
     it "displays alert_box in quick_edit custom action modal" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       rows = all("tbody tr")
       form_row = rows.find { |row| row.text.include?("Test Form") }
@@ -192,7 +192,7 @@ RSpec.describe "DemoForm Actions", type: :system do
     end
 
     it "displays form modal when quick_edit_page custom action is executed" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       rows = all("tbody tr")
       form_row = rows.find { |row| row.text.include?("Test Form") }
@@ -205,7 +205,7 @@ RSpec.describe "DemoForm Actions", type: :system do
     end
 
     it "displays alert_box in quick_edit_page custom action modal" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       rows = all("tbody tr")
       form_row = rows.find { |row| row.text.include?("Test Form") }
@@ -218,7 +218,7 @@ RSpec.describe "DemoForm Actions", type: :system do
     end
 
     it "displays form fields in quick_edit_page custom action modal" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       rows = all("tbody tr")
       form_row = rows.find { |row| row.text.include?("Test Form") }
@@ -239,7 +239,7 @@ RSpec.describe "DemoForm Actions", type: :system do
     end
 
     it "displays button action with display_name" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       rows = all("tbody tr")
       form_row = rows.find { |row| row.text.include?("Test Form") }
@@ -258,19 +258,19 @@ RSpec.describe "DemoForm Actions", type: :system do
     end
 
     it "displays page when accessing via direct URL" do
-      visit "/cm_admin/demo_forms/#{form.id}/detailed_view_page"
+      visit "/catalyst/demo_forms/#{form.id}/detailed_view_page"
 
       expect(page).to have_content("Demo Form Details")
     end
 
     it "displays page_description on page" do
-      visit "/cm_admin/demo_forms/#{form.id}/detailed_view_page"
+      visit "/catalyst/demo_forms/#{form.id}/detailed_view_page"
 
       expect(page).to have_content("View detailed information about this demo form")
     end
 
     it "displays custom partial content" do
-      visit "/cm_admin/demo_forms/#{form.id}/detailed_view_page"
+      visit "/catalyst/demo_forms/#{form.id}/detailed_view_page"
 
       expect(page).to have_content("Test Form")
       expect(page).to have_content("28")
@@ -285,7 +285,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       end
 
       it "opens modal when archive action is clicked" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         rows = all("tbody tr")
         published_row = rows.find { |row| row.text.include?("Published Form") }
@@ -306,7 +306,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       end
 
       it "opens modal when soft delete action is clicked" do
-        visit "/cm_admin/demo_forms"
+        visit "/catalyst/demo_forms"
 
         rows = all("tbody tr")
         form_row = rows.find { |row| row.text.include?("Test Form") }
@@ -328,7 +328,7 @@ RSpec.describe "DemoForm Actions", type: :system do
     end
 
     it "applies custom icon style to action icon" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       rows = all("tbody tr")
       form_row = rows.find { |row| row.text.include?("Test Form") }
@@ -343,7 +343,7 @@ RSpec.describe "DemoForm Actions", type: :system do
     end
 
     it "displays styled action in dropdown" do
-      visit "/cm_admin/demo_forms"
+      visit "/catalyst/demo_forms"
 
       rows = all("tbody tr")
       form_row = rows.find { |row| row.text.include?("Test Form") }

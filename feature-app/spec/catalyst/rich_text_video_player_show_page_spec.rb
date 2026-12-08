@@ -21,7 +21,7 @@ RSpec.describe "Rich text video player on show page", type: :system do
 
   before do
     login_as(admin_user)
-    visit "/cm_admin/demo_forms/#{demo_form.id}"
+    visit "/catalyst/demo_forms/#{demo_form.id}"
   end
 
   it "plays the video inline with speed controls and a download link" do

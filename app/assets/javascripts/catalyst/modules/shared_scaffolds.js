@@ -204,7 +204,7 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       drawerForm.show();
       initializeComponents();
       intlTelInputInitialization();
-      handleDrawerFormSubmission(drawerForm);
+      handleDrawerFormSubmission(drawerForm, drawerFetchUrl);
     },
     error(error) {
       console.error("Error:", error);
@@ -235,28 +235,28 @@ $(document).on("click", '[data-bs-dismiss="drawer"]', () => {
   $(document).off("submit", "[data-is-drawer-form='true']");
 });
 
-function handleDrawerFormSubmission(drawerForm) {
+function handleDrawerFormSubmission(drawerForm, drawerFetchUrl) {
   $(document).on("submit", "[data-is-drawer-form='true']", function (e) {
     e.preventDefault();
-    let url = $(this).attr("action");
+    const form = this;
+    const commitAction = $(form).find('input[name="commit_action"]').val();
+    let url = $(form).attr("action");
     if (url.charAt(url.length - 1) === "/") {
       url = url.slice(0, -1);
     }
-    url = `${url}.json`;
     $.ajaxSetup({
       headers: {
         "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
       },
     });
-    const isMultipart = $(this).attr("enctype") === "multipart/form-data";
+    const isMultipart = $(form).attr("enctype") === "multipart/form-data";
     const ajaxOptions = {
       url,
-      method: $(this).attr("method"),
+      method: $(form).attr("method"),
+      dataType: "json",
       data: null,
       success(response) {
         $('[data-behavior="flag-alert"]').addClass("hidden");
-        drawerForm.hide();
-        $(document).off("submit", "[data-is-drawer-form='true']");
         const drawerEl = $("[data-behavior='ct-drawer']");
         const fromFieldId = drawerEl.attr("data-from-field-id");
         const fromFieldName = drawerEl.attr("data-from-field-name");
@@ -275,21 +275,61 @@ function handleDrawerFormSubmission(drawerForm) {
             }
           });
         }
+        if (commitAction === "submit_and_add_another") {
+          reloadDrawerForm(drawerEl[0], drawerFetchUrl);
+          return;
+        }
+        drawerForm.hide();
+        $(document).off("submit", "[data-is-drawer-form='true']");
       },
       error(error) {
+        window.ctFormValidationController?.resetButtons(form);
         $('[data-behavior="flag-alert"]').removeClass("hidden");
         $('[data-behavior="error-list"]').html(error?.responseJSON?.message);
       },
     };
     if (isMultipart) {
-      ajaxOptions.data = new FormData($(this)[0]);
+      ajaxOptions.data = new FormData(form);
       ajaxOptions.contentType = false;
       ajaxOptions.processData = false;
       $.ajax(ajaxOptions);
     } else {
-      ajaxOptions.data = $(this).serialize();
+      ajaxOptions.data = $(form).serialize();
       $.ajax(ajaxOptions);
     }
+  });
+}
+
+function reloadDrawerForm(drawerElement, drawerFetchUrl) {
+  if (!drawerElement || !drawerFetchUrl) return;
+
+  $.ajax({
+    url: drawerFetchUrl,
+    method: "GET",
+    success(response) {
+      const replacement = new DOMParser()
+        .parseFromString(response, "text/html")
+        .querySelector("[data-behavior='ct-drawer']");
+      if (!replacement) {
+        window.ctFormValidationController?.resetButtons(
+          drawerElement.querySelector("form"),
+        );
+        return;
+      }
+      drawerElement.replaceChildren(...replacement.childNodes);
+      initializeComponents();
+      intlTelInputInitialization();
+    },
+    error(error) {
+      console.error("Error:", error);
+      window.ctFormValidationController?.resetButtons(
+        drawerElement.querySelector("form"),
+      );
+      window.toastMessage(
+        "Error reloading the form. Please close and reopen the drawer.",
+        "error",
+      );
+    },
   });
 }
 

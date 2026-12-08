@@ -127,6 +127,7 @@ module Catalyst
           else
             field.field_name
           end
+          return unless field_name
 
           display_text = associated_record.send(field_name)
           ct_model = Catalyst::Model.find_by(name: associated_record.class.name)
@@ -141,7 +142,15 @@ module Catalyst
       end
 
       def safe_first_column_field_text(ar_object, column)
-        ar_object.send(column.field_name).presence
+        if column.field_name.is_a?(Array)
+          record = ar_object.send(column.association_name)
+          return if record.blank?
+
+          method_name = find_field_name(column, Catalyst::Model.singular_route_key_for(record.class.name))
+          record.send(method_name).presence if method_name
+        else
+          ar_object.send(column.field_name).presence
+        end
       rescue => e
         capture_field_error(e, ar_object, column.field_name)
       end
@@ -192,13 +201,25 @@ module Catalyst
         nil
       end
 
+      # Sections are shared DSL config, so dynamic fields go on a per-request copy; memoized so the page and
+      # dashboard_widgets see the same widget objects.
       def evaluate_dynamic_fields(section, ar_object)
-        return unless section.dynamic_fields.present?
+        return section unless section.dynamic_fields.present?
 
-        section.section_fields = []
-        section.widgets = []
-        associated_record = associated_record_from_params
-        section.instance_exec(ar_object, associated_record, &section.dynamic_fields)
+        @evaluated_dynamic_sections ||= {}.compare_by_identity
+        evaluated = (@evaluated_dynamic_sections[section] ||= {}.compare_by_identity)
+        evaluated[ar_object] ||= build_dynamic_section(section, ar_object)
+      end
+
+      def build_dynamic_section(section, ar_object)
+        section.dup.tap do |copy|
+          copy.section_fields = []
+          copy.widgets = []
+          copy.rows = section.rows.dup
+          copy.nested_table_fields = section.nested_table_fields.dup
+          copy.nested_sections = section.nested_sections.dup
+          copy.instance_exec(ar_object, associated_record_from_params, &section.dynamic_fields)
+        end
       end
 
       def show_field(ar_object, field)
@@ -358,9 +379,8 @@ module Catalyst
       end
 
       def find_field_name(field, association_name)
-        field.field_name.each do |hash|
-          return hash[association_name.to_sym] if hash.key?(association_name.to_sym)
-        end
+        key = association_name.to_sym
+        field.field_name.find { |hash| hash.key?(key) }&.fetch(key)
       end
 
       def has_one_image_attached?(ar_object, field)

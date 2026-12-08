@@ -148,13 +148,12 @@ Default partial path: `catalyst/main/mentioned`.
 
 ### Override email notifications
 
-When a user is mentioned, `MentionNotifiable#send_email_to_mentioned_user` (on `Catalyst::UserMention`) sends an email with subject "💬 New Comment on Model-Name" and a link to the comment. To customize it, define your own `MentionNotifiable` concern in the host app and override the method:
+When a user is mentioned, `Catalyst::Customisation::UserMention#send_email_to_mentioned_user` (included in `Catalyst::UserMention`) sends an email with subject "💬 New Comment on Model-Name" and a link to the comment. To customize it, add a file at the concern's path in your app — it replaces the gem's default, which holds the shipped implementation:
 
 ```ruby
-module MentionNotifiable
-  extend ActiveSupport::Concern
-
-  included do
+# app/models/concerns/catalyst/customisation/user_mention.rb (in your app)
+module Catalyst
+  module Customisation::UserMention
     def send_email_to_mentioned_user
       subject = "💬 New Comment on Task [#{mentionable.commentable.formatted_id}]"
       Catalyst.send_email(
@@ -168,21 +167,18 @@ module MentionNotifiable
     end
   end
 end
-
 ```
 
 To disable email notifications entirely:
 
 ```ruby
-module MentionNotifiable
-  extend ActiveSupport::Concern
-
-  included do
+# app/models/concerns/catalyst/customisation/user_mention.rb (in your app)
+module Catalyst
+  module Customisation::UserMention
     def send_email_to_mentioned_user
     end
   end
 end
-
 ```
 
 ### Custom email template

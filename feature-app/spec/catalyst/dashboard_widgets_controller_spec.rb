@@ -26,9 +26,9 @@ RSpec.describe Catalyst::UserController, type: :controller do
 
     it "renders lazy widget frames with concrete widget ids" do
       expect(response.body).to include('loading="lazy"')
-      widget_ids = response.body.scan(%r{/cm_admin/users/dashboard_user/widget/([a-z0-9_]+)}).flatten
-      expect(widget_ids.size).to eq(11)
-      expect(widget_ids.uniq.size).to eq(11)
+      widget_ids = response.body.scan(%r{/catalyst/users/dashboard_user/widget/([a-z0-9_]+)}).flatten
+      expect(widget_ids.size).to eq(12)
+      expect(widget_ids.uniq.size).to eq(12)
       expect(widget_ids).to all(match(/^[a-z0-9_]+_[0-9a-f]{8}$/))
       frame_ids = response.body.scan(/id="dashboard_widget_([a-z0-9_]+)"/).flatten
       expect(frame_ids).to match_array(widget_ids)
@@ -38,7 +38,7 @@ RSpec.describe Catalyst::UserController, type: :controller do
   describe "GET #ct_dashboard_widget" do
     it "renders the widget partial for a valid widget id" do
       get :dashboard_user, params: default_params
-      widget_id = response.body[%r{/cm_admin/users/dashboard_user/widget/([a-z0-9_]+)}, 1]
+      widget_id = response.body[%r{/catalyst/users/dashboard_user/widget/([a-z0-9_]+)}, 1]
       get :ct_dashboard_widget, params: default_params.merge(widget_id:, dashboard_action_name: "dashboard_user")
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("dashboard_widget_#{widget_id}")
@@ -54,6 +54,12 @@ RSpec.describe Catalyst::UserController, type: :controller do
       expect(option["series"]).to all(include("type" => "bar", "stack" => "stack"))
       expect(option["series"].pluck("name")).to match_array(users.map(&:ct_role_name).uniq)
       expect(response.body).not_to include("<script")
+    end
+
+    def dynamic_section
+      Catalyst::Model.find_by(name: "User").available_fields[:dashboard_user]
+        .flat_map { |field| field.try(:sections).to_a }
+        .find { |section| section.try(:dynamic_fields).present? }
     end
 
     def widget_body(name)
@@ -137,6 +143,29 @@ RSpec.describe Catalyst::UserController, type: :controller do
       expect(links).to be_present
       expect(links).to all(satisfy { |link| link["data-turbo-frame"] == "dashboard_widget_#{widget_id}" })
       expect(links).to all(satisfy { |link| link["data-turbo-action"].blank? })
+    end
+
+    it "does not mutate the shared dynamic section while rendering" do
+      section = dynamic_section
+      widgets = section.widgets
+
+      get :dashboard_user, params: default_params
+      widget_id = response.body[%r{/widget/(dynamic_total_[0-9a-f]{8})}, 1]
+      get :ct_dashboard_widget, params: default_params.merge(widget_id:, dashboard_action_name: "dashboard_user")
+
+      expect(response).to have_http_status(:ok)
+      expect(section.widgets).to be(widgets)
+      expect(section.widgets).to be_empty
+    end
+
+    it "resolves widget ids declared by a dynamic section" do
+      get :dashboard_user, params: default_params
+      get :dashboard_user, params: default_params
+      widget_id = response.body[%r{/widget/(dynamic_total_[0-9a-f]{8})}, 1]
+      expect(widget_id).to be_present
+
+      get :ct_dashboard_widget, params: default_params.merge(widget_id:, dashboard_action_name: "dashboard_user")
+      expect(response).to have_http_status(:ok)
     end
 
     it "returns 404 for an unknown widget id" do

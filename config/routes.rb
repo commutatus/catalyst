@@ -46,6 +46,12 @@ Catalyst::Engine.routes.draw do
 
   match "/mcp", to: "mcp#handle", via: %i[get post delete], as: :mcp if Catalyst.config.mcp_enabled
 
+  if Catalyst.config.hotwire_native_enabled
+    get "hotwire_native/:platform", to: "hotwire_native#path_configuration", as: :hotwire_native_path_configuration,
+      constraints: {platform: Regexp.union(Catalyst::HotwireNative::PathConfiguration::PLATFORMS)}, defaults: {format: :json}
+    get "hotwire_native/menu", to: "hotwire_native_menu#show", as: :hotwire_native_menu
+  end
+
   if Catalyst::Mcp::Oauth.enabled?
     get "/.well-known/oauth-protected-resource(/mcp)", to: "oauth_metadata#protected_resource",
       as: :oauth_protected_resource, format: false

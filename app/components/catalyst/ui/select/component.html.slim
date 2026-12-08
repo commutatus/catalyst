@@ -2,6 +2,8 @@
   - unless @attrs[:disabled]
     - if @multiple
       input type="hidden" name=@name value=""
+      template data-combobox-chip=""
+        = render Catalyst::UI::Select::Chip::Component.new
       - @values.each do |value|
         input type="hidden" name=@name value=value data-combobox-value=""
     - else
@@ -13,7 +15,7 @@
     - else
       - if pills_in?(:toggle)
         = pills
-      span.combobox-value class=("combobox-placeholder" if selected_options.empty?) = selected_options.first&.first || @placeholder
+      span.combobox-value class=("combobox-placeholder" if selected_options.empty?) = toggle_text
       - if @clearable
         span.combobox-clear title="Clear selection"
           svg width="8" height="8" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"

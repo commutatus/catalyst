@@ -230,6 +230,7 @@ module Catalyst
     config.after_initialize do
       Catalyst::Upgrade::MigrationChecker.check_pending_migrations!
       Catalyst::ConfigDeploySync.check_config_deploy_sync!
+      Catalyst::MobileSync.check_mobile_sync!
       Catalyst.disallow_deprecations_in_development
       Catalyst::AirbrakeErrorSubscriber.register_if_airbrake_loaded!
     end

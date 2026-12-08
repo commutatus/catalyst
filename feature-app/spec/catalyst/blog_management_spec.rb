@@ -12,14 +12,14 @@ RSpec.describe "Blog Management", type: :system do
 
   describe "blog categories" do
     it "lists categories" do
-      visit "/cm_admin/blog_categories"
+      visit "/catalyst/blog_categories"
 
       expect(page).to have_content("Blog Categories")
       expect(page).to have_content("Product Updates")
     end
 
     it "creates a category from the admin form" do
-      visit "/cm_admin/blog_categories/new"
+      visit "/catalyst/blog_categories/new"
 
       fill_in "blog_category_name", with: "Release Notes"
       click_button "Submit"
@@ -29,11 +29,89 @@ RSpec.describe "Blog Management", type: :system do
     end
 
     it "shows category details" do
-      visit "/cm_admin/blog_categories/#{blog_category.id}"
+      visit "/catalyst/blog_categories/#{blog_category.id}"
 
       expect(page).to have_content("Blog Category details")
       expect(page).to have_content("Product Updates")
       expect(page).to have_content(blog_category.slug)
+    end
+  end
+
+  describe "blog category drawer" do
+    it "shows a loader and disables submit while the drawer form is submitting" do
+      visit "/catalyst/blog_posts/new"
+
+      find(".drawer-btn", text: "New Blog Category").click
+      expect(page).to have_selector("dialog.drawer form")
+
+      within "dialog.drawer" do
+        fill_in "blog_category_name", with: "Loading Category"
+      end
+
+      page.execute_script(<<~JS)
+        window.drawerSubmitState = null;
+        const originalAjax = window.jQuery.ajax;
+        window.jQuery.ajax = function (options) {
+          if (options.url === "/catalyst/blog_categories" && options.method === "post") {
+            const originalSuccess = options.success;
+            options.success = function (...args) {
+              const drawer = document.querySelector("dialog.drawer");
+              const submit = drawer.querySelector('[data-behaviour="form_submit"]');
+              const spinner = drawer.querySelector('[data-behaviour="form_submit_spinner"]');
+              window.drawerSubmitState = {
+                submitDisabled: submit.disabled,
+                submitHidden: submit.classList.contains("visually-hidden"),
+                spinnerVisible: !spinner.classList.contains("visually-hidden"),
+                spinnerText: spinner.textContent.trim()
+              };
+              return originalSuccess.apply(this, args);
+            };
+          }
+          return originalAjax.apply(this, arguments);
+        };
+      JS
+
+      within "dialog.drawer" do
+        click_button "Submit"
+      end
+
+      eventually do
+        expect(page.evaluate_script("window.drawerSubmitState")).to include(
+          "submitDisabled" => true,
+          "submitHidden" => true,
+          "spinnerVisible" => true,
+          "spinnerText" => "Submitting..."
+        )
+      end
+      expect(BlogCategory.exists?(name: "Loading Category")).to be(true)
+    end
+
+    it "keeps the drawer open with a fresh form after submit and add another" do
+      visit "/catalyst/blog_posts/new"
+      form_page_url = page.current_url
+
+      find(".drawer-btn", text: "New Blog Category").click
+      expect(page).to have_selector("dialog.drawer form")
+
+      within "dialog.drawer" do
+        fill_in "blog_category_name", with: "First Drawer Category"
+        find(".menu-toggle-split").click
+        click_button "Submit and add another"
+      end
+
+      expect(page).to have_field("blog_category_name", with: "")
+      expect(page).to have_selector("dialog.drawer[open]")
+      expect(page.current_url).to eq(form_page_url)
+      eventually { expect(BlogCategory.exists?(name: "First Drawer Category")).to be(true) }
+
+      within "dialog.drawer" do
+        fill_in "blog_category_name", with: "Second Drawer Category"
+        click_button "Submit"
+      end
+
+      expect(page).to have_no_selector("dialog.drawer[open]")
+      expect(page.current_url).to eq(form_page_url)
+      eventually { expect(BlogCategory.exists?(name: "Second Drawer Category")).to be(true) }
     end
   end
 
@@ -52,7 +130,7 @@ RSpec.describe "Blog Management", type: :system do
     end
 
     it "lists posts with their title and status" do
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
 
       expect(page).to have_content("Blog Posts")
       expect(page).to have_content("Draft Post")
@@ -61,7 +139,7 @@ RSpec.describe "Blog Management", type: :system do
     end
 
     it "shows post details with a preview link" do
-      visit "/cm_admin/blog_posts/#{published_post.id}"
+      visit "/catalyst/blog_posts/#{published_post.id}"
 
       expect(page).to have_content("Blog Post details")
       expect(page).to have_content("Published Post")
@@ -71,7 +149,7 @@ RSpec.describe "Blog Management", type: :system do
     end
 
     it "renders the post on the preview page" do
-      visit "/cm_admin/blog_posts/#{published_post.id}/preview"
+      visit "/catalyst/blog_posts/#{published_post.id}/preview"
 
       expect(page).to have_content("Published Post")
       expect(page).to have_content("Product Updates")
@@ -80,7 +158,7 @@ RSpec.describe "Blog Management", type: :system do
     end
 
     it "creates a post from the admin form" do
-      visit "/cm_admin/blog_posts/new"
+      visit "/catalyst/blog_posts/new"
 
       fill_in "blog_post_title", with: "Fresh Post Title"
       fill_in "blog_post_description", with: "A brand new post"
@@ -92,7 +170,7 @@ RSpec.describe "Blog Management", type: :system do
     end
 
     it "searches posts by title" do
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
 
       search_index_for("Draft Post")
 
@@ -101,7 +179,7 @@ RSpec.describe "Blog Management", type: :system do
     end
 
     it "publishes a draft post from the row action" do
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
 
       draft_row = all("tbody tr").find { |row| row.text.include?("Draft Post") }
       draft_row.hover
@@ -117,7 +195,7 @@ RSpec.describe "Blog Management", type: :system do
     end
 
     it "hides the publish action for non-draft posts" do
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
 
       published_row = all("tbody tr").find { |row| row.text.include?("Published Post") }
       published_row.hover
@@ -127,7 +205,7 @@ RSpec.describe "Blog Management", type: :system do
     end
 
     it "archives a post" do
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
 
       published_row = all("tbody tr").find { |row| row.text.include?("Published Post") }
       published_row.hover
@@ -141,7 +219,7 @@ RSpec.describe "Blog Management", type: :system do
     end
 
     it "moves an archived post back to draft" do
-      visit "/cm_admin/blog_posts"
+      visit "/catalyst/blog_posts"
 
       archived_row = all("tbody tr").find { |row| row.text.include?("Archived Post") }
       archived_row.hover

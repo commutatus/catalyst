@@ -62,6 +62,7 @@ class Catalyst::OtpRequest < ApplicationRecord
     return false unless verified == 1
 
     otp_requests.active.update_all(status: :cancelled, expired_at: DateTime.now)
+    active_otp.reload.after_verified
     true
   end
 
@@ -121,4 +122,6 @@ class Catalyst::OtpRequest < ApplicationRecord
 
     errors.add(:base, "You've reached the resend limit. Please wait 30 seconds before trying again.")
   end
+
+  include Catalyst::Customisation::OtpRequest
 end

@@ -236,11 +236,7 @@ module Catalyst
       end
 
       def set_form_for_fields(resource, form_obj, section)
-        if section.dynamic_fields.present?
-          section.section_fields = []
-          associated_record = associated_record_from_params
-          section.instance_exec(form_obj.object, associated_record, &section.dynamic_fields)
-        end
+        section = evaluate_dynamic_fields(section, form_obj.object)
 
         content_tag(:div, class: "form-container__inner #{"nested_section" if section.parent_section.present?} #{section.html_attrs[:class]}",
                           **section.html_attrs.except(:class)) do

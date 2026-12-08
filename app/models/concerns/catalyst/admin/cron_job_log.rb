@@ -14,8 +14,8 @@ module Catalyst
         visible_on_sidebar false
 
         index do
-          sort column: "started_at", display_name: "Started At"
-          sort column: "completed_at", display_name: "Completed At", default: true, default_direction: "desc"
+          sort column: "started_at", display_name: "Started At", default: true, default_direction: "desc"
+          sort column: "completed_at", display_name: "Completed At"
           sort column: "updated_at", display_name: "Updated At"
           sort column: "created_at", display_name: "Created At"
 
@@ -26,6 +26,7 @@ module Catalyst
           column :cron_job_name, header: "Cron Job"
           column :started_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
           column :completed_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
+          column :duration, header: "Duration", custom_method: :duration
           column :status, field_type: :badge, header: "Status", badge_class: STATUS_TAG_COLOR
         end
 

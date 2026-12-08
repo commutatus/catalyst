@@ -7,8 +7,7 @@
 #   Character.create(name: "Luke", movie: movies.first)
 
 ct_role = Catalyst::Role.find_or_create_by!(name: "Admin")
-models = %w[User Catalyst::Role Constant DemoForm LeaveRequest LeaveType Holiday EmployeeLeaveBalance
-  CompensatoryLeaveCredit Job JobApplication].freeze
+models = Catalyst.config.included_models.map(&:to_s)
 models.each do |model|
   ct_model = Catalyst::Model.find_by(name: model)
   next if ct_model.blank?
@@ -22,10 +21,10 @@ models.each do |model|
 end
 
 employee_role = Catalyst::Role.find_or_create_by!(name: "Employee") do |role|
-  role.default_redirect_path = "/cm_admin/leave_requests"
+  role.default_redirect_path = "/catalyst/leave_requests"
 end
-employee_role.update!(default_redirect_path: "/cm_admin/leave_requests") unless
-  employee_role.default_redirect_path == "/cm_admin/leave_requests"
+employee_role.update!(default_redirect_path: "/catalyst/leave_requests") unless
+  employee_role.default_redirect_path == "/catalyst/leave_requests"
 employee_access = {
   "LeaveRequest" => {actions: %w[index show new cancel], scope: "user_only"},
   "LeaveType" => {actions: %w[index show], scope: "all"},

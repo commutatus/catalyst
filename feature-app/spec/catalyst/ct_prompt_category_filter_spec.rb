@@ -20,7 +20,7 @@ RSpec.describe "Catalyst::Prompt category filter", type: :request do
     end
   end
 
-  describe "GET /cm_admin/ct_prompts" do
+  describe "GET /catalyst/ct_prompts" do
     before { catalyst_sign_in(role: catalyst_role(Catalyst::Prompt => %i[index])) }
 
     it "lists only the prompts in the selected category" do

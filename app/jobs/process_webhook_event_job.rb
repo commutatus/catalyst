@@ -1,5 +1,5 @@
 class ProcessWebhookEventJob < ApplicationJob
-  # Only omni-channel events re-raise from process! (see WebhookEventHandler),
+  # Only omni-channel events re-raise from process! (see Catalyst::WebhookEvent#process!),
   # e.g. a Twilio status callback that arrives before the send job saved the
   # SID. The block stops ActiveJob from handing the error to the queue
   # backend after the last attempt, which would retry it again (Sidekiq).

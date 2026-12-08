@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="config_load_failed">Couldn\'t load %1$s\n\n%2$s</string>
+    <string name="retry">Retry</string>
+</resources>

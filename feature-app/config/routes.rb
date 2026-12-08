@@ -17,7 +17,11 @@ Rails.application.routes.draw do
     post "update_password", to: "users/sessions#update_password"
   end
 
-  mount Catalyst::Engine => "/cm_admin"
+  mount Catalyst::Engine => "/catalyst"
+  # The engine was mounted at /cm_admin before the rename to Catalyst; keep old links and bookmarks working.
+  legacy_mount_redirect = redirect { |_params, request| request.fullpath.sub(%r{\A/cm_admin}, "/catalyst") }
+  get "/cm_admin", to: legacy_mount_redirect
+  get "/cm_admin/*path", to: legacy_mount_redirect, format: false
   if defined?(Lookbook::Engine)
     if Rails.env.review?
       # Review apps are public, so only signed-in reviewers can browse the previews.

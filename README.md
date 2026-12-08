@@ -7,9 +7,7 @@ An admin gem for Ruby on Rails application. Get your admin panel setup running q
 Add these lines to your application's Gemfile:
 
 ```ruby
-source "https://gems.betterplatforms.dev" do
-  gem "better-platforms-catalyst"
-end
+gem "better-platforms-catalyst", source: "https://gems.betterplatforms.dev"
 ```
 
 And then execute:
@@ -41,7 +39,7 @@ After checking out the repo, run `bin/setup` to install dependencies. Tests live
 
 To install this gem onto your local machine, run `bundle exec rake install`.
 
-Any markdown inside `docs-site/docs/` folder will be auto added in CM Docs.
+Any markdown inside `docs-site/docs/` folder will be auto added in the Catalyst docs site.
 
 ## Deployment
 

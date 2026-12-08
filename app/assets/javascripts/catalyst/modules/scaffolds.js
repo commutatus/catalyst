@@ -4,12 +4,15 @@ import jQuery from "jquery";
 import "lexxy";
 import LocalTime from "local-time";
 
+import { initializeComboboxes } from "catalyst/modules/initialize_components";
 import { markViewChanged } from "catalyst/utils/view_state";
 
 window.jQuery = jQuery;
 window.$ = jQuery;
 
 document.addEventListener("turbo:load", () => {
+  initializeComboboxes();
+
   // scroll to bottom of comments
   const list = $("[data-behaviour='comments-wrapper']");
   if (list.length) {
@@ -405,20 +408,6 @@ document.addEventListener("turbo:load", () => {
     markViewChanged();
     window.location.replace(url.toString());
   });
-});
-
-// Scroll active tab into view on mobile when page loads
-document.addEventListener("turbo:load", () => {
-  const tabsContainer = document.querySelector(".tabs");
-  const activeTab = tabsContainer?.querySelector(".nav-link.active");
-
-  if (tabsContainer && activeTab) {
-    activeTab.scrollIntoView({
-      behavior: "instant",
-      inline: "center",
-      block: "nearest",
-    });
-  }
 });
 
 document.addEventListener("turbo:load", () => {

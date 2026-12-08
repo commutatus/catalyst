@@ -199,7 +199,7 @@ module CatalystHelpers
 
   def complete_progressive_form
     10.times do
-      break if page.current_url.to_s.match?(%r{/cm_admin/demo_forms/\d+\z})
+      break if page.current_url.to_s.match?(%r{/catalyst/demo_forms/\d+\z})
 
       break unless page.has_css?('button[name="wizard_action_next"]', wait: 0.3, visible: :all)
 
