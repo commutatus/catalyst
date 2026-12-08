@@ -115,7 +115,8 @@ def sync_signing(api_key)
     options[:git_user_email] = "catalyst-mobile-deployment@users.noreply.github.com"
   end
   match(options.compact)
-  ENV.fetch("sigh_#{ios_bundle_id}_appstore_team-id")
+  # match adds a timestamp to the profile name when the portal already has one with the plain name.
+  {team_id: ENV.fetch("sigh_#{ios_bundle_id}_appstore_team-id"), profile_name: ENV.fetch("sigh_#{ios_bundle_id}_appstore_profile-name")}
 end
 
 def latest_ios_build_number(api_key, version: nil)
@@ -179,12 +180,13 @@ platform :ios do
     setup_ci if ENV["CI"]
     validate_app_overrides!
     api_key = app_store_api_key
-    team_id = sync_signing(api_key)
+    signing = sync_signing(api_key)
     build_settings = {
       "CATALYST_BUNDLE_ID" => ios_bundle_id,
       "CATALYST_BUILD_NUMBER" => (latest_ios_build_number(api_key) + 1).to_s,
       "CATALYST_VERSION" => app_version,
-      "DEVELOPMENT_TEAM" => team_id
+      "DEVELOPMENT_TEAM" => signing[:team_id],
+      "PROVISIONING_PROFILE_SPECIFIER" => signing[:profile_name]
     }
     build_settings["CATALYST_BASE_URL"] = app_base_url if app_base_url
     build_settings["CATALYST_APP_NAME"] = STAGING_APP_NAME if staging?
@@ -195,7 +197,7 @@ platform :ios do
       scheme: "Catalyst",
       configuration: "Release",
       export_method: "app-store",
-      export_options: {provisioningProfiles: {ios_bundle_id => "match AppStore #{ios_bundle_id}"}},
+      export_options: {provisioningProfiles: {ios_bundle_id => signing[:profile_name]}},
       output_directory: "build/ios",
       output_name: "Catalyst",
       xcargs: build_settings.map { |key, value| "#{key}=#{Shellwords.escape(value)}" }.join(" ")
