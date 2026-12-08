@@ -25,6 +25,7 @@ RSpec.describe Catalyst::UI::Calendar::Component, type: :component do
 
     expect(page).to have_css(".ct-calendar__grid .ct-calendar__bar", text: "Rian", count: 1)
     expect(page).to have_css(".ct-calendar__bar[style*='grid-column: 4 / 7'][style*='grid-row: 1']", text: "Rian")
+    expect(page).to have_css(".ct-calendar__bar[aria-label='Rian, 3 Dec – 5 Dec 2026']")
   end
 
   it "splits a multi-week event into one bar per week row" do

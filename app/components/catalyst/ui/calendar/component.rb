@@ -11,7 +11,7 @@ module Catalyst
         end
 
         # A spanning event drawn as one bar across the days it covers in a week row.
-        Bar = Data.define(:event, :start_col, :end_col, :lane)
+        Bar = Data.define(:event, :first_day, :last_day, :start_col, :end_col, :lane)
 
         MONTH_PLACEHOLDER = "__MONTH__".freeze
         DAY_PLACEHOLDER = "__DAY__".freeze
@@ -83,7 +83,16 @@ module Catalyst
         def bar_link(bar)
           link_to(bar.event.title, bar.event.url, class: ["ct-calendar__bar", "status-tag", bar.event.badge_class],
             style: "grid-column: #{bar.start_col} / #{bar.end_col + 1}; grid-row: #{bar.lane + 1}",
-            title: bar.event.title, data: {turbo_frame: "_top"})
+            title: bar.event.title, aria: {label: bar_label(bar)}, data: {turbo_frame: "_top"})
+        end
+
+        # Screen readers can't see the CSS placement, so each bar names the days it covers.
+        def bar_label(bar)
+          if bar.first_day == bar.last_day
+            "#{bar.event.title}, #{bar.first_day.strftime("%-d %b %Y")}"
+          else
+            "#{bar.event.title}, #{bar.first_day.strftime("%-d %b")} – #{bar.last_day.strftime("%-d %b %Y")}"
+          end
         end
 
         def week_style(bars)
@@ -122,12 +131,14 @@ module Catalyst
           @events.select { |event| event.spanning? && event.starts_on <= week.last && event.ends_on >= week.first }
             .sort_by { |event| [event.starts_on, event.title] }
             .each_with_object([]) do |event, bars|
-              start_col = ([event.starts_on, week.first].max - week.first).to_i + 1
-              end_col = ([event.ends_on, week.last].min - week.first).to_i + 1
+              first_day = [event.starts_on, week.first].max
+              last_day = [event.ends_on, week.last].min
+              start_col = (first_day - week.first).to_i + 1
+              end_col = (last_day - week.first).to_i + 1
               lane = (0..).find do |number|
                 bars.none? { |bar| bar.lane == number && bar.start_col <= end_col && bar.end_col >= start_col }
               end
-              bars << Bar.new(event:, start_col:, end_col:, lane:)
+              bars << Bar.new(event:, first_day:, last_day:, start_col:, end_col:, lane:)
             end
         end
       end
