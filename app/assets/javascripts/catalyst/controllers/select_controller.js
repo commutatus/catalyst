@@ -10,10 +10,22 @@ import {
 // `data-bs-strategy` rendered on the toggle is ignored and the menu stays
 // position:absolute inside `overflow` ancestors (nested-form rows, scrollable
 // panels). The attribute already lands in the combobox's config; pass it on.
+const DUPLICATE_INSTANCE_ERROR =
+  "Bootstrap doesn't allow more than one instance per element";
 const originalCreateMenuInstance =
   bootstrap.Combobox.prototype._createMenuInstance;
 bootstrap.Combobox.prototype._createMenuInstance = function () {
-  originalCreateMenuInstance.call(this);
+  const logError = console.error;
+  console.error = (...args) => {
+    if (!String(args[0]).startsWith(DUPLICATE_INSTANCE_ERROR)) {
+      logError.apply(console, args);
+    }
+  };
+  try {
+    originalCreateMenuInstance.call(this);
+  } finally {
+    console.error = logError;
+  }
   if (this._config.strategy) {
     this._menuInstance._config.strategy = this._config.strategy;
   }
