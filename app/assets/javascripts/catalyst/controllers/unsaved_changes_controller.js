@@ -189,6 +189,7 @@ export default class extends Controller {
     if (!this.requiresConfirmation()) return;
 
     if (!navigationDecisions.has(event)) {
+      // eslint-disable-next-line no-alert -- only a synchronous native confirm can block turbo:before-visit
       navigationDecisions.set(event, window.confirm(this.messageValue));
     }
 
