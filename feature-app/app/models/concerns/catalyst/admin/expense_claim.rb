@@ -11,7 +11,7 @@ module Catalyst
     included do
       catalyst do
         actions
-        icon_name "fa-solid fa-receipt"
+        icon_name "fa-solid fa-file-invoice"
 
         state_machine :status, initial: :draft do
           transition :submitted, from: :draft, display_name: "Submit", method: :submit, allow_bulk: true
