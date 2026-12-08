@@ -4,8 +4,9 @@
       .ct-calendar__step role="group" aria-label="Change month"
         = nav_button(icon: "fa-solid fa-chevron-left", label: "Previous month", date: @month.first_day.prev_month)
         = nav_button(icon: "fa-solid fa-chevron-right", label: "Next month", date: @month.first_day.next_month)
-      = nav_button(text: "Today", label: "Go to this month", date: Date.current, variant: :secondary,
-        disabled: @month.include?(Date.current))
+      - on_this_month = @month.include?(Date.current)
+      = nav_button(text: "Today", label: on_this_month ? "Already showing this month" : "Go to this month",
+        date: Date.current, variant: :secondary, disabled: on_this_month)
     h2.ct-calendar__title aria-live="polite" = @month.title
 
   - if @truncated

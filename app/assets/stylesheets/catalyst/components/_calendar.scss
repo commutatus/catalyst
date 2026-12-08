@@ -56,22 +56,30 @@ $calendar-lane-step: 22px;
     padding: 0 14px;
 
     &[aria-disabled="true"] {
-      opacity: 0.5;
-      pointer-events: none;
+      background: $grey-lighter-clr;
+      border-color: $grey-light-clr;
+      color: $disabled-clr;
+      cursor: not-allowed;
+      opacity: 1;
     }
   }
 
   &__title {
     color: $ink-regular-clr;
-    font-size: 18px;
-    font-weight: 600;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     margin: 0;
   }
 
-  // The grid scrolls on its own, so a scrollbar never pushes the header out of line with the toolbar above.
+  // The grid fills the height the index leaves it and its weeks share it, so a month fits without scrolling.
+  // It scrolls on its own once a week needs more room, so a scrollbar never pushes the header out of line.
   &__grid {
     border: 1px solid $calendar-border-clr;
     border-radius: 8px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     min-height: 320px;
     overflow-y: auto;
   }
@@ -82,7 +90,12 @@ $calendar-lane-step: 22px;
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 
+  &__week {
+    flex: 1 0 0;
+  }
+
   &__weekdays {
+    flex: none;
     position: sticky;
     top: 0;
     z-index: 1;
@@ -93,9 +106,10 @@ $calendar-lane-step: 22px;
     border-bottom: 1px solid $calendar-border-clr;
     border-right: 1px solid $calendar-border-clr;
     color: $ink-lighter-clr;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
-    padding: 8px;
+    letter-spacing: 0.08em;
+    padding: 10px 8px;
     text-transform: uppercase;
 
     &:last-child {
@@ -110,9 +124,18 @@ $calendar-lane-step: 22px;
     flex-direction: column;
     gap: 4px;
     grid-row: 1;
-    min-height: 112px;
+    min-height: 88px;
     min-width: 0;
     padding: 6px;
+    transition: background-color 150ms ease;
+
+    &:hover {
+      background: color-mix(
+        in oklch,
+        $calendar-weekday-bg-clr 70%,
+        transparent
+      );
+    }
 
     // Days sit in fixed columns: bars come first in the row and would otherwise take their cells.
     @for $column from 1 through 7 {
@@ -133,13 +156,20 @@ $calendar-lane-step: 22px;
       }
     }
 
-    // The same blue as the toolbar's primary buttons, such as Save View.
-    &--today .ct-calendar__date {
+    // The same blue as the toolbar's primary buttons, such as Save View: a faint wash over the day and a glowing date.
+    &--today {
       @extend .theme-primary;
 
-      background: var(--theme-fg);
-      border-radius: 50%;
-      color: $white;
+      background: color-mix(in oklch, var(--theme-fg) 6%, transparent);
+
+      .ct-calendar__date {
+        background: var(--theme-fg);
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 3px color-mix(in oklch, var(--theme-fg) 20%, transparent),
+          0 0 14px color-mix(in oklch, var(--theme-fg) 45%, transparent);
+        color: $white;
+      }
     }
   }
 
