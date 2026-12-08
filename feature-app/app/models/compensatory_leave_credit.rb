@@ -3,7 +3,7 @@ class CompensatoryLeaveCredit < ApplicationRecord
 
   enum :status, {pending: 0, approved: 1, rejected: 2, lapsed: 3}
 
-  include CmAdmin::CompensatoryLeaveCredit
+  include Catalyst::Admin::CompensatoryLeaveCredit
 
   belongs_to :user
 

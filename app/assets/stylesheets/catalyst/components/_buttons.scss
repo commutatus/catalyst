@@ -1,0 +1,170 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
+@import "../helpers/index";
+
+.btn-icon-spacing {
+  @extend .d-inline-flex, .align-items-center, .justify-content-center;
+
+  gap: 4px;
+}
+
+.btn-content {
+  i,
+  svg {
+    font-size: 1em;
+  }
+}
+
+.btn-content.icon-leading {
+  i,
+  svg {
+    margin-right: 6px;
+  }
+}
+
+.btn-content.icon-trailing {
+  i,
+  svg {
+    margin-left: 6px;
+  }
+}
+
+// Optical vertical alignment of Font Awesome svg icons sitting next to text
+.catalyst .btn svg:not(:only-child),
+.catalyst [class^="btn-"]:not(.popup-option) svg:not(:only-child),
+.dialog .dialog-footer button svg:not(:only-child) {
+  margin-top: -1px;
+}
+
+// Catalyst button classes, composed from Bootstrap 6 button variants (.btn-solid,
+// .btn-outline, ...) and theme classes (.theme-primary, ...).
+.catalyst .btn-cta,
+.custom-modal-body .btn-cta {
+  --bs-btn-color: var(--bs-white) !important;
+  --bs-btn-bg: var(--bs-primary) !important;
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-color: var(--bs-white);
+  --bs-btn-hover-bg: #{shade-color($primary, 10%)};
+  --bs-btn-disabled-color: var(--bs-white);
+  --bs-btn-disabled-bg: var(--bs-primary);
+  --bs-btn-disabled-border-color: var(--bs-primary);
+
+  @extend .btn, .btn-solid, .theme-primary, .btn-sm, .btn-icon-spacing;
+
+  &:active {
+    background-color: #{shade-color($primary, 10%)} !important;
+    border-color: var(--primary-bg) !important;
+    color: var(--white) !important;
+  }
+}
+
+.catalyst .btn-cta.show,
+.custom-modal-body .btn-cta.show {
+  color: var(--white);
+  background-color: #{shade-color($primary, 10%)};
+  border-color: var(--primary-bg);
+}
+
+.catalyst .btn-primary,
+.custom-modal-body .btn-primary {
+  @extend .btn-outline, .theme-primary, .btn-sm, .btn-icon-spacing;
+}
+
+.catalyst .btn-secondary,
+.custom-modal-body .btn-secondary {
+  @extend .btn-outline, .theme-inverse, .btn-sm, .btn-icon-spacing;
+}
+
+.catalyst .btn-ghost,
+.custom-modal-body .btn-ghost {
+  @extend .btn-subtle, .theme-secondary, .btn-sm, .btn-icon-spacing;
+}
+
+// Outline buttons draw their border in the same colour as their label (as in Bootstrap 5);
+// Bootstrap 6 uses a lighter `--theme-border` shade for it.
+.catalyst .btn-primary,
+.custom-modal-body .btn-primary,
+.catalyst .btn-danger,
+.custom-modal-body .btn-danger {
+  --btn-border-color: var(--theme-fg);
+}
+
+// Pressed and open states.
+// Bootstrap 6 computes --btn-active-* on `:active` but only paints them for `.active`/`.show`,
+// so a button being clicked showed its hover colours instead. Paint them on `:active` too, so
+// clicked, toggled and menu-open buttons all look the same.
+.btn:active:not(:disabled, .disabled),
+.btn-solid:active:not(:disabled, .disabled),
+.btn-outline:active:not(:disabled, .disabled),
+.btn-subtle:active:not(:disabled, .disabled),
+.btn-text:active:not(:disabled, .disabled) {
+  color: var(--btn-active-color);
+  background-color: var(--btn-active-bg, var(--bg-3));
+  border-color: var(--btn-active-border-color);
+}
+
+// Subtle (ghost) buttons have no border; Bootstrap 6 leaves their active border colour unset,
+// which fell back to the text colour and outlined open buttons (e.g. Filters) in black.
+// Their pressed/open state is a darker fill instead.
+.btn-subtle {
+  --btn-hover-border-color: transparent;
+  --btn-active-border-color: transparent;
+
+  &:active,
+  &.active,
+  &.show {
+    --btn-active-bg: var(--theme-bg-muted);
+  }
+}
+
+// Inside menus (filters, sort, filter chips) ghost buttons sit on the menu's own surface,
+// so they get no fill of their own until hovered.
+.menu .btn-ghost {
+  --btn-bg: transparent;
+  --btn-color: var(--fg-body);
+}
+
+.catalyst .btn-transparent,
+.custom-modal-body .btn-transparent {
+  @extend .btn;
+
+  background-color: transparent;
+  border-color: transparent;
+
+  &:active {
+    border-color: transparent !important;
+  }
+}
+
+.catalyst .btn-danger,
+.custom-modal-body .btn-danger {
+  @extend .btn-outline, .theme-danger, .btn-sm, .btn-icon-spacing;
+}
+
+.catalyst .btn-link,
+.custom-modal-body .btn-link {
+  @extend .btn-link, .btn-sm, .btn-icon-spacing;
+
+  text-decoration: underline;
+}
+
+.catalyst .btn-loading,
+.custom-modal-body .btn-loading {
+  @extend .btn-solid, .theme-primary, .btn-sm, .btn-icon-spacing, .disabled;
+
+  &:disabled {
+    background-color: #{shade-color($primary, 10%)} !important;
+    border-color: var(--primary-bg) !important;
+    color: var(--white) !important;
+  }
+}
+
+.catalyst .btn-dark,
+.custom-modal-body .btn-dark {
+  @extend .btn-outline, .theme-inverse, .btn-sm;
+}
+
+// button mixin - We can use if needed
+// @include button-variant($background: #6554e0, $border: #6554e0);
+
+// Outline button mixin - We can use if needed
+// @include button-outline-variant($color: #6554e0);

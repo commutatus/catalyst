@@ -1,4 +1,4 @@
-# CM Admin - Starter Pack
+# Catalyst - Starter Pack
 
 This is a repository to start all backend projects at Commutatus, once you complete the following set of tasks, you should be up and running; including deployment to Hatchbox in about 30 minutes!
 
@@ -30,7 +30,7 @@ This is a sample description of the project, just mention a line about the clien
 - The platform implements a public GraphQL API.
 - Authentication is managed via an access_token which is sent as an Authorization Header.
 - User Interfaces consumes the GraphQL API
-- The admin panel of the project is built on CM Admin, which is a gem managed by Commutatus
+- The admin panel of the project is built on Catalyst, which is a gem managed by Commutatus
 
 ---
 

@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :ct_bot_artifact do
+  factory :ct_bot_artifact, class: "Catalyst::BotArtifact" do
     association :ct_bot_message
     kind { :question }
     payload do

@@ -1,8 +1,0 @@
-- inline_image = file.image? && file.content_type != 'image/svg+xml'
-- file_url = main_app.rails_blob_path(file, disposition: inline_image ? :inline : :attachment)
-- filename = file.filename.to_s
-- truncated_name = filename.length > 15 ? "#{filename[0..7]}...#{filename[-7..]}" : filename
-div[data-section="destroy-attachment"]
-  a[href=file_url target="_blank" rel="noopener"]
-    = image_tag(inline_image ? file_url : '/assets/preview_unavailable.png', height: 50, width: 50, class: 'rounded')
-  a.btn-link[href=file_url target="_blank" rel="noopener" data-chat-widget-target="tooltip" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title=filename] = truncated_name
