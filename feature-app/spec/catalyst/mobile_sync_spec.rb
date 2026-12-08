@@ -164,6 +164,24 @@ RSpec.describe Catalyst::MobileSync do
       )
     end
 
+    it "signs iOS builds from the shared signing repository by default" do
+      generator.sync!
+
+      expect(generated("fastlane/Fastfile")).to include(
+        'MATCH_GIT_URL = "git@github.com:commutatus/better-platforms-ios-certificates.git"',
+        'MATCH_BRANCH = "fastlane-match-ios-signing"'
+      )
+      expect(app_generated(".github/workflows/catalyst-mobile.yml")).to include("FASTLANE_IOS_MATCH_DEPLOY_KEY: ${{ secrets.FASTLANE_IOS_MATCH_DEPLOY_KEY }}")
+    end
+
+    it "uses the configured signing repository and branch for another Apple team" do
+      ios = settings["ios"].merge("signing_git_url" => "git@github.com:acme/certificates.git", "signing_branch" => "acme-team")
+      write_settings(settings.merge("ios" => ios))
+      generator.sync!
+
+      expect(generated("fastlane/Fastfile")).to include('MATCH_GIT_URL = "git@github.com:acme/certificates.git"', 'MATCH_BRANCH = "acme-team"')
+    end
+
     it "uploads beta builds when the generated apps change on main or staging" do
       write_settings(settings.merge("output_dir" => "./apps/mobile/"))
       generator.sync!
@@ -305,6 +323,12 @@ RSpec.describe Catalyst::MobileSync do
       write_settings(settings.merge("staging" => {"bundle_id" => "com.acme.qa"}))
 
       expect { generator.sync! }.to raise_error(described_class::SettingsError, /unknown staging setting: bundle_id/)
+    end
+
+    it "rejects a signing branch that is not a git branch name" do
+      write_settings(settings.merge("ios" => settings["ios"].merge("signing_branch" => "acme team")))
+
+      expect { generator.sync! }.to raise_error(described_class::SettingsError, /`ios\.signing_branch` is "acme team"\. It must be a git branch name/)
     end
 
     it "rejects a non-boolean github_actions setting" do

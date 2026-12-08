@@ -73,8 +73,7 @@ Fastlane (`fastlane/Fastfile`) builds, signs and uploads the apps. Run it from G
 
 | Lane | What it does |
 | --- | --- |
-| `ios setup_signing` | One time, on your machine: creates the signing files (see [Signing](#signing)) |
-| `ios beta` | Builds, signs, uploads to TestFlight |
+| `ios beta` | Builds, signs, uploads to TestFlight. Creates the App Store profile the first time (see [Signing](#signing)) |
 | `ios promote` | Sends the latest TestFlight build of `APP_VERSION` to App Store review. You release it by hand after approval |
 | `android build` | One time, on your machine: builds the first `.aab` to upload by hand |
 | `android beta` | Builds, signs, uploads to Play internal testing |
@@ -91,9 +90,15 @@ The stores only accept apps signed by you.
 | | iOS | Android |
 | --- | --- | --- |
 | Signing files | Certificate (`.cer`), its private key (`.p12`), App Store profile (`.mobileprovision`) | `android/upload.keystore` (holds the key) |
-| Created by | `ios setup_signing` (Fastlane match) | `keytool` (see below) |
+| Created by | `ios beta` (Fastlane match), the first time it runs for the Apple team (certificate) or the bundle id (profile) | `keytool` (see below) |
 | Locked with | `FASTLANE_IOS_MATCH_PASSWORD` | `ANDROID_KEYSTORE_PASSWORD` |
-| Stored in | Branch `fastlane-match-ios-signing` of this repository, encrypted | Not in git. GitHub secret `ANDROID_KEYSTORE_BASE64` (the file as text) |
+| Stored in | Branch `fastlane-match-ios-signing` of `git@github.com:commutatus/better-platforms-ios-certificates.git`, encrypted | Not in git. GitHub secret `ANDROID_KEYSTORE_BASE64` (the file as text) |
+
+The iOS signing files live in one private repository shared by every app, so there is no signing step per app. An
+Apple distribution certificate signs any app of the Apple Developer team that created it, and only that team's apps:
+each team has its own branch (`ios.signing_branch` in `config/catalyst_mobile.yml`), holding one certificate and one
+App Store profile per bundle id. `ios beta` reuses the team's certificate and, for a new bundle id, creates its profile
+and pushes it to the branch, so whoever runs it needs push access to that repository.
 
 match is a Fastlane tool for Apple apps only, so the Android keystore is kept in a secret instead. Keep a copy of the
 keystore and both passwords in your password manager.
@@ -107,7 +112,8 @@ Required:
 | `APP_STORE_CONNECT_KEY_ID` | all iOS | Login to App Store Connect: API key id |
 | `APP_STORE_CONNECT_ISSUER_ID` | all iOS | Login to App Store Connect: issuer id |
 | `APP_STORE_CONNECT_PRIVATE_KEY` | all iOS | Login to App Store Connect: contents of the `.p8` file |
-| `FASTLANE_IOS_MATCH_PASSWORD` | `ios setup_signing`, `ios beta` | Encrypts and decrypts the iOS signing files (Fastlane passes it to match as `MATCH_PASSWORD`) |
+| `FASTLANE_IOS_MATCH_PASSWORD` | `ios beta` | Encrypts and decrypts the iOS signing files (Fastlane passes it to match as `MATCH_PASSWORD`). The same for every app |
+| `FASTLANE_IOS_MATCH_DEPLOY_KEY` | `ios beta` (GitHub only) | Private key of the signing repository's deploy key, with write access. Locally, match uses your own SSH access |
 | `PLAY_STORE_SERVICE_ACCOUNT_JSON` | `android beta`, `android promote` | Login to Google Play: contents of the service account JSON key |
 | `ANDROID_KEYSTORE_PASSWORD` | `android build`, `android beta` | Opens `upload.keystore` |
 | `ANDROID_KEYSTORE_BASE64` | `android beta` (GitHub only) | The workflow decodes it into `android/upload.keystore` |
@@ -124,9 +130,7 @@ Optional:
 | `ANDROID_KEY_ALIAS` | `upload` | Name of the key inside the keystore. Only if it was created with another alias |
 | `ANDROID_KEY_PASSWORD` | `ANDROID_KEYSTORE_PASSWORD` | The key's own password. Only if it differs from the keystore password |
 
-Set by GitHub Actions: `CI` (Fastlane creates a temporary keychain for the signing files), `GITHUB_ACTIONS`,
-`GITHUB_SERVER_URL`, `GITHUB_REPOSITORY` and `GITHUB_TOKEN` (match reads the signing branch with them; locally it uses
-`git remote get-url origin`).
+Set by GitHub Actions: `CI` (Fastlane creates a temporary keychain for the signing files).
 
 ### With GitHub Actions
 
@@ -166,17 +170,13 @@ APP_VERSION=1.2.0 CHANGELOG="Bug fixes" bundle exec fastlane ios beta
 ### One-time iOS setup
 
 1. Create the app in App Store Connect with bundle id `com.commutatus.catalyst`.
-2. In App Store Connect → Users and Access → Integrations, create a **Team Key** with the **Admin** role. Download
-   the `.p8` file and note the key id and issuer id.
-3. Create the signing files. This pushes to `fastlane-match-ios-signing`, so you need push access:
-
-   ```bash
-   export APP_STORE_CONNECT_KEY_ID=<key id>
-   export APP_STORE_CONNECT_ISSUER_ID=<issuer id>
-   export APP_STORE_CONNECT_PRIVATE_KEY="$(cat /path/to/AuthKey_<key id>.p8)"
-   export FASTLANE_IOS_MATCH_PASSWORD=<a strong password>
-   bundle exec fastlane ios setup_signing
-   ```
+2. If the Apple team has no App Store Connect API key yet, create one in App Store Connect → Users and Access →
+   Integrations: a **Team Key** with the **Admin** role. Download the `.p8` file and note the key id and issuer id.
+   A team key works for every app of the team, so reuse it if the team already has one.
+3. If the app's Apple team is new to the signing repository, set `ios.signing_branch` to a branch of its own (for
+   example `fastlane-match-ios-signing-<team id>`) and sync. Teams that already have a branch keep using it.
+4. Add `FASTLANE_IOS_MATCH_PASSWORD` and `FASTLANE_IOS_MATCH_DEPLOY_KEY` from your password manager. The first `ios beta`
+   creates the App Store profile (and, on a new branch, the team's certificate).
 
 ### One-time Android setup
 
@@ -226,8 +226,7 @@ If you already rolled out the bundle you uploaded by hand in the one-time setup,
 ### One-time staging setup
 
 The staging apps are separate store apps, so repeat both setups for them with `MOBILE_ENV=staging`: create
-`com.commutatus.catalyst.staging` in App Store Connect and run `MOBILE_ENV=staging bundle exec fastlane ios setup_signing`,
-then create `com.commutatus.catalyst.staging` in Play Console, upload the `.aab` from
+`com.commutatus.catalyst.staging` in App Store Connect (its first `ios beta` creates its profile), then create `com.commutatus.catalyst.staging` in Play Console, upload the `.aab` from
 `MOBILE_ENV=staging bundle exec fastlane android build` by hand and make its [first Android release](#first-android-release).
 The keystore, secrets and service account are shared.
 

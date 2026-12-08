@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "base64"
 require "fileutils"
 require "shellwords"
 require "uri"
@@ -16,6 +15,7 @@ STAGING_IOS_BUNDLE_ID = "com.commutatus.catalyst.staging"
 STAGING_ANDROID_APPLICATION_ID = "com.commutatus.catalyst.staging"
 STAGING_BASE_URL = nil
 MOBILE_ENVS = %w[production staging].freeze
+MATCH_GIT_URL = "git@github.com:commutatus/better-platforms-ios-certificates.git"
 MATCH_BRANCH = "fastlane-match-ios-signing"
 PLAY_TRACKS = %w[internal alpha beta production].freeze
 AAB_PATH = "android/app/build/outputs/bundle/release/app-release.aab"
@@ -97,18 +97,24 @@ def app_store_api_key
   )
 end
 
-# The encrypted certificates live on their own branch of this app's repository.
-def sync_signing(api_key, readonly:)
+# Every app of an Apple team shares one certificate; match creates a new bundle id's profile on its first build.
+def sync_signing(api_key)
   # match only reads its password from MATCH_PASSWORD.
   ENV["MATCH_PASSWORD"] = required_env("FASTLANE_IOS_MATCH_PASSWORD")
-  options = {type: "appstore", app_identifier: ios_bundle_id, api_key: api_key, git_branch: MATCH_BRANCH, readonly: readonly}
-  if ENV["GITHUB_ACTIONS"]
-    options[:git_url] = "#{ENV["GITHUB_SERVER_URL"]}/#{ENV["GITHUB_REPOSITORY"]}.git"
-    options[:git_basic_authorization] = Base64.strict_encode64("x-access-token:#{required_env("GITHUB_TOKEN")}")
-  else
-    options[:git_url] = sh("git", "remote", "get-url", "origin", log: false).strip
+  options = {
+    type: "appstore",
+    app_identifier: ios_bundle_id,
+    api_key: api_key,
+    git_url: MATCH_GIT_URL,
+    git_branch: MATCH_BRANCH,
+    git_private_key: optional_env("FASTLANE_IOS_MATCH_DEPLOY_KEY"),
+    readonly: false
+  }
+  if ENV["CI"]
+    options[:git_full_name] = "Catalyst mobile deployment"
+    options[:git_user_email] = "catalyst-mobile-deployment@users.noreply.github.com"
   end
-  match(options)
+  match(options.compact)
   ENV.fetch("sigh_#{ios_bundle_id}_appstore_team-id")
 end
 
@@ -168,17 +174,12 @@ def with_play_changelog(version_code)
 end
 
 platform :ios do
-  desc "Create the App Store certificate and profile, and store them encrypted in this repository"
-  lane :setup_signing do
-    sync_signing(app_store_api_key, readonly: false)
-  end
-
   desc "Build the app and upload it to TestFlight"
   lane :beta do
     setup_ci if ENV["CI"]
     validate_app_overrides!
     api_key = app_store_api_key
-    team_id = sync_signing(api_key, readonly: true)
+    team_id = sync_signing(api_key)
     build_settings = {
       "CATALYST_BUNDLE_ID" => ios_bundle_id,
       "CATALYST_BUILD_NUMBER" => (latest_ios_build_number(api_key) + 1).to_s,

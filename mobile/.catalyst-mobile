@@ -1,6 +1,6 @@
 # Written by `rails catalyst:mobile:sync`. Do not edit: it records what the files in this folder were generated from.
-source: 41579929f99af2bcf2fef11daf343662f8f160517b4fe9da4fde8db6c9dbd7f7
-output: ad28fde14d0ba668bfd75e98bd24f5d2e315bc045be43c043a82eaa3a2b15cc6
+source: 30cb9c3a69e5d49bcd0239d83cfa9144470226ddec8c4008674a8526bc8b7f3f
+output: eb77179e8896a90b486aa5563eb55db1d3032bbc00e16f952c84b7c26c43ddf8
 files:
 - ".gitignore"
 - Gemfile
