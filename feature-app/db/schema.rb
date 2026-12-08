@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -273,6 +273,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
     t.datetime "started_at"
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
+    t.datetime "scheduled_for"
+    t.string "trigger", default: "schedule", null: false
+    t.index ["cron_job_id", "scheduled_for"], name: "index_ct_cron_job_logs_on_cron_job_id_and_scheduled_for", unique: true
     t.index ["cron_job_id"], name: "index_ct_cron_job_logs_on_cron_job_id"
   end
 
@@ -286,6 +289,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
     t.text "notification_emails"
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
+    t.string "time_zone", default: "UTC", null: false
+    t.index ["status", "next_run_at"], name: "index_ct_cron_jobs_on_status_and_next_run_at"
   end
 
   create_table "ct_email_logs", force: :cascade do |t|

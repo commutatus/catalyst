@@ -26,6 +26,7 @@ module Catalyst
           column :name
           column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR, header: "Job Status"
           column :cron_string
+          column :next_run_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y", header: "Next Run At"
           column :last_run_status, field_type: :badge, badge_class: STATUS_TAG_COLOR, header: "Run Status"
           column :last_run_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
         end
@@ -59,6 +60,8 @@ module Catalyst
             show_section "Cron Job Details" do
               field :name
               field :cron_string
+              field :time_zone
+              field :next_run_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
               field :command
               field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR, label: "Job Status"
               field :last_run_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
@@ -85,6 +88,8 @@ module Catalyst
             associated_model_name: "Catalyst::CronJobLog" do
             column :started_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
             column :completed_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
+            column :scheduled_for, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
+            column :trigger, header: "Trigger"
             column :duration, header: "Duration", custom_method: :duration
             column :status, field_type: :badge, header: "Status", badge_class: STATUS_TAG_COLOR
             column :cron_job_link, field_type: :link, header: "Logs", link_text: "View Logs"
@@ -95,6 +100,8 @@ module Catalyst
           section "Details" do
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
+            form_field :time_zone, input_type: :string,
+              helper_text: "Time zone the schedule runs in, such as UTC or Asia/Kolkata. Defaults to UTC."
             form_field :command, input_type: :string
             form_field :notification_emails, input_type: :text, label: "Notification Emails",
               helper_text: "Comma-separated email addresses for notifications (e.g., admin@example.com, user@example.com)"
@@ -111,6 +118,8 @@ module Catalyst
           section "Details" do
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
+            form_field :time_zone, input_type: :string,
+              helper_text: "Time zone the schedule runs in, such as UTC or Asia/Kolkata. Defaults to UTC."
             form_field :command, input_type: :string
           end
           section "Notifications" do

@@ -12,6 +12,7 @@ PATH
       devise (>= 4.9)
       dry-swagger
       dry-validation
+      fugit (>= 1.8)
       groupdate (>= 5.1.0)
       i18n-active_record (~> 1.4.0)
       importmap-rails

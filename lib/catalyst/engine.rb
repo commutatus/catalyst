@@ -9,6 +9,7 @@ require "lexxy"
 require "rswag/ui"
 require "ruby_llm"
 require_relative "mcp"
+require_relative "scheduling"
 require_relative "webhook_router"
 require_relative "components_inflector"
 
@@ -171,16 +172,18 @@ module Catalyst
           cap.queues = %w[ct_cron]
         end
 
-        config.on(:startup) do
-          Rails.logger.info "Loading Sidekiq schedules..."
-          ::Catalyst::CronJob.all.each(&:schedule_job)
-          Rails.logger.info "Sidekiq schedules loaded successfully."
+        # Its own capsule, so a long-running cron job never delays booking the others.
+        config.capsule("catalyst_scheduler") do |cap|
+          cap.concurrency = 1
+          cap.queues = [::Catalyst::Scheduling::DISPATCHER_QUEUE]
         end
 
-        config.on(:shutdown) do
-          Rails.logger.info "Shutting down Sidekiq..."
-          Sidekiq::Cron::Job.destroy_all!
-          Rails.logger.info "Sidekiq shut down successfully."
+        # No shutdown hook: the schedule lives in the database, and wiping Redis when one of several Sidekiq processes
+        # stopped used to remove every cron entry for the others too.
+        config.on(:startup) do
+          ::Catalyst::Scheduling.remove_legacy_cron_entries!
+          ::Catalyst::Scheduling.schedule_dispatcher!
+          Rails.logger.info "Catalyst scheduler registered."
         end
       end
       Sidekiq::Cron.configure { |config| config.default_namespace = "ct_cron" }

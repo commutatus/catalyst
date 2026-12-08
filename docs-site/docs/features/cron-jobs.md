@@ -7,7 +7,7 @@ sidebar_position: 7
 
 # Cron Jobs
 
-`Catalyst::CronJob` lets admins create, enable, disable, run and inspect scheduled shell commands from Catalyst. Jobs run on Sidekiq through `sidekiq-cron`, and every run is logged in `Catalyst::CronJobLog`.
+`Catalyst::CronJob` lets admins create, enable, disable, run and inspect scheduled shell commands from Catalyst. A single scheduler entry in Sidekiq checks the database every minute and runs the jobs that are due; every run is logged in `Catalyst::CronJobLog`.
 
 ## Quick example
 
@@ -49,7 +49,7 @@ bundle exec sidekiq
 ### Add a cron job
 
 1. Open **Add Cron Job**.
-2. Enter a **name**, a **cron string** and the **command** to run. Common cron presets: `@hourly`, `@daily`, `@weekly`, `@monthly`, `@yearly`.
+2. Enter a **name**, a **cron string** and the **command** to run. Common cron presets: `@hourly`, `@daily`, `@weekly`, `@monthly`, `@yearly`. Pick a **time zone** (for example `Asia/Kolkata`); it defaults to `UTC`.
 3. Save, then click **Enable** — new jobs are disabled by default.
 
 ### Edit a cron job
@@ -62,8 +62,15 @@ Open the job's **Logs** tab for start/end times, status and a link to the output
 
 ## Notes
 
-- All `ct_cron` jobs are removed from Sidekiq when Sidekiq stops; enabled jobs are re-queued automatically when it starts.
+- Schedules live in the database (`next_run_at`), not in Redis. Restarting or stopping Sidekiq never loses or duplicates a job.
+- A run missed while Sidekiq was down is skipped; the job runs again at its next scheduled time.
+- Each scheduled time runs once, even with several Sidekiq processes. A run still processing after 6 hours is marked failed and notified.
+- Cron strings have five fields (`minute hour day month weekday`) or a preset (`@hourly`, `@daily`, `@weekly`, `@monthly`, `@yearly`).
 - Newly created jobs are disabled by default.
+
+## Upgrading
+
+Run `rails db:migrate` after updating Catalyst. The `add_scheduling_to_ct_cron_jobs` migration adds `time_zone` (existing jobs become `UTC`) and run tracking. Cron jobs do not run until it has run. Jobs whose cron string has six fields (with seconds) must be changed to five fields; until then they are skipped and a warning is logged.
 
 ## Related
 

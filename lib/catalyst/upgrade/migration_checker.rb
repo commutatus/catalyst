@@ -82,7 +82,7 @@ module Catalyst
         end
 
         # Orders templates so each comes after the templates creating the tables
-        # its foreign keys point at; otherwise alphabetical. Without this,
+        # its foreign keys point at or that it alters; otherwise alphabetical. Without this,
         # migrate_ct_cron_job_logs would be versioned before migrate_ct_cron_jobs.
         def install_order(template_names)
           creators = {}
@@ -94,7 +94,8 @@ module Catalyst
           end
 
           dependencies = sources.to_h do |name, source|
-            [name, foreign_key_tables(source).filter_map { |table| creators[table] }.uniq - [name]]
+            tables = foreign_key_tables(source) + altered_tables(source)
+            [name, tables.filter_map { |table| creators[table] }.uniq - [name]]
           end
 
           ordered = TSort.tsort(
@@ -165,6 +166,12 @@ module Catalyst
 
             options[/to_table:\s*:(\w+)/, 1] || (reference.pluralize if options.match?(/foreign_key:\s*true/))
           end
+        end
+
+        # Tables a template changes without creating them, such as `add_column :ct_cron_jobs`; on a fresh install the
+        # template creating that table has to run first.
+        def altered_tables(source)
+          source.scan(/^\s*(?:add_column|add_index|add_reference|change_column\w*|remove_column|rename_column)\s+:(\w+)/).flatten
         end
 
         # `down` undoes the migration, so its operations always look pending

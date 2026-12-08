@@ -12,6 +12,15 @@ class Catalyst::CronJobLog < ApplicationRecord
   delegate :name, to: :cron_job, prefix: true, allow_nil: true
 
   enum :status, %i[scheduled processing success failed]
+  enum :trigger, {schedule: "schedule", manual: "manual"}, prefix: true
+
+  # Atomic, so a run delivered to two workers still runs its command once.
+  def claim!
+    claimed = self.class.where(id:, status: :scheduled)
+      .update_all(status: self.class.statuses[:processing], started_at: Time.current, updated_at: Time.current)
+    reload if claimed == 1
+    claimed == 1
+  end
 
   def cron_job_link
     "#{Catalyst::Engine.mount_path}/ct_cron_job_logs/#{id}"

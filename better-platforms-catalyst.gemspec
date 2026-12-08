@@ -71,6 +71,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "ruby_llm", ">= 2.2.3"
   spec.add_dependency "sidekiq", ">= 7.0.0"
   spec.add_dependency "sidekiq-cron", ">= 1.8.0"
+  spec.add_dependency "fugit", ">= 1.8"
   spec.add_dependency "slim", ">= 4.1.0"
   spec.add_dependency "view_component", "~> 4.0"
 end
