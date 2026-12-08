@@ -96,7 +96,7 @@ jobs:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           FASTLANE_IOS_MATCH_PASSWORD: ${{ secrets.FASTLANE_IOS_MATCH_PASSWORD }}
-          GITHUB_TOKEN: ${{ github.token }}
+          FASTLANE_IOS_MATCH_DEPLOY_KEY: ${{ secrets.FASTLANE_IOS_MATCH_DEPLOY_KEY }}
         run: bundle exec fastlane ios "$LANE"
 
   android:

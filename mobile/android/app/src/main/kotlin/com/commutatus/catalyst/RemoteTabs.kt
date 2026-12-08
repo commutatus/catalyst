@@ -8,14 +8,16 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /** A `settings.tabs` entry from Catalyst's path configuration. */
-data class RemoteTab(val title: String, val path: String, val icon: String?) {
-    /** Material Symbols names map to bundled `ic_symbol_<name>` drawables; unknown names fall back to `apps`. */
+data class RemoteTab(val title: String, val path: String, val icon: String?, val image: String? = null) {
+    /**
+     * The Font Awesome drawable the sync generated for `image`, else the bundled `ic_symbol_<name>` drawable for the
+     * Material Symbols name in `icon`; unknown names fall back to `apps`.
+     */
     @DrawableRes
-    fun iconResId(context: Context): Int {
-        val name = "ic_symbol_" + (icon ?: "apps").replace(Regex("[^a-z0-9_]"), "_")
-        val id = context.resources.getIdentifier(name, "drawable", context.packageName)
-        return if (id != 0) id else R.drawable.ic_symbol_apps
-    }
+    fun iconResId(context: Context): Int =
+        listOfNotNull(image, "ic_symbol_" + (icon ?: "apps").replace(Regex("[^a-z0-9_]"), "_"))
+            .map { context.resources.getIdentifier(it, "drawable", context.packageName) }
+            .firstOrNull { it != 0 } ?: R.drawable.ic_symbol_apps
 }
 
 /**
@@ -55,7 +57,8 @@ object RemoteTabs {
             RemoteTab(
                 title = tab.getString("title"),
                 path = tab.getString("path"),
-                icon = tab.optString("icon").takeIf { it.isNotEmpty() }
+                icon = tab.optString("icon").takeIf { it.isNotEmpty() },
+                image = tab.optString("image").takeIf { it.isNotEmpty() }
             )
         }
     }
