@@ -10,7 +10,7 @@ module Catalyst
       end
 
       Action = Struct.new(:to, :options, :form_block) do
-        def action_name(column) = "#{column}_to_#{to}"
+        def action_name(column) = options[:action_name]&.to_s || "#{column}_to_#{to}"
 
         def bulk_action_name(column) = "bulk_#{action_name(column)}"
 
@@ -21,8 +21,8 @@ module Catalyst
         def admin? = !options[:background]
       end
 
-      ACTION_OPTIONS = %i[display_name method guard allow_bulk icon_name icon_style display_if modal_configuration
-        success_message background].freeze
+      ACTION_OPTIONS = %i[display_name action_name method guard allow_bulk icon_name icon_style display_if
+        modal_configuration success_message background].freeze
 
       attr_reader :model, :column, :initial
 
@@ -155,10 +155,6 @@ module Catalyst
         ::Kernel.raise
       end
 
-      def lambda(&) = ::Kernel.lambda(&)
-
-      def proc(&) = ::Kernel.proc(&)
-
       def method_missing(*) = nil
 
       def respond_to_missing?(*) = true
@@ -200,6 +196,7 @@ module Catalyst
       definition = state_machine_definition(on)
       from = saved_state(definition)&.to_sym
       to = state.to_sym
+      reject_transition!(definition, from, to)
 
       transaction do
         definition.run_callbacks(:before, self, from, to)
@@ -248,6 +245,17 @@ module Catalyst
     def state_machine_definition(column)
       definition = column ? self.class.state_machines.fetch(column.to_sym) : self.class.state_machines.values.first
       definition || raise(ArgumentError, "#{self.class.name} has no state machine")
+    end
+
+    # Checked before any callback runs, so a move the rules or a guard refuse never fires before_transition side
+    # effects (an API call, a job) that the rollback can't undo. update! checks again, in validate_state_transitions.
+    def reject_transition!(definition, from, to)
+      message = persisted? && definition.transition_error(self, from, to)
+      return unless message
+
+      errors.clear
+      errors.add(definition.column, message)
+      raise ActiveRecord::RecordInvalid, self
     end
 
     # Rails restores no attributes on rollback, and once update! has saved, dirty tracking no longer knows the

@@ -17,7 +17,7 @@ class ExpenseClaim < ApplicationRecord
     transition_to!(:submitted, on: :status)
   end
 
-  def reject(rejection_comment)
+  def reject(rejection_comment:)
     transition_to!(:rejected, on: :status, rejection_comment:)
   end
 

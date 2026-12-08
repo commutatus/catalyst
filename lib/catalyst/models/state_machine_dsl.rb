@@ -44,6 +44,7 @@ module Catalyst
       end
 
       def define_transition_action(definition, transition)
+        check_transition_method!(transition)
         action_name = transition.action_name(definition.column)
         column = definition.column
         user_display_if = transition.options[:display_if]
@@ -136,16 +137,26 @@ module Catalyst
         record
       end
 
-      def run_transition_method(record, method_name, values)
-        parameter_types = record.method(method_name).parameters.map(&:first)
-        if parameter_types.intersect?(%i[key keyreq keyrest])
-          record.public_send(method_name, **values)
-        elsif parameter_types.intersect?(%i[req opt rest])
-          record.public_send(method_name, *values.values)
-        else
-          record.public_send(method_name)
-        end
+      # Form values go in as keywords only: passed positionally, reordering the form_field lines would silently
+      # swap the arguments, while a keyword that doesn't match a field fails loudly.
+      def check_transition_method!(transition)
+        method_name = transition.options[:method]
+        return unless method_name && transition.form_block && ar_model.method_defined?(method_name)
+        return if takes_keywords?(ar_model.instance_method(method_name))
+
+        raise ArgumentError, "#{ar_model.name}##{method_name} must take the form fields of the " \
+          "#{transition.display_name.inspect} transition as keyword arguments"
       end
+
+      def run_transition_method(record, method_name, values)
+        return record.public_send(method_name) if values.empty?
+        return record.public_send(method_name, **values) if takes_keywords?(record.method(method_name))
+
+        raise ArgumentError, "#{record.class.name}##{method_name} must take the form fields as keyword arguments " \
+          "(#{values.keys.map { |key| "#{key}:" }.join(", ")})"
+      end
+
+      def takes_keywords?(method) = method.parameters.map(&:first).intersect?(%i[key keyreq keyrest])
 
       def transition_form_values(action_name)
         field_names = Array(@available_fields[action_name.to_sym]).flat_map do |section|
@@ -153,8 +164,8 @@ module Catalyst
         end
         return {} if field_names.empty?
 
-        # Every declared field is passed, blank or not, so positional method: methods always get the same arity
-        # and the model's own validations report missing values.
+        # Every declared field is passed, blank or not, so method: methods always get the same keywords and the
+        # model's own validations report missing values.
         submitted = params.fetch(ar_model.model_name.param_key, {}).permit(*field_names)
         field_names.to_h { |field_name| [field_name.to_sym, submitted[field_name]] }
       end

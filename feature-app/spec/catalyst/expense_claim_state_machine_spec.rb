@@ -56,18 +56,22 @@ RSpec.describe "ExpenseClaim state machine actions", type: :request do
       expect(claim.reload).to be_submitted
     end
 
-    it "passes form values positionally" do
+    it "passes form values as keywords" do
       claim.transition_to!(:submitted)
 
       expect(catalyst_run(claim, :status_to_rejected, params: {rejection_comment: "No receipt"})).to succeed
       expect(claim.reload).to have_attributes(status: "rejected", rejection_comment: "No receipt")
     end
 
-    it "passes form values as keywords" do
-      claim.transition_to!(:submitted)
+    it "refuses a method that takes form values positionally when the action is built" do
+      ct_model = Catalyst::Model.find_by(name: "ExpenseClaim")
+      transition = ExpenseClaim.state_machines[:status].admin_actions.find { |action| action.to == :rejected }
+      positional = Class.new { def reject(rejection_comment) = rejection_comment }.instance_method(:reject)
+      allow(ExpenseClaim).to receive(:instance_method).and_call_original
+      allow(ExpenseClaim).to receive(:instance_method).with(:reject).and_return(positional)
 
-      expect(catalyst_run(claim, :status_to_draft, params: {revision_comment: "Add the date"})).to succeed
-      expect(claim.reload).to have_attributes(status: "draft", revision_comment: "Add the date")
+      expect { ct_model.send(:check_transition_method!, transition) }
+        .to raise_error(ArgumentError, 'ExpenseClaim#reject must take the form fields of the "Reject" transition as keyword arguments')
     end
 
     it "fails with the record's errors when the form value is missing" do

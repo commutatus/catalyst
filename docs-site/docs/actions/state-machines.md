@@ -73,6 +73,10 @@ Declaring a machine again for the same column, in the model or a subclass, repla
 want to keep. A state whose predicate the model already has, such as `valid` or `changed`, raises an
 `ArgumentError` on a string column, as `valid?` couldn't answer for both.
 
+Put `state_machine` at the top of the `catalyst` block, or in the model body. The model reads its machines early,
+before the rest of the block runs, so the rules exist in migrations and seeds; a line above that raises in that early
+pass (one that needs the full DSL, such as `nil.map` in a filter option) stops it before the machine is read.
+
 If another gem, such as [state_machines](https://github.com/state-machines/state_machines), also defines
 `state_machine`, its version is used. Add `include Catalyst::StateMachine` to a model to use Catalyst's there.
 
@@ -87,6 +91,7 @@ Allows moving to `to` from each state in `from` (a symbol or an array), and adds
 | Option                | Type      | Default                   | Description                                                                                               |
 | --------------------- | --------- | ------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `display_name`        | `String`  | `"Transition: <to, titleized>"` | Button label, modal title and confirmation text. Bulk actions use `"Bulk Transition: …"`. |
+| `action_name`         | `Symbol`  | `<column>_to_<to>`        | Name of the action, which role permissions are granted against; the bulk action is `bulk_<action_name>`. See [Renaming a state](#renaming-a-state). |
 | `method`             | `Symbol`  | `nil`                     | Model method to run instead of `transition_to!`. See [Running your own method](#running-your-own-method). |
 | `guard`              | `Symbol`/`Proc` | `nil`              | Condition the record must meet for the move: a method name or a lambda receiving the record. Checked when offering the action, and for `transition_to!` and direct updates. |
 | `allow_bulk`          | `Boolean` | `false`                   | Also add a bulk action.                                                                                   |
@@ -109,7 +114,7 @@ The actions are named `<column>_to_<state>` (`status_to_approved`) and the bulk 
 
 | Method                                                                          | What it does                                                                                                  |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `before_transition(method = nil, from: [], to: [], &block)`                     | Runs before the state is saved, inside the transaction. Raise to stop the transition.                         |
+| `before_transition(method = nil, from: [], to: [], &block)`                     | Runs once the move is allowed and passes its guard, before the state is saved, inside the transaction. Raise to stop the transition. |
 | `after_transition(method = nil, from: [], to: [], after_commit: false, &block)` | Runs after the state is saved. `after_commit: true` waits until the transaction commits, for emails and jobs. |
 
 Callbacks run on the record, and a block receives `from` and `to`. An empty `from:` or `to:` matches any state:
@@ -146,20 +151,21 @@ validates :status, inclusion: {in: %w[draft]}, on: :create
 
 ### Running your own method
 
-Use `method:` when the transition does more than change the state, such as sending an email. The method should call `transition_to!` itself. The form values are passed the way the method's parameters ask for them:
+Use `method:` when the transition does more than change the state, such as sending an email. The method should call `transition_to!` itself. A transition without form fields calls it with no arguments; one with form fields passes them as keyword arguments, named after the fields:
 
-| Method signature                 | Called as                                   |
-| -------------------------------- | ------------------------------------------- |
-| `def submit`                     | `submit`                                    |
-| `def reject(rejection_comment)`  | `reject("No receipt")`, in form field order |
-| `def reject(rejection_comment:)` | `reject(rejection_comment: "No receipt")`   |
+| Method signature                 | Called as                                 |
+| -------------------------------- | ----------------------------------------- |
+| `def submit`                     | `submit`                                  |
+| `def reject(rejection_comment:)` | `reject(rejection_comment: "No receipt")` |
+
+A transition with form fields whose method doesn't take keyword arguments raises an `ArgumentError` when the admin loads, and a keyword that doesn't match a field raises when the form is submitted, so renaming or reordering fields can't silently pass the wrong value.
 
 ```ruby
 transition :rejected, from: :submitted, method: :reject do
   form_field :rejection_comment, input_type: :text, is_required: true
 end
 
-def reject(rejection_comment)
+def reject(rejection_comment:)
   transition_to!(:rejected, rejection_comment:)
   ExpenseMailer.rejected(self).deliver_later
 end
@@ -234,6 +240,18 @@ state_machine :status, initial: :draft do
   transition :ai_processing, from: :draft, background: true
 end
 ```
+
+### Renaming a state
+
+Each transition's action is named after the column and the target state (`status_to_approved`, `bulk_status_to_approved`), and role permissions are granted against those names. Renaming the state or the column renames the action, so roles lose it without an error: the button disappears for them.
+
+Keep the old name with `action_name:`, so the permission still applies:
+
+```ruby
+transition :accepted, from: :submitted, display_name: "Accept", action_name: :status_to_approved
+```
+
+Or rename the permissions in the same deploy, with a data migration that updates `Catalyst::Permission` rows from the old action names to the new ones.
 
 ### Testing transitions
 

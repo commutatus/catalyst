@@ -32,6 +32,16 @@ RSpec.describe Catalyst::StateMachine do
       expect(definition.targets_from(:approved)).to eq([:draft])
     end
 
+    it "names the actions after the column and target state unless given an action_name" do
+      definition = Catalyst::StateMachine::Definition.new(ExpenseClaim, :status, initial: :draft)
+      definition.transition :submitted, from: :draft
+      definition.transition :accepted, from: :submitted, action_name: :status_to_approved
+
+      submit, accept = definition.admin_actions
+      expect([submit.action_name(:status), submit.bulk_action_name(:status)]).to eq(%w[status_to_submitted bulk_status_to_submitted])
+      expect([accept.action_name(:status), accept.bulk_action_name(:status)]).to eq(%w[status_to_approved bulk_status_to_approved])
+    end
+
     it "rejects options it doesn't know" do
       definition = Catalyst::StateMachine::Definition.new(ExpenseClaim, :status, initial: :draft)
 
@@ -82,6 +92,22 @@ RSpec.describe Catalyst::StateMachine do
         def self.name = "ExpenseClaim"
 
         catalyst { state_machine(:status, initial: :draft) { transition :submitted, from: :draft } }
+      end
+
+      expect(model.state_machines.keys).to eq([:status])
+    end
+
+    it "registers them after lines that use literal lambdas" do
+      allow(ApplicationRecord).to receive(:db_task_running?).and_return(true)
+      model = Class.new(ApplicationRecord) do
+        self.table_name = "expense_claims"
+        def self.name = "ExpenseClaim"
+
+        catalyst do
+          column :title, display_if: lambda { |record| record.persisted? }
+          column :amount, display_if: proc { true }
+          state_machine(:status, initial: :draft) { transition :submitted, from: :draft, display_if: lambda { |claim| claim.amount.positive? } }
+        end
       end
 
       expect(model.state_machines.keys).to eq([:status])
@@ -177,6 +203,36 @@ RSpec.describe Catalyst::StateMachine do
         .to raise_error(ActiveRecord::RecordInvalid, /Status can't change from draft to approved/)
       expect(claim.status).to eq("draft")
       expect(claim.reload.status).to eq("draft")
+    end
+
+    context "with before_transition callbacks" do
+      let(:model) do
+        Class.new(ExpenseClaim) do
+          def self.name = "ExpenseClaim"
+
+          cattr_accessor :calls, default: []
+
+          state_machine :status, initial: :draft do
+            transition :submitted, from: :draft, guard: ->(claim) { claim.amount < 1000 }
+            transition :approved, from: :submitted
+            transition :rejected, from: :submitted
+            before_transition { |from, to| calls << [from, to] }
+          end
+        end
+      end
+      let(:record) { model.find(claim.id) }
+
+      it "doesn't run them for a move the rules refuse" do
+        expect { record.transition_to!(:approved) }.to raise_error(ActiveRecord::RecordInvalid, /can't change from draft to approved/)
+        expect(model.calls).to be_empty
+      end
+
+      it "doesn't run them for a move a guard refuses" do
+        record.update_columns(amount: 5000)
+
+        expect { record.transition_to!(:submitted) }.to raise_error(ActiveRecord::RecordInvalid, /under the current conditions/)
+        expect(model.calls).to be_empty
+      end
     end
 
     it "rolls the state back when the record fails validation" do
