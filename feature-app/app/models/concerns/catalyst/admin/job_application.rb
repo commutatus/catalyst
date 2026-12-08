@@ -37,7 +37,7 @@ module Catalyst
         end
 
         new page_title: "Apply for Job", page_description: "Answer the questions in the job listing to apply" do
-          section "Job", dynamic_fields: lambda { |job_application, assoc_record|
+          section "Job", dynamic: true do |job_application, assoc_record|
             job_application.job ||= assoc_record if assoc_record.is_a?(::Job)
             job_application.build_answers_for_questions
 
@@ -50,7 +50,7 @@ module Catalyst
 
             form_field :job_title, input_type: :string, label: "Job", disabled: ->(_) { true }, display_if: ->(obj) { obj.job.present? }
             form_field :job_description, input_type: :text, disabled: ->(_) { true }, display_if: ->(obj) { obj.job.present? }
-          }
+          end
 
           section "Questions" do
             nested_form_field :job_application_answers, is_creatable: ->(_) { false }, is_deletable: ->(_) { false } do

@@ -23,7 +23,17 @@ module Catalyst
         def collection? = reflection.collection?
       end
 
-      DynamicSection = Struct.new(:section, :conditions)
+      DynamicSection = Struct.new(:section, :conditions) do
+        def sections_for(record, associated_record) = [section.evaluate(record, associated_record)]
+      end
+
+      DynamicForm = Struct.new(:ct_model, :action, :conditions) do
+        def sections_for(record, associated_record)
+          action.form_entities(ct_model, record, associated_record)
+            .flat_map { |entity| entity.is_a?(::Catalyst::Models::Row) ? entity.sections : [entity] }
+            .map { |section| section.evaluate(record, associated_record) }
+        end
+      end
 
       BRACKET_FIELD_NAME = /\A([^\[\]]+)((?:\[[^\[\]]*\])+)\z/
 
@@ -47,8 +57,10 @@ module Catalyst
         private
 
         def for_record_form(ct_model, action_name, editing: false)
-          entities = Array(ct_model.available_fields[action_name])
           action = ::Catalyst::Models::Action.find_by(ct_model, name: action_name.to_s)
+          return new(ct_model.ar_model, [DynamicForm.new(ct_model, action, [])], editing:, loose_attributes: loose_attributes_for(ct_model)) if action&.dynamic_form?
+
+          entities = Array(ct_model.available_fields[action_name])
           entities += action.steps.flat_map(&:entities) if action&.progressive?
           new(ct_model.ar_model, entities, editing:, loose_attributes: loose_attributes_for(ct_model))
         end
@@ -87,7 +99,8 @@ module Catalyst
       def assignable_names = entries.select(&:input?).map(&:name) + foreign_keys.keys
 
       def any_input?
-        entries.any? { |entry| entry.input? || entry.hidden? } || nested_entries.any? || loose_attributes.any?
+        entries.any? { |entry| entry.input? || entry.hidden? } || nested_entries.any? || loose_attributes.any? ||
+          @dynamic_sections.any?
       end
 
       def schema
@@ -194,7 +207,7 @@ module Catalyst
           return if entity.partial
 
           section_conditions = conditions + [entity.display_if]
-          if entity.dynamic_fields
+          if entity.dynamic?
             @dynamic_sections << DynamicSection.new(entity, section_conditions)
             return
           end
@@ -204,6 +217,8 @@ module Catalyst
           (entity.row_fields + entity.sections).each { |item| collect(item, conditions) }
         when ::Catalyst::Models::Step
           entity.entities.each { |item| collect(item, conditions) }
+        when DynamicForm
+          @dynamic_sections << entity
         end
       end
 
@@ -326,17 +341,17 @@ module Catalyst
         @dynamic_sections.flat_map do |dynamic|
           next [] unless visible?(dynamic.conditions, record, params)
 
-          section = dynamic.section.dup
-          section.section_fields = []
           begin
-            section.instance_exec(record, associated_record_for(params), &section.dynamic_fields)
+            sections = dynamic.sections_for(record, associated_record_for(params))
           rescue => e
-            Rails.logger.error "[mcp] dynamic_fields for #{ar_model} failed: #{e.class}: #{e.message}"
+            Rails.logger.error "[mcp] dynamic form fields for #{ar_model} failed: #{e.class}: #{e.message}"
             next []
           end
-          section.section_fields.filter_map do |item|
-            field = item[:object]
-            Entry.new(field, [field.display_if]) if field.is_a?(::Catalyst::Models::FormField)
+          sections.flat_map do |section|
+            section.section_fields.filter_map do |item|
+              field = item[:object]
+              Entry.new(field, [section.display_if, field.display_if]) if field.is_a?(::Catalyst::Models::FormField)
+            end
           end
         end
       end

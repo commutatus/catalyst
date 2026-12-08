@@ -42,9 +42,17 @@ module Catalyst
           return form_with_mentioned_fields(resource, @current_step.entities, method, @current_action, progressive: true)
         end
 
-        return form_with_all_fields(resource, method) if ct_model.available_fields[action].empty?
+        entities = form_entities_for(ct_model, action, resource)
+        return form_with_all_fields(resource, method) if entities.empty?
 
-        form_with_mentioned_fields(resource, ct_model.available_fields[action], method, @current_action)
+        form_with_mentioned_fields(resource, entities, method, @current_action)
+      end
+
+      def form_entities_for(ct_model, action, resource)
+        form_action = Catalyst::Models::Action.find_by(ct_model, name: action.to_s)
+        return Array(ct_model.available_fields[action]) unless form_action
+
+        form_action.form_entities(ct_model, resource, associated_record_from_params)
       end
 
       def form_with_all_fields(resource, method)
@@ -236,7 +244,7 @@ module Catalyst
       end
 
       def set_form_for_fields(resource, form_obj, section)
-        section = evaluate_dynamic_fields(section, form_obj.object)
+        section = evaluate_dynamic_section(section, form_obj.object)
 
         content_tag(:div, class: "form-container__inner #{"nested_section" if section.parent_section.present?} #{section.html_attrs[:class]}",
                           **section.html_attrs.except(:class)) do

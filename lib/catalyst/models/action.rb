@@ -10,7 +10,7 @@ module Catalyst
         :display_type, :action_type, :redirection_url, :icon_name, :icon_style, :scopes, :view_type, :kanban_attr,
         :model_name, :redirect_to, :execution_mode, :eager_load_associations, :parent_path, :associated_model_name,
         :alerts, :allow_create_action, :filters, :alert_type, :confirmation_text, :group_name, :relationship_type,
-        :show_on_index, :steps, :title_icon
+        :show_on_index, :steps, :title_icon, :dynamic, :form_block
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
@@ -74,6 +74,20 @@ module Catalyst
 
       def export?
         name == "export"
+      end
+
+      def dynamic_form? = form_block.present?
+
+      # The rows and sections a new/edit form renders for a record. A dynamic form runs its block per record, and all
+      # its sections are dynamic; when a `dynamic:` proc returns false the block runs once without a record instead.
+      def form_entities(ct_model, record = nil, associated_record = nil)
+        return Array(ct_model.available_fields[name.to_sym]) unless dynamic_form?
+
+        if DynamicOption.enabled?(dynamic, record, associated_record)
+          DynamicForm.new(self, ct_model, dynamic_sections: true).evaluate(record, associated_record)
+        else
+          @static_form_entities ||= DynamicForm.new(self, ct_model, dynamic_sections: false).evaluate(nil, nil)
+        end
       end
 
       def progressive?

@@ -324,7 +324,7 @@ RSpec.describe Catalyst::Mcp::FormInput do
 
   describe "dynamic fields" do
     let(:dynamic_builder) do
-      lambda do |_record, _assoc_record|
+      proc do |_record, _assoc_record|
         form_field "data[title]", input_type: :string
         form_field "data[views]", input_type: :integer
         form_field "data[cover]", input_type: :single_file_upload
@@ -334,7 +334,7 @@ RSpec.describe Catalyst::Mcp::FormInput do
       end
     end
     let(:dynamic_section) do
-      Catalyst::Models::Section.new("Content", new_action, ct_model, nil, nil, nil, nil, dynamic_builder)
+      Catalyst::Models::Section.new("Content", new_action, ct_model, nil, nil, nil, nil, dynamic: true, &dynamic_builder)
     end
     let(:dynamic_form) { described_class.new(DemoForm, [dynamic_section], loose_attributes: {"data" => :object}) }
 

@@ -57,7 +57,7 @@ module Catalyst
         end
 
         new page_title: "Add API Token", page_description: "Enter all details to add API Token" do
-          section "Token Details", dynamic_fields: lambda { |api_token, assoc_record|
+          section "Token Details", dynamic: true do |api_token, assoc_record|
             api_token.user_id = assoc_record.is_a?(User) ? assoc_record.id : ::Current.user.id
 
             form_field :user_id, input_type: :hidden, default_value: api_token.user_id
@@ -65,7 +65,7 @@ module Catalyst
               helper_text: Catalyst::Admin::ApiToken::NAME_HELPER_TEXT
             form_field :token_type, input_type: :single_select, collection: [%w[PAT pat]]
             form_field :expires_at, input_type: :datetime
-          }
+          end
         end
 
         edit page_title: "Edit API Token", page_description: "Enter all details to edit API Token" do
