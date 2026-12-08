@@ -126,6 +126,34 @@ RSpec.describe RuboCop::Cop::Catalyst::SortOptions do
       end
     RUBY
   end
+
+  it "flags a sort on an if arm replaced by one after the if" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        index do
+          if flag
+            sort column: :name
+          end
+          sort column: :name
+                       ^^^^^ Catalyst/SortOptions: `sort` for column `name` is already declared — it silently replaces the earlier one.
+        end
+      end
+    RUBY
+  end
+
+  it "does not flag same-column sorts on opposite if arms" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        index do
+          if flag
+            sort column: :name
+          else
+            sort column: :name
+          end
+        end
+      end
+    RUBY
+  end
 end
 
 RSpec.describe "Catalyst::SortOptions missing column stays an error" do

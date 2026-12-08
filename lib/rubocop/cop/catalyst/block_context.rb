@@ -108,15 +108,17 @@ module RuboCop
           allowed = ::Catalyst::DslConstants::CONTEXT_PARENTS[method]
           parent_method = context_method(send_node)
 
-          if parent_method == :_top &&
-              ::Catalyst::DslConstants::TOP_NEEDS_PRIOR_ACTION.include?(method)
-            return if preceding_action_sibling?(send_node)
+          if ::Catalyst::DslConstants::TOP_NEEDS_PRIOR_ACTION.include?(method)
+            anchor = prior_action_anchor(send_node, parent_method)
+            if anchor
+              return if preceding_action_sibling?(anchor)
 
-            return add_offense(
-              send_node.loc.selector,
-              severity: :error,
-              message: format(MSG_TOP_NEEDS_ACTION, method: method)
-            )
+              return add_offense(
+                send_node.loc.selector,
+                severity: :error,
+                message: format(MSG_TOP_NEEDS_ACTION, method: method)
+              )
+            end
           end
 
           # The hazard is statements after the mutator attaching to the wrong
@@ -163,22 +165,47 @@ module RuboCop
           end
         end
 
-        # `custom_action`/`bulk_action` always repoint `@current_action`.
-        # `tab` only does when it registers a named action — a blank
-        # `action_name` looks up "show", which is a no-op inside `show` but a
-        # swap anywhere else.
+        # `custom_action`/`bulk_action` repoint `@current_action` only for
+        # their form display types — any other display type registers the
+        # action without touching the slot. `tab` only swaps when it registers
+        # a named action — a blank `action_name` looks up "show", which is a
+        # no-op inside `show` but a swap anywhere else. The remaining action
+        # blocks always swap, except nested in themselves (`index` inside
+        # `index` resolves to the same action).
         def mutator_swaps_action?(method, send_node, parent_method)
-          return true unless method == :tab
+          case method
+          when :custom_action, :bulk_action
+            form_display_type?(send_node)
+          when :tab
+            action_name = send_node.arguments[1]
+            return false unless action_name
+            return true unless literal_node?(action_name) && action_name.value.to_s.strip.empty?
 
-          action_name = send_node.arguments[1]
-          return false unless action_name
-          return true unless literal_node?(action_name) && action_name.value.to_s.strip.empty?
+            parent_method != :show
+          else
+            method != parent_method
+          end
+        end
 
-          parent_method != :show
+        # The nil-`@current_action` hazard exists under `catalyst do` top
+        # level — and inside a top-level `action_group`, which yields on the
+        # model without setting the slot. Any other enclosing action block
+        # leaves it set, so the check anchors at the outermost consecutive
+        # `action_group` send.
+        def prior_action_anchor(send_node, parent_method)
+          return send_node if parent_method == :_top
+          return nil unless parent_method == :action_group
+
+          anchor = parent_block(send_node)&.send_node
+          anchor = parent_block(anchor)&.send_node while anchor && context_method(anchor) == :action_group
+          anchor if anchor && context_method(anchor) == :_top
         end
 
         # `index`/`show`/etc. leave `@current_action` set when they finish, so
-        # a top-level action-declaring call works iff one already ran.
+        # a top-level action-declaring call works iff one already ran. A
+        # `custom_action`/`bulk_action` only leaves it set when its
+        # `display_type` repoints — `:modal`/`:button`/etc. register without
+        # touching the slot.
         def preceding_action_sibling?(send_node)
           body = enclosing_catalyst_block(send_node)&.body
           return false unless body
@@ -188,7 +215,10 @@ module RuboCop
             next false unless stmt.loc.expression.begin_pos < send_node.loc.expression.begin_pos
 
             statement_sends(stmt).any? do |send|
-              send.receiver.nil? && ::Catalyst::DslConstants::PRIOR_ACTION_METHODS.include?(send.method_name)
+              next false unless send.receiver.nil? &&
+                ::Catalyst::DslConstants::PRIOR_ACTION_METHODS.include?(send.method_name)
+
+              %i[custom_action bulk_action].include?(send.method_name) ? form_display_type?(send) : true
             end
           end
         end

@@ -27,8 +27,10 @@ module RuboCop
         MSG_STRING = "`actions %<option>s:` contains `%<name>s` — action names must be symbols; strings silently match nothing."
         MSG_UNKNOWN = "`actions %<option>s:` contains unknown action `%<name>s` — it is silently dropped."
         MSG_NEEDS_ACTIONS = "`%<name>s` looks up its `Action` at DSL time — `actions` must run first, or the lookup returns nil and `set_values` raises NoMethodError at boot."
+        MSG_ACTION_EXCLUDED = "`%<name>s` is filtered out by the preceding `actions` — `Action.find_by` returns nil and `set_values` raises NoMethodError at boot."
         MSG_NON_ARRAY = "`actions %<option>s:` takes an array of symbols — a single `%<kind>s` silently drops every action."
         MSG_MCP_UNKNOWN = "`mcp_actions %<option>s:` contains `%<name>s`, which matches no standard or declared action — it is silently dropped."
+        MSG_MCP_SHAPE = "`mcp_actions %<option>s:` is wrapped in `Array()` and each element is sent `to_sym` — a `%<kind>s` raises NoMethodError at boot."
         RESTRICT_ON_SEND = %i[actions mcp_actions].freeze
         AR_BASES = %w[ApplicationRecord ActiveRecord::Base].freeze
         MAX_DEPTH = 5
@@ -56,12 +58,21 @@ module RuboCop
           send_node = node.send_node
           return unless ::Catalyst::DslConstants::ACTION_LOOKUP_METHODS.include?(send_node.method_name)
           return unless dsl_call?(send_node)
-          return if actions_before?(node)
+
+          calls = preceding_actions_calls(send_node)
+          if calls.empty?
+            return add_offense(
+              send_node.loc.selector,
+              severity: :error,
+              message: format(MSG_NEEDS_ACTIONS, name: send_node.method_name)
+            )
+          end
+          return if calls.any? { |call| action_included?(call, send_node.method_name) }
 
           add_offense(
             send_node.loc.selector,
             severity: :error,
-            message: format(MSG_NEEDS_ACTIONS, name: send_node.method_name)
+            message: format(MSG_ACTION_EXCLUDED, name: send_node.method_name)
           )
         end
 
@@ -77,33 +88,57 @@ module RuboCop
 
         private
 
-        # Any `actions` send earlier in the file satisfies the lookup — within
-        # one catalyst block statements run in order, and a second `catalyst do`
-        # block shares the model's state.
-        def actions_before?(block)
-          pos = block.loc.expression.begin_pos
-          ast = processed_source.ast
-          return false unless ast
+        # `pending_models[entity] = block` stores ONE block per model — a
+        # second `catalyst do` on the same class replaces the first, so only
+        # `actions` sends inside the same block, before this call's position,
+        # satisfy the lookup.
+        def preceding_actions_calls(send_node)
+          block = enclosing_catalyst_block(send_node)
+          return [] unless block
 
-          candidates = (ast.block_type? ? [ast] : []) + ast.each_descendant(:block).to_a
-          candidates.any? do |candidate|
-            send_node = candidate.send_node
-            next false unless send_node.receiver.nil? && %i[catalyst cm_admin].include?(send_node.method_name)
-
-            candidate.each_descendant(:send).any? do |send|
-              send.method?(:actions) && send.receiver.nil? &&
-                send.loc.expression.begin_pos < pos
-            end
+          pos = send_node.loc.expression.begin_pos
+          block.each_descendant(:send).select do |send|
+            send.method?(:actions) && send.receiver.nil? && send.loc.expression.begin_pos < pos
           end
         end
 
+        # `acts &= only if only.present?; acts -= except if except.present?` —
+        # bare symbols wrap into a one-element list, strings and other
+        # literals intersect to nothing, and nil/false/`[]` skip filtering
+        # entirely. Non-literal values can't be proven, so they pass.
+        def action_included?(call, name)
+          only = option_pair(call, :only)&.value
+          if only
+            if only.array_type?
+              return false if only.children.any? && only.children.none? { |child| child.sym_type? && child.value == name }
+            elsif only.sym_type?
+              return false unless only.value == name
+            elsif literal_node?(only) && !only.nil_type? && !only.false_type?
+              return false
+            end
+          end
+
+          except = option_pair(call, :except)&.value
+          if except
+            if except.array_type?
+              return false if except.children.any? { |child| child.sym_type? && child.value == name }
+            elsif except.sym_type?
+              return false if except.value == name
+            end
+          end
+
+          true
+        end
+
         # `acts &= ([] << only).flatten` — a bare symbol wraps to a one-element
-        # array and works; strings/ints intersect to zero actions.
+        # array and works; strings/ints intersect to zero actions. nil/false
+        # fail `.present?` and filter nothing.
         def check_option_shape(node, option)
           pair = option_pair(node, option)
           return unless pair
           return if pair.value.array_type?
           return if pair.value.sym_type?
+          return if pair.value.nil_type? || pair.value.false_type?
           return unless literal_node?(pair.value)
 
           add_offense(
@@ -115,12 +150,24 @@ module RuboCop
 
         # `Array(only).map(&:to_sym)` intersects with standard actions plus
         # custom/bulk `name:`s declared in the same catalyst block — anything
-        # else silently drops out.
+        # else silently drops out. A non-array literal is wrapped by `Array()`:
+        # sym/str form a one-element list, `nil`/`{}` wrap to nothing (the
+        # `.presence` keeps the default), and anything else crashes on
+        # `to_sym` at boot.
         def check_mcp_names(node, option)
           pair = option_pair(node, option)
-          return unless pair&.value&.array_type?
+          return unless pair
 
-          pair.value.children.each do |element|
+          elements =
+            if pair.value.array_type?
+              pair.value.children
+            elsif pair.value.type?(:sym, :str)
+              [pair.value]
+            else
+              return check_mcp_shape(pair, option)
+            end
+
+          elements.each do |element|
             next unless element.type?(:sym, :str)
             next if mcp_action_names(node).include?(element.value.to_s)
 
@@ -130,6 +177,18 @@ module RuboCop
               message: format(MSG_MCP_UNKNOWN, option: option, name: element.source)
             )
           end
+        end
+
+        def check_mcp_shape(pair, option)
+          value = pair.value
+          return unless literal_node?(value)
+          return if value.nil_type? || (value.hash_type? && value.pairs.empty?)
+
+          add_offense(
+            value,
+            severity: :error,
+            message: format(MSG_MCP_SHAPE, option: option, kind: value.type)
+          )
         end
 
         def mcp_action_names(node)
@@ -167,10 +226,19 @@ module RuboCop
           end
         end
 
+        # `([] << only).flatten` — a bare `only: :history` symbol wraps to a
+        # one-element list and still requests the history action.
         def check_history(node)
           pair = option_pair(node, :only)
-          return unless pair&.value&.array_type?
-          return unless pair.value.children.any? { |child| child.sym_type? && child.value == :history }
+          return unless pair
+
+          value = pair.value
+          requested = if value.array_type?
+            value.children.any? { |child| child.sym_type? && child.value == :history }
+          else
+            value.sym_type? && value.value == :history
+          end
+          return unless requested
 
           path = processed_source.path
           return unless path&.include?("/concerns/catalyst/")

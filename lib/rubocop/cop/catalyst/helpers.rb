@@ -161,6 +161,14 @@ module RuboCop
           path
         end
 
+        # Calls on different arms of one conditional can't collide; a call
+        # outside the conditional (before or after it) can run alongside
+        # either arm, and same-arm calls always meet.
+        def branch_compatible?(path_a, path_b)
+          arms_b = path_b.to_h
+          path_a.none? { |node_id, arm| arms_b.key?(node_id) && arms_b[node_id] != arm }
+        end
+
         def enclosing_catalyst_block(node)
           node.each_ancestor(:any_block).find do |block|
             block.receiver.nil? && %i[catalyst cm_admin].include?(block.method_name)
@@ -253,7 +261,9 @@ module RuboCop
         # True when a statement that routes through `@current_action` can run
         # after `node` within the enclosing block body. Walks up through
         # `if`/`begin` wrappers — a mutator inside an `if` still leaks when the
-        # `if` has siblings.
+        # `if` has siblings. A block whose send IS `node` doesn't stop the
+        # walk: the mutator repoints `@current_action` on entry, so followers
+        # of the block statement misroute the same way.
         def routed_follower?(node)
           current = node
           while (parent = current.parent)
@@ -261,8 +271,8 @@ module RuboCop
               followers = parent.children.drop_while { |child| !child.equal?(current) }.drop(1)
               return true if followers.any? { |follower| routed_statement?(follower) }
             end
-            return false if parent.block_type? || parent.numblock_type? || parent.itblock_type? ||
-              parent.def_type? || parent.defs_type?
+            return false if parent.def_type? || parent.defs_type?
+            return false if parent.any_block_type? && !parent.send_node.equal?(current)
 
             current = parent
           end

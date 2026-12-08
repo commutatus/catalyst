@@ -379,7 +379,7 @@ RSpec.describe "Catalyst::BlockContext dead blocks" do
         index do
           section "s" do
             sort column: :name
-            ^^^^ Catalyst/BlockContext: `sort` can only be used inside the top level of `catalyst do`, `on_submit`, `index`, `show`, `new`, `edit`, `dashboard`, `tab`, `step`, `custom_action`, `bulk_action`, `form`, `importable` or `table`.
+            ^^^^ Catalyst/BlockContext: `sort` can only be used inside the top level of `catalyst do`, `on_submit`, `action_group`, `index`, `show`, `new`, `edit`, `dashboard`, `tab`, `step`, `custom_action`, `bulk_action`, `form`, `importable` or `table`.
           end
         end
       end
@@ -460,13 +460,31 @@ RSpec.describe "Catalyst::BlockContext nested form and warning contexts" do
     RUBY
   end
 
-  it "warns when a custom_action is nested inside dashboard" do
-    expect_offense(<<~RUBY)
+  it "does not warn on a non-form custom_action inside dashboard — it does not repoint @current_action" do
+    expect_no_offenses(<<~RUBY)
       catalyst do
         actions only: []
         dashboard :stats do
           custom_action name: :x, display_type: :modal, verb: :post
+          page_title "Stats"
+        end
+      end
+    RUBY
+  end
+
+  it "warns when a form-type custom_action with followers is nested inside dashboard" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        actions only: []
+        dashboard :stats do
+          custom_action name: :x, display_type: :form_modal, verb: :post do
           ^^^^^^^^^^^^^ Catalyst/BlockContext: `custom_action` leaves `@current_action` pointing at its own action — calls after it inside `dashboard` attach to `custom_action`, not `dashboard`.
+            form do
+            end
+            on_submit do
+              record
+            end
+          end
           page_title "Stats"
         end
       end
@@ -484,14 +502,34 @@ RSpec.describe "Catalyst::BlockContext nested form and warning contexts" do
     RUBY
   end
 
-  it "warns on an if-wrapped custom_action when the if has siblings" do
+  it "warns on an if-wrapped form-type custom_action when the if has siblings" do
     expect_offense(<<~RUBY)
       catalyst do
         actions only: []
         index do
           if flag
-            custom_action name: :x, display_type: :modal, verb: :post
+            custom_action name: :x, display_type: :form_modal, verb: :post do
             ^^^^^^^^^^^^^ Catalyst/BlockContext: `custom_action` leaves `@current_action` pointing at its own action — calls after it inside `index` attach to `custom_action`, not `index`.
+              form do
+              end
+              on_submit do
+                record
+              end
+            end
+          end
+          column :name
+        end
+      end
+    RUBY
+  end
+
+  it "does not warn on an if-wrapped non-form custom_action — the slot is untouched" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        actions only: []
+        index do
+          if flag
+            custom_action name: :x, display_type: :modal, verb: :post
           end
           column :name
         end
@@ -506,7 +544,7 @@ RSpec.describe "Catalyst::BlockContext nested form and warning contexts" do
         show do
           section "s" do
             tab :x, "act"
-            ^^^ Catalyst/BlockContext: `tab` can only be used inside the top level of `catalyst do`, `on_submit`, `index`, `show`, `new`, `edit`, `dashboard`, `tab`, `step`, `custom_action`, `bulk_action`, `form` or `importable`.
+            ^^^ Catalyst/BlockContext: `tab` can only be used inside the top level of `catalyst do`, `on_submit`, `action_group`, `index`, `show`, `new`, `edit`, `dashboard`, `tab`, `step`, `custom_action`, `bulk_action`, `form` or `importable`.
           end
         end
       end
@@ -548,6 +586,185 @@ RSpec.describe "Catalyst::BlockContext nested form and warning contexts" do
           tab "Details", ""
           ^^^ Catalyst/BlockContext: `tab` leaves `@current_action` pointing at its own action — calls after it inside `index` attach to `tab`, not `index`.
           column :name
+        end
+      end
+    RUBY
+  end
+end
+
+RSpec.describe "Catalyst::BlockContext top-level registration and nested actions" do
+  include CopHelper
+  include RuboCop::RSpec::ExpectOffense
+
+  subject(:cop) { RuboCop::Cop::Catalyst::BlockContext.new }
+
+  it "allows a top-level bulk_action — it never reads @current_action" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        bulk_action name: :approve, display_type: :modal, verb: :post do
+          records
+        end
+      end
+    RUBY
+  end
+
+  it "warns when a top-level form_modal bulk_action has routed followers" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        bulk_action name: :approve, display_type: :form_modal, verb: :post do
+        ^^^^^^^^^^^ Catalyst/BlockContext: `bulk_action` leaves `@current_action` pointing at its own action — calls after it at the top level of `catalyst do` attach to `bulk_action`, not the enclosing action.
+          form do
+          end
+          on_submit do
+            records
+          end
+        end
+        page_title "x"
+        ^^^^^^^^^^ Catalyst/BlockContext: `page_title` at the top level of `catalyst do` silently attaches to an unintended action or is ignored — declare it inside the action block it belongs to.
+      end
+    RUBY
+  end
+
+  it "warns when a bulk_action is nested inside action_group — the group is silently dropped" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        actions only: []
+        index do
+          action_group "g" do
+            bulk_action name: :x, display_type: :modal do
+            ^^^^^^^^^^^ Catalyst/BlockContext: `bulk_action` inside `action_group` silently attaches to an unintended action or is ignored — declare it inside the action block it belongs to.
+              records
+            end
+          end
+        end
+      end
+    RUBY
+  end
+
+  it "errors on a custom_action inside a top-level action_group with no preceding action" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        action_group "g" do
+          custom_action name: :x, display_type: :modal, verb: :post do
+          ^^^^^^^^^^^^^ Catalyst/BlockContext: `custom_action` reads the current action — no preceding action block leaves it nil, crashing at boot.
+            record
+          end
+        end
+      end
+    RUBY
+  end
+
+  it "accepts a custom_action inside action_group after an action block" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        index do
+        end
+        action_group "g" do
+          custom_action name: :x, display_type: :modal, verb: :post do
+            record
+          end
+        end
+      end
+    RUBY
+  end
+
+  it "accepts a custom_action inside action_group inside an action block" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        index do
+          action_group "g" do
+            custom_action name: :x, display_type: :modal, verb: :post do
+              record
+            end
+          end
+        end
+      end
+    RUBY
+  end
+
+  it "warns when an action block nested in another has routed followers" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        actions only: []
+        show do
+          index do
+          ^^^^^ Catalyst/BlockContext: `index` leaves `@current_action` pointing at its own action — calls after it inside `show` attach to `index`, not `show`.
+          end
+          section "s" do
+          end
+        end
+      end
+    RUBY
+  end
+
+  it "allows a terminal nested action block" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        actions only: []
+        show do
+          index do
+          end
+        end
+      end
+    RUBY
+  end
+
+  it "allows index nested inside index — the same action resolves and cannot misroute" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        actions only: []
+        index do
+          index do
+          end
+          column :name
+        end
+      end
+    RUBY
+  end
+
+  it "errors on an action block inside an entity block" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        actions only: []
+        index do
+          section "s" do
+            show do
+            ^^^^ Catalyst/BlockContext: `show` can only be used inside the top level of `catalyst do`.
+            end
+          end
+        end
+      end
+    RUBY
+  end
+
+  it "errors on form nested inside form — the double restore corrupts @current_action" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        index do
+          custom_action name: :x, display_type: :form_modal, verb: :post do
+            form do
+              form do
+              ^^^^ Catalyst/BlockContext: `form` can only be used inside `custom_action` or `bulk_action`.
+              end
+            end
+            on_submit do
+              record
+            end
+          end
+        end
+      end
+    RUBY
+  end
+
+  it "errors on actions inside an entity block" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        actions only: []
+        index do
+          section "s" do
+            actions only: %i[show]
+            ^^^^^^^ Catalyst/BlockContext: `actions` can only be used inside the top level of `catalyst do`, `on_submit`, `action_group`, `index`, `show`, `new`, `edit`, `dashboard`, `tab`, `step`, `custom_action`, `bulk_action`, `form` or `importable`.
+          end
         end
       end
     RUBY

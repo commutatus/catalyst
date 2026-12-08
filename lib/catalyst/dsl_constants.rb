@@ -312,7 +312,10 @@ module Catalyst
       },
       importable: {
         importer_type: {values: IMPORTER_TYPES, severity: :error, allow_nil: false},
-        route_type: {values: ROUTE_TYPES, severity: :error, allow_nil: true}
+        # The import form posts `".../import"` unless `route_type == :member`
+        # (form_helper) — a `"member"` String fails that comparison, so the
+        # member route is drawn but the form posts to the collection path.
+        route_type: {values: ROUTE_TYPES, severity: :error, allow_nil: true, strict_syms: %i[member]}
       },
       custom_action: {
         # Invalid values silently skip the layout case in Action#initialize.
@@ -331,20 +334,27 @@ module Catalyst
       bulk_action: %i[name display_type]
     }.freeze
 
-    # Options where a literal nil/false survives the missing-key check but
-    # crashes later — `nil.to_sym` in validation or `nil.to_s` at route draw.
+    # Options whose setter accepts a literal `nil` (send-loops have no nil
+    # guard, so `nil` overwrites the default) but whose consumer crashes on
+    # it — a validation (`(1..12).exclude?(nil)`, `nil.to_sym`) or an
+    # unconditional `value.call` the engine makes at render. Deliberately
+    # absent: options re-guarded after the loop (`chart`/`metric_card`/`sort`
+    # `||=`, `section`/`tab`/`importable` `||` defaults, `title_icon`
+    # `.compact`, `allow_create_action` safe-navigation, `filter`'s
+    # `default_value` `present?` gate) and keys the nil-guarded
+    # column/field/form_field send-loops skip entirely.
     NONNIL_OPTIONS = {
-      custom_action: %i[name display_type verb],
-      bulk_action: %i[name display_type],
-      # `importable`'s required kwargs accept explicit nil — `class_name`
-      # is stored and crashes at import time.
-      importable: %i[class_name],
-      # NestedField's send-loop has no nil guard — nil lands in validation
-      # (`(1..12).exclude?(nil)`) or as a `nil.call` at render.
+      custom_action: %i[name display_type verb display_if success_message error_message],
+      bulk_action: %i[name display_type display_if success_message error_message],
+      importable: %i[class_name importer_type page_configuration],
       nested_form_field: %i[
         grid_column_count default_view_type display_if is_creatable is_deletable
         is_positionable is_clonable show_serial_numbers
-      ]
+      ],
+      filter: %i[display_if],
+      alert: %i[display_if],
+      alert_box: %i[display_if],
+      table: %i[display_if]
     }.freeze
 
     # `execution_mode`/`alert_type` silently fall back to defaults on bad
@@ -361,8 +371,9 @@ module Catalyst
       importable].freeze
 
     # Blocks whose body evaluates with `self` still on the Catalyst::Model —
-    # model-level methods work inside all of them.
-    MODEL_EVAL_CONTEXTS = Set[:_top, :on_submit] + ACTION_BLOCK_METHODS
+    # model-level methods work inside all of them. `action_group` just
+    # `yield`s under `@current_group`, so its body is a model context too.
+    MODEL_EVAL_CONTEXTS = Set[:_top, :on_submit, :action_group] + ACTION_BLOCK_METHODS
 
     # Blocks that evaluate on an entity object (Section/Row/NestedField/
     # Table). A Model-only method inside one raises NoMethodError, not a
@@ -385,7 +396,14 @@ module Catalyst
       step: Set[:new, :edit],
       action_group: Set.new(MODEL_EVAL_CONTEXTS),
       custom_action: Set[:index, :show, :action_group, :tab, :new, :edit],
-      bulk_action: Set[:index, :show, :tab],
+      # `bulk_action` never reads `@current_action`/`@current_group` — a
+      # top-level call registers fine (it just lands outside the group).
+      bulk_action: Set[:_top, :index, :show, :tab],
+      # `actions`/`mcp_actions` are plain model methods — legal wherever the
+      # block still evaluates on the model; inside an entity block they are a
+      # NoMethodError, which the error path reports.
+      actions: Set.new(MODEL_EVAL_CONTEXTS),
+      mcp_actions: Set.new(MODEL_EVAL_CONTEXTS),
       # Inside `nested_form_field` the block still evaluates on the Section —
       # every Section method works there.
       row: Set[:index, :show, :new, :edit, :dashboard, :tab, :step, :custom_action, :bulk_action, :section,
@@ -433,14 +451,18 @@ module Catalyst
       description: Set.new(MODEL_EVAL_CONTEXTS)
     }.freeze
 
-    # These read `@current_action`, which action blocks leave set after they
-    # finish — so they are also legal directly under `catalyst do` *after* a
-    # preceding action block. With none preceding, `nil.name` crashes at boot.
-    TOP_NEEDS_PRIOR_ACTION = Set[:custom_action, :bulk_action, :action_group].freeze
+    # `custom_action` reads `@current_action` (`parent: @current_action.name`),
+    # which action blocks leave set after they finish — so it is legal under
+    # `catalyst do` or inside an `action_group` only *after* a preceding
+    # action block. With none preceding, `nil.name` crashes at boot.
+    TOP_NEEDS_PRIOR_ACTION = Set[:custom_action].freeze
 
-    # Methods that leave `@current_action` set — `custom_action`/`bulk_action`
-    # point it at themselves; `importable`/`form` restore the previous value
-    # so they don't qualify; `action_group` sets `@current_group` instead.
+    # Methods that leave `@current_action` set — `importable`/`form` restore
+    # the previous value so they don't qualify; `action_group` sets
+    # `@current_group` instead. `custom_action` counts because it crashes on a
+    # nil slot itself, so a surviving call proves the slot was set. A
+    # `bulk_action` only qualifies when its `display_type` repoints the slot
+    # (`:form_modal`) — the cop gates on FORM_DISPLAY_TYPES for that.
     PRIOR_ACTION_METHODS = %i[index show new edit destroy dashboard tab custom_action bulk_action].freeze
 
     # Block methods that establish a DSL eval context — BlockContext resolves a
@@ -452,10 +474,13 @@ module Catalyst
     ].freeze
 
     # Methods silently ignored (not crashing) when used outside their allowed
-    # contexts — the cop reports a warning instead of an error.
+    # contexts — the cop reports a warning instead of an error. `bulk_action`
+    # registers on the action list wherever it is called, so outside its
+    # documented parents only the *placement* is ignored (e.g. inside an
+    # `action_group` the group name never lands on it).
     CONTEXT_WARNINGS = Set[
       :column, :filter, :all_db_columns, :kanban_view, :page_title, :page_description, :title_icon,
-      :scope_list, :eager_load_associations
+      :scope_list, :eager_load_associations, :bulk_action
     ].freeze
 
     # Model-level methods that never read `@current_action` — a call following
@@ -478,11 +503,24 @@ module Catalyst
     # parents tolerated in that case. `importable` and `action_group` are
     # excluded: `importable` restores `@current_action` before returning and
     # `action_group` only yields, so neither can misroute a following call.
+    # `form` restores `@current_action` too, but a `form` nested in `form`
+    # restores to the *parent* action — the outer `form`'s own restore then
+    # leaves `nil` — so it stays a hard context error rather than a mutator.
+    # `index`/`show`/`new`/`edit`/`destroy`/`dashboard` always repoint the slot
+    # (the cop exempts same-method nesting — `index` inside `index` resolves
+    # back to the same action and can't misroute).
+    NESTED_ACTION_PARENTS = MODEL_EVAL_CONTEXTS - Set[:_top]
     CONTEXT_WARNING_PARENTS = {
       custom_action: Set[:dashboard, :step, :form, :importable, :custom_action, :bulk_action, :on_submit],
       bulk_action: Set[:dashboard, :new, :edit, :step, :form, :importable, :custom_action, :bulk_action,
-        :on_submit, :action_group],
-      tab: MODEL_EVAL_CONTEXTS - Set[:_top]
+        :on_submit],
+      tab: NESTED_ACTION_PARENTS,
+      index: NESTED_ACTION_PARENTS,
+      show: NESTED_ACTION_PARENTS,
+      new: NESTED_ACTION_PARENTS,
+      edit: NESTED_ACTION_PARENTS,
+      destroy: NESTED_ACTION_PARENTS,
+      dashboard: NESTED_ACTION_PARENTS
     }.freeze
 
     # Blocks that look up a pre-created action via `Action.find_by` and call

@@ -44,7 +44,19 @@ RSpec.describe RuboCop::Cop::Catalyst::ActionOptions do
     expect_offense(<<~RUBY)
       catalyst do
         custom_action name: nil, display_type: :modal, verb: :post
-                            ^^^ Catalyst/ActionOptions: `name:` is required for `custom_action` — nil crashes at boot.
+                            ^^^ Catalyst/ActionOptions: `name:` for `custom_action` can't be nil/false — the engine calls or validates it unconditionally.
+      end
+    RUBY
+  end
+
+  it "registers offenses for nil callable options the engine invokes unconditionally" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        custom_action name: :x, display_type: :modal, verb: :post, display_if: nil, success_message: nil
+                                                                                                     ^^^ Catalyst/ActionOptions: `success_message:` for `custom_action` can't be nil/false — the engine calls or validates it unconditionally.
+                                                                               ^^^ Catalyst/ActionOptions: `display_if:` for `custom_action` can't be nil/false — the engine calls or validates it unconditionally.
+        bulk_action name: :x, display_type: :modal, error_message: nil
+                                                                   ^^^ Catalyst/ActionOptions: `error_message:` for `bulk_action` can't be nil/false — the engine calls or validates it unconditionally.
       end
     RUBY
   end

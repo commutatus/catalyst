@@ -19,13 +19,24 @@ RSpec.describe RuboCop::Cop::Catalyst::DuplicateDeclaration do
     RUBY
   end
 
-  it "treats string and symbol names as the same declaration" do
-    expect_offense(<<~RUBY)
+  it "does not flag a symbol followed by a string positional — `Symbol == String` never dedups" do
+    expect_no_offenses(<<~RUBY)
       catalyst do
         index do
           column :status
           column "status"
-                 ^^^^^^^^ Catalyst/DuplicateDeclaration: `column` `status` is already declared for `index` — the later declaration is silently dropped.
+        end
+      end
+    RUBY
+  end
+
+  it "flags a string positional followed by a symbol — the stored name is compared with `.to_sym`" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        index do
+          column "status"
+          column :status
+                 ^^^^^^^ Catalyst/DuplicateDeclaration: `column` `status` is already declared for `index` — the later declaration is silently dropped.
         end
       end
     RUBY
@@ -251,13 +262,36 @@ RSpec.describe RuboCop::Cop::Catalyst::DuplicateDeclaration do
     RUBY
   end
 
-  it "dedups index columns by field_name option" do
-    expect_offense(<<~RUBY)
+  it "does not dedup on the new call's field_name option — runtime compares it to the positional arg" do
+    expect_no_offenses(<<~RUBY)
       catalyst do
         index do
           column :a, field_name: :shared
           column :b, field_name: :shared
-                                 ^^^^^^^ Catalyst/DuplicateDeclaration: `column` `shared` is already declared for `index` — the later declaration is silently dropped.
+        end
+      end
+    RUBY
+  end
+
+  it "dedups when a stored field_name option matches the new call's positional" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        index do
+          column :a, field_name: :shared
+          column :shared
+                 ^^^^^^^ Catalyst/DuplicateDeclaration: `column` `shared` is already declared for `index` — the later declaration is silently dropped.
+        end
+      end
+    RUBY
+  end
+
+  it "drops a repeat of the positional name even when the new call remaps field_name" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        index do
+          column :a
+          column :a, field_name: :b
+                 ^^ Catalyst/DuplicateDeclaration: `column` `a` is already declared for `index` — the later declaration is silently dropped.
         end
       end
     RUBY
@@ -307,6 +341,20 @@ RSpec.describe RuboCop::Cop::Catalyst::DuplicateDeclaration do
           else
             column :status
           end
+        end
+      end
+    RUBY
+  end
+
+  it "flags a column inside an if-arm colliding with a column after the if" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        index do
+          if flag
+            column :status
+          end
+          column :status
+                 ^^^^^^^ Catalyst/DuplicateDeclaration: `column` `status` is already declared for `index` — the later declaration is silently dropped.
         end
       end
     RUBY

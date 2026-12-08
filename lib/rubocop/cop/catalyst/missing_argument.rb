@@ -89,8 +89,9 @@ module RuboCop
 
         # `chart :x, "y"` — the runtime iterates the options value and a
         # literal non-hash/array crashes. Variables are skipped (can't prove).
-        # `all_db_columns`/`alert_box` use `options.include?(...)` — an Array
-        # or String answers `false` and is silently ignored instead of raising.
+        # `all_db_columns` calls `options.include?(:exclude)` — only an Array
+        # answers `false` and is silently ignored (String raises TypeError);
+        # `alert_box` iterates `options.each`, which raises on both.
         def check_arg_shape(node)
           shape = ::Catalyst::DslConstants::ARG_SHAPES[node.method_name]
           return unless shape
@@ -100,7 +101,7 @@ module RuboCop
           return unless literal_node?(arg)
           return if (expected == :hash) ? arg.hash_type? : arg.array_type?
 
-          silent = %i[all_db_columns alert_box].include?(node.method_name) && arg.type?(:array, :str)
+          silent = node.method?(:all_db_columns) && arg.array_type?
           add_offense(
             arg,
             severity: silent ? :warning : :error,

@@ -55,6 +55,8 @@ module RuboCop
             end
 
             if known_key?(node.method_name, key)
+              next if check_nil_literal(node, pair, key)
+
               check_value_enum(node, pair, key)
               check_callable(node, pair, key)
               check_callable_or_literal(node, pair, key)
@@ -87,6 +89,24 @@ module RuboCop
           ::Catalyst::DslConstants::OPTION_KEYS[method].include?(key)
         end
 
+        # A literal `nil` overwrites the option's default (the send-loops have
+        # no nil guard) and the engine crashes calling or validating it.
+        # `custom_action`/`bulk_action` are exempt — ActionOptions' required-
+        # value check owns those methods.
+        def check_nil_literal(node, pair, key)
+          method = node.method_name
+          return false if %i[custom_action bulk_action].include?(method)
+          return false unless ::Catalyst::DslConstants::NONNIL_OPTIONS.fetch(method, []).include?(key)
+          return false unless pair.value.nil_type?
+
+          add_offense(
+            pair.value,
+            severity: :error,
+            message: "`#{key}:` for `#{method}` can't be `nil` — the engine calls or validates it unconditionally."
+          )
+          true
+        end
+
         # Keys the runtime removed entirely — they raise a dedicated error
         # pointing at the replacement.
         def removed_option(method, key)
@@ -96,7 +116,9 @@ module RuboCop
         # Literal values the runtime whitelists — severity follows what the
         # engine does with a bad value (:error raises, :warning misrenders).
         # Whether nil is legal is per-key: runtime either treats it as unset
-        # or crashes (importer_type calls nil.to_sym).
+        # or crashes (importer_type calls nil.to_sym). `strict_syms` lists
+        # values compared with `==` against a Symbol somewhere — a matching
+        # String silently takes the other branch.
         def check_value_enum(node, pair, key)
           enum = ::Catalyst::DslConstants::VALUE_ENUMS.dig(node.method_name, key)
           return unless enum
@@ -104,7 +126,16 @@ module RuboCop
           literal = enum_literal(pair.value)
           return if literal.equal?(UNPROVABLE)
           return if literal.nil? && enum[:allow_nil]
-          return if enum[:values].map(&:to_s).include?(literal)
+          if enum[:values].map(&:to_s).include?(literal)
+            if pair.value.str_type? && enum[:strict_syms]&.include?(pair.value.value.to_sym)
+              add_offense(
+                pair.value,
+                severity: :warning,
+                message: "`#{key}:` for `#{node.method_name}` is compared `== :#{literal}` — the String never matches and silently takes the other branch."
+              )
+            end
+            return
+          end
 
           allowed = enum[:values].map(&:inspect).join(", ")
           consequence = (enum[:severity] == :error) ? "raises at boot" : "silently falls back to a default"

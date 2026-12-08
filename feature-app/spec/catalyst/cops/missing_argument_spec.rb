@@ -161,6 +161,43 @@ RSpec.describe "Catalyst::MissingArgument iterator scoping" do
     RUBY
   end
 
+  it "errors on a String or Array to section-level alert_box — `options.each` raises" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        index do
+          section "s" do
+            alert_box "not a hash"
+                      ^^^^^^^^^^^^ Catalyst/MissingArgument: `alert_box` expects a hash here — `"not a hash"` raises NoMethodError at boot.
+            alert_box [1]
+                      ^^^ Catalyst/MissingArgument: `alert_box` expects a hash here — `[1]` raises NoMethodError at boot.
+          end
+        end
+      end
+    RUBY
+  end
+
+  it "errors on a String to all_db_columns — `include?` raises TypeError" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        index do
+          all_db_columns "not a hash"
+                         ^^^^^^^^^^^^ Catalyst/MissingArgument: `all_db_columns` expects a hash here — `"not a hash"` raises NoMethodError at boot.
+        end
+      end
+    RUBY
+  end
+
+  it "warns on an Array to all_db_columns — `include?` answers false and it is ignored" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        index do
+          all_db_columns [1]
+                         ^^^ Catalyst/MissingArgument: `all_db_columns` expects a hash here — `[1]` is silently ignored.
+        end
+      end
+    RUBY
+  end
+
   it "errors on custom_action missing verb and display_type" do
     expect_offense(<<~RUBY)
       catalyst do

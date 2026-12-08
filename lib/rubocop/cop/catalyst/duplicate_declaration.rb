@@ -31,7 +31,7 @@ module RuboCop
 
           check_index_columns(node) if %i[catalyst cm_admin].include?(node.method_name)
 
-          seen = {}
+          seen = []
           node.each_descendant(:send) do |send_node|
             next unless TRACKED_METHODS.include?(send_node.method_name)
             next unless dsl_call?(send_node)
@@ -45,9 +45,11 @@ module RuboCop
             identifier = declaration_identifier(send_node)
             next if identifier == :skip
 
-            key = [send_node.method_name, name_node.value.to_s, identifier, branch_path(send_node, node)]
-            add_offense(name_node, message: format(MSG, method: send_node.method_name, name: name_node.value)) if seen[key]
-            seen[key] = true
+            key = [send_node.method_name, name_node.value.to_s, identifier]
+            path = branch_path(send_node, node)
+            add_offense(name_node, message: format(MSG, method: send_node.method_name, name: name_node.value)) if
+              seen.any? { |prior_key, prior_path| prior_key == key && branch_compatible?(prior_path, path) }
+            seen << [key, path]
           end
         end
 
@@ -61,42 +63,60 @@ module RuboCop
 
         private
 
-        # The runtime dedups index columns by `field_name` (option, falling
-        # back to the positional name) across every `index` block — they all
-        # append to `@available_fields[:index]`. A repeat is dropped only when
-        # the new column isn't an association or shares `association_name` with
-        # an earlier same-name column — distinct associations on one field_name
-        # coexist (`dsl_method.rb`). Conditional arms stay distinct.
+        # The runtime dedups index columns by `x.field_name.to_sym ==
+        # field_name` across every `index` block — they all append to
+        # `@available_fields[:index]`. `field_name` is the *new call's
+        # positional arg*, compared raw against each prior column's resolved
+        # name (`field_name:` option when present, else its positional) — a
+        # String positional can never equal a Symbol, so `column "status"`
+        # is never dropped. A repeat drops only when the new column isn't an
+        # association or shares `association_name` with an earlier same-name
+        # column — distinct associations on one field_name coexist
+        # (`dsl_method.rb`). Conditional arms stay distinct, but a call
+        # outside the conditional collides with either arm.
         def check_index_columns(catalyst_block)
-          seen = Hash.new { |hash, key| hash[key] = [] }
+          seen = []
           catalyst_block.each_descendant(:send) do |send_node|
             next unless send_node.method?(:column) && dsl_call?(send_node)
             next unless context_method(send_node) == :index
 
-            # A non-literal `field_name:` is the runtime dedup key — falling
-            # back to the positional name would flag pairs that don't collide.
-            field_name_pair = option_pair(send_node, :field_name)
-            next if field_name_pair && !literal_node?(field_name_pair.value)
-
-            name = literal_option(send_node, :field_name) ||
-              (send_node.first_argument.value if send_node.first_argument&.type?(:sym, :str))
-            next unless name
+            new_arg = send_node.first_argument
+            next unless new_arg&.type?(:sym, :str)
 
             identifier = declaration_identifier(send_node)
             next if identifier == :skip
 
+            stored_name = resolved_stored_name(send_node, new_arg)
             field_type = option_pair(send_node, :field_type)&.value
             association = field_type&.type?(:sym, :str) && field_type.value.to_s == "association"
-            key = [name.to_s, branch_path(send_node, catalyst_block)]
-            # Runtime compares `association_name.to_s`, so nil/"" must match.
-            dropped = seen[key].any? { |prior| !association || prior == identifier.to_s }
+            branch = branch_path(send_node, catalyst_block)
+
+            dropped = new_arg.sym_type? && seen.any? do |(name, prior_branch), identifiers|
+              name == new_arg.value &&
+                branch_compatible?(branch, prior_branch) &&
+                # Runtime compares `association_name.to_s`, so nil/"" match.
+                identifiers.any? { |prior| !association || prior == identifier.to_s }
+            end
             if dropped
-              highlight = option_pair(send_node, :field_name)&.value || send_node.first_argument
-              add_offense(highlight, severity: :warning, message: format(MSG_INDEX_COLUMN, name: name))
-            else
-              seen[key] << identifier.to_s
+              add_offense(new_arg, severity: :warning, message: format(MSG_INDEX_COLUMN, name: new_arg.value))
+            elsif stored_name
+              seen << [[stored_name, branch], [identifier.to_s]]
             end
           end
+        end
+
+        # The name a column is stored under — `field_name:` wins when literal
+        # (a nil literal is skipped by `Column`'s send-loop), else the
+        # positional, both normalized like `x.field_name.to_sym`. A
+        # non-literal `field_name:` leaves the stored name unprovable: the
+        # call still matches prior columns by its positional, it just isn't
+        # stored.
+        def resolved_stored_name(send_node, new_arg)
+          field_name_pair = option_pair(send_node, :field_name)
+          return new_arg.value.to_sym if field_name_pair.nil? || field_name_pair.value.nil_type?
+          return nil unless field_name_pair.value.type?(:sym, :str)
+
+          field_name_pair.value.value.to_sym
         end
 
         # Association fields resolve to `"#{association_name}_#{field_name}"`,

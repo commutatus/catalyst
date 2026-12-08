@@ -100,7 +100,7 @@ module RuboCop
             next false if !other.receiver.nil? || !other.method?(:sort)
             next false if inside_code_context?(other)
             next false unless other.source_range.begin_pos < node.source_range.begin_pos
-            next false unless branch_path(other, context) == branch_path(node, context)
+            next false unless branch_compatible?(branch_path(other, context), branch_path(node, context))
 
             other_name = option_pair(other, :column)&.value
             other_name&.type?(:sym, :str) && other_name.value.to_s == name.value.to_s

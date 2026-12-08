@@ -53,14 +53,17 @@ module RuboCop
           return unless %i[catalyst cm_admin].include?(node.method_name)
           return unless node.receiver.nil?
 
-          index_columns(node).each_with_object(Hash.new(0)) do |send_node, counts|
+          # A call outside the `if` collides with flagged columns on either
+          # arm of it — only different arms of one conditional are disjoint.
+          index_columns(node).each_with_object(Hash.new { |hash, key| hash[key] = [] }) do |send_node, prior|
             branch = branch_path(send_node, node)
             LIMITED_OPTIONS.each do |option|
               next unless truthy_literal_option?(send_node, option)
 
-              counts[[option, branch]] += 1
+              prior[option] << branch
+              colliding = prior[option].count { |prior_branch| branch_compatible?(branch, prior_branch) }
               limit = OPTION_LIMITS.fetch(option, 1)
-              next if counts[[option, branch]] <= limit
+              next if colliding <= limit
 
               message = format(MSG_UNIQUE, option: option)
               message = MSG_FOOTER_LIMIT if option == :card_footer

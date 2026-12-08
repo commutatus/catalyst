@@ -150,6 +150,117 @@ RSpec.describe RuboCop::Cop::Catalyst::ActionList do
       end
     RUBY
   end
+
+  it "errors when only: excludes the looked-up action" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        actions only: %i[show]
+        index do
+        ^^^^^ Catalyst/ActionList: `index` is filtered out by the preceding `actions` — `Action.find_by` returns nil and `set_values` raises NoMethodError at boot.
+        end
+      end
+    RUBY
+  end
+
+  it "errors when except: drops the looked-up action" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        actions except: %i[index]
+        index do
+        ^^^^^ Catalyst/ActionList: `index` is filtered out by the preceding `actions` — `Action.find_by` returns nil and `set_values` raises NoMethodError at boot.
+        end
+      end
+    RUBY
+  end
+
+  it "errors when a bare only: symbol excludes the looked-up action" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        actions only: :show
+        index do
+        ^^^^^ Catalyst/ActionList: `index` is filtered out by the preceding `actions` — `Action.find_by` returns nil and `set_values` raises NoMethodError at boot.
+        end
+      end
+    RUBY
+  end
+
+  it "does not flag when any preceding actions call includes the action" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        actions only: %i[show]
+        actions only: %i[index]
+        index do
+        end
+      end
+    RUBY
+  end
+
+  it "does not flag a lookup when only: is empty — `.present?` skips filtering" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        actions only: []
+        index do
+        end
+      end
+    RUBY
+  end
+
+  it "errors when actions ran only in a different catalyst block" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        actions only: %i[index]
+      end
+      catalyst do
+        index do
+        ^^^^^ Catalyst/ActionList: `index` looks up its `Action` at DSL time — `actions` must run first, or the lookup returns nil and `set_values` raises NoMethodError at boot.
+        end
+      end
+    RUBY
+  end
+
+  it "ignores nil/false only: values — `.present?` filters nothing" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        actions only: nil
+        actions only: false
+      end
+    RUBY
+  end
+
+  it "flags a bare :history symbol without has_paper_trail" do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, "thing.rb"), "class Thing < ApplicationRecord\nend")
+      offenses = inspect_source("catalyst do\n  actions only: :history\nend",
+        File.join(dir, "concerns/catalyst/thing.rb"))
+      expect(offenses).not_to be_empty
+    end
+  end
+
+  it "errors on a non-array mcp_actions literal that crashes on to_sym" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        mcp_actions only: 5
+                          ^ Catalyst/ActionList: `mcp_actions only:` is wrapped in `Array()` and each element is sent `to_sym` — a `int` raises NoMethodError at boot.
+      end
+    RUBY
+  end
+
+  it "warns on a bare mcp_actions symbol matching no action" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        mcp_actions only: :bogus
+                          ^^^^^^ Catalyst/ActionList: `mcp_actions only:` contains `:bogus`, which matches no standard or declared action — it is silently dropped.
+      end
+    RUBY
+  end
+
+  it "accepts a bare mcp_actions symbol matching a standard action" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        mcp_actions only: :list
+      end
+    RUBY
+  end
 end
 
 RSpec.describe "Catalyst::ActionList bare symbol and lookup ordering" do

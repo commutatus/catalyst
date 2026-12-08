@@ -172,4 +172,34 @@ RSpec.describe "Catalyst::ColumnConstraints branch awareness" do
       end
     RUBY
   end
+
+  it "flags a lockable column on an if arm colliding with one after the if" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        actions only: []
+        index do
+          if flag
+            column :a, lockable: true
+          end
+          column :b, lockable: true
+                               ^^^^ Catalyst/ColumnConstraints: Only one column can be `lockable` in a table.
+        end
+      end
+    RUBY
+  end
+
+  it "flags a lockable column before the if colliding with one on an arm" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        actions only: []
+        index do
+          column :a, lockable: true
+          if flag
+            column :b, lockable: true
+                                 ^^^^ Catalyst/ColumnConstraints: Only one column can be `lockable` in a table.
+          end
+        end
+      end
+    RUBY
+  end
 end

@@ -148,7 +148,7 @@ RSpec.describe "Catalyst::OptionKeys value enums" do
         importable class_name: "X", importer_type: :bogus
                                                    ^^^^^^ Catalyst/OptionKeys: `importer_type:` for `importable` must be one of :default_importer, :custom_importer — raises at boot.
         importable class_name: "X", importer_type: nil
-                                                   ^^^ Catalyst/OptionKeys: `importer_type:` for `importable` must be one of :default_importer, :custom_importer — raises at boot.
+                                                   ^^^ Catalyst/OptionKeys: `importer_type:` for `importable` can't be `nil` — the engine calls or validates it unconditionally.
       end
     RUBY
   end
@@ -201,6 +201,95 @@ RSpec.describe "Catalyst::OptionKeys value enums" do
       catalyst do
         index do
           column :title, display_if: proc { true }
+        end
+      end
+    RUBY
+  end
+
+  it "warns on a string member route_type — the form-post comparison is `== :member`" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        importable class_name: "X", route_type: "member"
+                                                ^^^^^^^^ Catalyst/OptionKeys: `route_type:` for `importable` is compared `== :member` — the String never matches and silently takes the other branch.
+      end
+    RUBY
+  end
+
+  it "accepts a string collection route_type — both consumers take the same path" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        importable class_name: "X", route_type: "collection"
+        importable class_name: "X", route_type: :member
+      end
+    RUBY
+  end
+end
+
+RSpec.describe "Catalyst::OptionKeys nil literal options" do
+  include CopHelper
+  include RuboCop::RSpec::ExpectOffense
+
+  subject(:cop) { RuboCop::Cop::Catalyst::OptionKeys.new }
+
+  it "errors on nil for send-loop options the engine calls unconditionally" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        actions only: []
+        index do
+          filter :status, :single_select, display_if: nil
+                                                      ^^^ Catalyst/OptionKeys: `display_if:` for `filter` can't be `nil` — the engine calls or validates it unconditionally.
+        end
+        new do
+          section "s" do
+            nested_form_field :items, grid_column_count: nil do
+                                                         ^^^ Catalyst/OptionKeys: `grid_column_count:` for `nested_form_field` can't be `nil` — the engine calls or validates it unconditionally.
+              form_field :name
+            end
+            nested_form_field :tags, is_creatable: nil do
+                                                   ^^^ Catalyst/OptionKeys: `is_creatable:` for `nested_form_field` can't be `nil` — the engine calls or validates it unconditionally.
+              form_field :name
+            end
+            table :x, display_if: nil do
+                                  ^^^ Catalyst/OptionKeys: `display_if:` for `table` can't be `nil` — the engine calls or validates it unconditionally.
+            end
+            row do
+              alert display_if: nil
+                                ^^^ Catalyst/OptionKeys: `display_if:` for `alert` can't be `nil` — the engine calls or validates it unconditionally.
+            end
+            alert_box display_if: nil
+                                  ^^^ Catalyst/OptionKeys: `display_if:` for `alert_box` can't be `nil` — the engine calls or validates it unconditionally.
+          end
+        end
+      end
+    RUBY
+  end
+
+  it "errors on nil importable kwargs that crash at boot" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        importable class_name: "X", page_configuration: nil
+                                                        ^^^ Catalyst/OptionKeys: `page_configuration:` for `importable` can't be `nil` — the engine calls or validates it unconditionally.
+      end
+    RUBY
+  end
+
+  it "accepts nil where the runtime re-guards the default" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        actions only: []
+        index do
+          column :title, display_if: nil
+          filter :status, :date, default_value: nil
+        end
+        new allow_create_action: nil do
+          section "s", display_if: nil do
+            form_field :name, display_if: nil
+            chart :trend, display_if: nil
+          end
+        end
+        sort column: :name, display_if: nil
+        dashboard :stats do
+          title_icon icon_name: "i", display_if: nil
         end
       end
     RUBY

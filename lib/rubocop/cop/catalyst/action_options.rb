@@ -71,16 +71,16 @@ module RuboCop
           )
         end
 
-        # A literal nil/false on a required key survives the missing-key check
-        # but crashes later — `nil.to_sym` in validation or `nil.to_s` at
-        # route draw. `effective_option_pair` skips pairs a `**opts` splat can
-        # still override.
+        # A literal nil/false overwrites the option's default and crashes the
+        # consumer — `nil.to_sym` in validation at boot, or an unconditional
+        # `value.call` at request time. `effective_option_pair` skips pairs a
+        # `**opts` splat can still override.
         def check_required_values(node)
           ::Catalyst::DslConstants::NONNIL_OPTIONS[node.method_name].each do |key|
             pair = effective_option_pair(node, key)
             next unless pair && nil_or_false?(pair.value)
 
-            add_offense(pair.value, severity: :error, message: "`#{key}:` is required for `#{node.method_name}` — nil crashes at boot.")
+            add_offense(pair.value, severity: :error, message: "`#{key}:` for `#{node.method_name}` can't be nil/false — the engine calls or validates it unconditionally.")
           end
         end
 
