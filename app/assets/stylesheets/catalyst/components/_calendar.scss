@@ -156,7 +156,7 @@ $calendar-lane-step: 22px;
       }
     }
 
-    // The same blue as the toolbar's primary buttons, such as Save View: a faint wash over the day and a glowing date.
+    // The same blue as the toolbar's primary buttons, such as Save View: a faint wash over the day and a ringed date.
     &--today {
       @extend .theme-primary;
 
@@ -165,9 +165,8 @@ $calendar-lane-step: 22px;
       .ct-calendar__date {
         background: var(--theme-fg);
         border-radius: 50%;
-        box-shadow:
-          0 0 0 3px color-mix(in oklch, var(--theme-fg) 20%, transparent),
-          0 0 14px color-mix(in oklch, var(--theme-fg) 45%, transparent);
+        box-shadow: 0 0 0 2px
+          color-mix(in oklch, var(--theme-fg) 15%, transparent);
         color: $white;
       }
     }
