@@ -10,7 +10,7 @@
           - url = ct_path(custom_action.name, current_model)
 
           .div data-section="ct-bulk-action"
-            = form_for(current_model.ar_model.new, url: url, method: :post, html: { id: modal_form_id, class: 'bulk-action-form', data: { controller: 'fields' } }) do |f|
+            = form_for(current_model.ar_model.new, url: url, method: :post, html: { id: modal_form_id, class: 'bulk-action-form', data: { controller: form_controller_names('fields') } }) do |f|
               = split_form_into_section(current_model.ar_model.new, f, current_model.available_fields[custom_action.name.to_sym], is_modal_form: true).html_safe
         - elsif custom_action.display_type == :modal
           - current_model = @associated_model || @model
@@ -30,7 +30,7 @@
           - else
             - url = ct_path(custom_action.name, ar_object, ar_object.id)
 
-          = form_for(ar_object, url: url, method: custom_action.verb, html: { id: modal_form_id, data: { controller: 'fields' } }) do |f|
+          = form_for(ar_object, url: url, method: custom_action.verb, html: { id: modal_form_id, data: { controller: form_controller_names('fields') } }) do |f|
             = split_form_into_section(ar_object, f, current_model.available_fields[custom_action.name.to_sym], is_modal_form: true).html_safe
         - else
           = custom_action.modal_configuration[:description] if custom_action.modal_configuration[:description]

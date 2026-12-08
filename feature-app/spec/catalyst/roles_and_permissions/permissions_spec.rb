@@ -495,6 +495,7 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
 
         user_toggle = find("#toggle-User", visible: false)
         user_toggle.set(true)
+        find("input[name='role_permission[User][index][is_checked]']", visible: false).set(true)
 
         click_link "Discard"
 

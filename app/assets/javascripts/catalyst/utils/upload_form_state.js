@@ -1,3 +1,5 @@
+import { markAllFormsSaved } from "catalyst/controllers/unsaved_changes_controller";
+
 // Tracks in-flight direct uploads per form so the rest of the UI can react:
 // - Submit/CTA buttons are disabled while any file is still uploading, so a
 //   form can't be submitted before all signed_ids are staged.
@@ -126,7 +128,7 @@ const bindGuardsOnce = () => {
     (event) => {
       if (!hasAnyPendingUploads()) return;
       if (confirm(UPLOAD_LEAVE_CONFIRMATION)) {
-        window.hasUnsavedChanges = false;
+        markAllFormsSaved();
         return;
       }
       event.preventDefault();

@@ -1,5 +1,5 @@
 .form-page.permission-form
-  = form_for Catalyst::Permission.new, url: catalyst.ct_create_role_permission_ct_role_path(@ar_object), method: :post, html: { data: { controller: 'form-validation' } } do |f|
+  = form_for Catalyst::Permission.new, url: catalyst.ct_create_role_permission_ct_role_path(@ar_object), method: :post, html: { data: { controller: 'form-validation unsaved-changes' } } do |f|
     - ct_models = Catalyst.config.catalyst_models.sort_by{|k, v| k.display_name}
     .permission-search-wrapper
       .input-group

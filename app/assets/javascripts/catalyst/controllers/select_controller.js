@@ -37,7 +37,6 @@ document.addEventListener("change.bs.combobox", (event) => {
   }
   syncSelectAllState(event.target);
   syncCombobox(event.target);
-  if (event.target.closest("form")) window.hasUnsavedChanges = true;
   event.target.dispatchEvent(new Event("change", { bubbles: true }));
 });
 
@@ -61,7 +60,6 @@ window.addEventListener(
         .querySelector(":scope > .combobox-toggle");
       selectComboboxValues(toggle, []);
       syncSelectAllState(toggle);
-      if (toggle.closest("form")) window.hasUnsavedChanges = true;
       toggle.dispatchEvent(new Event("change", { bubbles: true }));
       return;
     }
