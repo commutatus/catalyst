@@ -72,6 +72,22 @@ module CatalystHelpers
     box.find(".menu.show[data-bs-placement]")
   end
 
+  # A dialog is [open] while its show transition is still running. Menus
+  # positioned during it end up offset, and a click can land on the backdrop,
+  # which closes the dialog. Wait until the dialog has finished animating.
+  def wait_for_open_dialog(wait: 5)
+    find("dialog[open]", wait:)
+    page.document.synchronize(wait) do
+      settled = page.evaluate_script(<<~JS)
+        (() => {
+          const dialog = document.querySelector("dialog[open]");
+          return !!dialog && dialog.getAnimations({ subtree: true }).length === 0;
+        })()
+      JS
+      raise Capybara::ExpectationNotMet, "dialog is still animating" unless settled
+    end
+  end
+
   def combobox_for(selector)
     toggle = all(selector, visible: :all).first
     raise Capybara::ElementNotFound, "no combobox for #{selector}" if toggle.nil?
