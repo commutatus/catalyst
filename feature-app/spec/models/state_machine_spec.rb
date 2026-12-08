@@ -322,6 +322,56 @@ RSpec.describe Catalyst::StateMachine do
       expect(model.moves).to eq([%i[draft submitted]])
     end
 
+    context "with is_required form fields on the transition" do
+      let(:model) do
+        Class.new(ExpenseClaim) do
+          def self.name = "ExpenseClaim"
+
+          cattr_accessor :calls, default: []
+
+          state_machine :status, initial: :draft do
+            transition :submitted, from: :draft do
+              form_field :submitted_at, input_type: :date, is_required: true
+              form_field :revision_comment, input_type: :text
+            end
+            transition :rejected, from: :submitted
+            before_transition { |from, to| calls << [from, to] }
+          end
+        end
+      end
+      let(:record) { model.find(claim.id) }
+
+      it "refuses the move when a required field is blank, before any callback" do
+        expect { record.transition_to!(:submitted) }.to raise_error(ActiveRecord::RecordInvalid, /Submitted at can't be blank/)
+        expect(record.reload).to be_draft
+        expect(model.calls).to be_empty
+      end
+
+      it "makes the move when the required field is given" do
+        record.transition_to!(:submitted, submitted_at: "2026-12-08")
+
+        expect(record.reload).to have_attributes(status: "submitted", submitted_at: Time.zone.parse("2026-12-08"))
+      end
+
+      it "applies to plain updates too" do
+        expect(record.update(status: "submitted")).to be(false)
+        expect(record.errors.full_messages).to eq(["Submitted at can't be blank"])
+      end
+
+      it "doesn't require fields that aren't marked is_required" do
+        record.transition_to!(:submitted, submitted_at: Time.current)
+
+        expect(record.reload).to have_attributes(status: "submitted", revision_comment: nil)
+      end
+    end
+
+    it "reports a required field the model also validates only once" do
+      claim.transition_to!(:submitted)
+
+      expect(claim.update(status: "rejected")).to be(false)
+      expect(claim.errors.full_messages).to eq(["Rejection comment can't be blank"])
+    end
+
     it "runs each machine on its own column" do
       approved = FactoryBot.create(:expense_claim, :approved)
 

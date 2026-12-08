@@ -92,6 +92,13 @@ module Catalyst
         nil
       end
 
+      def required_fields(to)
+        @required_fields ||= {}
+        @required_fields.fetch(to.to_sym) do
+          @required_fields[to.to_sym] = RequiredFieldRecorder.collect(@actions[to.to_sym]&.form_block)
+        end
+      end
+
       def guard_allows?(record, from, to)
         guard = @guards[[from&.to_sym, to.to_sym]]
         guard.nil? || evaluate_guard(record, guard)
@@ -125,6 +132,33 @@ module Catalyst
         handler = block || ->(*) { send(method_name) }
         @callbacks[kind] << Callback.new(Array(from).map(&:to_sym), Array(to).map(&:to_sym), handler, after_commit)
       end
+    end
+
+    # Reads which form_field lines of a transition's block are is_required, so the model can require those values for
+    # the move from any caller, not only the admin modal. Read on first use, when the database is up, as the block's
+    # arguments may query it. Every other call in the block is ignored.
+    class RequiredFieldRecorder < BasicObject
+      attr_reader :fields
+
+      def self.collect(form_block)
+        return [] unless form_block
+
+        recorder = new
+        recorder.instance_exec(&form_block)
+        recorder.fields
+      end
+
+      def initialize
+        @fields = []
+      end
+
+      def form_field(field_name, options = {}, *)
+        @fields << field_name.to_sym if options[:is_required]
+      end
+
+      def method_missing(*) = nil
+
+      def respond_to_missing?(*) = true
     end
 
     # Reads the state_machine lines of a `catalyst do` block as soon as the model calls `catalyst`. The rest of
@@ -196,7 +230,7 @@ module Catalyst
       definition = state_machine_definition(on)
       from = saved_state(definition)&.to_sym
       to = state.to_sym
-      reject_transition!(definition, from, to)
+      reject_transition!(definition, from, to, attributes)
 
       transaction do
         definition.run_callbacks(:before, self, from, to)
@@ -247,15 +281,25 @@ module Catalyst
       definition || raise(ArgumentError, "#{self.class.name} has no state machine")
     end
 
-    # Checked before any callback runs, so a move the rules or a guard refuse never fires before_transition side
-    # effects (an API call, a job) that the rollback can't undo. update! checks again, in validate_state_transitions.
-    def reject_transition!(definition, from, to)
-      message = persisted? && definition.transition_error(self, from, to)
-      return unless message
+    # Checked before any callback runs, so a move the rules, a guard or a blank required field refuse never fires
+    # before_transition side effects (an API call, a job) that the rollback can't undo. update! checks again, in
+    # validate_state_transitions.
+    def reject_transition!(definition, from, to, attributes)
+      return unless persisted?
 
       errors.clear
-      errors.add(definition.column, message)
-      raise ActiveRecord::RecordInvalid, self
+      if (message = definition.transition_error(self, from, to))
+        errors.add(definition.column, message)
+      else
+        missing_required_fields(definition, to, attributes).each { |field| errors.add(field, :blank) }
+      end
+      raise ActiveRecord::RecordInvalid, self if errors.any?
+    end
+
+    def missing_required_fields(definition, to, attributes = {})
+      definition.required_fields(to).select do |field|
+        (attributes.key?(field) ? attributes[field] : public_send(field)).blank?
+      end
     end
 
     # Rails restores no attributes on rollback, and once update! has saved, dirty tracking no longer knows the
@@ -302,6 +346,11 @@ module Catalyst
           errors.add(column, :inclusion, value: to)
         elsif persisted? && (message = definition.transition_error(self, from, to))
           errors.add(column, message)
+        elsif persisted?
+          # A field the model already validates for presence is reported by that validation, not twice.
+          missing_required_fields(definition, to)
+            .reject { |field| self.class.validators_on(field).any? { |validator| validator.kind == :presence } }
+            .each { |field| errors.add(field, :blank) }
         end
       end
     end

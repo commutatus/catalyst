@@ -104,6 +104,22 @@ Allows moving to `to` from each state in `from` (a symbol or an array), and adds
 
 The block takes the same `form_field` calls as a [form](../fields/form-fields.md).
 
+A field marked `is_required: true` is required by the model for that move, from every caller, not only the admin
+modal: `transition_to!` and a plain `update` refuse it while the field is blank, with the usual "can't be blank"
+error, and `transition_to!` does so before any callback runs. Pass the value with the move, as a GraphQL mutation
+would:
+
+```ruby
+transition :submitted, from: :draft do
+  form_field :submitted_at, input_type: :date, is_required: true
+end
+
+claim.transition_to!(:submitted)                            # raises: Submitted at can't be blank
+claim.transition_to!(:submitted, submitted_at: Date.current) # moves
+```
+
+If the model already validates the field's presence, that validation reports it, so the error isn't shown twice.
+
 A failed transition reports `"<Model> couldn't be moved to <state>"` with the record's errors; the message is not configurable.
 
 A target state reached from several states is one action. Pass an array (`from: %i[submitted approved]`), or repeat `transition` with the same target, in which case the options are merged.
