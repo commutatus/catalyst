@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Runs shell commands with full server access, so it is managed by admins and never exposed to Catalyst AI.
+# Runs shell commands with full server access, so whoever can write to it — admins or MCP tool callers — effectively has shell.
 class Catalyst::CronJob < ApplicationRecord
   self.table_name = "ct_cron_jobs"
 

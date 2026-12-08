@@ -9,6 +9,7 @@ module Catalyst
     included do
       catalyst do
         actions except: %i[import]
+        mcp_actions only: %i[list get aggregate create update]
         display_name "Cron Job"
         icon_name "fa-solid fa-clock"
         index do

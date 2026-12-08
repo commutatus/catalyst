@@ -73,14 +73,17 @@ RSpec.describe Catalyst::CronJob do
     end
   end
 
-  # Cron jobs run shell commands as the server, so exposing them to Catalyst AI would hand it shell access.
+  # Cron jobs run shell commands as the server, so their MCP tools hand Catalyst AI shell access; run logs stay hidden.
   describe "Catalyst AI access" do
     before { allow(Catalyst.config).to receive(:mcp_enabled).and_return(true) }
 
-    it "never exposes cron jobs or their logs as MCP tools" do
-      exposed = Catalyst::Mcp::Registry.mcp_models.map(&:ar_model)
+    it "exposes cron jobs for list, read and write but keeps run logs hidden" do
+      cron_job = Catalyst::Model.find_by(name: "Catalyst::CronJob")
+      cron_log = Catalyst::Model.find_by(name: "Catalyst::CronJobLog")
 
-      expect(exposed).not_to include(described_class, Catalyst::CronJobLog)
+      expect(Catalyst::Mcp::Registry.mcp_models).to include(cron_job)
+      expect(Catalyst::Mcp::Registry.mcp_models).not_to include(cron_log)
+      expect(cron_job.available_mcp_actions).to eq(%i[list get aggregate create update])
     end
   end
 
