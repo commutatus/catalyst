@@ -1,3 +1,5 @@
+require "rails_helper"
+
 RSpec.describe Catalyst::WorkflowEventCapture do
   it "defaults to disabled with no configured event fields" do
     config = Catalyst::Configuration.new
@@ -24,18 +26,18 @@ RSpec.describe Catalyst::WorkflowEventCapture do
 
     expect(Catalyst::WorkflowEvent.last).to have_attributes(
       event_type: "record.created",
-      model_name: "Job",
+      record_type: "Job",
       record_id: job.id.to_s,
-      changes: {"status" => [nil, "draft"]}
+      field_changes: {"status" => [nil, "draft"]}
     )
 
     job.update!(status: :open)
-    expect(Catalyst::WorkflowEvent.last.changes).to eq("status" => ["draft", "open"])
+    expect(Catalyst::WorkflowEvent.last.field_changes).to eq("status" => ["draft", "open"])
 
     job.destroy!
     expect(Catalyst::WorkflowEvent.last).to have_attributes(
       event_type: "record.destroyed",
-      changes: {"status" => ["open", nil]}
+      field_changes: {"status" => ["open", nil]}
     )
   end
 
@@ -58,10 +60,37 @@ RSpec.describe Catalyst::WorkflowEventCapture do
 
     expect(result[:success]).to be(true)
     expect(result[:event]).to have_attributes(
-      model_name: "Job",
+      record_type: "Job",
       record_id: "42",
-      changes: {"status" => ["draft", "open"]}
+      field_changes: {"status" => ["draft", "open"]}
     )
+  end
+
+  it "does not publish encrypted fields" do
+    allow(Job).to receive(:encrypted_attributes).and_return(Set.new(["status"]))
+
+    result = Catalyst::WorkflowEventPublisher.new(
+      model: Job,
+      record_id: 42,
+      event_type: "record.updated",
+      changes: {"status" => ["draft", "open"]}
+    ).call
+
+    expect(result).to include(success: true, event: nil, errors: [])
+  end
+
+  it "rejects payloads larger than the configured hard limit" do
+    Catalyst.config.workflow_event_fields = {"Job" => [:title]}
+
+    result = Catalyst::WorkflowEventPublisher.new(
+      model: Job,
+      record_id: 42,
+      event_type: "record.updated",
+      changes: {"title" => [nil, "x" * (Catalyst::WorkflowEventPublisher::MAX_PAYLOAD_BYTES + 1)]}
+    ).call
+
+    expect(result).to include(success: false, event: nil)
+    expect(result[:errors].first).to include("exceeds")
   end
 
   it "rolls back the event when its record transaction rolls back" do
@@ -85,12 +114,12 @@ RSpec.describe Catalyst::WorkflowEventCapture do
 
   it "does not capture Catalyst-owned records" do
     expect do
-      Catalyst::WorkflowEvent.create!(event_type: "record.created", model_name: "Job", record_id: "1")
+      Catalyst::WorkflowEvent.create!(event_type: "record.created", record_type: "Job", record_id: "1")
     end.to change(Catalyst::WorkflowEvent, :count).by(1)
   end
 
   it "stores the current actor" do
-    Current.user = create(:user)
+    Current.user = FactoryBot.create(:user)
 
     Job.create!(title: "Listing")
 

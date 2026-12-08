@@ -1,5 +1,6 @@
 module Catalyst
   class WorkflowEventPublisher
+    MAX_PAYLOAD_BYTES = 16_384
     UNSUPPORTED_VALUE = Object.new.freeze
 
     def initialize(model:, record_id:, event_type:, changes:, actor: nil, config: Catalyst.config)
@@ -19,13 +20,19 @@ module Catalyst
       return result(false, errors) if errors.any?
       return result(true) unless @config.workflow_automation_enabled
 
-      model_name = @model.respond_to?(:base_class) ? @model.base_class.name : @model.to_s
+      unless @model.is_a?(Class) && @model < ActiveRecord::Base
+        return result(false, ["model must be an ActiveRecord model class"])
+      end
+
+      model_name = @model.base_class.name
       return result(true) if model_name.blank? || model_name.start_with?("Catalyst::")
 
+      encrypted_fields = Array(@model.encrypted_attributes)
       safe_changes = {}
       @changes.each do |field, pair|
         field = field.to_s
         next unless @config.workflow_event_fields.fetch(model_name, []).include?(field)
+        next if encrypted_fields.include?(field)
         unless pair.is_a?(Array) && pair.length == 2
           return result(false, ["changes for #{field} must be a two-value array"])
         end
@@ -34,13 +41,16 @@ module Catalyst
         safe_changes[field] = values unless values.include?(UNSUPPORTED_VALUE)
       end
       return result(true) if safe_changes.empty?
+      if safe_changes.to_json.bytesize > MAX_PAYLOAD_BYTES
+        return result(false, ["workflow event payload exceeds #{MAX_PAYLOAD_BYTES} bytes"])
+      end
 
       actor = @actor || (::Current.user if defined?(::Current) && ::Current.respond_to?(:user))
       event = WorkflowEvent.create!(
         event_type: @event_type,
-        model_name:,
+        record_type: model_name,
         record_id: @record_id.to_s,
-        changes: safe_changes,
+        field_changes: safe_changes,
         actor_type: actor&.class&.name,
         actor_id: actor&.id&.to_s
       )

@@ -32,12 +32,13 @@ module Catalyst
     end
 
     def create_workflow_event(event_type, values)
-      Catalyst::WorkflowEventPublisher.new(
+      result = Catalyst::WorkflowEventPublisher.new(
         model: self.class.base_class,
         record_id: id,
         event_type:,
         changes: values
       ).call
+      raise ArgumentError, result[:errors].join(", ") unless result[:success]
     end
 
     def workflow_event_capture_fields

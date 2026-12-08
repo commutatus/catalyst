@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_172000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -599,6 +599,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
     t.index ["uuid"], name: "index_ct_webhook_events_on_uuid", unique: true
   end
 
+  create_table "ct_workflow_events", force: :cascade do |t|
+    t.uuid "uuid", null: false
+    t.string "event_type", null: false
+    t.string "record_type", null: false
+    t.string "record_id", null: false
+    t.jsonb "field_changes", default: {}, null: false
+    t.string "actor_type"
+    t.string "actor_id"
+    t.integer "status", default: 0, null: false
+    t.integer "attempts", default: 0, null: false
+    t.datetime "locked_at"
+    t.datetime "processed_at"
+    t.text "error_message"
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_ct_workflow_events_on_created_by_id"
+    t.index ["record_type", "record_id", "created_at"], name: "index_ct_workflow_events_on_record"
+    t.index ["status", "created_at"], name: "index_ct_workflow_events_on_status_and_created_at"
+    t.index ["updated_by_id"], name: "index_ct_workflow_events_on_updated_by_id"
+    t.index ["uuid"], name: "index_ct_workflow_events_on_uuid", unique: true
+  end
+
   create_table "demo_forms", force: :cascade do |t|
     t.integer "age"
     t.string "api_token"
@@ -1114,6 +1138,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
   add_foreign_key "ct_support_ticket_employees", "ct_support_tickets"
   add_foreign_key "ct_support_tickets", "users", column: "created_by_id"
   add_foreign_key "ct_support_tickets", "users", column: "updated_by_id"
+  add_foreign_key "ct_workflow_events", "users", column: "created_by_id"
+  add_foreign_key "ct_workflow_events", "users", column: "updated_by_id"
   add_foreign_key "demo_forms", "constants", column: "currency_id"
   add_foreign_key "demo_forms", "users"
   add_foreign_key "employee_leave_balances", "constants", column: "calendar_year_id"

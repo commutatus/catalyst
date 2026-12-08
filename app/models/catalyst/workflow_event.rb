@@ -11,7 +11,7 @@ class Catalyst::WorkflowEvent < ApplicationRecord
 
   before_validation :assign_uuid, on: :create
 
-  validates :uuid, :event_type, :model_name, :record_id, presence: true
+  validates :uuid, :event_type, :record_type, :record_id, presence: true
   validates :event_type, inclusion: {in: EVENT_TYPES}
 
   private

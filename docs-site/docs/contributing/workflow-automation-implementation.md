@@ -10,8 +10,8 @@ This document turns the Workflow Automation V1 product plan into an implementati
 ## Status
 
 - Phase 1 is implemented in draft [PR #2035](https://github.com/commutatus/catalyst/pull/2035): MCP tools use shared capability services, and custom/bulk actions can explicitly opt in.
-- Phases 2–9 below are planned. The conservative V1 defaults in this document are used unless a later review changes them.
-- No workflow event tracking, workflow models, executor, scheduler, Bot tools, or management interface has been added.
+- Phase 2 event capture and the transactional outbox are implemented in draft [PR #2039](https://github.com/commutatus/catalyst/pull/2039). Phases 3–9 remain planned.
+- Event dispatch, workflow models, executor, scheduler, Bot tools, and management interface are not part of Phase 2.
 
 ## Goals and boundaries
 
@@ -131,11 +131,13 @@ Required database guarantees:
 
 ## Event capture and delivery
 
-1. Add a Rails engine initializer that instruments ActiveRecord lifecycle callbacks. Register it once, and test Rails reloads and STI.
+1. Register lifecycle callbacks once from the existing ActiveRecord load hook, and test Rails reloads and STI.
 2. Capture events only for models explicitly configured in `workflow_event_fields`. On create/update/destroy, insert an outbox row on the same database connection and inside the record's transaction. A rollback must remove both the record change and event. Do not promise this property from an after-commit callback that inserts a separate row.
 3. Persist the base model name and record ID, not a serialized ActiveRecord object. For updates, record only changed allowlisted field names/values; for destroys, capture only allowlisted pre-delete values.
-4. Exclude Catalyst-owned models and workflow execution internals. Accept scalar values only and bound payload bytes. Never store arbitrary whole-record JSON or infer fields from the full model schema.
-5. Provide an explicit event-publish service for APIs such as `update_all` and `insert_all` that bypass callbacks; bulk callers supply safe model/IDs/changes.
+4. Exclude Catalyst-owned models and encrypted fields. Accept scalar values only and cap each payload at 16,384 bytes. An oversized callback payload rolls back its source write; the explicit publisher returns an error.
+5. Use the explicit event-publish service for callback-bypassing writes; bulk callers supply safe model/IDs/changes.
+
+Host apps should run the add_workflow_events generator and migrate before enabling capture. Catalyst::WorkflowEventPublisher applies the same allowlist and scalar filtering to direct events and returns a stable success/errors/event result.
 6. A dispatcher claims a small batch in a short PostgreSQL transaction using `FOR UPDATE SKIP LOCKED`, marks each event processing, matches active definitions, evaluates conditions, and inserts idempotent run rows. It does not hold a database lock while executing workflow steps.
 7. Queue run IDs after the transaction commits. A scheduled recovery pass reclaims stale processing rows/runs after worker crashes. Retry transient errors with bounded backoff; move permanent/over-limit failures to dead letter and retain inspectable error data.
 8. Propagate a causation/run ID to workflow-generated changes. Suppress self-trigger loops and put a configurable maximum on chained workflow executions.
