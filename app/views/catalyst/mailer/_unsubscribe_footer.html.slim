@@ -1,0 +1,6 @@
+/ Override this partial in the host app (app/views/catalyst/mailer/_unsubscribe_footer.html.slim) to change the wording.
+table align="center" border="0" cellspacing="0" cellpadding="0" style="margin: 0 auto; border-collapse: collapse;"
+  tr
+    td style="text-align: center; color: #5F6166; font-size: 12px; line-height: 18px; padding: 0 24px;"
+      = "You're receiving this email because you're subscribed to #{label.to_s.downcase.presence || "these emails"}. "
+      a href=unsubscribe_url style="color: #0D6EFD; text-decoration: underline;" Unsubscribe

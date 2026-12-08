@@ -1,0 +1,20 @@
+- project_name = Rails.configuration.x.project_settings.name.presence || "us"
+
+- if @already_unsubscribed
+  = render layout: "card", locals: {title: "You're already unsubscribed"} do
+    p.text-center
+      strong = @email
+      |  no longer receives #{@email_purpose_label.downcase} from #{project_name}.
+    p.mb-0.text-center To start receiving them again, contact the #{project_name} team.
+- else
+  = render layout: "card", locals: {title: "Unsubscribe?"} do
+    p.text-center
+      | Stop sending #{@email_purpose_label.downcase} to
+      strong = " #{@email}"
+      | ?
+    p.text-center You will still receive other emails from #{project_name}.
+    = form_with url: catalyst.email_unsubscribe_path, method: :post, data: { turbo: false } do
+      = hidden_field_tag :token, @token
+      .d-flex.gap-2
+        = render Catalyst::UI::Button::Component.new(label: "Unsubscribe", variant: :cta, type: :submit, name: "decision", value: "unsubscribe", class: "auth-btn-cta flex-fill")
+        = render Catalyst::UI::Button::Component.new(label: "Keep me subscribed", variant: :secondary, type: :submit, name: "decision", value: "keep", class: "auth-btn-cta flex-fill")

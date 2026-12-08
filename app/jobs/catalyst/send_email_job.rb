@@ -14,14 +14,36 @@ class Catalyst::SendEmailJob < ApplicationJob
 
   queue_as :default
 
-  def perform(to:, subject:, cc: nil, bcc: nil, reply_to: nil, body: nil, from: nil, from_name: nil,
+  def perform(**options)
+    if Catalyst::EmailUnsubscription.unsubscribable_purpose?(options[:email_purpose])
+      recipients = %i[to cc bcc].flat_map { |key| Array(options[key]) }.map { |email| email.to_s.strip }
+        .reject(&:blank?).uniq(&:downcase)
+      if recipients.size > 1
+        recipients.each { |email| self.class.perform_later(**options, to: email, cc: nil, bcc: nil) }
+        return
+      end
+    end
+
+    deliver(**options)
+  end
+
+  private
+
+  def deliver(to:, subject:, cc: nil, bcc: nil, reply_to: nil, body: nil, from: nil, from_name: nil,
     template: :standard, partial_file_path: nil, partial_locals: {}, button_text: nil,
     button_link: nil, attachments: [], button_background_color: nil, message_id: nil,
     in_reply_to: nil, references: nil, delivery_method_options: {}, email_template_settings: {},
     logo_url: nil, full_width: false, module_name: nil, record_type: nil, record_id: nil,
     record_url: nil, triggered_by_type: "system", triggered_by_id: nil,
-    notify_on_failure: true)
+    notify_on_failure: true, email_purpose: "transactional")
     @notify_on_failure = notify_on_failure
+    email_purpose = email_purpose.presence&.to_s || "transactional"
+    unsubscribable = Catalyst::EmailUnsubscription.unsubscribable_purpose?(email_purpose)
+    if unsubscribable
+      to = (Array(to) + Array(cc) + Array(bcc)).first(1)
+      cc = nil
+      bcc = nil
+    end
     to_valid, to_invalid = partition_recipients_by_domain(Array(to).map { |email| email.to_s.strip })
     cc_valid, cc_invalid = partition_recipients_by_domain(Array(cc).map { |email| email.to_s.strip })
     bcc_valid, bcc_invalid = partition_recipients_by_domain(Array(bcc).map { |email| email.to_s.strip })
@@ -49,8 +71,14 @@ class Catalyst::SendEmailJob < ApplicationJob
       record_id: record_id,
       record_url: record_url,
       triggered_by_type: triggered_by_type,
-      triggered_by_id: triggered_by_id
+      triggered_by_id: triggered_by_id,
+      email_purpose: email_purpose
     )
+
+    if unsubscribable && Catalyst::EmailUnsubscription.unsubscribed_from?(email: to_valid.first || to.first, email_purpose:)
+      skip_unsubscribed_recipient(email_job, to_recipients)
+      return
+    end
 
     if to_valid.empty?
       handle_email_failure(email_job, "Invalid recipient address", "InvalidRecipientDomainError",
@@ -66,7 +94,9 @@ class Catalyst::SendEmailJob < ApplicationJob
       button_background_color: button_background_color, message_id: message_id,
       in_reply_to: in_reply_to, references: references, delivery_method_options: delivery_method_options,
       email_template_settings: email_template_settings, logo_url: logo_url,
-      full_width: full_width
+      full_width: full_width, email_purpose: email_purpose,
+      unsubscribe_url: unsubscribable ? Catalyst::EmailUnsubscription.unsubscribe_url(email: to_valid.first, email_purpose:, email_log_id: email_job&.id) : nil,
+      unsubscribe_label: unsubscribable ? Catalyst::EmailUnsubscription.purpose_label(email_purpose) : nil
     ).deliver_now
 
     postmark_message_id = delivered_mail.postmark_response&.dig("MessageID")
@@ -103,12 +133,10 @@ class Catalyst::SendEmailJob < ApplicationJob
     end
   end
 
-  private
-
   def create_email_log(to_recipients:, cc_recipients:, bcc_recipients:, reply_to:, from:, from_name:,
     subject:, template:, partial_file_path:, in_reply_to:, references:,
     delivery_method_options:, attachments:, module_name:, record_type:, record_id:,
-    record_url:, triggered_by_type:, triggered_by_id:)
+    record_url:, triggered_by_type:, triggered_by_id:, email_purpose:)
     return nil unless Catalyst.config.enable_email_logging
 
     Catalyst::EmailLog.create(
@@ -131,7 +159,18 @@ class Catalyst::SendEmailJob < ApplicationJob
       record_url: record_url,
       triggered_by_type: triggered_by_type,
       triggered_by_id: triggered_by_id,
-      status: :processing
+      status: :processing,
+      email_purpose: email_purpose
+    )
+  end
+
+  def skip_unsubscribed_recipient(email_job, to_recipients)
+    return if email_job.nil?
+
+    email_job.update!(
+      status: :skipped,
+      failure_reason: "Recipient unsubscribed from #{Catalyst::EmailUnsubscription.purpose_label(email_job.email_purpose)}",
+      to: recipients_with_status(to_recipients, "unsubscribed")
     )
   end
 
