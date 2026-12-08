@@ -1,6 +1,9 @@
 require "rails_helper"
 
 RSpec.describe Catalyst::Mcp::RichText do
+  before { Current.reset }
+  after { Current.reset }
+
   let(:blob) do
     ActiveStorage::Blob.create_and_upload!(io: StringIO.new("png"), filename: "logo.png", content_type: "image/png")
   end

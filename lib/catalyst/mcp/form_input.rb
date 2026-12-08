@@ -378,6 +378,7 @@ module Catalyst
       # replaced by its signed_id - the same value the admin UI submits after a
       # direct upload.
       def dynamic_value(entry, raw, record)
+        return RichText.with_attachments(raw) if entry.rich_text? && raw.is_a?(String)
         return raw if !entry.file? || !raw.is_a?(Hash) ||
           !(raw.key?("signed_id") || raw.key?("url") || raw.key?("base64"))
 

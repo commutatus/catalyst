@@ -1,11 +1,10 @@
 module Catalyst
   module Mcp
     module RichText
-      UPLOAD_SELECTOR = "action-text-attachment[signed-id], action-text-attachment[url]"
+      UPLOAD_SELECTOR = "action-text-attachment[signed-id], action-text-attachment[url]:not([sgid])"
 
       class << self
-        # The AI only holds file_upload_request signed_ids or public URLs, not Action Text
-        # sgids, so those placeholders are swapped for real attachment nodes before saving.
+        # The AI only has signed_ids/URLs, not sgids, so placeholders become real attachment nodes here.
         def with_attachments(html)
           return html unless html.is_a?(String) && html.include?("action-text-attachment")
 
