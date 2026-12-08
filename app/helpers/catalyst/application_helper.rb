@@ -26,7 +26,11 @@ module Catalyst
 
       action_name = action(recognized_path[:action])
       @policy_model = Catalyst::Model.find_by_singular_route_key(recognized_path[:controller].split("/").last)
-      Catalyst::Authorization.allowed?(@policy_model&.name, @policy_model&.ar_model, action_name)
+
+      # Feature pages without a backing model resolve a policy from the
+      # controller path instead: catalyst/omni_channel/inbox -> Catalyst::OmniChannelInboxPolicy
+      policy_name = @policy_model&.name || recognized_path[:controller].delete_prefix("catalyst/").camelize
+      Catalyst::Authorization.allowed?(policy_name, @policy_model&.ar_model, action_name)
     end
 
     def action(action_name)

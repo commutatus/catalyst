@@ -39,6 +39,30 @@ module Catalyst::Utils
       hash
     end
 
+    def normalize_identifiers(value)
+      Array(value).flat_map { |item| item.to_s.split(",") }.map(&:strip).reject(&:blank?)
+    end
+
+    # Normalises phone input to E.164-ish form: strips formatting characters
+    # and prefixes bare numbers with the app's configured default country code.
+    # Numbers longer than 10 digits are assumed to already carry a country
+    # code (NANP subscriber numbers are 10 digits) and only get a leading "+".
+    def normalize_phone(value)
+      Array(value).filter_map do |item|
+        digits = item.to_s.gsub(/[^0-9+]/, "")
+        next if digits.blank?
+
+        next digits if digits.start_with?("+")
+        next "+#{digits}" if digits.length > 10
+
+        "#{Catalyst.config.omni_channel.default_country_code}#{digits}"
+      end
+    end
+
+    def inline_blob_path(blob)
+      Rails.application.routes.url_helpers.rails_blob_path(blob, disposition: "inline", only_path: true)
+    end
+
     # Encodes filter params as zlib-compressed, base64url-encoded JSON.
     # Mirrors the pako-based encoder on the frontend.
     def encode_filter_params(filters)

@@ -8,6 +8,8 @@ module Catalyst
       end
 
       def action_title
+        return "" if @model.blank?
+
         show_action = Catalyst::Models::Action.find_by(@model, name: "show")
         title = @current_action.page_title.presence
         begin
