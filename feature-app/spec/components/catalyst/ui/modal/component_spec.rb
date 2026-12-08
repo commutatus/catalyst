@@ -27,6 +27,28 @@ RSpec.describe Catalyst::UI::Modal::Component do
     expect(page).to have_no_css(".dialog-footer", visible: :all)
   end
 
+  it "omits the header and aria-labelledby when no title is given" do
+    render_inline(described_class.new(id: "m")) { "Body" }
+
+    expect(page).to have_no_css(".dialog-header", visible: :all)
+    expect(page).to have_no_css("dialog[aria-labelledby]", visible: :all)
+  end
+
+  it "renders a custom header in place of the default title row" do
+    render_inline(described_class.new(id: "m")) do |modal|
+      modal.with_header { "<span class='custom-header'>Heads up</span>".html_safe }
+    end
+
+    expect(page).to have_css(".dialog-header .custom-header", text: "Heads up", visible: :all)
+    expect(page).to have_no_css(".dialog-title", visible: :all)
+  end
+
+  it "merges extra attributes into the title element" do
+    render_inline(described_class.new(id: "m", title: "T", title_attrs: {class: "fw-medium", data: {section: "x"}}))
+
+    expect(page).to have_css("h5.dialog-title.fw-medium#m-label[data-section='x']", text: "T", visible: :all)
+  end
+
   it "applies size, scrolling and extra attributes to the dialog" do
     render_inline(described_class.new(id: "m", title: "T", size: :lg, scrollable: true, class: "custom-dialog", data: {x: "1"}))
 

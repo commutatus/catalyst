@@ -1,6 +1,6 @@
 ---
 paths:
-  - "app/models/**/*"
+  - "**/app/models/**/*"
 ---
 
 # Validations
