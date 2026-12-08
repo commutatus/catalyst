@@ -11,13 +11,18 @@ module Catalyst
         end
 
         # A spanning event drawn as one bar across the days it covers in a week row.
-        Bar = Data.define(:event, :first_day, :last_day, :start_col, :end_col, :lane)
+        Bar = Data.define(:event, :first_day, :last_day, :start_col, :end_col, :lane) do
+          def covers?(date) = date.between?(first_day, last_day)
+
+          def continues_before? = event.starts_on < first_day
+
+          def continues_after? = event.ends_on > last_day
+        end
 
         MONTH_PLACEHOLDER = "__MONTH__".freeze
         DAY_PLACEHOLDER = "__DAY__".freeze
         MAX_EVENTS = 500
         VISIBLE_EVENTS_PER_DAY = 3
-        YEARS_AROUND_TODAY = 10
 
         # @param month [Catalyst::Models::CalendarMonth] the month to show
         # @param events [Array<Event>] the records to place on the grid; only the first MAX_EVENTS are shown
@@ -37,13 +42,6 @@ module Catalyst
 
         def url_for_day(date) = @day_url.sub(DAY_PLACEHOLDER, date.iso8601)
 
-        def month_options = (1..12).map { |number| [Date::MONTHNAMES[number], format("%02d", number)] }
-
-        def year_options
-          years = (Date.current.year - YEARS_AROUND_TODAY)..(Date.current.year + YEARS_AROUND_TODAY)
-          (years.to_a | [@month.first_day.year]).sort
-        end
-
         def weekday_names = @month.weeks.first.map { |date| date.strftime("%a") }
 
         def events_on(date) = @events_by_day.fetch(date, [])
@@ -57,13 +55,13 @@ module Catalyst
             "ct-calendar__day--today": date == Date.current)
         end
 
-        # A day's first few single-day events, then a "+N more" link to that day in the table. Spanning events
-        # render as bars above the cells, and each bar covering the day takes one of its visible slots.
-        def day_chips(date, events)
-          bars = events.count(&:spanning?)
-          slots = [VISIBLE_EVENTS_PER_DAY - bars, 0].max
+        # A day's first few single-day events, then a "+N more" link to that day in the table. Each shown bar
+        # covering the day takes one of its visible slots.
+        def day_chips(date, events, shown_bars)
+          bars_on_day = shown_bars.count { |bar| bar.covers?(date) }
+          slots = [VISIBLE_EVENTS_PER_DAY - bars_on_day, 0].max
           links = events.reject(&:spanning?).first(slots).map { |event| event_link(event) }
-          hidden = events.size - bars - links.size
+          hidden = events.size - bars_on_day - links.size
           if hidden.positive?
             links << link_to("+#{hidden} more", url_for_day(date), class: "ct-calendar__more", data: {turbo_frame: "_top"})
           end
@@ -81,8 +79,9 @@ module Catalyst
         end
 
         def bar_link(bar)
-          link_to(bar.event.title, bar.event.url, class: ["ct-calendar__bar", "status-tag", bar.event.badge_class],
-            style: "grid-column: #{bar.start_col} / #{bar.end_col + 1}; grid-row: #{bar.lane + 1}",
+          link_to(bar.event.title, bar.event.url, class: ["ct-calendar__bar", "status-tag", bar.event.badge_class,
+            {"ct-calendar__bar--continues-before": bar.continues_before?, "ct-calendar__bar--continues-after": bar.continues_after?}],
+            style: "grid-column: #{bar.start_col} / #{bar.end_col + 1}; --lane: #{bar.lane}",
             title: bar.event.title, aria: {label: bar_label(bar)}, data: {turbo_frame: "_top"})
         end
 
@@ -94,6 +93,9 @@ module Catalyst
             "#{bar.event.title}, #{bar.first_day.strftime("%-d %b")} – #{bar.last_day.strftime("%-d %b %Y")}"
           end
         end
+
+        # Only the first VISIBLE_EVENTS_PER_DAY lanes are drawn, so a crowded week keeps the height of the others.
+        def shown_bars(bars) = bars.select { |bar| bar.lane < VISIBLE_EVENTS_PER_DAY }
 
         def week_style(bars)
           lanes = bars.map(&:lane).max
@@ -110,11 +112,6 @@ module Catalyst
             disabled:, title: label, aria: {label:}, data: {turbo_action: "advance", bs_toggle: "tooltip"})
         end
 
-        def picker(label:, options:, value:, target:)
-          render Catalyst::UI::Select::Component.new(options:, value:, placeholder: label, clearable: false,
-            aria: {label:}, data: {calendar_target: target, action: "change->calendar#jump"})
-        end
-
         private
 
         # Each event is filed under every visible day it covers, so drawing a day is a hash lookup.
@@ -126,10 +123,11 @@ module Catalyst
         end
 
         # Spanning events overlapping the week, clipped to it and stacked into lanes so overlapping
-        # events never share a row. A multi-week event gets one bar per week row.
+        # events never share a row. A multi-week event gets one bar per week row. Bars are placed in start order
+        # (which keeps the lanes few), and the longer of two starting the same day takes the higher lane.
         def week_bars(week)
           @events.select { |event| event.spanning? && event.starts_on <= week.last && event.ends_on >= week.first }
-            .sort_by { |event| [event.starts_on, event.title] }
+            .sort_by { |event| [[event.starts_on, week.first].max, -event.ends_on.jd, event.title] }
             .each_with_object([]) do |event, bars|
               first_day = [event.starts_on, week.first].max
               last_day = [event.ends_on, week.last].min

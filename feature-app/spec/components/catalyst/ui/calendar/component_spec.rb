@@ -24,7 +24,7 @@ RSpec.describe Catalyst::UI::Calendar::Component, type: :component do
     render_example(:month)
 
     expect(page).to have_css(".ct-calendar__grid .ct-calendar__bar", text: "Rian", count: 1)
-    expect(page).to have_css(".ct-calendar__bar[style*='grid-column: 4 / 7'][style*='grid-row: 1']", text: "Rian")
+    expect(page).to have_css(".ct-calendar__bar[style*='grid-column: 4 / 7'][style*='--lane: 0']", text: "Rian")
     expect(page).to have_css(".ct-calendar__bar[aria-label='Rian, 3 Dec – 5 Dec 2026']")
   end
 
@@ -32,6 +32,21 @@ RSpec.describe Catalyst::UI::Calendar::Component, type: :component do
     render_example(:month)
 
     expect(page).to have_css(".ct-calendar__grid .ct-calendar__bar", text: "Venky", count: 2)
+  end
+
+  it "squares off the ends of a bar that carries on into the next or previous week" do
+    render_example(:month)
+
+    expect(page).to have_css(".ct-calendar__bar--continues-after:not(.ct-calendar__bar--continues-before)", text: "Venky")
+    expect(page).to have_css(".ct-calendar__bar--continues-before:not(.ct-calendar__bar--continues-after)", text: "Venky")
+    expect(page).to have_no_css(".ct-calendar__bar[class*='--continues']", text: "Rian")
+  end
+
+  it "gives the longer of two bars starting the same day the higher lane" do
+    render_example(:crowded_week)
+
+    expect(page).to have_css(".ct-calendar__bar[style*='grid-column: 2 / 8'][style*='--lane: 2']", text: "Person 6")
+    expect(page).to have_no_css(".ct-calendar__grid .ct-calendar__bar", text: "Person 2")
   end
 
   it "still lists a multi-day event on every day it covers in the agenda" do
@@ -44,6 +59,21 @@ RSpec.describe Catalyst::UI::Calendar::Component, type: :component do
     render_example(:month)
 
     expect(page).to have_link("+2 more", href: "#2026-12-10")
+  end
+
+  it "draws at most three lanes of bars in a crowded week" do
+    render_example(:crowded_week)
+
+    lanes = page.all(".ct-calendar__grid .ct-calendar__bar").map { |bar| bar[:style][/--lane: (\d+)/, 1].to_i }
+    expect(lanes.max).to eq(2)
+    expect(page).to have_no_css(".ct-calendar__grid .ct-calendar__bar", text: "Person 3")
+  end
+
+  it "counts hidden bars and chips in a crowded day's +N more" do
+    render_example(:crowded_week)
+
+    expect(page).to have_link("+5 more", href: "#2026-12-23")
+    expect(page).to have_no_css(".ct-calendar__grid .ct-calendar__event", text: "Day off")
   end
 
   it "says so when nothing is scheduled" do

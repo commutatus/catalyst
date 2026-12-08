@@ -6,11 +6,7 @@
         = nav_button(icon: "fa-solid fa-chevron-right", label: "Next month", date: @month.first_day.next_month)
       = nav_button(text: "Today", label: "Go to this month", date: Date.current, variant: :secondary,
         disabled: @month.include?(Date.current))
-    .ct-calendar__jump data-controller="calendar" data-calendar-url-value=@month_url data-calendar-placeholder-value=MONTH_PLACEHOLDER
-      .ct-calendar__jump-month
-        = picker(label: "Month", options: month_options, value: format("%02d", @month.first_day.month), target: "month")
-      .ct-calendar__jump-year
-        = picker(label: "Year", options: year_options, value: @month.first_day.year, target: "year")
+    h2.ct-calendar__title aria-live="polite" = @month.title
 
   - if @truncated
     = render Catalyst::UI::Alert::Component.new(type: :warning,
@@ -21,7 +17,7 @@
       - weekday_names.each do |name|
         .ct-calendar__weekday role="columnheader" = name
     - @month.weeks.each do |week|
-      - bars = week_bars(week)
+      - bars = shown_bars(week_bars(week))
       .ct-calendar__week role="row" style=week_style(bars)
         - bars.each do |bar|
           = bar_link(bar)
@@ -29,7 +25,7 @@
           - events = events_on(date)
           div class=day_classes(date) role="gridcell"
             span.ct-calendar__date = date.day
-            = day_chips(date, events)
+            = day_chips(date, events, bars)
 
   / Replaces the grid on narrow screens.
   .ct-calendar__agenda

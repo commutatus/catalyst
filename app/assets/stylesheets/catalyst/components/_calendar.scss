@@ -1,3 +1,8 @@
+// A day: 6px padding, the 24px date, then a 4px gap before its first bar lane or chip.
+$calendar-lane-top: 34px;
+$calendar-lane-height: 20px;
+$calendar-lane-step: 22px;
+
 .ct-calendar {
   display: flex;
   flex-direction: column;
@@ -56,29 +61,16 @@
     }
   }
 
-  &__jump {
-    display: flex;
-    gap: 8px;
-    margin-left: auto;
-
-    .ct-combobox button {
-      min-height: var(--btn-input-sm-min-height);
-      height: var(--btn-input-sm-min-height);
-      padding: 4px 10px;
-    }
-  }
-
-  &__jump-month {
-    width: 160px;
-  }
-
-  &__jump-year {
-    width: 110px;
+  &__title {
+    color: $ink-regular-clr;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
   }
 
   // The grid scrolls on its own, so a scrollbar never pushes the header out of line with the toolbar above.
   &__grid {
-    border: 1px solid $grey-lighter-clr;
+    border: 1px solid $calendar-border-clr;
     border-radius: 8px;
     min-height: 320px;
     overflow-y: auto;
@@ -97,25 +89,37 @@
   }
 
   &__weekday {
-    background: $grey-lightest-clr;
-    border-bottom: 1px solid $grey-lighter-clr;
+    background: $calendar-weekday-bg-clr;
+    border-bottom: 1px solid $calendar-border-clr;
+    border-right: 1px solid $calendar-border-clr;
     color: $ink-lighter-clr;
     font-size: 12px;
     font-weight: 600;
     padding: 8px;
     text-transform: uppercase;
+
+    &:last-child {
+      border-right: 0;
+    }
   }
 
   &__day {
-    border-bottom: 1px solid $grey-lighter-clr;
-    border-right: 1px solid $grey-lighter-clr;
+    border-bottom: 1px solid $calendar-border-clr;
+    border-right: 1px solid $calendar-border-clr;
     display: flex;
     flex-direction: column;
     gap: 4px;
-    grid-row: calc(var(--lanes, 0) + 1);
+    grid-row: 1;
     min-height: 112px;
     min-width: 0;
     padding: 6px;
+
+    // Days sit in fixed columns: bars come first in the row and would otherwise take their cells.
+    @for $column from 1 through 7 {
+      &:nth-of-type(#{$column}) {
+        grid-column: $column;
+      }
+    }
 
     &:last-child {
       border-right: 0;
@@ -129,8 +133,11 @@
       }
     }
 
+    // The same blue as the toolbar's primary buttons, such as Save View.
     &--today .ct-calendar__date {
-      background: $brand-color;
+      @extend .theme-primary;
+
+      background: var(--theme-fg);
       border-radius: 50%;
       color: $white;
     }
@@ -148,6 +155,7 @@
     font-weight: 600;
     height: 24px;
     justify-content: center;
+    margin-bottom: calc(var(--lanes, 0) * $calendar-lane-step);
     width: 24px;
   }
 
@@ -165,12 +173,19 @@
     }
   }
 
-  // A spanning event stretches across its days in a lane above the date cells.
+  // A spanning event shares the days' grid row and is drawn over their borders, one lane per overlap,
+  // below the dates. Each date leaves room for the week's lanes, so chips start under the last one.
   &__bar {
     align-items: center;
+    align-self: start;
     display: flex;
     font-size: 12px;
-    margin: 1px 2px;
+    grid-row: 1;
+    height: $calendar-lane-height;
+    margin: calc($calendar-lane-top + var(--lane, 0) * $calendar-lane-step) 2px
+      0;
+    position: relative;
+    z-index: 1;
     min-width: 0;
     overflow: hidden;
     text-decoration: none;
@@ -178,6 +193,19 @@
 
     &:hover {
       filter: brightness(0.95);
+    }
+
+    // The side that carries on into the previous or next week runs to the edge, square, so the two halves read as one.
+    &--continues-before {
+      border-bottom-left-radius: 0;
+      border-top-left-radius: 0;
+      margin-left: 0;
+    }
+
+    &--continues-after {
+      border-bottom-right-radius: 0;
+      border-top-right-radius: 0;
+      margin-right: 0;
     }
   }
 
