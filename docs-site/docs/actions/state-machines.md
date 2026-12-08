@@ -150,6 +150,9 @@ end
 | `can_transition_to?(state, on: nil)`      | Whether the move is allowed from the current state and passes its `guard`.                                                                                                     |
 | `allowed_transitions(on: nil)`            | The states the record can move to from its current state.                                                                                                                                           |
 | `draft?`, `submitted?`, …                 | A predicate per state for string columns. Enums already have them.                                                                                                                                  |
+| `state_transitions`                       | Every logged move of the record, as `Catalyst::StateTransition` rows. See [Transition log](#transition-log).                                                                                        |
+| `transitioned_at(state, on: nil)`         | When the record last entered `state`, or `nil`. Needs the transition log.                                                                                                                           |
+| `transitioned_by(state, on: nil)`         | Who moved the record into `state` last time, or `nil`. Needs the transition log.                                                                                                                    |
 
 `on:` picks the machine, and defaults to the model's first one. Only `transition_to!` and `transition_to` run the callbacks. A plain `update` is checked against the rules but runs none.
 
@@ -268,6 +271,38 @@ transition :accepted, from: :submitted, display_name: "Accept", action_name: :st
 ```
 
 Or rename the permissions in the same deploy, with a data migration that updates `Catalyst::Permission` rows from the old action names to the new ones.
+
+### Transition log
+
+Run the generator once to log every state change of every machine in the app:
+
+```bash
+rails generate catalyst:add_state_transitions
+rails db:migrate
+```
+
+Each saved change to a state column then adds a row to `ct_state_transitions`:
+
+| Column            | Holds                                                                                          |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| `transitionable`  | The record that moved (polymorphic)                                                            |
+| `transitioned_by` | `Current.user` at the time, or `nil` in jobs, the console and seeds (polymorphic)              |
+| `state_column`    | The machine's column, e.g. `status`                                                            |
+| `from_state`      | The state before; `nil` for the row written when the record is created                          |
+| `to_state`        | The new state                                                                                  |
+| `metadata`        | The values passed to `transition_to!` with the move (an admin action's form fields), minus blanks and uploads |
+| `created_at`      | When the change happened                                                                       |
+
+```ruby
+claim.transitioned_at(:submitted)  # => last time it was submitted
+claim.transitioned_by(:submitted)  # => the user who did it
+claim.state_transitions.on_column(:status).chronological  # => every move, in order
+```
+
+- Rows are only ever added. A state entered twice gets two rows, so resubmissions stay visible.
+- Plain `update` and `save` calls that change the column are logged too, with empty `metadata`. A save that leaves the state alone adds nothing.
+- The row is written in the save's transaction, so a move that rolls back leaves no row.
+- Deleting a record keeps its rows. Without the table, nothing is logged and `transitioned_at` returns `nil`.
 
 ### Testing transitions
 

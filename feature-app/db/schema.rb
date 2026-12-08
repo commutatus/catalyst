@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_155109) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -518,6 +518,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
     t.bigint "ct_user_group_id", null: false
     t.index ["ct_role_id", "ct_user_group_id"], name: "index_ct_roles_user_groups_on_ct_role_id_and_ct_user_group_id", unique: true
     t.index ["ct_user_group_id", "ct_role_id"], name: "index_ct_roles_user_groups_on_ct_user_group_id_and_ct_role_id"
+  end
+
+  create_table "ct_state_transitions", force: :cascade do |t|
+    t.string "transitionable_type", null: false
+    t.bigint "transitionable_id", null: false
+    t.string "transitioned_by_type"
+    t.bigint "transitioned_by_id"
+    t.string "state_column", null: false
+    t.string "from_state"
+    t.string "to_state", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["transitionable_type", "transitionable_id"], name: "index_ct_state_transitions_on_transitionable"
+    t.index ["transitioned_by_type", "transitioned_by_id"], name: "index_ct_state_transitions_on_transitioned_by"
   end
 
   create_table "ct_support_ticket_employees", force: :cascade do |t|

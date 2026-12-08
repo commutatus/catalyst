@@ -522,4 +522,89 @@ RSpec.describe Catalyst::StateMachine do
       expect(model.committed).to be_empty
     end
   end
+
+  describe "transition log" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    let(:user) { FactoryBot.create(:user) }
+
+    before { Current.user = user }
+    after { Current.reset }
+
+    it "records every move, the creation included, with who made it" do
+      claim.transition_to!(:submitted)
+      claim.transition_to!(:draft, revision_comment: "Add the receipt")
+      claim.transition_to!(:submitted)
+      claim.transition_to!(:rejected, rejection_comment: "Missing receipt")
+
+      rows = claim.state_transitions.on_column(:status).chronological
+      expect(rows.map { |row| [row.from_state, row.to_state] })
+        .to eq([[nil, "draft"], %w[draft submitted], %w[submitted draft], %w[draft submitted], %w[submitted rejected]])
+      expect(rows.map(&:transitioned_by).uniq).to eq([user])
+    end
+
+    it "keeps the values passed with the move, leaving out blank ones" do
+      claim.transition_to!(:submitted)
+      claim.transition_to!(:rejected, rejection_comment: "Missing receipt", revision_comment: "")
+
+      expect(claim.state_transitions.chronological.last.metadata).to eq("rejection_comment" => "Missing receipt")
+    end
+
+    it "logs a plain update of the column, and each machine on its own" do
+      claim = FactoryBot.create(:expense_claim, :submitted)
+
+      claim.update!(status: "approved", payment_state: "scheduled")
+
+      expect(claim.state_transitions.where.not(from_state: nil).pluck(:state_column, :from_state, :to_state, :metadata))
+        .to contain_exactly(["status", "submitted", "approved", {}], ["payment_state", "unpaid", "scheduled", {}])
+    end
+
+    it "adds nothing when a save leaves the state alone" do
+      claim
+
+      expect { claim.update!(title: "Airport taxi") }.not_to change(Catalyst::StateTransition, :count)
+    end
+
+    it "adds nothing for a move that rolls back" do
+      claim
+      model = Class.new(ExpenseClaim) do
+        def self.name = "ExpenseClaim"
+
+        state_machine :status, initial: :draft do
+          transition :submitted, from: :draft
+          transition :rejected, from: :submitted
+          after_transition(to: :submitted) { raise "Mailer down" }
+        end
+      end
+
+      expect { model.find(claim.id).transition_to!(:submitted) }.to raise_error("Mailer down")
+      expect(claim.state_transitions.where(to_state: "submitted")).to be_empty
+    end
+
+    it "answers when and by whom a state was last entered" do
+      claim.transition_to!(:submitted)
+      claim.transition_to!(:draft, revision_comment: "Add the receipt")
+      travel 1.hour
+      claim.transition_to!(:submitted)
+
+      expect(claim.transitioned_at(:submitted)).to be_within(1.second).of(Time.current)
+      expect(claim.transitioned_by(:submitted)).to eq(user)
+      expect(claim.transitioned_at(:approved)).to be_nil
+    end
+
+    it "leaves the user out when there is none" do
+      Current.reset
+
+      claim.transition_to!(:submitted)
+
+      expect(claim.state_transitions.chronological.last.transitioned_by).to be_nil
+    end
+
+    it "logs nothing until the table exists" do
+      allow(Catalyst::StateTransition).to receive(:table_exists?).and_return(false)
+
+      expect { claim.transition_to!(:submitted) }.not_to change { Catalyst::StateTransition.unscoped.count }
+      expect(claim.transitioned_at(:submitted)).to be_nil
+    end
+  end
 end

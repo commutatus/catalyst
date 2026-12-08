@@ -197,8 +197,12 @@ module Catalyst
     included do
       class_attribute :state_machines, instance_writer: false, default: {}
 
+      # No dependent: option, so a deleted record's history stays, and destroy works before the table exists.
+      has_many :state_transitions, as: :transitionable, class_name: "Catalyst::StateTransition"
+
       before_validation :assign_initial_states, on: :create
       validate :validate_state_transitions
+      after_save :record_state_transitions
     end
 
     class_methods do
@@ -234,6 +238,7 @@ module Catalyst
 
       transaction do
         definition.run_callbacks(:before, self, from, to)
+        @transition_attributes = {definition.column => attributes}
         update!(attributes.merge(definition.column => to))
         definition.run_callbacks(:after, self, from, to)
       end
@@ -241,6 +246,8 @@ module Catalyst
     rescue
       restore_attributes_from(snapshot) if persisted?
       raise
+    ensure
+      @transition_attributes = nil
     end
 
     def transition_to(state, on: nil, **attributes)
@@ -253,6 +260,10 @@ module Catalyst
       definition = state_machine_definition(on)
       definition.targets_from(saved_state(definition))
     end
+
+    def transitioned_at(state, on: nil) = last_transition_to(state, on:)&.created_at
+
+    def transitioned_by(state, on: nil) = last_transition_to(state, on:)&.transitioned_by
 
     def can_transition_to?(state, on: nil)
       definition = state_machine_definition(on)
@@ -318,6 +329,42 @@ module Catalyst
     # column doesn't change which moves are allowed or which callbacks run.
     def saved_state(definition)
       persisted? ? attribute_in_database(definition.column) : self[definition.column]
+    end
+
+    def last_transition_to(state, on:)
+      return unless state_transitions_table?
+
+      column = state_machine_definition(on).column
+      state_transitions.on_column(column).where(to_state: state.to_s).chronological.last
+    end
+
+    # Written in the save's transaction, so a move that rolls back leaves no row. Logging starts once the host
+    # app has run `rails g catalyst:add_state_transitions`.
+    def record_state_transitions
+      return unless state_transitions_table?
+
+      self.class.state_machines.each_value do |definition|
+        next unless saved_change_to_attribute?(definition.column)
+
+        from, to = saved_change_to_attribute(definition.column)
+        state_transitions.create!(
+          state_column: definition.column, from_state: from, to_state: to, transitioned_by: transition_actor,
+          metadata: transition_metadata(@transition_attributes.to_h.fetch(definition.column, {}))
+        )
+      end
+    end
+
+    def state_transitions_table? = Catalyst::StateTransition.table_exists?
+
+    def transition_actor
+      user = ::Current.user if defined?(::Current) && ::Current.respond_to?(:user)
+      user if user.is_a?(ActiveRecord::Base) && user.persisted?
+    end
+
+    # The values passed to transition_to! with the move (the transition's form fields, for an admin action).
+    # Plain saves pass none. Blank fields and uploads are left out: neither belongs in a log row.
+    def transition_metadata(attributes)
+      attributes.compact_blank.reject { |_name, value| value.respond_to?(:read) }.as_json
     end
 
     def state_predicate_machine(method_name)
