@@ -73,6 +73,22 @@ RSpec.describe "Unsaved changes detection", type: :system do
     expect(page).to have_current_path(%r{/catalyst/leave_types/?})
   end
 
+  it "does not prompt after reverting changes following a failed validation" do
+    visit "/catalyst/leave_types/new"
+    fill_in "leave_type_name", with: "Invalid quota"
+    fill_in "leave_type_annual_quota", with: "0"
+
+    click_button "Submit"
+
+    expect(page).to have_text("Annual quota must be greater than 0")
+
+    fill_in "leave_type_name", with: ""
+    fill_in "leave_type_annual_quota", with: ""
+    page.evaluate_script("Turbo.visit('/catalyst/leave_types')")
+
+    expect(page).to have_current_path("/catalyst/leave_types")
+  end
+
   it "detects programmatic rich text changes" do
     visit "/catalyst/leave_types/new"
     page.execute_script(<<~JS)

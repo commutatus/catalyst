@@ -41,12 +41,10 @@ function serializeFile(file) {
 }
 
 export function serializeForm(form) {
-  const ignoredNames = new Set(
-    Array.from(
-      form.querySelectorAll("[data-unsaved-changes-ignore][name]"),
-      (field) => field.name,
-    ),
-  );
+  const ignoredNames = new Set(["authenticity_token"]);
+  form
+    .querySelectorAll("[data-unsaved-changes-ignore][name]")
+    .forEach((field) => ignoredNames.add(field.name));
   return Array.from(new FormData(form).entries())
     .flatMap(([name, value]) => {
       if (ignoredNames.has(name)) return [];
