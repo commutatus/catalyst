@@ -234,15 +234,13 @@ module Catalyst
       end
 
       # Add a month calendar view to the index page.
-      def calendar_view(column = nil, date_field: nil, end_field: nil, title: nil, color_by: nil, badge_class: nil)
+      def calendar_view(date_field:, end_field: nil, color_by: nil)
         return unless @current_action
 
         calendar = @current_action.calendar_attr
-        calendar[:date_field] = date_field.to_sym if date_field.present?
+        calendar[:date_field] = date_field.to_sym
         calendar[:end_field] = end_field.to_sym if end_field.present?
-        calendar[:title] = title.to_sym if title.present?
-        calendar[:color_by] = (column || color_by).to_sym if column.present? || color_by.present?
-        calendar[:badge_class] = badge_class.with_indifferent_access if badge_class.present?
+        calendar[:color_by] = color_by.to_sym if color_by.present?
         resolve_calendar_badge_class
       end
 

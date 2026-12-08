@@ -28,7 +28,7 @@ RSpec.describe "Calendar view", type: :system do
       catalyst do
         actions only: %i[index]
         index view_type: :calendar do
-          calendar_view :status, date_field: :start_date
+          calendar_view date_field: :start_date, color_by: :status
           column :user_full_name, card_title: true
           column :reason, card_title: true
         end
