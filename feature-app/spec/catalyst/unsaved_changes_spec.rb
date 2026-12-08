@@ -103,6 +103,29 @@ RSpec.describe "Unsaved changes detection", type: :system do
     expect(page).to have_current_path("/catalyst/leave_types/new")
   end
 
+  it "marks drawer forms saved after a successful save" do
+    visit "/catalyst/blog_posts/new"
+    find(".drawer-btn", text: "New Blog Category").click
+    expect(page).to have_selector("dialog.drawer form")
+
+    within "dialog.drawer" do
+      fill_in "blog_category_name", with: "Drawer Category"
+      click_button "Submit"
+    end
+
+    expect(page).to have_no_selector("dialog.drawer[open]")
+    eventually do
+      expect(BlogCategory.exists?(name: "Drawer Category")).to be(true)
+      expect(page.evaluate_script(<<~JS)).to be(false)
+        (() => {
+          const form = document.querySelector("dialog.drawer form");
+          const controller = window.Stimulus.getControllerForElementAndIdentifier(form, "unsaved-changes");
+          return controller?.check() ?? null;
+        })()
+      JS
+    end
+  end
+
   context "with a file upload form" do
     it "does not prompt when the file input is empty" do
       visit "/catalyst/jobs/new"
