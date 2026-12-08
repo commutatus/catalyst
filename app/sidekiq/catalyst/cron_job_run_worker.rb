@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
-# Retries are off on purpose: a retried shell command could run twice. Catalyst::CronJob.recover_stuck_runs handles
-# workers that are stopped mid-run.
+# Retries are off: a retried shell command could run twice; recover_stuck_runs covers stopped workers.
 class Catalyst::CronJobRunWorker
   include Sidekiq::Worker
 

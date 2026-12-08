@@ -3,9 +3,6 @@
 require "fugit"
 
 module Catalyst
-  # Database-driven scheduling shared by everything Catalyst runs on a cron schedule. One sidekiq-cron entry (the
-  # dispatcher) wakes every minute; the schedule itself lives in each model's next_run_at, so restarting Sidekiq never
-  # loses or duplicates a job. Catalyst::Schedulable describes what a scheduled model provides.
   module Scheduling
     DISPATCHER_JOB_NAME = "catalyst_scheduler"
     DISPATCHER_QUEUE = "ct_scheduler"

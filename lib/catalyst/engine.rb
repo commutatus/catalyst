@@ -178,8 +178,7 @@ module Catalyst
           cap.queues = [::Catalyst::Scheduling::DISPATCHER_QUEUE]
         end
 
-        # No shutdown hook: the schedule lives in the database, and wiping Redis when one of several Sidekiq processes
-        # stopped used to remove every cron entry for the others too.
+        # No shutdown hook: wiping Redis when one Sidekiq process stopped used to remove every cron entry for the rest.
         config.on(:startup) do
           ::Catalyst::Scheduling.remove_legacy_cron_entries!
           ::Catalyst::Scheduling.schedule_dispatcher!

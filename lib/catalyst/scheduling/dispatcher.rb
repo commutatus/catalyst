@@ -2,9 +2,7 @@
 
 module Catalyst
   module Scheduling
-    # Runs every minute (Catalyst::SchedulerDispatchWorker). For each registered model it claims the due records with
-    # SKIP LOCKED, so several Sidekiq processes can dispatch at once without double-booking, books one run per scheduled
-    # time and moves each record to its next time counted from now, so an outage never runs a backlog.
+    # Claims due rows with SKIP LOCKED so concurrent dispatchers never double-book; outages skip backlogs.
     class Dispatcher
       BATCH_SIZE = 100
       MAX_BATCHES = 10

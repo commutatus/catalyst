@@ -2,8 +2,6 @@
 
 module Catalyst
   module Scheduling
-    # A five-field cron expression evaluated in a named time zone, so "0 9 * * 4" in Asia/Kolkata stays 9am local time
-    # through daylight-saving changes.
     class Schedule
       PRESETS = {
         "@hourly" => "0 * * * *",

@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-# Deprecated: cron jobs are now booked by Catalyst::Scheduling::Dispatcher and run by Catalyst::CronJobRunWorker.
-# Kept so jobs queued under this class during an upgrade, or enqueued by host apps, still run once. Remove in the next
-# major version.
+# Deprecated shim for runs queued during an upgrade or enqueued by host apps; remove in the next major version.
 class CronJobWorker
   include Sidekiq::Worker
 

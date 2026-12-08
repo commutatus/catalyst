@@ -1,11 +1,9 @@
 # frozen_string_literal: true
 
-# Runs a shell command as the server, with full access, so unlike Catalyst::Workflow it is managed only by developers
-# and admins and never exposed to Catalyst AI.
+# Runs shell commands with full server access, so it is managed by admins and never exposed to Catalyst AI.
 class Catalyst::CronJob < ApplicationRecord
   self.table_name = "ct_cron_jobs"
 
-  # Shell commands can run for a long time; a run still processing after this is treated as killed.
   STUCK_RUN_AFTER = 6.hours
   LOST_ENQUEUE_AFTER = 10.minutes
   RECOVERY_BATCH_SIZE = 100
@@ -46,8 +44,7 @@ class Catalyst::CronJob < ApplicationRecord
     Catalyst::CronJobLog.scheduled.where.not(scheduled_for: nil).where(created_at: ..(now - LOST_ENQUEUE_AFTER))
       .limit(RECOVERY_BATCH_SIZE).pluck(:id).each { |log_id| enqueue_run(log_id) }
 
-    # A worker stopped mid-command (deploy, OOM) leaves its log processing forever. It is failed, not re-run, because
-    # repeating a half-finished shell command could do its work twice.
+    # Marked failed, not re-run: repeating a half-finished shell command could do its work twice.
     Catalyst::CronJobLog.processing.where(started_at: ..(now - STUCK_RUN_AFTER)).limit(RECOVERY_BATCH_SIZE).each do |log|
       message = "the run did not finish within #{STUCK_RUN_AFTER.inspect}; its worker was probably stopped"
       log.update!(status: :failed, execution_log: [log.execution_log, message].compact_blank.join("\n\n"), completed_at: now)

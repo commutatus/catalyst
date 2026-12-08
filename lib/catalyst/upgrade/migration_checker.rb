@@ -168,8 +168,7 @@ module Catalyst
           end
         end
 
-        # Tables a template changes without creating them, such as `add_column :ct_cron_jobs`; on a fresh install the
-        # template creating that table has to run first.
+        # Tables a template alters (e.g. add_column) must exist already, so their creating template runs first.
         def altered_tables(source)
           source.scan(/^\s*(?:add_column|add_index|add_reference|change_column\w*|remove_column|rename_column)\s+:(\w+)/).flatten
         end
