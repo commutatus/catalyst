@@ -7,6 +7,12 @@ sidebar_position: 5
 
 # Mobile Store Setup
 
+:::warning[Commutatus apps: iOS signing is already set up]
+For apps in the Commutatus Apple Developer account, the signing branch (`fastlane-match-ios-signing`), the distribution certificate and the App Store Connect API key already exist, and their secrets are GitHub organization secrets. Don't create any of them again: only [register the bundle id](#1-register-the-bundle-id) and [create the app in App Store Connect](#2-create-the-app-in-app-store-connect), then run `ios beta`.
+
+The rest of the iOS steps are for apps in another Apple Developer account, and are done once per account.
+:::
+
 Do the [shared iOS signing](#shared-ios-signing) steps once for the whole platform, and the rest once per app, before the first [store deployment](../features/mobile-app.md#store-deployment). The examples use the bundle id and application id `com.acme.ops`: use the `ios.bundle_id` and `android.application_id` from your `config/catalyst_mobile.yml`.
 
 ## Before you start
