@@ -17,43 +17,10 @@ module Catalyst
             end
 
             def perform(args, _server_context)
-              Catalyst::Authorization.authorize!(model.name, model, :index, missing: :deny)
-              records = Catalyst::Authorization.policy_scope(model.name, :index, missing: :none)
-              records = Filters.apply(records, ct_model, args["filters"] || {})
-              if args["sort_column"]
-                records = safe_order(records, args["sort_column"], args["sort_direction"] || "asc")
-              end
-              paginate(records, args)
+              ::Catalyst::Capabilities::ModelOperations.new(ct_model, operation: "list", source: "mcp").call(args)
             end
 
             private
-
-            def safe_order(records, sort_column, sort_direction)
-              return records unless ct_model.sort_columns.map { |sort| sort.column.to_s }.include?(sort_column.to_s)
-              return records unless %w[asc desc].include?(sort_direction.to_s.downcase)
-
-              records.order(sort_column => sort_direction.to_sym)
-            end
-
-            def paginate(records, args)
-              per_page = (args["per_page"] || 20).to_i.clamp(1, 100)
-              page = [(args["page"] || 1).to_i, 1].max
-              total_count = records.count
-              total_pages = (total_count.to_f / per_page).ceil
-              page_records = records.limit(per_page).offset((page - 1) * per_page)
-              data = page_records.map { |record| RecordSerializer.fields(record, ct_model, :index) }
-
-              {
-                data:,
-                pagination: {
-                  current_page: page,
-                  per_page:,
-                  total_count:,
-                  total_pages:,
-                  has_more: page < total_pages
-                }
-              }
-            end
 
             def output_schema_properties(ct_model)
               properties = ToolSchema.index_properties(ct_model)

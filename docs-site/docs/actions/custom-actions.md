@@ -51,6 +51,7 @@ custom_action(name: nil, page_title: nil, page_description: nil, display_name: n
 | `page_description`    | String  | Description shown for `:page` / `:form_page` display types.                                    |
 | `group_name`          | String  | Groups actions together in the dropdown (see [Group Action](./group-actions.md)).              |
 | `show_on_index`       | Boolean | Whether the action appears in the index row dropdown. Defaults to `true`.                      |
+| `workflow_compatible` | Boolean | Opt into the [shared capability registry](../features/mcp-server.md#shared-capabilities). Defaults to `false`. |
 | `redirect_to`         | Proc    | Lambda returning a URL to redirect to (used by `:link`).                                       |
 | `success_message`     | Proc    | Lambda receiving the record; returns an alert Hash `{ header:, body:, icon: }`.                |
 | `error_message`       | Proc    | Lambda receiving the record and its errors; returns an alert Hash `{ header:, body:, icon: }`. |

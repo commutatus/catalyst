@@ -227,12 +227,11 @@ RSpec.describe Catalyst::Mcp::Tools::Models::CreateTool do
     end
 
     it "does not check audit foreign keys the form never assigns" do
-      tool_class = Class.new(described_class).tap do |klass|
-        klass.model = Catalyst::Role
-        klass.form_input = Catalyst::Mcp::FormInput.for_new_action(Catalyst::Model.find_by(name: "Catalyst::Role"))
-      end
+      role_model = Catalyst::Model.find_by(name: "Catalyst::Role")
+      service = Catalyst::Capabilities::ModelOperations.new(role_model, operation: "create")
+      form_input = Catalyst::Mcp::FormInput.for_new_action(role_model)
 
-      expect { tool_class.send(:ensure_foreign_keys_visible!, {"created_by_id" => 999_999}) }.not_to raise_error
+      expect { service.send(:ensure_foreign_keys_visible!, {"created_by_id" => 999_999}, form_input) }.not_to raise_error
     end
 
     context "when the role cannot create" do

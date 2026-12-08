@@ -255,7 +255,7 @@ module Catalyst
         end
 
         custom_action name: "approve", display_name: "Approve", route_type: "member", verb: "patch",
-          icon_name: "fa-regular fa-circle-check", path: ":id/approve",
+          icon_name: "fa-regular fa-circle-check", path: ":id/approve", workflow_compatible: true,
           display_type: :modal, display_if: lambda(&:draft?),
           modal_configuration: {title: "Approve Demo Form", description: "Are you sure you want to approve this demo form?", confirmation_text: "Approve"} do
           demo_form = ::DemoForm.find(params[:id])
@@ -443,6 +443,7 @@ module Catalyst
         end
 
         bulk_action name: "bulk_approve", display_name: "Approve",
+          workflow_compatible: true,
           redirection_url: "#{Catalyst::Engine.mount_path}/demo_forms", icon_name: "fa-regular fa-circle-check",
           verb: :patch, display_type: :modal,
           modal_configuration: {title: "Approve Demo Forms", description: "Are you sure you want to approve these demo forms?", confirmation_text: "Approve"},

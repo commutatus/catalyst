@@ -27,63 +27,6 @@ module Catalyst
             def configure(_tool) = nil
 
             def permission_action = exec_action.name
-
-            private
-
-            def authorize_action!
-              return if Catalyst::Authorization.allowed?(model.name, model, exec_action.name)
-
-              raise ::Pundit::NotAuthorizedError
-            end
-
-            def action_scope
-              Catalyst::Authorization.policy_scope(model.name, exec_action.name, nil, missing: :none)
-            end
-
-            def action_visible?(record)
-              ct_action.display_if.call(record) ? true : false
-            rescue
-              false
-            end
-
-            def action_params(args, extra = {})
-              form_args = form_input.params_for(args.except(*reserved_arg_names))
-              values = extra
-              values[model.model_name.param_key] = form_args if form_args.any? || form_input.any_input?
-              ActionController::Parameters.new(values)
-            end
-
-            def reserved_arg_names = %w[id record_ids filters]
-
-            def set_audit_context!
-              ::Catalyst::Current.action_type = "#{exec_action.action_type}#{Mcp::AUDIT_MARKER}"
-              ::Catalyst::Current.action_name = exec_action.name
-            end
-
-            def alert_body(alert)
-              alert&.dig(:body)
-            end
-
-            def result_payload(result)
-              case result
-              when ActiveRecord::Base
-                RecordSerializer.show(result, ct_model)
-              when ActiveRecord::Relation, Array
-                result.map { |item| item.is_a?(ActiveRecord::Base) ? RecordSerializer.fields(item, ct_model, :show) : item }
-              when Hash
-                result
-              end
-            rescue => e
-              Rails.logger.error "[mcp] result serialization failed for #{tool_name}: #{e.class}: #{e.message}"
-              nil
-            end
-
-            def row_identifier(record)
-              column = ct_model.available_fields[:index].first
-              column ? record.send(column.field_name) : record.id
-            rescue
-              record.id
-            end
           end
         end
       end

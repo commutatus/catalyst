@@ -21,35 +21,10 @@ module Catalyst
             end
 
             def perform(args, _server_context)
-              ::Catalyst::Current.action_type = "default#{Mcp::AUDIT_MARKER}"
-              ::Catalyst::Current.action_name = "create"
-
-              ensure_foreign_keys_visible!(args)
-              record = model.new(form_input.attributes_for(args))
-              Catalyst::Authorization.authorize!(model.name, record, :create, missing: :deny)
-              scope = Catalyst::Authorization.policy_scope(model.name, :create, missing: :none)
-              raise ActiveRecord::RecordInvalid, record unless Catalyst::Authorization.save_within_scope(record, scope)
-
-              RecordSerializer.show(record, ct_model)
+              ::Catalyst::Capabilities::ModelOperations.new(ct_model, operation: "create", source: "mcp").call(args)
             end
 
             private
-
-            def ensure_foreign_keys_visible!(args)
-              assignable = form_input.assignable_names
-              model.reflect_on_all_associations(:belongs_to).each do |reflection|
-                fk = reflection.foreign_key.to_s
-                next if reflection.polymorphic? || args[fk].blank? || assignable.exclude?(fk)
-
-                parent_model = ::Catalyst::Model.find_by(name: reflection.klass.name)
-                raise ArgumentError, "#{reflection.klass.name} is not available to MCP tools" if parent_model.nil?
-
-                scope = Catalyst::Authorization.policy_scope(parent_model.name, :index, missing: :none)
-                parent = Catalyst::Authorization.find_record(scope, args[fk])
-                Catalyst::Authorization.authorize!(parent_model.name, parent, :show, missing: :deny)
-                args[fk] = parent.id
-              end
-            end
 
             def tool_description(ct_model)
               "Create a #{ct_model.name} using the fields of its Catalyst form. " \

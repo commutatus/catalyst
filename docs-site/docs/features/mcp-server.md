@@ -691,6 +691,22 @@ Source files:
 - `lib/catalyst/mcp/tool_schema.rb` — Catalyst fields/filters → tool input/output schemas
 - `lib/catalyst/mcp/record_serializer.rb` — record → field-values hash (`fields`) and full show response (`show`)
 
+## Shared capabilities
+
+Model tools delegate execution to `Catalyst::Capabilities` services. Internal callers can reuse them without HTTP or MCP responses:
+
+```ruby
+ct_model = Catalyst::Model.find_by(name: "Post")
+capabilities = Catalyst::Capabilities::Registry.for_model(ct_model)
+capabilities.fetch("list").call(filters: {status: ["published"]})
+```
+
+The caller must set `Current.user` to the acting user. Each call reloads permissions and applies the same policy scopes, form validation and filters as MCP. Successful calls return plain data; authorization, validation and argument errors raise normally rather than becoming MCP error responses.
+
+The registry respects `mcp_enabled` and `mcp_actions`. Standard operations are `list`, `get`, `aggregate`, `create` and `update`; writes also require an available Catalyst form. Custom and bulk actions additionally require `workflow_compatible: true` on their existing DSL declaration. Only mark actions compatible when they can run without a controller or browser session. The flag does not add permissions or enable MCP exposure.
+
+This is the internal execution layer only, not a workflow scheduler or executor. Internal calls use the `-via-workflow` audit marker; MCP calls retain `-via-mcp`.
+
 ## Related
 
 - [Catalyst AI](./catalyst-ai.md)

@@ -32,6 +32,7 @@ bulk_action(name: nil, display_name: nil, display_if: ->(_) { true }, redirectio
 | `name`                | `String` | required            | Action name, used in the route.                                                                  |
 | `display_name`        | `String` | `name`, humanized   | Button label.                                                                                    |
 | `execution_mode`      | `Symbol` | `:individual`       | `:individual` calls the block once per selected id; `:bulk` calls it once with the array of ids. |
+| `workflow_compatible` | `Boolean` | `false` | Opt into the [shared capability registry](../features/mcp-server.md#shared-capabilities). |
 | `display_type`        | `Symbol` | `nil`               | `:button`, `:modal`, `:form_modal` or `:page`.                                                   |
 | `modal_configuration` | `Hash`   | `{}`                | `title`, `description` and `confirmation_text` of the modal.                                     |
 | `display_if`          | `Proc`   | `->(_) { true }`    | Lambda returning whether to show the action.                                                     |

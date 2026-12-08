@@ -21,16 +21,7 @@ module Catalyst
             end
 
             def perform(args, _server_context)
-              ::Catalyst::Current.action_type = "default#{Mcp::AUDIT_MARKER}"
-              ::Catalyst::Current.action_name = "update"
-
-              policy_scope = Catalyst::Authorization.policy_scope(model.name, :update, missing: :none)
-              record = Catalyst::Authorization.find_record(policy_scope, args["id"])
-              record.assign_attributes(form_input.attributes_for(args.except("id"), record: model.find(record.id)))
-              Catalyst::Authorization.authorize!(model.name, record, :update, missing: :deny)
-              raise ActiveRecord::RecordInvalid, record unless Catalyst::Authorization.save_within_scope(record, policy_scope)
-
-              RecordSerializer.show(record, ct_model)
+              ::Catalyst::Capabilities::ModelOperations.new(ct_model, operation: "update", source: "mcp").call(args)
             end
 
             private
