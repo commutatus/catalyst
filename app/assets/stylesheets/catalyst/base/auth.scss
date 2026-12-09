@@ -150,8 +150,9 @@
           }
         }
 
+        // Bootstrap 6 sizes the OTP control to its slots (fit-content), so centre the box.
         .otp {
-          justify-content: center;
+          margin-inline: auto;
         }
 
         .auth-toggle-btn {

@@ -6,52 +6,56 @@ import {
   siblingFilterValues,
 } from "catalyst/utils/fetch_options";
 
-// Bootstrap 6's Combobox builds its Menu without forwarding `strategy`, so the
-// `data-bs-strategy` rendered on the toggle is ignored and the menu stays
-// position:absolute inside `overflow` ancestors (nested-form rows, scrollable
-// panels). The attribute already lands in the combobox's config; pass it on.
-const DUPLICATE_INSTANCE_ERROR =
-  "Bootstrap doesn't allow more than one instance per element";
-const originalCreateMenuInstance =
-  bootstrap.Combobox.prototype._createMenuInstance;
-bootstrap.Combobox.prototype._createMenuInstance = function () {
-  const logError = console.error;
-  console.error = (...args) => {
-    if (!String(args[0]).startsWith(DUPLICATE_INSTANCE_ERROR)) {
-      logError.apply(console, args);
-    }
-  };
-  try {
-    originalCreateMenuInstance.call(this);
-  } finally {
-    console.error = logError;
-  }
-  if (this._config.strategy) {
-    this._menuInstance._config.strategy = this._config.strategy;
-  }
-};
-
 const SELECT_ALL_VALUE = "ct_select_all";
+const COMBOBOX_TOGGLE = '[data-bs-toggle="combobox"]';
 
-// A combobox has no real <select>, so after each pick copy the selected values
-// onto the toggle and the hidden inputs, and fire a plain `change` like a select.
-document.addEventListener("change.bs.combobox", (event) => {
-  if (event.item?.dataset.bsValue === SELECT_ALL_VALUE) {
-    const items = event.item.classList.contains("selected")
-      ? menuItems(event.target)
-      : [];
-    selectComboboxValues(
-      event.target,
-      items.map((item) => item.dataset.bsValue),
-    );
-  } else if (event.item?.dataset.bsValue === "") {
-    selectComboboxValues(event.target, []);
+// A combobox has no real <select>, so Catalyst keeps hidden inputs with the
+// selected values. Bootstrap fires `input` and then `change` on the toggle when
+// the selection changes, so copy the values over on `input`, before any
+// `change` listener reads the form.
+window.addEventListener(
+  "input",
+  (event) => {
+    if (event.target.matches?.(COMBOBOX_TOGGLE)) syncCombobox(event.target);
+  },
+  true,
+);
+
+// "(Select All)" and the blank option act on the whole selection, so they are
+// never picked themselves: cancel Bootstrap's pick and set the values instead.
+function selectSpecialItem(event) {
+  const value = event.item?.dataset.bsValue;
+  if (value !== SELECT_ALL_VALUE && value !== "") return;
+
+  event.preventDefault();
+  const toggle = event.target;
+  const selectAll =
+    value === SELECT_ALL_VALUE &&
+    !event.item.classList.contains("all-selected");
+  selectComboboxValues(
+    toggle,
+    selectAll ? menuItems(toggle).map((item) => item.dataset.bsValue) : [],
+  );
+  syncSelectAllState(toggle);
+  notifyChange(toggle);
+  if (toggle.dataset.bsMultiple !== "true") {
+    bootstrap.Combobox.getInstance(toggle)?.hide();
   }
+}
+document.addEventListener("add.bs.combobox", selectSpecialItem);
+document.addEventListener("remove.bs.combobox", selectSpecialItem);
+
+document.addEventListener("change.bs.combobox", (event) => {
   syncSelectAllState(event.target);
-  syncCombobox(event.target);
   if (event.target.closest("form")) window.hasUnsavedChanges = true;
-  event.target.dispatchEvent(new Event("change", { bubbles: true }));
 });
+
+// For selection changes Catalyst makes itself; Bootstrap only fires `change`
+// for picks made through the menu.
+function notifyChange(toggle) {
+  if (toggle.closest("form")) window.hasUnsavedChanges = true;
+  toggle.dispatchEvent(new Event("change", { bubbles: true }));
+}
 
 document.addEventListener("show.bs.combobox", (event) => {
   const { bsMinWidth, bsMaxWidth, bsMenuWidth } = event.target.dataset;
@@ -78,8 +82,7 @@ window.addEventListener(
         .querySelector(":scope > .combobox-toggle");
       selectComboboxValues(toggle, []);
       syncSelectAllState(toggle);
-      if (toggle.closest("form")) window.hasUnsavedChanges = true;
-      toggle.dispatchEvent(new Event("change", { bubbles: true }));
+      notifyChange(toggle);
       return;
     }
     const remove = event.target.closest(".ct-combobox .chip-dismiss");
@@ -160,7 +163,7 @@ export function selectComboboxValues(toggle, values) {
       item.classList.toggle("selected", isSelected);
       item.setAttribute("aria-selected", String(isSelected));
     });
-  bootstrap.Combobox.getOrCreateInstance(toggle)._updateToggleText();
+  bootstrap.Combobox.getOrCreateInstance(toggle).update();
   if (selected.size === 0 && !toggle.dataset.bsPlaceholder) {
     const valueDisplay = toggle.querySelector(".combobox-value");
     if (valueDisplay) {

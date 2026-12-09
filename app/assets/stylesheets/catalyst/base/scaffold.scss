@@ -121,6 +121,11 @@ a {
   &.toast-success,
   &.toast-danger {
     color: $white;
+
+    // Bootstrap 6 alpha.2 colours close buttons with --fg-body instead of the text colour.
+    .btn-close {
+      --btn-close-color: currentcolor;
+    }
   }
 
   &.toast-success {
