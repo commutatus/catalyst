@@ -12,6 +12,7 @@ module Catalyst
     include AdvancedFilterHelper
     include CtEmailLogHelper
     include CtWebhookEventHelper
+    include EnumHelper
     include FieldDisplayHelper
     include FilterHelper
     include FilterOptionsHelper
