@@ -224,7 +224,7 @@ runtime behavior (create them via
 | Setting                    | Slug                         | Purpose                                                                            | Default                         |
 | -------------------------- | ---------------------------- | ---------------------------------------------------------------------------------- | ------------------------------- |
 | CT Bot Greeting            | `ct-bot-greeting`            | Message shown at the start of every new chat                                       | `Hi! How can I help you today?` |
-| CT Bot Model               | `ct-bot-model`               | OpenRouter model ID (e.g. `openai/gpt-5.6`)                                        | `openai/gpt-5.6-sol`            |
+| CT Bot Model               | `ct-bot-model`               | OpenRouter model ID (e.g. `openai/gpt-5.6`)                                        | `deepseek/deepseek-v4.1-flash`  |
 | CT Bot Queue               | `ct-bot-queue`               | Sidekiq queue used for `Catalyst::BotReplyJob` and `Catalyst::BotTranscriptionJob` | `default`                       |
 | CT Bot Transcription Model | `ct-bot-transcription-model` | OpenRouter model ID used to transcribe voice input                                 | `openai/gpt-transcribe`         |
 

@@ -19,7 +19,7 @@ class Catalyst::BotAgent < RubyLLM::Agent
   TEXT
 
   model provider: :openrouter do
-    Catalyst::PlatformSettings.fetch("ct-bot-model", "openai/gpt-5.6-sol")
+    Catalyst::PlatformSettings.fetch("ct-bot-model", "deepseek/deepseek-v4.1-flash")
   end
 
   instructions do

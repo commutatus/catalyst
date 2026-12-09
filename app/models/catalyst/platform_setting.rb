@@ -16,7 +16,7 @@ class Catalyst::PlatformSetting < ApplicationRecord
     {name: "CT Bot Greeting", description: "The greeting message shown at the start of every Catalyst AI chat.",
      value: "Hi! How can I help you today?", category: "Catalyst AI"},
     {name: "CT Bot Model", category: "Catalyst AI",
-     description: "The OpenRouter model ID used by Catalyst AI (e.g. openai/gpt-5.6). Leave blank for the default."},
+     description: "The OpenRouter model ID used by Catalyst AI (e.g. deepseek/deepseek-v4.1-flash). Leave blank for the default."},
     {name: "CT Bot Queue", description: "The Sidekiq queue used to process Catalyst AI replies.",
      value: "default", category: "Catalyst AI"},
     {name: "CT Bot Transcription Model", category: "Catalyst AI",

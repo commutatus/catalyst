@@ -1,0 +1,70 @@
+// Node colours come from Mermaid classDefs (Catalyst::UI::Flowchart::Component::TONES);
+// this file only styles what Mermaid's theme leaves alone.
+.ct-flowchart {
+  overflow-x: auto;
+  width: 100%;
+  padding: 12px 4px;
+
+  &__diagram {
+    background: transparent;
+    margin: 0;
+    text-align: center;
+    visibility: hidden;
+  }
+
+  &--ready &__diagram {
+    visibility: visible;
+  }
+
+  &__error {
+    color: $ink-lighter-clr;
+    display: none;
+    font-size: 14px;
+    margin: 0;
+  }
+
+  &--error &__diagram {
+    display: none;
+  }
+
+  &--error &__error {
+    display: block;
+  }
+
+  svg {
+    height: auto;
+    max-width: 100%;
+  }
+
+  .node {
+    .label-container {
+      filter: drop-shadow(0 1px 2px rgb(16 24 40 / 8%));
+    }
+
+    // Font Awesome swaps <i> for an inline <svg>; Mermaid's `#id .node path` fill would blank it.
+    .nodeLabel svg path {
+      fill: currentcolor !important;
+    }
+
+    .nodeLabel {
+      line-height: 1.35;
+    }
+
+    .nodeLabel small {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      margin-top: 2px;
+      opacity: 0.8;
+    }
+  }
+}
+
+// Mermaid sizes boxes while the icon is still an empty <i> (in a detached node, outside .ct-flowchart);
+// Font Awesome then swaps in an <svg>. Same fixed width before and after keeps labels from clipping.
+.node .nodeLabel i[class*="fa-"],
+.node .nodeLabel svg.svg-inline--fa {
+  display: inline-block;
+  margin-right: 6px;
+  width: 1.15em;
+}

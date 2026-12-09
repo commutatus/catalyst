@@ -31,17 +31,17 @@ class GenerateExportFileJob < ApplicationJob
     html_body = ::Catalyst::FileExport.email_html_body(model, expires_at)
     subject = "#{model} Export is ready for download"
 
-    Catalyst::SendEmailJob.perform_later(to: file_export.exported_by.email, subject: subject, body: html_body,
-      button_text: "Download Excel", button_link: link)
+    Catalyst::SendEmailJob.perform_later(to: file_export.exported_by.email, cc: file_export.cc_emails.presence,
+      subject: subject, body: html_body, button_text: "Download Excel", button_link: link)
   end
 
   def set_current_for_development
     return unless Rails.env.development?
 
     url = Rails.application.credentials[:be_url]
-    host = URI.parse(url).host
-    protocol = URI.parse(url).scheme
-    port = URI.parse(url).port
-    ActiveStorage::Current.url_options = {host:, protocol:, port:}
+    return unless url.present?
+
+    uri = URI.parse(url)
+    ActiveStorage::Current.url_options = {host: uri.host, protocol: uri.scheme, port: uri.port}
   end
 end
