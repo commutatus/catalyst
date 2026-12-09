@@ -163,7 +163,9 @@ export function selectComboboxValues(toggle, values) {
       item.classList.toggle("selected", isSelected);
       item.setAttribute("aria-selected", String(isSelected));
     });
-  bootstrap.Combobox.getOrCreateInstance(toggle).update();
+  // Not update(): called from a `change` listener, it makes Bootstrap think the
+  // selection changed again and skip closing single-select menus.
+  bootstrap.Combobox.getOrCreateInstance(toggle)._updateToggleText();
   if (selected.size === 0 && !toggle.dataset.bsPlaceholder) {
     const valueDisplay = toggle.querySelector(".combobox-value");
     if (valueDisplay) {
