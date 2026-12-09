@@ -266,7 +266,8 @@ module Catalyst
       logo_url: nil,
       full_width: false,
       record: nil,
-      notify_on_failure: true
+      notify_on_failure: true,
+      email_purpose: :transactional
     )
       record_attributes = if record
         {
@@ -312,6 +313,7 @@ module Catalyst
         logo_url: logo_url,
         full_width: full_width,
         notify_on_failure: notify_on_failure,
+        email_purpose: email_purpose.presence&.to_s || "transactional",
         **record_attributes,
         **triggered_by_attributes
       )

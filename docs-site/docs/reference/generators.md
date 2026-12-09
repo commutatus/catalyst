@@ -34,6 +34,7 @@ Catalyst ships Rails generators that create the migrations, initializers and boi
 | `rails generate catalyst:add_audit_metadata_to_versions`       | Adds action_type and action_name columns to PaperTrail versions              |
 | `rails generate catalyst:add_otp_requests`                     | Creates otp_requests table for OTP-based authentication                      |
 | `rails generate catalyst:add_email_logs`                       | Creates the ct_email_logs table for recording Catalyst.send_email deliveries |
+| `rails generate catalyst:add_email_unsubscriptions`            | Creates ct_email_unsubscriptions and adds `email_purpose` to ct_email_logs             |
 | `rails generate catalyst:rename_file_import_and_export_tables` | Rename file_imports and file_exports tables                                  |
 | `rails generate catalyst:add_webhook_events`                   | Creates the ct_webhook_events table for webhook logging                      |
 | `rails generate catalyst:add_webhook_event_recipient`          | Adds recipient link and original_link columns to ct_webhook_events           |
@@ -519,6 +520,30 @@ rails generate catalyst:add_email_logs
 **Why you need it:**
 
 Enable **email delivery logging** for your admin panel. This stores delivery status, recipients, failure reasons, and record associations, which is useful for auditing and debugging outgoing emails. See [Email](../features/email.md) for the full email sending API.
+
+---
+
+### Add Email Unsubscriptions Generator
+
+**Command:**
+
+```bash
+rails generate catalyst:add_email_unsubscriptions
+```
+
+**What it does:**
+
+- Creates the `ct_email_unsubscriptions` table, which records the addresses that unsubscribed from the marketing purpose.
+- Adds an `email_purpose` column to `ct_email_logs`, if that table exists. The column is an enum (`transactional`, `marketing`) that defaults to `transactional`.
+
+**Next steps:**
+
+- Run `rails db:migrate`
+- Add `Catalyst::EmailUnsubscription` to `config.included_models` to list unsubscriptions in the admin and resubscribe addresses.
+
+**Why you need it:**
+
+Required before upgrading. `Catalyst::EmailLog` declares the `email_purpose` enum and every logged email writes it, so sending emails fails until the column exists. It is also needed before sending emails with `email_purpose: :marketing`. See [Unsubscribe links](../features/email.md#unsubscribe-links).
 
 ---
 
