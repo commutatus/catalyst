@@ -5,7 +5,7 @@ export const DESTROY_ATTACHMENT_SELECTOR = `[data-section="${DESTROY_ATTACHMENT_
 export const ATTACHMENT_DESTROY_IDS_INPUT_NAME = "attachment_destroy_ids[]";
 
 export const truncateUploadFileName = (fileName) => {
-  const maxLength = 7;
+  const maxLength = 5;
   const dotIndex = fileName.lastIndexOf(".");
   if (dotIndex <= 0) return fileName;
 

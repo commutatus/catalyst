@@ -369,7 +369,7 @@
 [data-section="destroy-attachment"] {
   background-color: $grey-lightest-clr;
   mix-blend-mode: multiply;
-  padding: 8px 12px;
+  padding: 8px 8px;
   margin-bottom: 5px;
   display: flex;
   flex-wrap: wrap;
@@ -398,6 +398,7 @@
       padding: 0;
       line-height: 1.4;
       text-align: left;
+      justify-content: flex-start;
     }
 
     .ct-upload-file-size {
