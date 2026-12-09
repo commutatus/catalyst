@@ -1,0 +1,32 @@
+#ct_messages.cm-omni-inbox__messages data-omni-thread-target="messages"
+  - senders = conversation.is_group? ? conversation.ct_conversation_participants.includes(:contact).index_by(&:identifier) : {}
+  - messages.group_by { |message| message.created_at.to_date }.each do |date, day_messages|
+    .cm-omni-inbox__date-divider
+      span = relative_date(date)
+    - day_messages.each do |message|
+      - if message.system_event?
+        .cm-omni-inbox__system-event = message.body_text
+      - elsif message.inbound?
+        .cm-omni-inbox__message.cm-omni-inbox__message--inbound
+          .cm-omni-inbox__card
+            - if conversation.is_group?
+              .cm-omni-inbox__sender = sender_display_name(senders, message)
+            .cm-omni-inbox__card-body == renderable_body(message)
+            - if message.ct_message_attachments.any?
+              .cm-omni-inbox__attachments == attachment_chips(message)
+          .cm-omni-inbox__meta = message.created_at.strftime('%I:%M %p')
+      - else
+        .cm-omni-inbox__message.cm-omni-inbox__message--outbound
+          .cm-omni-inbox__bubble
+            .cm-omni-inbox__bubble-body == renderable_body(message)
+            - if message.ct_message_attachments.any?
+              .cm-omni-inbox__attachments == attachment_chips(message)
+          .cm-omni-inbox__meta
+            = "#{message.status.titleize} • #{message.created_at.strftime('%I:%M %p')}"
+          - if message.failed?
+            .cm-omni-inbox__failure
+              span.cm-omni-inbox__failure-reason = message.failure_reason.presence || message.error_code.presence || 'Send failed'
+              = link_to 'Retry', catalyst.omni_channel_conversation_message_retry_path(conversation, message),
+                  data: { turbo_method: :post, turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__failure-action'
+              = link_to 'Edit', catalyst.omni_channel_edit_conversation_message_path(conversation, message),
+                  data: { turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__failure-action'

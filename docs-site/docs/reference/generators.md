@@ -38,6 +38,7 @@ Catalyst ships Rails generators that create the migrations, initializers and boi
 | `rails generate catalyst:add_webhook_events`                   | Creates the ct_webhook_events table for webhook logging                      |
 | `rails generate catalyst:add_webhook_event_recipient`          | Adds recipient link and original_link columns to ct_webhook_events           |
 | `rails generate catalyst:ct_page_view`                         | Creates ct_page_views table for Saved Views (replaces index preferences)     |
+| `rails generate catalyst:add_omni_channel`                     | Creates the omni-channel message store (conversations, messages, attachments, drafts, participants, reads) |
 | `rails generate catalyst:add_bot_conversations`                | Creates the tables for the Catalyst AI (CT Bot) chat feature                 |
 | `rails generate catalyst:add_bot_transcriptions`               | Creates the ct_bot_transcriptions table for Catalyst AI voice input          |
 | `rails generate catalyst:add_ruby_llm_persistence`             | Upgrades an existing Catalyst AI install to RubyLLM persistence tables       |
@@ -824,6 +825,54 @@ rails generate catalyst:add_mcp_oauth
 **Why you need it:**
 
 Lets MCP clients such as Claude connect by signing in through the browser. See [MCP Server](../features/mcp-server.md#6-optional-let-clients-sign-in-with-oauth).
+
+---
+
+### Add Omni Channel Generator
+
+**Command:**
+
+```bash
+rails generate catalyst:add_omni_channel
+```
+
+**What it does:**
+
+- Creates a single migration (`create_omni_channel_tables`) that builds the unified omni-channel message store in one transaction (all six tables or none):
+
+| Table | Purpose | Key columns |
+|---|---|---|
+| `ct_conversations` | One thread per contact endpoint per channel | `channel` (email/whatsapp/sms), `status` (open/closed/archived), `identifier`, `subject`, `is_group`, `group_key`, polymorphic `contact`, `last_message_at`, `last_inbound_at` (WhatsApp 24h window) |
+| `ct_messages` | Every inbound/outbound message | `direction`, `channel`, `provider` (postmark/gupshup/doubletick/twilio/sns), `status` (queued/sent/delivered/read/failed/received), `subject`, `body_text`/`body_html`, `from_identifier`, `to_identifiers` (jsonb), `provider_message_id`, `ct_email_log_id`, `sent_by`, `error_code`/`failure_reason`, `metadata` (jsonb), delivery timestamps |
+| `ct_message_attachments` | One row per file | `media_type` (image/video/audio/document), `disposition` (inline/attachment), `filename`, `content_type`, `byte_size`, `content_id` (email inline images), ActiveStorage blob |
+| `ct_message_drafts` | Per-user composer drafts | `conversation_id` (nullable), `channel`, `user`, `subject`, `body`, `to_identifiers`/`cc`/`bcc` (jsonb), `attachment_data` (jsonb) |
+| `ct_conversation_participants` | Group-thread membership | `conversation_id`, `identifier`, polymorphic `contact` |
+| `ct_conversation_reads` | Per-user read state | `conversation_id`, `user`, `last_read_at` |
+
+- Also adds the dedupe unique index on `ct_webhook_events` (`ct_service`, `event_id`, `event_type`) so concurrent duplicate deliveries collapse to one record
+
+**Next steps:**
+
+- Enable in `catalyst.rb`:
+  ```ruby
+  config.omni_channel.enabled = true
+  config.omni_channel.channels = %i[email]
+  config.omni_channel.providers = { email: { postmark: { inbound: true } } }
+  config.omni_channel.default_provider = { email: :postmark }
+  config.omni_channel.sender_identities = {
+    email: [{ label: 'Support', identifier: 'support@yourdomain.com' }]
+  }
+  config.omni_channel.contact_linking = {
+    models: ['Contact'],
+    email_fields: [:email],
+    phone_fields: [:phone_number]
+  }
+  ```
+- For inbound email, configure Postmark's inbound stream webhook
+
+**Why you need it:**
+
+Powers the **Omni-Channel Inbox** — a unified message store where admins can send and receive email (and later WhatsApp/SMS) per contact, with provider adapters keeping the rest of the app provider-agnostic. Outbound email reuses `Catalyst.send_email` (so `CtEmailLog` stays authoritative); inbound email rides the existing webhook machinery.
 
 ---
 

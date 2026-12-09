@@ -7,7 +7,7 @@ module Catalyst
       :email_template_settings, :display_date_format, :display_datetime_format,
       :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_oauth_enabled, :mcp_oauth_client_metadata_documents, :mcp_system_prompt, :layout_css_files,
       :stylesheet_import_paths, :user_lookup, :count_threshold, :hotwire_native_enabled, :hotwire_native_icons
-    attr_reader :auth_method, :otp_delivery_provider, :otp_delivery_channel
+    attr_reader :auth_method, :otp_delivery_provider, :otp_delivery_channel, :omni_channel
     attr_writer :catalyst_models
 
     def initialize
@@ -41,6 +41,7 @@ module Catalyst
       @count_threshold = 50_000
       @hotwire_native_enabled = false
       @hotwire_native_icons = {}
+      @omni_channel = OmniChannel::Configuration.new
     end
 
     def catalyst_models

@@ -20,11 +20,12 @@ class Catalyst::SendEmailJob < ApplicationJob
     in_reply_to: nil, references: nil, delivery_method_options: {}, email_template_settings: {},
     logo_url: nil, full_width: false, module_name: nil, record_type: nil, record_id: nil,
     record_url: nil, triggered_by_type: "system", triggered_by_id: nil,
-    notify_on_failure: true)
+    notify_on_failure: true, ct_message_id: nil)
     @notify_on_failure = notify_on_failure
-    to_valid, to_invalid = partition_recipients_by_domain(Array(to).map { |email| email.to_s.strip })
-    cc_valid, cc_invalid = partition_recipients_by_domain(Array(cc).map { |email| email.to_s.strip })
-    bcc_valid, bcc_invalid = partition_recipients_by_domain(Array(bcc).map { |email| email.to_s.strip })
+    @ct_message_id = ct_message_id
+    to_valid, to_invalid = partition_recipients_by_domain(Catalyst::Utils.normalize_identifiers(to))
+    cc_valid, cc_invalid = partition_recipients_by_domain(Catalyst::Utils.normalize_identifiers(cc))
+    bcc_valid, bcc_invalid = partition_recipients_by_domain(Catalyst::Utils.normalize_identifiers(bcc))
 
     to_recipients = recipients_with_status(to_valid, "processing") + recipients_with_status(to_invalid, "failed", "failed_at", Time.current.iso8601)
     cc_recipients = recipients_with_status(cc_valid, "processing") + recipients_with_status(cc_invalid, "failed", "failed_at", Time.current.iso8601)
@@ -51,6 +52,7 @@ class Catalyst::SendEmailJob < ApplicationJob
       triggered_by_type: triggered_by_type,
       triggered_by_id: triggered_by_id
     )
+    attach_ct_message_log(email_job)
 
     if to_valid.empty?
       handle_email_failure(email_job, "Invalid recipient address", "InvalidRecipientDomainError",
@@ -82,6 +84,7 @@ class Catalyst::SendEmailJob < ApplicationJob
       cc: recipients_with_status(cc_recipients, "processed", "processed_at", Time.current.iso8601, inactive_emails),
       bcc: recipients_with_status(bcc_recipients, "processed", "processed_at", Time.current.iso8601, inactive_emails)
     )
+    link_ct_message(email_job, postmark_message_id)
     return unless has_invalid_domain_recipients && @notify_on_failure && email_job.present?
 
     begin
@@ -104,6 +107,34 @@ class Catalyst::SendEmailJob < ApplicationJob
   end
 
   private
+
+  # Linked before delivery so ReconcileMessagesJob can tell a send that never
+  # started (no log) from one that crashed mid-delivery (log without sent_at).
+  def attach_ct_message_log(email_log)
+    return if @ct_message_id.blank? || email_log.nil?
+
+    Catalyst::Message.where(id: @ct_message_id).update_all(ct_email_log_id: email_log.id)
+  rescue => e
+    Catalyst.report_error(e, message: "Omni message link failed")
+  end
+
+  def link_ct_message(email_log, postmark_message_id, error_code: nil, failure_reason: nil)
+    return if @ct_message_id.blank?
+
+    message = Catalyst::Message.find_by(id: @ct_message_id)
+    return unless message
+
+    message.update!(ct_email_log_id: email_log&.id, provider_message_id: postmark_message_id)
+    if email_log
+      Catalyst::OmniChannel::SyncEmailStatus.sync!(message, email_log)
+    else
+      # Email logging is off, so there is no log to sync from.
+      Catalyst::OmniChannel::SyncEmailStatus.apply!(message, error_code ? "failed" : "sent",
+        error_code: error_code, failure_reason: failure_reason)
+    end
+  rescue => e
+    Catalyst.report_error(e, message: "Omni message link failed")
+  end
 
   def create_email_log(to_recipients:, cc_recipients:, bcc_recipients:, reply_to:, from:, from_name:,
     subject:, template:, partial_file_path:, in_reply_to:, references:,
@@ -154,6 +185,7 @@ class Catalyst::SendEmailJob < ApplicationJob
       cc: recipients_with_status(cc_recipients, "failed", "failed_at", Time.current.iso8601),
       bcc: recipients_with_status(bcc_recipients, "failed", "failed_at", Time.current.iso8601)
     )
+    link_ct_message(email_job, nil, error_code: error_code, failure_reason: message)
     return unless @notify_on_failure && email_job.present?
 
     begin

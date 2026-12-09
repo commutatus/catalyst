@@ -1,0 +1,17 @@
+#ct_conversation_rows.cm-omni-inbox__rows
+  - rows.each do |row|
+    - conversation = row[:conversation]
+    = link_to catalyst.omni_channel_conversation_path(conversation),
+        data: { turbo_frame: 'cm_thread' },
+        class: "cm-omni-inbox__row #{'cm-omni-inbox__row--unread' if row[:unread_count].positive?}" do
+      .cm-omni-inbox__row-top
+        span.cm-omni-inbox__row-name = conversation.display_name
+        span.cm-omni-inbox__row-date = relative_date(conversation.last_message_at || conversation.created_at)
+      - latest = row[:latest_message]
+      .cm-omni-inbox__row-preview
+        - if latest
+          = "#{latest.direction == 'outbound' ? 'You' : conversation.display_name.split(' ').first}: #{message_preview(latest)}"
+        - else
+          = conversation.subject.presence || 'No messages yet'
+      - if row[:unread_count].positive?
+        span.cm-omni-inbox__row-badge = row[:unread_count]
