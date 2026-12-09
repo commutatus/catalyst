@@ -1,6 +1,6 @@
 class JobApplication < ApplicationRecord
   include Trackable
-  include CmAdmin::JobApplication
+  include Catalyst::Admin::JobApplication
 
   belongs_to :job
   belongs_to :user

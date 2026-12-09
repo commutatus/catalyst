@@ -2,7 +2,7 @@ class DemoFormDefaultFilterWith < ApplicationRecord
   self.table_name = "demo_forms"
 
   include CustomFilterScopes
-  include CmAdmin::DemoFormDefaultFilterWith
+  include Catalyst::Admin::DemoFormDefaultFilterWith
 
   enum :status, {draft: 0, published: 1, rejected: 2, archived: 3}
 

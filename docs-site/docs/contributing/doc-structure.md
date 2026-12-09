@@ -36,7 +36,6 @@ Current overrides (page → type):
 
 | Page                              | Type        |
 | --------------------------------- | ----------- |
-| `fields/cm-select.md`             | `helper`    |
 | `fields/rich-text-templates.md`   | `feature`   |
 | `filters-search/global-search.md` | `feature`   |
 | `filters-search/saved-views.md`   | `feature`   |
@@ -73,7 +72,7 @@ Then `# <same title>` and a 1–2 sentence intro: what it is and where you use i
 
 ## Structure: `dsl`
 
-Pages about one method (`column`, `filter`, `tab`, `cm_index`, `alert_box`).
+Pages about one method (`column`, `filter`, `tab`, `index`, `alert_box`).
 
 ```markdown
 # <Method name>
@@ -146,7 +145,7 @@ What you'll have when you finish.
 
 ## Structure: `helper`
 
-Pages about a helper class, module or JS API (`Types::EnumHelpers`, `cmSelect`, SCSS mixins).
+Pages about a helper class, module or JS API (`Types::EnumHelpers`, SCSS mixins).
 
 ```markdown
 # <Helper name>

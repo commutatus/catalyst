@@ -4,7 +4,7 @@ class GenerateExportFileJob < ApplicationJob
   def perform(file_export)
     file_export.in_progress!
     Current.user = file_export.exported_by
-    CmAdmin::Authorization.load_permissions
+    Catalyst::Authorization.load_permissions
     set_current_for_development
 
     file_export.attach_export_file
@@ -28,10 +28,10 @@ class GenerateExportFileJob < ApplicationJob
     model = file_export.associated_model_name&.pluralize
     link = file_export.export_file.url(expires_in:)
     expires_at = file_export.expires_at.utc
-    html_body = ::CtFileExport.email_html_body(model, expires_at)
+    html_body = ::Catalyst::FileExport.email_html_body(model, expires_at)
     subject = "#{model} Export is ready for download"
 
-    SendCmAdminEmailJob.perform_later(to: file_export.exported_by.email, subject: subject, body: html_body,
+    Catalyst::SendEmailJob.perform_later(to: file_export.exported_by.email, subject: subject, body: html_body,
       button_text: "Download Excel", button_link: link)
   end
 

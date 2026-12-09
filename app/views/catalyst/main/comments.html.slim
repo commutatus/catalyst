@@ -1,0 +1,31 @@
+.comments-wrapper data-behaviour="comments-wrapper"
+  .comment-list
+    - @ar_object.comments.order(created_at: :asc).each do |comment|
+      - commenter_name = comment.created_by_name.presence || display_name(comment.commenter)
+      .comment-card id="comment-#{comment.id}"
+        .card-body
+          .comment
+            .profile-avatar.comment-avatar #{commenter_name.first.titleize}
+            .comment-info
+              h6.user-name
+                = commenter_name + ' '
+                span.timing
+                  = local_time_ago(comment.created_at)
+              = comment_content_with_downloads(comment.content)
+        .comment-actions
+          - model = ::Catalyst::Model.find_by(name: 'Catalyst::Comment')
+          - delete_action = model.available_actions.find{|act| act if act.action_type == :default && act.name == 'destroy'}
+          - if Catalyst::Authorization.display_action?(model.name, delete_action, comment)
+            = button_to catalyst.ct_destroy_ct_comment_path(comment, from_action: nil), method: :delete, class: "btn btn-danger" do
+              i.fa-regular.fa-trash-can
+
+  .comment-input-card
+    = simple_form_for(Catalyst::Comment.new(commentable: @ar_object), url: "#{Catalyst::Engine.mount_path}/ct_comments/create", method: :post, html: { data: { controller: "comment" } }) do |f|
+      .input-wrapper
+        - comment_model = Catalyst::Model.route_key_for(@model.comments_tab&.dig(:mentions_model))
+        - src_url = "#{Catalyst::Engine.mount_path}/#{comment_model}/mentions"
+        = f.rich_text_area :content, class: 'field-control', label: false, placeholder: 'Write a comment...' do 
+          lexxy-prompt trigger="@" name="mention" src="#{src_url}" remote-filtering='' supports-space-in-searches=''
+        = f.input :commentable_type, input_html: { value: @ar_object.class.name }, as: :hidden
+        = f.input :commentable_id, input_html: { value: @ar_object.id }, as: :hidden
+      = f.button :submit, 'Add Comment', class: "btn-cta mt-5", data: { comment_target: "submit", action: "click->comment#resetChanges" }

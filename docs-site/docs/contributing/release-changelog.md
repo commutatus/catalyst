@@ -7,7 +7,7 @@ sidebar_position: 4
 
 # Release Notes & Notifications
 
-cm-admin automates release notes generation, docs updates, and Slack notifications as part of the gem release process. When a release is published, an AI-generated summary of the changes is posted to the docs site and to Slack — no manual changelog writing required.
+Catalyst automates release notes generation, docs updates, and Slack notifications as part of the gem release process. When a release is published, an AI-generated summary of the changes is posted to the docs site and to Slack — no manual changelog writing required.
 
 ## How It Works
 
@@ -86,7 +86,7 @@ Appends release metadata to `docs-site/static/releases.json`:
   "date": "2026-09-07",
   "has_breaking_changes": false,
   "has_migrations": false,
-  "docs_url": "https://docs.cm-admin.commutatus.com/docs/release-notes/2026-09"
+  "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-09"
 }
 ```
 

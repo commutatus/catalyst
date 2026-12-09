@@ -1,7 +1,7 @@
 PATH
   remote: ../..
   specs:
-    cm-admin (9.2.4)
+    better-platforms-catalyst (9.5.6)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
@@ -26,7 +26,7 @@ PATH
       rails (>= 8.0.2)
       roo (>= 2.10.0)
       rswag-ui (~> 2.17.0)
-      ruby_llm (>= 2.2.0)
+      ruby_llm (>= 2.2.3)
       sidekiq (>= 7.0.0)
       sidekiq-cron (>= 1.8.0)
       slim (>= 4.1.0)
@@ -561,7 +561,7 @@ GEM
     ruby-vips (2.3.0)
       ffi (~> 1.12)
       logger
-    ruby_llm (2.2.0)
+    ruby_llm (2.2.3)
       base64
       faraday (>= 1.10.0, != 2.0.0)
       faraday-multipart (>= 1)
@@ -693,7 +693,7 @@ DEPENDENCIES
   bootsnap
   byebug
   capybara
-  cm-admin!
+  better-platforms-catalyst!
   devise
   fabrication (~> 3.0)
   factory_bot_rails
@@ -731,4 +731,4 @@ DEPENDENCIES
   web-console
 
 BUNDLED WITH
-   2.6.5
+  4.1.0

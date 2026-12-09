@@ -9,7 +9,7 @@ slug: /graphql
 
 # CM GraphQL
 
-CM GraphQL is a companion library of helper utilities for common GraphQL patterns in Rails apps: building enums, paging types and reCAPTCHA-verified fields. Pair it with `rails generate cm_admin:add_graphql`, which sets up the base input, enum and object types the helpers build on.
+CM GraphQL is a companion library of helper utilities for common GraphQL patterns in Rails apps: building enums, paging types and reCAPTCHA-verified fields. Pair it with `rails generate catalyst:add_graphql`, which sets up the base input, enum and object types the helpers build on.
 
 ## Helpers
 

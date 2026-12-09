@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :ct_form_draft do
+  factory :ct_form_draft, class: "Catalyst::FormDraft" do
     association :owner, factory: :user
     form_id { SecureRandom.uuid }
     ar_model_name { "DemoForm" }

@@ -1,0 +1,10 @@
+// Blue accents for Bootstrap's datepicker and the time controls Vanilla Calendar Pro adds
+// to datetime calendars.
+[data-vc="calendar"] {
+  --datepicker-day-selected-bg: #{$blue-regular-clr};
+  --datepicker-day-selected-color: #{$white};
+  --datepicker-day-today-color: #{$blue-regular-clr};
+  --vc-focus-outline-color: #{$blue-regular-clr};
+  --vc-time-input-bg-hover: #{$blue-lightest-clr};
+  --vc-time-range-thumb-border-hover: #{$blue-regular-clr};
+}
