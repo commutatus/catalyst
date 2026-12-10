@@ -1,0 +1,19 @@
+title: Introducing Demo Forms
+description: Search records, manage columns, and explore what Catalyst renders for a model.
+path: ct_index_demo_form_path
+
+steps:
+  - title: Search records
+    target: "[data-filter-target='searchInput']"
+    description: Type to filter the records shown below.
+  - title: Manage columns
+    target: ".column-btn"
+    click_on_next: true
+    description: Open the column panel to pick which columns appear in the table.
+  - title: Toggle columns
+    target: ".visible-columns-wrapper"
+    description: Switch columns on or off, and drag to reorder them.
+  - title: Apply your layout
+    target: "#columnActionModal .dialog-footer"
+    click_on_next: "#columnActionModal .btn-close"
+    description: Apply keeps the layout — or use Save View to store it under a name.

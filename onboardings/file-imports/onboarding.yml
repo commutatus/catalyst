@@ -1,0 +1,14 @@
+title: File Imports
+description: Check how each file you imported went.
+path: ct_index_ct_file_import_path
+category: Features
+steps:
+- title: Your imports
+  target: '#index_records table'
+  description: Each import, its file, the list it went into and how it went.
+- title: Filter by status
+  target: '[data-filter-target=''filterInput''][data-db-column=''status'']'
+  description: Find imports that failed or are still running.
+- title: Find an import
+  target: '[data-filter-target=''searchInput'']'
+  description: Search by the import's number or the table it went into.

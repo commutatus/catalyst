@@ -1,0 +1,17 @@
+title: Support Tickets
+description: Raise a problem or request and follow it until it's done.
+path: ct_index_ct_support_ticket_path
+category: Features
+steps:
+- title: Your tickets
+  target: '#index_records table'
+  description: Every ticket with its status and who it's assigned to.
+- title: Find a ticket
+  target: '[data-filter-target=''searchInput'']'
+  description: Search tickets by their title or details.
+- title: Filter by status
+  target: '[data-filter-target=''filterInput''][data-db-column=''platform_status'']'
+  description: Show only open, waiting or resolved tickets.
+- title: Raise a ticket
+  target: .custom-action-list a[href$='/new']
+  description: Describe the problem; the team is notified and replies in the ticket's comments.

@@ -38,6 +38,7 @@ Gem::Specification.new do |spec|
     tracked_files.select do |f|
       f.match?(%r{\A(app|config|deploy-config|lib|mobile-template|vendor)/}) ||
         f.match?(%r{\Adocs-site/docs/.*\.md\z}) ||
+        f.match?(%r{\Aonboardings/.*\.yml\z}) ||
         %w[package.json package-lock.json README.md LICENSE.txt CHANGELOG.md].include?(f)
     end
   end

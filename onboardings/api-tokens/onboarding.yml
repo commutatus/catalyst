@@ -1,0 +1,14 @@
+title: API Tokens
+description: Give another system or tool secure access to your data.
+path: ct_index_api_token_path
+category: Features
+steps:
+- title: Your tokens
+  target: '#index_records table'
+  description: Each token, who owns it and when it expires.
+- title: Create a token
+  target: .custom-action-list a[href$='/new']
+  description: 'Name the token and set when it expires. Copy it once it''s shown: it isn''t shown again.'
+- title: Check expiry
+  target: '[data-filter-target=''filterInput''][data-db-column=''expires_at'']'
+  description: Find tokens that are about to expire, so you can replace them in time.

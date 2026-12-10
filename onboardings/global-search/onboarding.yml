@@ -1,0 +1,8 @@
+title: Global Search
+description: Jump to any page or record from anywhere.
+path: ct_index_ct_role_path
+category: The basics
+steps:
+- title: Search everything
+  target: .ct-sidebar__quick-search
+  description: Click here, or press Ctrl+K (Cmd+K on a Mac), and type what you're looking for.

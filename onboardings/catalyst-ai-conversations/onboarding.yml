@@ -1,0 +1,11 @@
+title: Catalyst AI Conversations
+description: Look back at what you asked Catalyst AI and what it did.
+path: ct_index_ct_bot_conversation_path
+category: Features
+steps:
+- title: Your conversations
+  target: '#index_records table'
+  description: Each chat with Catalyst AI. Open one to see its messages and what it cost.
+- title: Find a conversation
+  target: '[data-filter-target=''searchInput'']'
+  description: Search by the conversation's title.

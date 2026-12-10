@@ -1,0 +1,9 @@
+.ct-onboarding-entry data=data
+  = content
+  .ct-onboarding-popover role="dialog" aria-label=@definition.title data-onboarding-announcement-target="popover" hidden=true
+    p.ct-onboarding-popover__title = @definition.title
+    - if @definition.description.present?
+      p.ct-onboarding-popover__description = @definition.description
+    .ct-onboarding-popover__actions
+      = render Catalyst::UI::Button::Component.new(label: "Dismiss", variant: :ghost, data: {action: "onboarding-announcement#dismiss"})
+      = render Catalyst::UI::Button::Component.new(label: "Take a quick tour", variant: :cta, href: @definition.tour_path)

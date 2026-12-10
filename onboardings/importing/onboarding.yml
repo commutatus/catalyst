@@ -1,0 +1,8 @@
+title: Importing
+description: Add or update many records at once from a spreadsheet.
+path: ct_index_ct_role_path
+category: The basics
+steps:
+- title: Import
+  target: .custom-action-list a[href$='/import']
+  description: Upload a file to add or update records. You can download a sample file there to start from.

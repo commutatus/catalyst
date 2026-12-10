@@ -1,0 +1,17 @@
+title: Prompts
+description: Edit the instructions Catalyst AI follows, without a code change.
+path: ct_index_ct_prompt_path
+category: Features
+steps:
+- title: Your prompts
+  target: '#index_records table'
+  description: Each prompt Catalyst AI uses, with what it's for.
+- title: Find a prompt
+  target: '[data-filter-target=''searchInput'']'
+  description: Search by a prompt's name or its short name.
+- title: Filter by category
+  target: '[data-filter-target=''filterInput''][data-db-column=''category_ids'']'
+  description: Show only the prompts for one area.
+- title: Add a prompt
+  target: .custom-action-list a[href$='/new']
+  description: Write new instructions for Catalyst AI to use.

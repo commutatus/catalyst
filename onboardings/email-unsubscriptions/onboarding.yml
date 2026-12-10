@@ -1,0 +1,14 @@
+title: Email Unsubscriptions
+description: See who stopped getting which emails, and turn them back on.
+path: ct_index_ct_email_unsubscription_path
+category: Features
+steps:
+- title: Unsubscribed people
+  target: '#index_records table'
+  description: Each person who unsubscribed, from which emails and when.
+- title: Find someone
+  target: '[data-filter-target=''searchInput'']'
+  description: Search by email address.
+- title: Filter by email type
+  target: '[data-filter-target=''filterInput''][data-db-column=''email_purpose'']'
+  description: Show who unsubscribed from one kind of email. Open a row to resubscribe them.

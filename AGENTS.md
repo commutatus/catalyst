@@ -241,6 +241,20 @@ Browse previews with [Lookbook](https://lookbook.build) at `/lookbook` when runn
 (`cd feature-app && bin/rails s`). PR review apps serve it too, at `https://pr-<number>.catalyst.platforms.commutatus.com/lookbook`,
 for signed-in reviewers only.
 
+## Onboardings
+
+Every user-facing Catalyst feature gets a folder in `onboardings/<key>/` holding `onboarding.yml`, a short guided tour of
+its page. The format and the selectors every list page has are in
+`onboardings/README.md`.
+
+- Add or update the folder in the same pull request as the feature (copy an existing one),
+  or add the `onboarding` label to the pull request and the Feature onboarding workflow (`.github/workflows/onboarding.yml`)
+  drafts it with Claude.
+- Engine onboardings get no New badge (a host app's own do) and are hidden in apps without the feature's page.
+- `spec/catalyst/onboarding_spec.rb` checks every folder and `spec/catalyst/onboarding_tours_system_spec.rb` walks every
+  tour in Chrome. After changing a tour, run
+  `.github/scripts/check_onboarding.sh <key>` and look at the step screenshots in `feature-app/artifacts/onboarding_tours/<key>/`.
+
 ## Mobile shells
 
 Host apps generate their iOS and Android apps with `rails catalyst:mobile:sync` (`lib/catalyst/mobile_sync.rb`),

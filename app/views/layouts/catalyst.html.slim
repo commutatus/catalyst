@@ -33,6 +33,7 @@ html data-bs-theme="light" data-hotwire-native=hotwire_native_app?
       / End Google Tag Manager (noscript)
     .catalyst
       = render 'layouts/left_sidebar_nav'
+      = onboarding_tour
       .panel-area
         - if defined?(@action) && (@action&.layout_type.to_s == 'ct_association_show' || (@action.parent == "show" && @action.display_type != :form_page))
           .show-page data-controller='show-page'

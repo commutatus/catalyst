@@ -1,0 +1,132 @@
+name: Feature onboarding
+
+# Drafts an onboarding (onboardings/<key>/onboarding.yml) for the feature a pull
+# request adds, and pushes it to the pull request for review. Add the `onboarding` label to a
+# pull request, or run it by hand with a pull request number. The AI runs
+# .github/scripts/check_onboarding.sh, which walks each tour in Chrome, and fixes what fails;
+# the job runs it again and pushes only if it passes.
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number
+        required: true
+
+concurrency:
+  group: onboarding-${{ github.event.pull_request.number || inputs.pr_number }}
+  cancel-in-progress: true
+
+jobs:
+  draft:
+    # Same-repository pull requests only: forks get no secrets.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'onboarding' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+      GH_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
+      BUNDLE_PATH: ${{ github.workspace }}/feature-app/vendor/bundle
+      COMMENT_FILE: ${{ github.workspace }}/tmp/onboarding-comment.md
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Find the pull request branch
+        id: pr
+        run: echo "branch=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefName --jq .headRefName)" >> "$GITHUB_OUTPUT"
+
+      # The bot token, not GITHUB_TOKEN, so the pushed commit runs the Tests workflow.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.pr.outputs.branch }}
+          fetch-depth: 0
+          token: ${{ secrets.MARVIN_GH_PAT }}
+
+      - name: Set the commit author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      # The feature app, set up as in the Tests workflow, so the check script can run the tours.
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: feature-app
+          bundler-cache: true
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .tool-versions
+
+      - name: Set up the feature app
+        working-directory: feature-app
+        run: |
+          npm ci --prefix .. --prefer-offline --no-audit --no-fund
+          cp config/database.yml.ci config/database.yml
+          RAILS_ENV=test bundle exec rails db:create db:schema:load
+          RAILS_ENV=test bundle exec rails assets:precompile
+          git checkout -- Gemfile.lock
+
+      - name: Draft the onboarding
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.MARVIN_GH_PAT }}
+          prompt: |
+            Pull request: #${{ env.PR_NUMBER }} in ${{ github.repository }}, branch ${{ steps.pr.outputs.branch }} (checked out).
+            Write the pull request comment to ${{ env.COMMENT_FILE }}.
+            Follow the instructions in .github/prompts/onboarding_prompt.md.
+          claude_args: >-
+            --model claude-sonnet-5-5
+            --max-turns 80
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(git diff:*),Bash(git log:*),Bash(git status:*),Bash(git add:*),Bash(git commit:*),Bash(.github/scripts/check_onboarding.sh:*)"
+
+      # Don't trust the AI's word for it: check what it committed, and push only if it passes.
+      - name: Find the onboardings it changed
+        id: changed
+        run: |
+          keys=$(git diff --name-only "origin/${{ steps.pr.outputs.branch }}"...HEAD -- onboardings/ \
+            | awk -F/ 'NF > 2 { print $2 }' | sort -u | paste -sd, -)
+          echo "keys=$keys" >> "$GITHUB_OUTPUT"
+
+      - name: Check them
+        if: steps.changed.outputs.keys != ''
+        run: .github/scripts/check_onboarding.sh "${{ steps.changed.outputs.keys }}"
+
+      - name: Push and comment
+        if: steps.changed.outputs.keys != ''
+        run: |
+          git push
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$COMMENT_FILE"
+
+      - name: Report a failed check
+        if: failure() && steps.changed.outputs.keys != ''
+        run: |
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body "The drafted onboarding (${{ steps.changed.outputs.keys }}) failed its check, so it wasn't pushed. The step screenshots are in the run's artifacts: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+      - name: Upload the tour screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: onboarding-tours
+          path: feature-app/artifacts/onboarding_tours
+          retention-days: 14
+          if-no-files-found: ignore

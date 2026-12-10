@@ -1,0 +1,8 @@
+title: Sorting
+description: Order any list the way you need it.
+path: ct_index_ct_role_path
+category: The basics
+steps:
+- title: Sort the list
+  target: .sort-button
+  description: Shows the column the list is sorted by. Click it to sort by another column, or by more than one.

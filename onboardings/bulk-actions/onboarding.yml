@@ -1,0 +1,13 @@
+title: Bulk Actions
+description: Act on many records at once.
+path: ct_index_ct_role_path
+category: The basics
+steps:
+- title: Select records
+  target: '[data-behaviour=''bulk-action-select-all'']'
+  description: Tick records, or this box to select every record on the page.
+  click_on_next: true
+- title: Bulk Actions
+  target: .bulk-action-toggle
+  description: Choose what to do with the selected records.
+  click_on_next: '[data-behaviour=''bulk-action-select-all'']'

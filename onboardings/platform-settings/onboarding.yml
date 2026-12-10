@@ -1,0 +1,14 @@
+title: Platform Settings
+description: Change how the platform behaves without a code change.
+path: ct_index_ct_platform_setting_path
+category: Features
+steps:
+- title: Your settings
+  target: '#index_records table'
+  description: Each row is one setting the platform reads, with what it controls.
+- title: Find a setting
+  target: '[data-filter-target=''searchInput'']'
+  description: Type part of a setting's name to find it.
+- title: Filter by category
+  target: '[data-filter-target=''filterInput''][data-db-column=''category_id'']'
+  description: Show only the settings for one area, such as email or Catalyst AI.

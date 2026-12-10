@@ -1,0 +1,29 @@
+.ct-index-page.ct-page-container
+  .sticky-container
+    .entity-header
+      .entity-header__info
+        h4 Tutorials
+        .entity-header__description
+          .entity-header__description-text Short guided tours of the admin panel. Each one opens its page and points out what to use.
+  .ct-tutorials-page
+    - if @tutorials.empty?
+      p.ct-tutorials-page__empty No tutorials yet.
+    - @tutorials.each do |category, tutorials|
+      section.ct-tutorials-page__section
+        h5.ct-tutorials-page__category = category
+        .ct-tutorials-page__grid
+          - tutorials.each do |tutorial|
+            - definition = tutorial[:definition]
+            .ct-tutorial-card
+              .ct-tutorial-card__header
+                h5.ct-tutorial-card__title = definition.title
+                - if tutorial[:completed]
+                  = render Catalyst::UI::Badge::Component.new(label: "Completed", color: :green)
+              - if definition.description.present?
+                p.ct-tutorial-card__description = definition.description
+              .ct-tutorial-card__footer
+                span.ct-tutorial-card__steps = pluralize(definition.steps.size, "step")
+                - if tutorial[:completed]
+                  = render Catalyst::UI::Button::Component.new(label: "Take it again", variant: :secondary, href: definition.tour_path)
+                - else
+                  = render Catalyst::UI::Button::Component.new(label: "Start tour", variant: :cta, href: definition.tour_path)

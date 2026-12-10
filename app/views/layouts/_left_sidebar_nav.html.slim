@@ -20,6 +20,12 @@
 
   - if defined?(user_full_name)
     .sidebar__footer
+      - if tutorial_onboardings.any?
+        a.ct-sidebar__tutorials href=catalyst.tutorials_path
+          .menu-item class=("selected-item" if request.path == catalyst.tutorials_path)
+            span.menu-icon data-bs-toggle="tooltip" data-bs-placement="right" data-bs-offset="0,14" data-bs-title="Tutorials"
+              i.fa-solid.fa-graduation-cap
+            span.menu-name Tutorials
       .menu-item data-behaviour="toggle-profile-popup"
         .profile-name
           span.profile-avatar #{user_full_name.first.titleize}

@@ -29,6 +29,14 @@ Catalyst::Engine.routes.draw do
     get "/global_search", action: "search", as: "global_search"
   end
 
+  get "tutorials", to: "tutorials#index", as: :tutorials
+
+  scope :onboardings, controller: "onboardings", as: :onboarding do
+    post ":key/announce", action: :announce, as: :announce
+    post ":key/dismiss", action: :dismiss, as: :dismiss
+    post ":key/complete", action: :complete, as: :complete
+  end
+
   match "/mcp", to: "mcp#handle", via: %i[get post delete], as: :mcp if Catalyst.config.mcp_enabled
 
   if Catalyst.config.hotwire_native_enabled
