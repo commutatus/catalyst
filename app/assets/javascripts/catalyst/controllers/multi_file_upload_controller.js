@@ -16,6 +16,7 @@ import {
   handleUploadDrop,
 } from "catalyst/controllers/upload_preview_helpers";
 import { DirectFileUploader } from "catalyst/utils/direct_file_uploader";
+import { FileFormatValidator } from "catalyst/utils/file_format_validator";
 import { FileSizeValidator } from "catalyst/utils/file_size_validator";
 import { trackPendingUpload } from "catalyst/utils/upload_form_state";
 
@@ -62,6 +63,20 @@ export default class extends Controller {
     });
 
     if (files.length === 0) {
+      this.showLabel();
+      return;
+    }
+
+    const formatValidation = FileFormatValidator.validateMultipleFiles(
+      files,
+      this.inputTarget,
+    );
+    if (!formatValidation.isValid) {
+      FileFormatValidator.showFormatError(
+        formatValidation.invalidFiles,
+        this.inputTarget,
+      );
+      this.clearInput();
       this.showLabel();
       return;
     }

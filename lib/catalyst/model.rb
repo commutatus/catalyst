@@ -278,8 +278,10 @@ module Catalyst
     end
 
     def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {},
-      page_title: nil, page_description: nil, display_name: nil, &)
-      @importer = Catalyst::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:, page_configuration:)
+      page_title: nil, page_description: nil, display_name: nil,
+      acceptable_format: Catalyst::Models::Importer::DEFAULT_ACCEPTABLE_FORMAT, &)
+      @importer = Catalyst::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:, page_configuration:,
+        acceptable_format:)
       page_title ||= page_configuration[:title] || "Import #{formatted_name}"
       page_description ||= page_configuration[:description] || "Import files by uploading a CSV or Excel file."
       @submit_button_text ||= page_configuration[:submit_button_text] || "Import"
@@ -304,8 +306,11 @@ module Catalyst
         @import_form_provided = true
       end
       unless @import_form_provided
+        import_file_html_attrs = {}
+        import_file_html_attrs[:accept] = @importer.acceptable_format.join(",") if @importer.acceptable_format.present?
+
         section "Import Data" do
-          form_field :import_file, input_type: :single_file_upload, label: false, is_required: true
+          form_field :import_file, input_type: :single_file_upload, label: false, is_required: true, html_attrs: import_file_html_attrs
           form_field :associated_model_id, input_type: :hidden if route_type == :member
           alert_box partial: "catalyst/main/default_import_notes"
         end

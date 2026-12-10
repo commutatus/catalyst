@@ -17,6 +17,7 @@ import {
   handleUploadDrop,
 } from "catalyst/controllers/upload_preview_helpers";
 import { DirectFileUploader } from "catalyst/utils/direct_file_uploader";
+import { FileFormatValidator } from "catalyst/utils/file_format_validator";
 import { FileSizeValidator } from "catalyst/utils/file_size_validator";
 import { trackPendingUpload } from "catalyst/utils/upload_form_state";
 
@@ -50,6 +51,17 @@ export default class extends Controller {
     this.clearPreview();
 
     if (!file) {
+      this.showLabel();
+      return;
+    }
+
+    const isFormatValid = FileFormatValidator.validateFileFormat(
+      file,
+      this.inputTarget,
+    );
+    if (!isFormatValid) {
+      FileFormatValidator.showFormatError([file], this.inputTarget);
+      this.clearInput();
       this.showLabel();
       return;
     }

@@ -50,6 +50,9 @@ end
 | `route_type`         | No       | `:collection` by default; use `:member` to import against one record.                                            |
 | `display_if`         | No       | Lambda controlling whether the import action is visible.                                                         |
 | `page_configuration` | No       | Import page settings such as `title`, `description`, and `submit_button_text`.                                   |
+| `acceptable_format`  | No       | Comma-separated extensions accepted by the upload input. Defaults to `.csv,.xlsx`; use `nil` to allow any file. |
+
+The generated import form validates the selected file against `acceptable_format` before starting a direct upload, both when browsing for a file and when dropping one onto the upload field.
 
 The uploaded file is stored as a `Catalyst::FileImport` and processed asynchronously by `FileImportProcessorJob`. The importer class must be autoloadable and accept `file_import:` in its initializer.
 
