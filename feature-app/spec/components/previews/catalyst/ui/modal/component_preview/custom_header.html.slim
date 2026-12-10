@@ -4,8 +4,8 @@
       .d-flex.justify-content-between.align-items-center
         h5.dialog-title Export settings
         button.btn-close type="button" data-bs-dismiss="dialog" aria-label="Close"
-      = render Catalyst::UI::Alert::Component.new(type: :info, body: "Header slots can hold any content, like this notice.")
+      = render Catalyst::UI::Alert::Component.new(type: :info, body: "Header slots can hold any content, like this notice.", class: "mt-5")
   - modal.with_body do
     p.mb-0 Modal body content.
   - modal.with_footer do
-    = render Catalyst::UI::Button::Component.new(label: "Close", variant: :secondary, data: { bs_dismiss: "modal" })
+    = render Catalyst::UI::Button::Component.new(label: "Close", variant: :secondary, data: { bs_dismiss: "dialog" })
