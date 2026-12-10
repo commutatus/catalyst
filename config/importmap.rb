@@ -17,6 +17,7 @@ pin "intl-tel-input-utils", to: "intlTelInput_25_3_1_utils.js"
 pin "@hotwired/turbo", to: "https://ga.jspm.io/npm:@hotwired/turbo@8.0.4/dist/turbo.es2017-esm.js"
 pin "@hotwired/turbo-rails", to: "https://ga.jspm.io/npm:@hotwired/turbo-rails@8.0.4/app/javascript/turbo/index.js"
 pin "echarts", to: "echarts.min.js", preload: false # 6.0.0, loaded on demand by the chart controller
+pin "motion/mini", to: "motion-mini.min.js" # motion 15.0.2, wrapped by catalyst/utils/motion
 pin "turndown", to: "https://ga.jspm.io/npm:turndown@7.2.5/lib/turndown.browser.es.js"
 pin "@joplin/turndown-plugin-gfm", to: "https://ga.jspm.io/npm:@joplin/turndown-plugin-gfm@1.0.71/lib/turndown-plugin-gfm.cjs.js"
 

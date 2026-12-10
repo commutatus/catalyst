@@ -56,10 +56,13 @@
     border: 1px solid $grey-light-clr;
     border-radius: $radius-8;
     box-shadow: 0 8px 32px rgb(0 0 0 / 20%);
+    transform-origin: bottom right;
     transition: width 0.2s ease;
   }
 
-  &--open &__panel {
+  // --closing keeps the panel laid out while it animates away (catalyst/utils/motion).
+  &--open &__panel,
+  &--closing &__panel {
     display: flex;
   }
 

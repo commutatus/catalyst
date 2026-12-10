@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
 import getConsumer from "catalyst/modules/cable";
+import { enter, leave } from "catalyst/utils/motion";
 import { hasPendingUploads } from "catalyst/utils/upload_form_state";
 
 const TOOLTIP_CONFIG = { offset: [0, 6] };
@@ -15,9 +16,12 @@ export default class extends Controller {
     "toggle",
     "expand",
     "tooltip",
+    "panel",
   ];
 
   connect() {
+    // A Turbo cache snapshot can catch the panel mid-close.
+    this.element.classList.remove("chat-widget--closing");
     this.markRead = this.markRead.bind(this);
     document.addEventListener("visibilitychange", this.markRead);
     if (!this.element.dataset.unreadStream) return;
@@ -172,13 +176,27 @@ export default class extends Controller {
   }
 
   toggle() {
-    this.element.classList.toggle("chat-widget--open");
+    if (this.isOpen) this.close();
+    else this.open();
     if (this.hasToggleTarget) this.updateToggleTooltip(this.toggleTarget);
     if (this.isOpen) this.refreshHistory();
     if (this.isOpen && this.hasInputTarget) {
       requestAnimationFrame(() => this.inputTarget.focus());
     }
     this.markRead();
+  }
+
+  open() {
+    this.element.classList.remove("chat-widget--closing");
+    this.element.classList.add("chat-widget--open");
+    enter(this.panelTarget, "pop");
+  }
+
+  async close() {
+    this.element.classList.replace("chat-widget--open", "chat-widget--closing");
+    if (await leave(this.panelTarget, "pop")) {
+      this.element.classList.remove("chat-widget--closing");
+    }
   }
 
   toggleExpand() {
