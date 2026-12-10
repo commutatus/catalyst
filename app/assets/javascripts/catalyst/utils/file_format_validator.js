@@ -71,6 +71,14 @@ export class FileFormatValidator {
       ? `Please upload one of these formats: ${allowedFormats}.`
       : "Please upload a valid file format.";
 
-    alert(`Unsupported file format(s): ${fileNames}\n\n${validFormatMessage}`);
+    // toastMessage renders HTML, and file names come from the user's disk.
+    const escapedNames = fileNames.replace(
+      /[&<>"']/g,
+      (char) => `&#${char.charCodeAt(0)};`,
+    );
+    window.toastMessage(
+      `Unsupported file format(s): ${escapedNames}. ${validFormatMessage}`,
+      "error",
+    );
   }
 }

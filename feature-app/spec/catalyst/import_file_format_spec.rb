@@ -25,14 +25,15 @@ RSpec.describe "Import file format validation in the browser", type: :system do
     expect(page).to have_css("input[type='file'][accept='.csv,.xlsx']", visible: :all)
 
     page.execute_script(<<~JS)
-      window.capturedAlerts = [];
-      window.alert = (message) => window.capturedAlerts.push(message);
+      window.capturedToasts = [];
+      window.toastMessage = (message, type) => window.capturedToasts.push({ message, type });
     JS
 
     attach_file "ct_file_import[import_file]", Rails.root.join("spec/support/fixtures/sample.pdf"), make_visible: true
 
     expect(alert_messages.last).to include("Unsupported file format(s): sample.pdf")
     expect(alert_messages.last).to include(".csv, .xlsx")
+    expect(toast_messages.last["type"]).to eq("error")
     expect(file_input_value).to eq("")
     expect(page).to have_no_css("[data-section='destroy-attachment']")
 
@@ -62,8 +63,12 @@ RSpec.describe "Import file format validation in the browser", type: :system do
     expect(page).to have_css("[data-section='destroy-attachment']")
   end
 
+  def toast_messages
+    page.evaluate_script("window.capturedToasts || []")
+  end
+
   def alert_messages
-    page.evaluate_script("window.capturedAlerts || []")
+    toast_messages.map { |toast| toast["message"] }
   end
 
   def file_input_value
