@@ -72,6 +72,12 @@ module Catalyst
           end
 
           tab :constant_maps, "constant_maps", display_if: lambda(&:is_active?)
+
+          tab :sub_forms, "sub_forms", associated_model: :sub_forms, layout_type: "ct_association_index" do
+            column :name
+            column :position
+            column :created_at, field_type: :datetime, format: "%d %b, %Y %H:%M", header: "Created At"
+          end
         end
 
         new page_title: "Add Demo Form", page_description: "Enter all details to add Demo Form" do
