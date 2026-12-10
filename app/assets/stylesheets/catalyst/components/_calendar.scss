@@ -158,7 +158,7 @@ $calendar-lane-step: 22px;
 
     // The same blue as the toolbar's primary buttons, such as Save View: a faint wash over the day and a ringed date.
     &--today {
-      @extend .theme-primary;
+      @extend .theme-primary; // stylelint-disable-line scss/at-extend-no-missing-placeholder -- vendored Bootstrap class
 
       background: color-mix(in oklch, var(--theme-fg) 6%, transparent);
 
