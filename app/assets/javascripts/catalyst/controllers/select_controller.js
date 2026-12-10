@@ -85,6 +85,17 @@ window.addEventListener(
       notifyChange(toggle);
       return;
     }
+    // Bootstrap ignores a click on the already-selected option of a single
+    // select and leaves the menu open; close it like a native select.
+    const current = event.target.closest(".ct-combobox .menu-item.selected");
+    if (current) {
+      const toggle = current.closest(".menu").previousElementSibling;
+      if (toggle.dataset.bsMultiple === "false") {
+        bootstrap.Combobox.getInstance(toggle)?.hide();
+        toggle.focus();
+      }
+      return;
+    }
     const remove = event.target.closest(".ct-combobox .chip-dismiss");
     if (!remove) return;
     event.stopPropagation();
