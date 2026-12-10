@@ -150,7 +150,7 @@ module Catalyst
         when nil then "—"
         when true, false then value ? "Yes" : "No"
         when Hash, Array then "—"
-        else value.to_s.gsub("|", "\\|")
+        else value.to_s.gsub("|", "\\|").gsub(/\r\n?|\n/, "<br>")
         end
       end
 

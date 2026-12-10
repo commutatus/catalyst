@@ -210,6 +210,22 @@ RSpec.describe Catalyst::CtBotReplyService do
     expect(reply.reload.content.to_s).to include("<table>")
   end
 
+  it "does not inject nested collection tables into replies using multiple detail records" do
+    first = FactoryBot.create(:demo_form, name: "First Plan")
+    second = FactoryBot.create(:demo_form, name: "Second Plan")
+    FactoryBot.create(:constant_map, mappable: first, constant: FactoryBot.create(:constant))
+    FactoryBot.create(:constant_map, mappable: second, constant: FactoryBot.create(:constant))
+    llm_responses << assistant_message(tool_calls: {
+      "call_1" => {id: "call_1", name: "demo_form_get", arguments: {"id" => first.id.to_s}},
+      "call_2" => {id: "call_2", name: "demo_form_get", arguments: {"id" => second.id.to_s}}
+    })
+    llm_responses << assistant_message(content: "Comparison\n\n- First Plan: Active\n- Second Plan: Active")
+
+    reply = reply_to("Compare the two forms")
+
+    expect(reply.reload.content.to_s).not_to include("<table>")
+  end
+
   it "saves the reply unmodified when presentation post-processing fails" do
     form = FactoryBot.create(:demo_form, name: "Quarterly Plan")
     allow(Catalyst).to receive(:record_url_for).and_return("https://admin.example.com/demo_forms/#{form.id}")

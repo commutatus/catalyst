@@ -1,6 +1,6 @@
 # Written by `rails catalyst:mobile:sync`. Do not edit: it records what the files in this folder were generated from.
-source: 6801af2a311ec2b9b8564994ff1242705f39f3e1b0b4ff1419c54c05e1fb7dc2
-output: e7339f507db16aa2bae70e356f1ad95aa90818e27d22033f0f3944827b46c9cb
+source: 8e4ffdeab6eb07d3bc92a410bbcdb0467ab53f395cad3b02c2e649a92ca6e457
+output: ccf84b3cc74ddf95ad2f87930b2b6e3dd27773087bec13dd30c8b606fd930856
 files:
 - ".gitignore"
 - Gemfile
@@ -18,6 +18,7 @@ files:
 - android/app/src/main/res/drawable/fa_regular_briefcase.xml
 - android/app/src/main/res/drawable/fa_regular_clock.xml
 - android/app/src/main/res/drawable/fa_regular_comments.xml
+- android/app/src/main/res/drawable/fa_regular_file_lines.xml
 - android/app/src/main/res/drawable/fa_regular_message.xml
 - android/app/src/main/res/drawable/fa_regular_microphone.xml
 - android/app/src/main/res/drawable/fa_solid_bell_slash.xml
@@ -88,6 +89,8 @@ files:
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_clock.imageset/fa_regular_clock.svg
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_comments.imageset/Contents.json
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_comments.imageset/fa_regular_comments.svg
+- ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_file_lines.imageset/Contents.json
+- ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_file_lines.imageset/fa_regular_file_lines.svg
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_message.imageset/Contents.json
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_message.imageset/fa_regular_message.svg
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_microphone.imageset/Contents.json

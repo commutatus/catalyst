@@ -13,9 +13,13 @@ class Catalyst::BotMcp < RubyLLM::MCP
           Array(response.dig("result", "content")).each do |content|
             next unless content["type"] == "text"
 
-            content["text"] = Catalyst::BotPresentation.tool_result(JSON.parse(content["text"]), model).to_json
-          rescue JSON::ParserError
-            next
+            begin
+              content["text"] = Catalyst::BotPresentation.tool_result(JSON.parse(content["text"]), model).to_json
+            rescue JSON::ParserError
+              next
+            rescue => e
+              Rails.logger.error("Catalyst::BotMcp presentation transformation failed: #{e.class} - #{e.message}")
+            end
           end
         end
       end

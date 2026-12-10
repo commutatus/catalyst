@@ -48,10 +48,23 @@ RSpec.describe Catalyst::Mcp::RecordSerializer do
       expect(show["record_title"]).to eq(demo_form.name)
     end
 
+    it "does not fall back to the numeric database id in record_title" do
+      record = double(id: 42)
+
+      expect(described_class.record_title(record, ct_model)).to eq(ct_model.formatted_name)
+    end
+
     it "includes record_url in nested field rows" do
       FactoryBot.create(:constant_map, mappable: demo_form, constant: FactoryBot.create(:constant))
 
       expect(show.dig("nested_fields", "constant_maps", 0)).to have_key("record_url")
+    end
+
+    it "resolves association fields in nested field rows" do
+      constant = FactoryBot.create(:constant, name: "Nested Alpha")
+      FactoryBot.create(:constant_map, mappable: demo_form, constant:)
+
+      expect(show.dig("nested_fields", "constant_maps", 0, "constant_name")).to eq("Nested Alpha")
     end
 
     it "returns nil for a field that cannot be read" do

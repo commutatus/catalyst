@@ -135,7 +135,7 @@ module Catalyst
     end
 
     def apply_nested_tables(text)
-      return text if detail_records.empty?
+      return text unless detail_records.one?
 
       detail_nested_tables.each_value do |table|
         next if text.include?(table[:header])

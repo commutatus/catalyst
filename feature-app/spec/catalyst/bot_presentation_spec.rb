@@ -49,6 +49,19 @@ RSpec.describe Catalyst::BotPresentation do
     expect(JSON.parse(content).dig("display_values", "status")).to eq("[[badge:demo_form:status:draft]]")
   end
 
+  it "keeps the original tool output when presentation transformation fails" do
+    transport = Catalyst::BotMcp::Transport.new
+    response = {"result" => {"content" => [{"type" => "text", "text" => {"status" => "draft"}.to_json}]}}
+    server = double(handle_json: response.to_json)
+    allow(transport).to receive(:server).and_return(server)
+    allow(described_class).to receive(:tool_result).and_raise(StandardError, "broken presentation")
+
+    result = transport.request({method: "tools/call", params: {name: "demo_form_list"}})
+    content = RubyLLM::MCP::Result.new(result["result"]).content
+
+    expect(JSON.parse(content)).to eq("status" => "draft")
+  end
+
   it "uses the platform time zone when the user has no preference" do
     Time.use_zone("America/New_York") do
       expect(described_class.zone.name).to eq("America/New_York")
@@ -96,6 +109,19 @@ RSpec.describe Catalyst::BotPresentation do
     expect(table).to include("|---|---|")
     expect(table).to include("| [Alpha](#{url}) | [[badge:demo_form:constant_maps.status:In Progress]] |")
     expect(table).to include("| Beta | — |")
+  end
+
+  it "keeps multiline nested values inside their markdown table cells" do
+    allow(described_class).to receive(:nested_field_objects).and_return([nested_field])
+
+    result = described_class.tool_result(
+      {"nested_fields" => {"constant_maps" => [{"name" => "Alpha\nBeta", "status" => "In Progress"}]}},
+      model
+    )
+
+    table = result.dig("nested_tables", "constant_maps")
+    expect(table).to include("| Alpha<br>Beta |")
+    expect(table.lines.count).to eq(3)
   end
 
   it "renders nested badge tokens using the nested field's badge class" do

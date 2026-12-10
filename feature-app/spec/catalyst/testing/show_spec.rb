@@ -102,7 +102,7 @@ RSpec.describe "catalyst_show", type: :request do
 
       message = failure_message { expect(catalyst_show(inactive)).to have_tab(:constant_maps) }
 
-      expect(message).to eq("expected the DemoForm page to have tab :constant_maps, but it has :show")
+      expect(message).to eq("expected the DemoForm page to have tab :constant_maps, but it has :show, :sub_forms")
     end
 
     it "fails negated" do
