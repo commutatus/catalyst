@@ -10,7 +10,7 @@ onboardings/
     └── onboarding.yml        # the tour
 ```
 
-Start one by copying an existing folder, such as `sorting/`, or label a pull request `onboarding` to have AI draft it (see [the workflow](#drafting-with-ai)).
+Start one by copying an existing folder, such as `sorting/`. A release drafts the tours its features are missing (see [the workflow](#drafting-with-ai)).
 
 ## onboarding.yml
 
@@ -52,6 +52,6 @@ Targets that are on every list page:
 
 ## Drafting with AI
 
-Label a pull request `onboarding`, or run the **Feature onboarding** workflow by hand with a pull request number. Claude reads the change and writes the folder following this README. It then runs `.github/scripts/check_onboarding.sh <key>`, which checks the format, walks the tour in Chrome and screenshots each step, looks at the screenshots, and fixes any step that highlights the wrong element. The job runs the script again and pushes the folder only if it passes; otherwise it comments on the pull request and pushes nothing. The step screenshots are in the run's artifacts. The instructions Claude follows are in `.github/prompts/onboarding_prompt.md`.
+Every release drafts the tours it's missing. The **Bump Gem** workflow (`.github/workflows/release-cm-gem.yml`) calls the **Feature onboarding** workflow (`.github/workflows/onboarding.yml`) after bumping the version and before building the gem. Claude reads the pull requests merged since the last stable tag and writes a folder for each user-facing feature that has none, following this README and `.github/prompts/onboarding_prompt.md`. It runs `.github/scripts/check_onboarding.sh <key>`, which checks the format, walks the tour in Chrome and screenshots each step, and fixes any step that highlights the wrong element. The job runs the script again and pushes the folders to `main` only if it passes, so they ship in that gem. A failed run never holds up the release; the run's summary lists what it drafted or skipped, and the step screenshots are in its artifacts.
 
 Run the same script yourself after changing a tour: `.github/scripts/check_onboarding.sh manage-columns`.

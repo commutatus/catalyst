@@ -247,9 +247,9 @@ Every user-facing Catalyst feature gets a folder in `onboardings/<key>/` holding
 its page. The format and the selectors every list page has are in
 `onboardings/README.md`.
 
-- Add or update the folder in the same pull request as the feature (copy an existing one),
-  or add the `onboarding` label to the pull request and the Feature onboarding workflow (`.github/workflows/onboarding.yml`)
-  drafts it with Claude.
+- Add or update the folder in the same pull request as the feature (copy an existing one). If you don't, the Bump Gem release
+  workflow drafts one with Claude after the version bump (`.github/workflows/onboarding.yml`), for features merged since the last
+  stable tag without a tour, and commits it to `main` if it passes the check.
 - Engine onboardings get no New badge (a host app's own do) and are hidden in apps without the feature's page.
 - `spec/catalyst/onboarding_spec.rb` checks every folder and `spec/catalyst/onboarding_tours_system_spec.rb` walks every
   tour in Chrome. After changing a tour, run

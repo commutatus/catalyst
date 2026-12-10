@@ -1,41 +1,32 @@
 name: Feature onboarding
 
-# Drafts an onboarding (onboardings/<key>/onboarding.yml) for the feature a pull
-# request adds, and pushes it to the pull request for review. Add the `onboarding` label to a
-# pull request, or run it by hand with a pull request number. The AI runs
-# .github/scripts/check_onboarding.sh, which walks each tour in Chrome, and fixes what fails;
-# the job runs it again and pushes only if it passes.
+# Called by the Bump Gem workflow after the version bump and before the gem is built. Claude drafts
+# onboardings (onboardings/<key>/onboarding.yml) for the features merged since the last stable tag
+# that have none, running .github/scripts/check_onboarding.sh (it walks each tour in Chrome) and
+# fixing what fails. The job runs the check again and pushes to main only if it passes, so the
+# tours ship in that gem.
 
 on:
-  pull_request:
-    types: [labeled]
-  workflow_dispatch:
-    inputs:
-      pr_number:
-        description: Pull request number
+  workflow_call:
+    secrets:
+      ANTHROPIC_API_KEY:
         required: true
-
-concurrency:
-  group: onboarding-${{ github.event.pull_request.number || inputs.pr_number }}
-  cancel-in-progress: true
+      MARVIN_GH_PAT:
+        required: true
 
 jobs:
   draft:
-    # Same-repository pull requests only: forks get no secrets.
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.label.name == 'onboarding' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    # Tours are a nice-to-have: a failure here must not skip the gem release or the jobs after it.
+    continue-on-error: true
     permissions:
       contents: write
-      pull-requests: write
       id-token: write
     env:
-      PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
       GH_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
       BUNDLE_PATH: ${{ github.workspace }}/feature-app/vendor/bundle
-      COMMENT_FILE: ${{ github.workspace }}/tmp/onboarding-comment.md
+      SUMMARY_FILE: ${{ github.workspace }}/tmp/onboarding-summary.md
     services:
       postgres:
         image: postgres:17
@@ -50,21 +41,21 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - name: Find the pull request branch
-        id: pr
-        run: echo "branch=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefName --jq .headRefName)" >> "$GITHUB_OUTPUT"
-
-      # The bot token, not GITHUB_TOKEN, so the pushed commit runs the Tests workflow.
+      # main, not the dispatched commit: it has the version bump the previous job pushed.
       - uses: actions/checkout@v7
         with:
-          ref: ${{ steps.pr.outputs.branch }}
+          ref: main
           fetch-depth: 0
           token: ${{ secrets.MARVIN_GH_PAT }}
 
       - name: Set the commit author
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "marvin-bot"
+          git config user.email "marvin-bot@users.noreply.github.com"
+
+      - name: Find the last stable release
+        id: since
+        run: echo "tag=$(git describe --tags --abbrev=0 --exclude='*beta*' --exclude='*rc*' HEAD)" >> "$GITHUB_OUTPUT"
 
       # The feature app, set up as in the Tests workflow, so the check script can run the tours.
       - uses: ruby/setup-ruby@v1
@@ -85,25 +76,25 @@ jobs:
           RAILS_ENV=test bundle exec rails assets:precompile
           git checkout -- Gemfile.lock
 
-      - name: Draft the onboarding
+      - name: Draft the onboardings
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ secrets.MARVIN_GH_PAT }}
           prompt: |
-            Pull request: #${{ env.PR_NUMBER }} in ${{ github.repository }}, branch ${{ steps.pr.outputs.branch }} (checked out).
-            Write the pull request comment to ${{ env.COMMENT_FILE }}.
+            Draft onboardings for the user-facing features merged in ${{ steps.since.outputs.tag }}..HEAD that have none (main is checked out).
+            Write the summary to ${{ env.SUMMARY_FILE }}.
             Follow the instructions in .github/prompts/onboarding_prompt.md.
           claude_args: >-
             --model claude-sonnet-5-5
-            --max-turns 80
-            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(git diff:*),Bash(git log:*),Bash(git status:*),Bash(git add:*),Bash(git commit:*),Bash(.github/scripts/check_onboarding.sh:*)"
+            --max-turns 120
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git add:*),Bash(git commit:*),Bash(.github/scripts/check_onboarding.sh:*)"
 
       # Don't trust the AI's word for it: check what it committed, and push only if it passes.
       - name: Find the onboardings it changed
         id: changed
         run: |
-          keys=$(git diff --name-only "origin/${{ steps.pr.outputs.branch }}"...HEAD -- onboardings/ \
+          keys=$(git diff --name-only origin/main...HEAD -- onboardings/ \
             | awk -F/ 'NF > 2 { print $2 }' | sort -u | paste -sd, -)
           echo "keys=$keys" >> "$GITHUB_OUTPUT"
 
@@ -111,16 +102,20 @@ jobs:
         if: steps.changed.outputs.keys != ''
         run: .github/scripts/check_onboarding.sh "${{ steps.changed.outputs.keys }}"
 
-      - name: Push and comment
+      - name: Push to main
         if: steps.changed.outputs.keys != ''
         run: |
-          git push
-          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$COMMENT_FILE"
+          # main may have moved during the run; these commits only touch onboardings/.
+          git pull --rebase origin main
+          git push origin HEAD:main
 
-      - name: Report a failed check
-        if: failure() && steps.changed.outputs.keys != ''
+      - name: Write the summary
+        if: always()
         run: |
-          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body "The drafted onboarding (${{ steps.changed.outputs.keys }}) failed its check, so it wasn't pushed. The step screenshots are in the run's artifacts: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ "${{ job.status }}" = "failure" ] && [ -n "${{ steps.changed.outputs.keys }}" ]; then
+            echo "The drafted onboardings (${{ steps.changed.outputs.keys }}) failed their check, so they weren't pushed. The step screenshots are in this run's artifacts." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f "$SUMMARY_FILE" ]; then cat "$SUMMARY_FILE" >> "$GITHUB_STEP_SUMMARY"; fi
 
       - name: Upload the tour screenshots
         if: always()
