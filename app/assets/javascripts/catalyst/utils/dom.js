@@ -1,17 +1,21 @@
 // Delegated listener: one listener on document survives Turbo swapping the
 // page body. The handler gets the event and the element matching the selector.
+// Event names may be separated by any run of whitespace, as with jQuery's .on().
 export function delegate(eventNames, selector, handler, options) {
-  eventNames.split(" ").forEach((eventName) => {
-    document.addEventListener(
-      eventName,
-      (event) => {
-        const element =
-          event.target instanceof Element && event.target.closest(selector);
-        if (element) handler(event, element);
-      },
-      options,
-    );
-  });
+  eventNames
+    .trim()
+    .split(/\s+/)
+    .forEach((eventName) => {
+      document.addEventListener(
+        eventName,
+        (event) => {
+          const element =
+            event.target instanceof Element && event.target.closest(selector);
+          if (element) handler(event, element);
+        },
+        options,
+      );
+    });
 }
 
 export function queryAll(selector, root = document) {
