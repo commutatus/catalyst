@@ -63,8 +63,10 @@ module CatalystHelpers
     box.find(".combobox-toggle").click
   end
 
-  # Bootstrap shows the menu before it positions it, and sets data-bs-placement
-  # once it has. A click before then can land outside a dialog and close it.
+  # Waits for the menu to be positioned before returning it. Bootstrap adds
+  # .show first and data-bs-placement only after Popper places the menu, so
+  # clicking an item before then can hit the old position, outside a modal,
+  # and close the modal instead of selecting the item.
   def open_combobox_menu(box)
     box.find(".combobox-toggle").click
     box.find(".menu.show[data-bs-placement]")
