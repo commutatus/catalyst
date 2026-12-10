@@ -294,7 +294,8 @@ module Catalyst
           @available_actions << action
           @available_actions << nested_new_action
           @available_actions << nested_export_action
-          @available_tabs << Catalyst::Models::Tab.new(tab_name, action_name, display_if, show_count, group_name:, &block)
+          @available_tabs << Catalyst::Models::Tab.new(tab_name, action_name, display_if, show_count, relationship_type:,
+            group_name:, &block)
         end
         yield if block
       end

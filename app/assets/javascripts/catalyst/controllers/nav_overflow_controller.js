@@ -27,5 +27,6 @@ export default class extends Controller {
     this.mutationObserver?.disconnect();
     window.removeEventListener("load", this.recalculate);
     this.instance?.dispose();
+    this.instance = null;
   }
 }
