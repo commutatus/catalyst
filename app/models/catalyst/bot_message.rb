@@ -26,7 +26,7 @@ class Catalyst::BotMessage < ApplicationRecord
   monetize :total_cost_cents, allow_nil: true
 
   validates :content, presence: true,
-    unless: -> { (assistant? && pending?) || attachments.attached? || system? || tool? }
+    unless: -> { (assistant? && (pending? || ct_bot_artifacts.any?)) || attachments.attached? || system? || tool? }
   validate :files_within_size_limit
   validate :previous_message_processed, on: :create, if: :user?
 

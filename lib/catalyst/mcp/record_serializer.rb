@@ -23,13 +23,22 @@ module Catalyst
           base_data = fields(record, ct_model, :show)
           if record.respond_to?(:friendly_id) || record.respond_to?(:formatted_id)
             base_data["friendly_id"] =
-              record.try(:friendly_id) || record.try(:formatted_id)
+              record.try(:formatted_id).presence || record.try(:friendly_id).presence
           end
 
           base_data.merge(
             record_url: ::Catalyst.record_url_for(record),
+            record_title: record_title(record, ct_model),
             nested_fields: nested_fields_for(ct_model, record)
           )
+        end
+
+        def record_title(record, ct_model)
+          title_key = Catalyst::Models::Action.find_by(ct_model, name: "show")&.page_title
+          title = record.public_send(title_key) if title_key.is_a?(Symbol) && record.respond_to?(title_key)
+          title.presence || record.try(:ct_display_name).presence || record.try(:name).presence ||
+            record.try(:formatted_id).presence || record.try(:friendly_id).presence ||
+            "#{ct_model.formatted_name} ##{record.id}"
         end
 
         private
@@ -140,6 +149,7 @@ module Catalyst
 
             acc[attr] = record.send(attr)
           end
+          base_data["record_url"] = ::Catalyst.record_url_for(record) if record.is_a?(::ActiveRecord::Base)
 
           if record.is_a?(::ActiveRecord::Base) && record.class.respond_to?(:rich_text_association_names)
             record.class.rich_text_association_names.each do |association_name|

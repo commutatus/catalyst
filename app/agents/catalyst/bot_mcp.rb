@@ -3,7 +3,23 @@ class Catalyst::BotMcp < RubyLLM::MCP
 
   class Transport
     def request(message, **)
-      JSON.parse(server.handle_json(message.to_json))
+      response = JSON.parse(server.handle_json(message.to_json))
+      request = message.deep_stringify_keys
+      if request["method"] == "tools/call" && !response.dig("result", "isError")
+        tool_name = request.dig("params", "name").to_s
+        model = Catalyst::Mcp::Registry.mcp_models.sort_by { |item| -item.mcp_name.length }
+          .find { |item| tool_name.start_with?("#{item.mcp_name}_") }
+        if model
+          Array(response.dig("result", "content")).each do |content|
+            next unless content["type"] == "text"
+
+            content["text"] = Catalyst::BotPresentation.tool_result(JSON.parse(content["text"]), model).to_json
+          rescue JSON::ParserError
+            next
+          end
+        end
+      end
+      response
     end
 
     def notify(message, **)

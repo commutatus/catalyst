@@ -249,6 +249,41 @@ RSpec.describe Catalyst::BotArtifact, type: :model do
       expect(confirmation.to_partial_path).to eq("catalyst/chat_widget/artifacts/confirmation")
     end
 
+    describe "rendering" do
+      it "renders the confirmation card with actions while open" do
+        html = render_confirmation(confirmation)
+
+        expect(html).to include("Confirm")
+        expect(html).to include("Cancel")
+        expect(html).to include('data-state="open"')
+      end
+
+      it "renders a cancelled card without actions after the user cancels" do
+        confirmation.decide!(false)
+
+        html = render_confirmation(confirmation)
+
+        expect(html).not_to include('value="confirm"', 'value="cancel"')
+        expect(html).to include("Cancelled")
+        expect(html).to include('data-state="cancelled"')
+      end
+
+      it "renders a confirmed card without actions after the user confirms" do
+        confirmation.decide!(true)
+
+        html = render_confirmation(confirmation)
+
+        expect(html).not_to include('value="confirm"', 'value="cancel"')
+        expect(html).to include("Confirmed")
+        expect(html).to include('data-state="confirmed"')
+      end
+
+      def render_confirmation(artifact)
+        Catalyst::CtBotConversationsController.render(partial: artifact.to_partial_path, locals: {artifact:},
+          assigns: {current_user: conversation.user})
+      end
+    end
+
     describe "#decide!" do
       it "records approval, closes the artifact and posts a Confirmed user message" do
         expect(confirmation.decide!(true)).to be(true)

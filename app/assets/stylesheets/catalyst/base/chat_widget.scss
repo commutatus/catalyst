@@ -342,8 +342,41 @@
     h4,
     h5,
     h6 {
-      font-size: inherit;
+      font-size: 16px;
       font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      display: block;
+      overflow-x: auto;
+
+      th,
+      td {
+        padding: 4px 8px;
+        border: 1px solid $grey-light-clr;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background-color: $grey-lighter-clr;
+        font-weight: 600;
+      }
+
+      tr + tr td {
+        border-top: 0;
+      }
+    }
+
+    li > p {
+      margin: 0;
+    }
+
+    ol,
+    ul {
+      padding-left: 24px;
     }
 
     code {
@@ -586,6 +619,13 @@
     border: 1px solid $grey-light-clr;
     border-radius: $radius-4;
     background-color: $white;
+  }
+
+  &__confirmation-state {
+    @include font($size: $t5-text, $weight: 600);
+
+    margin-top: 4px;
+    color: $ink-lighter-clr;
   }
 
   &__confirmation-fields {

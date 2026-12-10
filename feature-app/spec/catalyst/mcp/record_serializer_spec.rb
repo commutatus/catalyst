@@ -44,6 +44,16 @@ RSpec.describe Catalyst::Mcp::RecordSerializer do
       expect(show["friendly_id"]).to eq("DF-7")
     end
 
+    it "returns the show page title as record_title" do
+      expect(show["record_title"]).to eq(demo_form.name)
+    end
+
+    it "includes record_url in nested field rows" do
+      FactoryBot.create(:constant_map, mappable: demo_form, constant: FactoryBot.create(:constant))
+
+      expect(show.dig("nested_fields", "constant_maps", 0)).to have_key("record_url")
+    end
+
     it "returns nil for a field that cannot be read" do
       allow(demo_form).to receive(:age).and_raise(StandardError)
 

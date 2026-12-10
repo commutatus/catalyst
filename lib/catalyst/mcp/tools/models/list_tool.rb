@@ -41,7 +41,12 @@ module Catalyst
               total_count = records.count
               total_pages = (total_count.to_f / per_page).ceil
               page_records = records.limit(per_page).offset((page - 1) * per_page)
-              data = page_records.map { |record| RecordSerializer.fields(record, ct_model, :index) }
+              data = page_records.map do |record|
+                RecordSerializer.fields(record, ct_model, :index).merge(
+                  "friendly_id" => record.try(:formatted_id).presence || record.try(:friendly_id).presence,
+                  "record_url" => ::Catalyst.record_url_for(record)
+                )
+              end
 
               {
                 data:,

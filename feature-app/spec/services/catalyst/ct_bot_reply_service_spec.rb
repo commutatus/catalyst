@@ -111,6 +111,154 @@ RSpec.describe Catalyst::CtBotReplyService do
     expect(tool_result.tool_call_id).to eq("call_1")
   end
 
+  it "renders markdown tables through persisted rich text" do
+    llm_responses << assistant_message(content: "| Task | Status |\n| --- | --- |\n| Test | Active |")
+
+    reply = reply_to("List tasks in a table")
+
+    expect(reply.reload.content.to_s).to include("<table>", "<th>Task</th>", "<td>Active</td>")
+  end
+
+  it "preserves application badge classes through storage and widget rendering" do
+    llm_responses << assistant_message(content: "| Status |\n| --- |\n| [[badge:demo_form:status:draft]] |")
+
+    reply = reply_to("Show the status")
+    html = Catalyst::CtBotConversationsController.render(partial: "catalyst/chat_widget/ct_bot_message", locals: {message: reply.reload})
+    badge = Nokogiri::HTML.fragment(html).at_css("td span.status-tag")
+    field = Catalyst::Mcp::ToolSchema.action_fields(Catalyst::Mcp::Registry.find_model!("demo_form"), :index)
+      .find { |item| item.field_name == :status }
+
+    expect(badge).to be_present
+    expect(badge.text).to eq("DRAFT")
+    expect(badge["class"]).to include(field.badge_class[:draft])
+    expect(html).not_to include("[[badge:")
+  end
+
+  it "preserves browser-local timestamps with AM/PM through storage and widget rendering" do
+    llm_responses << assistant_message(content: "| Created |\n| --- |\n| [[datetime:demo_form:created_at:2026-12-09T12:30:00Z]] |")
+
+    reply = reply_to("Show when this was created")
+    html = Catalyst::CtBotConversationsController.render(partial: "catalyst/chat_widget/ct_bot_message", locals: {message: reply.reload})
+    time = Nokogiri::HTML.fragment(html).at_css("td time")
+
+    expect(time).to be_present
+    expect(time["datetime"]).to eq("2026-12-09T12:30:00Z")
+    expect(time["data-local"]).to eq("time")
+    expect(time["data-format"]).to include("%p")
+  end
+
+  it "links the record title as a bold heading in detail replies" do
+    form = FactoryBot.create(:demo_form, name: "Quarterly Plan")
+    url = "https://admin.example.com/demo_forms/#{form.id}"
+    allow(Catalyst).to receive(:record_url_for).and_return(url)
+    llm_responses << assistant_message(tool_calls: {
+      "call_1" => {id: "call_1", name: "demo_form_get", arguments: {"id" => form.id.to_s}}
+    })
+    llm_responses << assistant_message(content: "### #{form.name}\n\n- Status: Active")
+
+    reply = reply_to("Get details of the form")
+    html = reply.reload.content.to_s
+
+    expect(html).to include("<h3>")
+    expect(html).to include(%(<a href="#{url}" target="_blank">#{form.name}</a>))
+  end
+
+  it "adds a linked bold heading when the detail reply leaves the title as plain text" do
+    form = FactoryBot.create(:demo_form, name: "Quarterly Plan")
+    url = "https://admin.example.com/demo_forms/#{form.id}"
+    allow(Catalyst).to receive(:record_url_for).and_return(url)
+    llm_responses << assistant_message(tool_calls: {
+      "call_1" => {id: "call_1", name: "demo_form_get", arguments: {"id" => form.id.to_s}}
+    })
+    llm_responses << assistant_message(content: "#{form.name}\n\n- Status: Active")
+
+    reply = reply_to("Get details of the form")
+    html = reply.reload.content.to_s
+
+    expect(html).to include("<h3>")
+    expect(html).to include(%(<a href="#{url}" target="_blank">#{form.name}</a>))
+    expect(html).to include("<li>Status: Active</li>")
+  end
+
+  it "inserts the nested collection table after its section title in detail replies" do
+    form = FactoryBot.create(:demo_form, name: "Quarterly Plan")
+    FactoryBot.create(:constant_map, mappable: form, constant: FactoryBot.create(:constant))
+    allow(Catalyst).to receive(:record_url_for).and_return("https://admin.example.com/demo_forms/#{form.id}")
+    llm_responses << assistant_message(tool_calls: {
+      "call_1" => {id: "call_1", name: "demo_form_get", arguments: {"id" => form.id.to_s}}
+    })
+    llm_responses << assistant_message(content: "### #{form.name}\n\n**Constant maps**\n\n- Purpose: Active")
+
+    reply = reply_to("Get details of the form")
+    html = reply.reload.content.to_s
+
+    expect(html).to include("<table>")
+    expect(html).to include("<th>Name</th>")
+  end
+
+  it "inserts the nested collection table at the end when the model omits the section title" do
+    form = FactoryBot.create(:demo_form, name: "Quarterly Plan")
+    FactoryBot.create(:constant_map, mappable: form, constant: FactoryBot.create(:constant))
+    allow(Catalyst).to receive(:record_url_for).and_return("https://admin.example.com/demo_forms/#{form.id}")
+    llm_responses << assistant_message(tool_calls: {
+      "call_1" => {id: "call_1", name: "demo_form_get", arguments: {"id" => form.id.to_s}}
+    })
+    llm_responses << assistant_message(content: "### #{form.name}\n\n- Purpose: Active")
+
+    reply = reply_to("Get details of the form")
+
+    expect(reply.reload.content.to_s).to include("<table>")
+  end
+
+  it "saves the reply unmodified when presentation post-processing fails" do
+    form = FactoryBot.create(:demo_form, name: "Quarterly Plan")
+    allow(Catalyst).to receive(:record_url_for).and_return("https://admin.example.com/demo_forms/#{form.id}")
+    llm_responses << assistant_message(tool_calls: {
+      "call_1" => {id: "call_1", name: "demo_form_get", arguments: {"id" => form.id.to_s}}
+    })
+    llm_responses << assistant_message(content: "- Status: Active")
+    allow(Catalyst::Mcp::RecordSerializer).to receive(:show).and_raise(StandardError, "broken serialization")
+
+    reply = reply_to("Get details of the form")
+
+    expect(reply.reload).to have_attributes(status: "success")
+    expect(reply.content.to_plain_text).to include("Status: Active")
+  end
+
+  it "renders typed bullet characters and single line breaks as a list under its title" do
+    llm_responses << assistant_message(content: "200 East 7th Street\nListing\n• Type: Rent\n• Purpose: Residential")
+
+    html = Nokogiri::HTML.fragment(reply_to("Get details of the listing").reload.content.to_s)
+
+    expect(html.css("li").map { |item| item.text.strip }).to eq(["Type: Rent", "Purpose: Residential"])
+    expect(html.at_css("p br")).to be_present
+    expect(html.text).not_to include("•")
+  end
+
+  it "renders model-emitted HTML markup such as tables and breaks" do
+    llm_responses << assistant_message(content:
+      "<table><tr><th>Name</th><th>Status</th></tr><tr><td>Plan</td><td>Active</td></tr></table>" \
+      "<p>First line<br>Second line</p>")
+
+    reply = reply_to("Show the latest form")
+    html = reply.reload.content.to_s
+
+    expect(html).to include("<table>")
+    expect(html).to include("<td>Active</td>")
+    expect(html).to include("<br>")
+  end
+
+  it "strips unsafe markup from stored reply content" do
+    llm_responses << assistant_message(content: "<p onclick=\"alert(1)\">Hi</p><script>alert(1)</script>")
+
+    reply = reply_to("Show the latest form")
+    html = reply.reload.content.to_s
+
+    expect(html).to include("Hi")
+    expect(html).not_to include("<script")
+    expect(html).not_to include("onclick")
+  end
+
   it "renders reply links with target blank" do
     llm_responses << assistant_message(content: "Record Url: [view](https://example.com/catalyst/demo_forms/1).")
 
@@ -145,7 +293,8 @@ RSpec.describe Catalyst::CtBotReplyService do
     reply = reply_to("Create a form")
 
     expect(reply).to have_attributes(status: "success")
-    expect(reply.content.to_plain_text).to include("Which form type?", "What should it be called?")
+    expect(reply.content.to_plain_text).not_to include("Which form type?", "What should it be called?")
+    expect(reply.content.to_plain_text).not_to include(described_class::CONFIRMATION_PROMPT)
     artifact = reply.ct_bot_artifacts.sole
     expect(artifact).to be_question
     expect(artifact.tool_call_id).to eq("call_q")

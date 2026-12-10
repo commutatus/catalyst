@@ -9,7 +9,10 @@ module Catalyst
 
       class << self
         def index_properties(ct_model)
-          field_properties(ct_model, :index)
+          field_properties(ct_model, :index).merge(
+            "friendly_id" => {"type" => %w[string null], "description" => "User-facing record identifier"},
+            "record_url" => {"type" => %w[string null], "description" => "Record show page URL"}
+          )
         end
 
         def show_properties(ct_model)
@@ -26,6 +29,7 @@ module Catalyst
         def show_output_schema(ct_model)
           properties = show_properties(ct_model)
           properties["record_url"] = {type: %w[string null], description: "URL of the record in the admin UI"}
+          properties["record_title"] = {type: %w[string null], description: "Display title of the record"}
           properties["nested_fields"] = {type: "object", description: "Nested field data"}
           {type: "object", properties:}
         end

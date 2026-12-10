@@ -6,10 +6,12 @@ module Catalyst
     require_relative "../../app/helpers/catalyst/ct_webhook_event_helper"
     require_relative "../../app/helpers/catalyst/user_group_helper"
     require_relative "../../app/helpers/catalyst/filter_options_helper"
+    require_relative "../../app/helpers/catalyst/chat_confirmation_helper"
 
     include Catalyst::RouteHelper
     include ActionDropdownHelper
     include AdvancedFilterHelper
+    include ChatConfirmationHelper
     include CtEmailLogHelper
     include CtWebhookEventHelper
     include FieldDisplayHelper
