@@ -1,0 +1,75 @@
+.show-page data-controller='show-page'
+  .show-page__header.page-top-bar
+    .entity-header
+      .entity-header__info
+        .breadcrumb
+          - ct_breadcrumb(@model, params, @ar_object).each do |link|
+            = link_to link[:text], link[:path], class: 'fg-reset'
+        h4
+          = action_title
+          = title_icon
+        - if @current_action.page_description.present?
+          .entity-header__description
+            .entity-header__description-text.lexxy-content
+              == page_description_content(@current_action.page_description)
+      .entity-header__actions
+        .custom-action-list
+          - available_member_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :member }
+          - non_group_member_actions = available_member_actions.select{ |act| act.group_name.blank? && !act.import? }
+          - grouped_member_actions = available_member_actions.select{ |act| act.group_name.present? && Catalyst::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name)
+          - non_group_member_actions.each do |action|
+            = custom_action_items(action, 'show')
+          - grouped_member_actions.each do |group_name, actions|
+            - next if actions.blank?
+
+            .custom-action-dropdown.show-custom-action-dropdown
+              button.btn.btn-secondary.ms-3[type="button" id="#{group_name.underscore}_Dropdown" data-bs-toggle="menu" aria-expanded="false"]
+                li.menu-header
+                  i class="#{actions.first.group_icon_name} me-3" style="#{actions.first.group_icon_style};"
+                  | #{group_name}
+                i.fa-solid.fa-caret-down aria-hidden="true"
+              ul.menu(aria-labelledby="#{group_name.underscore}_Dropdown")
+                - actions.each do |action|
+                  li
+                    = custom_action_items(action, 'show')
+
+          - edit_action = @model.available_actions.find{ |act| act.action_type.eql?(:default) && act.name.eql?('edit') }
+          - destroy_action = available_actions(@model, @ar_object, 'destroy')&.first
+          - if edit_action && Catalyst::Authorization.display_action?(@model.name, edit_action, @ar_object)
+            = link_to ct_path(:edit, @model, @ar_object), class: 'btn-primary ms-3' do
+              span
+                i.fa.fa-edit
+              | #{I18n.t(edit_action.display_name, default: edit_action.display_name)}
+          - if destroy_action && Catalyst::Authorization.display_action?(@model.name, destroy_action, @ar_object)
+            = link_to '', data: { bs_toggle: 'dialog', bs_target: "##{@model.constant_name}DestroyModal-#{@ar_object.id.to_s}" }, class: 'btn-danger ms-3' do
+              span
+                i.fa-regular.fa-trash-can
+              | #{I18n.t(destroy_action&.formatted_name, default: destroy_action&.formatted_name)}
+
+        .custom-action-dropdown
+          button.btn-primary[type="button" id="mobileActionsDropdown" data-bs-toggle="menu" aria-expanded="false"]
+            span
+              i.fa.fa-bars.bolder
+            i.fa-solid.fa-caret-down aria-hidden="true"
+          ul.menu(aria-labelledby="mobileActionsDropdown")
+            - if edit_action.present? && Catalyst::Authorization.display_action?(@model.name, edit_action, @ar_object)
+              li
+                = link_to ct_path(:edit, @model, @ar_object), class: 'menu-item fg-primary' do
+                  i.fa.fa-edit.me-3
+                  | #{I18n.t(edit_action.display_name, default: edit_action.display_name)}
+            - if destroy_action.present? && Catalyst::Authorization.display_action?(@model.name, destroy_action, @ar_object)
+              li
+                = link_to '', data: { bs_toggle: 'dialog', bs_target: "##{@model.constant_name}DestroyModal-#{@ar_object.id.to_s}" }, class: 'menu-item fg-danger' do
+                  i.fa-regular.fa-trash-can.me-3
+                  | #{I18n.t(destroy_action&.formatted_name, default: destroy_action&.formatted_name)}
+            - available_member_actions.filter{ |act| act.route_type&.to_sym == :member && Catalyst::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name).each do |group_name, actions|
+              - if group_name.present?
+                li.menu-header = group_name
+              - actions.each do |action|
+                li
+                  = custom_action_items(action, 'show')
+
+    == render 'catalyst/main/tabs', via_xhr: false
+  .show-page__inner
+    = render partial: 'catalyst/main/alerts', locals: { alert_class: '' }
+    = render 'catalyst/main/show_fields', action_key: :show

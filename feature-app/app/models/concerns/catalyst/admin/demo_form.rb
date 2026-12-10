@@ -77,6 +77,19 @@ module Catalyst
             display_if: lambda(&:is_active?), group_name: "Related Records" do
             column :name
           end
+
+          (1..15).each do |i|
+            tab :"misc_#{i}", "misc_#{i}", partial: "catalyst/demo_form/detailed_view",
+              group_name: "Long Menu Group"
+          end
+
+          tab :omega_1, "omega_1", partial: "catalyst/demo_form/omega_one",
+            group_name: "Omega Group"
+
+          (2..4).each do |i|
+            tab :"omega_#{i}", "omega_#{i}", partial: "catalyst/demo_form/detailed_view",
+              group_name: "Omega Group"
+          end
         end
 
         new page_title: "Add Demo Form", page_description: "Enter all details to add Demo Form" do
