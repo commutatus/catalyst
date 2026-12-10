@@ -50,13 +50,13 @@ RSpec.describe "DisplayIf", type: :system do
     it "shows constant maps tab on show page" do
       visit "/catalyst/demo_forms/#{active_form.id}"
 
-      expect(page).to have_content("Constant Maps")
+      expect(page).to have_css("ul.tabs a.menu-item", text: "Constant Maps", visible: :all)
     end
 
     it "hides constant maps tab on show page" do
       visit "/catalyst/demo_forms/#{inactive_form.id}"
 
-      expect(page).to_not have_content("Constant Maps")
+      expect(page).to have_no_css("ul.tabs a.menu-item", text: "Constant Maps", visible: :all)
     end
   end
 

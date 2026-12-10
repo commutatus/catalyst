@@ -41,26 +41,26 @@
           color: $ink-regular-clr;
           background-color: transparent;
         }
-
-        .in-active-badge {
-          @extend .badge !optional;
-
-          background: $gray-200;
-          color: $ink-lighter-clr;
-        }
-
-        .active-badge {
-          @extend .badge !optional;
-
-          background-color: $brand-color;
-          color: $white;
-        }
       }
 
       .nav-link.active {
         color: $brand-color;
         border-bottom-color: $brand-color;
         background-color: $white;
+      }
+
+      .in-active-badge {
+        @extend .badge !optional;
+
+        background: $gray-200;
+        color: $ink-lighter-clr;
+      }
+
+      .active-badge {
+        @extend .badge !optional;
+
+        background-color: $brand-color;
+        color: $white;
       }
     }
 
