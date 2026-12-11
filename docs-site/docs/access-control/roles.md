@@ -160,6 +160,24 @@ class Catalyst::UserPolicy < ApplicationPolicy
 end
 ```
 
+## Sidekiq dashboard
+
+Catalyst mounts the Sidekiq web UI (with Sidekiq-Cron's tab) at `/sidekiq` in your app. Only signed-in users whose role has the **Background Jobs (Sidekiq)** permission can open it. Signed-out visitors are redirected to sign in, and users without the permission are sent to the access-denied page.
+
+Enable the permission on a role from the **Roles** page.
+
+To decide access yourself, define `can_access_sidekiq?` on your user model. When it is defined, Catalyst uses it instead of the role permission:
+
+```ruby
+class User < ApplicationRecord
+  def can_access_sidekiq?
+    email.end_with?("@example.com")
+  end
+end
+```
+
+Catalyst's route is matched before your app's routes, so an existing `mount Sidekiq::Web => "/sidekiq"` in `config/routes.rb` is no longer reachable. Remove it, along with `require "sidekiq/web"`. A Sidekiq UI mounted at any other path is not protected by Catalyst: remove it too.
+
 ## Recipes
 
 ### Show a field only with a scoped permission
