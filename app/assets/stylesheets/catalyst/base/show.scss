@@ -75,6 +75,22 @@
         max-height: none;
         overflow-y: visible;
       }
+
+      .menu-back > .menu-item {
+        color: $ink-lightest-clr;
+        font-weight: 600;
+
+        &::before {
+          content: "";
+          display: inline-block;
+          width: 0.4em;
+          height: 0.4em;
+          margin-inline-end: 0.5em;
+          border-inline-start: 2px solid currentcolor;
+          border-block-end: 2px solid currentcolor;
+          transform: rotate(45deg);
+        }
+      }
     }
   }
 

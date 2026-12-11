@@ -67,6 +67,7 @@ RSpec.describe "Show page tab nav groups", type: :system do
 
     find(".nav-overflow-menu .submenu > .menu-item", text: "Related Records").click
     expect(page).to have_css(".nav-overflow-menu .menu-back")
+    expect(page).to have_css(".nav-overflow-menu .submenu.show > .menu > .menu-header", text: "Related Records")
     expect(page).to have_css(".nav-overflow-menu .submenu .menu a.menu-item", text: "Constants")
     expect(page).to have_css(".nav-overflow-menu .submenu .menu a.menu-item", text: "Constant Maps")
 
