@@ -83,8 +83,8 @@ function buildSortInputs(form) {
 
     // The column picker may be a combobox rather than a <select>, so look
     // for a matching <option> instead of reading .options.
-    const selectedOption = columnSelect.querySelector(
-      `option[value="${CSS.escape(column)}"]`,
+    const selectedOption = columnSelect.nextElementSibling?.querySelector(
+      `.menu-item[data-bs-value="${CSS.escape(column)}"]`,
     );
     sortParams[column] = {
       dir,
