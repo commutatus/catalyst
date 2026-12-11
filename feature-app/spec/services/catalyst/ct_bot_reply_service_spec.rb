@@ -120,6 +120,40 @@ RSpec.describe Catalyst::CtBotReplyService do
       'target="_blank"')
   end
 
+  describe "record chips" do
+    before do
+      allow(Rails.application.credentials).to receive(:[]).and_call_original
+      allow(Rails.application.credentials).to receive(:[]).with(:be_url).and_return("https://example.com")
+    end
+
+    it "shows a record link the assistant names as a chip inside the sentence, once" do
+      llm_responses << assistant_message(content: "Found [Ada](https://example.com/catalyst/users/1) and [Other](/catalyst/users/2).")
+
+      reply = reply_to("Who did you find?")
+
+      expect(reply.content.to_s).to include('href="/catalyst/users/1"', 'href="/catalyst/users/2"')
+      expect(reply.content.to_s.scan("chat-widget__record-chip").size).to eq(2)
+      expect(reply.ct_bot_artifacts).to be_empty
+    end
+
+    it "leaves links that are not record URLs as plain links" do
+      llm_responses << assistant_message(content: "See [help](https://example.com/docs).")
+
+      reply = reply_to("Help")
+
+      expect(reply.content.to_s).to include('href="https://example.com/docs"')
+      expect(reply.content.to_s).not_to include("chat-widget__record-chip")
+    end
+
+    it "does not chip record-shaped links to another host or scheme" do
+      content = "[a](https://evil.test/catalyst/users/1) [b](javascript:alert(1)//catalyst/users/1) " \
+        "[c](https://example.com/x/catalyst/users/1)"
+      llm_responses << assistant_message(content:)
+
+      expect(reply_to("Who?").content.to_s).not_to include("chat-widget__record-chip")
+    end
+  end
+
   it "denies the stored tool call when the user cancels" do
     artifact = request_create.ct_bot_artifacts.sole
     artifact.decide!(false)

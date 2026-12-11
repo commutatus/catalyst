@@ -652,7 +652,7 @@
     border-radius: $radius-4;
 
     &:focus-within {
-      border-color: $blue-regular-clr;
+      border-color: $blue-light-clr;
     }
   }
 
@@ -891,5 +891,19 @@
         display: flex;
       }
     }
+  }
+}
+
+.chat-widget__record-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  color: $blue-regular-clr;
+  font-size: 13px;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
   }
 }

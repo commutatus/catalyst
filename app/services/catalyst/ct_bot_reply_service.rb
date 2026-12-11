@@ -86,6 +86,29 @@ module Catalyst
       end
     end
 
+    # A link to this app's record page reads as a chip inside the sentence. The reply can echo text from records,
+    # so only same-origin record paths are chipped, and the chip links the path alone.
+    def chip_record_link(link)
+      uri = URI.parse(link["href"])
+      return unless uri.path&.match?(record_path) && own_origin?(uri)
+
+      link["href"] = uri.path
+      link["class"] = "chat-widget__record-chip"
+      link.prepend_child(%(<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>))
+    rescue URI::InvalidURIError
+      nil
+    end
+
+    def record_path
+      %r{\A#{Regexp.escape(Catalyst::Engine.mount_path.to_s.chomp("/"))}/[a-z0-9_]+/\d+/?\z}
+    end
+
+    def own_origin?(uri)
+      return uri.scheme.nil? if uri.host.nil?
+
+      uri.scheme.in?(%w[http https]) && uri.host == URI.parse(Rails.application.credentials[:be_url].to_s).host
+    end
+
     def attach_request_payloads
       reply.ruby_llm_usages.each_with_index do |entry, index|
         payload = @request_payloads[index] || @request_payloads.last
@@ -106,6 +129,7 @@ module Catalyst
       fragment = Nokogiri::HTML.fragment(html)
       fragment.css("a[href]").each do |link|
         link["target"] = "_blank"
+        chip_record_link(link)
       end
       fragment.to_html
     end
