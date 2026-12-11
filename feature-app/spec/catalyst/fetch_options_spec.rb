@@ -3,7 +3,8 @@ require "rails_helper"
 RSpec.describe "Fetch options", type: :request do
   include Warden::Test::Helpers
 
-  let(:user) { FactoryBot.create(:admin_user) }
+  # A fixed name, so a random Faker name like "Maryalice" never matches the "alice" searches below.
+  let(:user) { FactoryBot.create(:admin_user, first_name: "Signed", last_name: "In") }
   let(:searchable_class) do
     Class.new(User) do
       scope :catalyst_search, ->(search:, ct_role_id: nil) {
