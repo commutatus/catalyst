@@ -27,7 +27,7 @@ module Catalyst
           custom_prompt = ::Catalyst.config.mcp_system_prompt
           return custom_prompt if custom_prompt.present?
 
-          "Use these tools to read #{project.name} records (list, get and aggregate only)."
+          "Use these tools to work with #{project.name} records."
         end
 
         def tools

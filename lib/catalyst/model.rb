@@ -7,6 +7,7 @@ require_relative "models/nested_field"
 require_relative "models/field"
 require_relative "models/fetch_config"
 require_relative "models/form_field"
+require_relative "models/reusable_blocks"
 require_relative "models/blocks"
 require_relative "models/column"
 require_relative "models/filter"
@@ -22,6 +23,7 @@ require_relative "models/chart"
 require_relative "models/metric_card"
 require_relative "models/table"
 require_relative "models/step"
+require_relative "models/state_machine_dsl"
 
 require "pagy"
 require "axlsx"
@@ -36,9 +38,10 @@ module Catalyst
     include Pagy::Backend
     include Models::Blocks
     include Models::DslMethod
+    include Models::StateMachineDsl
     include Catalyst::Engine.routes.url_helpers
 
-    MCP_ALL_ACTIONS = %i[list get aggregate create update].freeze
+    MCP_ALL_ACTIONS = DslConstants::MCP_ALL_ACTIONS
     MCP_DEFAULT_ACTIONS = %i[list get aggregate].freeze
     CONFIG_OPTION_NOT_SET = Object.new.freeze
 
@@ -72,6 +75,7 @@ module Catalyst
       default_sort_columns
       instance_eval(&) if block_given?
       actions unless @actions_set
+      build_state_machines
       define_controller
       Catalyst::Authorization.define_policies(@ar_model, @available_actions) unless @override_policy
     end
@@ -476,25 +480,13 @@ module Catalyst
 
     # Controller defined for each model
     # If model is User, controller will be UsersController
+    # Model actions are not defined as methods here: ResourceController resolves them on demand per request.
     def define_controller
-      available_actions = @available_actions
-      if available_actions.present?
+      if @available_actions.present?
         klass = Class.new(Catalyst::ResourceController) do
           include Pundit::Authorization
 
           rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
-
-          available_actions.each do |action|
-            define_method action.name.to_sym do
-              # controller_name & action_name from ActionController
-              @model = current_model
-              @model.params = params
-              @action = Catalyst::Models::Action.find_by(@model, name: action_name)
-              @model.current_action = @action
-              send(@action.controller_action_name, params)
-              # @ar_object = @model.try(@action.parent || action_name, params)
-            end
-          end
 
           def pundit_user
             ::Current.user

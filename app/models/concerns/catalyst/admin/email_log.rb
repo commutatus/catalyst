@@ -6,7 +6,8 @@ module Catalyst
       processing: "ct-badge-blue",
       success: "ct-badge-green",
       failed: "ct-badge-red",
-      partial_success: "ct-badge-orange"
+      partial_success: "ct-badge-orange",
+      skipped: "ct-badge-gray"
     }.freeze
 
     RECIPIENT_STATUS_TAG_COLOR = {
@@ -17,7 +18,8 @@ module Catalyst
       failed: "ct-badge-red",
       hard_bounce: "ct-badge-red",
       inactive_recipient: "ct-badge-red",
-      undeliverable: "ct-badge-red"
+      undeliverable: "ct-badge-red",
+      unsubscribed: "ct-badge-gray"
     }.freeze
 
     included do
@@ -36,6 +38,7 @@ module Catalyst
           filter :module_name, :multi_select, placeholder: "Module", display_name: "Module",
             helper_method: :ct_email_log_module_options
           filter :triggered_by_type, :multi_select, placeholder: "Triggered By", display_name: "Triggered By"
+          filter :email_purpose, :multi_select, placeholder: "Purpose", display_name: "Purpose", helper_method: :ct_email_log_purpose_options
           filter :from_email, :multi_select, placeholder: "Sender", display_name: "Sender",
             helper_method: :ct_email_log_sender_options
           filter :to, :multi_select, filter_with: :filter_by_to_email, placeholder: "Recipient Email", display_name: "Recipient Email",
@@ -56,7 +59,7 @@ module Catalyst
 
         show page_title: :ct_display_name do
           tab :profile, "" do
-            show_section "General Information" do
+            section "General Information" do
               field :id
               field :message_id_display, label: "Message ID", copyable: true
               field :subject
@@ -67,10 +70,11 @@ module Catalyst
                 record.record_url.present?
               }
               field :triggered_by_type_display, label: "Triggered By"
+              field :purpose_display, label: "Purpose"
               field :triggered_by_id, label: "Triggered By User ID", display_if: ->(record) { record.triggered_by_id.present? }
             end
 
-            show_section "Recipients" do
+            section "Recipients" do
               nested_form_field :recipients_with_engagement do
                 field :email, field_type: :link_to_email
                 field :recipient_type, field_type: :string
@@ -85,7 +89,7 @@ module Catalyst
               end
             end
 
-            show_section "Click Details", display_if: ->(record) { record.click_details.present? } do
+            section "Click Details", display_if: ->(record) { record.click_details.present? } do
               nested_form_field :click_details do
                 field :link, label: "Link", field_type: :link
                 field :link_clicks, label: "Link Clicks"
@@ -93,7 +97,7 @@ module Catalyst
               end
             end
 
-            show_section "Sender Information", display_if: lambda { |record|
+            section "Sender Information", display_if: lambda { |record|
               record.from_email.present? || record.from_name.present? || record.reply_to.present?
             } do
               field :from_email, label: "From Email", display_if: ->(record) { record.from_email.present? }, field_type: :link_to_email
@@ -101,14 +105,14 @@ module Catalyst
               field :reply_to, label: "Reply To", display_if: ->(record) { record.reply_to.present? }
             end
 
-            show_section "Failure Information", display_if: ->(record) { record.failed? } do
+            section "Failure Information", display_if: ->(record) { record.failed? } do
               field :failed_at, field_type: :datetime, format: "%I:%M:%S %p, %d %b, %Y"
               field :failure_reason
               field :error_code
               field :raw_error_response
             end
 
-            show_section "Technical Details", display_if: lambda { |record|
+            section "Technical Details", display_if: lambda { |record|
               record.template_name.present? || record.partial_file_path.present? || record.in_reply_to.present? || record.references.present? || record.delivery_method_options.present? || record.attachment_metadata.present?
             } do
               field :template_name, label: "Template", display_if: ->(record) { record.template_name.present? }

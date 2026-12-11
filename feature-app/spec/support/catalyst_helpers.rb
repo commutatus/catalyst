@@ -12,6 +12,17 @@ module CatalystHelpers
     })()
   JS
 
+  # Waits until Stimulus has connected the controller, so actions aren't lost
+  # to a page whose JavaScript is still loading.
+  def wait_for_stimulus_controller(selector, identifier, wait: Capybara.default_max_wait_time)
+    page.document.synchronize(wait) do
+      connected = page.evaluate_script(<<~JS)
+        !!window.Stimulus?.getControllerForElementAndIdentifier(document.querySelector(#{selector.to_json}), #{identifier.to_json})
+      JS
+      raise Capybara::ExpectationNotMet, "#{identifier} controller not connected" unless connected
+    end
+  end
+
   def search_input_selector
     INDEX_SEARCH_INPUT_SELECTOR
   end
@@ -63,8 +74,10 @@ module CatalystHelpers
     box.find(".combobox-toggle").click
   end
 
-  # Bootstrap shows the menu before it positions it, and sets data-bs-placement
-  # once it has. A click before then can land outside a dialog and close it.
+  # Waits for the menu to be positioned before returning it. Bootstrap adds
+  # .show first and data-bs-placement only after Popper places the menu, so
+  # clicking an item before then can hit the old position, outside a modal,
+  # and close the modal instead of selecting the item.
   def open_combobox_menu(box)
     box.find(".combobox-toggle").click
     box.find(".menu.show[data-bs-placement]")

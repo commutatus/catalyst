@@ -21,7 +21,8 @@ Gem::Specification.new do |spec|
     "homepage_uri" => spec.homepage,
     "source_code_uri" => "https://github.com/commutatus/catalyst",
     "github_repo" => "ssh://github.com/commutatus/catalyst",
-    "rubygems_mfa_required" => "true"
+    "rubygems_mfa_required" => "true",
+    "default_lint_roller_plugin" => "RuboCop::Cop::Catalyst::Plugin"
   }
   # spec.metadata["changelog_uri"] = "TODO: Put your gem's CHANGELOG.md URL here."
 
@@ -58,6 +59,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "importmap-rails"
   spec.add_dependency "jwt", "~> 2.7"
   spec.add_dependency "lexxy", "~> 1.0"
+  spec.add_dependency "lint_roller", "~> 1.1"
   spec.add_dependency "local_time", "~> 3.0.2"
   spec.add_dependency "mcp", ">= 0.23.0"
   spec.add_dependency "money-rails", ">= 3.0.0"

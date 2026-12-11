@@ -171,6 +171,31 @@ npm run format      # Prettier, config in .prettierrc.json (`npm run format:chec
 npx stylelint <changed .scss files>
 ```
 
+The gem ships `Catalyst/*` RuboCop cops for the model DSL (`lib/rubocop/cop/catalyst/`), loaded
+via the `rubocop-catalyst` lint_roller plugin — `standardrb` and `rubocop` both run them (plugin
+entry in `.standard.yml`, `require:` in `.rubocop.yml`). They flag DSL mistakes that crash at boot
+(errors) or silently misbehave (warnings): unknown `field_type`/`input_type`/`badge_class` values,
+missing required args, wrong block context, removed `cm_*` method names, `actions` ordering, etc.
+Shared whitelists live in `lib/catalyst/dsl_constants.rb` and are aliased by the runtime models —
+update that file, not the cops, when the DSL surface changes. Cop specs use `expect_offense` under
+`feature-app/spec/catalyst/cops/`; suppress only with `# rubocop:disable Catalyst/<Cop>` when a
+pattern is intentional.
+
+Consumers can't use the `plugins: [rubocop-catalyst]` shorthand — the gem name
+(`better-platforms-catalyst`) doesn't match the plugin name and RuboCop raises
+`Plugin::LoadError` looking for a `rubocop-catalyst` gem. In a host app, use either:
+
+```yaml
+# .standard.yml
+plugins:
+  - rubocop-catalyst:
+      require_path: rubocop-catalyst
+      plugin_class_name: RuboCop::Cop::Catalyst::Plugin
+
+# .rubocop.yml (plain RuboCop)
+require: rubocop-catalyst
+```
+
 ESLint is a flat-config (`eslint.config.js`, using `defineConfig`/`globalIgnores` from
 `eslint/config`) setup: `eslint:recommended` plus `eqeqeq`, `no-var`, `prefer-const`,
 `no-nested-ternary`, `no-unneeded-ternary`, `prefer-template`, `dot-notation`,

@@ -5,8 +5,9 @@
   .card-grid {
     @extend .row, .row-cols-4, .g-5;
 
+    // Card width; the 16px gutter is a row gap, not column padding.
     .col {
-      width: 240px;
+      width: 224px;
     }
   }
 }

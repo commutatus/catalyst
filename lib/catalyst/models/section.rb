@@ -1,6 +1,8 @@
 module Catalyst
   module Models
     class Section
+      include ReusableBlocks
+
       # Description
       # A section is like a container which holds a list of fields or form fields
       # These list of fields are iterated and displayed on show/new/edit page.
@@ -28,6 +30,8 @@ module Catalyst
         @dynamic_fields = dynamic_fields.presence
         instance_eval(&) if block_given?
       end
+
+      def ar_model = @ct_model&.ar_model
 
       def field(field_name, options = {})
         options[:ar_model] = @ct_model&.ar_model unless options.key?(:ar_model)
