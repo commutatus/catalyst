@@ -31,11 +31,14 @@ module Catalyst
       def filter_options_for(filter, value: nil)
         model_to_use = @associated_model.presence || @model
         is_field_enum = model_to_use&.ar_model&.defined_enums&.key?(filter.db_column_name.to_s)
+        state_machine_states = model_to_use.try(:state_machine_states, filter.db_column_name)
 
         select_options = if filter.fetch_config(::Current.user)
           fetch_filter_selected_options(filter, value)
         elsif filter.helper_method
           send(filter.helper_method)
+        elsif state_machine_states
+          state_machine_states.map { |state| [state.to_s.titleize, state.to_s] }
         elsif is_field_enum
           model_to_use.ar_model.send(filter.db_column_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
         else

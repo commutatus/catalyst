@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_100001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_155109) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -537,6 +537,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100001) do
     t.index ["ct_user_group_id", "ct_role_id"], name: "index_ct_roles_user_groups_on_ct_user_group_id_and_ct_role_id"
   end
 
+  create_table "ct_state_transitions", force: :cascade do |t|
+    t.string "transitionable_type", null: false
+    t.bigint "transitionable_id", null: false
+    t.string "transitioned_by_type"
+    t.bigint "transitioned_by_id"
+    t.string "state_column", null: false
+    t.string "from_state"
+    t.string "to_state", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["transitionable_type", "transitionable_id"], name: "index_ct_state_transitions_on_transitionable"
+    t.index ["transitioned_by_type", "transitioned_by_id"], name: "index_ct_state_transitions_on_transitioned_by"
+  end
+
   create_table "ct_support_ticket_employees", force: :cascade do |t|
     t.bigint "ct_support_ticket_id", null: false
     t.datetime "created_at", null: false
@@ -658,6 +672,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100001) do
     t.index ["leave_type_id"], name: "index_employee_leave_balances_on_leave_type_id"
     t.index ["user_id", "leave_type_id", "calendar_year_id"], name: "idx_user_leave_type_calendar_year", unique: true
     t.index ["user_id"], name: "index_employee_leave_balances_on_user_id"
+  end
+
+  create_table "expense_claims", force: :cascade do |t|
+    t.string "title", null: false
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.string "status", null: false
+    t.integer "payment_state", default: 0, null: false
+    t.text "rejection_comment"
+    t.text "revision_comment"
+    t.datetime "submitted_at"
+    t.bigint "user_id"
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_expense_claims_on_created_by_id"
+    t.index ["status"], name: "index_expense_claims_on_status"
+    t.index ["updated_by_id"], name: "index_expense_claims_on_updated_by_id"
+    t.index ["user_id"], name: "index_expense_claims_on_user_id"
   end
 
   create_table "holidays", force: :cascade do |t|
@@ -1136,6 +1169,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100001) do
   add_foreign_key "employee_leave_balances", "constants", column: "calendar_year_id"
   add_foreign_key "employee_leave_balances", "leave_types"
   add_foreign_key "employee_leave_balances", "users"
+  add_foreign_key "expense_claims", "users"
+  add_foreign_key "expense_claims", "users", column: "created_by_id"
+  add_foreign_key "expense_claims", "users", column: "updated_by_id"
   add_foreign_key "job_application_answers", "job_applications"
   add_foreign_key "job_application_answers", "job_questions"
   add_foreign_key "job_application_answers", "users", column: "created_by_id"

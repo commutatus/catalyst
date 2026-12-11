@@ -121,12 +121,35 @@ RSpec.describe RuboCop::Cop::Catalyst::BlockContext do
     RUBY
   end
 
+  it "accepts form fields inside a state machine transition" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        state_machine :status, initial: :draft do
+          transition :rejected, from: :submitted, method: :reject do
+            form_field :rejection_comment, input_type: :text, is_required: true
+          end
+        end
+      end
+    RUBY
+  end
+
+  it "flags a form field directly inside a state machine" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        state_machine :status, initial: :draft do
+          form_field :rejection_comment
+          ^^^^^^^^^^ Catalyst/BlockContext: `form_field` can only be used inside `section`, `show_section`, `nested_form_section`, `row`, `nested_form_field` or `transition`.
+        end
+      end
+    RUBY
+  end
+
   it "flags field outside a section/row context" do
     expect_offense(<<~RUBY)
       catalyst do
         index do
           field :title
-          ^^^^^ Catalyst/BlockContext: `field` can only be used inside `section`, `show_section`, `nested_form_section`, `row` or `nested_form_field`.
+          ^^^^^ Catalyst/BlockContext: `field` can only be used inside `section`, `show_section`, `nested_form_section`, `row`, `nested_form_field` or `transition`.
         end
       end
     RUBY
