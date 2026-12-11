@@ -6,7 +6,7 @@ module Catalyst
       # Catalyst::StateMachine::Collector registers the machine when `catalyst` is called, so this only
       # registers it if that early pass couldn't.
       def state_machine(column = :status, **options, &)
-        return if ar_model.try(:state_machines)&.key?(column.to_sym)
+        return if ar_model.try(:state_machines)&.[](column.to_sym).is_a?(Catalyst::StateMachine::Definition)
 
         ar_model.state_machine(column, **options, &)
       end
@@ -17,8 +17,12 @@ module Catalyst
 
       private
 
+      # A model using another state machine library (e.g. state_machines) also answers state_machines
+      # with entries that aren't Catalyst definitions.
       def admin_state_machines
-        (ar_model.try(:state_machines) || {}).values.select(&:admin?)
+        (ar_model.try(:state_machines) || {}).values.select do |definition|
+          definition.is_a?(Catalyst::StateMachine::Definition) && definition.admin?
+        end
       end
 
       def build_state_machines

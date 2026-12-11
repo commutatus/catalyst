@@ -161,6 +161,16 @@ RSpec.describe Catalyst::StateMachine do
       Object.singleton_class.remove_method(:state_machine)
     end
 
+    it "ignores machines another library wrote into the state_machines accessor" do
+      model = Class.new(ExpenseClaim) do
+        def self.name = "ExpenseClaim"
+        def self.state_machines = super.merge(payment_state: Object.new)
+      end
+
+      expect(model.state_machine_definitions).to all(be_a(described_class::Definition))
+      expect(model.find(claim.id).allowed_transitions).to eq(%i[submitted])
+    end
+
     it "works when declared before the column's enum" do
       expect(claim).to be_unpaid
       expect(claim).to respond_to(:draft?, :unpaid?)
@@ -362,6 +372,23 @@ RSpec.describe Catalyst::StateMachine do
         record.transition_to!(:submitted, submitted_at: Time.current)
 
         expect(record.reload).to have_attributes(status: "submitted", revision_comment: nil)
+      end
+
+      it "skips a required field the record can't read" do
+        model = Class.new(ExpenseClaim) do
+          def self.name = "ExpenseClaim"
+
+          state_machine :status, initial: :draft do
+            transition :submitted, from: :draft do
+              form_field :approval_token, is_required: true
+            end
+            transition :rejected, from: :submitted
+          end
+        end
+        record = model.find(claim.id)
+
+        expect { record.transition_to!(:submitted) }.not_to raise_error
+        expect(record.reload).to be_submitted
       end
     end
 

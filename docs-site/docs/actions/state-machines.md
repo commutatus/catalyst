@@ -79,6 +79,8 @@ pass (one that needs the full DSL, such as `nil.map` in a filter option) stops i
 
 If another gem, such as [state_machines](https://github.com/state-machines/state_machines), also defines
 `state_machine`, its version is used. Add `include Catalyst::StateMachine` to a model to use Catalyst's there.
+Both libraries keep their machines under a `state_machines` accessor, so don't declare machines from both on
+one model.
 
 ### `transition`
 

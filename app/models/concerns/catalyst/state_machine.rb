@@ -214,6 +214,12 @@ module Catalyst
         definition
       end
 
+      # Another state machine library can write its machines into a same-named accessor; only
+      # Catalyst::StateMachine::Definition entries drive transitions, filters and the log.
+      def state_machine_definitions
+        state_machines.values.select { |definition| definition.is_a?(Definition) }
+      end
+
       private
 
       # String-column predicates are answered by method_missing, so a state whose predicate already exists
@@ -288,7 +294,8 @@ module Catalyst
     private
 
     def state_machine_definition(column)
-      definition = column ? self.class.state_machines.fetch(column.to_sym) : self.class.state_machines.values.first
+      definitions = self.class.state_machine_definitions
+      definition = column ? definitions.find { |entry| entry.column == column.to_sym } : definitions.first
       definition || raise(ArgumentError, "#{self.class.name} has no state machine")
     end
 
@@ -308,7 +315,11 @@ module Catalyst
     end
 
     def missing_required_fields(definition, to, attributes = {})
+      # A form field needn't be a model attribute (action forms post plain params), so a field the
+      # record can't read can't be checked here — the modal still enforces its is_required.
       definition.required_fields(to).select do |field|
+        next false unless attributes.key?(field) || respond_to?(field)
+
         (attributes.key?(field) ? attributes[field] : public_send(field)).blank?
       end
     end
@@ -343,7 +354,7 @@ module Catalyst
     def record_state_transitions
       return unless state_transitions_table?
 
-      self.class.state_machines.each_value do |definition|
+      self.class.state_machine_definitions.each do |definition|
         next unless saved_change_to_attribute?(definition.column)
 
         from, to = saved_change_to_attribute(definition.column)
@@ -371,19 +382,19 @@ module Catalyst
       return unless method_name.end_with?("?")
 
       state = method_name.to_s.delete_suffix("?").to_sym
-      self.class.state_machines.values.find do |definition|
+      self.class.state_machine_definitions.find do |definition|
         !self.class.defined_enums.key?(definition.column.to_s) && definition.states.include?(state)
       end
     end
 
     def assign_initial_states
-      self.class.state_machines.each_value do |definition|
+      self.class.state_machine_definitions.each do |definition|
         self[definition.column] = definition.initial if definition.initial && self[definition.column].blank?
       end
     end
 
     def validate_state_transitions
-      self.class.state_machines.each_value do |definition|
+      self.class.state_machine_definitions.each do |definition|
         column = definition.column
         next unless will_save_change_to_attribute?(column)
 
