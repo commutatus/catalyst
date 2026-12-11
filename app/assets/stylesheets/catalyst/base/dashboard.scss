@@ -34,7 +34,7 @@
     padding: 16px 24px 0;
     overflow: auto;
 
-    // Bootstrap 6 rows space columns with `gap` and size `col-*` around it.
+    // Needs a unit: a unitless 0 breaks Bootstrap's col-* width calc().
     .row {
       --gutter-x: 16px;
       --gutter-y: 16px;

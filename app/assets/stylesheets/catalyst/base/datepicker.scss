@@ -9,10 +9,8 @@
   --vc-time-range-thumb-border-hover: #{$blue-regular-clr};
 }
 
-// Vanilla Calendar Pro measures a popup calendar to place it while the calendar is still
-// marked hidden. Bootstrap 6 alpha.2 hides it with display: none and shrinks it with
-// scale(.95), so it would be placed by the wrong size. Keep closed calendars laid out at
-// full size and invisible, as in alpha.1.
+// Vanilla Calendar Pro positions a popup by measuring it while hidden, so keep closed
+// calendars laid out at full size instead of Bootstrap's display: none and scale(.95).
 [data-vc="calendar"][data-vc-input][data-vc-calendar-hidden] {
   display: flex;
   pointer-events: none;

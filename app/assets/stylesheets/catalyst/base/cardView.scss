@@ -5,8 +5,7 @@
   .card-grid {
     @extend .row, .row-cols-4, .g-5;
 
-    // Bootstrap 6 rows use `gap` instead of column padding, so the column is the card's
-    // width. 224px is the 240px column minus the 16px gutter it used to pad.
+    // Card width; the 16px gutter is a row gap, not column padding.
     .col {
       width: 224px;
     }
