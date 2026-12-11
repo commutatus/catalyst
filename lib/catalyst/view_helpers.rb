@@ -10,6 +10,7 @@ module Catalyst
     include Catalyst::RouteHelper
     include ActionDropdownHelper
     include AdvancedFilterHelper
+    include CalendarHelper
     include CtEmailLogHelper
     include CtWebhookEventHelper
     include FieldDisplayHelper
@@ -82,6 +83,7 @@ module Catalyst
             concat hidden_field_tag "filters", "", data: {behaviour: "export-filters-input"}
             concat hidden_field_tag "url", "", data: {behaviour: "export-url-input"}
             concat hidden_field_tag "selected_ids", "", data: {behaviour: "export-selected-ids-input"}
+            concat hidden_field_tag "calendar_day", "", data: {behaviour: "export-calendar-day-input"}
 
             concat checkbox_row(klass, action_name, columns)
           end)

@@ -1,0 +1,39 @@
+.ct-calendar
+  .ct-calendar__header
+    .ct-calendar__nav
+      .ct-calendar__step role="group" aria-label="Change month"
+        = nav_button(icon: "fa-solid fa-chevron-left", label: "Previous month", date: @month.first_day.prev_month)
+        = nav_button(icon: "fa-solid fa-chevron-right", label: "Next month", date: @month.first_day.next_month)
+      - on_this_month = @month.include?(Date.current)
+      = nav_button(text: "Today", label: on_this_month ? "Already showing this month" : "Go to this month",
+        date: Date.current, variant: :secondary, disabled: on_this_month)
+    h2.ct-calendar__title aria-live="polite" = @month.title
+
+  - if @truncated
+    = render Catalyst::UI::Alert::Component.new(type: :warning,
+      body: "Showing the first #{MAX_EVENTS} records this month. Use the filters to narrow them down.")
+
+  .ct-calendar__grid role="grid" aria-label=@month.title
+    .ct-calendar__weekdays role="row"
+      - weekday_names.each do |name|
+        .ct-calendar__weekday role="columnheader" = name
+    - @month.weeks.each do |week|
+      - bars = shown_bars(week_bars(week))
+      .ct-calendar__week role="row" style=week_style(bars)
+        - bars.each do |bar|
+          = bar_link(bar)
+        - week.each do |date|
+          - events = events_on(date)
+          div class=day_classes(date) role="gridcell"
+            span.ct-calendar__date = date.day
+            = day_chips(date, events, bars)
+
+  / Replaces the grid on narrow screens.
+  .ct-calendar__agenda
+    - days = days_with_events
+    - if days.empty?
+      p.ct-calendar__empty Nothing scheduled this month.
+    - days.each do |date, events|
+      .ct-calendar__agenda-day
+        h3.ct-calendar__agenda-date = date.strftime("%a, %-d %b")
+        = agenda_events(date, events)
