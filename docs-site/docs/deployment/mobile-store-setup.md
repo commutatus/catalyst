@@ -7,7 +7,13 @@ sidebar_position: 5
 
 # Mobile Store Setup
 
-Do these steps once per app, before the first [store deployment](../features/mobile-app.md#store-deployment). The examples use the bundle id and application id `com.acme.ops`: use the `ios.bundle_id` and `android.application_id` from your `config/catalyst_mobile.yml`.
+:::warning[Commutatus apps: iOS signing is already set up]
+For apps in the Commutatus Apple Developer account, the signing branch (`fastlane-match-ios-signing`), the distribution certificate and the App Store Connect API key already exist, and their secrets are GitHub organization secrets. Don't create any of them again: only [register the bundle id](#1-register-the-bundle-id) and [create the app in App Store Connect](#2-create-the-app-in-app-store-connect), then run `ios beta`.
+
+The rest of the iOS steps are for apps in another Apple Developer account, and are done once per account.
+:::
+
+Do the [shared iOS signing](#shared-ios-signing) steps once for the whole platform, and the rest once per app, before the first [store deployment](../features/mobile-app.md#store-deployment). The examples use the bundle id and application id `com.acme.ops`: use the `ios.bundle_id` and `android.application_id` from your `config/catalyst_mobile.yml`.
 
 ## Before you start
 
@@ -16,12 +22,46 @@ Do these steps once per app, before the first [store deployment](../features/mob
 | [Apple Developer Program](https://developer.apple.com/programs/) account, Admin role | iOS                     |
 | [Google Play Console](https://play.google.com/console) developer account, Admin      | Android                 |
 | [Google Cloud](https://console.cloud.google.com) access                              | Android service account |
-| Admin access to the app's GitHub repository                                          | Secrets, signing branch |
+| Admin access to the app's GitHub repository                                          | Secrets                 |
 | Xcode 16+, Ruby, `brew install xcodegen`                                             | iOS steps on your Mac   |
 | JDK 17 (`keytool`) and the Android SDK, e.g. from Android Studio                     | Android steps           |
 | `rails catalyst:mobile:sync` run and `mobile/` committed and pushed                  | Both                    |
 
 Every command below runs from the `mobile/` folder, after `bundle install`.
+
+## Shared iOS signing
+
+Every app is signed from one private repository, [commutatus/better-platforms-ios-certificates](https://github.com/commutatus/better-platforms-ios-certificates), where [Fastlane match](https://docs.fastlane.tools/actions/match/) keeps the certificates and profiles, encrypted. Apps use it by default (`ios.signing_git_url` in `config/catalyst_mobile.yml`). Do these steps once, not per app.
+
+1. Make up the match password and save it in your password manager. It locks the files in the signing repository: the first build locks them with it, and every later build needs the same password to unlock them:
+
+   ```bash
+   openssl rand -base64 32
+   ```
+
+2. Create a deploy key for CI, without a passphrase:
+
+   ```bash
+   ssh-keygen -t ed25519 -C "catalyst-mobile-signing" -f match_deploy_key -N ""
+   ```
+
+3. In the signing repository → **Settings** → **Deploy keys** → **Add deploy key**: paste `match_deploy_key.pub` and tick **Allow write access** (CI pushes the profile of each new bundle id).
+4. Save the contents of `match_deploy_key` in your password manager, then delete both files.
+5. Add GitHub **organization** secrets, so every app repository gets them: `FASTLANE_IOS_MATCH_PASSWORD` (the password from step 1) and `FASTLANE_IOS_MATCH_DEPLOY_KEY` (the private key). To run `ios beta` on your machine, `export FASTLANE_IOS_MATCH_PASSWORD=<password>` first.
+
+You don't create a certificate by hand. The first `ios beta` of an Apple team creates the team's distribution certificate, and the first `ios beta` of each bundle id creates its App Store profile with that certificate.
+
+### One branch per Apple team
+
+A distribution certificate belongs to the Apple Developer team that created it, and signs any app of that team, but no other team's apps. Apps in one team share a branch, and so a certificate. Apps in another team (a client's own account) need a branch of their own, set in `config/catalyst_mobile.yml`:
+
+```yaml
+ios:
+  bundle_id: com.acme.ops
+  signing_branch: fastlane-match-ios-signing-<team id>
+```
+
+Without it, apps use `fastlane-match-ios-signing`. The team id is under **Membership details** at [developer.apple.com/account](https://developer.apple.com/account).
 
 ## iOS
 
@@ -46,30 +86,16 @@ Every command below runs from the `mobile/` folder, after `bundle install`.
 
 ### 3. Create the App Store Connect API key
 
+A team key works for every app of the Apple team, so create one once per team. The Commutatus team already has one, **Commutatus App**, and its three `APP_STORE_CONNECT_*` values are GitHub **organization** secrets, so skip this step for Commutatus apps. For a client's own Apple team, create one:
+
 1. In App Store Connect → **Users and Access** → **Integrations** → **App Store Connect API** → **Team Keys**. The first time, the Account Holder has to click **Request Access** and accept.
 2. **Generate API Key** (or **+**) → **Name**: `Catalyst CI`, **Access**: **Admin** → **Generate**.
 3. Copy the **Issuer ID** (above the table) and the key's **Key ID**.
 4. **Download** the key: `AuthKey_<key id>.p8`. Apple lets you download it only once.
 
-### 4. Create the signing files
+### 4. Pick the signing branch
 
-1. Make up the match password and save it in your password manager:
-
-   ```bash
-   openssl rand -base64 32
-   ```
-
-2. Run the lane. It creates the distribution certificate and App Store profile and pushes them, encrypted, to the `fastlane-match-ios-signing` branch:
-
-   ```bash
-   export APP_STORE_CONNECT_KEY_ID=<key id>
-   export APP_STORE_CONNECT_ISSUER_ID=<issuer id>
-   export APP_STORE_CONNECT_PRIVATE_KEY="$(cat /path/to/AuthKey_<key id>.p8)"
-   export FASTLANE_IOS_MATCH_PASSWORD=<match password>
-   bundle exec fastlane ios setup_signing
-   ```
-
-3. Check that the branch `fastlane-match-ios-signing` exists on GitHub.
+If the app is in a new Apple team, set `ios.signing_branch` to a branch of its own ([One branch per Apple team](#one-branch-per-apple-team)), then sync and commit. Otherwise skip this step. The first `ios beta` creates the app's signing files.
 
 ### 5. Add TestFlight testers
 
@@ -138,14 +164,15 @@ This also completes the app's [first Android release](../features/mobile-app.md#
 ## GitHub secrets
 
 1. Open the repository → **Settings** → **Secrets and variables** → **Actions**.
-2. **Secrets** tab → **New repository secret**, once per row:
+2. **Secrets** tab → **New repository secret**, once per row. Skip the ones the organization already provides: for Commutatus apps, the three `APP_STORE_CONNECT_*` secrets.
 
    | Name                              | Value                                                         |
    | --------------------------------- | ------------------------------------------------------------- |
    | `APP_STORE_CONNECT_KEY_ID`        | Key ID, [iOS step 3](#3-create-the-app-store-connect-api-key) |
    | `APP_STORE_CONNECT_ISSUER_ID`     | Issuer ID, iOS step 3                                         |
    | `APP_STORE_CONNECT_PRIVATE_KEY`   | Full contents of the `.p8` file, iOS step 3                   |
-   | `FASTLANE_IOS_MATCH_PASSWORD`     | Match password, iOS step 4                                    |
+   | `FASTLANE_IOS_MATCH_PASSWORD`     | Match password, [shared iOS signing](#shared-ios-signing)     |
+   | `FASTLANE_IOS_MATCH_DEPLOY_KEY`           | Deploy key's private key, shared iOS signing                  |
    | `ANDROID_KEYSTORE_BASE64`         | Base64 keystore, Android step 1                               |
    | `ANDROID_KEYSTORE_PASSWORD`       | Keystore password, Android step 1                             |
    | `PLAY_STORE_SERVICE_ACCOUNT_JSON` | Full contents of the JSON key, Android step 5                 |
@@ -169,7 +196,7 @@ staging:
 
 Then repeat:
 
-- **iOS** steps 1, 2, 4 and 5 for `com.acme.ops.staging`, with `export MOBILE_ENV=staging` before `setup_signing`.
+- **iOS** steps 1, 2 and 5 for `com.acme.ops.staging`. It shares the store app's signing branch and certificate.
 - **Android** steps 2 to 4 for `com.acme.ops.staging`, with `MOBILE_ENV=staging` in front of `fastlane android build`, then add the staging app to the service account in step 5.6.
 
 The API key, match password, keystore, service account and GitHub secrets are shared.

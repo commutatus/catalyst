@@ -10,10 +10,22 @@ import {
 // `data-bs-strategy` rendered on the toggle is ignored and the menu stays
 // position:absolute inside `overflow` ancestors (nested-form rows, scrollable
 // panels). The attribute already lands in the combobox's config; pass it on.
+const DUPLICATE_INSTANCE_ERROR =
+  "Bootstrap doesn't allow more than one instance per element";
 const originalCreateMenuInstance =
   bootstrap.Combobox.prototype._createMenuInstance;
 bootstrap.Combobox.prototype._createMenuInstance = function () {
-  originalCreateMenuInstance.call(this);
+  const logError = console.error;
+  console.error = (...args) => {
+    if (!String(args[0]).startsWith(DUPLICATE_INSTANCE_ERROR)) {
+      logError.apply(console, args);
+    }
+  };
+  try {
+    originalCreateMenuInstance.call(this);
+  } finally {
+    console.error = logError;
+  }
   if (this._config.strategy) {
     this._menuInstance._config.strategy = this._config.strategy;
   }
@@ -42,11 +54,16 @@ document.addEventListener("change.bs.combobox", (event) => {
 });
 
 document.addEventListener("show.bs.combobox", (event) => {
+  const { bsMinWidth, bsMaxWidth, bsMenuWidth } = event.target.dataset;
   const minWidth = Math.max(
     event.target.offsetWidth,
-    parseInt(event.target.dataset.bsMinWidth, 10) || 0,
+    parseInt(bsMinWidth, 10) || 0,
   );
-  event.target.nextElementSibling.style.minWidth = `${minWidth}px`;
+  const maxWidth =
+    bsMenuWidth === "toggle" ? minWidth : parseInt(bsMaxWidth, 10);
+  const menu = event.target.nextElementSibling;
+  menu.style.minWidth = `${minWidth}px`;
+  menu.style.maxWidth = maxWidth ? `${Math.max(minWidth, maxWidth)}px` : "";
   syncSelectAllState(event.target);
 });
 

@@ -56,7 +56,7 @@ module Catalyst
       end
 
       def tab(link)
-        {title: link[:title], path: link[:path], icon: TabIcon.for(link[:icon], platform)}
+        {title: link[:title], path: link[:path], icon: TabIcon.for(link[:icon], platform), image: FontAwesomeIcon.parse(link[:icon])&.image_name}.compact
       end
 
       def more_tab

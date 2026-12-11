@@ -1,0 +1,10 @@
+.catalyst.auth-wrapper#authWrapper class="#{ct_auth_layout_class}" style="#{ct_auth_style_for('background_image')}"
+  .auth-image-side style="#{ct_auth_style_for('split_screen')}"
+  .auth-content-side
+    .auth-card
+      .auth-card__header
+        - if Rails.configuration.x.project_settings.logo_url
+          = image_tag Rails.configuration.x.project_settings.logo_url, class: 'header-logo'
+        h1.heading = title
+      .auth-card__form-body
+        = yield

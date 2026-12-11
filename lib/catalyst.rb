@@ -21,6 +21,7 @@ require "catalyst/mobile_sync"
 require "catalyst/platform_settings"
 require "catalyst/filter_conditions"
 require "catalyst/record_relation"
+require "catalyst/hotwire_native/font_awesome_icon"
 require "catalyst/hotwire_native/tab_icon"
 require "catalyst/hotwire_native/path_configuration"
 require "catalyst/delivery_providers/email"
@@ -277,7 +278,8 @@ module Catalyst
       logo_url: nil,
       full_width: false,
       record: nil,
-      notify_on_failure: true
+      notify_on_failure: true,
+      email_purpose: :transactional
     )
       record_attributes = if record
         {
@@ -323,6 +325,7 @@ module Catalyst
         logo_url: logo_url,
         full_width: full_width,
         notify_on_failure: notify_on_failure,
+        email_purpose: email_purpose.presence&.to_s || "transactional",
         **record_attributes,
         **triggered_by_attributes
       )

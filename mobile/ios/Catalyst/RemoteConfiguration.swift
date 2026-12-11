@@ -61,6 +61,7 @@ struct RemoteConfiguration {
         let title: String
         let path: String
         let icon: String?
+        let image: String?
     }
 
     private struct Payload: Decodable {
@@ -103,7 +104,7 @@ struct RemoteConfiguration {
             HotwireTab(
                 id: tab.path,
                 title: tab.title,
-                image: tab.icon.flatMap { UIImage(systemName: $0) } ?? UIImage(systemName: "square.grid.2x2"),
+                image: tab.image.flatMap { UIImage(named: $0) } ?? tab.icon.flatMap { UIImage(systemName: $0) } ?? UIImage(systemName: "square.grid.2x2"),
                 url: AppConfig.url(for: tab.path)
             )
         }

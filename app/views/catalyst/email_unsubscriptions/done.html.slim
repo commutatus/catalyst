@@ -1,0 +1,15 @@
+- project_name = Rails.configuration.x.project_settings.name.presence || "us"
+
+- if @unsubscribed
+  = render layout: "card", locals: {title: "You're unsubscribed"} do
+    p.text-center
+      strong = @email
+      |  will no longer receive #{@email_purpose_label.downcase} from #{project_name}.
+    p.mb-0.text-center You can close this page.
+- else
+  = render layout: "card", locals: {title: "You're still subscribed"} do
+    p.text-center
+      | We'll keep sending #{@email_purpose_label.downcase} to
+      strong = " #{@email}"
+      | .
+    p.mb-0.text-center You can close this page.
