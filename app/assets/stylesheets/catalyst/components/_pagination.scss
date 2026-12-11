@@ -1,0 +1,49 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
+// Pagination bar under records tables (Catalyst::UI::Pagination): per-page menu on
+// the left, the "Showing x to y" count and the pager on the right, in one bordered
+// row under the table. Index and associated tables also pin it to the bottom
+// (base/table.scss).
+.pagination-bar {
+  @extend .d-flex,
+    .justify-content-between,
+    .align-items-center,
+    .w-100,
+    .p-3,
+    .bg-white !optional;
+
+  border: 1px solid $grey-lighter-clr;
+  border-top: 0;
+  box-shadow: 0 1px 0 0 rgb(148 151 155 / 30%) inset;
+
+  @media screen and (width <= 991px) {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pagination-content {
+    @extend .d-flex, .align-items-center !optional;
+
+    gap: 8px;
+
+    .count-text {
+      @include font($size: $t4-text, $color: $ink-secondary-clr);
+
+      line-height: 22px;
+      white-space: nowrap;
+    }
+  }
+
+  [data-section="per-page-dropdown"] {
+    border: 1px solid $gray-300 !important;
+  }
+
+  .pagination-actions {
+    @extend .pagination !optional;
+
+    gap: 4px;
+
+    span {
+      @extend .d-inline-flex !optional;
+    }
+  }
+}

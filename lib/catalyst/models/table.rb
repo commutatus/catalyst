@@ -1,17 +1,34 @@
 module Catalyst
   module Models
-    class Table
-      attr_accessor :source_method, :table_id, :eager_load_associations, :per_page, :columns, :associated_model_name,
-        :display_if, :parent_action_name, :sort_columns, :default_scopes, :title, :description, :ar_model
+    # A dashboard table widget: a list view with a title, declared inside a
+    # dashboard section with `table`.
+    #
+    # Its rows come from either
+    # - `source:`, a lambda returning a relation or an array (of records or hashes),
+    #   which the view sorts and pages like any other; or
+    # - the host method named by the first argument, called on the dashboard's
+    #   filtered records with (policy-scoped records, dashboard filters, sort params).
+    #   That method builds and sorts the rows itself, and exports call it again.
+    #
+    # @example Rows from a lambda, sorted in memory
+    #   table :top_customers, source: -> { RevenueReport.top_customers } do
+    #     column :name
+    #     column :total, field_type: :money
+    #     sort column: 'total', default: true, default_direction: 'desc'
+    #     paginate 10
+    #   end
+    class Table < Views::Base
+      attr_accessor :source_method, :table_id, :associated_model_name, :display_if, :parent_action_name, :title,
+        :description, :ar_model
+
+      alias_method :default_scopes, :scopes
+      alias_method :default_scopes=, :scopes=
 
       def initialize(source_method, parent_action_name, options = {}, &)
         @source_method = source_method
         @parent_action_name = parent_action_name
-        @columns = []
-        @sort_columns = []
-        @default_scopes = []
-        @data_source_method = nil
         @ar_model = nil
+        super(name: source_method.to_s, per_page: 20)
         set_default_values
 
         options.each do |key, value|
@@ -22,38 +39,36 @@ module Catalyst
       end
 
       def set_default_values
-        @per_page ||= 20
         @display_if ||= ->(_obj) { true }
         @title ||= "#{@source_method.to_s.titleize} Table"
         @table_id = "widget_table_#{"#{@parent_action_name}_#{@source_method}".parameterize.underscore}"
-        @eager_load_associations ||= []
       end
 
       def column(column_name, options = {})
-        @columns ||= []
         options[:ar_model] = ar_model if ar_model.present? && !options.key?(:ar_model)
-        @columns << Catalyst::Models::Column.new(column_name, options)
+        super
       end
 
-      def paginate(per_page_value)
-        @per_page = per_page_value
+      attr_reader :sort_columns
+
+      def sorts_rows?
+        source.present?
       end
 
-      # Configure a sortable column for the table.
-      # Call once per column to add multiple sort options.
-      # @param column [String] the database column name
-      # @param display_name [String] the display name for the sort option
-      # @param default [Boolean] whether this is the default sort column
-      # @param default_direction [String] ('asc') default sort direction ('asc' or 'desc')
-      # @example Sortable columns
-      #   sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
-      #   sort column: 'updated_at', display_name: 'Updated At'
-      def sort(column:, display_name: nil, default: false, default_direction: nil,
-        datatype: nil, sort_with: nil, display_if: nil)
-        @sort_columns ||= []
-        @sort_columns.reject! { |col| col.column == column.to_s }
-        @sort_columns << Catalyst::Models::Sort.new(column:, display_name:, default:, default_direction:,
-          datatype:, sort_with:, display_if:)
+      # Exports re-run the host method; a lambda-sourced table has none to call.
+      def exportable?
+        source.nil?
+      end
+
+      # dashboard_records: the dashboard's filtered relation the host method is called on.
+      # filters / sort_params: the dashboard filters and sort params scoped to this table.
+      def load(params:, context: Views::Context.new, dashboard_records: nil, filters: {}, sort_params: {})
+        return super(params:, context:) if source
+
+        table_model = (associated_model_name || dashboard_records.name).constantize
+        policy_scoped = Catalyst::Authorization.policy_scope(table_model.name, :index, table_model)
+        records = dashboard_records.public_send(source_method, policy_scoped, filters, sort_params)
+        super(params:, context:, records:)
       end
     end
   end

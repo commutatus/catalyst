@@ -1,5 +1,6 @@
 require_relative "utils/associations"
 require_relative "utils/helpers"
+require_relative "utils/assign_options"
 require_relative "utils/field_type_validation"
 require_relative "utils/copyable_helper"
 require_relative "utils/column_type_mapper"
@@ -8,6 +9,7 @@ module Catalyst
   module Models
     class Field
       include Utils::Associations
+      include Utils::AssignOptions
       include Utils::Helpers
       include Utils::FieldTypeValidation
       include Utils::CopyableHelper
@@ -23,9 +25,7 @@ module Catalyst
         ar_model = attributes.delete(:ar_model)
         set_default_values
         field_type_provided = attributes.key?(:field_type)
-        attributes.each do |key, value|
-          send(:"#{key}=", value) unless value.nil?
-        end
+        assign_options(attributes)
         # Infer field_type from column type if not explicitly provided
         if !field_type_provided && ar_model.present?
           inferred_type = infer_field_type_from_model(ar_model, field_name)

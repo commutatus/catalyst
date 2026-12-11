@@ -4,8 +4,6 @@ module Catalyst
       def call
         authorize_with_policy(ar_object)
         records = policy_scope
-        records = records.lazy_preload(*action.eager_load_associations) if action.eager_load_associations.present?
-        records = apply_scopes(records)
         set_current_ct_page_view
         applied_filter_params = model.filter_params(params, action:)
         redirect_url = default_ct_page_view_url || filter_redirect(applied_filter_params)
@@ -29,7 +27,8 @@ module Catalyst
 
       def filtered_object(records, applied_filter_params)
         if params[:view_type] == "kanban"
-          kanban_filter_by(params, records, model.filter_params(params), is_turbo_stream: request.format.turbo_stream?)
+          kanban_filter_by(params, model.view_for(action).prepare(records), model.filter_params(params),
+            is_turbo_stream: request.format.turbo_stream?)
         else
           filter_by(params, records, filter_params: applied_filter_params)
         end

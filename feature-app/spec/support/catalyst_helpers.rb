@@ -12,6 +12,18 @@ module CatalystHelpers
     })()
   JS
 
+  # Bootstrap's delegated data-bs-toggle="dialog" handler is installed when the
+  # importmap modules finish loading, so a click right after `visit` can be lost.
+  def open_dialog(dialog_id, trigger, wait: Capybara.default_max_wait_time)
+    open_dialog = "##{dialog_id}[open]"
+    page.document.synchronize(wait) do
+      find(trigger).click unless page.has_css?(open_dialog, wait: 0)
+      next if page.has_css?(open_dialog, wait: 0.5)
+
+      raise Capybara::ExpectationNotMet, "##{dialog_id} did not open after clicking #{trigger}"
+    end
+  end
+
   def search_input_selector
     INDEX_SEARCH_INPUT_SELECTOR
   end

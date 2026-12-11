@@ -28,25 +28,18 @@ module Catalyst
         render Catalyst::UI::MetricCard::Component.new(title:, description:, align:, **figures)
       end
 
+      # `records` and `pagy` stay in the locals for host apps that override the partial.
       def render_table(ar_object, table_widget)
-        table_records = fetch_table_records(table_widget, ar_object)
+        result = table_widget.load(
+          params:,
+          context: Catalyst::Models::Views::Context.new(viewer: ::Current.user, sort_context: ar_object),
+          dashboard_records: ar_object,
+          filters: scope_filters_to_dashboard(Catalyst::Utils.decode_filter_params(params[:filters]) || {}),
+          sort_params: scoped_sort_params(table_widget)
+        )
         table_model = table_widget.associated_model_name&.constantize || ar_object.name.constantize
-        pagy, paginated_records = paginate_table_records(table_records, table_widget)
-        render partial: "catalyst/main/dashboard_table", locals: {
-          table: table_widget,
-          records: paginated_records,
-          table_model:,
-          pagy:
-        }
-      end
-
-      def fetch_table_records(table_widget, ar_object)
-        table_model = table_widget.associated_model_name&.constantize || ar_object.name.constantize
-        policy_scoped_records = Catalyst::Authorization.policy_scope(table_model.name, :index, table_model)
-        method_name = table_widget.source_method
-        scoped_filters = scope_filters_to_dashboard(Catalyst::Utils.decode_filter_params(params[:filters]) || {})
-        scoped_sort = scoped_sort_params(table_widget)
-        ar_object.send(method_name, policy_scoped_records, scoped_filters, scoped_sort)
+        render partial: "catalyst/main/dashboard_table",
+          locals: {table: table_widget, result:, records: result.rows, pagy: result.pagy, table_model:}
       end
 
       def collect_dashboard_widgets(fields)
@@ -171,62 +164,6 @@ module Catalyst
         end
         scoped_filters[:search] = all_filters[:search] if all_filters[:search].present?
         scoped_filters
-      end
-
-      def fetch_records_with_scopes(table_widget, policy_scoped_records)
-        table_records = policy_scoped_records
-        if table_widget.default_scopes.present?
-          table_widget.default_scopes.each do |scope_name|
-            if table_records.respond_to?(scope_name)
-              table_records = table_records.send(scope_name)
-            elsif table_records.klass.respond_to?(scope_name)
-              table_records = table_records.merge(table_records.klass.send(scope_name))
-            end
-          end
-        end
-        apply_eager_loading(table_records, table_widget)
-      end
-
-      def apply_eager_loading(table_records, table_widget)
-        if table_records.is_a?(ActiveRecord::Relation) &&
-            !table_records.group_values.present? &&
-            table_widget.eager_load_associations.present?
-          table_records.lazy_preload(*table_widget.eager_load_associations)
-        else
-          table_records
-        end
-      end
-
-      def paginate_table_records(table_records, table_widget)
-        if table_records.is_a?(Array)
-          paginate_array_records(table_records, table_widget)
-        elsif table_records.is_a?(ActiveRecord::Relation) && table_records.group_values.present?
-          paginate_grouped_records(table_records, table_widget)
-        else
-          pagy(table_records, items: table_widget.per_page)
-        end
-      end
-
-      def paginate_array_records(table_records, table_widget)
-        page = validate_page_number(table_records.size, table_widget.per_page)
-        pagy = Pagy.new(count: table_records.size, page:, items: table_widget.per_page, overflow: :empty_page)
-        paginated_records = table_records[pagy.offset, pagy.items] || []
-        [pagy, paginated_records]
-      end
-
-      def paginate_grouped_records(table_records, table_widget)
-        all_records = table_records.to_a
-        page = (params[:page] || 1).to_i
-        pagy = Pagy.new(count: all_records.size, page:, items: table_widget.per_page)
-        paginated_records = all_records[pagy.offset, pagy.items] || []
-        [pagy, paginated_records]
-      end
-
-      def validate_page_number(total_count, per_page)
-        page = (params[:page] || 1).to_i
-        total_pages = (total_count.to_f / per_page).ceil
-        page = 1 if page > total_pages && total_pages.positive?
-        page
       end
 
       def apply_permission_scope(ar_object)

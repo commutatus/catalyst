@@ -149,19 +149,13 @@ module Catalyst
             return
           end
 
-          eager_load_associations = current_action.eager_load_associations.presence ||
-            Catalyst::Models::Action.find_by(associated_model, name: "index")&.eager_load_associations.presence
-          child_records = child_records.lazy_preload(*eager_load_associations) if eager_load_associations.present?
           child_records = Catalyst::Authorization.policy_scope(model.name, action_name, child_records)
-          child_records = apply_scopes(child_records)
 
-          associated_index_action = Catalyst::Models::Action.find_by(associated_model, name: "index")
-          filter_action = associated_index_action || current_action
-          assign_instance_variable(:@filters, filter_action.filters)
-          assign_instance_variable(:@applied_filter_params, associated_model.filter_params(action_params, action: filter_action))
+          view = model.view_for(current_action)
+          assign_instance_variable(:@filters, view.effective_filters)
+          assign_instance_variable(:@applied_filter_params, associated_model.filter_params(action_params, action: view.filter_view.action))
           associated_ar_object = if child_records.is_a? ActiveRecord::Relation
-            filter_by(action_params, child_records, parent_record: ar_object,
-              filter_params: applied_filter_params)
+            filter_by(action_params, child_records, parent_record: ar_object, filter_params: applied_filter_params, view:)
           else
             child_records
           end

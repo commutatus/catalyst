@@ -4,6 +4,8 @@ require_relative "models/importer"
 require_relative "models/custom_action"
 require_relative "models/bulk_action"
 require_relative "models/nested_field"
+require_relative "models/utils/field_dsl"
+require_relative "models/utils/assign_options"
 require_relative "models/field"
 require_relative "models/fetch_config"
 require_relative "models/form_field"
@@ -242,6 +244,18 @@ module Catalyst
 
     def find_action(name)
       available_actions.find { |action| action.name == name.to_s }
+    end
+
+    # The list view of one of this model's actions (index, a has_many tab). Its
+    # columns are the same array as available_fields[action.name], which page
+    # views, export and the MCP tools read.
+    def view_for(action)
+      return if action.nil?
+
+      action.view.tap do |view|
+        view.owner = self
+        view.columns = (available_fields[action.name] ||= view.columns)
+      end
     end
 
     # Filters belong to an action; the search filter spans several columns, so it is found by its type.

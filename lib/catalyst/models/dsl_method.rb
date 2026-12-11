@@ -371,9 +371,9 @@ module Catalyst
       def column(field_name, options = {})
         return unless @current_action.instance_of?(Catalyst::Models::Action)
 
-        @available_fields[@current_action.name.to_sym] ||= []
+        view_columns = view_for(@current_action).columns
         # Filter only Column objects before checking attributes to avoid errors with Section objects
-        existing_columns = @available_fields[@current_action.name.to_sym].select { |f| f.is_a?(Catalyst::Models::Column) }
+        existing_columns = view_columns.select { |f| f.is_a?(Catalyst::Models::Column) }
         if @current_action.name == "index"
           raise "Only one column can be locked in a table." if existing_columns.count(&:lockable).positive? && options[:lockable]
           raise "Only one column can be card image in a card view." if existing_columns.count(&:card_image).positive? && options[:card_image]
@@ -400,7 +400,7 @@ module Catalyst
         generate_filter_for_columns(field_name, add_to_filter: add_to_filter)
 
         options[:ar_model] = ar_model unless options.key?(:ar_model)
-        @available_fields[@current_action.name.to_sym] << Catalyst::Models::Column.new(field_name, options)
+        view_columns << Catalyst::Models::Column.new(field_name, options)
       end
 
       # Get all columns for a model for index layout.

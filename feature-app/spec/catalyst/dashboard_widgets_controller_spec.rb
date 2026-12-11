@@ -172,5 +172,30 @@ RSpec.describe Catalyst::UserController, type: :controller do
       get :ct_dashboard_widget, params: default_params.merge(widget_id: "does_not_exist", dashboard_action_name: "dashboard_user")
       expect(response).to have_http_status(:not_found)
     end
+
+    it "hides dashboard table columns marked viewable: false with d-none" do
+      get :dashboard_user, params: default_params
+      table_widget = Catalyst::Models::Table.new(:recent_activity, "dashboard_user") do
+        column :full_name
+        column :email
+        column :updated_at, field_type: :date, header: "Last Updated At", viewable: false
+      end
+
+      Current.user = user
+      Catalyst::Authorization.load_permissions(user)
+      rendered = controller.render_to_string(
+        partial: "catalyst/main/dashboard_table",
+        locals: {table: table_widget, records: users, table_model: User, pagy: nil}
+      )
+
+      # main's dashboard table skipped viewable: false columns; the component keeps
+      # them in the DOM hidden with d-none instead of rendering them fully visible.
+      expect(rendered).to match(/<th class="d-none" data-column-name="updated_at"/)
+      expect(rendered).to match(/<td class="d-none" data-column-name="updated_at"/)
+      expect(rendered).to match(/<th data-column-name="full_name"/)
+      expect(rendered).not_to match(/class="d-none"[^>]*data-column-name="full_name"/)
+    ensure
+      Current.user = nil
+    end
   end
 end

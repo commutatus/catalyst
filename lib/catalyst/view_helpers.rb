@@ -25,6 +25,7 @@ module Catalyst
     include NestedFormHelper
     include SharedHelper
     include SortHelper
+    include TableHelper
     include TranslationHelper
 
     # Included Rails view helper
