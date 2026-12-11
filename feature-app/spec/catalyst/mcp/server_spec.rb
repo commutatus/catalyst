@@ -13,22 +13,16 @@ RSpec.describe Catalyst::Mcp::Server do
       end
     end
 
-    context "when mcp_system_prompt is nil" do
-      before { Catalyst.config.mcp_system_prompt = nil }
-
-      it "returns the fallback instruction with the project name" do
-        expect(described_class.server_instructions(project))
-          .to eq("Use these tools to work with #{project.name} records.")
-      end
-    end
-
-    context "when mcp_system_prompt is an empty string" do
-      before { Catalyst.config.mcp_system_prompt = "" }
+    context "when mcp_system_prompt is blank" do
       after { Catalyst.config.mcp_system_prompt = nil }
 
-      it "returns the fallback instruction with the project name" do
-        expect(described_class.server_instructions(project))
-          .to eq("Use these tools to work with #{project.name} records.")
+      [nil, "", "  "].each do |blank|
+        it "returns the fallback instruction for #{blank.inspect}" do
+          Catalyst.config.mcp_system_prompt = blank
+
+          expect(described_class.server_instructions(project))
+            .to eq("Use these tools to work with #{project.name} records.")
+        end
       end
     end
   end
