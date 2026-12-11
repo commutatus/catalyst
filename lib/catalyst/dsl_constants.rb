@@ -245,7 +245,7 @@ module Catalyst
       kanban_view: %i[exclude only],
       tab: %i[
         associated_model layout_type layout partial display_if show_count view_type associated_model_name
-        allow_create_action eager_load_associations relationship_type
+        allow_create_action eager_load_associations relationship_type group_name
       ],
       row: %i[display_if html_attrs],
       section: %i[display_if col_size html_attrs partial dynamic_fields],
