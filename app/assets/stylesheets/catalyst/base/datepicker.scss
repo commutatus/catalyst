@@ -8,3 +8,11 @@
   --vc-time-input-bg-hover: #{$blue-lightest-clr};
   --vc-time-range-thumb-border-hover: #{$blue-regular-clr};
 }
+
+// Vanilla Calendar Pro positions a popup by measuring it while hidden, so keep closed
+// calendars laid out at full size instead of Bootstrap's display: none and scale(.95).
+[data-vc="calendar"][data-vc-input][data-vc-calendar-hidden] {
+  display: flex;
+  pointer-events: none;
+  transform: none;
+}

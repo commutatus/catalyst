@@ -1,5 +1,10 @@
 .ct-combobox {
   position: relative;
+  min-width: 0;
+
+  .combobox-toggle > .combobox-value {
+    display: block;
+  }
 
   .ct-combobox-pills {
     display: flex;
@@ -26,6 +31,11 @@
   .combobox-options,
   .combobox-options turbo-frame {
     display: block;
+  }
+
+  .menu-item {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .menu > .ct-combobox-pills {

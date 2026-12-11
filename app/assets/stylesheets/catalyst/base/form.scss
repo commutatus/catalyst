@@ -295,6 +295,10 @@
   @extend .mb-7;
 
   gap: 4px;
+
+  > .btn-group {
+    flex-wrap: wrap;
+  }
 }
 
 .field-label {

@@ -1,0 +1,80 @@
+---
+Catalyst/FieldType:
+  Severity: error
+  Description: "Checks `field_type:` values and association options on `column`/`field` DSL calls."
+  Enabled: true
+  VersionAdded: "10.2"
+
+Catalyst/InputType:
+  Severity: error
+  Description: "Checks `input_type:` values on `form_field` DSL calls."
+  Enabled: true
+  VersionAdded: "10.2"
+
+Catalyst/BadgeClass:
+  Severity: error
+  Description: "Checks that `badge_class:` values use `ct-badge-*` classes."
+  Enabled: true
+  VersionAdded: "10.2"
+
+Catalyst/FilterArgs:
+  Severity: error
+  Description: "Checks `filter` DSL calls: valid filter type, and array columns only for `:search`."
+  Enabled: true
+  VersionAdded: "10.2"
+
+Catalyst/ActionOptions:
+  Description: "Checks option values (`display_type`, `route_type`, `verb`, `alert_type`, `execution_mode`) on `custom_action`/`bulk_action`."
+  Enabled: true
+  VersionAdded: "10.2"
+
+Catalyst/ActionList:
+  Description: "Checks `actions` calls: `:history` without `has_paper_trail`, string or unknown action names."
+  Enabled: true
+  VersionAdded: "10.2"
+
+Catalyst/BlockContext:
+  Description: "Checks DSL block/send placement (`step`, `form`, `on_submit`, containers) and that form-type actions declare a `form` block."
+  Enabled: true
+  VersionAdded: "10.2"
+
+Catalyst/ColumnConstraints:
+  Severity: error
+  Description: "Checks card-view column constraints: same-column `card_*` conflicts and per-table limits on `lockable`/`card_image`/`card_title`/`card_footer` inside `index`."
+  Enabled: true
+  VersionAdded: "10.2"
+
+Catalyst/NestedFieldOptions:
+  Severity: error
+  Description: "Checks `nested_form_field` options: `grid_column_count` 1-12 and `default_view_type` :table/:grid."
+  Enabled: true
+  VersionAdded: "10.2"
+
+Catalyst/DeprecatedMethod:
+  Description: "Flags removed `cm_`-prefixed DSL names (errors) and deprecated methods like `show_section` (warnings)."
+  Enabled: true
+  Safe: true
+  SafeAutoCorrect: true
+  VersionAdded: "10.2"
+
+Catalyst/DuplicateDeclaration:
+  Description: "Flags DSL calls re-declaring the same name inside one block (silently ignored or rendered twice)."
+  Enabled: true
+  Severity: warning
+  VersionAdded: "10.2"
+
+Catalyst/SortOptions:
+  Description: "Validates `sort` calls: required `column:`, normalized direction/datatype values, silent redeclaration."
+  Enabled: true
+  VersionAdded: "10.2"
+
+Catalyst/MissingArgument:
+  Severity: error
+  Description: "Flags DSL calls missing required positional/keyword arguments — raises ArgumentError at boot."
+  Enabled: true
+  VersionAdded: "10.2"
+
+Catalyst/OptionKeys:
+  Description: "Flags unknown option keys on DSL calls — kwargs raise ArgumentError, send-loops raise NoMethodError at boot."
+  Enabled: true
+  VersionAdded: "10.2"

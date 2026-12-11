@@ -23,6 +23,7 @@ require_relative "models/chart"
 require_relative "models/metric_card"
 require_relative "models/table"
 require_relative "models/step"
+require_relative "models/state_machine_dsl"
 
 require "pagy"
 require "axlsx"
@@ -37,9 +38,10 @@ module Catalyst
     include Pagy::Backend
     include Models::Blocks
     include Models::DslMethod
+    include Models::StateMachineDsl
     include Catalyst::Engine.routes.url_helpers
 
-    MCP_ALL_ACTIONS = %i[list get aggregate create update].freeze
+    MCP_ALL_ACTIONS = DslConstants::MCP_ALL_ACTIONS
     MCP_DEFAULT_ACTIONS = %i[list get aggregate].freeze
     CONFIG_OPTION_NOT_SET = Object.new.freeze
 
@@ -73,6 +75,7 @@ module Catalyst
       default_sort_columns
       instance_eval(&) if block_given?
       actions unless @actions_set
+      build_state_machines
       define_controller
       Catalyst::Authorization.define_policies(@ar_model, @available_actions) unless @override_policy
     end

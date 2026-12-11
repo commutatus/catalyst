@@ -1,11 +1,10 @@
 PATH
   remote: .
   specs:
-    better-platforms-catalyst (10.1.0)
+    better-platforms-catalyst (10.2.0)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
-      cocoon (~> 1.2.15)
       commonmarker (>= 2.10)
       csv (>= 3.3.0)
       csv-importer (>= 0.8.2)
@@ -17,6 +16,7 @@ PATH
       importmap-rails
       jwt (~> 2.7)
       lexxy (~> 1.0)
+      lint_roller (~> 1.1)
       local_time (~> 3.0.2)
       mcp (>= 0.23.0)
       money-rails (>= 3.0.0)
@@ -128,7 +128,6 @@ GEM
     caxlsx_rails (0.7.2)
       actionpack (>= 6.1)
       caxlsx (>= 4.0)
-    cocoon (1.2.15)
     coercible (1.0.0)
       descendants_tracker (~> 0.0.1)
     commonmarker (2.10.1)

@@ -1,11 +1,13 @@
+require_relative "../dsl_constants"
+
 module Catalyst
   module Models
     class Sort
       attr_accessor :column, :display_name, :default, :default_direction, :datatype, :sort_with, :display_if
 
-      VALID_DIRECTIONS = %w[asc desc].freeze
-      VALID_DATATYPES = %w[STRING INTEGER NUMERIC DATE TIMESTAMP].freeze
-      DEFAULT_DIRECTION = "desc".freeze
+      VALID_DIRECTIONS = DslConstants::SORT_DIRECTIONS
+      VALID_DATATYPES = DslConstants::SORT_DATATYPES
+      DEFAULT_DIRECTION = DslConstants::DEFAULT_SORT_DIRECTION
 
       def initialize(column:, display_name: nil, default: false, default_direction: nil,
         datatype: nil, sort_with: nil, display_if: nil)

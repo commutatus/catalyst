@@ -9,7 +9,7 @@ class Catalyst::Mailer < ApplicationMailer
     partial_locals: nil, button_text: nil, button_link: nil, cc: nil,
     bcc: nil, reply_to: nil, button_background_color: nil, message_id: nil, in_reply_to: nil,
     references: nil, delivery_method_options: {}, logo_url: nil, email_template_settings: {},
-    full_width: false)
+    full_width: false, email_purpose: nil, unsubscribe_url: nil, unsubscribe_label: nil)
     @from_email = from
     @from_name = from_name
     @body = body
@@ -28,6 +28,8 @@ class Catalyst::Mailer < ApplicationMailer
     @footer_content = email_template_settings[:footer_content].presence ||
       Catalyst.config.email_template_settings[:footer_content]
     @full_width = full_width
+    @unsubscribe_url = unsubscribe_url
+    @unsubscribe_label = unsubscribe_label
 
     file_attachments.each do |attachment|
       attachment = attachment.with_indifferent_access
@@ -47,6 +49,7 @@ class Catalyst::Mailer < ApplicationMailer
     options[:message_id] = message_id if message_id.present?
     options[:in_reply_to] = in_reply_to if in_reply_to.present?
     options[:references] = references if references.present?
+    options[:tag] = email_purpose.to_s if email_purpose.present?
 
     mail(options)
   end
