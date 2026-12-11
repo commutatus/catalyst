@@ -1,0 +1,4 @@
+= turbo_frame_tag 'index_records'
+  = render Catalyst::UI::Calendar::Component.new(month: @ar_object.month,
+    events: calendar_events(@ar_object.data, @current_action.calendar_attr),
+    month_url: calendar_month_url, day_url: calendar_day_url)

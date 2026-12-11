@@ -52,6 +52,15 @@ delegate("click", '[data-behaviour="export-submit"]', (_event, button) => {
     selectedIds.join(","),
   );
 
+  const calendarDay = new URLSearchParams(window.location.search).get(
+    "calendar_day",
+  );
+  setValue(
+    modal,
+    '[data-behaviour="export-calendar-day-input"]',
+    calendarDay || "",
+  );
+
   const form = modal.querySelector('[data-behaviour="export-form-submit"]');
   if (!form) return;
   buildSortInputs(form);

@@ -60,6 +60,10 @@ module Catalyst
         nil
       end
 
+      def index_toolbar_view_types
+        [index_toolbar_view_type, ("calendar" if @current_action.calendar?)].compact
+      end
+
       def index_toolbar_sort_entity
         @associated_model || @model
       end
@@ -69,7 +73,7 @@ module Catalyst
       end
 
       def view_type_to_icon_class
-        {table: "fa fa-table", card: "fa fa-grid", kanban: "fa-regular fa-chart-kanban"}.with_indifferent_access
+        {table: "fa fa-table", card: "fa fa-grid", kanban: "fa-regular fa-chart-kanban", calendar: "fa-regular fa-calendar"}.with_indifferent_access
       end
 
       def ct_page_view_state_fields
