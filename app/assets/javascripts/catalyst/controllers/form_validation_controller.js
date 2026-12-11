@@ -249,17 +249,14 @@ export default class extends Controller {
       await customElements.whenDefined("lexxy-editor");
       delete form.dataset.lexxySubmitDeferred;
     }
-    // Drawer forms are sent with fetch by a submit listener, so give them a
-    // cancelable submit event; form.submit() fires none.
-    if (form.matches("[data-is-drawer-form='true']")) {
-      const submitEvent = new Event("submit", {
-        bubbles: true,
-        cancelable: true,
-      });
-      if (form.dispatchEvent(submitEvent)) {
-        HTMLFormElement.prototype.submit.call(form);
-      }
-    } else {
+    // Forms are sent with fetch by Turbo's submit listener, so give them a
+    // cancelable submit event; form.submit() fires none and skips the
+    // progressive-form data sync in onSubmit.
+    const submitEvent = new Event("submit", {
+      bubbles: true,
+      cancelable: true,
+    });
+    if (form.dispatchEvent(submitEvent)) {
       HTMLFormElement.prototype.submit.call(form);
     }
     window.hasUnsavedChanges = false;
