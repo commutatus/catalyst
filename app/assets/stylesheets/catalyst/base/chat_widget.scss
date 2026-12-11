@@ -646,6 +646,7 @@
   }
 
   &__composer {
+    position: relative;
     margin: 0 16px 16px;
     padding: 8px 12px;
     border: 1px solid $grey-light-clr;
@@ -906,4 +907,54 @@
   &:hover {
     text-decoration: underline;
   }
+}
+
+.chat-widget__skills {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: calc(100% + 4px);
+  left: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid $grey-light-clr;
+  border-radius: $radius-4;
+  background-color: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.chat-widget__skill {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: $radius-4;
+  background: transparent;
+  text-align: left;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &[aria-selected="true"],
+  &:hover {
+    background-color: $grey-lightest-clr;
+  }
+}
+
+.chat-widget__skill-name {
+  @include font($size: $t5-text, $color: $ink-regular-clr);
+
+  font-weight: 600;
+}
+
+.chat-widget__skill-description {
+  @include font($size: $t6-text, $color: $ink-lighter-clr);
 }

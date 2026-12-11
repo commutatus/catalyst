@@ -51,6 +51,10 @@ class Catalyst::BotAgent < RubyLLM::Agent
     end
   end
 
+  # Runtime instructions without append clear every system message from the request, so the skill's
+  # steps are appended here on each request instead of being stored as a system message.
+  instructions(append: true, persist: false) { chat.skill_instructions }
+
   tools AskUserQuestionTool
   mcp Catalyst::BotMcp
 
