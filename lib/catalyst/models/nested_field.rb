@@ -1,3 +1,5 @@
+require_relative "../dsl_constants"
+
 module Catalyst
   module Models
     class NestedField
@@ -42,7 +44,7 @@ module Catalyst
           raise ArgumentError,
             "Invalid grid_column_count value #{grid_column_count} for #{field_name}"
         end
-        return unless %i[table grid].exclude?(default_view_type)
+        return unless DslConstants::NESTED_VIEW_TYPES.exclude?(default_view_type)
 
         raise ArgumentError,
           "Invalid view_type value #{default_view_type} for #{field_name}"

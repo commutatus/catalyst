@@ -13,16 +13,19 @@ module Catalyst
       DEFAULT_MOUNT_PATH = "/catalyst"
       # The Android emulator reaches the host machine at 10.0.2.2, not localhost.
       DEFAULT_BASE_URLS = {"ios" => "http://localhost:3000", "android" => "http://10.0.2.2:3000"}.freeze
+      DEFAULT_IOS_SIGNING_GIT_URL = "git@github.com:commutatus/better-platforms-ios-certificates.git"
+      DEFAULT_IOS_SIGNING_BRANCH = "fastlane-match-ios-signing"
       KNOWN_KEYS = %w[app_name ios android base_url mount_path logo background_color version build_number output_dir github_actions staging].freeze
       STAGING_KEYS = %w[app_name base_url].freeze
       STAGING_ID_SUFFIX = ".staging"
       BUNDLE_ID = /\A[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+\z/
       APPLICATION_ID = /\A[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+\z/
+      GIT_BRANCH = %r{\A[A-Za-z0-9_-]+(/[A-Za-z0-9_.-]+)*\z}
       # Play Store version codes stop at 2,100,000,000.
       MAX_BUILD_NUMBER = 2_100_000_000
 
       attr_reader :app_name, :ios_bundle_id, :android_application_id, :ios_base_url, :android_base_url,
-        :mount_path, :logo, :background_color, :version, :build_number, :output_dir, :github_actions,
+        :ios_signing_git_url, :ios_signing_branch, :mount_path, :logo, :background_color, :version, :build_number, :output_dir, :github_actions,
         :staging_app_name, :staging_base_url
 
       def self.load(path, default_mount_path: nil)
@@ -50,6 +53,8 @@ module Catalyst
         @android_application_id = android["application_id"].to_s
         @ios_base_url = base_url(data, ios, "ios")
         @android_base_url = base_url(data, android, "android")
+        @ios_signing_git_url = (ios["signing_git_url"].presence || DEFAULT_IOS_SIGNING_GIT_URL).to_s.strip
+        @ios_signing_branch = (ios["signing_branch"].presence || DEFAULT_IOS_SIGNING_BRANCH).to_s.strip
         @mount_path = (data["mount_path"].presence || default_mount_path.presence || DEFAULT_MOUNT_PATH).to_s
         @logo = data["logo"].presence
         @background_color = (data["background_color"].presence || DEFAULT_BACKGROUND_COLOR).to_s.upcase
@@ -77,7 +82,7 @@ module Catalyst
       def to_h
         {
           app_name:, ios_bundle_id:, android_application_id:, ios_base_url:, android_base_url:,
-          mount_path:, logo:, background_color:, version:, build_number:, output_dir:, github_actions:,
+          ios_signing_git_url:, ios_signing_branch:, mount_path:, logo:, background_color:, version:, build_number:, output_dir:, github_actions:,
           staging_app_name:, staging_base_url:
         }
       end
@@ -104,6 +109,10 @@ module Catalyst
         {"ios.base_url" => ios_base_url, "android.base_url" => android_base_url}.each do |key, url|
           check(http_url?(url), key, url, "an http(s) URL with no path, such as https://admin.example.com")
         end
+        check(ios_signing_git_url.match?(/\A\S+\z/), "ios.signing_git_url", ios_signing_git_url,
+          "the git URL of the repository holding the iOS signing files, such as git@github.com:acme/ios-certificates.git")
+        check(ios_signing_branch.match?(GIT_BRANCH), "ios.signing_branch", ios_signing_branch,
+          "a git branch name such as fastlane-match-ios-signing")
         check(staging_app_name.present? && !staging_app_name.match?(/[\r\n]/), "staging.app_name", staging_app_name, "the name shown under the staging app's icon, on one line")
         check(staging_base_url.nil? || http_url?(staging_base_url), "staging.base_url", staging_base_url, "an http(s) URL with no path, such as https://staging.example.com")
         check(mount_path.match?(%r{\A(/[A-Za-z0-9_.~-]+)+\z}), "mount_path", mount_path, "the path Catalyst::Engine is mounted at, such as /catalyst")

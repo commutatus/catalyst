@@ -1,0 +1,17 @@
+# frozen_string_literal: true
+
+require_relative "catalyst/helpers"
+require_relative "catalyst/field_type"
+require_relative "catalyst/input_type"
+require_relative "catalyst/badge_class"
+require_relative "catalyst/filter_args"
+require_relative "catalyst/action_options"
+require_relative "catalyst/column_constraints"
+require_relative "catalyst/nested_field_options"
+require_relative "catalyst/block_context"
+require_relative "catalyst/deprecated_method"
+require_relative "catalyst/duplicate_declaration"
+require_relative "catalyst/sort_options"
+require_relative "catalyst/option_keys"
+require_relative "catalyst/missing_argument"
+require_relative "catalyst/action_list"

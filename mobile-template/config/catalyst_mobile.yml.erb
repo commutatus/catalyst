@@ -12,6 +12,10 @@ ios:
   bundle_id: <%= app_id %>
   # The server the iOS app loads. Defaults to `base_url`, then to http://localhost:3000.
   # base_url: http://localhost:3000
+  # The private repository holding the App Store certificate shared by every app, encrypted by Fastlane match.
+  # signing_git_url: git@github.com:commutatus/better-platforms-ios-certificates.git
+  # Its branch for this app's Apple Developer team: one branch per team, as a certificate only signs its own team's apps.
+  # signing_branch: fastlane-match-ios-signing
 
 android:
   # Unique on the Play Store, and fixed once the app is published.

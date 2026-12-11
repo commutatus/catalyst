@@ -1,3 +1,5 @@
+require_relative "../catalyst/css_bundler"
+
 namespace :catalyst do
   namespace :mobile do
     desc "Generate the iOS and Android apps (Hotwire Native shells) from config/catalyst_mobile.yml"
@@ -7,6 +9,7 @@ namespace :catalyst do
         puts "📝 Created #{Catalyst::MobileSync::SETTINGS_FILE} with defaults. " \
              "Set your app name and ids there, then run `#{Catalyst::MobileSync::SYNC_COMMAND}` again."
       end
+      Catalyst::CssBundler.npm_install! unless File.directory?(Catalyst::MobileSync::TabIcons::DIR)
       generator.sync!
       puts "✅ Mobile apps generated in #{generator.settings.output_dir}/. Commit the changes."
 

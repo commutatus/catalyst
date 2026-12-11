@@ -1,9 +1,11 @@
+require_relative "../dsl_constants"
+
 module Catalyst
   module Models
     class Importer
       attr_accessor :class_name, :importer_type, :sample_file_path, :route_type, :display_if, :page_configuration
 
-      VALID_IMPORTER_TYPES = %i[default_importer custom_importer].freeze
+      VALID_IMPORTER_TYPES = DslConstants::IMPORTER_TYPES
 
       def initialize(class_name:, route_type:, display_if:, importer_type: :default_importer, sample_file_path: nil, page_configuration: {})
         if VALID_IMPORTER_TYPES.exclude?(importer_type.to_sym)

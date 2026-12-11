@@ -1,3 +1,4 @@
+require_relative "../dsl_constants"
 require_relative "actions/blocks"
 
 module Catalyst
@@ -13,9 +14,9 @@ module Catalyst
         :show_on_index, :steps, :title_icon
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
-      VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
-      VALID_ACTION_TYPES = %i[default custom tab bulk_action dashboard tab_scoped].freeze
-      VALID_ROUTE_TYPES = %i[collection member].freeze
+      VALID_DISPLAY_TYPES = DslConstants::DISPLAY_TYPES
+      VALID_ACTION_TYPES = DslConstants::ACTION_TYPES
+      VALID_ROUTE_TYPES = DslConstants::ROUTE_TYPES
 
       def initialize(attributes = {}, &block)
         if attributes[:layout_type].present? && attributes[:layout].nil? && attributes[:partial].nil?

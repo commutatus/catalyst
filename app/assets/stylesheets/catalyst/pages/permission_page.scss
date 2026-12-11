@@ -33,6 +33,11 @@
     border: 1px solid #{$gray-300};
     mix-blend-mode: multiply;
     border-radius: 4px;
+
+    &:has(.ct-combobox .menu.show) {
+      position: relative;
+      z-index: 10;
+    }
   }
 
   // stylelint-disable-next-line selector-class-pattern -- BEM-style class

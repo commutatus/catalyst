@@ -35,8 +35,17 @@ module Catalyst
         Generator.new(
           app_dir: Rails.root.to_s,
           default_mount_path: Catalyst::Engine.mount_path,
-          default_app_name: Rails.application.class.module_parent_name.titleize
+          default_app_name: Rails.application.class.module_parent_name.titleize,
+          tab_icons: sidebar_icons
         )
+      end
+
+      # Every icon the sidebar can show, so each user's tabs find their images whatever they may open.
+      # Models register when they load, so the app is eager loaded to see all of them, as in production.
+      def sidebar_icons
+        Rails.application.eager_load!
+        sidebar_items = ->(items) { items.to_a.flat_map { |item| [item[:icon_name], *sidebar_items.call(item[:children])] } }
+        (sidebar_items.call(Catalyst.config.sidebar) + Catalyst.config.catalyst_models.map(&:icon_name) + ["fa fa-th-large"]).compact_blank.uniq
       end
 
       # Hosts that don't build mobile apps have no settings file and are never warned.
@@ -63,11 +72,12 @@ module Catalyst
 
       attr_reader :app_dir, :template_dir
 
-      def initialize(app_dir:, template_dir: TEMPLATE_DIR, default_mount_path: nil, default_app_name: "My App")
+      def initialize(app_dir:, template_dir: TEMPLATE_DIR, default_mount_path: nil, default_app_name: "My App", tab_icons: [], font_awesome_dir: TabIcons::DIR)
         @app_dir = app_dir.to_s
         @template_dir = template_dir.to_s
         @default_mount_path = default_mount_path
         @default_app_name = default_app_name
+        @tab_icons = TabIcons.new(tab_icons, dir: font_awesome_dir)
       end
 
       def settings_path
@@ -125,7 +135,7 @@ module Catalyst
 
       # { "ios/project.yml" => [content, file mode] } for every file the shells are made of.
       def render
-        render_templates(template_files.reject { |path, _| app_output_path?(path) }).merge(branding_files)
+        render_templates(template_files.reject { |path, _| app_output_path?(path) }).merge(branding_files, @tab_icons.files)
       end
 
       def render_app_files
@@ -223,7 +233,7 @@ module Catalyst
       end
 
       # Everything the output depends on: the gem's templates, the settings (with defaults filled
-      # in, so a new engine mount path counts), the logo and the host app's overrides.
+      # in, so a new engine mount path counts), the logo, the host app's overrides and the sidebar's icons.
       def source_checksum
         digest = Digest::SHA256.new
         add_directory(digest, template_dir)
@@ -231,6 +241,8 @@ module Catalyst
         digest.update(settings.to_h.to_json)
         digest.update(rails_root_from_platform_dir)
         digest.file(logo_path) if File.file?(logo_path)
+        digest.update(@tab_icons.icons.map(&:image_name).to_json)
+        digest.update(TabIcons.version.to_s)
         digest.hexdigest
       end
 
@@ -307,3 +319,4 @@ end
 
 require "catalyst/mobile_sync/settings"
 require "catalyst/mobile_sync/png"
+require "catalyst/mobile_sync/tab_icons"
