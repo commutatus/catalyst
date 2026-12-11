@@ -58,8 +58,11 @@ RSpec.describe "Show page tab nav groups", type: :system do
     expect(page).to have_css(".nav-overflow-initialized")
     expect(page).to have_css("ul.tabs > li.nav-item.d-none", visible: :all)
 
-    find(".nav-overflow-toggle").click
-    expect(page).to have_css(".nav-overflow-menu[data-bs-menu-stacked]")
+    # Late NavOverflow recalcs (fonts/icon observer) rebuild and close the open More menu, so retry until it settles.
+    eventually do
+      find(".nav-overflow-toggle").click if page.has_no_css?(".nav-overflow-menu.show", wait: 0)
+      expect(page).to have_css(".nav-overflow-menu[data-bs-menu-stacked]", wait: 0)
+    end
     expect(page).to have_css(".nav-overflow-menu .submenu > .menu-item", text: "Related Records")
 
     find(".nav-overflow-menu .submenu > .menu-item", text: "Related Records").click
