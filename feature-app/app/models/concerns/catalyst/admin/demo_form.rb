@@ -7,7 +7,7 @@ module Catalyst
     included do
       catalyst do
         actions only: []
-        mcp_actions only: %i[list get aggregate create update approve activate assign_user
+        mcp_actions only: %i[list get aggregate search create update approve activate assign_user
           quick_edit bulk_approve bulk_status_update bulk_delete export_all filtered_count]
         icon_name "fa fa-database"
         description "Demo forms for testing all Catalyst field types and features."

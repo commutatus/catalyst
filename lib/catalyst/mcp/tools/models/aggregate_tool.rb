@@ -24,11 +24,16 @@ module Catalyst
               function, column, group_by = args.values_at("function", "column", "group_by")
               validate_params(function, column, group_by)
 
-              if group_by.present?
-                {function:, column:, group_by:, results: aggregate(records.group(group_by), function, column)}
-              else
-                {function:, column:, result: aggregate(records, function, column)}
+              run_with_timeout do
+                if group_by.present?
+                  {function:, column:, group_by:, results: aggregate(records.group(group_by), function, column)}
+                else
+                  {function:, column:, result: aggregate(records, function, column)}
+                end
               end
+            rescue ActiveRecord::QueryCanceled
+              raise ArgumentError, "The aggregate took longer than #{Catalyst.config.mcp_query_timeout} seconds; " \
+                "narrow it with filters or a group_by column"
             end
 
             private
@@ -89,14 +94,27 @@ module Catalyst
             end
 
             def aggregate(query, function, column)
-              result = case function
-              when "count" then column.present? ? query.count(column) : query.count
-              when "sum" then query.sum(column)
-              when "avg" then query.average(column)
-              when "min" then query.minimum(column)
-              when "max" then query.maximum(column)
-              end
+              result =
+                case function
+                when "count" then column.present? ? query.count(column) : query.count
+                when "sum" then query.sum(column)
+                when "avg" then query.average(column)
+                when "min" then query.minimum(column)
+                when "max" then query.maximum(column)
+                end
               json_number(result)
+            end
+
+            # A slow count is stopped and reported, so the model asks to narrow it instead of waiting.
+            # `SET LOCAL` keeps the timeout inside this transaction; a non-positive config disables it.
+            def run_with_timeout
+              timeout = Catalyst.config.mcp_query_timeout.to_i
+              return yield if timeout <= 0
+
+              model.connection.transaction do
+                model.connection.execute("SET LOCAL statement_timeout = #{timeout * 1000}")
+                yield
+              end
             end
 
             def json_number(result)
