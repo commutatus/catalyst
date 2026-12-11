@@ -6,7 +6,8 @@ module Catalyst
       processing: "ct-badge-blue",
       success: "ct-badge-green",
       failed: "ct-badge-red",
-      partial_success: "ct-badge-orange"
+      partial_success: "ct-badge-orange",
+      skipped: "ct-badge-gray"
     }.freeze
 
     RECIPIENT_STATUS_TAG_COLOR = {
@@ -17,7 +18,8 @@ module Catalyst
       failed: "ct-badge-red",
       hard_bounce: "ct-badge-red",
       inactive_recipient: "ct-badge-red",
-      undeliverable: "ct-badge-red"
+      undeliverable: "ct-badge-red",
+      unsubscribed: "ct-badge-gray"
     }.freeze
 
     included do
@@ -36,6 +38,7 @@ module Catalyst
           filter :module_name, :multi_select, placeholder: "Module", display_name: "Module",
             helper_method: :ct_email_log_module_options
           filter :triggered_by_type, :multi_select, placeholder: "Triggered By", display_name: "Triggered By"
+          filter :email_purpose, :multi_select, placeholder: "Purpose", display_name: "Purpose", helper_method: :ct_email_log_purpose_options
           filter :from_email, :multi_select, placeholder: "Sender", display_name: "Sender",
             helper_method: :ct_email_log_sender_options
           filter :to, :multi_select, filter_with: :filter_by_to_email, placeholder: "Recipient Email", display_name: "Recipient Email",
@@ -67,6 +70,7 @@ module Catalyst
                 record.record_url.present?
               }
               field :triggered_by_type_display, label: "Triggered By"
+              field :purpose_display, label: "Purpose"
               field :triggered_by_id, label: "Triggered By User ID", display_if: ->(record) { record.triggered_by_id.present? }
             end
 
@@ -122,7 +126,7 @@ module Catalyst
         end
 
         tab :events, "ct_webhook_events", associated_model: :ct_webhook_events,
-          layout_type: "ct_association_index",
+          layout_type: "ct_association_index", associated_model_name: "Catalyst::WebhookEvent",
           eager_load_associations: [:recipient] do
           column :id
           column :recipient, header: "Recipient", field_type: :custom, helper_method: :format_event_recipient

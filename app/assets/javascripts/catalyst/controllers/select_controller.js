@@ -10,10 +10,22 @@ import {
 // `data-bs-strategy` rendered on the toggle is ignored and the menu stays
 // position:absolute inside `overflow` ancestors (nested-form rows, scrollable
 // panels). The attribute already lands in the combobox's config; pass it on.
+const DUPLICATE_INSTANCE_ERROR =
+  "Bootstrap doesn't allow more than one instance per element";
 const originalCreateMenuInstance =
   bootstrap.Combobox.prototype._createMenuInstance;
 bootstrap.Combobox.prototype._createMenuInstance = function () {
-  originalCreateMenuInstance.call(this);
+  const logError = console.error;
+  console.error = (...args) => {
+    if (!String(args[0]).startsWith(DUPLICATE_INSTANCE_ERROR)) {
+      logError.apply(console, args);
+    }
+  };
+  try {
+    originalCreateMenuInstance.call(this);
+  } finally {
+    console.error = logError;
+  }
   if (this._config.strategy) {
     this._menuInstance._config.strategy = this._config.strategy;
   }
@@ -42,11 +54,16 @@ document.addEventListener("change.bs.combobox", (event) => {
 });
 
 document.addEventListener("show.bs.combobox", (event) => {
+  const { bsMinWidth, bsMaxWidth, bsMenuWidth } = event.target.dataset;
   const minWidth = Math.max(
     event.target.offsetWidth,
-    parseInt(event.target.dataset.bsMinWidth, 10) || 0,
+    parseInt(bsMinWidth, 10) || 0,
   );
-  event.target.nextElementSibling.style.minWidth = `${minWidth}px`;
+  const maxWidth =
+    bsMenuWidth === "toggle" ? minWidth : parseInt(bsMaxWidth, 10);
+  const menu = event.target.nextElementSibling;
+  menu.style.minWidth = `${minWidth}px`;
+  menu.style.maxWidth = maxWidth ? `${Math.max(minWidth, maxWidth)}px` : "";
   syncSelectAllState(event.target);
 });
 
@@ -65,13 +82,13 @@ window.addEventListener(
       toggle.dispatchEvent(new Event("change", { bubbles: true }));
       return;
     }
-    const remove = event.target.closest(".ct-combobox-pill-remove");
+    const remove = event.target.closest(".ct-combobox .chip-dismiss");
     if (!remove) return;
     event.stopPropagation();
     const toggle = remove
       .closest(".ct-combobox")
       .querySelector(":scope > .combobox-toggle");
-    const value = CSS.escape(remove.parentElement.dataset.bsValue);
+    const value = CSS.escape(remove.closest(".chip").dataset.bsValue);
     bootstrap.Combobox.getOrCreateInstance(toggle);
     toggle.nextElementSibling
       .querySelector(`.menu-item[data-bs-value="${value}"]`)
@@ -104,7 +121,7 @@ export function syncCombobox(toggle) {
   });
   toggle.parentElement
     .querySelector(".ct-combobox-pills")
-    ?.replaceChildren(...items.map(buildPill));
+    ?.replaceChildren(...items.map((item) => buildChip(toggle, item)));
 }
 
 function menuItems(toggle) {
@@ -154,16 +171,13 @@ export function selectComboboxValues(toggle, values) {
   syncCombobox(toggle);
 }
 
-function buildPill(item) {
-  const pill = document.createElement("span");
-  pill.className = "ct-combobox-pill";
-  pill.dataset.bsValue = item.dataset.bsValue;
-  pill.textContent = item.textContent.trim();
-  pill.insertAdjacentHTML(
-    "beforeend",
-    '<span class="ct-combobox-pill-remove">×</span>',
-  );
-  return pill;
+function buildChip(toggle, item) {
+  const chip = toggle.parentElement
+    .querySelector("template[data-combobox-chip]")
+    .content.firstElementChild.cloneNode(true);
+  chip.dataset.bsValue = item.dataset.bsValue;
+  chip.prepend(item.textContent.trim());
+  return chip;
 }
 
 function addMenuItem(toggle, label, value, data = {}) {

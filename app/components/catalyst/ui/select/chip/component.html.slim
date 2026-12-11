@@ -1,0 +1,5 @@
+/ The dismiss is a span, not a button, because chips can render inside the combobox toggle button.
+span.chip data-bs-value=@value
+  = @label
+  span.chip-dismiss role="button" aria-label="Remove"
+    i.fa-regular.fa-xmark

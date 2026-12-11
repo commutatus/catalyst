@@ -3,11 +3,12 @@ Catalyst.configure do |config|
   config.layout = "admin"
   config.included_models = [Constant, User, Catalyst::Role, DemoForm, LeaveRequest, LeaveType, Holiday,
     EmployeeLeaveBalance, CompensatoryLeaveCredit, BlogPost, BlogCategory, Catalyst::PlatformSetting, Catalyst::SupportTicket, Catalyst::CronJob,
-    Catalyst::CronJobLog, Catalyst::ApiToken, Catalyst::Prompt, Catalyst::FileExport, Catalyst::FileImport, Job, JobApplication, Billing::Invoice, Billing::LineItem,
+    Catalyst::CronJobLog, Catalyst::ApiToken, Catalyst::Prompt, Catalyst::FileExport, Catalyst::FileImport, Catalyst::EmailUnsubscription, Job, JobApplication, Billing::Invoice, Billing::LineItem,
     Catalyst::Extension]
   config.project_name = Rails.configuration.x.project_settings.name
   config.auth_method = :otp
   config.mcp_enabled = true
+  config.hotwire_native_enabled = true
   config.mcp_oauth_enabled = true
   config.count_threshold = Rails.env.test? ? nil : 5
   config.mcp_system_prompt = <<~PROMPT

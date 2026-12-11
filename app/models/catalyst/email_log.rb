@@ -7,8 +7,9 @@ class Catalyst::EmailLog < ApplicationRecord
     :total_opens, :link_clicks)
   ClickDetailRow = Struct.new(:link, :link_clicks, :click_rate)
 
-  enum :status, %i[processing success failed partial_success]
+  enum :status, %i[processing success failed partial_success skipped]
   enum :triggered_by_type, {user: "user", system: "system", scheduled_job: "scheduled_job"}
+  enum :email_purpose, {transactional: "transactional", marketing: "marketing"}, default: :transactional
 
   NEGATIVE_RECIPIENT_STATUSES = %w[failed hard_bounce inactive_recipient undeliverable].freeze
   OPEN_EQUIVALENT_STATUSES = %w[opened clicked].freeze
@@ -22,7 +23,8 @@ class Catalyst::EmailLog < ApplicationRecord
     "failed" => [],
     "hard_bounce" => [],
     "inactive_recipient" => [],
-    "undeliverable" => []
+    "undeliverable" => [],
+    "unsubscribed" => []
   }.freeze
 
   include Catalyst::Admin::EmailLog
@@ -61,6 +63,13 @@ class Catalyst::EmailLog < ApplicationRecord
 
   def ct_display_name
     "[#{id}] #{subject}"
+  end
+
+  def purpose_display
+    return "-" if email_purpose.blank?
+    return email_purpose unless Catalyst::EmailUnsubscription.unsubscribable_purpose?(email_purpose)
+
+    Catalyst::EmailUnsubscription.purpose_label(email_purpose)
   end
 
   def triggered_by_type_display

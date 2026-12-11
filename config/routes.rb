@@ -20,11 +20,22 @@ Catalyst::Engine.routes.draw do
     delete "clear_progressive_form", to: "resource#clear_progressive_form", as: :clear_progressive_form
   end
 
+  scope :email, as: :email do
+    get "unsubscribe", to: "email_unsubscriptions#new", as: :unsubscribe
+    post "unsubscribe", to: "email_unsubscriptions#create"
+  end
+
   controller "global_search" do
     get "/global_search", action: "search", as: "global_search"
   end
 
   match "/mcp", to: "mcp#handle", via: %i[get post delete], as: :mcp if Catalyst.config.mcp_enabled
+
+  if Catalyst.config.hotwire_native_enabled
+    get "hotwire_native/:platform", to: "hotwire_native#path_configuration", as: :hotwire_native_path_configuration,
+      constraints: {platform: Regexp.union(Catalyst::HotwireNative::PathConfiguration::PLATFORMS)}, defaults: {format: :json}
+    get "hotwire_native/menu", to: "hotwire_native_menu#show", as: :hotwire_native_menu
+  end
 
   if Catalyst::Mcp::Oauth.enabled?
     get "/.well-known/oauth-protected-resource(/mcp)", to: "oauth_metadata#protected_resource",
