@@ -15,7 +15,12 @@ const config: Config = {
   favicon: "img/favicon.ico",
 
   future: {
-    v4: true,
+    v4: {
+      removeLegacyPostBuildHeadAttribute: true,
+      useCssCascadeLayers: true,
+      siteStorageNamespacing: true,
+      mdx1CompatDisabledByDefault: true,
+    },
   },
 
   url: "https://docs.catalyst.commutatus.com",
@@ -31,6 +36,10 @@ const config: Config = {
   i18n: {
     defaultLocale: "en",
     locales: ["en"],
+  },
+
+  markdown: {
+    mermaid: true,
   },
 
   presets: [
@@ -88,6 +97,8 @@ const config: Config = {
       },
     ],
   ],
+
+  themes: ["@docusaurus/theme-mermaid"],
 
   themeConfig: {
     colorMode: {

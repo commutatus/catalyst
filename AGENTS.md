@@ -23,6 +23,7 @@ CI reads the same files. Just run `mise install` from the repo root; don't hardc
 | Tool       | Version    | Notes                                                                      |
 | ---------- | ---------- | -------------------------------------------------------------------------- |
 | PostgreSQL | 17         | User `postgres` / password `postgres` on `localhost:5432`.                 |
+| Redis      | 7          | On `localhost:6379`; sidekiq-cron stores scheduled query and cron job schedules there. |
 | Chrome     | any recent | Headless Chrome for system specs (`feature-app/spec/support/capybara.rb`). |
 
 ## Fresh environment setup (Ubuntu / Debian)

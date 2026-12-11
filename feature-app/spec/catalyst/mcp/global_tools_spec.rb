@@ -82,4 +82,69 @@ RSpec.describe "MCP global tools" do
       end
     end
   end
+
+  describe Catalyst::Mcp::Tools::Global::SendEmailTool do
+    let(:user) { FactoryBot.create(:user) }
+
+    before do
+      ::Current.reset
+      ::Catalyst::Current.reset
+      allow(::Current).to receive(:user).and_return(user)
+    end
+
+    after do
+      ::Current.reset
+      ::Catalyst::Current.reset
+    end
+
+    it "sends an email to the current user's own address" do
+      allow(Catalyst).to receive(:send_email)
+
+      result = call_global_tool(described_class, subject: "Hello", body: "Body")
+
+      expect(Catalyst).to have_received(:send_email).with(hash_including(to: user.email, subject: "Hello", body: "Body"))
+      expect(result["message"]).to eq("Email sent to #{user.email}")
+    end
+
+    it "forwards cc and bcc of app users, and button fields" do
+      allow(Catalyst).to receive(:send_email)
+      FactoryBot.create(:user, email: "cc@example.com")
+      FactoryBot.create(:user, email: "b@example.com")
+
+      call_global_tool(described_class, subject: "Hi", cc: "CC@example.com", bcc: ["b@example.com"],
+        button_text: "Open", button_link: "https://example.com")
+
+      expect(Catalyst).to have_received(:send_email).with(hash_including(cc: ["cc@example.com"], bcc: ["b@example.com"],
+        button_text: "Open", button_link: "https://example.com"))
+    end
+
+    it "refuses cc or bcc addresses that aren't app users" do
+      allow(Catalyst).to receive(:send_email)
+
+      response = described_class.call(subject: "Hi", cc: "stranger@gmail.com")
+
+      expect(response.content.first[:text]).to include("stranger@gmail.com")
+      expect(Catalyst).not_to have_received(:send_email)
+    end
+
+    it "returns an error when there is no authenticated user" do
+      allow(::Current).to receive(:user).and_return(nil)
+
+      response = described_class.call(subject: "Hi")
+
+      expect(JSON.parse(response.content.first[:text])["error"]).to eq("ArgumentError")
+    end
+
+    it "returns an error when the user has no email address" do
+      allow(user).to receive(:email).and_return(nil)
+
+      response = described_class.call(subject: "Hi")
+
+      expect(JSON.parse(response.content.first[:text])["error"]).to eq("ArgumentError")
+    end
+
+    it "is a write tool so the bot asks for confirmation before sending" do
+      expect(described_class.annotations_value.read_only_hint).to be(false)
+    end
+  end
 end

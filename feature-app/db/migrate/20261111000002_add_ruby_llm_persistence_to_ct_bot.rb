@@ -1,5 +1,5 @@
 class AddRubyLlmPersistenceToCtBot < ActiveRecord::Migration[8.1]
-  DEFAULT_BOT_MODEL = "openai/gpt-5.6-sol".freeze
+  DEFAULT_BOT_MODEL = "deepseek/deepseek-v4.1-flash".freeze
   DEFAULT_BOT_PROVIDER = "openrouter".freeze
 
   def up

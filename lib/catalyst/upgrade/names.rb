@@ -32,6 +32,8 @@ module Catalyst
         "CtFileImport" => "Catalyst::FileImport",
         "CtFormDraft" => "Catalyst::FormDraft",
         "CtPageView" => "Catalyst::PageView",
+        "CtScheduledQuery" => "Catalyst::ScheduledQuery",
+        "CtScheduledQueryLog" => "Catalyst::ScheduledQueryLog",
         "CtUserGroup" => "Catalyst::UserGroup",
         "OtpRequest" => "Catalyst::OtpRequest",
         "RubyLlmUsage" => "Catalyst::RubyLlmUsage",

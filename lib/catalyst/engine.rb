@@ -65,9 +65,7 @@ module Catalyst
     # configured flags, while pending model initialization stays skipped there.
     config.to_prepare do
       Catalyst.apply_deferred_configuration! unless Catalyst::Engine.rake_task_excluded?
-      if Catalyst.config.mcp_enabled && !Catalyst::Engine.excluded_process_running?
-        Catalyst::Mcp::Server.build_tools!
-      end
+      Catalyst::Mcp::Server.build_tools! if Catalyst.config.mcp_enabled && !Catalyst::Engine.excluded_process_running?
     end
 
     # Evaluate each model's catalyst block once its file has finished loading,
@@ -174,6 +172,7 @@ module Catalyst
         config.on(:startup) do
           Rails.logger.info "Loading Sidekiq schedules..."
           ::Catalyst::CronJob.all.each(&:schedule_job)
+          ::Catalyst::ScheduledQuery.all.each(&:schedule_job)
           Rails.logger.info "Sidekiq schedules loaded successfully."
         end
 
@@ -202,7 +201,7 @@ module Catalyst
       app.config.assets.paths << root.join("app/assets/builds")
       app.config.assets.paths << root.join("vendor/javascript")
       app.config.assets.paths << Lexxy::Engine.root.join("app/assets/stylesheets")
-      app.config.assets.precompile += %w[catalyst_manifest lexxy.min.js local-time.es2017-esm.js]
+      app.config.assets.precompile += %w[catalyst_manifest lexxy.min.js local-time.es2017-esm.js mermaid.min.js]
     end
 
     rake_tasks do

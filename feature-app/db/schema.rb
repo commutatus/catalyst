@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_100001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -535,6 +535,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100001) do
     t.bigint "ct_user_group_id", null: false
     t.index ["ct_role_id", "ct_user_group_id"], name: "index_ct_roles_user_groups_on_ct_role_id_and_ct_user_group_id", unique: true
     t.index ["ct_user_group_id", "ct_role_id"], name: "index_ct_roles_user_groups_on_ct_user_group_id_and_ct_role_id"
+  end
+
+  create_table "ct_scheduled_queries", force: :cascade do |t|
+    t.string "name", null: false
+    t.jsonb "steps", default: [], null: false
+    t.string "cron_string", null: false
+    t.integer "status", default: 0, null: false
+    t.text "workflow"
+    t.datetime "last_run_at"
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_ct_scheduled_queries_on_created_by_id"
+    t.index ["updated_by_id"], name: "index_ct_scheduled_queries_on_updated_by_id"
+  end
+
+  create_table "ct_scheduled_query_logs", force: :cascade do |t|
+    t.bigint "scheduled_query_id", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.text "execution_log"
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_ct_scheduled_query_logs_on_created_by_id"
+    t.index ["scheduled_query_id"], name: "index_ct_scheduled_query_logs_on_scheduled_query_id"
+    t.index ["updated_by_id"], name: "index_ct_scheduled_query_logs_on_updated_by_id"
   end
 
   create_table "ct_support_ticket_employees", force: :cascade do |t|
@@ -1128,6 +1158,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100001) do
   add_foreign_key "ct_platform_settings", "constants", column: "category_id"
   add_foreign_key "ct_roles", "users", column: "created_by_id"
   add_foreign_key "ct_roles", "users", column: "updated_by_id"
+  add_foreign_key "ct_scheduled_queries", "users", column: "created_by_id"
+  add_foreign_key "ct_scheduled_queries", "users", column: "updated_by_id"
+  add_foreign_key "ct_scheduled_query_logs", "ct_scheduled_queries", column: "scheduled_query_id"
+  add_foreign_key "ct_scheduled_query_logs", "users", column: "created_by_id"
+  add_foreign_key "ct_scheduled_query_logs", "users", column: "updated_by_id"
   add_foreign_key "ct_support_ticket_employees", "ct_support_tickets"
   add_foreign_key "ct_support_tickets", "users", column: "created_by_id"
   add_foreign_key "ct_support_tickets", "users", column: "updated_by_id"

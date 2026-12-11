@@ -5,7 +5,7 @@ FactoryBot.define do
     status { :queued }
     association :exported_by, factory: :admin_user
     expires_at { 1.day.from_now }
-    params { {} }
+    params { {"class_name" => "DemoForm", "action_name" => "index"} }
     url { "/catalyst/demo_forms" }
     export_type { :default_export }
 

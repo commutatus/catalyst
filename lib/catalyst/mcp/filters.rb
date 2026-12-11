@@ -12,6 +12,17 @@ module Catalyst
           ::Catalyst::Models::Filter.filtered_data(transform(filters, definitions), records, definitions)
         end
 
+        # Filter params in the shape FileExport and the index filters expect,
+        # so a background export applies exactly the same filters as the MCP tool.
+        def export_filters(ct_model, filters)
+          return {} if filters.blank?
+
+          definitions = ::Catalyst::Models::Action.find_by(ct_model, name: "index")&.filters.to_a
+          return {} if definitions.empty?
+
+          transform(filters, definitions)
+        end
+
         private
 
         def validate!(filters, definitions, ct_model)

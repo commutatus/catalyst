@@ -75,7 +75,7 @@ views, jobs, mailers):
 ```ruby
 Catalyst::PlatformSettings["ct-bot-queue"]                           # => "default"; raises if the setting doesn't exist
 Catalyst::PlatformSettings.fetch("login-layout", "background_image") # default used when the setting is missing or blank
-Catalyst::PlatformSettings.fetch("ct-bot-model") { "openai/gpt-5.6-sol" }
+Catalyst::PlatformSettings.fetch("ct-bot-model") { "deepseek/deepseek-v4.1-flash" }
 ```
 
 - `[]` raises `Catalyst::PlatformSettings::NotFound` (a `KeyError`) when no setting has that slug, so a typo or a
