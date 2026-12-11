@@ -7,6 +7,7 @@ require_relative "models/nested_field"
 require_relative "models/field"
 require_relative "models/fetch_config"
 require_relative "models/form_field"
+require_relative "models/reusable_blocks"
 require_relative "models/blocks"
 require_relative "models/column"
 require_relative "models/filter"
@@ -479,25 +480,13 @@ module Catalyst
 
     # Controller defined for each model
     # If model is User, controller will be UsersController
+    # Model actions are not defined as methods here: ResourceController resolves them on demand per request.
     def define_controller
-      available_actions = @available_actions
-      if available_actions.present?
+      if @available_actions.present?
         klass = Class.new(Catalyst::ResourceController) do
           include Pundit::Authorization
 
           rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
-
-          available_actions.each do |action|
-            define_method action.name.to_sym do
-              # controller_name & action_name from ActionController
-              @model = current_model
-              @model.params = params
-              @action = Catalyst::Models::Action.find_by(@model, name: action_name)
-              @model.current_action = @action
-              send(@action.controller_action_name, params)
-              # @ar_object = @model.try(@action.parent || action_name, params)
-            end
-          end
 
           def pundit_user
             ::Current.user

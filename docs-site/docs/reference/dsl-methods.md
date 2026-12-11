@@ -58,6 +58,7 @@ Used inside a page block to structure its content. See [Page header & layout](..
 | `nested_form_section` | A `section` nested inside another section. See [Sections](../views/sections.md#nested_form_section).     |
 | `step`                | A step inside a form or progressive form. See [Progressive forms](../actions/progressive-form.md).       |
 | `alert_box`           | A callout box on the page. See [Alerts](../actions/alerts.md).                                           |
+| `use_block`           | Runs a shared DSL block (a proc) in place. See [Reusable Blocks](../views/reusable-blocks.md).           |
 
 ## Listing options
 
