@@ -9,6 +9,7 @@ name: Review app
 # Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, CATALYST_AI_OPENROUTER_API_KEY and variables FLY_ORG and NEON_PROJECT_ID.
 # Reviewers are the users in feature-app/db/seeds/review.rb; they sign in with an emailed OTP.
 # PRs from forks and from Dependabot get no Actions secrets, so they are skipped.
+# Pushes that only change specs or docs (see "Check for app changes" below) are skipped: the app would be identical.
 # When a push changes mobile/, the mobile workflow uploads app builds that open the review app.
 
 on:
@@ -42,7 +43,8 @@ jobs:
       pull-requests: read
     outputs:
       open: ${{ steps.state.outputs.open }}
-      mobile_changed: ${{ steps.mobile.outputs.changed }}
+      app_changed: ${{ steps.changes.outputs.app }}
+      mobile_changed: ${{ steps.changes.outputs.mobile }}
     steps:
       - name: Check the PR is still open
         id: state
@@ -54,9 +56,11 @@ jobs:
           echo "PR #$PR_NUMBER is $state"
           echo "open=$([ "$state" = open ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-      # Only the latest push counts on synchronize, so pushes that don't touch mobile/ don't upload new builds.
-      - name: Check for mobile app changes
-        id: mobile
+      # Only the latest push counts on synchronize, so a push that only touches specs or docs skips the deploy, and
+      # one that doesn't touch mobile/ uploads no new builds. Lookbook previews live under spec/ but are served by the
+      # app, so they count as app changes.
+      - name: Check for app changes
+        id: changes
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -68,11 +72,15 @@ jobs:
             ! files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE_SHA...$HEAD_SHA" --jq '.files[].filename'); then
             files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename')
           fi
-          echo "changed=$(grep -q '^mobile/' <<< "$files" && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          app_files=$(grep -vE '(^|/)spec/|\.mdx?$|^docs/|^docs-site/' <<< "$files" || true)
+          previews=$(grep -E '^feature-app/spec/components/previews/' <<< "$files" || true)
+          if [ -n "$app_files$previews" ]; then app=true; else app=false; echo "Only specs or docs changed; skipping the deploy"; fi
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "mobile=$(grep -q '^mobile/' <<< "$files" && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
   deploy:
     needs: pr-state
-    if: needs.pr-state.outputs.open == 'true'
+    if: needs.pr-state.outputs.open == 'true' && needs.pr-state.outputs.app_changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
