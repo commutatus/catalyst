@@ -1,7 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
 
-import { initializeComponents } from "catalyst/modules/initialize_components";
-
 // Opens a drawer the server streamed into #ct-drawer-container. A stream that
 // removes the drawer closes it first, so Bootstrap restores the page scroll.
 export default class extends Controller {
@@ -15,7 +13,6 @@ export default class extends Controller {
       this.onBeforeStreamRender,
     );
     this.drawer.show();
-    initializeComponents();
   }
 
   disconnect() {

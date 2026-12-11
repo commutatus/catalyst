@@ -176,6 +176,25 @@ RSpec.describe "Blog Management", type: :system do
       expect(BlogPost.find_by!(title: "Fresh Post Title").blog_category).to eq(blog_category)
     end
 
+    it "sets up the comboboxes of a form re-rendered after a failed save" do
+      visit "/catalyst/blog_posts/new"
+
+      fill_in "blog_post_title", with: "Published Post"
+      fill_in "blog_post_description", with: "Duplicate title"
+      select_combobox_option "Product Updates", "input[name='blog_post[blog_category_id]']"
+      click_button "Submit"
+
+      expect(page).to have_content("Title has already been taken")
+      combobox_ready = "bootstrap.Combobox.getInstance(document.querySelector('[data-bs-toggle=\"combobox\"]')) !== null"
+      eventually { expect(page.evaluate_script(combobox_ready)).to be(true) }
+
+      fill_in "blog_post_title", with: "Unique Post Title"
+      click_button "Submit"
+
+      expect(page).to have_content("Unique Post Title")
+      expect(BlogPost.find_by!(title: "Unique Post Title").blog_category).to eq(blog_category)
+    end
+
     it "searches posts by title" do
       visit "/catalyst/blog_posts"
 

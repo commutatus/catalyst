@@ -1,5 +1,6 @@
 import intlTelInput from "intl-tel-input";
 
+import { initializeComponents } from "catalyst/modules/initialize_components";
 import { dataValue, delegate, hide, queryAll, show } from "catalyst/utils/dom";
 
 delegate("keypress", "[data-behaviour='decimal-only']", (event) => {
@@ -198,6 +199,34 @@ document.addEventListener("ct-nested-forms:cloned", () =>
 
 document.addEventListener("turbo:load", () => {
   intlTelInputInitialization();
+});
+
+const initializeRenderedFields = () => {
+  initializeComponents();
+  intlTelInputInitialization();
+};
+
+// A form submission that fails re-renders the page without a visit, so no
+// turbo:load follows; set up the fields of the re-rendered form here.
+let visitInProgress = false;
+document.addEventListener("turbo:visit", () => {
+  visitInProgress = true;
+});
+document.addEventListener("turbo:load", () => {
+  visitInProgress = false;
+});
+document.addEventListener("turbo:render", () => {
+  if (!visitInProgress) initializeRenderedFields();
+});
+
+// Streams add fields too, such as a drawer form or its fresh copy after
+// "Submit and add another".
+document.addEventListener("turbo:before-stream-render", (event) => {
+  const render = event.detail.render;
+  event.detail.render = async (stream) => {
+    await render(stream);
+    initializeRenderedFields();
+  };
 });
 
 const intlTelInputInitialization = () => {
