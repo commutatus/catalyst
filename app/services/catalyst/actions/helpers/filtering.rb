@@ -65,8 +65,8 @@ module Catalyst
           filtered_result.paging["next_page"] = true
           filtered_result.column_names = kanban_column_names
 
-          per_page = params[:per_page] || 20
-          page = params[:page] || 1
+          per_page = (params[:per_page] || 20).to_i.clamp(1, 500)
+          page = [(params[:page] || 1).to_i, 1].max
           requested_column = requested_kanban_column
 
           # The initial HTML request only renders column shells and counts; cards
@@ -97,7 +97,10 @@ module Catalyst
 
           column_scope = final_data.send(column)
           max_page = (column_scope.count / per_page.to_f).ceil
-          return if page > max_page
+          if page > max_page
+            filtered_result.paging["next_page"] = false
+            return
+          end
 
           _, column_records = pagy(column_scope, items: per_page)
           filtered_result.data[column] = column_records
@@ -122,10 +125,10 @@ module Catalyst
           keys
         end
 
-        # Only real table columns may reach group().
+        # Only enum columns may reach group() — the board can only render enum values anyway.
         def kanban_group_column
           group_column = params[:kanban_column_name].presence || current_action.kanban_attr[:column_name]
-          group_column = current_action.kanban_attr[:column_name] unless model.ar_model.column_names.include?(group_column.to_s)
+          group_column = current_action.kanban_attr[:column_name] unless model.ar_model.defined_enums.key?(group_column.to_s)
           group_column
         end
 
