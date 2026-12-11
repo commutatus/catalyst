@@ -93,20 +93,22 @@
       .submenu > .menu > .menu-header {
         position: relative;
         z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
         font-weight: var(--font-weight-semibold);
         pointer-events: none;
 
-        &::before {
-          content: "";
-          display: inline-block;
-          width: 0.35em;
-          height: 0.35em;
-          margin-inline-end: 0.45em;
-          border-inline-start: 2px solid currentcolor;
-          border-block-end: 2px solid currentcolor;
-          transform: rotate(45deg);
+        > .menu-header-back-icons {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.25rem;
         }
       }
+    }
+
+    .menu-header-back-icons {
+      display: none;
     }
   }
 

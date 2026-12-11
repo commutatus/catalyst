@@ -38,7 +38,11 @@
             span = I18n.t(tab_display_name(entry[:group]), default: tab_display_name(entry[:group]))
             i.fa-solid.fa-caret-down aria-hidden="true"
           .menu.menu-scrollable
-            .menu-header = I18n.t(tab_display_name(entry[:group]), default: tab_display_name(entry[:group]))
+            .menu-header
+              span.menu-header-back-icons
+                i.fa-solid.fa-angle-left aria-hidden="true"
+                i.fa-solid.fa-caret-up aria-hidden="true"
+              = I18n.t(tab_display_name(entry[:group]), default: tab_display_name(entry[:group]))
             - entry[:tabs].each do |nav_item|
               - nav_item_action_name = nav_item.action_name.presence || 'show'
               = link_to(append_query_to_url(ct_path(nav_item_action_name, @ar_object, @ar_object, view_type: params[:view_type]), navigation_query), class: "menu-item #{ nav_item_action_name == action_name ? 'active' : '' }", 'aria-current': (nav_item_action_name == action_name ? 'page' : nil)) do
