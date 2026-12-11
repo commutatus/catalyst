@@ -1,13 +1,7 @@
 // Shared enter/leave animations, built on Motion's mini `animate()`
 // (vendor/javascript/motion-mini.min.js). Import Motion only through this file
 // so the library can be swapped or upgraded in one place.
-//
-//   import { enter, leave } from "catalyst/utils/motion";
-//
-//   panel.hidden = false;
-//   enter(panel, "pop");
-//
-//   if (await leave(panel, "pop")) panel.hidden = true;
+// Usage: docs-site/docs/customization/ui/motion.md
 //
 // `leave` resolves to false when a later `enter` or `leave` interrupted it, so
 // the caller knows not to hide the element. The interrupting animation starts
