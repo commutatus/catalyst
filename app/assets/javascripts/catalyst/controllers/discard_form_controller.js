@@ -1,5 +1,10 @@
 import { Controller } from "@hotwired/stimulus";
 
+import {
+  formHasUnsavedChanges,
+  markFormSaved,
+} from "catalyst/controllers/unsaved_changes_controller";
+
 export default class extends Controller {
   static values = {
     formId: String,
@@ -15,7 +20,11 @@ export default class extends Controller {
   }
 
   hasUnsavedChanges() {
-    return window.hasUnsavedChanges === true;
+    const form = this.element.closest("form");
+    // Progressive drafts can contain values from steps outside the rendered form.
+    if (form?.dataset.ctProgressiveHasDraft === "true") return true;
+
+    return formHasUnsavedChanges(form);
   }
 
   confirmDiscard() {
@@ -26,8 +35,10 @@ export default class extends Controller {
 
   resetForm() {
     const form = this.element.closest("form");
-    if (form) form.reset();
-    window.hasUnsavedChanges = false;
+    if (form) {
+      form.reset();
+      markFormSaved(form);
+    }
   }
 
   clearProgressiveStateAndNavigate() {

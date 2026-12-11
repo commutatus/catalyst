@@ -363,6 +363,10 @@ module Catalyst
         end
       end
 
+      def form_controller_names(base_controller)
+        "#{base_controller} unsaved-changes"
+      end
+
       def set_form_with_sections(resource, entities, url, method, progressive: false, action: nil)
         url_with_query_params = extract_query_params(url)
 
@@ -370,13 +374,21 @@ module Catalyst
         if defined?(::Catalyst::SupportTicket) && resource.is_a?(::Catalyst::SupportTicket) && resource.new_record?
           controller_name = "#{controller_name} support-ticket"
         end
+        controller_name = form_controller_names(controller_name)
 
         html_class = ["ct_#{Catalyst::Model.constant_name_for(resource.class.name).downcase}_form", ("ct-progressive-form" if progressive)].compact.join(" ")
         form_data = {is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation"}
+        if resource.respond_to?(:errors) && resource.errors.any?
+          form_data[:unsaved_changes_validation_failed] = true
+        end
         form_data[:turbo] = false if @is_drawer_form
         html_attrs = {class: html_class}
         if progressive
           form_data[:ct_progressive_form] = true
+          progressive_draft = progressive_draft_for
+          if progressive_draft&.data.present? || progressive_draft&.attachments.present?
+            form_data[:ct_progressive_has_draft] = true
+          end
           form_data[:progressive_form_step_value] = @current_step_index
           html_attrs[:autocomplete] = "off"
         end

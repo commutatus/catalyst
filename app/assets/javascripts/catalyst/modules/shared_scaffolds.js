@@ -1,6 +1,7 @@
 import intlTelInput from "intl-tel-input";
 
 import { addComboboxOption } from "catalyst/controllers/select_controller";
+import { markFormSaved } from "catalyst/controllers/unsaved_changes_controller";
 import { initializeComponents } from "catalyst/modules/initialize_components";
 
 $.ajaxSetup({
@@ -256,6 +257,7 @@ function handleDrawerFormSubmission(drawerForm, drawerFetchUrl) {
       dataType: "json",
       data: null,
       success(response) {
+        markFormSaved(form);
         $('[data-behavior="flag-alert"]').addClass("hidden");
         const drawerEl = $("[data-behavior='ct-drawer']");
         const fromFieldId = drawerEl.attr("data-from-field-id");

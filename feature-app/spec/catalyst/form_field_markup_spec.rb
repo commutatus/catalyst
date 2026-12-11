@@ -29,6 +29,13 @@ RSpec.describe "Form field markup", type: :request do
     expect(Nokogiri::HTML5(response.body).at_css("form input[data-ct-id='annual_quota']")).to be_present
   end
 
+  it "attaches unsaved changes detection to the form" do
+    get catalyst_path(LeaveType, :new)
+
+    form = Nokogiri::HTML5(response.body).at_css("form.ct_leavetype_form")
+    expect(form["data-controller"].split).to include("unsaved-changes")
+  end
+
   it "marks the fields of a nested form" do
     demo_form = FactoryBot.create(:demo_form)
     demo_form.constant_maps.create!(constant: FactoryBot.create(:constant))

@@ -1,5 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
+import { markFormSaved } from "catalyst/controllers/unsaved_changes_controller";
+
 function filterActiveLexxyEditor(editor) {
   const nestedField = editor.closest(".nested-fields");
   if (!nestedField) return true;
@@ -130,82 +132,28 @@ export default class extends Controller {
     window.ctFormValidationController = this;
     this.onClick = this.onClick.bind(this);
     this.onTurboSubmitEnd = () => this.resetButtons();
+    this.onSubmit = this.onSubmit.bind(this);
     document.addEventListener("click", this.onClick);
+    document.addEventListener("submit", this.onSubmit, true);
     document.addEventListener("turbo:submit-end", this.onTurboSubmitEnd);
     this.onPageShow = () => this.resetButtons();
     window.addEventListener("pageshow", this.onPageShow);
-
-    this.onFormInput = this.onFormInput.bind(this);
-    this.onBeforeVisit = this.onBeforeVisit.bind(this);
-    this.refreshLeaveGuard = this.refreshLeaveGuard.bind(this);
-    this.onSubmit = this.onSubmit.bind(this);
-    this.onBeforeUnload = this.onBeforeUnload.bind(this);
-    document.addEventListener("input", this.onFormInput);
-    document.addEventListener("submit", this.onSubmit, true);
-    document.addEventListener("turbo:before-visit", this.onBeforeVisit);
-    document.addEventListener("turbo:render", this.refreshLeaveGuard);
-    this.refreshLeaveGuard();
   }
 
   disconnect() {
     if (window.ctFormValidationController !== this) return;
     window.ctFormValidationController = null;
     document.removeEventListener("click", this.onClick);
+    document.removeEventListener("submit", this.onSubmit, true);
     document.removeEventListener("turbo:submit-end", this.onTurboSubmitEnd);
     window.removeEventListener("pageshow", this.onPageShow);
-    document.removeEventListener("input", this.onFormInput);
-    document.removeEventListener("submit", this.onSubmit, true);
-    document.removeEventListener("turbo:before-visit", this.onBeforeVisit);
-    document.removeEventListener("turbo:render", this.refreshLeaveGuard);
-    if (this.leaveGuardSet) {
-      window.removeEventListener("beforeunload", this.onBeforeUnload);
-      this.leaveGuardSet = false;
-    }
-  }
-
-  onFormInput(event) {
-    if (event.target.matches?.("input, textarea, select")) {
-      window.hasUnsavedChanges = true;
-    }
   }
 
   onSubmit(event) {
-    if (event.target.matches?.("[data-ct-progressive-form]")) {
-      syncTelInputsToE164(event.target);
-      this.setConvertedTimes(event.target);
-      window.hasUnsavedChanges = false;
-    }
-  }
+    if (!event.target.matches?.("[data-ct-progressive-form]")) return;
 
-  onBeforeVisit(event) {
-    if (!document.querySelector(".form-page")) return;
-    if (document.querySelector("[data-ct-progressive-form]")) return;
-    if (!window.hasUnsavedChanges) return;
-    const confirmed = confirm(
-      "You have unsaved changes. Are you sure you want to leave this page?",
-    );
-    if (!confirmed) event.preventDefault();
-    window.hasUnsavedChanges = false;
-  }
-
-  refreshLeaveGuard() {
-    const shouldGuard =
-      document.querySelector(".form-page") !== null &&
-      !document.querySelector("[data-ct-progressive-form]");
-    if (shouldGuard && !this.leaveGuardSet) {
-      window.addEventListener("beforeunload", this.onBeforeUnload);
-      this.leaveGuardSet = true;
-    } else if (!shouldGuard && this.leaveGuardSet) {
-      window.removeEventListener("beforeunload", this.onBeforeUnload);
-      this.leaveGuardSet = false;
-    }
-  }
-
-  onBeforeUnload(event) {
-    if (!window.hasUnsavedChanges) return;
-    event.preventDefault();
-    event.returnValue =
-      "You have unsaved changes. Are you sure you want to leave this page?";
+    syncTelInputsToE164(event.target);
+    this.setConvertedTimes(event.target);
   }
 
   onClick(event) {
@@ -251,6 +199,9 @@ export default class extends Controller {
       await customElements.whenDefined("lexxy-editor");
       delete form.dataset.lexxySubmitDeferred;
     }
+    if (form.dataset.isDrawerForm !== "true") {
+      form.dispatchEvent(new CustomEvent("unsaved-changes:submission-start"));
+    }
     // Trigger jQuery submit handlers first; native form.submit() skips them.
     if (window.jQuery) {
       const event = window.jQuery.Event("submit");
@@ -261,7 +212,6 @@ export default class extends Controller {
     } else {
       HTMLFormElement.prototype.submit.call(form);
     }
-    window.hasUnsavedChanges = false;
     this.hideDropdown();
     this.showLoading(form);
   }
@@ -314,7 +264,7 @@ export default class extends Controller {
           if (field) field.value = value;
         });
       if (data.reload_url) await this.reloadNestedFields(data.reload_url);
-      window.hasUnsavedChanges = false;
+      markFormSaved(form);
     } catch (error) {
       this.resetButtons(form);
       toastMessage(error?.message || "Error saving form", "error");

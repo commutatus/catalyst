@@ -40,7 +40,11 @@ function updateBulkActionForm(selectedIds) {
     let input = $(this).find('[name="selected_ids"]');
     if (input.length === 0) {
       input = $("<input>")
-        .attr({ type: "hidden", name: "selected_ids" })
+        .attr({
+          type: "hidden",
+          name: "selected_ids",
+          "data-unsaved-changes-ignore": "",
+        })
         .appendTo(this);
     }
     input.val(selectedIds.join(","));
