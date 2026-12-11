@@ -54,14 +54,23 @@ async close() {
 | Preset        | Hidden state                         | Good for                                   |
 | ------------- | ------------------------------------ | ------------------------------------------ |
 | `fade`        | Transparent                          | Anything (the default)                     |
-| `pop`         | Transparent, 8px lower, scaled to 96% | Floating panels such as the chat widget    |
+| `pop`         | Transparent, 8px lower, scaled to 96% | Small floating panels and popovers         |
 | `scale`       | Transparent, scaled to 96%           | Popovers and centred panels                |
 | `slide-up`    | Transparent, 12px lower              | Panels that open upwards                   |
 | `slide-down`  | Transparent, 12px higher             | Dropdown-style panels                      |
 | `slide-left`  | Transparent, 12px to the right       | Panels that come in from the right         |
 | `slide-right` | Transparent, 12px to the left        | Panels that come in from the left          |
 
-Presets that scale grow from the element's `transform-origin`; set it in CSS to the corner the panel opens from (`transform-origin: bottom right` for the chat widget).
+Presets that scale grow from the element's `transform-origin`; set it in CSS to the corner the panel opens from, such as `transform-origin: bottom right`.
+
+For a bigger or slower movement, pass your own hidden state and duration. The chat widget slides 48px:
+
+```js
+const PANEL_HIDDEN = { opacity: 0, transform: "translateY(48px)" };
+
+enter(panel, PANEL_HIDDEN, { duration: 0.3 });
+leave(panel, PANEL_HIDDEN, { duration: 0.2 });
+```
 
 ### Interruptions and reduced motion
 

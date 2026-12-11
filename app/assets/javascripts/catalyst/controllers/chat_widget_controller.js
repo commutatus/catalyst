@@ -5,6 +5,7 @@ import { enter, leave } from "catalyst/utils/motion";
 import { hasPendingUploads } from "catalyst/utils/upload_form_state";
 
 const TOOLTIP_CONFIG = { offset: [0, 6] };
+const PANEL_HIDDEN = { opacity: 0, transform: "translateY(48px)" };
 
 export default class extends Controller {
   static targets = [
@@ -189,12 +190,12 @@ export default class extends Controller {
   open() {
     this.element.classList.remove("chat-widget--closing");
     this.element.classList.add("chat-widget--open");
-    enter(this.panelTarget, "pop");
+    enter(this.panelTarget, PANEL_HIDDEN, { duration: 0.3 });
   }
 
   async close() {
     this.element.classList.replace("chat-widget--open", "chat-widget--closing");
-    if (await leave(this.panelTarget, "pop")) {
+    if (await leave(this.panelTarget, PANEL_HIDDEN, { duration: 0.2 })) {
       this.element.classList.remove("chat-widget--closing");
     }
   }

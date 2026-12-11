@@ -32,6 +32,25 @@ RSpec.describe "Chat widget motion", type: :system do
     page.evaluate_script("document.querySelector('.chat-widget__panel').getAttribute('style')")
   end
 
+  def toggle_icon_opacities
+    page.evaluate_script(<<~JS)
+      ["open", "close"].map((name) =>
+        getComputedStyle(document.querySelector(`.chat-widget__toggle .chat-widget__icon--${name}`)).opacity
+      )
+    JS
+  end
+
+  it "spins the toggle between the sparkle and the cross" do
+    expect(toggle_icon_opacities).to eq(%w[1 0])
+
+    find(".chat-widget__toggle").click
+    expect(page).to have_css(".chat-widget--open")
+    Timeout.timeout(Capybara.default_max_wait_time) { sleep 0.05 until toggle_icon_opacities == %w[0 1] }
+
+    find(".chat-widget__toggle").click
+    Timeout.timeout(Capybara.default_max_wait_time) { sleep 0.05 until toggle_icon_opacities == %w[1 0] }
+  end
+
   it "animates the panel in and out" do
     opening = click_toggle_and_inspect
     expect(opening["classes"]).to include("chat-widget--open")
