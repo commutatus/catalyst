@@ -4,7 +4,9 @@ module Catalyst
       class Component < Catalyst::ApplicationComponent
         Event = Data.define(:title, :url, :starts_on, :ends_on, :badge_class) do
           def initialize(title:, url:, starts_on:, ends_on: nil, badge_class: nil)
-            super(title:, url:, starts_on:, ends_on: ends_on || starts_on, badge_class: badge_class || "ct-badge-gray")
+            # An end before the start would file the event under an empty range and hide it entirely.
+            ends_on = [ends_on || starts_on, starts_on].max
+            super(title:, url:, starts_on:, ends_on:, badge_class: badge_class || "ct-badge-gray")
           end
 
           def spanning? = ends_on > starts_on

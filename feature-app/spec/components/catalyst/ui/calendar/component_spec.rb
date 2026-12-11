@@ -83,6 +83,15 @@ RSpec.describe Catalyst::UI::Calendar::Component, type: :component do
   end
 end
 
+RSpec.describe Catalyst::UI::Calendar::Component::Event do
+  it "clamps an end before the start to a single-day event" do
+    event = described_class.new(title: "T", url: "/", starts_on: Date.new(2026, 12, 10), ends_on: Date.new(2026, 12, 5))
+
+    expect(event.ends_on).to eq(event.starts_on)
+    expect(event).not_to be_spanning
+  end
+end
+
 RSpec.describe Catalyst::Models::CalendarMonth do
   it "falls back to the current month for a missing or malformed param" do
     expect(described_class.new("not-a-month").first_day).to eq(Date.current.beginning_of_month)
