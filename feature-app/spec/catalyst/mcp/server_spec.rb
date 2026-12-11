@@ -18,7 +18,7 @@ RSpec.describe Catalyst::Mcp::Server do
 
       it "returns the fallback instruction with the project name" do
         expect(described_class.server_instructions(project))
-          .to eq("Use these tools to read #{project.name} records (list, get and aggregate only).")
+          .to eq("Use these tools to work with #{project.name} records.")
       end
     end
 
@@ -28,7 +28,7 @@ RSpec.describe Catalyst::Mcp::Server do
 
       it "returns the fallback instruction with the project name" do
         expect(described_class.server_instructions(project))
-          .to eq("Use these tools to read #{project.name} records (list, get and aggregate only).")
+          .to eq("Use these tools to work with #{project.name} records.")
       end
     end
   end
