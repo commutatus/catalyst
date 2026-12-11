@@ -5,7 +5,8 @@ module Catalyst
         Tools::Global::ListModelsTool,
         Tools::Global::FetchOptionsTool,
         Tools::Global::CurrentUserTool,
-        Tools::Global::FileUploadRequestTool
+        Tools::Global::FileUploadRequestTool,
+        Tools::Global::ExtensionOptionsTool
       ].freeze
 
       class << self

@@ -114,6 +114,15 @@ RSpec.describe "Chat widget", type: :request do
       expect(response.body).to include('value="confirm"', 'value="cancel"')
     end
 
+    it "skips stored artifacts without a valid kind" do
+      bot_message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
+      FactoryBot.create(:ct_bot_artifact, ct_bot_message: bot_message).update_column(:kind, 99)
+
+      get "/catalyst/bot_conversations/#{conversation.id}"
+
+      expect(response).to have_http_status(:ok)
+    end
+
     it "renders a single question card without steps" do
       bot_message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
       FactoryBot.create(:ct_bot_artifact, ct_bot_message: bot_message)

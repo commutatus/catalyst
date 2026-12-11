@@ -43,7 +43,7 @@ module Catalyst
     NESTED_VIEW_TYPES = %i[table grid].freeze
     ALERT_BOX_TYPES = %i[info success danger warning].freeze
     SEARCH_FILTER_COLUMNS = %i[formatted_id id email name].freeze
-    MCP_ALL_ACTIONS = %i[list get aggregate create update].freeze
+    MCP_ALL_ACTIONS = %i[list get aggregate create update destroy].freeze
 
     DEFAULT_ACTION_NAMES = %i[
       index new show create edit update destroy history custom_action export mentions rich_text_templates

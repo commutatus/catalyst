@@ -6,7 +6,7 @@ module Catalyst
     end
 
     def find_permission_by(ar_model, action, scope = nil)
-      Catalyst::Authorization.find_permission(ar_model.name, action.name, scope)
+      Catalyst::Authorization.find_permission(ar_model.name, action.try(:permission_name).presence || action.name, scope)
     end
 
     def ct_permission_scoped_records(model_class)

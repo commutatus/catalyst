@@ -106,6 +106,15 @@ Catalyst::Engine.routes.draw do
             as: "ct_#{act.name}_#{model.singular_route_key}")
         end
       end
+
+      # Stored extensions (Catalyst::Extensions) share these routes; drawn last so code-defined actions win.
+      segment = Catalyst::Extensions::ROUTE_SEGMENT
+      send(:get, "#{segment}/:extension_key/widget/:widget_id", to: "#{model.singular_route_key}#ct_extension_widget",
+        as: "catalyst_extension_widget_#{model.singular_route_key}")
+      send(:match, "#{segment}/:extension_key", to: "#{model.singular_route_key}#ct_extension", via: %i[get post patch put],
+        as: "catalyst_extension_#{model.singular_route_key}")
+      send(:match, ":id/#{segment}/:extension_key", to: "#{model.singular_route_key}#ct_extension", via: %i[get post patch put],
+        as: "catalyst_member_extension_#{model.singular_route_key}")
     end
   end
 end

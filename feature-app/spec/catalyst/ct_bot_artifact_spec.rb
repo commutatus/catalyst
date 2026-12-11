@@ -16,6 +16,13 @@ RSpec.describe Catalyst::BotArtifact, type: :model do
       expect(artifact).to be_valid
     end
 
+    it "requires a kind" do
+      invalid_artifact = FactoryBot.build(:ct_bot_artifact, ct_bot_message: bot_message, kind: nil)
+
+      expect(invalid_artifact).not_to be_valid
+      expect(invalid_artifact.errors[:kind]).to be_present
+    end
+
     it "requires questions in the payload" do
       invalid_artifact = FactoryBot.build(:ct_bot_artifact, ct_bot_message: bot_message, payload: {})
 

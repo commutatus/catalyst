@@ -1,6 +1,6 @@
 # Written by `rails catalyst:mobile:sync`. Do not edit: it records what the files in this folder were generated from.
-source: 6801af2a311ec2b9b8564994ff1242705f39f3e1b0b4ff1419c54c05e1fb7dc2
-output: e7339f507db16aa2bae70e356f1ad95aa90818e27d22033f0f3944827b46c9cb
+source: c7743947b732f464d83fd86f6d74ac1177a25ae6a49115e98348befd0cbca624
+output: 40157f083de2ab41f9eb6ced15cfad226adc6ec137a4bf403cefd39b38d4f17a
 files:
 - ".gitignore"
 - Gemfile
@@ -36,6 +36,7 @@ files:
 - android/app/src/main/res/drawable/fa_solid_life_ring.xml
 - android/app/src/main/res/drawable/fa_solid_newspaper.xml
 - android/app/src/main/res/drawable/fa_solid_paper_plane.xml
+- android/app/src/main/res/drawable/fa_solid_puzzle_piece.xml
 - android/app/src/main/res/drawable/fa_solid_tags.xml
 - android/app/src/main/res/drawable/fa_solid_th_large.xml
 - android/app/src/main/res/drawable/fa_solid_user.xml
@@ -124,6 +125,8 @@ files:
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_newspaper.imageset/fa_solid_newspaper.svg
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_paper_plane.imageset/Contents.json
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_paper_plane.imageset/fa_solid_paper_plane.svg
+- ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_puzzle_piece.imageset/Contents.json
+- ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_puzzle_piece.imageset/fa_solid_puzzle_piece.svg
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_tags.imageset/Contents.json
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_tags.imageset/fa_solid_tags.svg
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_th_large.imageset/Contents.json

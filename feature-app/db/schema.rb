@@ -342,6 +342,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100001) do
     t.index ["status"], name: "index_ct_email_unsubscriptions_on_status"
   end
 
+  create_table "ct_extensions", force: :cascade do |t|
+    t.string "kind", null: false
+    t.string "target_model", null: false
+    t.string "key", null: false
+    t.string "label", null: false
+    t.jsonb "settings", default: {}, null: false
+    t.integer "position", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_ct_extensions_on_created_by_id"
+    t.index ["target_model", "key"], name: "index_ct_extensions_on_target_model_and_key", unique: true
+    t.index ["updated_by_id"], name: "index_ct_extensions_on_updated_by_id"
+  end
+
   create_table "ct_file_exports", force: :cascade do |t|
     t.string "action_name"
     t.integer "associated_model_id"

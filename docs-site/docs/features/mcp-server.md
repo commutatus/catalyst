@@ -272,6 +272,7 @@ Policy, allow the client's callback (e.g. `https://claude.ai`), or the redirect 
 | `<model>_aggregate` | `count`, `sum`, `avg`, `min`, `max`, optionally grouped by a column. Honors `Catalyst::<Model>PolicyIndexScope`. |
 | `<model>_create`    | Opt-in. Creates a `<model>` from its Catalyst form fields. Honors `Catalyst::<Model>Policy#create?`.             |
 | `<model>_update`    | Opt-in. Updates a `<model>` from its Catalyst edit form fields. Honors `Catalyst::<Model>Policy#update?`.        |
+| `<model>_destroy`   | Opt-in. Deletes a `<model>` by ID through its `destroy` callbacks. Honors `Catalyst::<Model>Policy#destroy?`.     |
 
 Tool names are derived from `Model.name.underscore` (e.g. `User` → `user_list`,
 `ApiToken` → `api_token_get`). Names longer than 64 characters are truncated
@@ -525,12 +526,18 @@ class Article < ApplicationRecord
     # mcp_actions only: %i[list]  # list only
     # mcp_actions except: %i[aggregate]  # everything except aggregate
     # mcp_actions only: %i[list get aggregate create update]  # also enables <model>_create and <model>_update
+    # mcp_actions only: %i[list get destroy]  # also enables <model>_destroy
   end
 end
 ```
 
-`create` is never enabled by default; list it in `only:` to opt in. The
-`<model>_create` tool is built only when the model has a `create` action and a
+`create`, `update` and `destroy` are never enabled by default; list them in `only:` to opt in.
+The `<model>_destroy` tool deletes one record by ID, found inside the user's `destroy`
+permission scope. It calls the model's `destroy`, so `before_destroy` guards and
+dependent associations apply; a refused delete returns `Not deleted` with the model's
+error messages.
+
+The `<model>_create` tool is built only when the model has a `create` action and a
 `new` form. Its input schema comes from the `new` form: fields in sections
 (top-level or inside `step` blocks of progressive forms), rows, sections inside
 rows and [`nested_form_section`s](../views/sections.md#nested_form_section), plus each `nested_form_field` as

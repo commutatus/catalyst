@@ -3,7 +3,8 @@ Catalyst.configure do |config|
   config.layout = "admin"
   config.included_models = [Constant, User, Catalyst::Role, DemoForm, LeaveRequest, LeaveType, Holiday,
     EmployeeLeaveBalance, CompensatoryLeaveCredit, BlogPost, BlogCategory, Catalyst::PlatformSetting, Catalyst::SupportTicket, Catalyst::CronJob,
-    Catalyst::CronJobLog, Catalyst::ApiToken, Catalyst::Prompt, Catalyst::FileExport, Catalyst::FileImport, Catalyst::EmailUnsubscription, Job, JobApplication, Billing::Invoice, Billing::LineItem]
+    Catalyst::CronJobLog, Catalyst::ApiToken, Catalyst::Prompt, Catalyst::FileExport, Catalyst::FileImport, Catalyst::EmailUnsubscription, Job, JobApplication, Billing::Invoice, Billing::LineItem,
+    Catalyst::Extension]
   config.project_name = Rails.configuration.x.project_settings.name
   config.auth_method = :otp
   config.mcp_enabled = true
