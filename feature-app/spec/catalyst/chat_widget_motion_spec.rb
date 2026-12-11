@@ -9,6 +9,7 @@ RSpec.describe "Chat widget motion", type: :system do
     user.ct_role.update!(is_catalyst_ai_enabled: true)
     login_as(user)
     visit "/catalyst/demo_forms"
+    wait_for_stimulus_controller(".chat-widget", "chat-widget")
   end
 
   # Clicks the toggle and reads the widget's state in the same task, before
@@ -96,6 +97,9 @@ RSpec.describe "Chat widget motion", type: :system do
         features: [{name: "prefers-reduced-motion", value: "reduce"}]
       )
     end
+
+    # The emulation outlives the example in the shared browser session.
+    after { page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: []) }
 
     it "opens and closes without animating" do
       opening = click_toggle_and_inspect

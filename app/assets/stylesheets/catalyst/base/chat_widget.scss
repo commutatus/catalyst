@@ -862,11 +862,13 @@
   }
 
   @media screen and (width <= 767px) {
-    &--open {
+    &--open,
+    &--closing {
       inset: 0;
     }
 
-    &--open &__panel {
+    &--open &__panel,
+    &--closing &__panel {
       width: 100%;
       max-width: none;
       height: 100%;
@@ -875,7 +877,8 @@
       border-radius: 0;
     }
 
-    &--open &__toggle {
+    &--open &__toggle,
+    &--closing &__toggle {
       display: none;
     }
 

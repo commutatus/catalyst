@@ -8,7 +8,7 @@ doc_type: helper
 
 # Motion
 
-Catalyst animates panels that open and close (the Catalyst AI chat, for example) with one shared helper, so every panel moves the same way. It is built on the mini `animate()` from [Motion](https://motion.dev), which runs on the browser's Web Animations API and is about 3 KB.
+Catalyst animates panels that open and close (the Catalyst AI chat and the global search) with one shared helper, so every panel moves the same way. It is built on the mini `animate()` from [Motion](https://motion.dev), which runs on the browser's Web Animations API and is about 3 KB.
 
 ## Quick example
 
@@ -92,6 +92,8 @@ The controller toggles the content's `hidden` attribute. If the content's CSS se
 ## Bootstrap components
 
 Bootstrap's drawers, dialogs (modals) and menus (dropdowns) already animate with their own CSS transitions and handle reduced motion. Don't animate them with this helper: the two animations would fight. Use it for Catalyst's own panels and anything you build.
+
+Elements you animate shouldn't rely on `transform` for layout, such as `translateX(-50%)` to centre them: the animation replaces it while it runs. Centre with margins or flexbox instead, as the global search dialog does.
 
 ## Related
 
