@@ -47,9 +47,8 @@ module CatalystHelpers
     toggle = all(selector, visible: :all).first
     raise Capybara::ElementNotFound, "no combobox for #{selector}" if toggle.nil?
 
-    box = toggle.ancestor(".ct-combobox")
-    box.find(".combobox-toggle").click
-    box.find(".menu-item", text: label, match: :prefer_exact).click
+    menu = open_combobox_menu(toggle.ancestor(".ct-combobox"))
+    menu.find(".menu-item", text: label, match: :prefer_exact).click
   end
 
   def select_combobox_options(labels, selector)
@@ -57,11 +56,20 @@ module CatalystHelpers
     raise Capybara::ElementNotFound, "no combobox for #{selector}" if toggle.nil?
 
     box = toggle.ancestor(".ct-combobox")
-    box.find(".combobox-toggle").click
-    labels.each { |label| box.find(".menu-item", text: label, match: :prefer_exact).click }
+    menu = open_combobox_menu(box)
+    labels.each { |label| menu.find(".menu-item", text: label, match: :prefer_exact).click }
     # Multi-select menus stay open (autoClose "outside"); close it so the
     # fixed-position menu does not overlay later interactions.
     box.find(".combobox-toggle").click
+  end
+
+  # Waits for the menu to be positioned before returning it. Bootstrap adds
+  # .show first and data-bs-placement only after Popper places the menu, so
+  # clicking an item before then can hit the old position, outside a modal,
+  # and close the modal instead of selecting the item.
+  def open_combobox_menu(box)
+    box.find(".combobox-toggle").click
+    box.find(".menu.show[data-bs-placement]")
   end
 
   def combobox_for(selector)
