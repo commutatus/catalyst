@@ -20,7 +20,9 @@ export default class extends Controller {
   connect() {
     this.initializeSortable();
     this.refresh();
-    this.dispatch("initialized", { detail: { wrapper: this.element } });
+    this.rows.forEach((row) =>
+      this.dispatch("initialized", { target: row, detail: { wrapper: row } }),
+    );
   }
 
   disconnect() {
@@ -83,7 +85,9 @@ export default class extends Controller {
     initializeComponents();
     this.refresh();
 
-    wrapper.querySelector("input, select, textarea")?.focus();
+    wrapper
+      .querySelector("input:not([type='hidden']), select, textarea")
+      ?.focus();
 
     this.dispatch("added", { detail: { wrapper } });
   }
@@ -106,6 +110,7 @@ export default class extends Controller {
     if (markForDestroy) {
       destroyField.value = "1";
       destroyField.setAttribute("value", "1");
+      if (destroyField.type === "checkbox") destroyField.checked = true;
       destroyField.disabled = false;
     } else {
       // The row stays in the form until its fade-out ends; a submit in that
@@ -193,7 +198,9 @@ export default class extends Controller {
     initializeComponents();
     this.refresh();
 
-    clone.querySelector("input, select, textarea")?.focus();
+    clone
+      .querySelector("input:not([type='hidden']), select, textarea")
+      ?.focus();
 
     this.dispatch("cloned", { detail: { original: wrapper, clone } });
   }
@@ -220,6 +227,7 @@ export default class extends Controller {
 
   // Numbers only the rows that will be saved, in on-screen order.
   refresh() {
+    this.initializeSortable();
     this.activeRows().forEach((row, index) => {
       const number = index + 1;
 
@@ -279,7 +287,10 @@ export default class extends Controller {
       const node = this.element.querySelector(this.insertionNodeValue);
       if (node) return node;
     }
-    return this.hasContainerTarget ? this.containerTarget : null;
+    return (
+      this.element.querySelector('[data-section="nested-form-body"]') ||
+      (this.hasContainerTarget ? this.containerTarget : null)
+    );
   }
 
   // Direct children only: rows of nested forms inside a card belong to those
@@ -296,7 +307,12 @@ export default class extends Controller {
   // visibility: rows inside a collapsed accordion or an inactive form step
   // are hidden too, but they are still saved.
   activeRows() {
-    return this.rows.filter((row) => this.destroyFieldFor(row)?.value !== "1");
+    return this.rows.filter((row) => {
+      const destroyField = this.destroyFieldFor(row);
+      if (!destroyField) return true;
+      if (destroyField.type === "checkbox") return !destroyField.checked;
+      return destroyField.value !== "1";
+    });
   }
 
   destroyFieldFor(row) {

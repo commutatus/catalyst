@@ -18,10 +18,6 @@ export function queryAll(selector, root = document) {
   return Array.from(root.querySelectorAll(selector));
 }
 
-export function csrfToken() {
-  return document.querySelector('meta[name="csrf-token"]')?.content;
-}
-
 // Reads a data-* attribute: "true", "false", "null", numbers and JSON
 // objects/arrays come back as values, the rest as strings, so markup written
 // for jQuery's .data() keeps its meaning.
