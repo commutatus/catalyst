@@ -59,7 +59,9 @@
     transition: width 0.2s ease;
   }
 
-  &--open &__panel {
+  // --closing keeps the panel laid out while it animates away (catalyst/utils/motion).
+  &--open &__panel,
+  &--closing &__panel {
     display: flex;
   }
 
@@ -115,6 +117,36 @@
   &--open &__icon--close,
   &--expanded &__icon--collapse {
     display: flex;
+  }
+
+  // The toggle's sparkle and cross are stacked and spin into each other.
+  &__toggle &__icon {
+    position: absolute;
+    inset: 0;
+    transition:
+      opacity 0.2s ease,
+      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &__toggle &__icon--close {
+    display: flex;
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+
+  &--open &__toggle &__icon--open {
+    display: flex;
+    opacity: 0;
+    transform: rotate(90deg) scale(0.5);
+  }
+
+  &--open &__toggle &__icon--close {
+    opacity: 1;
+    transform: none;
   }
 
   &__header-start {
@@ -830,11 +862,13 @@
   }
 
   @media screen and (width <= 767px) {
-    &--open {
+    &--open,
+    &--closing {
       inset: 0;
     }
 
-    &--open &__panel {
+    &--open &__panel,
+    &--closing &__panel {
       width: 100%;
       max-width: none;
       height: 100%;
@@ -843,7 +877,8 @@
       border-radius: 0;
     }
 
-    &--open &__toggle {
+    &--open &__toggle,
+    &--closing &__toggle {
       display: none;
     }
 

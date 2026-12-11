@@ -12,6 +12,17 @@ module CatalystHelpers
     })()
   JS
 
+  # Waits until Stimulus has connected the controller, so actions aren't lost
+  # to a page whose JavaScript is still loading.
+  def wait_for_stimulus_controller(selector, identifier, wait: Capybara.default_max_wait_time)
+    page.document.synchronize(wait) do
+      connected = page.evaluate_script(<<~JS)
+        !!window.Stimulus?.getControllerForElementAndIdentifier(document.querySelector(#{selector.to_json}), #{identifier.to_json})
+      JS
+      raise Capybara::ExpectationNotMet, "#{identifier} controller not connected" unless connected
+    end
+  end
+
   def search_input_selector
     INDEX_SEARCH_INPUT_SELECTOR
   end

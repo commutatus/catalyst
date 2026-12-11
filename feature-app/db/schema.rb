@@ -377,18 +377,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_155109) do
   end
 
   create_table "ct_form_drafts", force: :cascade do |t|
-    t.string "ar_action_name", null: false
-    t.string "ar_model_name", null: false
-    t.jsonb "attachments", default: {}
-    t.datetime "created_at", null: false
-    t.jsonb "data", default: {}
-    t.datetime "expiry_at"
-    t.string "form_id", null: false
-    t.bigint "owner_id", null: false
     t.string "owner_type", null: false
+    t.bigint "owner_id", null: false
+    t.string "form_id", null: false
+    t.string "ar_model_name", null: false
+    t.string "ar_action_name", null: false
     t.string "record_id", default: "new", null: false
+    t.jsonb "data", default: {}
+    t.jsonb "attachments", default: {}
     t.integer "step_index"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "expiry_at"
     t.index ["form_id"], name: "index_ct_form_drafts_on_form_id", unique: true
     t.index ["owner_type", "owner_id"], name: "index_ct_form_drafts_on_owner"
   end
@@ -583,8 +583,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_155109) do
   end
 
   create_table "ct_user_groups", force: :cascade do |t|
-    t.datetime "created_at", null: false
     t.string "name", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_ct_user_groups_on_name", unique: true
   end
@@ -617,7 +617,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_155109) do
     t.bigint "recipient_id"
     t.string "original_link"
     t.index ["created_at"], name: "index_ct_webhook_events_on_created_at"
-    t.index ["ct_service", "event_id", "event_type"], name: "idx_on_ct_service_event_id_event_type_8c6dc931e6"
+    t.index ["ct_service", "event_id", "event_type"], name: "idx_on_ct_service_event_id_event_type_0ec8616dcf"
     t.index ["ct_service"], name: "index_ct_webhook_events_on_ct_service"
     t.index ["event_id"], name: "index_ct_webhook_events_on_event_id"
     t.index ["event_type"], name: "index_ct_webhook_events_on_event_type"
@@ -634,8 +634,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_155109) do
     t.integer "age"
     t.string "api_token"
     t.date "birth_date"
-    t.bigint "budget_cents"
-    t.string "formatted_id"
     t.bigint "category_ids", default: [], array: true
     t.datetime "created_at", null: false
     t.bigint "currency_id"
@@ -656,6 +654,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_155109) do
     t.string "theme_color"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.bigint "budget_cents"
+    t.string "formatted_id"
     t.index ["currency_id"], name: "index_demo_forms_on_currency_id"
     t.index ["position"], name: "index_demo_forms_on_position"
     t.index ["user_id"], name: "index_demo_forms_on_user_id"
@@ -954,8 +954,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_155109) do
     t.index ["owner_type", "owner_id"], name: "index_ruby_llm_usages_on_owner_type_and_owner_id"
     t.index ["status"], name: "index_ruby_llm_usages_on_status"
     t.index ["workflow_id"], name: "index_ruby_llm_usages_on_workflow_id"
-    t.check_constraint "operation::text = ANY (ARRAY['chat'::character varying::text, 'embedding'::character varying::text, 'moderation'::character varying::text, 'image'::character varying::text, 'speech'::character varying::text, 'transcription'::character varying::text, 'ocr'::character varying::text, 'rerank'::character varying::text, 'judgment'::character varying::text, 'video'::character varying::text, 'research'::character varying::text, 'code_execution'::character varying::text])"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'succeeded'::character varying::text, 'failed'::character varying::text, 'cancelled'::character varying::text])"
+    t.check_constraint "operation::text = ANY (ARRAY['chat'::character varying, 'embedding'::character varying, 'moderation'::character varying, 'image'::character varying, 'speech'::character varying, 'transcription'::character varying, 'ocr'::character varying, 'rerank'::character varying, 'judgment'::character varying, 'video'::character varying, 'research'::character varying, 'code_execution'::character varying]::text[])"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'succeeded'::character varying, 'failed'::character varying, 'cancelled'::character varying]::text[])"
   end
 
   create_table "solid_queue_blocked_executions", force: :cascade do |t|
@@ -1194,5 +1194,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_155109) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "sub_forms", "demo_forms"
   add_foreign_key "users", "ct_roles"
 end

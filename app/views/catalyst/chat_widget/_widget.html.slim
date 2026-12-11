@@ -5,7 +5,7 @@
   - unread_stream = Catalyst::CtBotUnreadChannel.signed_stream(Current.user)
   - badge_class = 'hidden' unless unread_count.positive?
   .chat-widget[data-controller="chat-widget" data-unread-stream=unread_stream data-action="turbo:before-frame-render->chat-widget#captureScroll turbo:frame-load->chat-widget#restoreScroll"]
-    .chat-widget__panel
+    .chat-widget__panel[data-chat-widget-target="panel"]
       = turbo_frame_tag 'chat_widget', src: frame_src, loading: :lazy, class: 'chat-widget__view' do
         = render Catalyst::UI::Loading::Component.new(text: 'Loading chat…', class: 'chat-widget__loading')
     button.chat-widget__toggle[type="button" data-action="click->chat-widget#toggle" data-chat-widget-target="toggle tooltip" aria-label="Toggle chat" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Ask Catalyst AI a Question!"]

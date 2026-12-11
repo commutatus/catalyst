@@ -1,6 +1,8 @@
 module Catalyst
   module Models
     class Row
+      include ReusableBlocks
+
       # Description
       # A row is like a container which holds a list of form_field or section.
       # These list of fields or section are iterated and displayed on new/edit page.
@@ -18,6 +20,8 @@ module Catalyst
         @ct_model = ct_model
         instance_eval(&)
       end
+
+      def ar_model = @ct_model&.ar_model
 
       def form_field(field_name, options = {}, _arg = nil)
         options[:ar_model] = @ct_model&.ar_model unless options.key?(:ar_model)

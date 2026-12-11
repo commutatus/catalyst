@@ -96,6 +96,29 @@ module Catalyst
           filtered_result
         end
 
+        def calendar_filter_by(params, records, filter_params = {})
+          month = Catalyst::Models::CalendarMonth.new(params[:month])
+
+          records = Catalyst::Models::Filter.filtered_data(filter_params, records, filter_definitions)
+          records = records_on_dates(records, month.visible_range)
+          sort_params = params[:sort]&.permit!&.to_h
+          records = Catalyst::Models::Sort.apply_sorts(ct_model: model, records:, sort_params:,
+            ar_object: ar_object || model.ar_model.new)
+          # The title and colour can read associations (e.g. user_full_name), so load them for all records at once.
+          # One record past the cap is fetched so the calendar can tell the list was cut short.
+          records = records.order(current_action.calendar_attr[:date_field])
+            .preload_associations_lazily.limit(Catalyst::UI::Calendar::Component::MAX_EVENTS + 1)
+
+          OpenStruct.new(data: records, month:)
+        end
+
+        # Records whose calendar dates overlap the range, including ones that start before it and end inside it.
+        def records_on_dates(records, range)
+          calendar = current_action.calendar_attr
+          end_field = calendar[:end_field] || calendar[:date_field]
+          records.where(calendar[:date_field] => ..range.last.end_of_day).where(end_field => range.first.beginning_of_day..)
+        end
+
         def filter_definitions
           if associated_model.present?
             associated_index_action = Catalyst::Models::Action.find_by(associated_model, name: "index")
