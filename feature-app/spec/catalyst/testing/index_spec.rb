@@ -252,6 +252,31 @@ RSpec.describe "catalyst_index", type: :request do
     end
   end
 
+  describe "card and kanban views" do
+    it "reads the card view" do
+      index = catalyst_index(DemoForm, search: "Index", view_type: :card)
+
+      expect(index).to list_records(alpha, beta)
+      expect(index).to have_column(:name).with_value(alpha, "Alpha Index")
+      expect(index).to have_column(:status).with_value(beta, "DRAFT")
+      expect(index).to list_count(2)
+    end
+
+    it "reads the kanban view" do
+      index = catalyst_index(DemoForm, search: "Index", view_type: :kanban)
+
+      expect(index).to list_records(alpha, beta)
+      expect(index).to have_column(:name).with_value(alpha, "Alpha Index")
+      expect(index).to have_column(:status).with_value(beta, "DRAFT")
+    end
+
+    it "raises on a view_type the page does not have" do
+      expect { catalyst_index(DemoForm, view_type: :grid) }.to raise_error(
+        ArgumentError, "view_type must be one of :kanban, :card, :table, got :grid"
+      )
+    end
+  end
+
   describe "IndexPage" do
     it "raises when the response has no record count" do
       index = catalyst_index(DemoForm, as: FactoryBot.create(:user, ct_role: catalyst_role))
