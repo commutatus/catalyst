@@ -90,7 +90,7 @@ module Catalyst
       def code_block_form_page_failure_formats(response_object)
         message = response_object.errors.full_messages.join(", ")
         ar_object.errors.add(:base, message)
-        {html: {render: "/catalyst/main/new"}}
+        {html: {render: "/catalyst/main/new", status: :unprocessable_entity}}
       end
 
       def code_block_failure_formats(response_object)

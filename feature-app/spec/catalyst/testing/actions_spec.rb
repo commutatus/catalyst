@@ -49,7 +49,7 @@ RSpec.describe "Catalyst action helpers", type: :request do
     it "reports a validation failure of a form_page action, which the response shows as a re-rendered form" do
       result = catalyst_run(blog_post, :retitle, params: {title: ""})
 
-      expect(response).to have_http_status(:ok)
+      expect(response).to have_http_status(:unprocessable_entity)
       expect(result).to fail_with("Title can't be blank")
       expect(blog_post.reload.title).to eq("Original title")
     end

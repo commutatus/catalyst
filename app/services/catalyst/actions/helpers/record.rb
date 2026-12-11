@@ -231,7 +231,8 @@ module Catalyst
 
         def save_failure_formats
           {
-            html: {render: "/catalyst/main/new", alert: "#{ctrl_action&.formatted_name} #{model&.formatted_name} was unsuccessful"},
+            # Turbo only renders a form response that redirects or fails, so a 200 would leave the errors unseen.
+            html: {render: "/catalyst/main/new", status: :unprocessable_entity, alert: "#{ctrl_action&.formatted_name} #{model&.formatted_name} was unsuccessful"},
             json: {json: {message: ar_object.errors.full_messages.join(",")}, status: :unprocessable_entity},
             **drawer_errors_format(ar_object.errors.full_messages)
           }
