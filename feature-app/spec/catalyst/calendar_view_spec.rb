@@ -25,6 +25,7 @@ RSpec.describe "Calendar view", type: :system do
     model = Class.new(ApplicationRecord) do
       self.table_name = "leave_requests"
 
+      # rubocop:disable Catalyst/ColumnConstraints -- deliberately violates card_title to test the runtime error
       catalyst do
         actions only: %i[index]
         index view_type: :calendar do
@@ -33,6 +34,7 @@ RSpec.describe "Calendar view", type: :system do
           column :reason, card_title: true
         end
       end
+      # rubocop:enable Catalyst/ColumnConstraints
     end
     stub_const("CalendarTestLeaveRequest", model)
 
