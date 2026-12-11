@@ -38,7 +38,7 @@ module Catalyst
     include Models::DslMethod
     include Catalyst::Engine.routes.url_helpers
 
-    MCP_ALL_ACTIONS = %i[list get aggregate create update].freeze
+    MCP_ALL_ACTIONS = DslConstants::MCP_ALL_ACTIONS
     MCP_DEFAULT_ACTIONS = %i[list get aggregate].freeze
     CONFIG_OPTION_NOT_SET = Object.new.freeze
 
