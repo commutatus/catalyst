@@ -78,6 +78,7 @@ RSpec.describe Catalyst::StateMachine do
         catalyst do
           icon_name "fa-solid fa-receipt"
           state_machine(:status, initial: :draft) { transition :submitted, from: :draft }
+          actions
           index { column :status }
         end
       end
@@ -104,8 +105,9 @@ RSpec.describe Catalyst::StateMachine do
         def self.name = "ExpenseClaim"
 
         catalyst do
-          column :title, display_if: lambda { |record| record.persisted? }
-          column :amount, display_if: proc { true }
+          # Top level on purpose: the collector must evaluate these lambdas, and it never runs an index block's body.
+          column :title, display_if: lambda { |record| record.persisted? } # rubocop:disable Catalyst/BlockContext
+          column :amount, display_if: proc { true } # rubocop:disable Catalyst/BlockContext
           state_machine(:status, initial: :draft) { transition :submitted, from: :draft, display_if: lambda { |claim| claim.amount.positive? } }
         end
       end
@@ -134,6 +136,7 @@ RSpec.describe Catalyst::StateMachine do
 
         catalyst do
           state_machine(:status, initial: :draft) { transition :submitted, from: :draft }
+          actions
           index { column :status }.fetch(:missing)
         end
       end

@@ -378,7 +378,7 @@ module Catalyst
     # Blocks that evaluate on an entity object (Section/Row/NestedField/
     # Table). A Model-only method inside one raises NoMethodError, not a
     # silent no-op — the cop reports :error, not :warning.
-    ENTITY_CONTEXTS = Set[:section, :show_section, :nested_form_section, :nested_form_field, :row, :table].freeze
+    ENTITY_CONTEXTS = Set[:section, :show_section, :nested_form_section, :nested_form_field, :row, :table, :transition].freeze
 
     # The nearest enclosing DSL block method each call is allowed inside.
     # `:_top` = directly under `catalyst do`. Anything else raises
@@ -405,24 +405,25 @@ module Catalyst
       actions: Set.new(MODEL_EVAL_CONTEXTS),
       mcp_actions: Set.new(MODEL_EVAL_CONTEXTS),
       # Inside `nested_form_field` the block still evaluates on the Section —
-      # every Section method works there.
+      # every Section method works there. A state machine `transition` block
+      # runs inside its form's Section, so it accepts the same methods.
       row: Set[:index, :show, :new, :edit, :dashboard, :tab, :step, :custom_action, :bulk_action, :section,
-        :show_section, :nested_form_section, :form, :importable, :nested_form_field],
+        :show_section, :nested_form_section, :form, :importable, :nested_form_field, :transition],
       section: Set[:index, :show, :new, :edit, :dashboard, :tab, :step, :custom_action, :bulk_action, :row,
         :form, :importable],
       show_section: Set[:index, :show, :new, :edit, :dashboard, :tab, :step, :custom_action, :bulk_action, :row,
         :form, :importable],
       nested_form_section: Set[:index, :show, :new, :edit, :dashboard, :tab, :step, :custom_action, :bulk_action,
-        :row, :form, :importable, :section, :show_section, :nested_form_section, :nested_form_field],
-      nested_form_field: Set[:section, :show_section, :nested_form_section, :nested_form_field],
-      table: Set[:section, :show_section, :nested_form_section, :nested_form_field],
-      field: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field],
-      form_field: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field],
-      chart: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field],
-      metric_card: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field],
+        :row, :form, :importable, :section, :show_section, :nested_form_section, :nested_form_field, :transition],
+      nested_form_field: Set[:section, :show_section, :nested_form_section, :nested_form_field, :transition],
+      table: Set[:section, :show_section, :nested_form_section, :nested_form_field, :transition],
+      field: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field, :transition],
+      form_field: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field, :transition],
+      chart: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field, :transition],
+      metric_card: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field, :transition],
       alert: Set[:row],
       alert_box: Set[:index, :show, :new, :edit, :dashboard, :tab, :step, :custom_action, :bulk_action,
-        :section, :show_section, :nested_form_section, :nested_form_field, :form, :importable],
+        :section, :show_section, :nested_form_section, :nested_form_field, :form, :importable, :transition],
       column: Set[:index, :tab, :table],
       all_db_columns: Set[:index],
       filter: Set[:_top, :index, :dashboard, :tab],
@@ -471,6 +472,7 @@ module Catalyst
     DSL_PARENT_BLOCKS = %i[
       catalyst cm_admin index show new edit dashboard tab step section show_section nested_form_section
       row nested_form_field table custom_action bulk_action action_group form on_submit importable
+      state_machine transition
     ].freeze
 
     # Methods silently ignored (not crashing) when used outside their allowed
