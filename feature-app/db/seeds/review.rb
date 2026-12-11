@@ -5,6 +5,8 @@ load Rails.root.join("db/seeds.rb")
 
 # Created by db/seeds.rb; its local variables aren't visible here.
 ct_role = Catalyst::Role.find_by!(name: "Admin")
+# Reviewers use this role, and the chat widget only shows for roles with Catalyst AI on.
+ct_role.update!(is_catalyst_ai_enabled: true)
 
 puts "<------------------- Creating Users -------------------->"
 # Contributors listed in better-platforms-catalyst.gemspec, plus the wider team
