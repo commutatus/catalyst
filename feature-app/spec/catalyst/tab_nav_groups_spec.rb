@@ -66,5 +66,8 @@ RSpec.describe "Show page tab nav groups", type: :system do
     expect(page).to have_css(".nav-overflow-menu .menu-back")
     expect(page).to have_css(".nav-overflow-menu .submenu .menu a.menu-item", text: "Constants")
     expect(page).to have_css(".nav-overflow-menu .submenu .menu a.menu-item", text: "Constant Maps")
+
+    overflow_y = page.evaluate_script("getComputedStyle(document.querySelector('.nav-overflow-menu .submenu.show > .menu')).overflowY")
+    expect(overflow_y).to eq("visible")
   end
 end

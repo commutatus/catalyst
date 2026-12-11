@@ -68,6 +68,13 @@
     // header, so cap to the space left under it instead
     .nav-overflow-menu {
       --menu-max-height: calc(100dvh - 260px);
+
+      // Relocated submenus render inline when stacked — the More menu is the
+      // scroller, so the inner menu must not scroll itself
+      .submenu > .menu {
+        max-height: none;
+        overflow-y: visible;
+      }
     }
   }
 
