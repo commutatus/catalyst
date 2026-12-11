@@ -63,7 +63,7 @@ module Catalyst
 
     included do
       catalyst do
-        actions except: %i[import]
+        actions
         display_name "Scheduled Query"
         description DESCRIPTION
         icon_name "fa-solid fa-clock"
@@ -90,7 +90,7 @@ module Catalyst
 
         show page_title: :name do
           tab :profile, "" do
-            show_section "Workflow", partial: "catalyst/scheduled_query_workflow"
+            section "Workflow", partial: "catalyst/scheduled_query_workflow"
 
             custom_action name: "disable_query", display_name: "Disable Query", route_type: "member", verb: "patch",
               icon_name: "fa-solid fa-ban", path: ":id/disable_query", display_type: :button, display_if: lambda(&:active?) do
@@ -107,7 +107,7 @@ module Catalyst
               ::Catalyst::ScheduledQuery.find(params[:id]).tap(&:execute_job)
             end
 
-            show_section "Scheduled Query Details" do
+            section "Scheduled Query Details" do
               field :name
               field :tool_names, label: "Steps"
               field :steps_json, label: "Steps (JSON)"
@@ -119,7 +119,7 @@ module Catalyst
               field :last_run_output, display_if: ->(record) { record.last_run_log.present? }
             end
 
-            show_section "Log Details" do
+            section "Log Details" do
               field :created_at, field_type: :date, format: "%d %b, %Y"
               field :updated_at, field_type: :date, format: "%d %b, %Y", label: "Last Updated At"
             end

@@ -98,7 +98,9 @@ RSpec.describe Catalyst::ScheduledQueryExecutionService do
 
     it "passes earlier results into later steps and logs every step" do
       FactoryBot.create(:demo_form, name: "<b>Ann</b>")
-      query = create_query(steps: [{"tool" => "demo_form_list", "arguments" => {}}, email_step])
+      query = create_query(steps: [
+        {"tool" => "demo_form_list", "arguments" => {"filters" => {"name" => "<b>Ann</b>"}}}, email_step
+      ])
 
       expect(described_class.call(scheduled_query: query)[:success]).to be(true)
       expect(Catalyst).to have_received(:send_email).with(hash_including(

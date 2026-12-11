@@ -31,13 +31,13 @@ module Catalyst
 
         show page_title: :scheduled_query_name do
           tab :profile, "" do
-            show_section "Log Details" do
+            section "Log Details" do
               field :scheduled_query_name, label: "Scheduled Query"
               field :started_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y %Z"
               field :completed_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y %Z"
               field :status, field_type: :badge, label: "Status", badge_class: STATUS_TAG_COLOR
             end
-            show_section "Run Results" do
+            section "Run Results" do
               field :format_log_output, label: "Result", field_type: :rich_text
             end
           end
