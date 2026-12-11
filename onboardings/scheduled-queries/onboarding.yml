@@ -1,0 +1,19 @@
+title: Scheduled Queries
+description: Get a report or an email on a schedule, set up by asking Catalyst AI.
+# Hidden until the app has Scheduled Queries.
+path: ct_index_ct_scheduled_query_path
+category: Features
+
+steps:
+  - title: Your scheduled queries
+    target: "#index_records table"
+    description: Each query runs on its own schedule. Next Run shows when it runs again, and Run Status how the last run went.
+  - title: Find a query
+    target: "[data-filter-target='searchInput']"
+    description: Search queries by name.
+  - title: Filter by status
+    target: ".filters-bar"
+    description: Narrow the list to paused queries, or to those whose last run failed.
+  - title: Create a query
+    target: ".custom-action-list a[href$='/new']"
+    description: The easiest way is to ask Catalyst AI, for example "email me overdue invoices every morning at 9".

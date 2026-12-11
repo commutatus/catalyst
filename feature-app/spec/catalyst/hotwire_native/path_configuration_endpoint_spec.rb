@@ -6,7 +6,7 @@ RSpec.describe "Hotwire Native path configuration endpoint", type: :request do
   def tabs = response.parsed_body.dig("settings", "tabs")
 
   def sidebar_links(html = response.body)
-    Nokogiri::HTML(html).css(".ct-sidebar__menu-wrapper a[href^='/']").map { |a| [a.at_css(".menu-name").text, a["href"]] }
+    Nokogiri::HTML(html).css(".ct-sidebar__menu-wrapper a[href^='/']:has(.menu-name)").map { |a| [a.at_css(".menu-name").text, a["href"]] }
   end
 
   def menu_links(html = response.body)

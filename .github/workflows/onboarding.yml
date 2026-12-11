@@ -1,0 +1,127 @@
+name: Feature onboarding
+
+# Called by the Bump Gem workflow after the version bump and before the gem is built. Claude drafts
+# onboardings (onboardings/<key>/onboarding.yml) for the features merged since the last stable tag
+# that have none, running .github/scripts/check_onboarding.sh (it walks each tour in Chrome) and
+# fixing what fails. The job runs the check again and pushes to main only if it passes, so the
+# tours ship in that gem.
+
+on:
+  workflow_call:
+    secrets:
+      ANTHROPIC_API_KEY:
+        required: true
+      MARVIN_GH_PAT:
+        required: true
+
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    # Tours are a nice-to-have: a failure here must not skip the gem release or the jobs after it.
+    continue-on-error: true
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      GH_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
+      BUNDLE_PATH: ${{ github.workspace }}/feature-app/vendor/bundle
+      SUMMARY_FILE: ${{ github.workspace }}/tmp/onboarding-summary.md
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      # main, not the dispatched commit: it has the version bump the previous job pushed.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.MARVIN_GH_PAT }}
+
+      - name: Set the commit author
+        run: |
+          git config user.name "marvin-bot"
+          git config user.email "marvin-bot@users.noreply.github.com"
+
+      - name: Find the last stable release
+        id: since
+        run: echo "tag=$(git describe --tags --abbrev=0 --exclude='*beta*' --exclude='*rc*' HEAD)" >> "$GITHUB_OUTPUT"
+
+      # The feature app, set up as in the Tests workflow, so the check script can run the tours.
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: feature-app
+          bundler-cache: true
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .tool-versions
+
+      - name: Set up the feature app
+        working-directory: feature-app
+        run: |
+          npm ci --prefix .. --prefer-offline --no-audit --no-fund
+          cp config/database.yml.ci config/database.yml
+          RAILS_ENV=test bundle exec rails db:create db:schema:load
+          RAILS_ENV=test bundle exec rails assets:precompile
+          git checkout -- Gemfile.lock
+
+      - name: Draft the onboardings
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.MARVIN_GH_PAT }}
+          prompt: |
+            Draft onboardings for the user-facing features merged in ${{ steps.since.outputs.tag }}..HEAD that have none (main is checked out).
+            Write the summary to ${{ env.SUMMARY_FILE }}.
+            Follow the instructions in .github/prompts/onboarding_prompt.md.
+          claude_args: >-
+            --model claude-sonnet-5-5
+            --max-turns 120
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git add:*),Bash(git commit:*),Bash(.github/scripts/check_onboarding.sh:*)"
+
+      # Don't trust the AI's word for it: check what it committed, and push only if it passes.
+      - name: Find the onboardings it changed
+        id: changed
+        run: |
+          keys=$(git diff --name-only origin/main...HEAD -- onboardings/ \
+            | awk -F/ 'NF > 2 { print $2 }' | sort -u | paste -sd, -)
+          echo "keys=$keys" >> "$GITHUB_OUTPUT"
+
+      - name: Check them
+        if: steps.changed.outputs.keys != ''
+        run: .github/scripts/check_onboarding.sh "${{ steps.changed.outputs.keys }}"
+
+      - name: Push to main
+        if: steps.changed.outputs.keys != ''
+        run: |
+          # main may have moved during the run; these commits only touch onboardings/.
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Write the summary
+        if: always()
+        run: |
+          if [ "${{ job.status }}" = "failure" ] && [ -n "${{ steps.changed.outputs.keys }}" ]; then
+            echo "The drafted onboardings (${{ steps.changed.outputs.keys }}) failed their check, so they weren't pushed. The step screenshots are in this run's artifacts." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f "$SUMMARY_FILE" ]; then cat "$SUMMARY_FILE" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Upload the tour screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: onboarding-tours
+          path: feature-app/artifacts/onboarding_tours
+          retention-days: 14
+          if-no-files-found: ignore

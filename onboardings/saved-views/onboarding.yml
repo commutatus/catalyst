@@ -1,0 +1,13 @@
+title: Saved Views
+description: Save your filters, sorting and columns, and come back to them in one click.
+path: ct_index_ct_role_path
+category: The basics
+steps:
+- title: Save this view
+  target: .ct-page-view-button__primary
+  description: Set up the list the way you like it, then save it here.
+  click_on_next: true
+- title: Name your view
+  target: '#ct_page_view_name'
+  description: Give it a name you'll recognise. Your saved views appear next to this button.
+  click_on_next: '#ctPageViewSaveModal .btn-close'

@@ -1,0 +1,134 @@
+.ct-onboarding-badge {
+  margin-left: auto;
+  cursor: pointer;
+}
+
+.ct-onboarding-popover {
+  position: fixed;
+  z-index: 1060;
+  width: 260px;
+  padding: 16px;
+  border-radius: 8px;
+  background-color: $white;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 24%);
+
+  &__title {
+    @include font($size: $t4-text, $weight: 600);
+
+    margin-bottom: 4px;
+  }
+
+  &__description {
+    @include font($size: $t6-text, $color: $ink-lighter-clr);
+
+    margin-bottom: 12px;
+  }
+
+  &__actions {
+    @include flex($justify: flex-end, $align: center);
+
+    gap: 8px;
+  }
+}
+
+// The collapsed sidebar shows icons only.
+.ct-sidebar.collapsed .ct-onboarding-badge {
+  display: none;
+}
+
+.driver-popover,
+.driver-popover-title,
+.driver-popover-description {
+  font-family: inherit;
+}
+
+// The Tutorials link makes the sidebar footer one row taller.
+.ct-sidebar:has(.ct-sidebar__tutorials) .ct-sidebar__menu-wrapper {
+  height: calc(100vh - 220px);
+}
+
+.ct-sidebar__tutorials .menu-item {
+  @include flex($align: center);
+
+  .menu-icon {
+    @include flex($justify: center, $align: center);
+
+    width: 16px;
+    margin-right: 8px;
+  }
+}
+
+.ct-sidebar.collapsed .ct-sidebar__tutorials {
+  .menu-icon {
+    margin-right: 0;
+  }
+
+  .menu-name {
+    display: none;
+  }
+}
+
+.ct-tutorials-page {
+  padding: 0 24px 24px;
+
+  &__section {
+    margin-top: 24px;
+  }
+
+  &__category {
+    @include font($size: $t4-text, $weight: 600);
+
+    margin-bottom: 12px;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  &__empty {
+    @include font($size: $t4-text, $color: $ink-lighter-clr);
+
+    margin-top: 24px;
+  }
+}
+
+.ct-tutorial-card {
+  @include flex($direction: column);
+
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid $dropdown-border-clr;
+  border-radius: 8px;
+  background-color: $white;
+
+  &__header {
+    @include flex($justify: space-between, $align: center);
+
+    gap: 8px;
+  }
+
+  &__title {
+    @include font($size: $t4-text, $weight: 600);
+
+    margin: 0;
+  }
+
+  &__description {
+    @include font($size: $t6-text, $color: $ink-lighter-clr);
+
+    flex-grow: 1;
+    margin: 0;
+  }
+
+  &__footer {
+    @include flex($justify: space-between, $align: center);
+
+    margin-top: 8px;
+  }
+
+  &__steps {
+    @include font($size: $t6-text, $color: $ink-lightest-clr);
+  }
+}

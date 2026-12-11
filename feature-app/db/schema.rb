@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_100001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_152051) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -450,6 +450,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100001) do
     t.index ["ct_oauth_grant_id"], name: "index_ct_oauth_tokens_on_ct_oauth_grant_id"
     t.index ["refresh_token_digest"], name: "index_ct_oauth_tokens_on_refresh_token_digest", unique: true
     t.index ["user_id"], name: "index_ct_oauth_tokens_on_user_id"
+  end
+
+  create_table "ct_onboarding_progresses", force: :cascade do |t|
+    t.string "owner_type", null: false
+    t.bigint "owner_id", null: false
+    t.string "key", null: false
+    t.datetime "announced_at"
+    t.datetime "completed_at"
+    t.datetime "dismissed_at"
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_ct_onboarding_progresses_on_created_by_id"
+    t.index ["owner_type", "owner_id", "key"], name: "index_ct_onboarding_progresses_uniqueness", unique: true
+    t.index ["owner_type", "owner_id"], name: "index_ct_onboarding_progresses_on_owner"
+    t.index ["updated_by_id"], name: "index_ct_onboarding_progresses_on_updated_by_id"
   end
 
   create_table "ct_page_views", force: :cascade do |t|
@@ -1124,6 +1141,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100001) do
   add_foreign_key "ct_oauth_tokens", "ct_oauth_clients"
   add_foreign_key "ct_oauth_tokens", "ct_oauth_grants", on_delete: :cascade
   add_foreign_key "ct_oauth_tokens", "users", on_delete: :cascade
+  add_foreign_key "ct_onboarding_progresses", "users", column: "created_by_id"
+  add_foreign_key "ct_onboarding_progresses", "users", column: "updated_by_id"
   add_foreign_key "ct_permissions", "ct_roles"
   add_foreign_key "ct_platform_settings", "constants", column: "category_id"
   add_foreign_key "ct_roles", "users", column: "created_by_id"

@@ -1,0 +1,14 @@
+title: File Exports
+description: Find and download every file you've exported.
+path: ct_index_ct_file_export_path
+category: Features
+steps:
+- title: Your exports
+  target: '#index_records table'
+  description: Each export, when it ran, who ran it and a link to download the file.
+- title: Filter by table
+  target: '[data-filter-target=''filterInput''][data-db-column=''associated_model_name'']'
+  description: Show only the exports from one list, such as Users.
+- title: Find an export
+  target: '[data-filter-target=''searchInput'']'
+  description: Search by the export's number or the table it came from.

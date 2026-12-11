@@ -1,0 +1,13 @@
+title: Exporting
+description: Download any list as a spreadsheet.
+path: ct_index_ct_role_path
+category: The basics
+steps:
+- title: Export
+  target: .export-container > button
+  description: Exports the records in the list, with your filters applied.
+  click_on_next: true
+- title: Choose columns
+  target: '#exportModalIndex .export-select-container'
+  description: Pick the columns the file should have. When it's ready, you'll find it in File Exports.
+  click_on_next: '#exportModalIndex .btn-close'

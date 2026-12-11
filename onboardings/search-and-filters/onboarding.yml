@@ -1,0 +1,11 @@
+title: Search and Filters
+description: Narrow any list down to the records you need.
+path: ct_index_ct_role_path
+category: The basics
+steps:
+- title: Search
+  target: '[data-filter-target=''searchInput'']'
+  description: Type a word to show only the records that match.
+- title: Filters
+  target: .filters-bar
+  description: Pick values here to filter the list. Filters combine with your search.

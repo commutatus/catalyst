@@ -36,6 +36,8 @@
   @import "./scaffold";
   @import "./base/video_player";
   @import "./base/hotwire_native";
+  @import "./dependency/driver";
+  @import "./base/onboarding";
 }
 
 // Lexxy's stylesheet is not in a cascade layer, so it would beat anything in the `custom`

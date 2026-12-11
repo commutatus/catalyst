@@ -1,0 +1,15 @@
+title: Cron Jobs
+description: Schedule recurring tasks, check when they last ran, and run one on demand.
+path: ct_index_ct_cron_job_path
+category: Features
+
+steps:
+  - title: Find a job
+    target: "[data-filter-target='searchInput']"
+    description: Search jobs by name.
+  - title: Filter by status
+    target: ".filters-bar"
+    description: Narrow the list to active or disabled jobs, or to the last run's result.
+  - title: Choose columns
+    target: ".column-btn"
+    description: Pick which columns the table shows, such as the schedule or last run time.

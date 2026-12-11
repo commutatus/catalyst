@@ -1,0 +1,15 @@
+title: Roles & Permissions
+description: Decide what each group of people can see and do in the admin panel.
+path: ct_index_ct_role_path
+category: Features
+
+steps:
+  - title: Your roles
+    target: "#index_records table"
+    description: Each person has one role, and a role is a set of permissions. Open a role, then its Permissions tab, to change what it allows.
+  - title: Add a role
+    target: ".custom-action-list a[href$='/new']"
+    description: Create a role for a new group of people, then choose its permissions.
+  - title: Find a role
+    target: "[data-filter-target='searchInput']"
+    description: Search roles by name.

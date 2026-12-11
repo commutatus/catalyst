@@ -1,0 +1,21 @@
+title: Manage Columns
+description: Choose which columns a list shows, and in what order.
+# Every list page has this button; the tour runs on Roles because every Catalyst app has it.
+path: ct_index_ct_role_path
+category: The basics
+
+steps:
+  - title: Open column settings
+    target: ".column-btn"
+    click_on_next: true
+    description: This button opens the column settings for the list you are on.
+  - title: Find a column
+    target: "#manage-column-search"
+    description: Type part of a column's name to find it quickly.
+  - title: Show, hide and reorder
+    target: ".visible-columns-wrapper"
+    description: Switch a column off to hide it, or drag it up or down to change the order.
+  - title: Apply your layout
+    target: "#columnActionModal .dialog-footer"
+    click_on_next: "#columnActionModal .btn-close"
+    description: Apply keeps this layout for you on this list. Save it as a view to reuse it later.

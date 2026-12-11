@@ -31,6 +31,10 @@ module Catalyst
         end
       end
 
+      def tutorial_onboardings
+        @tutorial_onboardings ||= available_onboardings.empty? ? [] : Catalyst::Onboarding.permitted
+      end
+
       private
 
       def custom_navigation_entry(item, group: true)
@@ -65,10 +69,13 @@ module Catalyst
                 "data-bs-offset": "0,14",
                 "data-bs-title": translated_name
               }
-              content_tag(:a, href: path) do
-                content_tag(:div, menu_item_attrs) do
-                  content_tag(:span, menu_icon_attrs) { tag.i(class: icon_class) } +
-                    content_tag(:span, translated_name, class: "menu-name", title: translated_name) + content_tag(:span, "".html_safe, class: "list-arrow")
+              with_onboarding(path) do |badge|
+                content_tag(:a, href: path) do
+                  content_tag(:div, menu_item_attrs) do
+                    content_tag(:span, menu_icon_attrs) { tag.i(class: icon_class) } +
+                      content_tag(:span, translated_name, class: "menu-name", title: translated_name) +
+                      badge + content_tag(:span, "".html_safe, class: "list-arrow")
+                  end
                 end
               end
             elsif navigation_type == "quick_links"
@@ -116,14 +123,18 @@ module Catalyst
               "data-bs-title": translated_name
             }
 
-            content_tag(:a, path) do
-              content_tag(:div, menu_item_attrs) do
-                content_tag(:span, menu_icon_attrs) { tag.i(class: icon_class) } +
-                  content_tag(:span, translated_name, class: "menu-name", title: translated_name) + content_tag(:span, class: "list-arrow") do
-                    main_item[:children].present? ? tag.i(class: "sidebar-dropdown-svg fa fa-chevron-down") : "".html_safe
-                  end
-              end +
-                generate_sub_menu(main_item)
+            item_url = get_route(main_item[:path], main_item[:query]) if main_item[:children].blank?
+            with_onboarding(item_url) do |badge|
+              content_tag(:a, path) do
+                content_tag(:div, menu_item_attrs) do
+                  content_tag(:span, menu_icon_attrs) { tag.i(class: icon_class) } +
+                    content_tag(:span, translated_name, class: "menu-name", title: translated_name) +
+                    badge + content_tag(:span, class: "list-arrow") do
+                      main_item[:children].present? ? tag.i(class: "sidebar-dropdown-svg fa fa-chevron-down") : "".html_safe
+                    end
+                end +
+                  generate_sub_menu(main_item)
+              end
             end
           elsif navigation_type == "quick_links"
             (main_item[:children].presence || [main_item]).filter_map do |item|
@@ -205,10 +216,13 @@ module Catalyst
         current_path_class = is_active ? "selected-item" : ""
         display_name = translate_name(sub_item[:display_name] || @policy_model&.formatted_name&.pluralize)
 
-        content_tag(:a, href: get_route(sub_item[:path], sub_item[:query])) do
-          content_tag(:div, class: "menu-item submenu-item #{current_path_class}") do
-            content_tag(:span, class: "menu-icon") { tag.i(class: extract_icon_class(sub_item[:icon_name])) } +
-              content_tag(:span, display_name, class: "menu-name", title: display_name)
+        item_url = get_route(sub_item[:path], sub_item[:query])
+        with_onboarding(item_url) do |badge|
+          content_tag(:a, href: item_url) do
+            content_tag(:div, class: "menu-item submenu-item #{current_path_class}") do
+              content_tag(:span, class: "menu-icon") { tag.i(class: extract_icon_class(sub_item[:icon_name])) } +
+                content_tag(:span, display_name, class: "menu-name", title: display_name) + badge
+            end
           end
         end
       end
@@ -295,6 +309,49 @@ module Catalyst
           Rails.logger.warn("Navigation helper error for #{item[:path]}: #{e.message}")
           false
         end
+      end
+
+      # Yields the "New" badge for the link's label, and wraps the link in its announcement popover,
+      # while the onboarding for the link's page is still news to this user.
+      def with_onboarding(item_url)
+        definition = onboarding_to_announce(item_url)
+        return yield("".html_safe) unless definition
+
+        announced = onboarding_progresses[definition.key]&.announced_at.present? || false
+        render(Catalyst::UI::OnboardingEntry::Component.new(definition:, announced:)) do
+          yield onboarding_badge
+        end
+      end
+
+      def onboarding_to_announce(item_url)
+        return if item_url.blank?
+
+        page = item_url.split("?").first
+        definition = available_onboardings.each_value.find { |onboarding| onboarding.resolved_path == page }
+        definition if definition&.announce_to?(onboarding_progresses[definition.key])
+      end
+
+      def onboarding_tour
+        definition = available_onboardings[params[:ct_tour].to_s] if params[:ct_tour].present?
+        return unless definition
+
+        tag.div(class: "ct-onboarding-tour", hidden: true,
+          data: {controller: "onboarding-tour", onboarding_tour_key_value: definition.key, onboarding_tour_steps_value: definition.steps.to_json})
+      end
+
+      def onboarding_badge
+        tag.div(class: "ct-onboarding-badge",
+          data: {action: "click->onboarding-announcement#toggle", onboarding_announcement_target: "badge"}) do
+          render(Catalyst::UI::Badge::Component.new(label: "New", color: :purple))
+        end
+      end
+
+      def available_onboardings
+        @available_onboardings ||= (defined?(current_user) && current_user) ? Catalyst::Onboarding.all : {}
+      end
+
+      def onboarding_progresses
+        @onboarding_progresses ||= Catalyst::OnboardingProgress.where(owner: current_user, key: available_onboardings.keys).index_by(&:key)
       end
 
       def translate_name(name)
