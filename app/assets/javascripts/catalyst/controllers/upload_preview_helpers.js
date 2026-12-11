@@ -12,9 +12,8 @@ export const truncateUploadFileName = (fileName) => {
   const extension = fileName.split(".").pop();
   const nameWithoutExtension = fileName.substring(0, dotIndex);
 
-  return nameWithoutExtension.length > maxLength
-    ? `${nameWithoutExtension.substring(0, maxLength)}...${nameWithoutExtension.slice(-2)}.${extension}`
-    : fileName;
+  const truncatedName = `${nameWithoutExtension.substring(0, maxLength)}...${nameWithoutExtension.slice(-2)}.${extension}`;
+  return truncatedName.length < fileName.length ? truncatedName : fileName;
 };
 
 const PREVIEWABLE_EXTENSIONS = new Set([
