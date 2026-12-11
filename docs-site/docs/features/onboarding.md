@@ -43,6 +43,8 @@ Copy an existing folder to start, such as `onboardings/sorting/` in the gem. The
 
 `/tutorials` under the engine mount lists the tours the user can take, grouped by `category`, with **Start tour**, or **Take it again** once finished. Tours on pages the user's role can't open are left out, and the sidebar link appears only when there's at least one tour.
 
+**Catalyst AI** knows the same tours. Ask it how to do something, such as "how do I save a view?", and it answers with a link that starts the matching tour.
+
 ## Progress
 
 Each user gets one `Catalyst::OnboardingProgress` row per tour, with `announced_at` (the popover opened or the tour started), `dismissed_at` (**Dismiss**) and `completed_at` (the last step). Each keeps its first time. Install the table with `rails catalyst:install_migrations && rails db:migrate`.

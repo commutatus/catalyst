@@ -10,15 +10,19 @@ export default class extends Controller {
   static values = { key: String, steps: Array };
 
   async connect() {
+    // A Turbo preview renders before the real page; it gets replaced, so only its render starts the tour.
+    if (document.documentElement.hasAttribute("data-turbo-preview")) return;
+
     // Turbo can restore this page from its cache after the tour, without the param.
     const url = new URL(window.location.href);
     if (url.searchParams.get("ct_tour") !== this.keyValue) return;
-    url.searchParams.delete("ct_tour");
-    window.history.replaceState(window.history.state, "", url);
 
-    recordOnboardingEvent(this.keyValue, "announce");
     const { driver } = await import("driver.js");
     if (!this.element.isConnected) return;
+
+    url.searchParams.delete("ct_tour");
+    window.history.replaceState(window.history.state, "", url);
+    recordOnboardingEvent(this.keyValue, "announce");
 
     this.driver = driver({
       showProgress: true,

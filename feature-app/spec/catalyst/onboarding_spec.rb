@@ -23,6 +23,13 @@ RSpec.describe Catalyst::Onboarding do
       expect(definition("path" => "/reports?tab=all").tour_path).to eq("/reports?tab=all&ct_tour=spec")
     end
 
+    it "hides a tour whose page no route can serve" do
+      tour = definition("path" => "ct_index_demo_form_path")
+      allow(tour).to receive(:resolved_path).and_return("/catalyst/no-such-page")
+
+      expect(tour.permitted?).to be(false)
+    end
+
     it "announces app tours until finished, and never engine tours" do
       expect(definition.announce_to?(nil)).to be(true)
       expect(definition.announce_to?(Catalyst::OnboardingProgress.new(completed_at: Time.current))).to be(false)

@@ -12,6 +12,8 @@ module Catalyst
 
       def find(key) = all[key.to_s]
 
+      def permitted = all.values.select(&:permitted?)
+
       def definitions = engine_definitions.merge(app_definitions)
 
       def engine_definitions = @engine_definitions ||= load_folder(ENGINE_ROOT, :engine)

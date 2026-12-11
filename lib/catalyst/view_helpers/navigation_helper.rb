@@ -32,9 +32,7 @@ module Catalyst
       end
 
       def tutorial_onboardings
-        @tutorial_onboardings ||= available_onboardings.values.select do |definition|
-          !definition.path.start_with?("ct_") || validate_ct_path_policy(definition.path)
-        end
+        @tutorial_onboardings ||= available_onboardings.empty? ? [] : Catalyst::Onboarding.permitted
       end
 
       private

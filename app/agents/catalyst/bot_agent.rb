@@ -18,6 +18,12 @@ class Catalyst::BotAgent < RubyLLM::Agent
     Call list_models to see the models, then tool_search with the model and task to load the tools you need.
   TEXT
 
+  TUTORIALS_GUIDANCE = <<~TEXT.squish
+    When the user asks how to do or find something in the admin panel, call list_tutorials.
+    If a tour covers it, answer in a sentence or two and end with a markdown link to the tour's url,
+    such as [Start the Saved Views tour](url), so the user can follow it on the page.
+  TEXT
+
   model provider: :openrouter do
     Catalyst::PlatformSettings.fetch("ct-bot-model", "openai/gpt-5.6-sol")
   end
@@ -34,6 +40,7 @@ class Catalyst::BotAgent < RubyLLM::Agent
         #{TOOL_SEARCH_GUIDANCE}
         If the request is ambiguous, ask the user with the ask_user_question tool instead of guessing.
         #{WRITE_TOOLS_GUIDANCE}
+        #{TUTORIALS_GUIDANCE}
 
         Use Current Date and Time as: #{Time.current.strftime("%Y-%m-%d %H:%M:%S")}
       TEXT
@@ -44,13 +51,14 @@ class Catalyst::BotAgent < RubyLLM::Agent
         #{TOOL_SEARCH_GUIDANCE}
         If the request is ambiguous, ask the user with the ask_user_question tool instead of guessing.
         #{WRITE_TOOLS_GUIDANCE}
+        #{TUTORIALS_GUIDANCE}
 
         Use Current Date and Time as: #{Time.current.strftime("%Y-%m-%d %H:%M:%S")}
       TEXT
     end
   end
 
-  tools AskUserQuestionTool
+  tools AskUserQuestionTool, ListTutorialsTool
   mcp Catalyst::BotMcp
 
   around_join { |_queued, join| join.call(status: :success, read: true) }

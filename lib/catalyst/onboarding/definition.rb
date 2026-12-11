@@ -41,6 +41,18 @@ module Catalyst
 
       def available? = resolved_path.present?
 
+      def permitted?
+        return true unless path.start_with?("ct_")
+
+        route = Rails.application.routes.recognize_path(resolved_path)
+        model = Catalyst::Model.find_by_singular_route_key(route[:controller].split("/").last)
+        return true unless model # not a model page: nothing is policy-gated there
+
+        Catalyst::Authorization.allowed?(model.name, model.ar_model, route[:action].to_sym)
+      rescue ActionController::RoutingError # a page the app can't serve: hide the tour, don't break the sidebar
+        false
+      end
+
       def tour_path = "#{resolved_path}#{resolved_path.include?("?") ? "&" : "?"}ct_tour=#{ERB::Util.url_encode(key)}"
 
       private
