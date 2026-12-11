@@ -693,5 +693,12 @@
     "has_breaking_changes": true,
     "has_migrations": true,
     "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-12"
+  },
+  {
+    "version": "10.2.0",
+    "date": "2026-12-11",
+    "has_breaking_changes": true,
+    "has_migrations": false,
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-12"
   }
 ]

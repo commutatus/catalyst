@@ -174,7 +174,7 @@ Things to know:
 - **Build the expected order with a query**, such as `Invoice.order(total: :desc).to_a`, when rows can tie.
 - **Date filters take dates.** The page sends whole dates, so a `Time` raises. For a datetime column the end date means midnight at the start of that day, exactly as in the browser.
 - An undeclared filter, sort column or column name raises an `ArgumentError` listing the declared ones.
-- Table view only: card and kanban views are not read.
+- **Card and kanban views are read too.** Pass `view_type: :card` or `:kanban` to assert what those views list. On the kanban view, `.in_order` follows the column grouping, and `list_count` and `.hidden` need the table or card view.
 
 `"catalyst filters"` runs every filter an index declares once, with a sample value, and fails on an error. It catches a `filter_with` scope that raises:
 
@@ -355,12 +355,12 @@ The helpers read these attributes, and your own specs or scripts can use them to
 
 | Attribute            | Where                                                                                                              | Value                                                                                                  |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `data-ct-entity-id`  | Each row of an index or association table                                                                          | The record's id                                                                                        |
-| `data-ct-field-name` | Each table header and cell, each show page field, and the wrapper of each form field (nested form fields included) | The name declared in the `catalyst` block                                                              |
+| `data-ct-record-id`  | Each row of an index or association table, and each card of a card or kanban index                                  | The record's id                                                                                        |
+| `data-ct-field-name` | Each table header and cell, each card field, each show page field, and the wrapper of each form field (nested form fields included) | The name declared in the `catalyst` block                                                              |
 | `data-ct-field-type` | The same elements                                                                                                  | The `field_type` of a column or show field (`string` when not given); the `input_type` of a form field |
 
 ```ruby
-expect(page).to have_css("tr[data-ct-entity-id='#{invoice.id}'] td[data-ct-field-name='status']", text: "Paid")
+expect(page).to have_css("tr[data-ct-record-id='#{invoice.id}'] td[data-ct-field-name='status']", text: "Paid")
 expect(page).to have_css(".card-info[data-ct-field-name='status']", text: "Paid")
 expect(page).to have_css("form [data-ct-field-name='discount'][data-ct-field-type='decimal']")
 ```
