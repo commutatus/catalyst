@@ -50,22 +50,17 @@ RSpec.describe "Blog Management", type: :system do
 
       page.execute_script(<<~JS)
         window.drawerSubmitState = null;
-        const originalFetch = window.fetch;
-        window.fetch = async function (url, options = {}) {
-          const response = await originalFetch.apply(this, arguments);
-          if (String(url).endsWith("/catalyst/blog_categories") && String(options.method).toLowerCase() === "post") {
-            const drawer = document.querySelector("dialog.drawer");
-            const submit = drawer.querySelector('[data-behaviour="form_submit"]');
-            const spinner = drawer.querySelector('[data-behaviour="form_submit_spinner"]');
-            window.drawerSubmitState = {
-              submitDisabled: submit.disabled,
-              submitHidden: submit.classList.contains("visually-hidden"),
-              spinnerVisible: !spinner.classList.contains("visually-hidden"),
-              spinnerText: spinner.textContent.trim()
-            };
-          }
-          return response;
-        };
+        document.addEventListener("turbo:before-fetch-response", () => {
+          const drawer = document.querySelector("dialog.drawer");
+          const submit = drawer.querySelector('[data-behaviour="form_submit"]');
+          const spinner = drawer.querySelector('[data-behaviour="form_submit_spinner"]');
+          window.drawerSubmitState = {
+            submitDisabled: submit.disabled,
+            submitHidden: submit.classList.contains("visually-hidden"),
+            spinnerVisible: !spinner.classList.contains("visually-hidden"),
+            spinnerText: spinner.textContent.trim()
+          };
+        }, { once: true });
       JS
 
       within "dialog.drawer" do
@@ -109,6 +104,21 @@ RSpec.describe "Blog Management", type: :system do
       expect(page).to have_no_selector("dialog.drawer[open]")
       expect(page.current_url).to eq(form_page_url)
       eventually { expect(BlogCategory.exists?(name: "Second Drawer Category")).to be(true) }
+    end
+
+    it "selects the created category in the field the drawer was opened from" do
+      visit "/catalyst/blog_posts/new"
+
+      find(".drawer-btn", text: "New Blog Category").click
+      within "dialog.drawer" do
+        fill_in "blog_category_name", with: "Drawer Selected Category"
+        click_button "Submit"
+      end
+
+      expect(page).to have_no_selector("dialog.drawer")
+      expect(page).to have_css(".toast-body", text: "Blog Category was created.")
+      category = BlogCategory.find_by!(name: "Drawer Selected Category")
+      expect(find("input[name='blog_post[blog_category_id]']", visible: :all).value).to eq(category.id.to_s)
     end
   end
 

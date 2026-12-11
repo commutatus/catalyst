@@ -1,5 +1,9 @@
 .form-submit-button-container
   = form_obj.hidden_field :commit_action, value: 'submit', id: 'commit_action_field', name: 'commit_action'
+  - if is_drawer_form
+    / Marks the submission as coming from a drawer, so the save responds with Turbo Streams, and names the field the new record is added to.
+    = hidden_field_tag 'ct_drawer[from_field_id]', params[:from_field_id] || params.dig(:ct_drawer, :from_field_id), id: nil
+    = hidden_field_tag 'ct_drawer[field_name]', params[:field_name] || params.dig(:ct_drawer, :field_name), id: nil
 
   - if progressive
     = form_obj.hidden_field :step, value: current_step_index, name: 'step'

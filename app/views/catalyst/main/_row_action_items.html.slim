@@ -7,10 +7,11 @@
 - if show_edit
   - if is_kanban_view
     - drawer_fetch_url = "#{Catalyst::Engine.mount_path}/#{ct_model.route_key}/fetch_drawer?ar_object_id=#{ar_object.id}&action_name=edit"
-    .popup-option.fg-primary data-behaviour="offcanvas" data-drawer-fetch-url="#{drawer_fetch_url}"
-      span
-        i.fa.fa-edit
-      | Edit
+    = link_to drawer_fetch_url, data: { turbo_stream: true } do
+      .popup-option.fg-primary
+        span
+          i.fa.fa-edit
+        | Edit
   - else
     - edit_options = referrer.present? ? { referrer: referrer } : {}
     - edit_options[:ct_bc] = ct_bc if ct_bc.present?
