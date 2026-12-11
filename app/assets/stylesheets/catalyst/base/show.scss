@@ -76,16 +76,32 @@
         overflow-y: visible;
       }
 
-      .menu-back > .menu-item {
-        color: $ink-lightest-clr;
-        font-weight: 600;
+      // The invisible upstream Back row overlays the group header, so the
+      // whole title row acts as the back button — a reversed submenu trigger
+      .submenu > .menu > .menu-back {
+        position: absolute;
+        inset-inline: 0;
+        top: 0;
+
+        > .menu-item {
+          padding-block: var(--menu-header-padding-y);
+          font-size: var(--menu-font-size);
+          color: transparent;
+        }
+      }
+
+      .submenu > .menu > .menu-header {
+        position: relative;
+        z-index: 1;
+        font-weight: var(--font-weight-semibold);
+        pointer-events: none;
 
         &::before {
           content: "";
           display: inline-block;
-          width: 0.4em;
-          height: 0.4em;
-          margin-inline-end: 0.5em;
+          width: 0.35em;
+          height: 0.35em;
+          margin-inline-end: 0.45em;
           border-inline-start: 2px solid currentcolor;
           border-block-end: 2px solid currentcolor;
           transform: rotate(45deg);
