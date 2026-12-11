@@ -95,14 +95,26 @@
         z-index: 1;
         display: flex;
         align-items: center;
-        gap: 0.375rem;
-        font-weight: var(--font-weight-semibold);
+        gap: var(--menu-item-gap);
+        font-weight: var(--font-weight-normal);
+        color: var(--menu-item-color);
         pointer-events: none;
+
+        &::before {
+          content: "";
+          display: inline-block;
+          flex-shrink: 0;
+          width: 0.375em;
+          height: 0.375em;
+          border-color: currentcolor;
+          border-style: solid;
+          border-width: 0 0 0.125em 0.125em;
+          transform: rotate(45deg);
+        }
 
         > .menu-header-back-icons {
           display: inline-flex;
           align-items: center;
-          gap: 0.25rem;
         }
       }
     }
