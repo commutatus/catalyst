@@ -277,6 +277,70 @@ Tool names are derived from `Model.name.underscore` (e.g. `User` → `user_list`
 `ApiToken` → `api_token_get`). Names longer than 64 characters are truncated
 while preserving the action suffix.
 
+## Prompts (skills)
+
+The server supports MCP prompts: reusable, step-by-step workflows that clients
+show as slash commands (in Claude, `/expense_report`). A prompt only returns
+instructions for the conversation; the tools it walks the assistant through still
+run with the user's permissions.
+
+Prompts come from the host application. Drop a prompt class into
+`app/mcp/prompts/` and the server picks it up automatically — no registration
+needed:
+
+```ruby title="app/mcp/prompts/expense_report_prompt.rb"
+module Mcp
+  module Prompts
+    class ExpenseReportPrompt < Catalyst::Mcp::Prompts::Base
+      prompt_name "expense_report"
+      title "Expense report"
+      description "Build a report of expense totals, optionally broken down by a field."
+      arguments [
+        argument("metric", "What to measure, e.g. \"total reimbursed amount\".", required: true),
+        argument("period", "Optional time range, e.g. \"last 30 days\"."),
+        argument("group_by", "Optional field to break the numbers down by, e.g. status.")
+      ]
+
+      class << self
+        # The default visible_for? requires a list or aggregate tool; override it to
+        # gate on the exact tools this prompt needs.
+        def visible_for?(tools)
+          tools.any? { |tool| tool.try(:action_suffix).to_s == "aggregate" }
+        end
+
+        def instructions(args)
+          <<~TEXT
+            Build a report on: #{args["metric"]}
+            #{scope_line(args)}
+            1. Read the model's aggregate tool schema for the functions and group_by fields it accepts.
+            2. Call the aggregate tool for the headline number, then again with group_by for the breakdown.
+          TEXT
+        end
+      end
+    end
+  end
+end
+```
+
+- Subclass `Catalyst::Mcp::Prompts::Base` to get `template`, the `argument` and
+  `scope_line` helpers, and the default gating.
+- `scope_line(args)` renders "Work with the `<model>` model…" when the `model`
+  argument is given, and "Call `list_models` first to pick the right model." otherwise.
+- Override `visible_for?(tools)` to control who sees the prompt. The default
+  returns true when the user can see a list or aggregate tool; a prompt that
+  doesn't define `visible_for?` is shown to everyone.
+- A prompt is listed only when the user can see the tools it needs, matching how
+  tools are filtered by permissions.
+- Prompts defined outside `app/mcp/prompts/` can be registered explicitly:
+
+```ruby title="config/initializers/catalyst.rb"
+Catalyst.configure do |config|
+  config.mcp_prompts << MyPrompt
+end
+```
+
+Prompt classes must subclass `MCP::Prompt` (as `Catalyst::Mcp::Prompts::Base` does).
+
 ## Recipes
 
 ### Client config

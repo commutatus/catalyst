@@ -12,5 +12,6 @@ public/catalyst-packs/
 .rubocop-*
 **/.DS_Store
 .idea
+.claude/launch.json
 .env
 feature-app/.env

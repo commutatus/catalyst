@@ -126,6 +126,17 @@ module Catalyst
       loader.inflector = Catalyst::ComponentsInflector.new(loader.inflector) unless loader.inflector.is_a?(Catalyst::ComponentsInflector)
     end
 
+    # Host apps put MCP prompts in app/mcp/prompts/ as Mcp::Prompts::*, but Rails makes every
+    # app/* folder a top-level autoload root. Rooting app/mcp at ::Mcp keeps that namespace;
+    # Rails skips its own root for a folder the autoloader already has.
+    initializer "catalyst.mcp_host_namespace" do |app|
+      mcp_dir = app.root.join("app/mcp").to_s
+      next unless File.directory?(mcp_dir)
+
+      Object.const_set(:Mcp, Module.new) unless Object.const_defined?(:Mcp, false)
+      Rails.autoloaders.main.push_dir(mcp_dir, namespace: ::Mcp)
+    end
+
     initializer "catalyst.dry_validation_macros" do
       require "dry/validation"
 

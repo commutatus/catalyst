@@ -12,12 +12,14 @@ module Catalyst
         def build(user: ::Current.user)
           project = Rails.application.config.x.project_settings
           env_prefix = Rails.env.production? ? "" : "#{Rails.env.downcase}_"
+          tools = tools_for(user)
           new(
             name: "#{env_prefix}#{project.slug}",
             title: "#{env_prefix}#{project.name}",
             version: ::Catalyst::VERSION,
             instructions: server_instructions(project),
-            tools: tools_for(user),
+            tools:,
+            prompts: prompts_for(tools),
             description: server_description,
             configuration: ::MCP::Configuration.new(around_request: Instrumentation.method(:around_request))
           )
@@ -41,6 +43,14 @@ module Catalyst
           tools.select { |tool| tool.visible_to?(granted) }
         end
 
+        def prompts_for(tools)
+          all_prompts.select { |prompt| !prompt.respond_to?(:visible_for?) || prompt.visible_for?(tools) }
+        end
+
+        def all_prompts
+          (Catalyst.config.mcp_prompts + host_app_prompts).uniq
+        end
+
         def build_tools!
           tools = Registry.mcp_models.flat_map { |model| Tools::Base.build_for(model) } +
             GLOBAL_TOOLS.each { |tool| tool.configure(tool) }
@@ -49,6 +59,19 @@ module Catalyst
         end
 
         private
+
+        # Resolving the constant from the path triggers the host's Zeitwerk autoload and stays reload-safe.
+        def host_app_prompts
+          root = Rails.root.join("app/mcp/prompts")
+          return [] unless root.directory?
+
+          Dir.glob(root.join("**/*.rb")).filter_map do |file|
+            constant = "Mcp::Prompts::#{file.delete_prefix(root.to_s).delete_suffix(".rb").delete_prefix("/").camelize}"
+            constant.constantize
+          rescue NameError
+            nil
+          end.select { |prompt| prompt.is_a?(Class) && prompt < ::MCP::Prompt }
+        end
 
         def ensure_unique_tool_names!(tools)
           duplicates = tools.group_by(&:tool_name).select { |_name, group| group.size > 1 }
