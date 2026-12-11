@@ -9,10 +9,8 @@ import {
 const SELECT_ALL_VALUE = "ct_select_all";
 const COMBOBOX_TOGGLE = '[data-bs-toggle="combobox"]';
 
-// A combobox has no real <select>, so Catalyst keeps hidden inputs with the
-// selected values. Bootstrap fires `input` and then `change` on the toggle when
-// the selection changes, so copy the values over on `input`, before any
-// `change` listener reads the form.
+// Sync the hidden inputs on Bootstrap's `input`, so `change` listeners that
+// fire next read the new selection.
 window.addEventListener(
   "input",
   (event) => {
@@ -21,8 +19,8 @@ window.addEventListener(
   true,
 );
 
-// "(Select All)" and the blank option act on the whole selection, so they are
-// never picked themselves: cancel Bootstrap's pick and set the values instead.
+// "(Select All)" and the blank option set the whole selection, so cancel
+// Bootstrap's pick of the item itself.
 function selectSpecialItem(event) {
   const value = event.item?.dataset.bsValue;
   if (value !== SELECT_ALL_VALUE && value !== "") return;
@@ -50,8 +48,7 @@ document.addEventListener("change.bs.combobox", (event) => {
   if (event.target.closest("form")) window.hasUnsavedChanges = true;
 });
 
-// For selection changes Catalyst makes itself; Bootstrap only fires `change`
-// for picks made through the menu.
+// Bootstrap only fires `change` for menu picks.
 function notifyChange(toggle) {
   if (toggle.closest("form")) window.hasUnsavedChanges = true;
   toggle.dispatchEvent(new Event("change", { bubbles: true }));
@@ -85,8 +82,7 @@ window.addEventListener(
       notifyChange(toggle);
       return;
     }
-    // Bootstrap ignores a click on the already-selected option of a single
-    // select and leaves the menu open; close it like a native select.
+    // Bootstrap leaves a single select open when its current option is picked.
     const current = event.target.closest(".ct-combobox .menu-item.selected");
     if (current) {
       const toggle = current.closest(".menu").previousElementSibling;
