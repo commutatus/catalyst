@@ -58,42 +58,78 @@ module Catalyst
 
           records = Catalyst::Authorization.policy_scope(model.name, :index) if records.nil?
           records = Catalyst::Models::Filter.filtered_data(filter_params, records, filter_definitions)
-          final_data_without_sort = records
           final_data = Catalyst::Models::Sort.apply_sorts(ct_model:, records:, sort_params:, ar_object: context_object)
 
           filtered_result.data = {}
           filtered_result.paging = {}
           filtered_result.paging["next_page"] = true
+          filtered_result.column_names = kanban_column_names
 
-          group_column = params[:kanban_column_name] || current_action.kanban_attr[:column_name]
-          group_record_count = final_data_without_sort.group(group_column).count
+          per_page = (params[:per_page] || 20).to_i.clamp(1, 500)
+          page = [(params[:page] || 1).to_i, 1].max
+          requested_column = requested_kanban_column
 
-          per_page = params[:per_page] || 20
-          page = params[:page] || 1
-          max_page = (group_record_count.reject { |k, _v| k.nil? }.values.max.to_i / per_page.to_f).ceil
-          filtered_result.paging["next_page"] = (page.to_i < max_page)
-          filtered_result.column_count = group_record_count.reject { |key, _value| key.blank? }
-
-          column_names = model.ar_model.send(params[:kanban_column_name]&.pluralize || current_action.kanban_attr[:column_name].pluralize).keys
-          if current_action.kanban_attr[:only].present?
-            column_names &= current_action.kanban_attr[:only]
-          elsif current_action.kanban_attr[:exclude].present?
-            column_names -= current_action.kanban_attr[:exclude]
+          # The initial HTML request only renders column shells and counts; cards
+          # are loaded per column by turbo-stream requests.
+          if requested_column && is_turbo_stream
+            load_kanban_column(filtered_result, final_data, requested_column, page: page.to_i, per_page: per_page.to_i)
+          else
+            load_kanban_board(filtered_result, records, page: page.to_i, per_page: per_page.to_i)
           end
-          column_names.each do |column|
-            total_count = group_record_count[column]
-            filtered_result.data[column] = ""
-            next if page.to_i > (total_count.to_i / per_page.to_f).ceil
 
-            _, records = pagy(final_data.send(column), items: per_page.to_i)
-            filtered_result.data[column] = if is_turbo_stream
-              records
-            else
-              controller.send(:render_to_string, partial: "catalyst/main/kanban_card",
-                locals: {ar_collection: records, column_name: column})
-            end
-          end
           filtered_result
+        end
+
+        def requested_kanban_column
+          column = params[:kanban_column].presence
+          column if kanban_column_names.include?(column)
+        end
+
+        def load_kanban_board(filtered_result, records, page:, per_page:)
+          group_record_count = records.group(kanban_group_column).count
+          filtered_result.column_count = group_record_count.reject { |key, _value| key.blank? }
+          filtered_result.paging["next_page"] = next_page_available?(group_record_count, page:, per_page:)
+          kanban_column_names.each { |column| filtered_result.data[column] = "" }
+        end
+
+        def load_kanban_column(filtered_result, final_data, column, page:, per_page:)
+          filtered_result.data[column] = ""
+
+          column_scope = final_data.send(column)
+          max_page = (column_scope.count / per_page.to_f).ceil
+          if page > max_page
+            filtered_result.paging["next_page"] = false
+            return
+          end
+
+          _, column_records = pagy(column_scope, items: per_page)
+          filtered_result.data[column] = column_records
+          filtered_result.paging["next_page"] = page < max_page
+        end
+
+        def next_page_available?(group_record_count, page:, per_page:)
+          max_count = group_record_count.reject { |key, _value| key.nil? }.values.max.to_i
+          page < (max_count / per_page.to_f).ceil
+        end
+
+        # Enum keys for the kanban grouping column, read from defined_enums so a
+        # user-supplied kanban_column_name can never reach send().
+        def kanban_column_names
+          enum_name = params[:kanban_column_name].presence || current_action.kanban_attr[:column_name]
+          keys = model.ar_model.defined_enums[enum_name.to_s]&.keys || []
+          if current_action.kanban_attr[:only].present?
+            keys &= current_action.kanban_attr[:only]
+          elsif current_action.kanban_attr[:exclude].present?
+            keys -= current_action.kanban_attr[:exclude]
+          end
+          keys
+        end
+
+        # Only enum columns may reach group() — the board can only render enum values anyway.
+        def kanban_group_column
+          group_column = params[:kanban_column_name].presence || current_action.kanban_attr[:column_name]
+          group_column = current_action.kanban_attr[:column_name] unless model.ar_model.defined_enums.key?(group_column.to_s)
+          group_column
         end
 
         def filter_definitions

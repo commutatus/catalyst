@@ -6,6 +6,11 @@ export default class extends Controller {
   connect() {
     this.lastScrollTop = 0;
     this.bindScrollEvent();
+    this.cardsTargets.forEach((element) => {
+      if (element.dataset.page === "0") {
+        this.loadMoreRecords(element);
+      }
+    });
   }
 
   bindScrollEvent() {
@@ -42,6 +47,8 @@ export default class extends Controller {
   }
 
   loadMoreRecords(element) {
+    if (element.dataset.loading === "true") return;
+
     const queryString = window.location.search;
     const currentPage = element.dataset.page || "1";
     const nextPage = parseInt(currentPage, 10) + 1;
@@ -56,6 +63,7 @@ export default class extends Controller {
     params.set("page", nextPage);
     params.set("kanban_column", element.dataset.columnName);
     params.delete("view_type");
+    element.dataset.loading = "true";
     fetch(`${modelUrl}&${params.toString()}`, {
       method: "GET",
       headers: {
@@ -69,6 +77,9 @@ export default class extends Controller {
       })
       .catch((error) => {
         console.error("Error loading more kanban records:", error);
+      })
+      .finally(() => {
+        element.dataset.loading = "false";
       });
   }
 
