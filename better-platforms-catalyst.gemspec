@@ -47,6 +47,7 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
   spec.add_dependency "ar_lazy_preload", ">= 2.1"
   spec.add_dependency "blueprinter"
+  spec.add_dependency "caxlsx", ">= 4.0"
   spec.add_dependency "caxlsx_rails"
   spec.add_dependency "commonmarker", ">= 2.10"
   spec.add_dependency "csv", ">= 3.3.0"
@@ -61,7 +62,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "lexxy", "~> 1.0"
   spec.add_dependency "lint_roller", "~> 1.1"
   spec.add_dependency "local_time", "~> 3.0.2"
-  spec.add_dependency "mcp", ">= 0.23.0"
+  spec.add_dependency "mcp", ">= 1.2.0"
   spec.add_dependency "money-rails", ">= 3.0.0"
   spec.add_dependency "ostruct", ">= 0.6.0"
   spec.add_dependency "pagy", "~> 4.11.0"

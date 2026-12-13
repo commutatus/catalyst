@@ -4,6 +4,7 @@ PATH
     better-platforms-catalyst (10.3.0)
       ar_lazy_preload (>= 2.1)
       blueprinter
+      caxlsx (>= 4.0)
       caxlsx_rails
       commonmarker (>= 2.10)
       csv (>= 3.3.0)
@@ -18,7 +19,7 @@ PATH
       lexxy (~> 1.0)
       lint_roller (~> 1.1)
       local_time (~> 3.0.2)
-      mcp (>= 0.23.0)
+      mcp (>= 1.2.0)
       money-rails (>= 3.0.0)
       ostruct (>= 0.6.0)
       pagy (~> 4.11.0)
@@ -264,7 +265,7 @@ GEM
       net-pop
       net-smtp
     marcel (1.2.1)
-    mcp (0.23.0)
+    mcp (1.13.1)
       json_schemer (>= 2.4)
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
@@ -318,7 +319,7 @@ GEM
       activesupport (>= 3.0.0)
     raabro (1.4.0)
     racc (1.8.1)
-    rack (3.2.8)
+    rack (3.2.9)
     rack-session (2.1.2)
       base64 (>= 0.1.0)
       rack (>= 3.0.0)
@@ -473,10 +474,10 @@ GEM
       descendants_tracker (~> 0.0, >= 0.0.3)
     warden (1.2.9)
       rack (>= 2.0.9)
-    websocket-driver (0.8.2)
+    websocket-driver (0.9.2)
       base64
-      websocket-extensions (>= 0.1.0)
-    websocket-extensions (0.1.5)
+      websocket-extensions (>= 0.2.0)
+    websocket-extensions (0.3.0)
     zeitwerk (2.8.3)
 
 PLATFORMS
