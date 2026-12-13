@@ -30,7 +30,7 @@
     "@docusaurus/module-type-aliases": "^3.10.2",
     "@docusaurus/tsconfig": "^3.10.2",
     "@docusaurus/types": "^3.10.2",
-    "docusaurus-plugin-llms": "^0.6.1",
+    "docusaurus-plugin-llms": "^0.7.0",
     "typescript": "~5.6.2"
   },
   "browserslist": {
@@ -47,5 +47,12 @@
   },
   "engines": {
     "node": ">=20.0"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "serialize-javascript": "^7.1.5",
+    "tinypool": "^2.2.0",
+    "uuid": "^11.1.1",
+    "websocket-driver": "^0.8.3"
   }
 }
