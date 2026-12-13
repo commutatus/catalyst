@@ -1,0 +1,48 @@
+# Weekly dependency updates. Minor and patch bumps are grouped into one PR per
+# ecosystem and directory; major bumps and security updates still get their own PRs.
+version: 2
+
+updates:
+  # The gem itself (gemspec + root Gemfile.lock)
+  - package-ecosystem: bundler
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # feature-app. Dependabot doesn't update the appraisal lockfiles in
+  # feature-app/gemfiles/; refresh them with `bundle update --conservative`.
+  - package-ecosystem: bundler
+    directory: /feature-app
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # Lint tooling and the Sass build (root package.json)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /docs-site
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
