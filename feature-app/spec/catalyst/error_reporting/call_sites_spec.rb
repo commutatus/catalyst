@@ -127,6 +127,7 @@ RSpec.describe "Catalyst error reporting" do
     let(:action) { described_class.new(action: nil, ar_model: nil, params:, controller: nil) }
 
     it "reports the failure with the request params" do
+      allow(Catalyst::ExportRequest).to receive(:authorize!)
       allow(Catalyst::FileExport).to receive(:create!).and_raise(StandardError, "export failed")
 
       result = nil

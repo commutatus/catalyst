@@ -1,0 +1,105 @@
+module Catalyst
+  # Resolves and authorises the parameters of an export against the model DSL, so that the client can only pick a
+  # registered Catalyst model, one of its actions, an association declared by a tab and a table source method declared
+  # by a dashboard table. It runs when the export is requested and again in GenerateExportFileJob, because the job
+  # works from the parameters stored on the FileExport record.
+  class ExportRequest
+    # Raised when the parameters don't match anything the DSL declares; the request is rejected with 422.
+    class InvalidRequest < ArgumentError; end
+
+    attr_reader :model, :current_action, :action_name, :child_association, :table_source_method
+
+    def self.authorize!(params)
+      new(params).tap(&:authorize!)
+    end
+
+    def initialize(params)
+      params = params.to_unsafe_h if params.respond_to?(:to_unsafe_h)
+      @params = params.to_h.with_indifferent_access
+    end
+
+    def authorize!
+      resolve_model!
+      resolve_action!
+      if params[:table_source_method].present?
+        authorize_table_export!
+      elsif nested_export?
+        authorize_nested_export!
+      else
+        authorize_action!(model.ar_model, "export")
+      end
+      self
+    end
+
+    def ar_model = model.ar_model
+
+    def nested_export?
+      params[:associated_class_name].present? && params[:parent_id].present?
+    end
+
+    private
+
+    attr_reader :params
+
+    def resolve_model!
+      class_name = params[:class_name].to_s
+      @model = Catalyst::Model.find_by(name: class_name) if class_name.present?
+      raise InvalidRequest, "#{class_name.inspect} is not a Catalyst model" if @model.blank?
+    end
+
+    def resolve_action!
+      @action_name = params[:action_name].presence&.to_s || "index"
+      @current_action = Catalyst::Models::Action.find_by(model, name: action_name)
+      raise InvalidRequest, "#{action_name.inspect} is not an action on #{model.name}" if @current_action.blank?
+    end
+
+    # Dashboard tables: the source method must be the one a table on this dashboard declares.
+    def authorize_table_export!
+      requested = params[:table_source_method].to_s
+      table = dashboard_tables.find { |widget| widget.source_method.to_s == requested } if current_action.action_type.to_s == "dashboard"
+      if table.blank? || !ar_model.respond_to?(requested)
+        raise InvalidRequest, "#{requested.inspect} is not a table on #{model.name}##{action_name}"
+      end
+
+      authorize_action!(ar_model, current_action.name)
+      authorize_action!(ar_model, "export")
+      @table_source_method = table.source_method.to_s
+    end
+
+    # Tab exports: the association must be the one the tab declares, and a real association of the parent model.
+    def authorize_nested_export!
+      declared = current_action.child_records.to_s if current_action.action_type.to_s == "tab"
+      reflection = ar_model.reflect_on_association(declared) if declared.present?
+      if reflection.blank? || params[:child_records].to_s != declared ||
+          params[:associated_class_name].to_s != reflection.klass.name
+        raise InvalidRequest, "#{params[:child_records].to_s.inspect} is not a tab association on #{model.name}##{action_name}"
+      end
+
+      authorize_action!(ar_model, "export_#{current_action.name}")
+      @child_association = reflection.name
+    end
+
+    def authorize_action!(record, action)
+      Catalyst::Authorization.authorize!(model.name, record, action, missing: :deny)
+    rescue NoMethodError
+      # The model's policy doesn't define the action, so it can't have been granted.
+      raise ::Pundit::NotAuthorizedError
+    end
+
+    def dashboard_tables
+      Array(model.available_fields[current_action.name.to_sym]).flat_map { |field| widgets_in(field) }
+        .grep(Catalyst::Models::Table)
+    end
+
+    def widgets_in(field)
+      case field
+      when Catalyst::Models::Row
+        Array(field.sections).flat_map { |section| Array(section.widgets) } + Array(field.widgets)
+      when Catalyst::Models::Section
+        Array(field.widgets)
+      else
+        []
+      end
+    end
+  end
+end
