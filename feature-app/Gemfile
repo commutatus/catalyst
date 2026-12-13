@@ -21,6 +21,8 @@ gem "postmark-rails"
 gem "puma"
 gem "rails"
 gem "redis"
+# image_processing 2+ no longer pulls in a processor; Active Storage variants use vips by default.
+gem "ruby-vips"
 gem "sassc-rails"
 gem "scout_apm"
 gem "sidekiq"
