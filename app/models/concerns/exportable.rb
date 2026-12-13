@@ -21,12 +21,12 @@ module Exportable
 
   def generate_excel
     params = self.params.with_indifferent_access
-    klass = params[:class_name].constantize
-    model = Catalyst::Model.find_by(name: params[:class_name])
-    action_name = params[:action_name] || "index"
-    current_action = Catalyst::Models::Action.find_by(model, name: action_name)
+    export_request = Catalyst::ExportRequest.authorize!(params)
+    model = export_request.model
+    action_name = export_request.action_name
+    current_action = export_request.current_action
 
-    records = fetch_export_records(klass, params, model, action_name, current_action)
+    records = fetch_export_records(export_request)
     records = apply_calendar_day_restriction(records, params, current_action)
     if params[:selected_ids].present?
       ids = params[:selected_ids].split(",").map(&:strip).reject(&:blank?)
@@ -50,8 +50,8 @@ module Exportable
       sort_model = Catalyst::Model.find_by(name: params[:associated_class_name]) || model
       filtered_data = Catalyst::Models::Sort.apply_sorts(ct_model: sort_model, records: filtered_data, sort_params:)
     end
-    selected_columns = get_selected_columns(class_name: params[:class_name], action_name: params[:action_name],
-      columns: params[:columns], table_source_method: params[:table_source_method],
+    selected_columns = get_selected_columns(class_name: model.name, action_name:,
+      columns: params[:columns], table_source_method: export_request.table_source_method,
       current_action:)
     file_path = "#{Rails.root}/tmp/#{model.constant_name}_data_#{DateTime.now.strftime("%Y-%m-%d_%H-%M-%S")}.xlsx"
     file_path if create_workbook(model, filtered_data, file_path, selected_columns, action_name)
@@ -154,16 +154,18 @@ module Exportable
     field_type
   end
 
-  def fetch_export_records(klass, params, model, action_name, current_action)
-    if params[:table_source_method].present?
-      policy_scoped = Catalyst::Authorization.policy_scope(params[:class_name], :index, klass)
-      filter_params = Catalyst::Utils.decode_filter_params(params[:filters]) || {}
-      scoped_filters = scope_filters_to_dashboard(filter_params, current_action)
-      klass.send(params[:table_source_method], policy_scoped, scoped_filters)
-    elsif params[:associated_class_name].present? && params[:parent_id].present?
-      fetch_child_records(klass, params, model, action_name)
+  def fetch_export_records(export_request)
+    klass = export_request.ar_model
+    model_name = export_request.model.name
+    if export_request.table_source_method
+      policy_scoped = Catalyst::Authorization.policy_scope(model_name, :index, klass)
+      filter_params = Catalyst::Utils.decode_filter_params(params["filters"]) || {}
+      scoped_filters = scope_filters_to_dashboard(filter_params, export_request.current_action)
+      klass.public_send(export_request.table_source_method, policy_scoped, scoped_filters)
+    elsif export_request.nested_export?
+      fetch_child_records(export_request)
     else
-      Catalyst::Authorization.policy_scope(params[:class_name], :index, klass)
+      Catalyst::Authorization.policy_scope(model_name, :index, klass)
     end
   end
 
@@ -180,11 +182,12 @@ module Exportable
       .where(end_field => day.beginning_of_day..)
   end
 
-  def fetch_child_records(klass, params, model, action_name)
-    parent_scoped = Catalyst::Authorization.policy_scope(model.name, :show, klass)
-    parent_record = Catalyst::Authorization.find_record(parent_scoped, params[:parent_id])
-    child_records = parent_record.send(params[:child_records])
-    Catalyst::Authorization.policy_scope(model.name, action_name, child_records)
+  def fetch_child_records(export_request)
+    model_name = export_request.model.name
+    parent_scoped = Catalyst::Authorization.policy_scope(model_name, :show, export_request.ar_model)
+    parent_record = Catalyst::Authorization.find_record(parent_scoped, params["parent_id"])
+    child_records = parent_record.public_send(export_request.child_association)
+    Catalyst::Authorization.policy_scope(model_name, export_request.action_name, child_records)
   end
 
   def export_filter_definitions(params, current_action)

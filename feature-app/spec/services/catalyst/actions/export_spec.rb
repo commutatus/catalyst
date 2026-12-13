@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Catalyst::Actions::Export do
   let(:controller) { Catalyst::ExportsController.new }
-  let(:user) { FactoryBot.create(:user) }
+  let(:user) { FactoryBot.create(:admin_user) }
   let(:params) { ActionController::Parameters.new(class_name: "DemoForm", url: "/catalyst/demo_forms") }
 
   def request_with_referer(referer)
@@ -13,6 +13,7 @@ RSpec.describe Catalyst::Actions::Export do
 
   before do
     Current.user = user
+    Catalyst::Authorization.load_permissions
     allow(controller).to receive(:request).and_return(request_with_referer("/catalyst/demo_forms"))
   end
 
@@ -47,5 +48,13 @@ RSpec.describe Catalyst::Actions::Export do
 
     expect(html[:banners].keys).to eq([:custom_action_error])
     expect(html[:banners][:custom_action_error][:header]).to eq("Export Failed")
+  end
+
+  it "refuses the export with a 403 when the role lacks export permission" do
+    user.ct_role.ct_permissions.where(action_name: "export", ar_model_name: "DemoForm").destroy_all
+    Catalyst::Authorization.load_permissions
+
+    expect { call }.not_to change(Catalyst::FileExport, :count)
+    expect(call.formats[:html][:status]).to eq(:forbidden)
   end
 end
