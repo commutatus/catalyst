@@ -37,6 +37,16 @@ The first match wins:
 | Static list   | `collection: [...]`    | `[[label, value], ...]` or `[value, ...]`.                                                             |
 | Enum          | none                   | Used automatically when the field is an enum: `[[key.titleize, key], ...]`.                            |
 
+## Helper methods
+
+A `helper_method` must be a public method of `Catalyst::CustomHelper` (in `app/helpers/catalyst/custom_helper.rb`), or of a module it includes. Catalyst's own `Catalyst::FilterOptionsHelper` methods work too.
+
+When a select's options depend on another field, the browser asks `GET /requests/options` to call the helper again, passing `(parent_field, parent_value)`. The endpoint only calls helpers that meet the rule above, and only for users with a `ct_role`. Any other name — a method on `ApplicationHelper`, a private controller method, or a Ruby or Rails built-in — returns an empty list and logs `Helper method not allowed`.
+
+:::warning Upgrading
+Earlier versions also called methods found elsewhere on the view or controller. Move any such options helper into `Catalyst::CustomHelper`.
+:::
+
 ## Remote options
 
 `fetch_config` loads options remotely, keeping the list out of the page. The select queries Catalyst's `fetch_options` endpoint with what the user typed and loads results in pages of 10. The config travels as a signed payload, so only the declared model, scope and methods are reachable.

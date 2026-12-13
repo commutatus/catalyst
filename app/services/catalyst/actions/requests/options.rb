@@ -11,13 +11,12 @@ module Catalyst
         def options
           @options ||= begin
             value = []
-            if helper_method.present?
-              if controller.view_context.respond_to?(helper_method)
-                value = controller.view_context.send(helper_method, parent_field, parent_value)
-              elsif controller.respond_to?(helper_method, true)
-                value = controller.send(helper_method, parent_field, parent_value)
+            if helper_method.present? && ::Current.user.try(:ct_role)
+              symbol = Catalyst::HelperMethodAllowlist.resolve(helper_method)
+              if symbol && controller.view_context.respond_to?(symbol)
+                value = controller.view_context.public_send(symbol, parent_field, parent_value)
               else
-                Rails.logger.warn "Helper method not found: #{helper_method}"
+                Rails.logger.warn "Helper method not allowed: #{helper_method.to_s.truncate(100).inspect}"
               end
             end
             value
