@@ -46,4 +46,60 @@ RSpec.describe Exportable do
         .to eq("https://be.example.com#{path}")
     end
   end
+
+  describe "#generate_excel" do
+    let(:job) { FactoryBot.create(:job) }
+
+    def generate(params)
+      Catalyst::FileExport.new(params:).generate_excel
+    end
+
+    before do
+      Current.user = Catalyst::Testing.create_user(ct_role: Catalyst::Testing.full_access_role)
+      Catalyst::Authorization.load_permissions
+    end
+
+    after do
+      FileUtils.rm_f(@path) if @path
+      Current.reset
+      Catalyst::Current.reset
+    end
+
+    it "rejects a class_name that is not a Catalyst model" do
+      expect { generate(class_name: "Object") }.to raise_error(ArgumentError, /not a Catalyst model/)
+    end
+
+    it "exports a child association that a tab declares" do
+      FactoryBot.create(:job_application, job:)
+
+      @path = generate(class_name: "Job", associated_class_name: "JobApplication", parent_id: job.id,
+        child_records: "job_applications", action_name: "job_applications", columns: %w[id])
+
+      expect(File.exist?(@path)).to be(true)
+    end
+
+    it "does not call a child_records method that no tab declares" do
+      expect_any_instance_of(Job).not_to receive(:destroy)
+
+      expect {
+        generate(class_name: "Job", associated_class_name: "JobApplication", parent_id: job.id,
+          child_records: "destroy", action_name: "job_applications", columns: %w[id])
+      }.to raise_error(ArgumentError, /not a tab association/)
+    end
+
+    it "exports a table that the dashboard declares" do
+      @path = generate(class_name: "User", action_name: "dashboard_user", table_source_method: "recent_activity",
+        columns: %w[full_name])
+
+      expect(File.exist?(@path)).to be(true)
+    end
+
+    it "does not call a table_source_method that no table declares" do
+      expect(User).not_to receive(:delete_all)
+
+      expect {
+        generate(class_name: "User", action_name: "dashboard_user", table_source_method: "delete_all", columns: %w[id])
+      }.to raise_error(ArgumentError, /not a table/)
+    end
+  end
 end

@@ -65,8 +65,9 @@ module Catalyst
           filtered_result.paging = {}
           filtered_result.paging["next_page"] = true
 
-          group_column = params[:kanban_column_name] || current_action.kanban_attr[:column_name]
-          group_record_count = final_data_without_sort.group(group_column).count
+          group_column = kanban_group_column
+          filtered_result.group_column = group_column
+          group_record_count = final_data_without_sort.group(group_column.to_sym).count
 
           per_page = params[:per_page] || 20
           page = params[:page] || 1
@@ -74,7 +75,7 @@ module Catalyst
           filtered_result.paging["next_page"] = (page.to_i < max_page)
           filtered_result.column_count = group_record_count.reject { |key, _value| key.blank? }
 
-          column_names = model.ar_model.send(params[:kanban_column_name]&.pluralize || current_action.kanban_attr[:column_name].pluralize).keys
+          column_names = model.ar_model.defined_enums.fetch(group_column).keys
           if current_action.kanban_attr[:only].present?
             column_names &= current_action.kanban_attr[:only]
           elsif current_action.kanban_attr[:exclude].present?
@@ -85,7 +86,7 @@ module Catalyst
             filtered_result.data[column] = ""
             next if page.to_i > (total_count.to_i / per_page.to_f).ceil
 
-            _, records = pagy(final_data.send(column), items: per_page.to_i)
+            _, records = pagy(final_data.public_send(column), items: per_page.to_i)
             filtered_result.data[column] = if is_turbo_stream
               records
             else
@@ -94,6 +95,14 @@ module Catalyst
             end
           end
           filtered_result
+        end
+
+        # Only the enum the DSL configured is grouped on: a column name from the request would reach the SQL.
+        def kanban_group_column
+          column = current_action.kanban_attr[:column_name].to_s
+          return column if column.in?(model.ar_model.defined_enums.keys)
+
+          raise ArgumentError, "kanban_view column #{column.inspect} must be an enum on #{model.ar_model.name}"
         end
 
         def calendar_filter_by(params, records, filter_params = {})

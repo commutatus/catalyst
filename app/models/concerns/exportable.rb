@@ -21,8 +21,10 @@ module Exportable
 
   def generate_excel
     params = self.params.with_indifferent_access
-    klass = params[:class_name].constantize
     model = Catalyst::Model.find_by(name: params[:class_name])
+    raise ArgumentError, "#{params[:class_name].inspect} is not a Catalyst model" unless model
+
+    klass = model.ar_model
     action_name = params[:action_name] || "index"
     current_action = Catalyst::Models::Action.find_by(model, name: action_name)
 
@@ -62,7 +64,7 @@ module Exportable
 
     available_columns = available_columns_for_table(available_columns, table_source_method) if table_source_method.present?
 
-    ar_model = class_name.constantize
+    ar_model = Catalyst::Model.find_by(name: class_name).ar_model
 
     url_column = Catalyst::Models::Column.new(:_record_url, header: "URL", exportable: true, field_type: :string) if columns&.include?("_record_url")
 
@@ -159,12 +161,27 @@ module Exportable
       policy_scoped = Catalyst::Authorization.policy_scope(params[:class_name], :index, klass)
       filter_params = Catalyst::Utils.decode_filter_params(params[:filters]) || {}
       scoped_filters = scope_filters_to_dashboard(filter_params, current_action)
-      klass.send(params[:table_source_method], policy_scoped, scoped_filters)
+      klass.public_send(export_table_source_method(model, action_name, params[:table_source_method]), policy_scoped, scoped_filters)
     elsif params[:associated_class_name].present? && params[:parent_id].present?
       fetch_child_records(klass, params, model, action_name)
     else
       Catalyst::Authorization.policy_scope(params[:class_name], :index, klass)
     end
+  end
+
+  # The export request names these methods; only ones the model's DSL declares may be called.
+  def export_table_source_method(model, action_name, table_source_method)
+    widget = find_table_widget(Array(model.available_fields&.dig(action_name.to_sym)), table_source_method)
+    raise ArgumentError, "#{table_source_method.inspect} is not a table on #{model.name}##{action_name}" unless widget
+
+    widget.source_method
+  end
+
+  def export_child_association(model, child_records)
+    association = model.available_actions.filter_map(&:child_records).map(&:to_s).find { |name| name == child_records.to_s }
+    raise ArgumentError, "#{child_records.inspect} is not a tab association on #{model.name}" unless association
+
+    association
   end
 
   def apply_calendar_day_restriction(records, params, current_action)
@@ -183,7 +200,7 @@ module Exportable
   def fetch_child_records(klass, params, model, action_name)
     parent_scoped = Catalyst::Authorization.policy_scope(model.name, :show, klass)
     parent_record = Catalyst::Authorization.find_record(parent_scoped, params[:parent_id])
-    child_records = parent_record.send(params[:child_records])
+    child_records = parent_record.public_send(export_child_association(model, params[:child_records]))
     Catalyst::Authorization.policy_scope(model.name, action_name, child_records)
   end
 
