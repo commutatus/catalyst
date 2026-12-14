@@ -80,12 +80,7 @@ The deploy job is skipped when:
 - the PR is a **draft** (marking it ready for review triggers the deploy);
 - the PR comes from a **fork** or from **Dependabot**, since GitHub doesn't give those runs the Actions secrets;
 - the PR targets a branch other than `main`;
-- every changed file is documentation: `**/*.md`, `**/*.mdx`, `docs/**` or `docs-site/**` (the Tests workflow doesn't run either);
-- every file the PR changes is a spec or documentation: anything under a `spec/` folder, plus the documentation paths
-  above. Lookbook previews (`feature-app/spec/components/previews/`) are served by the app, so changing them still deploys.
-
-The check looks at the whole PR, not the latest push: once a PR changes any app file, every push deploys, spec-only
-pushes included.
+- every changed file is documentation: `**/*.md`, `**/*.mdx`, `docs/**` or `docs-site/**`
 
 ## Using a Review App
 

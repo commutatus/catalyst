@@ -9,7 +9,6 @@ name: Review app
 # Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, CATALYST_AI_OPENROUTER_API_KEY and variables FLY_ORG and NEON_PROJECT_ID.
 # Reviewers are the users in feature-app/db/seeds/review.rb; they sign in with an emailed OTP.
 # PRs from forks and from Dependabot get no Actions secrets, so they are skipped.
-# PRs whose files are all specs or docs (see "Check for app changes" below) are skipped: the app would be identical to main.
 # When a push changes mobile/, the mobile workflow uploads app builds that open the review app.
 
 on:
@@ -56,10 +55,6 @@ jobs:
           echo "PR #$PR_NUMBER is $state"
           echo "open=$([ "$state" = open ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-      # The deploy is skipped only when every file in the whole PR is a spec or doc; a PR that also changes the app
-      # deploys on every push, spec-only pushes included. Lookbook previews live under spec/ but are served by the app,
-      # so they count as app changes. Mobile builds look at the latest push only, so pushes that don't touch mobile/
-      # upload no new builds.
       - name: Check for app changes
         id: changes
         env:
