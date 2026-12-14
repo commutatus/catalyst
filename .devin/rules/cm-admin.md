@@ -17,7 +17,7 @@ CATALYST_DOCS="$(bundle info catalyst --path)/docs-site/docs"
 grep -rl "<dsl_method>" "$CATALYST_DOCS"   # find the page for a DSL method
 ```
 
-The DSL reference is `2. Views/DslMethods.md`; the other Views pages cover each action.
+The DSL reference is `reference/dsl-methods.md`; the other `views/` pages cover each action.
 
 <instructions>
 1. Before making changes, search the bundled catalyst docs for relevant DSL methods
