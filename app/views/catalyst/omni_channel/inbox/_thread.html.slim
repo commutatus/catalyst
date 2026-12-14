@@ -1,7 +1,7 @@
 = turbo_stream_from "ct_conversation_#{conversation.id}"
 = turbo_frame_tag 'cm_thread' do
   .cm-omni-inbox__thread.d-flex.flex-column.h-100 data-controller="omni-thread"
-    .cm-omni-inbox__thread-header.bg-body.px-4 class=(conversation.is_group? ? 'py-4' : 'pt-4 pb-2')
+    .cm-omni-inbox__thread-header.bg-body.px-7 class=(conversation.is_group? ? 'py-7' : 'pt-7 pb-3')
       .d-flex.align-items-center.gap-3
         h2.cm-omni-inbox__thread-title.flex-grow-1.text-truncate.mb-0 title=thread_title(conversation) = thread_title(conversation)
         - if conversation.is_group?

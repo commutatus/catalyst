@@ -1,8 +1,8 @@
 - identities = sender_identities_for(channel)
 - group = conversation&.is_group?
 - recipients = group ? conversation.participant_identifiers : Array(conversation&.identifier || draft&.to_identifiers).compact_blank
-.cm-omni-inbox__composer-area.px-4.pb-4.flex-shrink-0
-  .cm-omni-inbox__composer.border.rounded-3.bg-body.overflow-hidden.mx-auto(
+.cm-omni-inbox__composer-area.px-7.pb-7.flex-shrink-0
+  .cm-omni-inbox__composer.border.rounded-4.bg-body.overflow-hidden.mx-auto(
     data-controller="omni-composer"
     data-omni-composer-channel-value=channel
     data-omni-composer-draft-url-value=(conversation ? catalyst.omni_channel_conversation_draft_path(conversation) : catalyst.omni_channel_draft_path)
@@ -89,7 +89,7 @@
         - else
           = form.rich_text_area :body, value: draft&.body, placeholder: 'Write a message', rows: 3, data: { omni_composer_target: 'body' }
 
-      .d-flex.align-items-center.gap-2.p-2
+      .d-flex.align-items-center.gap-3.p-3
         - if %w[email sms].include?(channel.to_s)
           label.btn-secondary.flex-shrink-0
             i.fa-regular.fa-paperclip aria-hidden="true"

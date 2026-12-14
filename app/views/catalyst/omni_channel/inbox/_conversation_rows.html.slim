@@ -1,4 +1,4 @@
-#ct_conversation_rows.d-flex.flex-column.gap-1.p-2
+#ct_conversation_rows.d-flex.flex-column.gap-1.p-3
   - if rows.empty?
     p.fg-3.text-center.py-4.mb-0 No conversations found
   - rows.each do |row|
@@ -7,7 +7,7 @@
     - unread = row[:unread_count].positive?
     = link_to catalyst.omni_channel_conversation_path(conversation),
         data: { turbo_frame: 'cm_thread', action: 'omni-inbox-list#select' },
-        class: "cm-omni-inbox__row d-flex align-items-start gap-2 p-3 rounded-3 text-decoration-none #{'cm-omni-inbox__row--unread' if unread}" do
+        class: "cm-omni-inbox__row d-flex align-items-start gap-3 p-5 rounded-5 text-decoration-none #{'cm-omni-inbox__row--unread' if unread}" do
       .d-flex.flex-column.gap-1.flex-grow-1.min-w-0
         .d-flex.align-items-center.gap-1
           = channel_icon(conversation.channel, class: 'cm-omni-inbox__row-icon')

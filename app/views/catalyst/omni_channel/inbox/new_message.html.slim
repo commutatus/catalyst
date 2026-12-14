@@ -1,14 +1,14 @@
 - channel = (params[:channel].presence || 'email').to_s
 = turbo_frame_tag 'cm_thread' do
   .cm-omni-inbox__thread.d-flex.flex-column.h-100
-    .cm-omni-inbox__thread-header.bg-body.px-4.pt-4.pb-2
+    .cm-omni-inbox__thread-header.bg-body.px-7.pt-7.pb-3
       .d-flex.align-items-center.gap-3
         h2.cm-omni-inbox__thread-title.flex-grow-1.mb-0 New message
-        .d-flex.gap-2 role="group" aria-label="Channel"
+        .d-flex.gap-3 role="group" aria-label="Channel"
           - Catalyst.config.omni_channel.channels.each do |option|
             - active = option.to_s == channel
             = link_to catalyst.omni_channel_new_message_path(channel: option), data: { turbo_frame: 'cm_thread' },
-                class: ['chip', ('active' if active)], 'aria-current': (active ? 'page' : nil) do
+                class: ['chip', 'cm-omni-inbox__chip', ('active' if active)], 'aria-current': (active ? 'page' : nil) do
               = channel_icon(option, class: 'chip-icon')
               = channel_label(option)
     .flex-grow-1
