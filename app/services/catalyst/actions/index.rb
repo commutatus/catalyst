@@ -30,13 +30,21 @@ module Catalyst
       def filtered_object(records, applied_filter_params)
         if params[:view_type] == "kanban"
           kanban_filter_by(params, records, model.filter_params(params), is_turbo_stream: request.format.turbo_stream?)
+        elsif params[:view_type] == "calendar" && action.calendar?
+          calendar_filter_by(params, records, applied_filter_params)
         else
+          records = records_on_dates(records, calendar_day..calendar_day) if calendar_day
           filter_by(params, records, filter_params: applied_filter_params)
         end
       end
 
+      # Set by a calendar day's "+N more" link, which opens the table with that day's records.
+      def calendar_day
+        Catalyst::Models::CalendarMonth.day(params[:calendar_day]) if action.calendar?
+      end
+
       def index_template
-        view_type = params[:view_type].presence_in(%w[kanban card]) || "table"
+        view_type = params[:view_type].presence_in(%w[kanban card calendar]) || "table"
         return {partial: "/catalyst/main/#{view_type}"} if turbo_frame_request?
 
         {render: "/catalyst/main/#{controller.action_name}"}

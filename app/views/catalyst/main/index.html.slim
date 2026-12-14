@@ -11,6 +11,8 @@
         == render @action.partial
       - elsif params[:view_type] == 'kanban'
         == render 'catalyst/main/kanban'
+      - elsif params[:view_type] == 'calendar' && @current_action.calendar?
+        == render 'catalyst/main/calendar'
       - elsif params[:view_type] == 'card'
         == render "catalyst/main/card"
       - else
