@@ -29,6 +29,19 @@ RSpec.describe "Card Title", type: :system do
 
       expect(page).to have_css('[data-behaviour="kanban-view"]')
     end
+
+    it "renders the view mode toggles as buttons and switches view on click" do
+      visit "/catalyst/demo_forms"
+
+      within(".view-modes-group") do
+        expect(page).to have_css('button.btn-ghost.active-view-mode[data-behaviour="table-view"][aria-pressed="true"]')
+        expect(page).to have_css('button.btn-ghost[data-behaviour="kanban-view"][aria-pressed="false"]')
+        find('button[data-behaviour="kanban-view"]').click
+      end
+
+      expect(page).to have_current_path(/view_type=kanban/)
+      expect(page).to have_css('button.active-view-mode[data-behaviour="kanban-view"][aria-pressed="true"]')
+    end
   end
 
   describe "explicit card_title column (kanban view)" do
