@@ -60,21 +60,6 @@
                     .ct-checkbox-label
                       span.action-name Receive Notifications
                   input[type="hidden" value="all" name="role_permission[Catalyst::EmailLog][receive_email_notifications][scope_name]"]
-      .form-container[data-section="permission-model-item"]
-        - sidekiq_permission = (all_permissions['Sidekiq'] || []).find { |p| p.action_name == 'access_dashboard' }
-        .form-title-wrapper
-          .title-switch.switch
-            input[type="checkbox" role="switch" switch=true id="toggle-Sidekiq" data-behaviour="permission-toggle" checked=sidekiq_permission.present? title="Select"]
-          p.form-title[data-section="permission-model-name"]
-            | Background Jobs (Sidekiq)
-        .form-container__inner[data-target="Sidekiq" class="#{sidekiq_permission.present? ? '' : 'hidden'}"]
-          .form-field
-            .permission-check
-              .permission-form__checkbox-wrapper
-                input.check[type="checkbox" value="access_dashboard" checked=sidekiq_permission.present? name="role_permission[Sidekiq][access_dashboard][is_checked]" data-behaviour="permission-check-box" title="Select"]
-                .ct-checkbox-label
-                  span.action-name Access Sidekiq Dashboard
-              input[type="hidden" value="all" name="role_permission[Sidekiq][access_dashboard][scope_name]"]
     .form-submit-button-container
       = f.submit 'Save Changes', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "new_ct_permission", turbo_submits_with: 'Submitting...' }
       = button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }, disabled: true) do

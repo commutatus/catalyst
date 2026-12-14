@@ -162,11 +162,18 @@ end
 
 ## Sidekiq dashboard
 
-Catalyst mounts the Sidekiq web UI (with Sidekiq-Cron's tab) at `/sidekiq` in your app. Only signed-in users whose role has the **Background Jobs (Sidekiq)** permission can open it. Signed-out visitors are redirected to sign in, and users without the permission are sent to the access-denied page.
+Catalyst mounts the Sidekiq web UI (with Sidekiq-Cron's tab) at `/sidekiq` in your app. Only signed-in users whose role has **Sidekiq Dashboard** switched on can open it. Signed-out visitors are redirected to sign in, and users without access are sent to the access-denied page.
 
-Enable the permission on a role from the **Roles** page.
+Install the migration that adds the switch to roles, then turn it on from a role's edit page:
 
-To decide access yourself, define `can_access_sidekiq?` on your user model. When it is defined, Catalyst uses it instead of the role permission:
+```bash
+bin/rails catalyst:install_migrations
+bin/rails db:migrate
+```
+
+Until the migration runs, nobody can open the dashboard and the switch is hidden.
+
+To decide access yourself, define `can_access_sidekiq?` on your user model. When it is defined, Catalyst uses it instead of the role switch:
 
 ```ruby
 class User < ApplicationRecord

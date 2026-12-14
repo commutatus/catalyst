@@ -3,16 +3,13 @@ require "sidekiq/cron/web"
 
 module Catalyst
   class SidekiqWeb
-    PERMISSION_MODEL = "Sidekiq".freeze
-    PERMISSION_ACTION = "access_dashboard".freeze
-
     class << self
       def authorized?(user)
         return false if user.nil?
         return user.can_access_sidekiq? if user.respond_to?(:can_access_sidekiq?)
-        return false unless user.respond_to?(:ct_role) && user.ct_role
+        return false unless user.respond_to?(:ct_role)
 
-        user.ct_role.ct_permissions.exists?(ar_model_name: PERMISSION_MODEL, action_name: PERMISSION_ACTION)
+        user.ct_role&.sidekiq_enabled? || false
       end
 
       def call(env)

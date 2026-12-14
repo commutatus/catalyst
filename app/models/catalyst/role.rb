@@ -67,6 +67,10 @@ class Catalyst::Role < ApplicationRecord
     is_catalyst_ai_enabled
   end
 
+  def sidekiq_enabled?
+    has_attribute?(:is_sidekiq_enabled) && is_sidekiq_enabled
+  end
+
   private
 
   def catalyst_ai_just_disabled?
