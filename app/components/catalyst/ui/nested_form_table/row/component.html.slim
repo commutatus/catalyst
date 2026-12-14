@@ -1,0 +1,17 @@
+tr.nested-fields data-section="draggable" data-controller="fields"
+  = @form.hidden_field :id if record.persisted?
+  - if column?(:position)
+    td data-behaviour="action-icons" class=("drag-handle" if allowed?(:position))
+      - if allowed?(:position)
+        = helpers.nested_form_positionable_drag_handle
+        = @form.hidden_field :position, class: "hidden-position" if record.respond_to?(:position)
+  - if column?(:delete)
+    td.item-delete-cell data-behaviour="action-icons"
+      = helpers.nested_form_remove_link(@form) if allowed?(:delete)
+  - if column?(:clone)
+    td data-behaviour="action-icons" data-section="clone-row-item" data-display-type="table" data-table-name=@table_name
+      = helpers.nested_form_clone_link(display_type: "table", table_name: @table_name) if allowed?(:clone)
+  - if serial_numbers?
+    td data-ct-header="ct_serial_no" data-field-type="custom_string"
+      input.field-control type="text" name="ct_serial_no" disabled=true placeholder="Sl No." data-ct-id="ct_serial_no" data-ct-required="false"
+  = content

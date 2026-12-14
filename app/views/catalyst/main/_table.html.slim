@@ -9,6 +9,9 @@
           icon: "fa-solid fa-arrow-left", href: calendar_day_back_url(day), data: {turbo_frame: "_top"})
   - bulk_actions = actions_filter(@model, @model.ar_model, :bulk_action)
   - has_export = Catalyst::Authorization.allowed?(@model.name, @model.ar_model, :export)
+<<<<<<< HEAD
+  = render Catalyst::UI::RecordsTable::Component.new(viewer: Current.user, columns: @selected_columns + @hidden_columns, records: @ar_object.data, selectable: bulk_actions.present? || has_export, bulk_actions: bulk_actions.present?, hidden_columns: @hidden_columns, actions_model: @model, record_link: index_record_link(@model), link_text: index_record_link_text, info_count: table_records_count(@ar_object.pagy, @model.formatted_name), bulk_action_bar: (-> { bulk_action_items(bulk_actions, 'index') } if bulk_actions.present?), pagination: table_pagination(@ar_object.pagy))
+=======
   - show_checkboxes = bulk_actions.present? || has_export
   - table_columns = @selected_columns + @hidden_columns
   div class="table-info-section #{bulk_actions.present? ? 'with-bulk-actions' : ''}"
@@ -54,3 +57,4 @@
             - if @model
               == render partial: 'catalyst/main/actions_dropdown', locals: { ct_model: @model, ar_object: ar_object, is_kanban_view: false }
     == render partial: 'catalyst/main/pagination_bar', locals: { pagy: @ar_object.pagy, model_name: @model.name, route_name: @model.route_key }
+>>>>>>> main

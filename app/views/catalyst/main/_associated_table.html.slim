@@ -1,6 +1,9 @@
 = turbo_frame_tag 'associated_records'
   - bulk_actions = actions_filter(@associated_model, @ar_object, :bulk_action, missing: :allow)
   - has_export = Catalyst::Authorization.allowed?(@model.name, @ar_object, "export_#{@action.name}")
+<<<<<<< HEAD
+  = render Catalyst::UI::RecordsTable::Component.new(viewer: Current.user, columns: @selected_columns + @hidden_columns, records: @associated_ar_object.data, selectable: bulk_actions.present? || has_export, bulk_actions: bulk_actions.present?, hidden_columns: @hidden_columns, actions_model: (@associated_model if row_action_available?(@associated_model, @associated_ar_object)), record_link: associated_record_link(@model, @associated_model, @action), info_count: table_records_count(@associated_ar_object.pagy, @action.child_records.to_s), bulk_action_bar: (-> { bulk_action_items(bulk_actions, 'index') } if bulk_actions.present?), pagination: table_pagination(@associated_ar_object.pagy, turbo_frame: 'associated_records'))
+=======
   - show_checkboxes = bulk_actions.present? || has_export
   - table_columns = @selected_columns + @hidden_columns
   div class="table-info-section #{bulk_actions.present? ? 'with-bulk-actions' : ''}"
@@ -55,3 +58,4 @@
             - if @associated_model
               == render partial: 'catalyst/main/actions_dropdown', locals: { ct_model: @associated_model, ar_object: ar_object, is_kanban_view: false }
     == render partial: 'catalyst/main/pagination_bar', locals: { pagy: @associated_ar_object.pagy, model_name: @associated_model.name, associated_model_name: @model.name, route_name: @associated_model.route_key, turbo_frame: 'associated_records' }
+>>>>>>> main
