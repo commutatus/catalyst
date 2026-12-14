@@ -2,6 +2,7 @@ module Catalyst
   module Models
     class Row
       include Utils::FieldDsl
+      include ReusableBlocks
 
       # Description
       # A row is like a container which holds a list of form_field or section.
@@ -20,6 +21,8 @@ module Catalyst
         @ct_model = ct_model
         instance_eval(&)
       end
+
+      def ar_model = @ct_model&.ar_model
 
       def form_field(field_name, options = {}, _arg = nil)
         field = build_form_field(field_name, options)

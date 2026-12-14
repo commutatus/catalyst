@@ -1,3 +1,4 @@
+require_relative "../dsl_constants"
 require_relative "utils/helpers"
 require_relative "utils/assign_options"
 require_relative "utils/column_type_mapper"
@@ -16,11 +17,7 @@ module Catalyst
         :timezone, :label_link
       attr_writer :fetch_config
 
-      VALID_INPUT_TYPES = %i[
-        integer decimal string single_select multi_select date datetime text phone switch custom_single_select
-        checkbox_group single_file_upload multi_file_upload hidden rich_text check_box radio_button custom_string
-        custom_date radio_button_group color_picker email
-      ].freeze
+      VALID_INPUT_TYPES = DslConstants::INPUT_TYPES
 
       def initialize(field_name, input_type, attributes = {})
         @field_name = field_name

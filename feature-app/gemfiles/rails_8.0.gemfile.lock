@@ -5,7 +5,6 @@ PATH
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
-      cocoon (~> 1.2.15)
       commonmarker (>= 2.10)
       csv (>= 3.3.0)
       csv-importer (>= 0.8.2)
@@ -166,7 +165,6 @@ GEM
     caxlsx_rails (0.6.4)
       actionpack (>= 3.1)
       caxlsx (>= 3.0)
-    cocoon (1.2.15)
     coercible (1.0.0)
       descendants_tracker (~> 0.0.1)
     commonmarker (2.10.1-aarch64-linux)

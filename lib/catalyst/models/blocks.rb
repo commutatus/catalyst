@@ -2,6 +2,7 @@ module Catalyst
   module Models
     module Blocks
       extend ActiveSupport::Concern
+      include ReusableBlocks
 
       included do
         attr_accessor :menu, :title

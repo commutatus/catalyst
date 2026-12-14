@@ -34,21 +34,18 @@
     padding: 16px 24px 0;
     overflow: auto;
 
+    // Needs a unit: a unitless 0 breaks Bootstrap's col-* width calc().
     .row {
-      --gutter-x: 0 !important;
-
-      gap: 16px;
+      --gutter-x: 16px;
+      --gutter-y: 16px;
     }
 
     .col {
       display: flex;
     }
 
-    // Sized columns add up to the full width, so with the row gap they would wrap.
-    // Letting them shrink keeps them on one line in their proportions.
     .row > [class*="col-"] {
       display: flex;
-      flex-shrink: 1;
       min-width: 0;
 
       @media screen and (width <= 991px) {

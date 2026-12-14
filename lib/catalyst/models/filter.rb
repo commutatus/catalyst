@@ -1,3 +1,4 @@
+require_relative "../dsl_constants"
 require_relative "utils/helpers"
 require_relative "fetch_config"
 
@@ -12,11 +13,9 @@ module Catalyst
       attr_writer :fetch_config
 
       SELECT_ALL_VALUE = "ct_select_all".freeze
-      DEPRECATED_FIELDS = {
-        collection: :helper_method
-      }.freeze
-      VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select, :string].freeze
-      DEFAULT_SEARCH_FILTER_COLUMNS = %i[formatted_id id email name].freeze
+      DEPRECATED_FIELDS = DslConstants::DEPRECATED_FILTER_OPTIONS
+      VALID_FILTER_TYPES = DslConstants::FILTER_TYPES
+      DEFAULT_SEARCH_FILTER_COLUMNS = DslConstants::SEARCH_FILTER_COLUMNS
       FILTER_METHOD_TYPES = {
         date: "date_and_range",
         range: "date_and_range",

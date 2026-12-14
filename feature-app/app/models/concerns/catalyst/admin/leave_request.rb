@@ -17,7 +17,7 @@ module Catalyst
         ]
         sort column: "start_date", display_name: "Start Date", default_direction: "asc", default: true
 
-        index do
+        index view_type: :calendar do
           page_title "Leave Requests"
           filter [:reason], :search, placeholder: "Search"
           filter :user_id, :multi_select, helper_method: :select_options_for_user,
@@ -30,6 +30,8 @@ module Catalyst
           filter :currently_on_leave, :single_select, helper_method: :ct_boolean_filter_options,
             filter_with: :currently_on_leave
 
+          calendar_view date_field: :start_date, end_field: :end_date, color_by: :status
+
           custom_action name: "cancel", route_type: "member", verb: "patch", path: ":id/cancel",
             icon_name: "fa-solid fa-xmark", display_type: :modal,
             modal_configuration: {title: "Cancel Leave Request",
@@ -40,7 +42,7 @@ module Catalyst
             request
           end
 
-          column :user_full_name, header: "Leave Applicant"
+          column :user_full_name, header: "Leave Applicant", card_title: true
           column :leave_type_name, header: "Leave Type"
           column :duration_type, field_type: :enum, header: "Duration Type"
           column :start_date, field_type: :date, format: "%d %b %Y"
@@ -51,37 +53,7 @@ module Catalyst
         end
 
         show page_title: :user_full_name do
-          custom_action name: "approve", route_type: "member", verb: "patch", path: ":id/approve",
-            display_type: :form_modal, icon_name: "fa-regular fa-circle-check",
-            modal_configuration: {title: "Approve", confirmation_text: "Approve"},
-            display_if: ->(record) { record.pending? } do
-            form do
-              section "" do
-                form_field :approval_comment, input_type: :text
-              end
-            end
-            on_submit do
-              request = ::LeaveRequest.find(params[:id])
-              request.approve(params.dig(:leave_request, :approval_comment))
-              request
-            end
-          end
-
-          custom_action name: "reject", route_type: "member", verb: "patch", path: ":id/reject",
-            display_type: :form_modal, icon_name: "fa-regular fa-ban",
-            modal_configuration: {title: "Reject", confirmation_text: "Reject"},
-            display_if: ->(record) { record.pending? || record.approved? } do
-            form do
-              section "" do
-                form_field :rejection_comment, input_type: :text
-              end
-            end
-            on_submit do
-              request = ::LeaveRequest.find(params[:id])
-              request.reject(params.dig(:leave_request, :rejection_comment))
-              request
-            end
-          end
+          use_block Catalyst::Admin::Blocks::Approval::ACTIONS, reject_if: ->(record) { record.pending? || record.approved? }
 
           tab :profile, "" do
             section "Leave Request details" do
@@ -95,16 +67,7 @@ module Catalyst
               field :reason
               field :user_full_name, label: "Leave Applicant"
             end
-            section "Status Change Log" do
-              ::LeaveRequest.statuses.each_key do |status|
-                field "#{status}_by_name", label: "#{status.capitalize} By",
-                  display_if: ->(record) { record.public_send(:"#{status}_by_name").present? }
-                field "#{status}_at", field_type: :date, format: "%d %b, %Y",
-                  display_if: ->(record) { record.public_send(:"#{status}_at").present? }
-              end
-              field :approval_comment, display_if: ->(record) { record.approval_comment.present? }
-              field :rejection_comment, display_if: ->(record) { record.rejection_comment.present? }
-            end
+            use_block Catalyst::Admin::Blocks::StatusChangeLog::SECTION
           end
         end
 

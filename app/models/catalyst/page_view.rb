@@ -18,7 +18,7 @@ class Catalyst::PageView < ApplicationRecord
 
   belongs_to :owner, polymorphic: true
 
-  enum :view_type, {table: 0, card: 1, kanban: 2}, prefix: true
+  enum :view_type, {table: 0, card: 1, kanban: 2, calendar: 3}, prefix: true
 
   before_save :unset_other_defaults, if: -> { is_default? && will_save_change_to_is_default? }
 

@@ -4,7 +4,10 @@ import jQuery from "jquery";
 import "lexxy";
 import LocalTime from "local-time";
 
-import { initializeComboboxes } from "catalyst/modules/initialize_components";
+import {
+  initializeComboboxes,
+  initializeVisibleColumnsSortable,
+} from "catalyst/modules/initialize_components";
 import { markViewChanged } from "catalyst/utils/view_state";
 
 window.jQuery = jQuery;
@@ -35,250 +38,8 @@ document.addEventListener("turbo:load", () => {
     toast.show();
   }
 
-  initializeNestedFormSortable();
+  initializeVisibleColumnsSortable();
 });
-
-function initializeNestedFormSortable() {
-  const el = $('[data-section="nested-form-body"]');
-
-  el.each(function (index) {
-    const $container = $(this);
-
-    // Always destroy existing sortable instance if it exists
-    if (this.sortable) {
-      this.sortable.destroy();
-    }
-
-    const draggableItems = $container.find('[data-section="draggable"]');
-
-    if (draggableItems.length > 0) {
-      // Generate a unique group name for this container to prevent dragging between different containers
-      let uniqueGroup = `nested-${index}`;
-      const uniqueClass = $container
-        .attr("class")
-        .match(/insert-ct-nested-position-\d+/);
-      if (uniqueClass) {
-        uniqueGroup = uniqueClass[0];
-      } else {
-        // Fallback: use a data attribute or generate a stable ID based on the container's position
-        if (!$container.attr("data-sortable-group")) {
-          $container.attr("data-sortable-group", `nested-group-${index}`);
-        }
-        uniqueGroup = $container.attr("data-sortable-group");
-      }
-
-      Sortable.create(this, {
-        group: uniqueGroup,
-        handle: ".drag-handle",
-        animation: 150,
-        ghostClass: "ghost-class",
-        dragClass: "sortable-drag",
-        chosenClass: "sortable-chosen",
-        forceFallback: true,
-        fallbackClass: "sortable-fallback",
-        fallbackOnBody: false,
-        fallbackTolerance: 0,
-        delay: 0,
-        touchStartThreshold: 0,
-        setData(dataTransfer, _dragEl) {
-          dataTransfer.effectAllowed = "move";
-        },
-        onStart(evt) {
-          evt.from.classList.add("sortable--dragging");
-        },
-        onEnd(evt) {
-          evt.from.classList.remove("sortable--dragging");
-          evt.to.classList.remove("sortable--dragging");
-        },
-        onUpdate(evt) {
-          const itemEl = evt.item;
-          const container = $(itemEl).parent(
-            '[data-section="nested-form-body"]',
-          );
-
-          updateAllPositions(container);
-
-          $('[data-ct-id="ct_serial_no"]').each((index, field) => {
-            $(field).val(index + 1);
-          });
-        },
-      });
-    }
-  });
-
-  // Handle visible columns list (master section drag-drop)
-  const visibleCols = document.querySelectorAll(".visible-columns-list");
-  if (visibleCols[0]) {
-    Sortable.create(visibleCols[0], {
-      handle: ".dragger",
-      animation: 150,
-      filter: ".fixed",
-      onStart() {
-        this.el.classList.add("no-hover");
-      },
-      onEnd() {
-        setTimeout(() => {
-          this.el.classList.remove("no-hover");
-        }, 100);
-      },
-      ghostClass: "ghost-class",
-      onMove(evt) {
-        const dragged = evt.dragged;
-        const related = evt.related;
-        const list = evt.from;
-
-        if (related && related.classList.contains("fixed")) {
-          return false;
-        }
-
-        const isTryingToPlaceBeforeFirst = list.children[0] === related;
-        const isDraggedNotFixed = !dragged.classList.contains("fixed");
-
-        if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
-          return false;
-        }
-      },
-    });
-  }
-}
-
-// Handle position assignment for newly added nested form fields
-$(document).on("click", '[data-action*="ct-nested-forms#add"]', function () {
-  const button = $(this);
-  const container = button
-    .closest(".nested-field-wrapper")
-    .find('[data-section="nested-form-body"]');
-
-  updateAllPositions(container);
-});
-
-// Reinitialize sortable after save_and_continue or any AJAX form submission
-$(document).on("ajax:success", "form", (_event) => {
-  setTimeout(() => {
-    initializeNestedFormSortable();
-  }, 300);
-});
-
-$(document).on("ajax:complete", "form", (_event) => {
-  setTimeout(() => {
-    initializeNestedFormSortable();
-  }, 400);
-});
-
-// Native event listeners for Turbo
-document.addEventListener("turbo:render", () => {
-  // Multiple staggered attempts to ensure initialization
-  setTimeout(() => {
-    initializeNestedFormSortable();
-  }, 50);
-  setTimeout(() => {
-    initializeNestedFormSortable();
-  }, 150);
-  setTimeout(() => {
-    initializeNestedFormSortable();
-  }, 300);
-});
-
-document.addEventListener("turbo:load", () => {
-  setTimeout(() => {
-    initializeNestedFormSortable();
-  }, 100);
-});
-
-// Also handle pageshow event for back/forward navigation and regular page loads
-window.addEventListener("pageshow", (_event) => {
-  setTimeout(() => {
-    initializeNestedFormSortable();
-  }, 50);
-});
-
-document.addEventListener("turbo:before-render", () => {
-  $('[data-section="nested-form-body"]').each(function () {
-    if (this.sortable) {
-      this.sortable.destroy();
-    }
-  });
-});
-
-// Function to update all positions in a container
-function updateAllPositions(container) {
-  container.find("[data-section='draggable']").each((index, el) => {
-    $(el)
-      .find(".hidden-position")
-      .val(index + 1);
-  });
-}
-
-// Also handle when forms are submitted to ensure positions are correct
-$(document).on("submit", "form", () => {
-  $('[data-section="nested-form-body"]').each(function () {
-    updateAllPositions($(this));
-  });
-});
-
-// Use MutationObserver as backup for any DOM changes
-if (typeof MutationObserver !== "undefined") {
-  const observer = new MutationObserver((mutations) => {
-    let needsReinit = false;
-    mutations.forEach((mutation) => {
-      if (mutation.type === "childList") {
-        mutation.addedNodes.forEach((node) => {
-          if (node.nodeType === 1) {
-            // Check if added node is or contains nested form body
-            if (
-              $(node).is('[data-section="nested-form-body"]') ||
-              $(node).find('[data-section="nested-form-body"]').length > 0 ||
-              $(node).hasClass("nested-fields")
-            ) {
-              needsReinit = true;
-              const container = $(node).closest(
-                '[data-section="nested-form-body"]',
-              );
-              if (container.length > 0) {
-                setTimeout(() => {
-                  updateAllPositions(container);
-                }, 150);
-              }
-            }
-          }
-        });
-      }
-    });
-
-    if (needsReinit) {
-      setTimeout(() => {
-        initializeNestedFormSortable();
-      }, 200);
-    }
-  });
-
-  // Observe the entire document body for changes
-  observer.observe(document.body, { childList: true, subtree: true });
-}
-
-// Aggressive fallback: periodic check to ensure sortable is initialized
-(function checkSortable() {
-  const el = $('[data-section="nested-form-body"]');
-  let needsInit = false;
-
-  el.each(function () {
-    // Check if this element has draggable children but no sortable instance
-    const $this = $(this);
-    const hasDraggable = $this.find('[data-section="draggable"]').length > 0;
-    const hasSortable = !!this.sortable;
-
-    if (hasDraggable && !hasSortable) {
-      needsInit = true;
-    }
-  });
-
-  if (needsInit) {
-    initializeNestedFormSortable();
-  }
-
-  // Check every 2 seconds
-  setTimeout(checkSortable, 2000);
-})();
 
 $(document).on("click", '[data-behaviour="toggle-profile-popup"]', (e) => {
   e.stopPropagation();
@@ -390,12 +151,14 @@ document.addEventListener("turbo:load", () => {
 document.addEventListener("turbo:load", () => {
   $(document).on(
     "click",
-    "[data-behaviour='kanban-view'], [data-behaviour='card-view']",
+    "[data-behaviour='kanban-view'], [data-behaviour='card-view'], [data-behaviour='calendar-view']",
     function () {
       const url = new URL(window.location.href);
       const view_type = $(this).data("behaviour").split("-")[0];
       url.searchParams.delete("view_type");
-      if (view_type === "kanban") url.searchParams.delete("page");
+      if (view_type === "kanban" || view_type === "calendar")
+        url.searchParams.delete("page");
+      url.searchParams.delete("calendar_day");
       url.searchParams.set("view_type", view_type);
       markViewChanged();
       window.location.replace(url.toString());
@@ -405,6 +168,7 @@ document.addEventListener("turbo:load", () => {
   $(document).on("click", "[data-behaviour='table-view']", () => {
     const url = new URL(window.location.href);
     url.searchParams.delete("view_type");
+    url.searchParams.delete("calendar_day");
     markViewChanged();
     window.location.replace(url.toString());
   });

@@ -2,6 +2,7 @@ module Catalyst
   module Models
     class Section
       include Utils::FieldDsl
+      include ReusableBlocks
 
       # Description
       # A section is like a container which holds a list of fields or form fields
@@ -30,6 +31,8 @@ module Catalyst
         @dynamic_fields = dynamic_fields.presence
         instance_eval(&) if block_given?
       end
+
+      def ar_model = @ct_model&.ar_model
 
       def field(field_name, options = {})
         store_field(build_field(field_name, options))
