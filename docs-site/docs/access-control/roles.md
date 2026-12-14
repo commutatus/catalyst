@@ -162,7 +162,7 @@ end
 
 ## Sidekiq dashboard
 
-Catalyst mounts the Sidekiq web UI (with Sidekiq-Cron's tab) at `/sidekiq` in your app. Only signed-in users whose role has **Sidekiq Dashboard** switched on can open it. Signed-out visitors are redirected to sign in, and users without access are sent to the access-denied page.
+Catalyst mounts the Sidekiq web UI (with Sidekiq-Cron's tab) at `/sidekiq` under the path you mount Catalyst at (for example `/catalyst/sidekiq`). Only signed-in users whose role has **Background jobs** switched on can open it. Signed-out visitors are redirected to sign in, and users without access are sent to the access-denied page.
 
 Install the migration that adds the switch to roles, then turn it on from a role's edit page:
 
@@ -171,7 +171,7 @@ bin/rails catalyst:install_migrations
 bin/rails db:migrate
 ```
 
-Until the migration runs, nobody can open the dashboard and the switch is hidden.
+The migration is required: until it runs, the roles pages and the dashboard raise an error.
 
 To decide access yourself, define `can_access_sidekiq?` on your user model. When it is defined, Catalyst uses it instead of the role switch:
 
@@ -183,7 +183,7 @@ class User < ApplicationRecord
 end
 ```
 
-Catalyst's route is matched before your app's routes, so an existing `mount Sidekiq::Web => "/sidekiq"` in `config/routes.rb` is no longer reachable. Remove it, along with `require "sidekiq/web"`. A Sidekiq UI mounted at any other path is not protected by Catalyst: remove it too.
+A Sidekiq UI your app mounts itself, such as `mount Sidekiq::Web => "/sidekiq"` in `config/routes.rb`, is not protected by Catalyst. Remove it, along with `require "sidekiq/web"`.
 
 ## Recipes
 

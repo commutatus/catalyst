@@ -9,7 +9,7 @@ module Catalyst
         return user.can_access_sidekiq? if user.respond_to?(:can_access_sidekiq?)
         return false unless user.respond_to?(:ct_role)
 
-        user.ct_role&.sidekiq_enabled? || false
+        user.ct_role&.is_sidekiq_enabled || false
       end
 
       def call(env)

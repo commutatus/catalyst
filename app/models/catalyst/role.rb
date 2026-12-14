@@ -67,8 +67,10 @@ class Catalyst::Role < ApplicationRecord
     is_catalyst_ai_enabled
   end
 
-  def sidekiq_enabled?
-    has_attribute?(:is_sidekiq_enabled) && is_sidekiq_enabled
+  def self.sidekiq_helper_text
+    link = ActionController::Base.helpers.link_to("Sidekiq dashboard", "#{::Catalyst::Engine.mount_path}/sidekiq",
+      target: "_blank", rel: "noopener")
+    ActionController::Base.helpers.safe_join(["Lets users with this role view and manage background jobs in the ", link])
   end
 
   private

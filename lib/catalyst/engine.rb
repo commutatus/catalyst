@@ -115,13 +115,6 @@ module Catalyst
       end
     end
 
-    initializer "catalyst.sidekiq_web_routes" do |app|
-      app.routes.prepend do
-        require "catalyst/sidekiq_web"
-        mount Catalyst::SidekiqWeb => "/sidekiq"
-      end
-    end
-
     initializer "catalyst.rswag_ui" do
       Rswag::Ui.configure do |c|
         c.openapi_endpoint "/api-docs/v1/swagger.yaml", "API V1 Docs"
