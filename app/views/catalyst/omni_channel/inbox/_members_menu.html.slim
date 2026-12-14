@@ -1,0 +1,44 @@
+- participants = conversation.ct_conversation_participants.includes(:contact).to_a
+.flex-shrink-0 data-controller="omni-members"
+  button.btn-primary type="button" data-bs-toggle="menu" data-bs-placement="bottom-end" data-bs-auto-close="outside" aria-expanded="false" data-action="omni-members#showList"
+    i.fa-regular.fa-user-group aria-hidden="true"
+    | Members
+    i.fa-solid.fa-caret-down aria-hidden="true"
+  .menu.cm-omni-inbox__members-menu
+    div data-omni-members-target="list"
+      .menu-header.d-flex.align-items-center.justify-content-between.gap-2
+        span Members
+        .d-flex.gap-1
+          button.btn-ghost type="button" aria-label="Add members" title="Add members" data-bs-toggle="dialog" data-bs-target="#cm_omni_add_member_#{conversation.id}"
+            i.fa-solid.fa-plus aria-hidden="true"
+          - if participants.any?
+            button.btn-ghost type="button" aria-label="Remove members" title="Remove members" data-action="omni-members#showRemove"
+              i.fa-regular.fa-user-minus aria-hidden="true"
+      - if participants.empty?
+        .menu-text.fg-3 No members yet
+      - participants.each do |participant|
+        .menu-text.text-truncate title=participant.identifier = member_label(participant)
+
+    = form_with url: catalyst.omni_channel_conversation_member_path(conversation), method: :delete,
+        data: { turbo_frame: 'cm_thread', omni_members_target: 'remove' }, html: { hidden: true } do
+      .menu-header Remove members
+      - participants.each do |participant|
+        label.menu-item
+          input.check.check-sm type="checkbox" name="identifiers[]" value=participant.identifier data-action="omni-members#toggleConfirm"
+          span.text-truncate = member_label(participant)
+      .d-flex.gap-2.px-3.pt-1.pb-3
+        button.btn-primary.flex-grow-1 type="submit" disabled=true data-omni-members-target="confirm" Confirm
+        button.btn-cta.flex-grow-1 type="button" data-action="omni-members#showList" Cancel
+
+dialog.dialog id="cm_omni_add_member_#{conversation.id}" aria-labelledby="cm_omni_add_member_title_#{conversation.id}"
+  .dialog-header
+    h5.dialog-title id="cm_omni_add_member_title_#{conversation.id}" Add new member
+    button.btn-close type="button" aria-label="Close" data-bs-dismiss="dialog"
+  = form_with url: catalyst.omni_channel_conversation_members_path(conversation), method: :post, data: { turbo_frame: 'cm_thread' } do |form|
+    .dialog-body
+      = form.label :identifiers, (conversation.sms? ? 'Phone numbers' : 'Email addresses'), class: 'field-label'
+      = form.text_field :identifiers, name: 'identifiers[]', class: 'form-control', required: true, autofocus: true,
+          placeholder: (conversation.sms? ? '+1 415 555 0101' : 'name@example.com')
+    .dialog-footer
+      button.btn-secondary type="button" data-bs-dismiss="dialog" Cancel
+      = form.submit 'Add', class: 'btn-cta'

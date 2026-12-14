@@ -3,7 +3,7 @@ module Catalyst
     class MembersController < BaseController
       def create
         conversation = Catalyst::Conversation.find(params[:conversation_id])
-        identifiers = Array(params[:identifiers]).map(&:strip).reject(&:blank?)
+        identifiers = Array(params[:identifiers]).flat_map { |value| value.to_s.split(",") }.map(&:strip).reject(&:blank?)
         added = identifiers.reject { |identifier| conversation.participant_identifiers.include?(identifier) }
         added.each { |identifier| conversation.ct_conversation_participants.create_or_find_by!(identifier: identifier) }
         added.each { |identifier| conversation.post_system_event!(member_label(conversation, identifier), :added) }
@@ -12,9 +12,9 @@ module Catalyst
 
       def destroy
         conversation = Catalyst::Conversation.find(params[:conversation_id])
-        identifier = params[:identifier].to_s
-        removed = conversation.ct_conversation_participants.where(identifier: identifier).destroy_all
-        conversation.post_system_event!(member_label(conversation, identifier), :removed) if removed.any?
+        identifiers = Array(params[:identifiers].presence || params[:identifier]).map(&:to_s).compact_blank
+        removed = conversation.ct_conversation_participants.where(identifier: identifiers).destroy_all
+        removed.each { |participant| conversation.post_system_event!(member_label(conversation, participant.identifier), :removed) }
         render_thread(conversation)
       end
 

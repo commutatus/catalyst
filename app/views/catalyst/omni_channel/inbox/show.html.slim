@@ -1,20 +1,36 @@
 = turbo_stream_from 'ct_omni_inbox'
-div class="cm-omni-inbox"
-  .cm-omni-inbox__header
-    h3 Inbox
-    = link_to '+ New message', catalyst.omni_channel_new_message_path, data: { turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__new-message'
-  .cm-omni-inbox__body
-    .cm-omni-inbox__list-pane data-controller="omni-inbox-list"
+.cm-omni-inbox.d-flex.flex-column.bg-body
+  .cm-omni-inbox__header.d-flex.align-items-center.justify-content-between.gap-3.p-4.border-bottom
+    h1.cm-omni-inbox__title.mb-0 Inbox
+    = link_to catalyst.omni_channel_new_message_path, data: { turbo_frame: 'cm_thread' }, class: 'btn-primary' do
+      i.fa-solid.fa-plus aria-hidden="true"
+      | New message
+  .cm-omni-inbox__body.d-flex.flex-grow-1
+    .cm-omni-inbox__list-pane.d-flex.flex-column.border-end data-controller="omni-inbox-list"
       = render 'catalyst/omni_channel/inbox/list_signal'
-      .cm-omni-inbox__list-controls
-        input type="text" name="q" placeholder="Search" data-action="input->omni-inbox-list#refresh" value="#{params[:q]}"
-        select name="channel" data-action="change->omni-inbox-list#refresh"
-          option value="" selected=params[:channel].blank? All messages
-          - Catalyst.config.omni_channel.channels.each do |ch|
-            option value=ch selected=(params[:channel] == ch.to_s) = ch.to_s.titleize
-      = turbo_frame_tag 'ct_conversation_list', src: catalyst.omni_channel_conversations_list_path, loading: 'lazy' do
-        .cm-omni-inbox__loading Loading…
-    .cm-omni-inbox__thread-pane
+      .d-flex.flex-column.gap-2.p-3.border-bottom
+        .input-group.input-group-sm
+          span.input-group-text
+            i.fa-solid.fa-magnifying-glass aria-hidden="true"
+          input.form-control type="search" name="q" placeholder="Search" aria-label="Search conversations" value=params[:q] data-action="input->omni-inbox-list#refresh"
+        .d-flex.flex-wrap.gap-2 role="group" aria-label="Filter by channel"
+          button.chip type="button" class=('active' if params[:channel].blank?) aria-pressed=params[:channel].blank?.to_s data-channel="" data-omni-inbox-list-target="chip" data-action="omni-inbox-list#filter"
+            | All
+          - Catalyst.config.omni_channel.channels.each do |channel|
+            - active = params[:channel] == channel.to_s
+            button.chip type="button" class=('active' if active) aria-pressed=active.to_s data-channel=channel data-omni-inbox-list-target="chip" data-action="omni-inbox-list#filter"
+              = channel_icon(channel, class: 'chip-icon')
+              = channel_label(channel)
+      = turbo_frame_tag 'ct_conversation_list', src: catalyst.omni_channel_conversations_list_path, loading: 'lazy', class: 'cm-omni-inbox__list' do
+        .d-flex.justify-content-center.p-4.fg-3
+          .spinner-border.spinner-sm role="status"
+            span.visually-hidden Loading…
+    .cm-omni-inbox__thread-pane.d-flex.flex-column.flex-grow-1.bg-1
       = turbo_frame_tag 'cm_thread' do
-        .cm-omni-inbox__empty
-          p Select a conversation or start a new message
+        .cm-omni-inbox__empty.d-flex.flex-column.align-items-center.justify-content-center.gap-3.h-100.p-4
+          p.fg-3.mb-0 Select a conversation or start a new message
+          .d-flex.flex-wrap.justify-content-center.gap-2
+            - Catalyst.config.omni_channel.channels.each do |channel|
+              = link_to catalyst.omni_channel_new_message_path(channel: channel), data: { turbo_frame: 'cm_thread' }, class: 'chip' do
+                = channel_icon(channel, class: 'chip-icon')
+                = channel_label(channel)

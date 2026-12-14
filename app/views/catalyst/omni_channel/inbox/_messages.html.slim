@@ -1,32 +1,36 @@
-#ct_messages.cm-omni-inbox__messages data-omni-thread-target="messages"
-  - senders = conversation.is_group? ? conversation.ct_conversation_participants.includes(:contact).index_by(&:identifier) : {}
-  - messages.group_by { |message| message.created_at.to_date }.each do |date, day_messages|
-    .cm-omni-inbox__date-divider
-      span = relative_date(date)
-    - day_messages.each do |message|
-      - if message.system_event?
-        .cm-omni-inbox__system-event = message.body_text
-      - elsif message.inbound?
-        .cm-omni-inbox__message.cm-omni-inbox__message--inbound
-          .cm-omni-inbox__card
-            - if conversation.is_group?
-              .cm-omni-inbox__sender = sender_display_name(senders, message)
-            .cm-omni-inbox__card-body == renderable_body(message)
-            - if message.ct_message_attachments.any?
-              .cm-omni-inbox__attachments == attachment_chips(message)
-          .cm-omni-inbox__meta = message.created_at.strftime('%I:%M %p')
-      - else
-        .cm-omni-inbox__message.cm-omni-inbox__message--outbound
-          .cm-omni-inbox__bubble
-            .cm-omni-inbox__bubble-body == renderable_body(message)
-            - if message.ct_message_attachments.any?
-              .cm-omni-inbox__attachments == attachment_chips(message)
-          .cm-omni-inbox__meta
-            = "#{message.status.titleize} • #{message.created_at.strftime('%I:%M %p')}"
-          - if message.failed?
-            .cm-omni-inbox__failure
-              span.cm-omni-inbox__failure-reason = message.failure_reason.presence || message.error_code.presence || 'Send failed'
-              = link_to 'Retry', catalyst.omni_channel_conversation_message_retry_path(conversation, message),
-                  data: { turbo_method: :post, turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__failure-action'
-              = link_to 'Edit', catalyst.omni_channel_edit_conversation_message_path(conversation, message),
-                  data: { turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__failure-action'
+#ct_messages.cm-omni-inbox__messages.flex-grow-1.overflow-y-auto data-omni-thread-target="messages"
+  .cm-omni-inbox__messages-inner.d-flex.flex-column.justify-content-end.mx-auto.px-4.py-2
+    - senders = conversation.is_group? ? conversation.ct_conversation_participants.includes(:contact).index_by(&:identifier) : {}
+    - messages.group_by { |message| message.created_at.to_date }.each do |date, day_messages|
+      .cm-omni-inbox__divider.cm-omni-inbox__divider--date
+        span.badge.badge-outline.fw-normal = relative_date(date)
+      - message_blocks(day_messages).each do |block|
+        - first = block.first
+        - if first.system_event?
+          .cm-omni-inbox__divider.cm-omni-inbox__system-event
+            span.fg-3 = first.body_text
+        - else
+          - outbound = first.outbound?
+          .cm-omni-inbox__block.d-flex.flex-column.mb-3 class=(outbound ? 'align-items-end' : 'align-items-start')
+            .d-flex.flex-column.gap-2.w-100 class=(outbound ? 'align-items-end' : 'align-items-start')
+              - block.each_with_index do |message, index|
+                .cm-omni-inbox__bubble.border.rounded-2.px-3.py-2 class=(outbound ? 'cm-omni-inbox__bubble--outbound bg-subtle-primary border-subtle-primary' : 'cm-omni-inbox__bubble--inbound bg-body border-subtle')
+                  - if conversation.is_group? && !outbound && index.zero?
+                    .cm-omni-inbox__sender.fw-bold.mb-1 = sender_display_name(senders, message)
+                  .cm-omni-inbox__bubble-body == renderable_body(message)
+                  - if message.ct_message_attachments.any?
+                    .d-flex.flex-wrap.gap-2.mt-2 == attachment_chips(message)
+                - if message.failed?
+                  .cm-omni-inbox__failure.d-flex.flex-wrap.align-items-center.gap-2.fg-danger
+                    i.fa-solid.fa-circle-exclamation aria-hidden="true"
+                    span = message.failure_reason.presence || message.error_code.presence || 'Send failed'
+                    = link_to 'Retry', catalyst.omni_channel_conversation_message_retry_path(conversation, message),
+                        data: { turbo_method: :post, turbo_frame: 'cm_thread' }, class: 'btn-link btn-sm p-0'
+                    = link_to 'Edit', catalyst.omni_channel_edit_conversation_message_path(conversation, message),
+                        data: { turbo_frame: 'cm_thread' }, class: 'btn-link btn-sm p-0'
+            - last = block.last
+            .cm-omni-inbox__meta.d-flex.align-items-center.gap-2.fg-3.mt-1
+              - if (status = message_status_label(last)) && !last.failed?
+                span = status
+                span.cm-omni-inbox__meta-dot aria-hidden="true"
+              time datetime=last.created_at.iso8601 = last.created_at.strftime('%I:%M %p')

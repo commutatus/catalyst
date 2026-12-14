@@ -1,17 +1,26 @@
-#ct_conversation_rows.cm-omni-inbox__rows
+#ct_conversation_rows.d-flex.flex-column.gap-1.p-2
+  - if rows.empty?
+    p.fg-3.text-center.py-4.mb-0 No conversations found
   - rows.each do |row|
     - conversation = row[:conversation]
+    - latest = row[:latest_message]
+    - unread = row[:unread_count].positive?
     = link_to catalyst.omni_channel_conversation_path(conversation),
-        data: { turbo_frame: 'cm_thread' },
-        class: "cm-omni-inbox__row #{'cm-omni-inbox__row--unread' if row[:unread_count].positive?}" do
-      .cm-omni-inbox__row-top
-        span.cm-omni-inbox__row-name = conversation.display_name
-        span.cm-omni-inbox__row-date = relative_date(conversation.last_message_at || conversation.created_at)
-      - latest = row[:latest_message]
-      .cm-omni-inbox__row-preview
-        - if latest
-          = "#{latest.direction == 'outbound' ? 'You' : conversation.display_name.split(' ').first}: #{message_preview(latest)}"
-        - else
-          = conversation.subject.presence || 'No messages yet'
-      - if row[:unread_count].positive?
-        span.cm-omni-inbox__row-badge = row[:unread_count]
+        data: { turbo_frame: 'cm_thread', action: 'omni-inbox-list#select' },
+        class: "cm-omni-inbox__row d-flex align-items-start gap-2 p-3 rounded-3 text-decoration-none #{'cm-omni-inbox__row--unread' if unread}" do
+      .d-flex.flex-column.gap-1.flex-grow-1.min-w-0
+        .d-flex.align-items-center.gap-1
+          = channel_icon(conversation.channel, class: 'cm-omni-inbox__row-icon')
+          span.cm-omni-inbox__row-name.fw-bold.text-truncate = conversation.display_name
+        - if conversation.email? && !conversation.is_group? && conversation.subject.present?
+          .fw-medium.text-truncate = conversation.subject
+        .fg-3.text-truncate
+          - if latest
+            - sender = list_preview_sender(conversation, latest)
+            = sender ? "#{sender}: #{message_preview(latest)}" : message_preview(latest)
+          - else
+            | No messages yet
+      .d-flex.flex-column.align-items-end.gap-2.flex-shrink-0
+        small class=(unread ? 'fg-primary' : 'fg-3') = relative_date(conversation.last_message_at || conversation.created_at)
+        - if unread
+          span.badge.theme-primary = row[:unread_count]

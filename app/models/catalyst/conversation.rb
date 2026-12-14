@@ -36,7 +36,7 @@ class Catalyst::Conversation < ApplicationRecord
     return {} if conversations.empty?
 
     Catalyst::Message.where(conversation_id: conversations.map(&:id), kind: :message)
-      .select("DISTINCT ON (conversation_id) conversation_id, id, direction, kind, subject, body_text, body_html, created_at")
+      .select("DISTINCT ON (conversation_id) conversation_id, id, direction, kind, from_identifier, subject, body_text, body_html, created_at")
       .order("conversation_id, created_at DESC, id DESC")
       .index_by(&:conversation_id)
   end
