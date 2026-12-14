@@ -1,7 +1,7 @@
 PATH
   remote: ..
   specs:
-    better-platforms-catalyst (10.1.2)
+    better-platforms-catalyst (10.3.0)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
