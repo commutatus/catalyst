@@ -23,13 +23,15 @@ RSpec.describe "Sidekiq web UI", type: :request do
   end
 
   it "serves the dashboard when the user's role has the Sidekiq permission" do
+    # Sidekiq's own pages need Redis, which CI doesn't run: this checks that the request reaches Sidekiq::Web.
+    allow(Sidekiq::Web).to receive(:call).and_return([200, {"content-type" => "text/plain"}, ["Sidekiq dashboard"]])
     FactoryBot.create(:ct_permission, ct_role: user.ct_role, ar_model_name: "Sidekiq", action_name: "access_dashboard")
     login_as(user, scope: :user)
 
     get "/sidekiq"
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Sidekiq")
+    expect(response.body).to eq("Sidekiq dashboard")
   end
 
   it "lets the user model override the check" do
