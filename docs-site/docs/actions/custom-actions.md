@@ -9,7 +9,7 @@ sidebar_position: 1
 
 `custom_action` adds your own action to a model: a button, a confirmation modal, a form, a page, a link or a JSON endpoint. Its block runs your Ruby code against a record or the collection. Typical use cases:
 
-- **State transitions** — approve, archive, publish, or soft-delete a record.
+- **State transitions** — approve, archive, publish, or soft-delete a record. For a full workflow, declare a [state machine](./state-machines.md) and the actions are built for you.
 - **Quick edits** — update a subset of fields through a modal or dedicated page.
 - **Exports / bulk fetches** — trigger a collection-level operation.
 - **External links** — send the user to another URL related to the record.

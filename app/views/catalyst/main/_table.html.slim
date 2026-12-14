@@ -1,4 +1,60 @@
 = turbo_frame_tag 'index_records'
+  - if (day = calendar_day)
+    = render Catalyst::UI::Alert::Component.new(type: :info, icon: "fa-regular fa-calendar-day", class: "ct-calendar-day-notice") do
+      .ct-calendar-day-notice__body
+        span
+          | Showing records on
+          strong = " #{day.strftime("%-d %b %Y")}"
+        = render Catalyst::UI::Button::Component.new(label: "Back to calendar", variant: :secondary,
+          icon: "fa-solid fa-arrow-left", href: calendar_day_back_url(day), data: {turbo_frame: "_top"})
   - bulk_actions = actions_filter(@model, @model.ar_model, :bulk_action)
   - has_export = Catalyst::Authorization.allowed?(@model.name, @model.ar_model, :export)
+<<<<<<< HEAD
   = render Catalyst::UI::RecordsTable::Component.new(viewer: Current.user, columns: @selected_columns + @hidden_columns, records: @ar_object.data, selectable: bulk_actions.present? || has_export, bulk_actions: bulk_actions.present?, hidden_columns: @hidden_columns, actions_model: @model, record_link: index_record_link(@model), link_text: index_record_link_text, info_count: table_records_count(@ar_object.pagy, @model.formatted_name), bulk_action_bar: (-> { bulk_action_items(bulk_actions, 'index') } if bulk_actions.present?), pagination: table_pagination(@ar_object.pagy))
+=======
+  - show_checkboxes = bulk_actions.present? || has_export
+  - table_columns = @selected_columns + @hidden_columns
+  div class="table-info-section #{bulk_actions.present? ? 'with-bulk-actions' : ''}"
+    p.table-total-count = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name, estimated: @ar_object.pagy.vars[:estimated_count])}"
+    - if show_checkboxes
+      p.table-selected-count.hidden data-section="ct-selected-count"
+        span.table-info-separator aria-hidden="true"
+        span.selected-count-label
+          span data-behaviour="selected-count-number" 0
+          |  selected
+    - if bulk_actions.present?
+      .bulk-action-bar.hidden data-section="ct-bulk-action"
+        = bulk_action_items(bulk_actions, 'index')
+  .table-wrapper data-controller="index-table" data-action="scroll->index-table#onScroll"
+    table.index-table data-bulk-actions=(bulk_actions.present? && "present")
+      thead
+        tr
+          - if show_checkboxes
+            th.check-box-space
+              input.check.check-sm type="checkbox" data-behaviour="bulk-action-select-all" title="Select"
+          - table_columns.each do |column|
+            - if column.display_if.call(Current.user)
+              th class=('d-none' if @hidden_columns.include?(column)) data-field-type="#{column.field_type}" data-column-name=column.field_name *ct_field_attributes(column) = I18n.t(column.header, default: column.header)
+          th data-field-type='action-cell-th'
+      tbody
+        - @ar_object.data.each do |ar_object|
+          tr.body-row id="row-#{ar_object.id}" data-ct-record-id=ar_object.id
+            - if show_checkboxes
+              td.check-box-space
+                input.check.check-sm type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}" title="Select"
+            - table_columns.each_with_index do |column, index|
+              - if column.display_if.call(Current.user)
+                td class=('d-none' if @hidden_columns.include?(column)) data-column-name=column.field_name data-label=I18n.t(column.header, default: column.header) *ct_field_attributes(column)
+                  span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.no_wrap ? '' : 'text-ellipsis'}"
+                    - if index == 0 && is_show_action_available(@model, ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
+                      - link_field_text = safe_first_column_field_text(ar_object, column) || ct_path(:show, ar_object, ar_object)
+                      = link_to link_field_text, ct_path(:show, ar_object, ar_object), data: { turbo_frame: "_top" }
+                    - else
+                      = show_field_value(ar_object, column)
+                      - if column.field_type == :drawer
+                        = render partial: column.drawer_partial, locals: { ar_object: ar_object }
+                    = copy_to_clipboard_button if display_copy_button?(column, ar_object)
+            - if @model
+              == render partial: 'catalyst/main/actions_dropdown', locals: { ct_model: @model, ar_object: ar_object, is_kanban_view: false }
+    == render partial: 'catalyst/main/pagination_bar', locals: { pagy: @ar_object.pagy, model_name: @model.name, route_name: @model.route_key }
+>>>>>>> main

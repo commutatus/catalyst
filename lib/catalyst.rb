@@ -3,6 +3,7 @@ require "slim"
 require "ar_lazy_preload"
 require "view_component"
 require "catalyst/version"
+require "catalyst/dsl_constants"
 require "catalyst/upgrade/legacy_names"
 require "catalyst/upgrade/class_name_backfill"
 require "catalyst/upgrade/compatibility_views"
@@ -91,7 +92,19 @@ ActiveSupport.on_load(:active_record) do
       false
     end
 
+    # Lets any model declare a state machine without including Catalyst::StateMachine first. When another gem
+    # (such as state_machines) also defines `state_machine`, its version is called instead, whichever loaded
+    # first; include the concern in a model to use Catalyst's there.
+    def self.state_machine(...)
+      return super if defined?(super)
+
+      include(Catalyst::StateMachine) unless include?(Catalyst::StateMachine)
+      state_machine(...)
+    end
+
     def self.catalyst(&block)
+      Catalyst::StateMachine::Collector.collect(self, &block)
+
       # skip initialization for db migrate task.
       return if db_task_running? || assets_task_running?
 
@@ -278,7 +291,8 @@ module Catalyst
       full_width: false,
       record: nil,
       notify_on_failure: true,
-      ct_message_id: nil
+      ct_message_id: nil,
+      email_purpose: :transactional
     )
       record_attributes = if record
         {
@@ -325,6 +339,7 @@ module Catalyst
         full_width: full_width,
         notify_on_failure: notify_on_failure,
         ct_message_id: ct_message_id,
+        email_purpose: email_purpose.presence&.to_s || "transactional",
         **record_attributes,
         **triggered_by_attributes
       )

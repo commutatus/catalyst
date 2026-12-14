@@ -27,6 +27,7 @@ module Exportable
     current_action = Catalyst::Models::Action.find_by(model, name: action_name)
 
     records = fetch_export_records(klass, params, model, action_name, current_action)
+    records = apply_calendar_day_restriction(records, params, current_action)
     if params[:selected_ids].present?
       ids = params[:selected_ids].split(",").map(&:strip).reject(&:blank?)
       records = if records.respond_to?(:where)
@@ -164,6 +165,19 @@ module Exportable
     else
       Catalyst::Authorization.policy_scope(params[:class_name], :index, klass)
     end
+  end
+
+  def apply_calendar_day_restriction(records, params, current_action)
+    return records unless params[:calendar_day].present? && current_action&.calendar?
+    return records unless records.respond_to?(:where)
+
+    day = Catalyst::Models::CalendarMonth.day(params[:calendar_day])
+    return records unless day
+
+    calendar = current_action.calendar_attr
+    end_field = calendar[:end_field] || calendar[:date_field]
+    records.where(calendar[:date_field] => ..day.end_of_day)
+      .where(end_field => day.beginning_of_day..)
   end
 
   def fetch_child_records(klass, params, model, action_name)

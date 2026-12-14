@@ -4,6 +4,14 @@ module Catalyst
       Catalyst.config.included_models.map { |model| [model.name.titleize, model.name] }
     end
 
+    def ct_email_purpose_options
+      Catalyst::EmailUnsubscription::PURPOSE_LABELS.map { |email_purpose, label| [label, email_purpose] }
+    end
+
+    def ct_email_log_purpose_options
+      ::Catalyst::EmailLog.distinct.pluck(:email_purpose).sort.map { |email_purpose| [email_purpose, email_purpose] }
+    end
+
     def ct_email_log_sender_options
       ::Catalyst::EmailLog.distinct.pluck(:from_email).compact.map { |email| [email, email] }
     end
