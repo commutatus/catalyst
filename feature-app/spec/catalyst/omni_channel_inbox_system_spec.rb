@@ -84,6 +84,7 @@ RSpec.describe "Omni-channel inbox UI", type: :system do
 
     within(".cm-omni-inbox__thread") do
       expect(page).to have_css(".cm-omni-inbox__thread-title", text: "+14155550101")
+      expect(page).not_to have_css(".nav-underline")
       expect(page).to have_css(".cm-omni-inbox__bubble--outbound", text: "Thank you.")
       expect(page).to have_css(".cm-omni-inbox__bubble--inbound", text: "Hey!")
       expect(page).to have_css(".cm-omni-inbox__meta", text: "Sent")

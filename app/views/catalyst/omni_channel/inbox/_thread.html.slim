@@ -25,23 +25,6 @@
                     i.fa-regular.fa-envelope aria-hidden="true"
                     | Mark as unread
 
-      - tabs = conversation.is_group? ? [] : channel_tabs(conversation)
-      - if tabs.many?
-        nav.nav.nav-underline.mt-3 aria-label="Channels"
-          - tabs.each do |tab|
-            - active = tab[:channel].to_s == channel.to_s
-            - if tab[:conversation]
-              = link_to catalyst.omni_channel_conversation_path(tab[:conversation], channel: tab[:channel]),
-                  data: { turbo_frame: 'cm_thread' }, class: ['nav-link d-flex align-items-center gap-1', ('active' if active)], 'aria-current': (active ? 'page' : nil) do
-                = channel_icon(tab[:channel])
-                = channel_label(tab[:channel])
-                - if tab[:unread].positive?
-                  span.badge.theme-primary = tab[:unread]
-            - else
-              span.nav-link.disabled.d-flex.align-items-center.gap-1 aria-disabled="true"
-                = channel_icon(tab[:channel])
-                = channel_label(tab[:channel])
-
     = render 'catalyst/omni_channel/inbox/messages', conversation: conversation, messages: messages
 
     = render 'catalyst/omni_channel/inbox/composer', conversation: conversation, draft: draft, channel: channel, error: local_assigns[:error]

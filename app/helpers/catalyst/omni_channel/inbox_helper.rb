@@ -76,23 +76,6 @@ module Catalyst
         ContactLinker.display_name_for(participant&.contact, message.from_identifier)
       end
 
-      def channel_tabs(conversation)
-        channels = Catalyst.config.omni_channel.channels.map(&:to_s)
-        other_channels = channels - [conversation.channel.to_s]
-        siblings = if conversation.contact.present?
-          Catalyst::Conversation.linked_to(conversation.contact).where(channel: other_channels).recent.index_by(&:channel)
-        else
-          Catalyst::Conversation.for_identifier(other_channels, conversation.identifier)
-            .where(sender_identifier: conversation.sender_identifier).recent.index_by(&:channel)
-        end
-        unread = Catalyst::OmniChannel::ConversationList.unread_counts_for(::Current.user,
-          siblings.values.compact.map(&:id) + [conversation.id])
-        channels.map do |channel|
-          sibling = (channel == conversation.channel) ? conversation : siblings[channel]
-          {channel: channel, conversation: sibling, unread: unread[sibling&.id].to_i}
-        end
-      end
-
       def sender_identities_for(channel)
         Catalyst.config.omni_channel.sender_identities_for(channel)
           .map { |identity| ["#{identity[:label]}: #{identity[:identifier]}", identity[:identifier]] }
