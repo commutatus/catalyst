@@ -593,8 +593,7 @@
 // fields: the wrapper draws the outer border, so the table drops its own outer edges.
 .nested-form-table-wrapper {
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: auto;
+  overflow: auto;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-5);
 
