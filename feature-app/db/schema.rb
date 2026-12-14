@@ -371,6 +371,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_155109) do
     t.index ["message_id"], name: "index_ct_email_logs_on_message_id"
     t.index ["module_name"], name: "index_ct_email_logs_on_module_name"
     t.index ["record_type", "record_id"], name: "index_ct_email_logs_on_record"
+    t.index ["references"], name: "index_ct_email_logs_on_references"
     t.index ["status"], name: "index_ct_email_logs_on_status"
     t.index ["triggered_by_id"], name: "index_ct_email_logs_on_triggered_by_id"
   end
