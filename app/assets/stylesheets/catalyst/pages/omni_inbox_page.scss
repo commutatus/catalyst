@@ -8,7 +8,7 @@
   overflow: hidden;
 
   &__title {
-    font-size: 1.5rem;
+    font-size: 24px;
     font-weight: var(--font-weight-medium);
   }
 
@@ -41,19 +41,19 @@
   }
 
   &__row-icon {
-    width: 1rem;
+    width: 16px;
     color: var(--fg-2);
     text-align: center;
   }
 
   &__row-name {
-    font-size: 1rem;
+    font-size: 16px;
   }
 
   // Sized like a small button, as in the design, rather than Bootstrap's compact chip.
   &__chip {
-    --chip-height: 1.9375rem;
-    --chip-padding-x: 0.5rem;
+    --chip-height: 31px;
+    --chip-padding-x: 8px;
 
     &:not(.active) {
       color: var(--fg-body);
@@ -78,13 +78,13 @@
   }
 
   &__thread-title {
-    font-size: 1.25rem;
+    font-size: 20px;
     font-weight: var(--font-weight-medium);
     line-height: 1.2;
   }
 
   &__members-menu {
-    min-width: 14rem;
+    min-width: 224px;
   }
 
   &__messages {
@@ -101,7 +101,7 @@
     position: relative;
     display: flex;
     justify-content: center;
-    margin: 1rem 0 1.5rem;
+    margin: 16px 0 24px;
 
     &::before {
       position: absolute;
@@ -114,16 +114,16 @@
 
     > * {
       position: relative;
-      padding-inline: 1rem;
+      padding-inline: 16px;
     }
 
     &--date {
-      margin-bottom: 2rem;
+      margin-bottom: 32px;
     }
 
     &--date > .badge {
-      padding: 0.3rem 1rem;
-      font-size: 0.875rem;
+      padding: 4px 16px;
+      font-size: 14px;
       color: var(--fg-body);
       background-color: var(--bg-body);
       border: var(--border-width) solid var(--border-color);
@@ -151,13 +151,13 @@
   }
 
   &__sender {
-    font-size: 0.75rem;
+    font-size: 12px;
     line-height: 1;
   }
 
   &__meta,
   &__failure {
-    font-size: 0.875em;
+    font-size: 12px;
   }
 
   &__meta {
@@ -178,10 +178,10 @@
 
   &__field {
     display: flex;
-    gap: 0.5rem;
+    gap: 8px;
     align-items: center;
-    min-height: 3rem;
-    padding: 0.5rem 0.75rem;
+    min-height: 48px;
+    padding: 8px 12px;
   }
 
   // Inputs inside the composer read as part of the card, as in the design.
@@ -198,14 +198,14 @@
   }
 
   &__field &__bare-input {
-    flex: 1 1 8rem;
+    flex: 1 1 128px;
     width: auto;
-    min-width: 8rem;
+    min-width: 128px;
     padding-inline: 0;
   }
 
   &__composer-body textarea {
-    min-height: 4rem;
+    min-height: 64px;
     resize: vertical;
   }
 
