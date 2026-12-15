@@ -1,6 +1,6 @@
 button.menu-item type="button" class=("selected" if @selected) *@attrs
   - if @badge_class
-    = render Catalyst::UI::Badge::Component.new(label: @label.to_s, badge_class: @badge_class)
+    = render Catalyst::UI::Badge::Component.new(label: @label.to_s.upcase, badge_class: @badge_class)
   - else
     = @label.to_s.html_safe
   - if @multiple

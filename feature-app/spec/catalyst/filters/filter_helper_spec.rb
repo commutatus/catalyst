@@ -62,14 +62,27 @@ RSpec.describe Catalyst::ViewHelpers::FilterHelper do
       expect(view.filter_options_for(filter)).to eq([["Yes", true], ["No", false]])
     end
 
-    it "uppercases enum option labels without changing their values" do
+    it "preserves titleized enum option labels and their values" do
       model = double(ar_model: double(defined_enums: {"status" => {"in_progress" => 0}}, statuses: {"in_progress" => 0}))
       allow(model).to receive(:state_machine_states).with(:status).and_return(nil)
       view.instance_variable_set(:@model, model)
       filter = Catalyst::Models::Filter.new(db_column_name: :status, filter_type: :single_select,
         options: {allow_empty_option: false})
 
-      expect(view.filter_options_for(filter)).to eq([["IN PROGRESS", "in_progress"]])
+      expect(view.filter_options_for(filter)).to eq([["In Progress", "in_progress"]])
+    end
+
+    it "preserves helper labels and badge attributes for rendering" do
+      model = double(ar_model: double(defined_enums: {"status" => {"draft" => 0}}))
+      allow(model).to receive(:state_machine_states).with(:status).and_return(nil)
+      view.instance_variable_set(:@model, model)
+      options = [["Draft", "draft", {badge_class: "ct-badge-blue"}]].freeze
+      view.define_singleton_method(:status_options) { options }
+      filter = Catalyst::Models::Filter.new(db_column_name: :status, filter_type: :single_select,
+        options: {helper_method: :status_options, allow_empty_option: false})
+
+      expect(view.filter_options_for(filter)).to eq([["Draft", "draft", {badge_class: "ct-badge-blue"}]])
+      expect(options.first.first).to eq("Draft")
     end
 
     context "with a fetch_config filter" do
@@ -185,14 +198,24 @@ RSpec.describe Catalyst::ViewHelpers::FilterHelper do
       expect(view.filter_option_pair("Archived")).to eq(["Archived", "Archived"])
     end
 
+    it "uses uppercase badge labels for selected chips after a refresh" do
+      view.define_singleton_method(:params) { {} }
+      view.define_singleton_method(:status_options) { [["Draft", "draft"], ["Published", "published"]] }
+      filter.helper_method = :status_options
+
+      expect(view.select_filter_selected_pairs(filter, ["draft"])).to eq([["DRAFT", "draft", {badge_class: "ct-badge-blue"}]])
+      expect(view.select_filter_chip_display_value(filter, ["draft"])).to eq("DRAFT")
+      expect(view.select_filter_chip_display_value(filter, ["published"])).to eq("Published")
+    end
+
     it "adds the filter's badge_class for the option value" do
-      expect(view.filter_option_pair(["Draft", :draft], filter)).to eq(["Draft", "draft", {badge_class: "ct-badge-blue"}])
+      expect(view.filter_option_pair(["Draft", :draft], filter)).to eq(["DRAFT", "draft", {badge_class: "ct-badge-blue"}])
     end
 
     it "prefers the badge_class given with the option" do
       option = ["Draft", "draft", {badge_class: "ct-badge-red", data: {group: "x"}}]
 
-      expect(view.filter_option_pair(option, filter)).to eq(["Draft", "draft", {badge_class: "ct-badge-red", data: {group: "x"}}])
+      expect(view.filter_option_pair(option, filter)).to eq(["DRAFT", "draft", {badge_class: "ct-badge-red", data: {group: "x"}}])
     end
 
     it "ignores a non-hash third element" do

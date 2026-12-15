@@ -102,7 +102,7 @@ RSpec.describe "Filter badge_class" do
     view.define_singleton_method(:select_options_for_blog_post_status) { [%w[Draft draft], %w[Published published]] }
 
     expect(view.select_filter_option_pairs(index_filter("BlogPost", :status))).to include(
-      ["Draft", "draft", {badge_class: "ct-badge-blue"}], ["Published", "published", {badge_class: "ct-badge-green"}]
+      ["DRAFT", "draft", {badge_class: "ct-badge-blue"}], ["PUBLISHED", "published", {badge_class: "ct-badge-green"}]
     )
   end
 end

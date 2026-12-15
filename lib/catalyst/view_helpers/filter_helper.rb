@@ -40,7 +40,7 @@ module Catalyst
         elsif state_machine_states
           state_machine_states.map { |state| [state.to_s.titleize, state.to_s] }
         elsif is_field_enum
-          model_to_use.ar_model.send(filter.db_column_name.to_s.pluralize).keys.map { |key| [key.titleize.upcase, key] }
+          model_to_use.ar_model.send(filter.db_column_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
         else
           []
         end
@@ -60,7 +60,10 @@ module Catalyst
         label, value, attrs = option.is_a?(Array) ? option : [option, option]
         attrs = attrs.is_a?(Hash) ? attrs.symbolize_keys : {}
         badge_class = attrs[:badge_class].presence || filter&.badge_class_for(value)
-        attrs = attrs.merge(badge_class:) if badge_class
+        if badge_class
+          label = label.to_s.upcase
+          attrs = attrs.merge(badge_class:)
+        end
         attrs.present? ? [label, value.to_s, attrs] : [label, value.to_s]
       end
 
