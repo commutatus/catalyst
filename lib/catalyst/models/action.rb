@@ -8,7 +8,7 @@ module Catalyst
 
       attr_accessor :name, :display_name, :verb, :layout_type, :layout, :partial, :path, :page_title, :page_description,
         :child_records, :is_nested_field, :nested_table_name, :parent, :display_if, :route_type, :code_block,
-        :display_type, :action_type, :redirection_url, :icon_name, :icon_style, :scopes, :view_type, :kanban_attr,
+        :display_type, :action_type, :redirection_url, :icon_name, :icon_style, :scopes, :view_type, :kanban_attr, :calendar_attr,
         :model_name, :redirect_to, :execution_mode, :eager_load_associations, :parent_path, :associated_model_name,
         :alerts, :allow_create_action, :filters, :alert_type, :confirmation_text, :group_name, :relationship_type,
         :show_on_index, :steps, :title_icon
@@ -54,11 +54,16 @@ module Catalyst
         self.view_type = :table
         self.eager_load_associations = []
         self.kanban_attr = {}
+        self.calendar_attr = {}
         self.allow_create_action = -> { true }
         self.alert_type = :flash
         self.relationship_type = :has_many
         self.show_on_index = false
         self.steps = []
+      end
+
+      def calendar?
+        calendar_attr[:date_field].present?
       end
 
       def has_one?

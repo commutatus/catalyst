@@ -48,7 +48,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "ar_lazy_preload", ">= 2.1"
   spec.add_dependency "blueprinter"
   spec.add_dependency "caxlsx_rails"
-  spec.add_dependency "cocoon", "~> 1.2.15"
   spec.add_dependency "commonmarker", ">= 2.10"
   spec.add_dependency "csv", ">= 3.3.0"
   spec.add_dependency "csv-importer", ">= 0.8.2"

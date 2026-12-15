@@ -16,9 +16,8 @@ export function buildE164Number(iti, nationalNumber) {
 }
 
 export function syncTelInputsToE164(form) {
-  const element = form?.jquery ? form[0] : form;
-  if (!element) return;
-  element.querySelectorAll('input[type="tel"]').forEach((input) => {
+  if (!form) return;
+  form.querySelectorAll('input[type="tel"]').forEach((input) => {
     const iti = input.itiInstance;
     if (!iti) return;
     const name = input.name || input.dataset.originalName;
@@ -49,8 +48,7 @@ export function syncTelInputsToE164(form) {
   });
 }
 
-export function validateForm(form) {
-  const element = form?.jquery ? form[0] : form;
+export function validateForm(element) {
   if (!element) return [];
   const errors = [];
 

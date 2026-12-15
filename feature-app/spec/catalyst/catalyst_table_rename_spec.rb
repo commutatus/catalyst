@@ -15,9 +15,21 @@ RSpec.describe "Catalyst table rename" do
     ActiveRecord::Base.descendants.each(&:reset_column_information)
   end
 
+  # Async jobs and server threads left over from earlier specs can still hold locks on these tables,
+  # and the renames then deadlock against them.
+  def wait_for_other_sessions
+    busy_sessions = <<~SQL
+      SELECT count(*) FROM pg_stat_activity
+      WHERE datname = current_database() AND pid <> pg_backend_pid() AND state NOT IN ('idle', 'disabled')
+    SQL
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 10
+    sleep 0.1 while connection.select_value(busy_sessions).positive? && Process.clock_gettime(Process::CLOCK_MONOTONIC) < deadline
+  end
+
   # The test database is already renamed: running the migration down and up again inside a transaction
   # exercises it on a database with the old names, then rolls everything back.
   around do |example|
+    wait_for_other_sessions
     ActiveRecord::Base.transaction(requires_new: true) do
       example.run
       raise ActiveRecord::Rollback

@@ -21,6 +21,7 @@ const VIEW_QUERY_KEYS = [
   "sort",
   "view_type",
   "per_page",
+  "calendar_day",
 ];
 
 export default class extends Controller {

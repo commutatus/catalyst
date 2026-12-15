@@ -228,3 +228,19 @@ if application.new_record?
 end
 
 puts "<------------------- Job Management Examples Created -------------------->"
+
+puts "<------------------- Creating Expense Claim Examples -------------------->"
+claimant = User.find_by!(email: "test@commutatus.com")
+expense_claim_steps = {
+  "Team lunch" => [],
+  "Airport taxi" => [[:submitted]],
+  "Conference ticket" => [[:submitted], [:approved]],
+  "Hotel minibar" => [[:submitted], [:rejected, {rejection_comment: "Personal expense"}]],
+  "Client dinner" => [[:submitted], [:approved], [:scheduled, {on: :payment_state}]]
+}
+expense_claim_steps.each do |title, steps|
+  next if ExpenseClaim.exists?(title:)
+
+  claim = ExpenseClaim.create!(title:, amount: rand(20.0..500.0).round(2), user: claimant)
+  steps.each { |state, options| claim.transition_to!(state, **options.to_h) }
+end

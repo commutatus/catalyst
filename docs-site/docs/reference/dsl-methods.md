@@ -33,8 +33,8 @@ Model-level settings, declared once per model. See [Views](../views/index.md) an
 
 Each method declares one admin page. See [Views](../views/index.md).
 
-| Method         | Page                                                                       |
-| -------------- | -------------------------------------------------------------------------- |
+| Method      | Page                                                                       |
+| ----------- | -------------------------------------------------------------------------- |
 | `index`     | [Index page](../views/index-page.md) — table, card or kanban listing.      |
 | `show`      | [Show page](../views/show-page.md) — record detail with tabs.              |
 | `new`       | [New page](../views/new-page.md) — create form.                            |
@@ -53,11 +53,12 @@ Used inside a page block to structure its content. See [Page header & layout](..
 | `title_icon`          | Icon next to the page title, with optional link and tooltip.                                             |
 | `tab`                 | A tab on a show page, including association tabs (`has_many` / `has_one`). See [Tabs](../views/tabs.md). |
 | `row`                 | Lays sections out in a row (for side-by-side content). See [Rows](../views/rows.md).                     |
-| `section`          | A titled section holding fields. See [Sections](../views/sections.md).                                   |
-| `show_section`     | Deprecated alias of `section`.                                                                        |
-| `nested_form_section` | A `section` nested inside another section. See [Sections](../views/sections.md#nested_form_section).  |
+| `section`             | A titled section holding fields. See [Sections](../views/sections.md).                                   |
+| `show_section`        | Deprecated alias of `section`.                                                                           |
+| `nested_form_section` | A `section` nested inside another section. See [Sections](../views/sections.md#nested_form_section).     |
 | `step`                | A step inside a form or progressive form. See [Progressive forms](../actions/progressive-form.md).       |
 | `alert_box`           | A callout box on the page. See [Alerts](../actions/alerts.md).                                           |
+| `use_block`           | Runs a shared DSL block (a proc) in place. See [Reusable Blocks](../views/reusable-blocks.md).           |
 
 ## Listing options
 
@@ -92,6 +93,8 @@ Used inside a page block or the `catalyst` block. See [Actions](../actions/custo
 | `custom_action` | A button, modal, form or page action. See [Custom actions](../actions/custom-actions.md). |
 | `bulk_action`   | An action run on selected records. See [Bulk actions](../actions/bulk-actions.md).        |
 | `action_group`  | Groups actions under one dropdown. See [Group actions](../actions/group-actions.md).      |
+
+`state_machine` declares a state machine inside the `catalyst` block (or in the model) with a block of `transition` lines. Its transitions become admin actions, bulk actions and a filter on their own. See [State machines](../actions/state-machines.md).
 
 ## Related
 

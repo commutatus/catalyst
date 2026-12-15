@@ -38,7 +38,7 @@ module Catalyst
     EXECUTION_MODES = %i[bulk individual].freeze
     ALERT_TYPES = %i[flash banner].freeze
     LAYOUT_TYPES = %w[ct_association_index ct_association_show].freeze
-    VIEW_TYPES = %i[table card kanban].freeze
+    VIEW_TYPES = %i[table card kanban calendar].freeze
     NESTED_DISPLAY_TYPES = %i[table card table_with_grid].freeze
     NESTED_VIEW_TYPES = %i[table grid].freeze
     ALERT_BOX_TYPES = %i[info success danger warning].freeze
@@ -187,6 +187,7 @@ module Catalyst
       dashboard: (1..1),
       tab: (2..2),
       kanban_view: (1..1),
+      calendar_view: (0..0),
       page_title: (1..1),
       page_description: (1..1),
       section: (1..1),
@@ -243,6 +244,7 @@ module Catalyst
       destroy: %i[display_name page_title page_description confirmation_text partial display_if],
       title_icon: %i[icon_name url tooltip display_if],
       kanban_view: %i[exclude only],
+      calendar_view: %i[date_field end_field color_by],
       tab: %i[
         associated_model layout_type layout partial display_if show_count view_type associated_model_name
         allow_create_action eager_load_associations relationship_type group_name
@@ -331,7 +333,8 @@ module Catalyst
     REQUIRED_KWARGS = {
       importable: %i[class_name importer_type],
       custom_action: %i[name verb display_type],
-      bulk_action: %i[name display_type]
+      bulk_action: %i[name display_type],
+      calendar_view: %i[date_field]
     }.freeze
 
     # Options whose setter accepts a literal `nil` (send-loops have no nil
@@ -378,7 +381,7 @@ module Catalyst
     # Blocks that evaluate on an entity object (Section/Row/NestedField/
     # Table). A Model-only method inside one raises NoMethodError, not a
     # silent no-op — the cop reports :error, not :warning.
-    ENTITY_CONTEXTS = Set[:section, :show_section, :nested_form_section, :nested_form_field, :row, :table].freeze
+    ENTITY_CONTEXTS = Set[:section, :show_section, :nested_form_section, :nested_form_field, :row, :table, :transition].freeze
 
     # The nearest enclosing DSL block method each call is allowed inside.
     # `:_top` = directly under `catalyst do`. Anything else raises
@@ -405,30 +408,32 @@ module Catalyst
       actions: Set.new(MODEL_EVAL_CONTEXTS),
       mcp_actions: Set.new(MODEL_EVAL_CONTEXTS),
       # Inside `nested_form_field` the block still evaluates on the Section —
-      # every Section method works there.
+      # every Section method works there. A state machine `transition` block
+      # runs inside its form's Section, so it accepts the same methods.
       row: Set[:index, :show, :new, :edit, :dashboard, :tab, :step, :custom_action, :bulk_action, :section,
-        :show_section, :nested_form_section, :form, :importable, :nested_form_field],
+        :show_section, :nested_form_section, :form, :importable, :nested_form_field, :transition],
       section: Set[:index, :show, :new, :edit, :dashboard, :tab, :step, :custom_action, :bulk_action, :row,
         :form, :importable],
       show_section: Set[:index, :show, :new, :edit, :dashboard, :tab, :step, :custom_action, :bulk_action, :row,
         :form, :importable],
       nested_form_section: Set[:index, :show, :new, :edit, :dashboard, :tab, :step, :custom_action, :bulk_action,
-        :row, :form, :importable, :section, :show_section, :nested_form_section, :nested_form_field],
-      nested_form_field: Set[:section, :show_section, :nested_form_section, :nested_form_field],
-      table: Set[:section, :show_section, :nested_form_section, :nested_form_field],
-      field: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field],
-      form_field: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field],
-      chart: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field],
-      metric_card: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field],
+        :row, :form, :importable, :section, :show_section, :nested_form_section, :nested_form_field, :transition],
+      nested_form_field: Set[:section, :show_section, :nested_form_section, :nested_form_field, :transition],
+      table: Set[:section, :show_section, :nested_form_section, :nested_form_field, :transition],
+      field: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field, :transition],
+      form_field: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field, :transition],
+      chart: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field, :transition],
+      metric_card: Set[:section, :show_section, :nested_form_section, :row, :nested_form_field, :transition],
       alert: Set[:row],
       alert_box: Set[:index, :show, :new, :edit, :dashboard, :tab, :step, :custom_action, :bulk_action,
-        :section, :show_section, :nested_form_section, :nested_form_field, :form, :importable],
+        :section, :show_section, :nested_form_section, :nested_form_field, :form, :importable, :transition],
       column: Set[:index, :tab, :table],
       all_db_columns: Set[:index],
       filter: Set[:_top, :index, :dashboard, :tab],
       paginate: Set[:table],
       sort: MODEL_EVAL_CONTEXTS + [:table],
       kanban_view: Set.new(ACTION_BLOCK_METHODS),
+      calendar_view: Set.new(ACTION_BLOCK_METHODS),
       page_title: Set.new(ACTION_BLOCK_METHODS),
       page_description: Set.new(ACTION_BLOCK_METHODS),
       title_icon: Set.new(ACTION_BLOCK_METHODS),
@@ -471,6 +476,7 @@ module Catalyst
     DSL_PARENT_BLOCKS = %i[
       catalyst cm_admin index show new edit dashboard tab step section show_section nested_form_section
       row nested_form_field table custom_action bulk_action action_group form on_submit importable
+      state_machine transition
     ].freeze
 
     # Methods silently ignored (not crashing) when used outside their allowed
@@ -479,8 +485,8 @@ module Catalyst
     # documented parents only the *placement* is ignored (e.g. inside an
     # `action_group` the group name never lands on it).
     CONTEXT_WARNINGS = Set[
-      :column, :filter, :all_db_columns, :kanban_view, :page_title, :page_description, :title_icon,
-      :scope_list, :eager_load_associations, :bulk_action
+      :column, :filter, :all_db_columns, :kanban_view, :calendar_view, :page_title, :page_description,
+      :title_icon, :scope_list, :eager_load_associations, :bulk_action
     ].freeze
 
     # Model-level methods that never read `@current_action` — a call following
@@ -539,7 +545,7 @@ module Catalyst
 
     # Methods that take a block but runtime discards it (no yield).
     DEAD_BLOCK_METHODS = Set[:destroy, :field, :form_field, :column, :filter, :sort, :paginate, :alert_box, :alert,
-      :page_title, :page_description, :title_icon, :kanban_view, :scope_list, :eager_load_associations,
+      :page_title, :page_description, :title_icon, :kanban_view, :calendar_view, :scope_list, :eager_load_associations,
       :all_db_columns, :actions, :mcp_actions, :comments_tab, :icon_name, :display_name, :visible_on_sidebar,
       :policy_scopes, :default_scopes, :additional_permitted_fields, :override_policy, :global_search_fields,
       :mcp_enabled, :description].freeze
