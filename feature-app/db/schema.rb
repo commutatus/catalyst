@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_155109) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -523,6 +523,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_155109) do
     t.bigint "created_by_id"
     t.string "default_redirect_path", default: "/catalyst/users"
     t.boolean "is_catalyst_ai_enabled", default: false, null: false
+    t.boolean "is_sidekiq_enabled", default: false, null: false
     t.string "name"
     t.datetime "updated_at", null: false
     t.bigint "updated_by_id"
