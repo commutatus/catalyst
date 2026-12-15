@@ -1,3 +1,2 @@
-= turbo_frame_tag 'ct_conversation_list' do
-  .cm-omni-inbox__list
-    = render 'catalyst/omni_channel/inbox/conversation_rows', rows: rows
+= turbo_frame_tag 'ct_conversation_list', class: 'cm-omni-inbox__list' do
+  = render 'catalyst/omni_channel/inbox/conversation_rows', rows: rows

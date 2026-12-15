@@ -1,86 +1,103 @@
-.cm-omni-inbox__composer(
-  data-controller="omni-composer"
-  data-omni-composer-channel-value=channel
-  data-omni-composer-draft-url-value=(conversation ? catalyst.omni_channel_conversation_draft_path(conversation) : catalyst.omni_channel_draft_path)
-  data-omni-composer-attachments-value=Array(draft&.attachment_data).to_json
-  data-action="lexxy:change->omni-composer#autosave input->omni-composer#autosave")
-  = form_with url: conversation ? catalyst.omni_channel_conversation_messages_path(conversation) : catalyst.omni_channel_conversations_path,
-      method: :post, data: { omni_composer_target: 'form', action: 'submit->omni-composer#submit' },
-      class: "cm-omni-inbox__composer-form #{'cm-omni-inbox__composer-form--group' if conversation&.is_group?}" do |form|
-    = form.hidden_field :channel, value: channel
-    - if local_assigns[:error].present?
-      div class="cm-omni-inbox__composer-error text-danger" = error
+- identities = sender_identities_for(channel)
+- group = conversation&.is_group?
+- recipients = group ? conversation.participant_identifiers : Array(conversation&.identifier || draft&.to_identifiers).compact_blank
+.cm-omni-inbox__composer-area.px-7.pb-7.flex-shrink-0
+  .cm-omni-inbox__composer.border.rounded-4.bg-body.overflow-hidden.mx-auto(
+    data-controller="omni-composer"
+    data-omni-composer-channel-value=channel
+    data-omni-composer-draft-url-value=(conversation ? catalyst.omni_channel_conversation_draft_path(conversation) : catalyst.omni_channel_draft_path)
+    data-omni-composer-attachments-value=Array(draft&.attachment_data).to_json
+    data-action="lexxy:change->omni-composer#autosave input->omni-composer#autosave")
+    = form_with url: conversation ? catalyst.omni_channel_conversation_messages_path(conversation) : catalyst.omni_channel_conversations_path,
+        method: :post, data: { omni_composer_target: 'form', action: 'submit->omni-composer#submit' } do |form|
+      = form.hidden_field :channel, value: channel
+      - if local_assigns[:error].present?
+        .alert.theme-danger.rounded-0.border-0.border-bottom.mb-0.py-2 role="alert" = error
 
-    - if channel == 'email'
-      .cm-omni-inbox__composer-row
-        label From
-        = form.select :from_identifier, sender_identities_for(channel), {}, class: 'cm-omni-inbox__select'
-      .cm-omni-inbox__composer-row
-        label To
-        .cm-omni-inbox__chips data-omni-composer-target="chips"
-          - Array(conversation&.identifier || draft&.to_identifiers).compact_blank.each do |identifier|
-            span.cm-omni-inbox__chip data-identifier=identifier
-              = identifier
-              = link_to '×', '#', data: { action: 'click->omni-composer#removeChip' }
-        = form.text_field :to_input, placeholder: 'Add recipient', data: { omni_composer_target: 'toInput', action: 'keydown->omni-composer#addChip' }
-        div data-omni-composer-target="toField"
-          - Array(conversation&.identifier || draft&.to_identifiers).compact_blank.each do |identifier|
-            input type="hidden" name="to[]" value=identifier
-        button type="button" class="cm-omni-inbox__cc-btn" data-action="click->omni-composer#toggleCc" CC
-        button type="button" class="cm-omni-inbox__cc-btn" data-action="click->omni-composer#toggleBcc" BCC
-      .cm-omni-inbox__composer-row data-omni-composer-target="ccRow" hidden=true
-        label CC
-        = form.text_field :cc, placeholder: 'Cc', multiple: true, value: Array(draft&.cc).join(", ")
-      .cm-omni-inbox__composer-row data-omni-composer-target="bccRow" hidden=true
-        label BCC
-        = form.text_field :bcc, placeholder: 'Bcc', multiple: true, value: Array(draft&.bcc).join(", ")
-      - unless conversation&.is_group?
-        .cm-omni-inbox__composer-row
-          label Subject
-          = form.text_field :subject, value: draft&.subject || conversation&.subject, data: { omni_composer_target: 'subject' }
-          - if conversation
-            = link_to 'Start new email', catalyst.omni_channel_new_message_path(to: conversation.identifier), data: { turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__start-new'
-    - elsif channel == 'sms'
-      .cm-omni-inbox__composer-row
-        label From
-        = form.select :from_identifier, sender_identities_for(channel), {}, class: 'cm-omni-inbox__select'
-      - unless conversation&.is_group?
-        - if conversation
-          .cm-omni-inbox__composer-row
-            label To
-            = form.telephone_field :to, value: conversation&.identifier, placeholder: 'Recipient phone number', data: { omni_composer_target: 'smsTo' }
+      .cm-omni-inbox__field.border-bottom
+        span.fg-3 From:
+        - if identities.one?
+          span.fg-3 = identities.first.first
+          = form.hidden_field :from_identifier, value: identities.first.last
         - else
-          .cm-omni-inbox__composer-row
-            label To
-            .cm-omni-inbox__chips data-omni-composer-target="chips"
-              - Array(draft&.to_identifiers).compact_blank.each do |identifier|
-                span.cm-omni-inbox__chip data-identifier=identifier
+          = form.select :from_identifier, identities, {}, class: 'form-control form-control-sm cm-omni-inbox__bare-input', 'aria-label': 'From'
+
+      - if channel == 'email'
+        .cm-omni-inbox__field.border-bottom
+          span.fg-3 To:
+          .d-flex.flex-wrap.align-items-center.gap-1.flex-grow-1.min-w-0
+            .d-contents data-omni-composer-target="chips"
+              - recipients.each do |identifier|
+                span.chip data-identifier=identifier
                   = identifier
-                  = link_to '×', '#', data: { action: 'click->omni-composer#removeChip' }
-            = form.telephone_field :to_input, placeholder: 'Add recipient', data: { omni_composer_target: 'smsTo', action: 'keydown->omni-composer#addChip' }
-            div data-omni-composer-target="toField"
-              - Array(draft&.to_identifiers).compact_blank.each do |identifier|
-                input type="hidden" name="to[]" value=identifier
-    - else
-      .cm-omni-inbox__composer-row
-        label From
-        = form.select :from_identifier, sender_identities_for(channel), {}, class: 'cm-omni-inbox__select'
-      .cm-omni-inbox__composer-row
-        label To
-        = form.text_field :to, value: conversation&.identifier, placeholder: 'Recipient'
-
-    .cm-omni-inbox__composer-body
-      - if channel == 'sms'
-        = form.text_area :body_text, value: draft&.body, placeholder: 'Write a message', maxlength: 1600, data: { omni_composer_target: 'body', action: 'input->omni-composer#countSegments' }
-        .cm-omni-inbox__segment-counter data-omni-composer-target="segmentCounter"
+                  button.chip-dismiss type="button" aria-label="Remove #{identifier}" data-action="omni-composer#removeChip"
+                    i.fa-solid.fa-xmark aria-hidden="true"
+            = form.text_field :to_input, placeholder: (recipients.empty? ? 'Add recipients' : nil), 'aria-label': 'Add recipient',
+                class: 'form-control form-control-sm cm-omni-inbox__bare-input flex-grow-1',
+                data: { omni_composer_target: 'toInput', action: 'keydown->omni-composer#addChip' }
+          div data-omni-composer-target="toField"
+            - recipients.each do |identifier|
+              input type="hidden" name="to[]" value=identifier
+          .d-flex.gap-2.flex-shrink-0
+            button.btn-secondary type="button" aria-pressed="false" data-action="omni-composer#toggleCc" CC
+            button.btn-secondary type="button" aria-pressed="false" data-action="omni-composer#toggleBcc" BCC
+        .cm-omni-inbox__field.border-bottom data-omni-composer-target="ccRow" hidden=true
+          span.fg-3 CC:
+          = form.text_field :cc, multiple: true, value: Array(draft&.cc).join(", "), 'aria-label': 'CC',
+              class: 'form-control form-control-sm cm-omni-inbox__bare-input flex-grow-1'
+        .cm-omni-inbox__field.border-bottom data-omni-composer-target="bccRow" hidden=true
+          span.fg-3 BCC:
+          = form.text_field :bcc, multiple: true, value: Array(draft&.bcc).join(", "), 'aria-label': 'BCC',
+              class: 'form-control form-control-sm cm-omni-inbox__bare-input flex-grow-1'
+        - unless group
+          .cm-omni-inbox__field.border-bottom
+            span.fg-3 Subject:
+            = form.text_field :subject, value: draft&.subject || conversation&.subject, placeholder: 'Subject', 'aria-label': 'Subject',
+                class: 'form-control form-control-sm cm-omni-inbox__bare-input flex-grow-1', data: { omni_composer_target: 'subject' }
+            - if conversation
+              = link_to 'Start new email', catalyst.omni_channel_new_message_path(to: conversation.identifier),
+                  data: { turbo_frame: 'cm_thread' }, class: 'btn-link btn-sm flex-shrink-0 cm-omni-inbox__start-new'
+      - elsif channel == 'sms' && conversation
+        = form.hidden_field :to, value: conversation.identifier unless group
+      - elsif channel == 'sms'
+        .cm-omni-inbox__field.border-bottom
+          span.fg-3 To:
+          .d-flex.flex-wrap.align-items-center.gap-1.flex-grow-1.min-w-0
+            .d-contents data-omni-composer-target="chips"
+              - recipients.each do |identifier|
+                span.chip data-identifier=identifier
+                  = identifier
+                  button.chip-dismiss type="button" aria-label="Remove #{identifier}" data-action="omni-composer#removeChip"
+                    i.fa-solid.fa-xmark aria-hidden="true"
+            = form.telephone_field :to_input, placeholder: 'Add recipients', 'aria-label': 'Add recipient',
+                class: 'form-control form-control-sm cm-omni-inbox__bare-input',
+                data: { omni_composer_target: 'smsTo', action: 'keydown->omni-composer#addChip' }
+          div data-omni-composer-target="toField"
+            - recipients.each do |identifier|
+              input type="hidden" name="to[]" value=identifier
       - else
-        = form.rich_text_area :body, value: draft&.body, placeholder: 'Write a message', data: { omni_composer_target: 'body' }
+        .cm-omni-inbox__field.border-bottom
+          span.fg-3 To:
+          = form.text_field :to, value: conversation&.identifier, placeholder: 'Recipient', 'aria-label': 'Recipient',
+              class: 'form-control form-control-sm cm-omni-inbox__bare-input flex-grow-1'
 
-    .cm-omni-inbox__composer-actions
-      - if %w[email sms].include?(channel.to_s)
-        .cm-omni-inbox__composer-attach
-          label.cm-omni-inbox__attach-btn
-            | 📎 Add attachments
-            = form.file_field :attachments, multiple: true, direct_upload: true, data: { omni_composer_target: 'attachments', action: 'change->omni-composer#uploadAttachments' }, style: 'display:none'
-          .cm-omni-inbox__chips data-omni-composer-target="attachmentList"
-      = form.submit 'Send', class: 'cm-omni-inbox__send-btn'
+      .cm-omni-inbox__composer-body.px-1.pt-2
+        - if channel == 'sms'
+          = form.text_area :body_text, value: draft&.body, placeholder: 'Write a message', maxlength: 1600, rows: 2, 'aria-label': 'Message',
+              class: 'form-control cm-omni-inbox__bare-input',
+              data: { omni_composer_target: 'body', action: 'input->omni-composer#countSegments' }
+        - else
+          = form.rich_text_area :body, value: draft&.body, placeholder: 'Write a message', rows: 3, data: { omni_composer_target: 'body' }
+
+      .d-flex.align-items-center.gap-3.p-3
+        - if %w[email sms].include?(channel.to_s)
+          label.btn-secondary.flex-shrink-0
+            i.fa-regular.fa-paperclip aria-hidden="true"
+            | Add attachments
+            = form.file_field :attachments, multiple: true, direct_upload: true, class: 'visually-hidden',
+                data: { omni_composer_target: 'attachments', action: 'change->omni-composer#uploadAttachments' }
+          .d-flex.flex-wrap.gap-1.min-w-0 data-omni-composer-target="attachmentList"
+        .ms-auto.d-flex.align-items-center.gap-3.flex-shrink-0
+          - if channel == 'sms'
+            small.fg-3 data-omni-composer-target="segmentCounter"
+          = form.submit 'Send', class: 'btn-cta'

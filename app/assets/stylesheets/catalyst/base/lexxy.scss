@@ -234,3 +234,15 @@ lexxy-editor,
     }
   }
 }
+
+// Inbox emails take general attachments from the composer's "Add attachments" button,
+// so the editor only offers inline images.
+.cm-omni-inbox lexxy-toolbar [name="file"] {
+  display: none;
+}
+
+// The inbox composer card draws the border, so its editor has none of its own.
+.cm-omni-inbox__composer-body lexxy-editor {
+  border-color: transparent;
+  box-shadow: none;
+}
