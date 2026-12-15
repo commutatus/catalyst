@@ -18,6 +18,17 @@ RSpec.describe RuboCop::Cop::Catalyst::BadgeClass do
     RUBY
   end
 
+  it "registers an offense for a non ct-badge-* class on a filter" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        index do
+          filter :status, :multi_select, badge_class: {published: "badge-green"}
+                                                                  ^^^^^^^^^^^^^ Catalyst/BadgeClass: Unknown badge class `"badge-green"`. Valid classes: ct-badge-blue, ct-badge-yellow, ct-badge-orange, ct-badge-purple, ct-badge-cyan, ct-badge-green, ct-badge-gray, ct-badge-red.
+        end
+      end
+    RUBY
+  end
+
   it "does not flag valid badge classes or dynamic hashes" do
     expect_no_offenses(<<~RUBY)
       STATUS_TAG_COLOR = {draft: "ct-badge-yellow", published: "ct-badge-green"}.freeze

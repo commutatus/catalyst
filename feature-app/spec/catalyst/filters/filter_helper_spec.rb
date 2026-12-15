@@ -62,6 +62,16 @@ RSpec.describe Catalyst::ViewHelpers::FilterHelper do
       expect(view.filter_options_for(filter)).to eq([["Yes", true], ["No", false]])
     end
 
+    it "uppercases enum option labels without changing their values" do
+      model = double(ar_model: double(defined_enums: {"status" => {"in_progress" => 0}}, statuses: {"in_progress" => 0}))
+      allow(model).to receive(:state_machine_states).with(:status).and_return(nil)
+      view.instance_variable_set(:@model, model)
+      filter = Catalyst::Models::Filter.new(db_column_name: :status, filter_type: :single_select,
+        options: {allow_empty_option: false})
+
+      expect(view.filter_options_for(filter)).to eq([["IN PROGRESS", "in_progress"]])
+    end
+
     context "with a fetch_config filter" do
       let(:searchable_class) do
         Class.new(User) do
@@ -161,6 +171,32 @@ RSpec.describe Catalyst::ViewHelpers::FilterHelper do
 
       expect(view.select_filter_chip_display_value(filter, nil)).to be_nil
       expect(view.select_filter_chip_display_value(filter, "")).to be_nil
+    end
+  end
+
+  describe "#filter_option_pair" do
+    let(:filter) do
+      Catalyst::Models::Filter.new(db_column_name: :status, filter_type: :multi_select,
+        options: {badge_class: {draft: "ct-badge-blue"}})
+    end
+
+    it "returns a plain pair for options without a badge colour" do
+      expect(view.filter_option_pair(["Published", :published], filter)).to eq(["Published", "published"])
+      expect(view.filter_option_pair("Archived")).to eq(["Archived", "Archived"])
+    end
+
+    it "adds the filter's badge_class for the option value" do
+      expect(view.filter_option_pair(["Draft", :draft], filter)).to eq(["Draft", "draft", {badge_class: "ct-badge-blue"}])
+    end
+
+    it "prefers the badge_class given with the option" do
+      option = ["Draft", "draft", {badge_class: "ct-badge-red", data: {group: "x"}}]
+
+      expect(view.filter_option_pair(option, filter)).to eq(["Draft", "draft", {badge_class: "ct-badge-red", data: {group: "x"}}])
+    end
+
+    it "ignores a non-hash third element" do
+      expect(view.filter_option_pair(["Published", "published", "extra"])).to eq(["Published", "published"])
     end
   end
 

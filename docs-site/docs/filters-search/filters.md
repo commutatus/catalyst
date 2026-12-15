@@ -48,6 +48,7 @@ filter(db_column_name, filter_type = nil, options = {})
 | `default_value`           | `Proc`         | `nil`                               | Lambda returning the value applied when the URL has no filter params.                                                                 |
 | `allow_select_all_option` | `Boolean`      | `true`                              | Show a `(Select All)` option in `:multi_select` filters. UI only: the selected values are sent.                                       |
 | `allow_empty_option`      | `Boolean`      | `true` (`false` with `filter_with`) | Show an `(Empty)` option in select filters.                                                                                           |
+| `badge_class`             | `Hash`         | Column's `badge_class`              | Option value => `ct-badge-*` class, shows select options as coloured badges. See [Coloured options](#coloured-options).               |
 | `display_if`              | `Proc`         | `->(_arg) { true }`                 | Lambda returning whether to show the filter.                                                                                          |
 
 :::note
@@ -76,6 +77,38 @@ def select_options_for_user
   User.order(:first_name).map { |user| [user.full_name, user.id] }
 end
 ```
+
+### Coloured options
+
+Select filters show their options as the same badges as a `field_type: :badge` column. A filter on a column
+with a `badge_class` uses that column's colours, whether the filter is declared before or after it:
+
+```ruby
+STATUS_TAG_COLOR = { draft: "ct-badge-blue", published: "ct-badge-green", archived: "ct-badge-gray" }.freeze
+
+index do
+  filter :status, :multi_select
+  column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
+end
+```
+
+Set `badge_class` on the filter when there is no such column, or to use other colours. Keys are the option values:
+
+```ruby
+filter :priority, :single_select, helper_method: :select_options_for_priority,
+  badge_class: { low: "ct-badge-gray", medium: "ct-badge-yellow", high: "ct-badge-red" }
+```
+
+A helper method can also colour single options with a third element:
+
+```ruby title="app/helpers/catalyst/custom_helper.rb"
+def select_options_for_priority
+  Priority.all.map { |priority| [priority.name, priority.id, { badge_class: priority.badge_class }] }
+end
+```
+
+Valid classes are `ct-badge-blue`, `ct-badge-yellow`, `ct-badge-orange`, `ct-badge-purple`, `ct-badge-cyan`,
+`ct-badge-green`, `ct-badge-gray` and `ct-badge-red`. Options fetched with `fetch_config` are not coloured.
 
 ### Remote options
 

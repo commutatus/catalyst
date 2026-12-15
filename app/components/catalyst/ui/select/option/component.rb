@@ -3,10 +3,11 @@ module Catalyst
     module Select
       module Option
         class Component < Catalyst::ApplicationComponent
-          def initialize(label: nil, value: "", multiple: false, selected: false, **attrs)
+          def initialize(label: nil, value: "", multiple: false, selected: false, badge_class: nil, **attrs)
             @label = label
             @multiple = multiple
             @selected = selected
+            @badge_class = badge_class.presence
             @attrs = normalized_attrs(attrs, value)
           end
 

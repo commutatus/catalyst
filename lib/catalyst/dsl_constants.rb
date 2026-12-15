@@ -94,7 +94,7 @@ module Catalyst
       ],
       filter: %i[
         db_column_name filter_type placeholder filter_with helper_method display_name active_by_default
-        allow_empty_option display_if default_value allow_select_all_option fetch_config
+        allow_empty_option display_if default_value allow_select_all_option fetch_config badge_class
       ],
       alert: %i[header body type icon_name partial partial_locals display_if html_attrs],
       # Section#alert_box takes a positional options hash through Alert's

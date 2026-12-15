@@ -40,7 +40,7 @@ module Catalyst
         elsif state_machine_states
           state_machine_states.map { |state| [state.to_s.titleize, state.to_s] }
         elsif is_field_enum
-          model_to_use.ar_model.send(filter.db_column_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
+          model_to_use.ar_model.send(filter.db_column_name.to_s.pluralize).keys.map { |key| [key.titleize.upcase, key] }
         else
           []
         end
@@ -56,16 +56,16 @@ module Catalyst
         ([["(Select All)", Catalyst::Models::Filter::SELECT_ALL_VALUE]] + select_options.to_a).uniq
       end
 
-      def filter_option_pair(option)
-        if option.is_a?(Array)
-          [option[0], option[1].to_s]
-        else
-          [option, option.to_s]
-        end
+      def filter_option_pair(option, filter = nil)
+        label, value, attrs = option.is_a?(Array) ? option : [option, option]
+        attrs = attrs.is_a?(Hash) ? attrs.symbolize_keys : {}
+        badge_class = attrs[:badge_class].presence || filter&.badge_class_for(value)
+        attrs = attrs.merge(badge_class:) if badge_class
+        attrs.present? ? [label, value.to_s, attrs] : [label, value.to_s]
       end
 
       def select_filter_option_pairs(filter, value = filter_param_value(filter.filter_type, filter.db_column_name))
-        (@_filter_option_pairs ||= {})[[filter, value]] ||= filter_options_for(filter, value:).map { |option| filter_option_pair(option) }
+        (@_filter_option_pairs ||= {})[[filter, value]] ||= filter_options_for(filter, value:).map { |option| filter_option_pair(option, filter) }
       end
 
       def select_filter_selected_pairs(filter, value)

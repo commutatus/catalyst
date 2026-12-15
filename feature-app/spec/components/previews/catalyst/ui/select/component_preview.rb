@@ -17,6 +17,12 @@ module Catalyst
             options: [["Name", "name", {data: {sort_datatype: "string", display_name: "Name"}}],
               ["Created At", "created_at", {data: {sort_datatype: "date", display_name: "Created At"}}]])
         end
+
+        def with_badge_colors
+          render Component.new(name: "status", multiple: true, value: ["published"], placeholder: "Select status",
+            options: [["Draft", "draft", {badge_class: "ct-badge-blue"}], ["Published", "published", {badge_class: "ct-badge-green"}],
+              ["Archived", "archived", {badge_class: "ct-badge-gray"}]])
+        end
       end
     end
   end
