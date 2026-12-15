@@ -5,3 +5,8 @@ end
 appraise "rails-8.1" do
   gem "rails", "8.1"
 end
+
+# Rails 8.2 has no release on RubyGems yet; track its branch until 8.2.0.beta1 ships.
+appraise "rails-8.2" do
+  gem "rails", github: "rails/rails", branch: "main"
+end

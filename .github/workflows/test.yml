@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rails-version: ["8.0", "8.1"]
+        rails-version: ["8.0", "8.1", "8.2"]
 
     services:
       postgres:
@@ -60,6 +60,12 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-ruby-${{ hashFiles('feature-app/.ruby-version') }}-rails-${{ matrix.rails-version }}-${{ hashFiles('feature-app/Gemfile.lock', format('feature-app/gemfiles/rails_{0}.gemfile.lock', matrix.rails-version)) }}
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-ruby-${{ hashFiles('feature-app/.ruby-version') }}-rails-${{ matrix.rails-version }}-
+
+      # Rails 8.2 needs marcel ~> 2.0, which forces caxlsx below 4.0 and pulls in
+      # mimemagic — its extension build requires the freedesktop MIME database.
+      - name: Install shared-mime-info
+        if: matrix.rails-version == '8.2'
+        run: sudo apt-get update && sudo apt-get install -y shared-mime-info
 
       - name: Install dependencies
         working-directory: feature-app
