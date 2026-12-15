@@ -117,6 +117,15 @@
           transform: rotate(45deg);
         }
 
+        // Long group names ellipsize to one line — a wrapped header would
+        // extend past the .menu-back overlay and create dead clicks
+        > .menu-header-label {
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
         > .menu-header-back-icons {
           display: inline-flex;
           align-items: center;

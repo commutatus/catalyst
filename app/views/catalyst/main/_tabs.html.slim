@@ -39,7 +39,7 @@
             i.fa-solid.fa-caret-down aria-hidden="true"
           .menu.menu-scrollable
             .menu-header
-              = I18n.t(tab_display_name(entry[:group]), default: tab_display_name(entry[:group]))
+              span.menu-header-label = I18n.t(tab_display_name(entry[:group]), default: tab_display_name(entry[:group]))
               span.menu-header-back-icons
                 i.fa-solid.fa-caret-up aria-hidden="true"
             - entry[:tabs].each do |nav_item|
