@@ -51,10 +51,10 @@ RSpec.describe "Show page tabs nav-overflow", type: :system do
     hidden_before = all("ul.tabs > li.nav-item.d-none", visible: :all).size
 
     page.execute_script(<<~JS)
-      const link = document.querySelector(".nav-item:not(.d-none):not(.nav-overflow-item) .nav-link");
+      const link = document.querySelector(".nav-item:not(.d-none):not(.nav-overflow-item):not(.nav-overflow-keep) .nav-link");
       const icon = document.createElement("i");
       icon.style.display = "inline-block";
-      icon.style.width = "300px";
+      icon.style.width = "800px";
       link.append(icon);
     JS
 
@@ -69,8 +69,10 @@ RSpec.describe "Show page tabs nav-overflow", type: :system do
     visit "/catalyst/demo_forms/#{demo_form.id}"
     shrink_tabs_wrapper(200)
 
-    find(".nav-overflow-toggle").click
-    menu_item = find(".nav-overflow-menu a.menu-item", text: "History")
+    menu_item = eventually do
+      find(".nav-overflow-toggle").click if page.has_no_css?(".nav-overflow-menu.show", wait: 0)
+      find(".nav-overflow-menu a.menu-item", text: "History", wait: 0)
+    end
     destination = URI.parse(menu_item["href"]).request_uri
     menu_item.click
 
@@ -81,5 +83,38 @@ RSpec.describe "Show page tabs nav-overflow", type: :system do
 
     expect(page).to have_css(".nav-overflow-toggle")
     expect(page).to have_css("ul.tabs .nav-link.active")
+  end
+
+  it "shows the relocated group's title row as the back control inside the More menu" do
+    visit "/catalyst/demo_forms/#{demo_form.id}"
+    shrink_tabs_wrapper(150)
+
+    eventually do
+      find(".nav-overflow-toggle").click if page.has_no_css?(".nav-overflow-menu.show", wait: 0)
+      expect(page).to have_css(".nav-overflow-menu .submenu > .menu-item", text: "Related Records", wait: 0)
+    end
+    find(".nav-overflow-menu .submenu > .menu-item", text: "Related Records").click
+
+    expect(page).to have_css(".nav-overflow-menu .submenu.show > .menu > .menu-header", text: "Related Records")
+
+    overflow_y = page.evaluate_script("getComputedStyle(document.querySelector('.nav-overflow-menu .submenu.show > .menu')).overflowY")
+    expect(overflow_y).to eq("visible")
+
+    hit = page.evaluate_script(<<~JS)
+      (() => {
+        const h = document.querySelector('.nav-overflow-menu .submenu.show > .menu > .menu-header');
+        const r = h.getBoundingClientRect();
+        const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return el ? !!el.closest('.menu-back .menu-item') : false;
+      })()
+    JS
+    expect(hit).to eq(true)
+    page.execute_script(<<~JS)
+      const h = document.querySelector('.nav-overflow-menu .submenu.show > .menu > .menu-header');
+      const r = h.getBoundingClientRect();
+      document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).click();
+    JS
+    expect(page).to have_no_css(".nav-overflow-menu .submenu .menu-back")
+    expect(page).to have_css(".nav-overflow-menu .submenu > .menu-item", text: "Related Records")
   end
 end

@@ -71,25 +71,12 @@ module Catalyst
             end
           end
 
-          (1..15).each do |i|
-            tab :"misc_#{i}", "misc_#{i}", partial: "catalyst/demo_form/detailed_view",
-              group_name: "Long Menu Group"
-          end
-
-          (2..4).each do |i|
-            tab :"omega_#{i}", "omega_#{i}", partial: "catalyst/demo_form/detailed_view",
-              group_name: "Omega Group"
-          end
-
           tab :constant_maps, "constant_maps", display_if: lambda(&:is_active?), group_name: "Related Records"
 
           tab :constants, "constants", associated_model: "constants", layout_type: "ct_association_index",
             display_if: lambda(&:is_active?), group_name: "Related Records" do
             column :name
           end
-
-          tab :omega_1, "omega_1", partial: "catalyst/demo_form/omega_one",
-            group_name: "Omega Group"
         end
 
         new page_title: "Add Demo Form", page_description: "Enter all details to add Demo Form" do
