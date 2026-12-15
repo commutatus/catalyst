@@ -87,6 +87,11 @@
           padding-block: var(--menu-header-padding-y);
           font-size: var(--menu-font-size);
           color: transparent;
+
+          &:active {
+            color: transparent;
+            background-color: var(--menu-item-hover-bg);
+          }
         }
       }
 
