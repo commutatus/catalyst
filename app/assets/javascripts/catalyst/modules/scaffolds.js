@@ -122,12 +122,14 @@ document.addEventListener("turbo:load", () => {
 
 delegate(
   "click",
-  "[data-behaviour='kanban-view'], [data-behaviour='card-view']",
+  "[data-behaviour='kanban-view'], [data-behaviour='card-view'], [data-behaviour='calendar-view']",
   (_event, button) => {
     const url = new URL(window.location.href);
     const viewType = button.dataset.behaviour.split("-")[0];
     url.searchParams.delete("view_type");
-    if (viewType === "kanban") url.searchParams.delete("page");
+    if (viewType === "kanban" || viewType === "calendar")
+      url.searchParams.delete("page");
+    url.searchParams.delete("calendar_day");
     url.searchParams.set("view_type", viewType);
     markViewChanged();
     window.location.replace(url.toString());
@@ -137,6 +139,7 @@ delegate(
 delegate("click", "[data-behaviour='table-view']", () => {
   const url = new URL(window.location.href);
   url.searchParams.delete("view_type");
+  url.searchParams.delete("calendar_day");
   markViewChanged();
   window.location.replace(url.toString());
 });

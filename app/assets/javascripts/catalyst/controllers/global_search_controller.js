@@ -1,7 +1,9 @@
 import { Controller } from "@hotwired/stimulus";
 
+import { enter, leave } from "catalyst/utils/motion";
+
 export default class extends Controller {
-  static targets = ["input", "results", "status"];
+  static targets = ["input", "results", "status", "backdrop", "dialog"];
   static values = { url: String };
 
   connect() {
@@ -27,20 +29,23 @@ export default class extends Controller {
   onKeydown(event) {
     if ((event.metaKey || event.ctrlKey) && event.key === "k") {
       event.preventDefault();
-      this.element.style.display === "block" ? this.close() : this.open();
+      this.isOpen ? this.close() : this.open();
       return;
     }
 
-    if (event.key === "Escape" && this.element.style.display === "block") {
+    if (event.key === "Escape" && this.isOpen) {
       event.preventDefault();
       this.close();
     }
   }
 
   open() {
-    if (this.isAnotherModalOpen()) return;
+    if (this.isOpen || this.isAnotherModalOpen()) return;
 
+    this.isOpen = true;
     this.element.style.display = "block";
+    enter(this.backdropTarget, "fade");
+    enter(this.dialogTarget, "slide-down");
     this.activeIndex = -1;
     requestAnimationFrame(() => this.inputTarget.focus());
   }
@@ -52,9 +57,19 @@ export default class extends Controller {
     return openModals.length > 0;
   }
 
-  close() {
+  async close() {
+    if (!this.isOpen) return;
+
+    this.isOpen = false;
     clearTimeout(this.timer);
     this.abortController?.abort();
+    const [backdropDone, dialogDone] = await Promise.all([
+      leave(this.backdropTarget, "fade"),
+      leave(this.dialogTarget, "slide-down"),
+    ]);
+    // Reopened while closing: keep it up and keep what was typed.
+    if (!backdropDone || !dialogDone) return;
+
     this.element.style.display = "none";
     this.inputTarget.value = "";
     this.resultsTarget.innerHTML = "";

@@ -7,6 +7,7 @@ require_relative "models/nested_field"
 require_relative "models/field"
 require_relative "models/fetch_config"
 require_relative "models/form_field"
+require_relative "models/reusable_blocks"
 require_relative "models/blocks"
 require_relative "models/column"
 require_relative "models/filter"
@@ -14,6 +15,7 @@ require_relative "models/sort"
 require_relative "models/export"
 require_relative "models/section"
 require_relative "models/row"
+require_relative "models/calendar_month"
 require_relative "models/tab"
 require_relative "models/dsl_method"
 require_relative "models/alert"
@@ -176,7 +178,7 @@ module Catalyst
         layout_type: "ct_association_index", action_type: :tab, display_type: :page,
         model_name: name, associated_model_name: "Catalyst::Comment")
       @available_actions << action
-      @available_tabs << Catalyst::Models::Tab.new(value[:tab_name].presence || "Comments", "comments", nil, true)
+      @available_tabs << Catalyst::Models::Tab.new(value[:tab_name].presence || "Comments", "comments", nil, true, group_name: value[:group_name])
       @comments_tab = value.with_indifferent_access
     end
 
@@ -479,25 +481,13 @@ module Catalyst
 
     # Controller defined for each model
     # If model is User, controller will be UsersController
+    # Model actions are not defined as methods here: ResourceController resolves them on demand per request.
     def define_controller
-      available_actions = @available_actions
-      if available_actions.present?
+      if @available_actions.present?
         klass = Class.new(Catalyst::ResourceController) do
           include Pundit::Authorization
 
           rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
-
-          available_actions.each do |action|
-            define_method action.name.to_sym do
-              # controller_name & action_name from ActionController
-              @model = current_model
-              @model.params = params
-              @action = Catalyst::Models::Action.find_by(@model, name: action_name)
-              @model.current_action = @action
-              send(@action.controller_action_name, params)
-              # @ar_object = @model.try(@action.parent || action_name, params)
-            end
-          end
 
           def pundit_user
             ::Current.user

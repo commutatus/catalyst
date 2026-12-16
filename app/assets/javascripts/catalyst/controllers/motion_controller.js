@@ -1,0 +1,40 @@
+import { Controller } from "@hotwired/stimulus";
+
+import { enter, leave } from "catalyst/utils/motion";
+
+// Shows and hides its `content` target (the element itself if there is none)
+// with a shared motion preset. Usage: docs-site/docs/customization/ui/motion.md
+export default class extends Controller {
+  static targets = ["content"];
+  static values = { preset: { type: String, default: "fade" } };
+
+  show() {
+    const element = this.content;
+    this.closing = false;
+    element.hidden = false;
+    enter(element, this.presetValue);
+  }
+
+  async hide() {
+    const element = this.content;
+    this.closing = true;
+    if (await leave(element, this.presetValue)) {
+      this.closing = false;
+      element.hidden = true;
+    }
+  }
+
+  toggle() {
+    if (this.isOpen) this.hide();
+    else this.show();
+  }
+
+  // Closing counts as closed, so toggling mid-close reopens.
+  get isOpen() {
+    return !this.content.hidden && !this.closing;
+  }
+
+  get content() {
+    return this.hasContentTarget ? this.contentTarget : this.element;
+  }
+}

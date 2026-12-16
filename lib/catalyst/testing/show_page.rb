@@ -56,7 +56,7 @@ module Catalyst
       end
 
       def tab_names
-        paths = document.css("ul.tabs a.nav-link[href]").map { |link| link["href"].split("?").first }
+        paths = document.css("ul.tabs a.nav-link[href], ul.tabs a.menu-item[href]").map { |link| link["href"].split("?").first }
         ct_model.available_tabs.map { |tab| tab.action_name.presence || "show" }.select do |name|
           paths.include?(Paths.action(ct_model, ct_model.find_action(name), record))
         end
