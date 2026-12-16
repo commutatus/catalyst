@@ -15,6 +15,17 @@ RSpec.describe "Catalyst access helpers", type: :request do
     e.message
   end
 
+  # Makes the DemoForm index raise, with Rails rendering the error page instead of raising into the spec.
+  def with_crashing_index
+    env_config = Rails.application.env_config
+    show_exceptions = env_config["action_dispatch.show_exceptions"]
+    env_config["action_dispatch.show_exceptions"] = :all
+    allow_any_instance_of(Catalyst::DemoFormController).to receive(:ct_index).and_raise("column blew up")
+    yield
+  ensure
+    env_config["action_dispatch.show_exceptions"] = show_exceptions
+  end
+
   describe "catalyst_access" do
     before { catalyst_sign_in(viewer) }
 
@@ -55,14 +66,7 @@ RSpec.describe "Catalyst access helpers", type: :request do
     end
 
     it "is :error when the action raises and Rails renders the error page" do
-      env_config = Rails.application.env_config
-      show_exceptions = env_config["action_dispatch.show_exceptions"]
-      env_config["action_dispatch.show_exceptions"] = :all
-      allow_any_instance_of(Catalyst::DemoFormController).to receive(:ct_index).and_raise("column blew up")
-
-      expect(catalyst_access(DemoForm, :index)).to eq(:error)
-    ensure
-      env_config["action_dispatch.show_exceptions"] = show_exceptions
+      with_crashing_index { expect(catalyst_access(DemoForm, :index)).to eq(:error) }
     end
 
     it "signs in the user given in as:" do
@@ -125,8 +129,19 @@ RSpec.describe "Catalyst access helpers", type: :request do
       expect(message).to eq("expected the user not to be allowed to index DemoForm, but the request went through")
     end
 
+    it "fails both ways when the action raises" do
+      with_crashing_index do
+        message = failure_message { expect(viewer).to be_allowed_to(:index, DemoForm) }
+        expect(message).to eq("expected the user to be allowed to index DemoForm, but the request was a server error (the action raised)")
+
+        message = failure_message { expect(viewer).not_to be_allowed_to(:index, DemoForm) }
+        expect(message).to eq("expected the user not to be allowed to index DemoForm, but the request was a server error (the action raised)")
+      end
+    end
+
     it "raises without a record or model" do
       expect { expect(viewer).to be_allowed_to(:index) }.to raise_error(ArgumentError, /be_allowed_to needs a record or a model/)
+      expect { expect(viewer).not_to be_allowed_to(:index) }.to raise_error(ArgumentError, /be_allowed_to needs a record or a model/)
     end
   end
 
@@ -199,6 +214,18 @@ RSpec.describe "Catalyst access helpers", type: :request do
 
       expect(results["allows LeaveRequest#show"].exception.message)
         .to start_with("expected LeaveRequest#show to be allowed to this role, but it was denied")
+    end
+
+    it "fails for an action that raises, whether it is declared allowed or denied" do
+      with_crashing_index do
+        allowed = run_group(DemoForm, allowed: %i[index])["allows DemoForm#index"]
+        denied = run_group(DemoForm, allowed: [])["denies DemoForm#index"]
+
+        expect(allowed.exception.message)
+          .to start_with("expected DemoForm#index to be allowed to this role, but it was a server error (the action raised)")
+        expect(denied.exception.message)
+          .to eq("expected DemoForm#index to be denied to this role, but it was a server error (the action raised)")
+      end
     end
 
     it "raises on an undeclared action in allowed:" do

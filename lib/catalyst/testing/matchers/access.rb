@@ -14,12 +14,20 @@ module Catalyst
           @outcome == :allowed
         end
 
+        # A crash doesn't show that the user was kept out, so it fails the negated form too.
+        match_when_negated do |user|
+          raise ArgumentError, "be_allowed_to needs a record or a model: be_allowed_to(:#{action_name}, record)" if target.nil?
+
+          @outcome = catalyst_access(target, action_name, as: user)
+          @outcome != :allowed && @outcome != :error
+        end
+
         failure_message do
           "expected the user to be allowed to #{action_name} #{catalyst_target_label(target)}, but the request was #{catalyst_outcome_label(@outcome)}"
         end
 
         failure_message_when_negated do
-          "expected the user not to be allowed to #{action_name} #{catalyst_target_label(target)}, but the request went through"
+          "expected the user not to be allowed to #{action_name} #{catalyst_target_label(target)}, but the request #{(@outcome == :error) ? "was #{catalyst_outcome_label(@outcome)}" : "went through"}"
         end
       end
 

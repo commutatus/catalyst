@@ -276,6 +276,7 @@ end
 Things to know:
 
 - **An allowed request really runs.** Checking `:destroy` deletes the record, and an allowed custom action runs its block (with no form input). A denied request never reaches the action.
+- **A server error is neither allowed nor denied.** The shared example and `be_allowed_to`, including `not_to be_allowed_to`, fail when the action raises.
 - Built-in endpoints (export, mentions) are not checked.
 - An undeclared action in `allowed:` or `skip:` raises an `ArgumentError`.
 
