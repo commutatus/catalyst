@@ -74,6 +74,14 @@ Catalyst/MissingArgument:
   Enabled: true
   VersionAdded: "10.2"
 
+Catalyst/TitleCase:
+  Description: "Checks that section titles, page titles, display names, labels and headers are in Title Case with acronyms in capitals."
+  Enabled: true
+  Severity: warning
+  SafeAutoCorrect: true
+  Acronyms: []
+  VersionAdded: "10.4"
+
 Catalyst/OptionKeys:
   Description: "Flags unknown option keys on DSL calls — kwargs raise ArgumentError, send-loops raise NoMethodError at boot."
   Enabled: true

@@ -18,14 +18,14 @@ module Catalyst
 
         show page_title: :name do
           tab :profile, "" do
-            section "Blog Category details" do
+            section "Blog Category Details" do
               field :id, label: "ID"
               field :name
               field :color_name
               field :slug
             end
             row do
-              show_section "Log Details" do
+              section "Log Details" do
                 field :created_at, label: "Created At", field_type: :date, format: "%d %b, %Y"
                 field :updated_at, label: "Updated At", field_type: :date, format: "%d %b, %Y"
               end

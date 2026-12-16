@@ -17,6 +17,7 @@ if ast_version && ast_version < Gem::Version.new("1.38")
 end
 
 require_relative "catalyst/dsl_constants"
+require_relative "catalyst/title_case"
 require_relative "rubocop/cop/catalyst"
 require_relative "rubocop/catalyst/plugin"
 

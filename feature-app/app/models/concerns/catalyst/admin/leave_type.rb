@@ -45,7 +45,7 @@ module Catalyst
 
         show page_title: :name do
           tab :profile, "" do
-            section "Leave Type details" do
+            section "Leave Type Details" do
               field :name
               field :status, field_type: :badge, badge_class: STATUS_TAG_CLASS
               field :annual_quota, label: "Annual Allocation (Auto)", display_if: ->(record) { !record.is_compensatory? }

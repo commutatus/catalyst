@@ -82,7 +82,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
       get "/catalyst/billing_invoices/#{invoice.id}"
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("INV-0001", "Invoice details", "Line Items")
+      expect(response.body).to include("INV-0001", "Invoice Details", "Line Items")
     end
 
     it "lists namespaced associated records in a tab" do

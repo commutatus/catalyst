@@ -7,7 +7,7 @@ module Catalyst
 
       included do
         catalyst do
-          actions except: %i[import]
+          actions
           icon_name "fa-solid fa-file-invoice"
           description "Invoices, a namespaced model (Billing::Invoice) used to test namespaced model support."
           mcp_actions only: %i[list get aggregate create update]
@@ -33,7 +33,7 @@ module Catalyst
 
           show page_title: :number do
             tab :profile, "" do
-              section "Invoice details" do
+              section "Invoice Details" do
                 field :number
                 field :customer_name
                 field :amount

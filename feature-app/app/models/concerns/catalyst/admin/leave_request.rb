@@ -56,7 +56,7 @@ module Catalyst
           use_block Catalyst::Admin::Blocks::Approval::ACTIONS, reject_if: ->(record) { record.pending? || record.approved? }
 
           tab :profile, "" do
-            section "Leave Request details" do
+            section "Leave Request Details" do
               field :leave_type_name, label: "Leave Type"
               field :duration_type, field_type: :enum
               field :day_session, field_type: :enum, display_if: ->(record) { record.half_day? }, label: "Session"

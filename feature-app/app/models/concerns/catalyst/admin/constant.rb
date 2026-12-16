@@ -25,7 +25,7 @@ module Catalyst
 
         show page_title: :name do
           tab :profile, "" do
-            section "Constant details" do
+            section "Constant Details" do
               field :name
               field :constant_type, label: "Constant Type"
               field :parent_name

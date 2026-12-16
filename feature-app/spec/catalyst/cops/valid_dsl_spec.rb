@@ -50,7 +50,7 @@ RSpec.describe "Catalyst cops on valid real-world DSL" do
 
         new do
           step "One" do
-            section "s" do
+            section "S" do
               form_field :name, input_type: nil
               nested_form_field :items, display_type: :card, grid_column_count: 3 do
                 form_field :item_name

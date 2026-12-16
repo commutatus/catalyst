@@ -33,7 +33,7 @@ module Catalyst
 
         show page_title: :name do
           tab :profile, "" do
-            section "Demo Form details" do
+            section "Demo Form Details" do
               field :id
               field :name
               field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
@@ -228,14 +228,14 @@ module Catalyst
             section "Field Parameter Examples" do
               form_field :status, input_type: :single_select,
                 collection: [%w[Draft draft], %w[Published published], %w[Rejected rejected], %w[Archived archived]],
-                label: "Status (via collection)"
+                label: "Status (via Collection)"
               form_field :name, input_type: :string, disabled: lambda(&:is_featured?),
                 html_attrs: {"data-custom-attr" => "test-value"}, col_size: 6,
-                label: "Name (disabled when featured)"
+                label: "Name (Disabled When Featured)"
               form_field :preference, input_type: :radio_button_group,
                 collection: [["Option A", "option_a"], ["Option B", "option_b"]],
                 header_html_attrs: {class: "btn btn-outline-primary btn-sm"}
-              form_field :renewal_date, input_type: :date, label: "Renewal date (default year selector)",
+              form_field :renewal_date, input_type: :date, label: "Renewal Date (Default Year Selector)",
                 html_attrs: {data: {default_year_selector: true}}
             end
           end
@@ -435,7 +435,7 @@ module Catalyst
           end
         end
 
-        bulk_action name: "bulk_publish_with_banner", display_name: "Bulk Publish with Banner",
+        bulk_action name: "bulk_publish_with_banner", display_name: "Bulk Publish With Banner",
           redirection_url: "#{Catalyst::Engine.mount_path}/demo_forms", icon_name: "fa-regular fa-paper-plane",
           verb: :post, display_type: :button, alert_type: :banner,
           success_message: lambda { |_records|
