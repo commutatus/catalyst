@@ -406,7 +406,7 @@ module Catalyst
           end
 
           truncated_name = attachment.filename.to_s
-          truncated_name = "#{truncated_name[0..7]}...#{truncated_name[-7..]}" if truncated_name.length > 15
+          truncated_name = "#{truncated_name[0..4]}...#{truncated_name[-7..]}" if truncated_name.length > 15
           concat(content_tag(:div, class: "ct-upload-file-info") do
             concat content_tag(:span, truncated_name, class: "btn-link")
             if attachment.respond_to?(:blob) && attachment.blob

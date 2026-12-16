@@ -40,11 +40,20 @@ module Users
         password_confirmation: params[:password_confirmation]
       )
 
-      if result[:success]
-        bypass_sign_in(current_user)
-        render json: {success: true, message: result[:message]}
-      else
-        render json: {success: false, message: result[:message]}, status: :unprocessable_entity
+      bypass_sign_in(current_user) if result[:success]
+
+      respond_to do |format|
+        format.json { render json: result.slice(:success, :message), status: result[:success] ? :ok : :unprocessable_entity }
+        format.turbo_stream do
+          next redirect_back_or_to("/", notice: result[:message], status: :see_other) if result[:success]
+
+          render turbo_stream: turbo_stream.replace("change-password-error", partial: "layouts/change_password_error", locals: {message: result[:message]}),
+            status: :unprocessable_entity
+        end
+        format.html do
+          flash_key = result[:success] ? :notice : :alert
+          redirect_back_or_to "/", flash_key => result[:message], :status => :see_other
+        end
       end
     end
 

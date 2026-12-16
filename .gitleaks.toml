@@ -1,0 +1,17 @@
+# gitleaks configuration: https://github.com/gitleaks/gitleaks#configuration
+# Extends the default rules. Allowlist only fake fixtures here, each with a reason.
+title = "Catalyst gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fake Slack webhook URLs used as spec fixtures"
+# Both conditions must match: a real secret in a spec file is still flagged.
+condition = "AND"
+paths = [
+  '''^feature-app/spec/''',
+]
+regexes = [
+  '''hooks\.slack\.com/services/T000/B000/X+''',
+]
