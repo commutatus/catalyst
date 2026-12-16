@@ -4,7 +4,8 @@ module Catalyst
       def call
         return Result.new if model.blank?
 
-        respond(html: %w[show edit].include?(params[:action_name]) ? existing_record_drawer : new_record_drawer)
+        drawer = %w[show edit].include?(params[:action_name]) ? existing_record_drawer : new_record_drawer
+        respond(html: drawer, turbo_stream: {stream: {action: :update, target: "ct-drawer-container", **drawer}})
       end
 
       private

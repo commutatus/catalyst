@@ -1,14 +1,7 @@
 import intlTelInput from "intl-tel-input";
 
-import { addComboboxOption } from "catalyst/controllers/select_controller";
 import { initializeComponents } from "catalyst/modules/initialize_components";
 import { dataValue, delegate, hide, queryAll, show } from "catalyst/utils/dom";
-
-$.ajaxSetup({
-  headers: {
-    "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
-  },
-});
 
 delegate("keypress", "[data-behaviour='decimal-only']", (event) => {
   const charCode = event.which || event.keyCode;
@@ -144,32 +137,6 @@ document.addEventListener("click", (event) => {
   manageTableScroll();
 });
 
-$(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
-  e.preventDefault();
-  const drawerFetchUrl = $(this).attr("data-drawer-fetch-url");
-  const drawerContainer = $("[data-behaviour='ct-drawer-container']");
-
-  if (!drawerFetchUrl || !drawerContainer) return;
-
-  $.ajax({
-    url: drawerFetchUrl,
-    method: "GET",
-    success(response) {
-      drawerContainer.html(response);
-      const drawerForm = new bootstrap.Drawer(
-        drawerContainer.children().first()[0],
-      );
-      drawerForm.show();
-      initializeComponents();
-      intlTelInputInitialization();
-      handleDrawerFormSubmission(drawerForm, drawerFetchUrl);
-    },
-    error(error) {
-      console.error("Error:", error);
-    },
-  });
-});
-
 document.addEventListener("turbo:load", () => {
   const hash = window.location.hash;
   if (hash && hash.startsWith("#row-")) {
@@ -187,140 +154,42 @@ delegate("hide.bs.dialog", ".dialog", (_event, dialog) => {
   ).forEach((container) => container.replaceChildren());
 });
 
-$(document).on("click", '[data-bs-dismiss="drawer"]', () => {
-  $(document).off("submit", "[data-is-drawer-form='true']");
-});
-
-function handleDrawerFormSubmission(drawerForm, drawerFetchUrl) {
-  $(document).on("submit", "[data-is-drawer-form='true']", function (e) {
-    e.preventDefault();
-    const form = this;
-    const commitAction = $(form).find('input[name="commit_action"]').val();
-    let url = $(form).attr("action");
-    if (url.charAt(url.length - 1) === "/") {
-      url = url.slice(0, -1);
-    }
-    $.ajaxSetup({
-      headers: {
-        "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
-      },
-    });
-    const isMultipart = $(form).attr("enctype") === "multipart/form-data";
-    const ajaxOptions = {
-      url,
-      method: $(form).attr("method"),
-      dataType: "json",
-      data: null,
-      success(response) {
-        $('[data-behavior="flag-alert"]').addClass("hidden");
-        const drawerEl = $("[data-behavior='ct-drawer']");
-        const fromFieldId = drawerEl.attr("data-from-field-id");
-        const fromFieldName = drawerEl.attr("data-from-field-name");
-        window.toastMessage(
-          response?.message || "Form was successfully submitted",
-        );
-        if (fromFieldId) {
-          let fromFields = $(`#${fromFieldId}`);
-          if (!fromFields.length && fromFieldName) {
-            fromFields = $(`[id$="_${fromFieldName}"]`);
-          }
-          fromFields.each(function () {
-            const el = this;
-            if (el.matches(".combobox-toggle")) {
-              addComboboxOption(el, response?.data?.id, response?.data?.name);
-            }
-          });
-        }
-        if (commitAction === "submit_and_add_another") {
-          reloadDrawerForm(drawerEl[0], drawerFetchUrl);
-          return;
-        }
-        drawerForm.hide();
-        $(document).off("submit", "[data-is-drawer-form='true']");
-      },
-      error(error) {
-        window.ctFormValidationController?.resetButtons(form);
-        $('[data-behavior="flag-alert"]').removeClass("hidden");
-        $('[data-behavior="error-list"]').html(error?.responseJSON?.message);
-      },
-    };
-    if (isMultipart) {
-      ajaxOptions.data = new FormData(form);
-      ajaxOptions.contentType = false;
-      ajaxOptions.processData = false;
-      $.ajax(ajaxOptions);
-    } else {
-      ajaxOptions.data = $(form).serialize();
-      $.ajax(ajaxOptions);
-    }
-  });
-}
-
-function reloadDrawerForm(drawerElement, drawerFetchUrl) {
-  if (!drawerElement || !drawerFetchUrl) return;
-
-  $.ajax({
-    url: drawerFetchUrl,
-    method: "GET",
-    success(response) {
-      const replacement = new DOMParser()
-        .parseFromString(response, "text/html")
-        .querySelector("[data-behavior='ct-drawer']");
-      if (!replacement) {
-        window.ctFormValidationController?.resetButtons(
-          drawerElement.querySelector("form"),
-        );
-        return;
-      }
-      drawerElement.replaceChildren(...replacement.childNodes);
-      initializeComponents();
-      intlTelInputInitialization();
-    },
-    error(error) {
-      console.error("Error:", error);
-      window.ctFormValidationController?.resetButtons(
-        drawerElement.querySelector("form"),
-      );
-      window.toastMessage(
-        "Error reloading the form. Please close and reopen the drawer.",
-        "error",
-      );
-    },
-  });
-}
-
 window.toastMessage = function (message, type = "success") {
   if (!message) return;
 
-  // Same markup as Catalyst::UI::Toast::Component (app/components/catalyst/ui/toast).
   const isError = type === "error";
-  const theme = isError ? "danger" : "success";
-  const liveRegion = isError
-    ? 'role="alert" aria-live="assertive"'
-    : 'role="status" aria-live="polite"';
-  const toastHtml = `
-    <div class="toast-container ct-toast-container position-fixed bottom-0 end-0 p-5">
-      <div class="toast theme-${theme}" ${liveRegion} aria-atomic="true" data-behaviour="drawer-toast">
-        <div class="d-flex align-items-center">
-          <div class="toast-body d-flex align-items-center gap-2 flex-grow-1">
-            <div>${message}</div>
-          </div>
-          <button type="button" class="btn-close me-3 flex-shrink-0" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-      </div>
-    </div>
-  `;
-  $('[data-behaviour="flash-container"]').html(toastHtml);
+  const container = document.createElement("div");
+  container.className =
+    "toast-container ct-toast-container position-fixed bottom-0 end-0 p-5";
+  const toast = document.createElement("div");
+  toast.className = `toast theme-${isError ? "danger" : "success"}`;
+  toast.setAttribute("role", isError ? "alert" : "status");
+  toast.setAttribute("aria-live", isError ? "assertive" : "polite");
+  toast.setAttribute("aria-atomic", "true");
+  toast.dataset.behaviour = "toast";
+  toast.dataset.controller = "toast";
+  const row = document.createElement("div");
+  row.className = "d-flex align-items-center";
+  const body = document.createElement("div");
+  body.className = "toast-body d-flex align-items-center gap-2 flex-grow-1";
+  const text = document.createElement("div");
+  // Messages come from server responses; set them as text, not markup.
+  text.textContent = message;
+  body.append(text);
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "btn-close me-3 flex-shrink-0";
+  close.dataset.bsDismiss = "toast";
+  close.setAttribute("aria-label", "Close");
+  row.append(body, close);
+  toast.append(row);
+  container.append(toast);
 
-  // Automatically show the toast
-  const bsToast = $('[data-behaviour="drawer-toast"]')[0];
-  if (bsToast) {
-    const toast = new bootstrap.Toast(bsToast, {
-      autohide: true,
-      delay: 3000,
-    });
-    toast.show();
-  }
+  document
+    .querySelectorAll('[data-behaviour="flash-container"]')
+    .forEach((flashContainer) =>
+      flashContainer.replaceChildren(container.cloneNode(true)),
+    );
 };
 
 // Rows added or cloned by the ct-nested-forms controller may hold phone inputs.
@@ -335,47 +204,22 @@ document.addEventListener("turbo:load", () => {
   intlTelInputInitialization();
 });
 
-$(document).on("submit", "[data-behaviour='change-password']", function (e) {
-  e.preventDefault();
-  const form = $(this);
-  const password = form.find("input[name='password']").val();
-  const password_confirmation = form
-    .find("input[name='password_confirmation']")
-    .val();
-  const current_password = form.find("input[name='current_password']").val();
-  $.ajaxSetup({
-    headers: {
-      "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
-    },
-  });
-  if (!password || !password_confirmation) {
-    $("[data-behaviour='change-password-error']")
-      .removeClass("hidden")
-      .html("Passwords are required");
-    return;
-  }
-  $.ajax({
-    url: "/update_password",
-    method: "POST",
-    data: {
-      current_password,
-      password,
-      password_confirmation,
-    },
-    success(response) {
-      const modal = bootstrap.Dialog.getInstance(form.closest(".dialog")[0]);
-      modal.hide();
-      toastMessage(response?.message, "success");
-      setTimeout(() => {
-        window.location.reload();
-      }, 1000);
-    },
-    error(error) {
-      $("[data-behaviour='change-password-error']")
-        .removeClass("hidden")
-        .html(error?.responseJSON?.message);
-    },
-  });
+const initializeRenderedFields = () => {
+  initializeComponents();
+  intlTelInputInitialization();
+};
+
+// Failed form saves re-render without a visit, so no turbo:load follows;
+// initializeRenderedFields is idempotent.
+document.addEventListener("turbo:render", initializeRenderedFields);
+
+// Streams can add fields too, e.g. a drawer form or "Submit and add another".
+document.addEventListener("turbo:before-stream-render", (event) => {
+  const render = event.detail.render;
+  event.detail.render = async (stream) => {
+    await render(stream);
+    initializeRenderedFields();
+  };
 });
 
 const intlTelInputInitialization = () => {

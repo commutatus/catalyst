@@ -14,7 +14,7 @@ module Catalyst
         end
 
         def data_attributes
-          {behaviour: @behaviour, "bs-autohide": (@autohide ? nil : "false")}.compact
+          {behaviour: @behaviour, controller: "toast", "bs-autohide": (@autohide ? nil : "false")}.compact
         end
 
         def live_region_attributes

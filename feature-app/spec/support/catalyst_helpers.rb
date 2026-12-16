@@ -12,6 +12,17 @@ module CatalystHelpers
     })()
   JS
 
+  # Bootstrap's dialog toggle installs after module load; retry the click until the dialog opens.
+  def open_dialog(dialog_id, trigger, wait: Capybara.default_max_wait_time)
+    open_dialog = "##{dialog_id}[open]"
+    page.document.synchronize(wait) do
+      find(trigger).click unless page.has_css?(open_dialog, wait: 0)
+      next if page.has_css?(open_dialog, wait: 0.5)
+
+      raise Capybara::ExpectationNotMet, "##{dialog_id} did not open after clicking #{trigger}"
+    end
+  end
+
   # Waits until Stimulus has connected the controller, so actions aren't lost
   # to a page whose JavaScript is still loading.
   def wait_for_stimulus_controller(selector, identifier, wait: Capybara.default_max_wait_time)
@@ -81,6 +92,20 @@ module CatalystHelpers
   def open_combobox_menu(box)
     box.find(".combobox-toggle").click
     box.find(".menu.show[data-bs-placement]")
+  end
+
+  # During the show transition clicks can land on the backdrop and close the dialog.
+  def wait_for_open_dialog(wait: 5)
+    find("dialog[open]", wait:)
+    page.document.synchronize(wait) do
+      settled = page.evaluate_script(<<~JS)
+        (() => {
+          const dialog = document.querySelector("dialog[open]");
+          return !!dialog && dialog.getAnimations({ subtree: true }).length === 0;
+        })()
+      JS
+      raise Capybara::ExpectationNotMet, "dialog is still animating" unless settled
+    end
   end
 
   def combobox_for(selector)

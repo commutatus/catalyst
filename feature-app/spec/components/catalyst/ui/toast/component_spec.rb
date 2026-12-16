@@ -4,7 +4,7 @@ RSpec.describe Catalyst::UI::Toast::Component do
   it "renders a Bootstrap toast coloured by its theme" do
     render_inline(described_class.new(message: "Saved", type: :success))
 
-    expect(page).to have_css(".toast-container.ct-toast-container .toast.theme-success[data-behaviour='toast']")
+    expect(page).to have_css(".toast-container.ct-toast-container .toast.theme-success[data-behaviour='toast'][data-controller='toast']")
     expect(page).to have_no_css(".toast i")
     expect(page).to have_css(".toast .toast-body", text: "Saved")
     expect(page).to have_css(".toast button.btn-close[data-bs-dismiss='toast']")

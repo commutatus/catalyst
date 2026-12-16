@@ -32,12 +32,6 @@ document.addEventListener("turbo:load", () => {
 
   LocalTime.start();
 
-  const bsToast = document.querySelector('[data-behaviour="toast"]');
-  if (bsToast) {
-    const toast = new bootstrap.Toast(bsToast);
-    toast.show();
-  }
-
   initializeVisibleColumnsSortable();
 });
 
