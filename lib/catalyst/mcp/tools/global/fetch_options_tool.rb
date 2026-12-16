@@ -49,7 +49,7 @@ module Catalyst
             def lookup_options(helper_method, context = nil)
               return [] unless ::Current.user.try(:ct_role)
 
-              sym = ::Catalyst::HelperMethodAllowlist.resolve(helper_method)
+              sym = ::Catalyst::HelperMethodAllowlist.resolve_for(helper_method, ::Current.user)
               return [] unless sym
 
               record = build_context_record(context)

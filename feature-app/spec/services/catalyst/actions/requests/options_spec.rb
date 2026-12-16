@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Catalyst::Actions::Requests::Options do
+  include Catalyst::Testing::Helpers
+
   let(:params) { ActionController::Parameters.new(parent_field: "country_id", parent_value: "1") }
   let(:controller) { Catalyst::RequestsController.new }
   let(:view_context) { Object.new.extend(Catalyst::FilterOptionsHelper, Catalyst::CustomHelper) }
@@ -9,6 +11,8 @@ RSpec.describe Catalyst::Actions::Requests::Options do
     allow(::Current).to receive(:user).and_return(FactoryBot.build(:user, ct_role: FactoryBot.build(:ct_role)))
     allow(controller).to receive(:view_context).and_return(view_context)
     allow(Rails.logger).to receive(:warn)
+    # Access to the declaring model is covered by its own examples below and in helper_method_allowlist_spec.
+    allow(Catalyst::HelperMethodAllowlist).to receive(:accessible_declaring_model?).and_return(true)
     $catalyst_options_spec_executed = false # rubocop:disable Style/GlobalVars
   end
 
@@ -106,5 +110,36 @@ RSpec.describe Catalyst::Actions::Requests::Options do
     allow(::Current).to receive(:user).and_return(FactoryBot.build(:user, ct_role: nil))
 
     expect(call("ct_boolean_filter_options")).to eq([])
+  end
+
+  describe "access to the model that declares the helper" do
+    before { allow(Catalyst::HelperMethodAllowlist).to receive(:accessible_declaring_model?).and_call_original }
+
+    it "calls a helper declared on a model the role has a permission on" do
+      allow(::Current).to receive(:user).and_return(catalyst_user_with(LeaveRequest => %i[index]))
+
+      expect(call("ct_boolean_filter_options")).to eq([["Yes", true], ["No", false]])
+    end
+
+    it "refuses a helper only declared on models the role has no permission on" do
+      allow(::Current).to receive(:user).and_return(catalyst_user_with(Job => %i[index]))
+      allow(Catalyst::HelperMethodAllowlist).to receive(:declared_helpers)
+        .and_return({select_options_for_user: Set["LeaveRequest"]})
+
+      expect(call("select_options_for_user")).to eq([])
+    end
+
+    it "refuses a public helper that no field or filter declares" do
+      Catalyst::CustomHelper.define_method(:select_options_for_spec_undeclared) { |*| [["Secret", 1]] }
+      allow(::Current).to receive(:user).and_return(catalyst_user_with(LeaveRequest => %i[index]))
+
+      expect(call("select_options_for_spec_undeclared")).to eq([])
+    ensure
+      Catalyst::CustomHelper.remove_method(:select_options_for_spec_undeclared)
+    end
+
+    def catalyst_user_with(permissions)
+      FactoryBot.create(:user, ct_role: catalyst_role(permissions))
+    end
   end
 end

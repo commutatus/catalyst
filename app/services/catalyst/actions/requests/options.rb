@@ -12,7 +12,7 @@ module Catalyst
           @options ||= begin
             value = []
             if helper_method.present? && ::Current.user.try(:ct_role)
-              symbol = Catalyst::HelperMethodAllowlist.resolve(helper_method)
+              symbol = Catalyst::HelperMethodAllowlist.resolve_for(helper_method, ::Current.user)
               if symbol && controller.view_context.respond_to?(symbol)
                 value = controller.view_context.public_send(symbol, parent_field, parent_value)
               else

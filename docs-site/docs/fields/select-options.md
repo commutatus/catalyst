@@ -39,12 +39,18 @@ The first match wins:
 
 ## Helper methods
 
-A `helper_method` must be a public method of `Catalyst::CustomHelper` (in `app/helpers/catalyst/custom_helper.rb`), or of a module it includes. Catalyst's own `Catalyst::FilterOptionsHelper` methods work too.
+A `helper_method` must be a public method of `Catalyst::CustomHelper` (in `app/helpers/catalyst/custom_helper.rb`), or of a named module it includes. Catalyst's own `Catalyst::FilterOptionsHelper` methods work too.
 
-When a select's options depend on another field, the browser asks `GET /requests/options` to call the helper again, passing `(parent_field, parent_value)`. The endpoint only calls helpers that meet the rule above, and only for users with a `ct_role`. Any other name — a method on `ApplicationHelper`, a private controller method, or a Ruby or Rails built-in — returns an empty list and logs `Helper method not allowed`.
+When a select's options depend on another field, the browser asks `GET /requests/options` to call the helper again, passing `(parent_field, parent_value)`. The MCP `fetch_options` tool calls helpers the same way. Both only call a helper when:
+
+- it meets the rule above,
+- it is declared as `helper_method:` on a field or filter of some model, and
+- the user's `ct_role` has at least one permission on a model that declares it.
+
+Any other name — a method on `ApplicationHelper`, a private controller method, a Ruby or Rails built-in, or a helper only used by models the user can't open — returns an empty list and logs `Helper method not allowed`.
 
 :::warning Upgrading
-Earlier versions also called methods found elsewhere on the view or controller. Move any such options helper into `Catalyst::CustomHelper`.
+Earlier versions also called methods found elsewhere on the view or controller, and any public helper whether or not a field declared it. Move any such options helper into `Catalyst::CustomHelper`, and declare it with `helper_method:` on the field or filter that uses it.
 :::
 
 ## Remote options
