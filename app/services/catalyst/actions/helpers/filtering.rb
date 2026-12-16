@@ -69,8 +69,8 @@ module Catalyst
           filtered_result.group_column = group_column
           group_record_count = final_data_without_sort.group(group_column.to_sym).count
 
-          per_page = params[:per_page] || 20
-          page = params[:page] || 1
+          per_page = kanban_per_page
+          page = [params[:page].to_i, 1].max
           max_page = (group_record_count.reject { |k, _v| k.nil? }.values.max.to_i / per_page.to_f).ceil
           filtered_result.paging["next_page"] = (page.to_i < max_page)
           filtered_result.column_count = group_record_count.reject { |key, _value| key.blank? }
@@ -95,6 +95,15 @@ module Catalyst
             end
           end
           filtered_result
+        end
+
+        KANBAN_PER_PAGE = 20
+        KANBAN_MAX_PER_PAGE = 100
+
+        # Cards loaded per column. Capped so one request can't render every card of every column.
+        def kanban_per_page
+          per_page = params[:per_page].to_i
+          per_page.positive? ? [per_page, KANBAN_MAX_PER_PAGE].min : KANBAN_PER_PAGE
         end
 
         # Only the enum the DSL configured is grouped on: a column name from the request would reach the SQL.
