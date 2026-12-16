@@ -14,6 +14,8 @@ jobs:
   build:
     name: Build & release beta gem
     runs-on: ubuntu-latest
+    # CM_GEMS_PASSWORD is a secret of the release environment, so only this job can read it
+    environment: release
 
     steps:
       - name: Check if running on beta branch
@@ -101,7 +103,7 @@ jobs:
 
       - name: Push gem to CM Gems
         env:
-          CM_GEMS_PASSWORD: ${{ vars.CM_GEMS_PASSWORD }}
+          CM_GEMS_PASSWORD: ${{ secrets.CM_GEMS_PASSWORD }}
           CM_GEMS_HOST: ${{ vars.CM_GEMS_HOST }}
         run: |
           ./upload.sh $CM_GEMS_PASSWORD $CM_GEMS_HOST

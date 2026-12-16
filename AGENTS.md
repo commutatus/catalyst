@@ -82,8 +82,7 @@ BUNDLE_GEMFILE="$PWD/gemfiles/rails_${RAILS_TEST_VERSION}.gemfile" bundle instal
 cd ..
 ```
 
-No private gem credentials are needed: `BUNDLE_GEMS__BETTERPLATFORMS__DEV` in the workflow is not
-used by any Gemfile.
+No private gem credentials are needed: no Gemfile uses the private gem server.
 
 ### 4. JS dependencies (repo root)
 
