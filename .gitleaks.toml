@@ -6,7 +6,9 @@ title = "Catalyst gitleaks config"
 useDefault = true
 
 [[allowlists]]
-description = "Fake tokens and webhook URLs used as spec fixtures"
+description = "Fake Slack webhook URLs used as spec fixtures"
+# Both conditions must match: a real secret in a spec file is still flagged.
+condition = "AND"
 paths = [
   '''^feature-app/spec/''',
 ]
