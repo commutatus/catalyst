@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_100001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -323,6 +323,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_100000) do
     t.index ["message_id"], name: "index_ct_email_logs_on_message_id"
     t.index ["module_name"], name: "index_ct_email_logs_on_module_name"
     t.index ["record_type", "record_id"], name: "index_ct_email_logs_on_record"
+    t.index ["references"], name: "index_ct_email_logs_on_references"
     t.index ["status"], name: "index_ct_email_logs_on_status"
     t.index ["triggered_by_id"], name: "index_ct_email_logs_on_triggered_by_id"
   end
