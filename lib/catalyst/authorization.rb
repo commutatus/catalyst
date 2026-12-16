@@ -71,7 +71,7 @@ module Catalyst
         raise NameError, "uninitialized constant #{scope_class_name(model_name, action_name)}"
       end
 
-      def authorize!(model_name, record, action_name, missing: :allow)
+      def authorize!(model_name, record, action_name, missing: :deny)
         klass = policy_class(model_name)
         return ::Pundit.authorize(::Current.user, record, :"#{action_name}?", policy_class: klass) if klass
 

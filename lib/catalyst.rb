@@ -122,6 +122,8 @@ module Catalyst
 
   class Error < StandardError; end
 
+  class AuthenticationNotConfiguredError < Error; end
+
   ERROR_SOURCE = "catalyst"
   ACTION_NOTIFICATION = "action.catalyst"
 

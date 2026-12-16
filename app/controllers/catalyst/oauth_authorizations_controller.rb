@@ -1,5 +1,7 @@
 module Catalyst
   class OauthAuthorizationsController < ApplicationController
+    include Catalyst::RequiresAuthentication
+
     layout "ct_session"
     helper Catalyst::ViewHelpers
 

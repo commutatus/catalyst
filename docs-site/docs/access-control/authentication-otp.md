@@ -126,7 +126,6 @@ The `CatalystAuthenticatable` strategy (`lib/devise/strategies/catalyst_authenti
 4. On success:
    - For `:otp` — creates an OTP request (sends the code) and redirects to `sign_in_with_credentials`
    - For `:password` — redirects to `sign_in_with_credentials` (password entry page)
-   - For `:custom` — calls `super(user)` to sign in directly
 5. On failure — returns a generic error message
 
 ### OTP Model
@@ -153,7 +152,7 @@ The auth system supports three methods configured via `Catalyst.config.auth_meth
 | ----------- | ------------------------------------------------------------------------------- |
 | `:otp`      | User enters email or phone → receives OTP → enters OTP to sign in               |
 | `:password` | User enters email or phone → enters password to sign in                         |
-| `:custom`   | Host app provides its own flow — the Devise strategy signs the user in directly |
+| `:custom`   | Host app provides its own flow — the gem's Devise strategy is not registered    |
 
 OTP delivery can go through email, phone (WhatsApp via Gupshup), or both. See [Configuration](../customization/configuration.md) for all config options.
 

@@ -1,5 +1,6 @@
 module Catalyst
   class CtBotMessagesController < ApplicationController
+    include Catalyst::RequiresAuthentication
     include CatalystAgentAccess
     include ActionRunner
 

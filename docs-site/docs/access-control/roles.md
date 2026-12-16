@@ -160,6 +160,8 @@ class Catalyst::UserPolicy < ApplicationPolicy
 end
 ```
 
+`ApplicationPolicy` denies every action and its scope returns no records, so a custom policy must define each action it allows, and a scope class for each action that loads records (for example `Catalyst::UserPolicyIndexScope`). A model that has no policy is denied.
+
 ## Sidekiq dashboard
 
 Catalyst mounts the Sidekiq web UI (with Sidekiq-Cron's tab) at `/sidekiq` under the path you mount Catalyst at (for example `/catalyst/sidekiq`). Only signed-in users whose role has **Background jobs** switched on can open it. Signed-out visitors are redirected to sign in, and users without access are sent to the access-denied page.

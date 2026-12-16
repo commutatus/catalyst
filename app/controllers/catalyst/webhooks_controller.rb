@@ -24,6 +24,8 @@ module Catalyst
     # unauthenticated requests never create Catalyst::WebhookEvent records.
     # Render a response to reject the request.
     def authenticate_webhook
+      Rails.logger.warn("Webhook rejected: #{self.class.name} must override #authenticate_webhook")
+      head :unauthorized
     end
 
     def log_webhook

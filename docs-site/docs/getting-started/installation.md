@@ -42,11 +42,11 @@ This installs Action Text and `i18n-active_record`, mounts the engine at `/admin
 
 ## 3. Set up authentication
 
-Catalyst reads the signed-in user from `Current.user`.
+Catalyst reads the signed-in user from `Current.user`, and every admin page requires signing in. It calls [`config.authenticate_with`](../customization/configuration.md#authenticate_with) (`:authenticate_user!` by default) and raises `Catalyst::AuthenticationNotConfiguredError` if that method doesn't exist.
 
 - **No authentication yet?** Run `rails generate catalyst:add_authentication`. It sets up Devise, an `Authentication` concern and the `Current` model.
 - **OTP login?** Use the built-in flow: see [Authentication & OTP](../access-control/authentication-otp.md).
-- **Existing auth?** Set `Current.user` in a `before_action` of your admin controllers.
+- **Existing auth?** Set `Current.user` in a `before_action` of your admin controllers, and set `config.authenticate_with` if your sign-in check isn't `authenticate_user!`.
 
 ## 4. Set up roles and permissions
 

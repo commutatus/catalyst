@@ -4,16 +4,35 @@ RSpec.describe Catalyst::Authorization do
   describe ".authorize!" do
     let(:record) { FactoryBot.create(:demo_form) }
 
-    it "raises when the model has no policy" do
+    it "raises by default when the model has no policy" do
       hide_const("Catalyst::DemoFormPolicy")
 
-      expect { described_class.authorize!("DemoForm", record, :show, missing: :deny) }.to raise_error(Pundit::NotAuthorizedError)
+      expect { described_class.authorize!("DemoForm", record, :show) }.to raise_error(Pundit::NotAuthorizedError)
     end
 
-    it "skips the check for a model without a policy by default" do
+    it "skips the check for a model without a policy when asked to" do
       hide_const("Catalyst::DemoFormPolicy")
 
-      expect { described_class.authorize!("DemoForm", record, :show) }.not_to raise_error
+      expect { described_class.authorize!("DemoForm", record, :show, missing: :allow) }.not_to raise_error
+    end
+  end
+
+  describe "ApplicationPolicy" do
+    it "denies every action and returns no records" do
+      policy = ApplicationPolicy.new(FactoryBot.build(:user), DemoForm)
+      FactoryBot.create(:demo_form)
+
+      %i[index? show? create? new? update? edit? destroy? history?].each do |action|
+        expect(policy.public_send(action)).to be(false), action.to_s
+      end
+      expect(ApplicationPolicy::Scope.new(nil, DemoForm.all).resolve).to be_empty
+    end
+
+    it "matches the copies that the gem ships" do
+      copies = %w[app/policies/application_policy.rb lib/generators/catalyst/templates/application_policy.rb]
+        .map { |path| Catalyst::Engine.root.join(path).read }
+
+      expect(copies).to all(eq(Rails.root.join("app/policies/application_policy.rb").read))
     end
   end
 
