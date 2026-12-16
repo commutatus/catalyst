@@ -12,8 +12,7 @@ module CatalystHelpers
     })()
   JS
 
-  # Bootstrap's delegated data-bs-toggle="dialog" handler is installed when the
-  # importmap modules finish loading, so a click right after `visit` can be lost.
+  # Bootstrap's dialog toggle installs after module load; retry the click until the dialog opens.
   def open_dialog(dialog_id, trigger, wait: Capybara.default_max_wait_time)
     open_dialog = "##{dialog_id}[open]"
     page.document.synchronize(wait) do
@@ -95,9 +94,7 @@ module CatalystHelpers
     box.find(".menu.show[data-bs-placement]")
   end
 
-  # A dialog is [open] while its show transition is still running. Menus
-  # positioned during it end up offset, and a click can land on the backdrop,
-  # which closes the dialog. Wait until the dialog has finished animating.
+  # During the show transition clicks can land on the backdrop and close the dialog.
   def wait_for_open_dialog(wait: 5)
     find("dialog[open]", wait:)
     page.document.synchronize(wait) do

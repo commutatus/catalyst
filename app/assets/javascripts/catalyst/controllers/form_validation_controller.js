@@ -249,9 +249,8 @@ export default class extends Controller {
       await customElements.whenDefined("lexxy-editor");
       delete form.dataset.lexxySubmitDeferred;
     }
-    // Forms are sent with fetch by Turbo's submit listener, so give them a
-    // cancelable submit event; form.submit() fires none and skips the
-    // progressive-form data sync in onSubmit.
+    // Turbo only intercepts real submit events; form.submit() fires none
+    // and would skip the progressive-form data sync in onSubmit.
     const submitEvent = new Event("submit", {
       bubbles: true,
       cancelable: true,

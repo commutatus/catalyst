@@ -3,9 +3,7 @@ import { Turbo } from "@hotwired/turbo-rails";
 import { addComboboxOption } from "catalyst/controllers/select_controller";
 import { queryAll } from "catalyst/utils/dom";
 
-// <turbo-stream action="add_combobox_option" data-field-id data-field-name
-// data-value data-label>: sent after a drawer creates a record, to add it to
-// the combobox the drawer was opened from and select it.
+// <turbo-stream action="add_combobox_option" data-field-id data-field-name data-value data-label>
 Turbo.StreamActions.add_combobox_option = function () {
   const { fieldId, fieldName, value, label } = this.dataset;
   if (!value) return;

@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Opens a drawer the server streamed into #ct-drawer-container. A stream that
-// removes the drawer closes it first, so Bootstrap restores the page scroll.
+// A remove stream is turned into hide() first so Bootstrap restores page scroll.
 export default class extends Controller {
   connect() {
     this.drawer = bootstrap.Drawer.getOrCreateInstance(this.element);

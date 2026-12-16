@@ -238,7 +238,6 @@ module Catalyst
           }
         end
 
-        # Drawer forms carry ct_drawer[...] fields; their saves answer with Turbo Streams instead of a redirect.
         def drawer_submission?
           params[:ct_drawer].present?
         end
