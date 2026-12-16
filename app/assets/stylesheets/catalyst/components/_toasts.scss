@@ -10,9 +10,10 @@
   }
 }
 
-// Links in a toast message, e.g. "View now" after a record is created.
+// Links in a toast message, e.g. "View now" after a record is created. base/scaffold.scss
+// removes every link's underline with !important, so this has to be !important too.
 .toast-link {
   font-weight: var(--font-weight-semibold);
   color: inherit;
-  text-decoration: underline;
+  text-decoration: underline !important;
 }
