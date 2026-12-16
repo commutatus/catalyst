@@ -66,4 +66,29 @@ RSpec.describe "Kanban view", type: :request do
     expect(response.body).to include('target="kanban-cards-draft"', "Draft form")
     expect(grouped_queries).to all(match(/GROUP BY "demo_forms"\."status"/))
   end
+
+  it "returns 404 for view_type=kanban on an index without a kanban view" do
+    get "/catalyst/jobs", params: {view_type: "kanban"}
+
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "caps per_page" do
+    FactoryBot.create_list(:demo_form, 3, status: :draft)
+    allow_any_instance_of(Catalyst::Actions::Index).to receive(:pagy).and_wrap_original do |original, collection, **vars|
+      expect(vars[:items]).to be <= Catalyst::Actions::Helpers::Filtering::KANBAN_MAX_PER_PAGE
+      original.call(collection, **vars)
+    end
+
+    get "/catalyst/demo_forms", params: {view_type: "kanban", per_page: 1_000_000}
+
+    expect(response).to have_http_status(:ok)
+  end
+
+  it "falls back to the default per_page for a non-numeric value" do
+    get "/catalyst/demo_forms", params: {view_type: "kanban", per_page: "abc"}
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Draft form")
+  end
 end
