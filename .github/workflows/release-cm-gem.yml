@@ -76,6 +76,7 @@ jobs:
   release:
     name: Release gem
     runs-on: ubuntu-latest
+    environment: release
     needs: build
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -112,7 +113,7 @@ jobs:
 
       - name: Push gem
         env:
-          CM_GEMS_PASSWORD: ${{ vars.CM_GEMS_PASSWORD }}
+          CM_GEMS_PASSWORD: ${{ secrets.CM_GEMS_PASSWORD }}
           CM_GEMS_HOST: ${{ vars.CM_GEMS_HOST }}
         run: |
           ./upload.sh $CM_GEMS_PASSWORD $CM_GEMS_HOST

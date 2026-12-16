@@ -48,7 +48,7 @@ changelog (needs: release)
 | Name               | Kind    | Purpose                                      |
 | ------------------ | ------- | -------------------------------------------- |
 | `MARVIN_GH_PAT`    | secret  | Checkout and push version-bump commits       |
-| `CM_GEMS_PASSWORD` | var     | Password for the private gem host            |
+| `CM_GEMS_PASSWORD` | secret (`release` environment) | Credential for uploading to the private gem host; only the release jobs can read it |
 | `CM_GEMS_HOST`     | var     | Hostname of the private gem registry         |
 | `OPENROUTER_API_KEY`, `SLACK_WEBHOOK_URL` | secret | Passed through to the changelog workflow |
 
