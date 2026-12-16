@@ -1,0 +1,18 @@
+// Toasts use Bootstrap 6's toast component with `.toast.theme-*` for colours
+// (node_modules/bootstrap/scss/_toasts.scss). Bootstrap's toast body only takes the theme's
+// border colour, so tint it the way `.alert.theme-*` does: toasts and alerts share one palette.
+.toast {
+  --toast-bg: var(--theme-bg-subtle, var(--bg-body));
+  --toast-color: var(--theme-fg, var(--fg-body));
+
+  .btn-close {
+    color: inherit;
+  }
+}
+
+// Links in a toast message, e.g. "View now" after a record is created.
+.toast-link {
+  font-weight: var(--font-weight-semibold);
+  color: inherit;
+  text-decoration: underline;
+}

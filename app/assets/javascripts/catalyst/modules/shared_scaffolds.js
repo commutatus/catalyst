@@ -292,13 +292,20 @@ function reloadDrawerForm(drawerElement, drawerFetchUrl) {
 window.toastMessage = function (message, type = "success") {
   if (!message) return;
 
-  const toastClass = type === "error" ? "toast-danger" : "toast-success";
-  const toastHtml = ` 
-    <div class="ct-toast-container">
-      <div class="toast ${toastClass}" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
-        <div class="d-flex">
-          <div class="toast-body">${message}</div>
-          <button type="button" class="btn-close me-3 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+  // Same markup as Catalyst::UI::Toast::Component (app/components/catalyst/ui/toast).
+  const isError = type === "error";
+  const theme = isError ? "danger" : "success";
+  const liveRegion = isError
+    ? 'role="alert" aria-live="assertive"'
+    : 'role="status" aria-live="polite"';
+  const toastHtml = `
+    <div class="toast-container ct-toast-container position-fixed bottom-0 end-0 p-5">
+      <div class="toast theme-${theme}" ${liveRegion} aria-atomic="true" data-behaviour="drawer-toast">
+        <div class="d-flex align-items-center">
+          <div class="toast-body d-flex align-items-center gap-2 flex-grow-1">
+            <div>${message}</div>
+          </div>
+          <button type="button" class="btn-close me-3 flex-shrink-0" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
       </div>
     </div>
