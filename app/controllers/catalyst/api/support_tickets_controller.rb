@@ -1,6 +1,6 @@
 module Catalyst::Api
   class SupportTicketsController < ApiController
-    skip_before_action :verify_authenticity_token
+    skip_forgery_protection
 
     # To update ticket status from bridge to application
     def update_ticket
