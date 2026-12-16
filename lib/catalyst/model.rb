@@ -379,6 +379,31 @@ module Catalyst
       @display_name.presence || singular_route_key.titleize
     end
 
+    # Finds the column/field configured with `inline_edit:` for the given
+    # attribute name across all of the model's views (index, show, tabs).
+    def inline_editable_field(field_name)
+      available_fields.values.flatten.flat_map { |entity| extract_fields(entity) }
+        .find { |f| f.respond_to?(:inline_editable?) && f.inline_editable? && f.field_name.to_s == field_name.to_s }
+    end
+
+    # Whether the given attribute appears on this model's edit form. When the
+    # model has no `edit`, the edit form falls back to all attributes, so
+    # every field counts as present. When a record is given, the matched form
+    # field's `display_if` is evaluated against it.
+    def edit_form_field?(field_name, ar_object = nil)
+      # Sections inside `step` blocks live on the edit action's steps rather
+      # than in available_fields[:edit], so progressive forms need both.
+      edit_fields = Array(available_fields[:edit]) + edit_step_entities
+      return true if edit_fields.blank?
+
+      form_field = edit_fields.flat_map { |entity| extract_fields(entity) }
+        .find { |f| f.respond_to?(:field_name) && f.field_name.to_s == field_name.to_s }
+      return false if form_field.blank?
+      return true if ar_object.nil? || !form_field.respond_to?(:display_if) || form_field.display_if.nil?
+
+      form_field.display_if.call(ar_object)
+    end
+
     def model_name
       @display_name.present? ? @display_name : @name
     end
@@ -524,6 +549,24 @@ module Catalyst
     end
 
     private
+
+    def edit_step_entities
+      Catalyst::Models::Action.find_by(self, name: "edit")&.steps&.flat_map(&:entities) || []
+    end
+
+    def extract_fields(entity)
+      case entity
+      when Catalyst::Models::Section
+        fields = entity.section_fields.filter_map { |item| item[:object] if item[:type] == :field }
+        fields + entity.rows.flat_map { |row| extract_fields(row) } +
+          entity.nested_sections.flat_map { |section| extract_fields(section) }
+      when Catalyst::Models::Row
+        entity.sections.flat_map { |section| extract_fields(section) } +
+          entity.row_fields.flat_map { |field| extract_fields(field) }
+      else
+        [entity]
+      end
+    end
 
     def replace_constant(namespace, name, value)
       namespace.send(:remove_const, name) if namespace.const_defined?(name, false)

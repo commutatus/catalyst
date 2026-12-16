@@ -164,6 +164,23 @@ module Catalyst
         capture_field_error(e, ar_object, column.field_name)
       end
 
+      # Renders the field value wrapped in an inline-edit component when the
+      # column/field opted in via `inline_edit:` and the current user may update
+      # the record. Falls back to the plain display value otherwise.
+      def inline_editable_field(ar_object, field, for_show_page: false)
+        return show_field_value(ar_object, field, for_show_page:) unless inline_edit_enabled?(ar_object, field)
+
+        config = field.inline_edit
+        content_tag(:span, class: "inline-edit inline-edit--#{config[:type]}",
+          data: inline_edit_data_attributes(ar_object, field, config)) do
+          concat(inline_edit_display_value(ar_object, field, clickable: config[:type] != :toggle, for_show_page:))
+          concat(inline_edit_editor(ar_object, field, config))
+          concat(tag.span(class: "inline-edit__error", data: {inline_edit_target: "error"}, hidden: true))
+        end
+      rescue => e
+        capture_field_error(e, ar_object, field.field_name)
+      end
+
       private
 
       # Browsers ignore whitespace and control characters in a scheme, so they are removed before checking it.
@@ -182,6 +199,107 @@ module Catalyst
         ActionText::ContentHelper.sanitizer.sanitize(html,
           tags: ActionText::ContentHelper.allowed_tags + %w[thead tfoot caption colgroup col],
           attributes: ActionText::ContentHelper.allowed_attributes).to_s.html_safe
+      end
+
+      def inline_edit_enabled?(ar_object, field)
+        return false if field.inline_edit.blank?
+        return false unless ar_object.respond_to?(:"#{field.field_name}=")
+
+        # The column/field may be declared on a parent model's tab action while
+        # the row renders an associated record — resolve the declaring model
+        # for the `inline_edit` flag, and the record's own model for the
+        # edit-form and permission checks.
+        declaring_model = @model || Catalyst::Model.find_by(name: ar_object.class.name)
+        record_model = Catalyst::Model.find_by(name: ar_object.class.name)
+        return false if declaring_model.blank? || record_model.blank?
+        return false if declaring_model.inline_editable_field(field.field_name).blank?
+        return false unless record_model.edit_form_field?(field.field_name, ar_object)
+        return false if Catalyst::Models::Action.find_by(record_model, name: "update").blank?
+
+        edit_action = Catalyst::Models::Action.find_by(record_model, name: "edit")
+        inline_edit_permitted?(record_model, edit_action, ar_object)
+      rescue
+        false
+      end
+
+      # The permission-scope query runs once per record per request — without
+      # this, every editable cell in a row would repeat it.
+      def inline_edit_permitted?(record_model, edit_action, ar_object)
+        @_inline_edit_permitted ||= {}
+        cache_key = [record_model.name, edit_action.object_id, ar_object.id]
+        return @_inline_edit_permitted[cache_key] if @_inline_edit_permitted.key?(cache_key)
+
+        @_inline_edit_permitted[cache_key] = Catalyst::Authorization.display_action?(record_model.name, edit_action, ar_object)
+      end
+
+      def inline_edit_models(ar_object)
+        declaring_model = @model || Catalyst::Model.find_by(name: ar_object.class.name)
+        record_model = Catalyst::Model.find_by(name: ar_object.class.name) || declaring_model
+        [declaring_model, record_model]
+      end
+
+      def inline_edit_data_attributes(ar_object, field, config)
+        declaring_model, record_model = inline_edit_models(ar_object)
+        {
+          controller: "inline-edit",
+          inline_edit_url_value: ct_path(:update, ar_object, ar_object.id),
+          inline_edit_field_value: field.field_name,
+          inline_edit_model_value: declaring_model&.name,
+          inline_edit_param_value: record_model&.name&.underscore || ar_object.class.name.underscore,
+          inline_edit_type_value: config[:type],
+          inline_edit_label_value: field.try(:label).presence || field.try(:header).presence || field.field_name.to_s.titleize
+        }
+      end
+
+      def inline_edit_display_value(ar_object, field, clickable: true, for_show_page: false)
+        data = {inline_edit_target: "display"}
+        if clickable
+          data[:action] = "click->inline-edit#edit"
+          data.merge!(bs_toggle: "tooltip", bs_title: "Click to edit", bs_trigger: "hover")
+        end
+        content_tag(:span, class: "inline-edit__display", data:) do
+          concat(tag.span(class: "inline-edit__value", data: {inline_edit_target: "value"}) do
+            # Escapes plain Strings and stringifies other values (a Float
+            # would otherwise be dropped by the tag's block capture).
+            value = ERB::Util.html_escape(show_field_value(ar_object, field, for_show_page:))
+            value.presence || tag.span("—", class: "inline-edit__empty")
+          end)
+          concat(tag.i(class: "fa-regular fa-pen-to-square inline-edit__icon", aria: {hidden: "true"})) if clickable
+        end
+      end
+
+      def inline_edit_editor(ar_object, field, config)
+        case config[:type]
+        when :toggle
+          content_tag(:div, class: "switch inline-edit__switch") do
+            tag.input(type: "checkbox", role: "switch", switch: true,
+              checked: ar_object.send(field.field_name).present?,
+              aria: {label: field.try(:label).presence || field.try(:header).presence || field.field_name.to_s.titleize},
+              data: {inline_edit_target: "editor", action: "change->inline-edit#submit"})
+          end
+        when :dropdown
+          content_tag(:select,
+            options_for_select(inline_edit_collection(ar_object, field, config), ar_object.send(field.field_name).to_s),
+            class: "form-select inline-edit__select", hidden: true,
+            data: {inline_edit_target: "editor",
+                   action: "change->inline-edit#submit keydown->inline-edit#keydown blur->inline-edit#blur"})
+        else
+          tag.input(type: "text", value: ar_object.send(field.field_name).to_s,
+            class: "inline-edit__input", hidden: true, autocomplete: "off",
+            data: {inline_edit_target: "editor", action: "keydown->inline-edit#keydown blur->inline-edit#blur"})
+        end
+      end
+
+      def inline_edit_collection(ar_object, field, config)
+        if config[:collection].present?
+          config[:collection]
+        elsif config[:helper_method].present?
+          send(config[:helper_method], ar_object, field.field_name)
+        elsif ar_object.class.defined_enums.key?(field.field_name.to_s)
+          ar_object.class.defined_enums[field.field_name.to_s].keys.map { |key| [key.titleize, key] }
+        else
+          []
+        end
       end
 
       def format_datetime_display(ar_object, field, field_value)
@@ -362,7 +480,7 @@ module Catalyst
       end
 
       def value_with_prefix_and_suffix(ar_object, field)
-        value = show_field_value(ar_object, field, for_show_page: true)
+        value = inline_editable_field(ar_object, field, for_show_page: true)
         content_tag(:div, class: "card-info__description cell-content-wrapper",
           data: {field_type: field.field_type || "string", copy_format: field.copy_format}.compact) do
           concat field.prefix

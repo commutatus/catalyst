@@ -9,11 +9,11 @@ tbody
           - if column.display_if.call(Current.user) && column.viewable
             td data-label=I18n.t(column.header, default: column.header) *ct_field_attributes(column)
               span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.no_wrap ? '' : 'text-ellipsis'}"
-                - if index == 0 && local_assigns[:show_links] && is_show_action_available(local_assigns[:model], ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
+                - if index == 0 && local_assigns[:show_links] && is_show_action_available(local_assigns[:model], ar_object) && !inline_edit_enabled?(ar_object, column) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
                   - link_field_text = safe_first_column_field_text(ar_object, column) || ct_path(:show, ar_object, ar_object)
                   = link_to link_field_text, ct_path(:show, ar_object, ar_object), data: { turbo_frame: "_top" }
                 - else
-                  = show_field_value(ar_object, column)
+                  = inline_editable_field(ar_object, column)
                   - if column.field_type == :drawer
                     = render partial: column.drawer_partial, locals: { ar_object: ar_object }
                 = copy_to_clipboard_button if display_copy_button?(column, ar_object)

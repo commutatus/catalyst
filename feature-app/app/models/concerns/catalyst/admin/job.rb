@@ -18,8 +18,8 @@ module Catalyst
           filter %i[title], :search, placeholder: "Search"
           filter :status, :multi_select, helper_method: :select_options_for_job_status
 
-          column :title
-          column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
+          column :title, inline_edit: true
+          column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR, inline_edit: true
           column :questions_count, header: "Questions"
           column :applications_count, header: "Applications"
           column :created_at, field_type: :date, format: "%d %b, %Y"
@@ -28,9 +28,9 @@ module Catalyst
 
         show page_title: :title do
           tab :profile, "" do
-            show_section "Job Details" do
-              field :title
-              field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
+            section "Job Details" do
+              field :title, inline_edit: true
+              field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR, inline_edit: true
               field :description, field_type: :text
             end
 

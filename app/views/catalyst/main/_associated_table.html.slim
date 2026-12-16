@@ -38,7 +38,7 @@
               - if column.display_if.call(Current.user)
                 td class="#{column.no_wrap ? '' : 'text-ellipsis'} #{'d-none' if @hidden_columns.include?(column)}" data-column-name=column.field_name *ct_field_attributes(column)
                   span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.ct_css_class}"
-                    - if index == 0 && is_show_action_available(@associated_model, ar_object)
+                    - if index == 0 && is_show_action_available(@associated_model, ar_object) && !inline_edit_enabled?(ar_object, column)
                       - is_self_associated = @model.singular_route_key == @associated_model.singular_route_key
                       - new_entry = { 'model' => @model.name.underscore, 'id' => params[:id], 'associated' => @action.name.to_s }
                       - bc_chain = build_ct_bc_chain(new_entry, params[:ct_bc])
@@ -47,7 +47,7 @@
                       - path += "&view_type=#{params[:view_type]}" if params[:view_type].present?
                       a href=path data-turbo-frame="_top" = show_field_value(ar_object, column)
                     - else
-                      = show_field_value(ar_object, column)
+                      = inline_editable_field(ar_object, column)
                       - if column.field_type == :drawer
                         = render partial: column.drawer_partial, locals: { ar_object: ar_object }
                     = copy_to_clipboard_button if display_copy_button?(column, ar_object)
