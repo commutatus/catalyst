@@ -372,7 +372,7 @@ module Catalyst
         end
 
         html_class = ["ct_#{Catalyst::Model.constant_name_for(resource.class.name).downcase}_form", ("ct-progressive-form" if progressive)].compact.join(" ")
-        form_data = {is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation"}
+        form_data = {controller: "#{controller_name} form-validation"}
         html_attrs = {class: html_class}
         if progressive
           form_data[:ct_progressive_form] = true

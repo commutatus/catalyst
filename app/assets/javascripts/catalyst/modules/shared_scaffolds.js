@@ -208,16 +208,8 @@ const initializeRenderedFields = () => {
 
 // A form submission that fails re-renders the page without a visit, so no
 // turbo:load follows; set up the fields of the re-rendered form here.
-let visitInProgress = false;
-document.addEventListener("turbo:visit", () => {
-  visitInProgress = true;
-});
-document.addEventListener("turbo:load", () => {
-  visitInProgress = false;
-});
-document.addEventListener("turbo:render", () => {
-  if (!visitInProgress) initializeRenderedFields();
-});
+// Idempotent, so harmless when it also runs on turbo:load after a visit.
+document.addEventListener("turbo:render", initializeRenderedFields);
 
 // Streams add fields too, such as a drawer form or its fresh copy after
 // "Submit and add another".
