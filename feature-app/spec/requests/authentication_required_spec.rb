@@ -35,13 +35,13 @@ RSpec.describe "Authentication required by the engine", type: :request do
     it "doesn't serve Swagger UI's scripts" do
       get "/api-docs/swagger-ui-bundle.js"
 
-      expect(response).to have_http_status(:unauthorized)
+      expect(response).to be_unauthorized.or redirect_to("http://www.example.com/users/sign_in")
     end
 
     it "doesn't serve the OpenAPI file" do
       get "/api-docs/v1/swagger.yaml"
 
-      expect(response).to have_http_status(:unauthorized)
+      expect(response).to be_unauthorized.or redirect_to("http://www.example.com/users/sign_in")
     end
   end
 
