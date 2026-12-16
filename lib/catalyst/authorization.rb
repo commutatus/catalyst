@@ -66,6 +66,15 @@ module Catalyst
         scope.find(id)
       end
 
+      def find_commentable!(type, id)
+        model = Catalyst::Model.find_by(name: type) || Catalyst.config.catalyst_models.find do |catalyst_model|
+          catalyst_model.ar_model.descendants.any? { |klass| klass.name == type }
+        end
+        raise NotAuthorizedError unless model && allowed?(model.name, model.ar_model, "comments")
+
+        policy_scope(model.name, :show).find_by(id:) || raise(NotAuthorizedError, OUT_OF_SCOPE_MESSAGE)
+      end
+
       # Saves the record and checks it against the permission scope inside the same transaction. The database evaluates
       # the scope exactly as the read path does, so IN subqueries, OR and joins are enforced too. A record outside the
       # scope is rolled back and raises Catalyst::NotAuthorizedError.

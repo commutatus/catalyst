@@ -15,7 +15,7 @@ module Catalyst
             end
 
             def perform(args, _server_context)
-              policy_scope = Catalyst::Authorization.policy_scope(model.name, :index)
+              policy_scope = Catalyst::Authorization.policy_scope(model.name, :show)
               record = Catalyst::Authorization.find_record(policy_scope, args["id"])
               Catalyst::Authorization.authorize!(model.name, record, :show)
               RecordSerializer.show(record, ct_model)
