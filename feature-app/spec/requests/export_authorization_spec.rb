@@ -83,6 +83,40 @@ RSpec.describe "Export authorization", type: :request do
       expect(User.exists?(user.id)).to be(true)
     end
 
+    it "rejects an associated_class_name sent without a parent_id" do
+      expect { export(class_name: "Job", action_name: "index", associated_class_name: "Catalyst::Role") }
+        .not_to change(Catalyst::FileExport, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    ["javascript:alert(1)", "https://evil.example.com/catalyst/jobs", "//evil.example.com", "/\\evil.example.com"].each do |url|
+      it "rejects the url #{url.inspect}" do
+        expect { export(class_name: "Job", action_name: "index", url:) }.not_to change(Catalyst::FileExport, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+
+    it "keeps a same-origin url" do
+      export(class_name: "Job", action_name: "index", url: "/catalyst/jobs?page=2")
+
+      expect(Catalyst::FileExport.last.request_path).to eq("/catalyst/jobs?page=2")
+    end
+
+    it "only passes filters the action declares to the query" do
+      filters = Base64.urlsafe_encode64({string: {undeclared: "x"}}.to_json)
+      file_export = FactoryBot.build(:ct_file_export, :custom_export,
+        params: {class_name: "Job", action_name: "index", columns: %w[id], filters:})
+      decoded = Catalyst::Utils.decode_filter_params(filters)
+
+      permitted = file_export.send(:permitted_export_filters, Catalyst::Model.find_by(name: "Job"),
+        Catalyst::Models::Action.find_by(Catalyst::Model.find_by(name: "Job"), name: "index").filters)
+
+      expect(decoded.dig("string", "undeclared")).to eq("x")
+      expect(permitted.dig("string", "undeclared")).to be_nil
+    end
+
     it "rejects tampered parameters stored on the export when the job runs" do
       expect { generate_as(user, nested_export_params(child_records: "destroy")) }
         .to raise_error(Catalyst::ExportRequest::InvalidRequest)
@@ -125,6 +159,21 @@ RSpec.describe "Export authorization", type: :request do
     it "fails the job when the stored export wasn't authorised" do
       expect { generate_as(user, {class_name: "Job", action_name: "index", columns: %w[id]}) }
         .to raise_error(Pundit::NotAuthorizedError)
+    end
+  end
+
+  context "with export permission but not the requested action" do
+    let!(:user) { catalyst_sign_in(role: catalyst_role(Job => %i[index show export])) }
+
+    it "allows an index export" do
+      expect { export(class_name: "Job", action_name: "index") }.to have_enqueued_job(GenerateExportFileJob)
+    end
+
+    it "denies an export of another action's fields" do
+      export(class_name: "Job", action_name: "job_applications")
+
+      expect(response).to have_http_status(:forbidden)
+      expect(Catalyst::FileExport.count).to eq(0)
     end
   end
 end

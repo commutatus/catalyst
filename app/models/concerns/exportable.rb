@@ -37,12 +37,11 @@ module Exportable
       end
     end
 
-    filter_params = Catalyst::Utils.decode_filter_params(params[:filters]) || {}
-    filter_params = filter_params.slice("search", "advanced") if filter_params["advanced"].present?
     filtered_data = if params[:table_source_method].present?
       records
     else
       filter_definitions = export_filter_definitions(params, current_action)
+      filter_params = permitted_export_filters(model, filter_definitions)
       Catalyst::Models::Filter.filtered_data(filter_params, records, filter_definitions)
     end
     sort_params = params[:sort].to_h
@@ -159,7 +158,7 @@ module Exportable
     model_name = export_request.model.name
     if export_request.table_source_method
       policy_scoped = Catalyst::Authorization.policy_scope(model_name, :index, klass)
-      filter_params = Catalyst::Utils.decode_filter_params(params["filters"]) || {}
+      filter_params = permitted_export_filters(export_request.model, export_request.current_action.filters)
       scoped_filters = scope_filters_to_dashboard(filter_params, export_request.current_action)
       klass.public_send(export_request.table_source_method, policy_scoped, scoped_filters)
     elsif export_request.nested_export?
@@ -188,6 +187,12 @@ module Exportable
     parent_record = Catalyst::Authorization.find_record(parent_scoped, params["parent_id"])
     child_records = parent_record.public_send(export_request.child_association)
     Catalyst::Authorization.policy_scope(model_name, export_request.action_name, child_records)
+  end
+
+  # Filters are stored encoded in the export's params. Only values for filters the action declares reach the query and
+  # the host's filter scopes, the same as on the index page.
+  def permitted_export_filters(model, filter_definitions)
+    model.permitted_filter_params(Catalyst::Utils.decode_filter_params(params["filters"]), filter_definitions)
   end
 
   def export_filter_definitions(params, current_action)

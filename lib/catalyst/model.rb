@@ -381,6 +381,12 @@ module Catalyst
       apply_default_filters(permitted_params, action:)
     end
 
+    # Keeps only the filter values the given filter definitions declare. Used for filters that arrive encoded in
+    # stored parameters (exports) rather than in a request.
+    def permitted_filter_params(raw_filters, filter_list)
+      extract_permitted_filter_params(raw_filters, Array(filter_list).compact)
+    end
+
     def default_filters(action: nil, filter_list: action&.filters)
       filter_list = Array(filter_list).compact
       default_filter_params = {}

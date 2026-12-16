@@ -21,14 +21,25 @@ module Catalyst
     def authorize!
       resolve_model!
       resolve_action!
+      validate_url!
       if params[:table_source_method].present?
         authorize_table_export!
       elsif nested_export?
         authorize_nested_export!
       else
-        authorize_action!(model.ar_model, "export")
+        authorize_plain_export!
       end
       self
+    end
+
+    # The page the export was requested from, kept as a link on the File Exports page. Only a same-origin path is
+    # accepted, so the link can't point to another site or run a javascript: URL.
+    def self.safe_path?(url)
+      url = url.to_s
+      return true if url.empty?
+
+      # A backslash or control character could make a browser read "/\\evil.com" as another host.
+      url.start_with?("/") && !url.start_with?("//") && !url.match?(/[\x00-\x1f\\]/)
     end
 
     def ar_model = model.ar_model
@@ -51,6 +62,22 @@ module Catalyst
       @action_name = params[:action_name].presence&.to_s || "index"
       @current_action = Catalyst::Models::Action.find_by(model, name: action_name)
       raise InvalidRequest, "#{action_name.inspect} is not an action on #{model.name}" if @current_action.blank?
+    end
+
+    def validate_url!
+      raise InvalidRequest, "url must be a path on this site" unless self.class.safe_path?(params[:url])
+    end
+
+    # Index exports. associated_class_name only belongs to a tab export, which also sends parent_id; on its own it would
+    # pick another model's filters and sorts. Any action other than index must also be granted, because its fields
+    # decide which columns can be exported.
+    def authorize_plain_export!
+      if params[:associated_class_name].present?
+        raise InvalidRequest, "associated_class_name needs a parent_id"
+      end
+
+      authorize_action!(ar_model, current_action.name) unless action_name == "index"
+      authorize_action!(ar_model, "export")
     end
 
     # Dashboard tables: the source method must be the one a table on this dashboard declares.
