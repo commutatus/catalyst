@@ -1,6 +1,3 @@
-// Toasts use Bootstrap 6's toast component with `.toast.theme-*` for colours
-// (node_modules/bootstrap/scss/_toasts.scss). Bootstrap's toast body only takes the theme's
-// border colour, so tint it the way `.alert.theme-*` does: toasts and alerts share one palette.
 .toast {
   --toast-bg: var(--theme-bg-subtle, var(--bg-body));
   --toast-color: var(--theme-fg, var(--fg-body));
@@ -10,8 +7,6 @@
   }
 }
 
-// Links in a toast message, e.g. "View now" after a record is created. base/scaffold.scss
-// removes every link's underline with !important, so this has to be !important too.
 .toast-link {
   font-weight: var(--font-weight-semibold);
   color: inherit;

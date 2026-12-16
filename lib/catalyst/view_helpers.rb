@@ -162,7 +162,6 @@ module Catalyst
       "#{number_with_delimiter(count.to_i)}#{"+" if estimated} #{table_name.humanize.downcase} found"
     end
 
-    # Kept for host apps and views that call it: renders Catalyst::UI::Toast::Component.
     def toast_message(message, toast_type)
       render Catalyst::UI::Toast::Component.new(message:, type: toast_type)
     end
