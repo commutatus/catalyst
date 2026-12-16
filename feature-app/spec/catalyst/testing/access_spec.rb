@@ -58,7 +58,7 @@ RSpec.describe "Catalyst access helpers", type: :request do
       env_config = Rails.application.env_config
       show_exceptions = env_config["action_dispatch.show_exceptions"]
       env_config["action_dispatch.show_exceptions"] = :all
-      allow_any_instance_of(Catalyst::DemoFormController).to receive(:index).and_raise("column blew up")
+      allow_any_instance_of(Catalyst::DemoFormController).to receive(:ct_index).and_raise("column blew up")
 
       expect(catalyst_access(DemoForm, :index)).to eq(:error)
     ensure
