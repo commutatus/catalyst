@@ -1,5 +1,5 @@
 = hidden_field_tag :view_type, (params[:view_type] || @current_action.view_type)
-.drawer-container data-behaviour="ct-drawer-container"
+.drawer-container#ct-drawer-container data-behaviour="ct-drawer-container"
 .ct-index-page.ct-page-container
   .sticky-container
     = render 'catalyst/main/top_navbar'

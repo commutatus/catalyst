@@ -3,12 +3,12 @@ module Catalyst
     module Helpers
       module Drawer
         def set_parent_association_from_drawer
-          return unless params[:from_field_id].present?
+          field_id = (params[:from_field_id].presence || params.dig(:ct_drawer, :from_field_id)).to_s
+          return if field_id.blank?
 
           parent_id, parent_model_from_referer = extract_parent_id_from_referer
           return unless parent_id.present?
 
-          field_id = params[:from_field_id].to_s
           begin
             reflections = ar_object.class.reflect_on_all_associations(:belongs_to)
 

@@ -17,8 +17,7 @@ RSpec.describe "Page Views - UI", type: :system do
   end
 
   def open_modal(modal_id, trigger)
-    find(trigger).click
-    expect(page).to have_css("##{modal_id}[open]")
+    open_dialog(modal_id, trigger)
   end
 
   def open_manage_columns
