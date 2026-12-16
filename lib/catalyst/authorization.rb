@@ -17,7 +17,7 @@ module Catalyst
       def find_permission(model_name, action_name, scope_name = nil)
         conditions = {ar_model_name: model_name.to_s, action_name: action_name.to_s}
         conditions[:scope_name] = scope_name if scope_name.present?
-        ::Catalyst::Current.user_permissions.find_by(conditions)
+        ::Catalyst::Current.user_permissions&.find_by(conditions)
       end
 
       def policy_class(model_name)
@@ -85,6 +85,15 @@ module Catalyst
         scope.find(id)
       end
 
+      def find_commentable!(type, id)
+        model = Catalyst::Model.find_by(name: type) || Catalyst.config.catalyst_models.find do |catalyst_model|
+          catalyst_model.ar_model.descendants.any? { |klass| klass.name == type }
+        end
+        raise ::Pundit::NotAuthorizedError unless model && allowed?(model.name, model.ar_model, "comments")
+
+        policy_scope(model.name, :show).find_by(id:) || raise(::Pundit::NotAuthorizedError, OUT_OF_SCOPE_MESSAGE)
+      end
+
       # Saves the record and checks it against the permission scope inside the same transaction. The database evaluates
       # the scope exactly as the read path does, so IN subqueries, OR and joins are enforced too. A record outside the
       # scope is rolled back and raises Pundit::NotAuthorizedError.
@@ -133,11 +142,9 @@ module Catalyst
             define_method :resolve do
               # action_name = Current.request_params.dig("action")
               permission = find_permission_by(ar_model, action)
-              if permission.present? && permission.scope_name.present?
-                scope.send(permission.scope_name)
-              else
-                scope.all
-              end
+              next scope.none if permission.blank?
+
+              permission.scope_name.present? ? scope.send(permission.scope_name) : scope.all
             end
 
             private

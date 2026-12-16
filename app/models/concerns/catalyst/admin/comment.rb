@@ -18,7 +18,9 @@ module Catalyst
             commentable_type = params.dig("ct_comment", "commentable_type")
             commentable_id = params.dig("ct_comment", "commentable_id")
 
-            comment = ::Catalyst::Comment.new(content:, commentable_type:, commentable_id:)
+            commentable = ::Catalyst::Authorization.find_commentable!(commentable_type, commentable_id)
+
+            comment = ::Catalyst::Comment.new(content:, commentable:)
             comment.commenter = ::Current.user
             comment.save!
             comment

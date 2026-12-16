@@ -4,6 +4,12 @@ module Catalyst
       module Record
         def fetch_ar_object(model_object, id)
           Catalyst::Authorization.find_record(model_object, id)
+        rescue ActiveRecord::RecordNotFound
+          permitted = model.override_policy ||
+            Catalyst::Authorization.allowed?(model.name, model.ar_model, controller.action_name, missing: :allow)
+          raise if permitted
+
+          raise ::Pundit::NotAuthorizedError
         end
 
         def fetch_record_from_show_scope

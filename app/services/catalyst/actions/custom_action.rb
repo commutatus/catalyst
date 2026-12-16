@@ -11,12 +11,22 @@ module Catalyst
       private
 
       def load_records
-        records = fetch_records_for_show_or_associated_action
-        return setup_filtered_records(params, records) if action.parent == "index" && action.route_type.to_s != "member"
+        if action.parent == "index" && action.route_type.to_s != "member"
+          authorize_collection_action
+          return setup_filtered_records(params, fetch_records_for_show_or_associated_action)
+        end
 
         load_and_authorize_resource
         ar_object
       end
+
+      def authorize_collection_action
+        return Catalyst::Authorization.authorize!(model.name, model.ar_model, action.name, missing: :deny) unless creates_comment?
+
+        Catalyst::Authorization.find_commentable!(*params.require(:ct_comment).values_at(:commentable_type, :commentable_id))
+      end
+
+      def creates_comment? = model.name == "Catalyst::Comment" && action.name == "comments_create"
 
       def custom_action_formats
         return {} unless %i[custom tab].include?(action.action_type)

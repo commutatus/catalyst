@@ -3,9 +3,12 @@ module Catalyst
     class CustomActionModal < Base
       def call
         modal_action = Catalyst::Models::Action.find_by(model, name: params[:action_name])
+        return head(:not_found) unless modal_action
+
+        Catalyst::Authorization.authorize!(model.name, model.ar_model, modal_action.name, missing: :deny)
         assign_instance_variable(:@current_action, modal_action)
-        assign_instance_variable(:@ar_object, modal_action && fetch_ar_object(scoped_model(modal_action), params[:id]))
-        modal_partial = if modal_action&.name == "destroy"
+        assign_instance_variable(:@ar_object, fetch_ar_object(scoped_model(modal_action), params[:id]))
+        modal_partial = if modal_action.name == "destroy"
           {partial: "/layouts/destroy_action_modal",
            locals: {ar_object:, from_action: "custom_action_modal", current_action: modal_action}}
         else
