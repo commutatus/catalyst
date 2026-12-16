@@ -33,6 +33,7 @@ gem "turbo-rails"
 gem "tzinfo-data", platforms: [:windows, :jruby]
 gem "fabrication", "~> 3.0", groups: [:development, :test]
 gem "lookbook", groups: [:development, :review]
+gem "caxlsx", branch: "master", git: "https://github.com/caxlsx/caxlsx.git"
 
 group :development, :test do
   gem "byebug"

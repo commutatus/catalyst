@@ -11,7 +11,7 @@ module FeatureApp
     # Initialize configuration defaults for originally generated Rails version.
     # Some CI steps boot under the base bundle, which can be older than RAILS_TEST_VERSION.
     running_rails_version = Rails.version.split(".").first(2).join(".")
-    config.load_defaults([ENV["RAILS_TEST_VERSION"], running_rails_version].compact.min_by { |version| Gem::Version.new(version) })
+    config.load_defaults([ENV["RAILS_TEST_VERSION"] || "7.0", running_rails_version].min_by { |version| Gem::Version.new(version) })
 
     # Configuration for the application, engines, and railties goes here.
     #

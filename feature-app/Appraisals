@@ -7,6 +7,8 @@ appraise "rails-8.1" do
 end
 
 # Rails 8.2 has no release on RubyGems yet; track its branch until 8.2.0.beta1 ships.
+# caxlsx master allows marcel 2 (unreleased); drop the pin once a caxlsx release does.
 appraise "rails-8.2" do
   gem "rails", github: "rails/rails", branch: "main"
+  gem "caxlsx", github: "caxlsx/caxlsx", branch: "master"
 end
