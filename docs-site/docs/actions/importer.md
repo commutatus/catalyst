@@ -53,6 +53,14 @@ end
 
 The uploaded file is stored as a `Catalyst::FileImport` and processed asynchronously by `FileImportProcessorJob`. The importer class must be autoloadable and accept `file_import:` in its initializer.
 
+## Permissions
+
+Opening the import page and uploading a file both need the model's **Import** permission, set on the role's Permissions tab. With `route_type: :member`, the record must also be inside that permission's scope. Users without it are sent to the access-denied page, and no file import is created.
+
+### Importing roles and permissions
+
+The **Import** permission on Role lets a user grant any role, including their own, any permission, so give it only to administrators. Each row must name a model, an action and a scope that the role's Permissions tab offers. Other rows are reported as failed, and the valid rows are still imported.
+
 ## Writing an importer
 
 The base importer provides file download, CSV/TSV/XLS/XLSX parsing, header validation, blank-row skipping, value trimming, per-row error capture, counters, and import status calculation.

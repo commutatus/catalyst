@@ -188,6 +188,15 @@ module Catalyst
       @policy_scopes = ([{display_name: "Full Access", scope_name: "all"}] + value).uniq
     end
 
+    def permission_scope_options(action)
+      if action.name == "rich_text_templates"
+        return Constant.ct_prompt_category.map { |category| ["#{category.name} Only", "#{category.name.downcase}_only"] } + [%w[All all]]
+      end
+
+      scopes = action.tab_action? ? Catalyst::Model.find_by(name: action.associated_model_name)&.policy_scopes : policy_scopes
+      scopes.to_a.map { |scope| [scope[:display_name], scope[:scope_name]] }.uniq
+    end
+
     def default_scopes(value = CONFIG_OPTION_NOT_SET)
       return @default_scopes if value.equal?(CONFIG_OPTION_NOT_SET)
 
