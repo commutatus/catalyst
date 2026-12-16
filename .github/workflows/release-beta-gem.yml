@@ -14,7 +14,6 @@ jobs:
   build:
     name: Build & release beta gem
     runs-on: ubuntu-latest
-    # CM_GEMS_PASSWORD is a secret of the release environment, so only this job can read it
     environment: release
 
     steps:
