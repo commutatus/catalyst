@@ -126,10 +126,12 @@ module Catalyst
     end
 
     def authorize_action!(record, action)
+      # An action the model's policy doesn't define can't have been granted. Checked up front rather than by rescuing
+      # NoMethodError, which would also hide bugs inside a host app's policy.
+      policy = Catalyst::Authorization.policy(model.name, record)
+      raise ::Pundit::NotAuthorizedError unless policy.respond_to?(:"#{action}?")
+
       Catalyst::Authorization.authorize!(model.name, record, action, missing: :deny)
-    rescue NoMethodError
-      # The model's policy doesn't define the action, so it can't have been granted.
-      raise ::Pundit::NotAuthorizedError
     end
   end
 end

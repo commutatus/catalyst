@@ -117,6 +117,29 @@ RSpec.describe "Export authorization", type: :request do
       expect(permitted.dig("string", "undeclared")).to be_nil
     end
 
+    it "denies an export when the policy doesn't define the action" do
+      stub_const("Catalyst::JobPolicy", Class.new(ApplicationPolicy))
+
+      expect { export(class_name: "Job", action_name: "index") }.not_to change(Catalyst::FileExport, :count)
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "reports a NoMethodError raised inside the policy instead of denying the export" do
+      policy = Class.new(ApplicationPolicy) { define_method(:export?) { nil.undefined_in_policy } }
+      stub_const("Catalyst::JobPolicy", policy)
+      allow(Catalyst).to receive(:report_error)
+
+      expect { Catalyst::ExportRequest.authorize!(class_name: "Job", action_name: "index") }
+        .to raise_error(NoMethodError, /undefined_in_policy/)
+
+      export(class_name: "Job", action_name: "index")
+
+      expect(Catalyst).to have_received(:report_error).with(an_instance_of(NoMethodError), any_args)
+      expect(response).not_to have_http_status(:forbidden)
+      expect(Catalyst::FileExport.count).to eq(0)
+    end
+
     it "rejects tampered parameters stored on the export when the job runs" do
       expect { generate_as(user, nested_export_params(child_records: "destroy")) }
         .to raise_error(Catalyst::ExportRequest::InvalidRequest)
