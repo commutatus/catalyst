@@ -12,7 +12,7 @@ module Catalyst
       attr_accessor :field_name, :label, :header, :input_type, :collection, :disabled, :helper_method,
         :placeholder, :display_if, :html_attrs, :col_size,
         :image_preview, :can_create_new_entity, :header_html_attrs, :is_required, :default_value,
-        :timezone, :label_link
+        :timezone, :label_link, :unique
       attr_writer :fetch_config, :helper_text
 
       VALID_INPUT_TYPES = DslConstants::INPUT_TYPES

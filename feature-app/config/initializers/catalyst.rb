@@ -4,7 +4,7 @@ Catalyst.configure do |config|
   config.included_models = [Constant, User, Catalyst::Role, DemoForm, LeaveRequest, LeaveType, Holiday,
     EmployeeLeaveBalance, CompensatoryLeaveCredit, BlogPost, BlogCategory, Catalyst::PlatformSetting, Catalyst::SupportTicket, Catalyst::CronJob,
     Catalyst::CronJobLog, Catalyst::ApiToken, Catalyst::Prompt, Catalyst::FileExport, Catalyst::FileImport, Catalyst::EmailUnsubscription, Job, JobApplication, Billing::Invoice, Billing::LineItem,
-    ExpenseClaim]
+    ExpenseClaim, Project, Task, Profile]
   config.project_name = Rails.configuration.x.project_settings.name
   config.auth_method = :otp
   config.mcp_enabled = true

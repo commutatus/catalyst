@@ -16,6 +16,26 @@ RSpec.describe Catalyst::ViewHelpers::FormFieldHelper do
     Catalyst::Models::FormField.new(:user_id, :single_select, attributes)
   end
 
+  describe "unique selects" do
+    %i[single_select multi_select].each do |input_type|
+      it "passes uniqueness to the #{input_type} component" do
+        field = Catalyst::Models::FormField.new(:user_id, input_type, unique: true, collection: [])
+        form = ActionView::Helpers::FormBuilder.new(:demo_form, DemoForm.new, view, {})
+        view.define_singleton_method(:render) { |component| component }
+        allow(view).to receive(:build_field_attributes).and_wrap_original do |method, *args, **kwargs|
+          expect(args[4]).to include(select_unique_value: true)
+          method.call(*args, **kwargs)
+        end
+
+        view.send(:"ct_#{input_type}_field", form, field, nil, "")
+      end
+    end
+
+    it "does not enable uniqueness by default" do
+      expect(build_field.unique).to be_falsey
+    end
+  end
+
   describe "#fetch_selected_options" do
     it "resolves selected values through the fetch config" do
       user = FactoryBot.create(:admin_user, first_name: "Alice", last_name: "Fetch")

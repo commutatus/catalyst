@@ -244,3 +244,5 @@ expense_claim_steps.each do |title, steps|
   claim = ExpenseClaim.create!(title:, amount: rand(20.0..500.0).round(2), user: claimant)
   steps.each { |state, options| claim.transition_to!(state, **options.to_h) }
 end
+
+load Rails.root.join("db/seeds/project_planning.rb")
