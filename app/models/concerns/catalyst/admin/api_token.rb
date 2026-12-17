@@ -5,11 +5,18 @@ module Catalyst
     NAME_HELPER_TEXT = "Provide a name to identify the purpose or usage of this API token (e.g., Production API, Staging API, Claude Connector).".freeze
     STATUS_TAG_COLOR = {live: "ct-badge-green", expired: "ct-badge-red"}.freeze
 
+    class_methods do
+      # A token acts as its owner, so neither the owner nor the type may come from the request.
+      def ct_server_attributes
+        {user_id: ::Current.user&.id, token_type: "pat"}
+      end
+    end
+
     included do
       catalyst do
         icon_name "fa fa-key"
         display_name "API Tokens"
-        actions except: %i[mention]
+        actions
         policy_scopes [
           {scope_name: "user_only", display_name: "User Only"},
           {scope_name: "pat", display_name: "PAT Only"}
@@ -19,7 +26,7 @@ module Catalyst
           filter %i[name], :search, placeholder: "Search by Name"
 
           column :name
-          column :token
+          column :token_prefix
           column :token_type_display, header: "Token Type"
           column :status, field_type: :badge, badge_class: Catalyst::Admin::ApiToken::STATUS_TAG_COLOR
           column :full_name, field_type: :association, association_name: "user",
@@ -45,7 +52,7 @@ module Catalyst
             section "Token Details" do
               field :id
               field :name
-              field :token
+              field :token_prefix
               field :status, field_type: :badge, badge_class: Catalyst::Admin::ApiToken::STATUS_TAG_COLOR
               field :token_type_display, label: "Token Type"
               field :full_name, field_type: :association, association_name: "user",
@@ -56,16 +63,12 @@ module Catalyst
           end
         end
 
-        new page_title: "Add API Token", page_description: "Enter all details to add API Token" do
-          section "Token Details", dynamic_fields: lambda { |api_token, assoc_record|
-            api_token.user_id = assoc_record.is_a?(User) ? assoc_record.id : ::Current.user.id
-
-            form_field :user_id, input_type: :hidden, default_value: api_token.user_id
+        new page_title: "Add API Token", page_description: "The token acts as you, with your permissions. It is shown only once, after you save." do
+          section "Token Details" do
             form_field :name, input_type: :string, is_required: true, html_attrs: {maxlength: 100},
               helper_text: Catalyst::Admin::ApiToken::NAME_HELPER_TEXT
-            form_field :token_type, input_type: :single_select, collection: [%w[PAT pat]]
-            form_field :expires_at, input_type: :datetime
-          }
+            form_field :expires_at, input_type: :datetime, helper_text: "Defaults to 2 hours from now."
+          end
         end
 
         edit page_title: "Edit API Token", page_description: "Enter all details to edit API Token" do
@@ -77,6 +80,16 @@ module Catalyst
           end
         end
       end
+    end
+
+    def ct_created_notice
+      return if token.blank?
+
+      {
+        header: "Copy your API token now",
+        body: "It won't be shown again. <code class='user-select-all text-break'>#{ERB::Util.html_escape(token)}</code>",
+        icon: "fa fa-key"
+      }
     end
   end
 end

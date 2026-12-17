@@ -28,6 +28,7 @@ Catalyst ships Rails generators that create the migrations, initializers and boi
 | `rails generate catalyst:add_token_type_to_api_token`          | Migration to add token types to API tokens                                   |
 | `rails generate catalyst:add_name_to_api_token`                | Migration to add a name field to API tokens                                  |
 | `rails generate catalyst:remove_status_from_api_token`         | Drops api_tokens.status; expiry is derived from expires_at                   |
+| `rails generate catalyst:hash_api_tokens`                      | Stores API tokens as digests and drops the plain-text column                 |
 | `rails generate catalyst:add_unique_index_to_permissions`      | Migration to prevent duplicate permissions                                   |
 | `rails generate catalyst:file_import_improvement`              | Migration to add tracking columns to file imports                            |
 | `rails generate catalyst:file_export_improvement`              | Migration to upgrade file export functionality                               |
@@ -761,6 +762,41 @@ end
 **Why you need it:**
 
 Whether an API token is live is now derived only from `expires_at`. `ApiToken#status`, `#live?`, `#expired?` and the `live` / `expired` scopes are computed from it.
+
+---
+
+### Hash API Tokens Generator
+
+**Command:**
+
+```bash
+rails generate catalyst:hash_api_tokens
+```
+
+**What it does:**
+
+- Adds `token_digest` and `token_prefix` to `api_tokens` and fills them from the existing tokens, which keep working
+- Replaces token values in the PaperTrail `versions` table with `[FILTERED]`
+- Drops the plain-text `token` column. This can't be reverted, and servers still running the previous release reject API tokens once it has run
+
+**Next steps:**
+
+- Delete your own `Catalyst::ApiToken` model if you have one, or move its additions onto the gem's model
+- Replace reads of `api_token.token` and any `column :token` / `field :token` with `token_prefix`. `token` is only set on the record that was just created
+- Run `rails db:migrate`
+- Replace tokens that may be in old database backups, which still hold them in plain text
+- Review tokens that were created by someone other than their owner, and expire any you don't recognise:
+
+```ruby
+Catalyst::ApiToken.live.select do |token|
+  creator = token.versions.find_by(event: "create")&.whodunnit
+  creator.present? && creator != token.user_id.to_s
+end
+```
+
+**Why you need it:**
+
+`Catalyst::ApiToken` looks tokens up by digest, so a database leak doesn't expose working tokens.
 
 ---
 

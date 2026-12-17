@@ -30,6 +30,12 @@ module Catalyst
           permittable_fields += nested_fields
           model.ar_model.columns.map { |col| permittable_fields << col.name.split("_cents") if col.name.include?("_cents") }
           form_params.require(model.ar_model.model_name.param_key.to_sym).permit(*permittable_fields)
+            .except(*server_attributes.keys)
+        end
+
+        # Attributes the model sets itself when a record is created here, whatever the request sends.
+        def server_attributes
+          model.ar_model.try(:ct_server_attributes) || {}
         end
 
         def get_nested_table_fields(fields)
@@ -217,7 +223,7 @@ module Catalyst
           message = save_success_message
           reload_url = append_ct_bc_to_redirect_url(ct_path(:edit, model, ar_object)) if params["commit_action"] == "save_and_continue"
           respond(
-            html: {redirect_to: redirect_url, allow_other_host: true, flash: {success: message}},
+            html: {redirect_to: redirect_url, allow_other_host: true, flash: {success: message}, **created_notice_banner},
             json: {json: {message:, data: {id: ar_object&.id, name: record_name}, reload_url:}, status: :ok},
             **drawer_saved_format(message)
           )
@@ -247,13 +253,23 @@ module Catalyst
 
           add_another = params["commit_action"] == "submit_and_add_another"
           saved = {id: ar_object&.id, name: record_name}
+          notice = created_notice
           {turbo_stream: -> {
             if add_another
               assign_instance_variable(:@ar_object, model.ar_model.new)
               set_parent_association_from_drawer
             end
-            {render: "catalyst/main/drawer_saved", locals: {message:, saved:, add_another:, source: params[:ct_drawer]}}
+            {render: "catalyst/main/drawer_saved", locals: {message:, saved:, add_another:, source: params[:ct_drawer], notice:}}
           }}
+        end
+
+        def created_notice
+          ar_object.try(:ct_created_notice)
+        end
+
+        def created_notice_banner
+          notice = created_notice
+          notice ? {banners: {custom_action_success: notice}} : {}
         end
 
         def drawer_errors_format(messages)

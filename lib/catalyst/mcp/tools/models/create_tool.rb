@@ -26,6 +26,7 @@ module Catalyst
 
               ensure_foreign_keys_visible!(args)
               record = model.new(form_input.attributes_for(args))
+              record.assign_attributes(model.try(:ct_server_attributes) || {})
               Catalyst::Authorization.authorize!(model.name, record, :create, missing: :deny)
               scope = Catalyst::Authorization.policy_scope(model.name, :create, missing: :none)
               raise ActiveRecord::RecordInvalid, record unless Catalyst::Authorization.save_within_scope(record, scope)
