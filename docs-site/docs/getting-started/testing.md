@@ -271,7 +271,7 @@ end
 | Matcher / helper                                | What it tells you                                                                                  |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `expect(user).to be_allowed_to(:edit, invoice)` | The action's request went through for that user. Pass the model for a collection action.           |
-| `expect(result).to be_denied`                   | A helper result or a `response` was sent to the access-denied page.                                |
+| `expect(result).to be_denied`                   | A helper result or a `response` was sent to the access-denied page, or got a 403.                  |
 | `catalyst_access(invoice, :edit)`               | `:allowed`, `:denied`, `:not_found` (outside the policy scope) or `:unauthenticated`. Takes `as:`. |
 
 Things to know:

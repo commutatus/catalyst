@@ -21,6 +21,7 @@ RSpec.describe "Fetch options", type: :request do
   before do
     stub_const("FetchUser", searchable_class)
     login_as(user, scope: :user)
+    allow(Current).to receive(:user).and_return(user)
   end
 
   describe "GET /catalyst/fetch_options" do

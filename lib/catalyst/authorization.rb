@@ -13,13 +13,13 @@ module Catalyst
         ct_permissions = Rails.cache.fetch("ct_permissions:#{ct_role.cache_key_with_version}", expires_in: PERMISSIONS_CACHE_TTL) do
           ct_role.ct_permissions
         end
-        ::Catalyst::Current.user_permissions = ct_permissions || []
+        ::Catalyst::Current.user_permissions = ct_permissions || ::Catalyst::Permission.none
       end
 
       def find_permission(model_name, action_name, scope_name = nil)
         conditions = {ar_model_name: model_name.to_s, action_name: action_name.to_s}
         conditions[:scope_name] = scope_name if scope_name.present?
-        ::Catalyst::Current.user_permissions.find_by(conditions)
+        ::Catalyst::Current.user_permissions&.find_by(conditions)
       end
 
       def policy_class(model_name)
@@ -94,6 +94,13 @@ module Catalyst
         scope.find(id)
       end
 
+      def find_commentable!(type, id)
+        model = nearest_model(type)
+        raise ::Pundit::NotAuthorizedError unless model && allowed?(model.name, model.ar_model, "comments")
+
+        policy_scope(model.name, :show).find_by(id:) || raise(::Pundit::NotAuthorizedError, OUT_OF_SCOPE_MESSAGE)
+      end
+
       # Saves the record and checks it against the permission scope inside the same transaction. The database evaluates
       # the scope exactly as the read path does, so IN subqueries, OR and joins are enforced too. A record outside the
       # scope is rolled back and raises Pundit::NotAuthorizedError.
@@ -142,7 +149,9 @@ module Catalyst
             define_method :resolve do
               # action_name = Current.request_params.dig("action")
               permission = find_permission_by(ar_model, action)
-              permission.present? ? Catalyst::Authorization.apply_permission_scope(scope, permission) : scope.all
+              next scope.none if permission.blank?
+
+              Catalyst::Authorization.apply_permission_scope(scope, permission)
             end
 
             private
@@ -173,6 +182,14 @@ module Catalyst
         # Logged as well because Rails.error does nothing when the host app has no error subscriber.
         Rails.logger.warn("[catalyst] #{message}")
         Catalyst.report_error(UndeclaredScopeError.new(message), role_id: permission.ct_role_id)
+      end
+
+      # ancestors lists a class before its parents, so an STI subclass uses its own admin model before its parent's.
+      def nearest_model(class_name)
+        klass = class_name.to_s.safe_constantize
+        return unless klass.is_a?(Class)
+
+        klass.ancestors.lazy.filter_map { |ancestor| Catalyst::Model.find_by(name: ancestor.name) }.first
       end
 
       def ensure_within_scope!(record, scope)

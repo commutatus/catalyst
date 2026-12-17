@@ -216,6 +216,16 @@ root 'catalyst/static#index'
 add_column :ct_roles, :default_redirect_path, :string, default: "#{Catalyst::Engine.mount_path}/users"
 ```
 
+## What a missing permission blocks
+
+A role without a permission can't use that action from any route: pages, drawers, modals, collection actions and MCP tools all check it, and the action's policy scope returns no records.
+
+A denied page request is redirected to the access-denied page. Denied JSON, XHR and Turbo requests get a 403 instead: JSON with a `message`, Turbo Streams with a toast.
+
+- A dashboard table lists nothing unless the role has the **Index** permission on the table's model.
+- A record's tabs and history need the **Show** permission on the record as well as their own.
+- Posting a comment needs the **Comments** permission on the record's model, and the record must be inside the role's **Show** scope.
+
 ## Related
 
 - [Authentication & OTP](./authentication-otp.md)

@@ -26,6 +26,11 @@ module Catalyst
 
       def access_denied = "#{Catalyst::Engine.mount_path}/access-denied"
 
+      # Page requests are sent to the access-denied page; JSON, XHR and Turbo requests get a 403.
+      def denied?(response)
+        response.forbidden? || (response.redirect? && response.location.to_s.include?(access_denied))
+      end
+
       def build(ct_model, *segments)
         [Catalyst::Engine.mount_path, ct_model.route_key, *segments].map(&:presence).compact.join("/")
       end
