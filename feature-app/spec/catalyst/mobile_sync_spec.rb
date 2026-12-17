@@ -72,6 +72,30 @@ RSpec.describe Catalyst::MobileSync do
       expect(launch_colour.dig("colors", 0, "color", "components")).to include("red" => "0x0B", "green" => "0x5F", "blue" => "0xFF")
     end
 
+    it "lets only debug builds of the Android app change server at launch" do
+      generator.sync!
+      kotlin = "android/app/src/main/kotlin/com/commutatus/catalyst"
+
+      expect(generated("#{kotlin}/LaunchActivity.kt").lines.grep(/getStringExtra/)).to all(include("if (BuildConfig.DEBUG)"))
+      expect(generated("#{kotlin}/AppConfig.kt")).to include(
+        "savedBaseUrl(context)?.takeIf { BuildConfig.DEBUG } ?: BuildConfig.CATALYST_BASE_URL",
+        "if (BuildConfig.DEBUG) prefs(context).edit { putString(KEY_BASE_URL"
+      )
+      expect(generated("#{kotlin}/CatalystApplication.kt")).to include("AppConfig.discardSavedBaseUrl(this)")
+    end
+
+    it "keeps the Android app's data out of backups and device transfers" do
+      generator.sync!
+      application = Nokogiri::XML(generated("android/app/src/main/AndroidManifest.xml")).at_xpath("//application")
+      rules = Nokogiri::XML(generated("android/app/src/main/res/xml/data_extraction_rules.xml"))
+
+      expect(application["android:allowBackup"]).to eq("false")
+      expect(application["android:dataExtractionRules"]).to eq("@xml/data_extraction_rules")
+      %w[cloud-backup device-transfer].each do |section|
+        expect(rules.xpath("//#{section}/exclude/@domain").map(&:value)).to include("root", "file", "database", "sharedpref")
+      end
+    end
+
     it "points each platform at its own development server when no base URL is set" do
       write_settings(settings.except("base_url"))
       generator.sync!

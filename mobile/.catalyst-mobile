@@ -1,6 +1,6 @@
 # Written by `rails catalyst:mobile:sync`. Do not edit: it records what the files in this folder were generated from.
-source: 6801af2a311ec2b9b8564994ff1242705f39f3e1b0b4ff1419c54c05e1fb7dc2
-output: e7339f507db16aa2bae70e356f1ad95aa90818e27d22033f0f3944827b46c9cb
+source: ce809d9d77a201489b00db821145dd4824bf7572870ccfdb7814527b4799a959
+output: 3cb1c91355c3db311820967309434df58ef41283aa61f3818c314329f5b49a07
 files:
 - ".gitignore"
 - Gemfile
@@ -63,6 +63,7 @@ files:
 - android/app/src/main/res/values/ids.xml
 - android/app/src/main/res/values/strings.xml
 - android/app/src/main/res/values/themes.xml
+- android/app/src/main/res/xml/data_extraction_rules.xml
 - android/app/src/main/res/xml/network_security_config.xml
 - android/build.gradle.kts
 - android/gradle.properties

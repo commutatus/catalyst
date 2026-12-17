@@ -16,7 +16,7 @@ See the [Mobile App docs](https://docs.catalyst.commutatus.com/features/mobile-a
 | Library | Hotwire Native iOS 1.3.1 (Swift Package Manager) | Hotwire Native Android 1.4.1 (Gradle) |
 | Project | XcodeGen `project.yml`; `Catalyst.xcodeproj` is created by `xcodegen generate` and not committed | Gradle Kotlin DSL |
 | App id | `com.commutatus.catalyst` | `com.commutatus.catalyst` |
-| Base URL | `http://localhost:3000`, or launch with `-CatalystBaseURL <url>` | `http://10.0.2.2:3000`, `-PcatalystBaseUrl=<url>` at build time, or launch with `-e baseUrl <url>` |
+| Base URL | `http://localhost:3000`, or launch with `-CatalystBaseURL <url>` | `http://10.0.2.2:3000`, `-PcatalystBaseUrl=<url>` at build time, or launch a debug build with `-e baseUrl <url>` |
 | Generated settings | `Config/Catalyst.xcconfig` | `gradle.properties` |
 | Icon and launch screen | `Catalyst/Assets.xcassets` (`AppIcon`, `LaunchLogo`, `LaunchBackground`) | `res/drawable-nodpi/catalyst_logo.png`, `res/values/colors.xml` |
 | Tab icons | The sidebar's Font Awesome icons, drawn by the sync into `Catalyst/Assets.xcassets/TabIcons/`; otherwise the SF Symbols name, as sent | The sidebar's Font Awesome icons, drawn by the sync into `res/drawable/fa_<style>_<name>.xml`; otherwise Material Symbols names map to bundled `res/drawable/ic_symbol_<name>.xml` vectors (unknown names show `apps`) |
@@ -64,6 +64,7 @@ adb shell am start -n com.commutatus.catalyst/com.commutatus.catalyst.LaunchActi
 
 To use `localhost` from the emulator (some third-party scripts, such as a Font Awesome kit, only load
 on allowed domains), run `adb reverse tcp:3000 tcp:3000` and launch with `-e baseUrl http://localhost:3000`.
+Only debug builds accept `baseUrl`; release builds always open the server they were built for.
 
 ## Deploy to TestFlight and Google Play
 

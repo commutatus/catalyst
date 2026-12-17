@@ -50,6 +50,9 @@ object RemoteTabs {
     fun cached(context: Context): List<RemoteTab>? =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_JSON, null)?.let(::parse)
 
+    fun clear(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { remove(KEY_JSON) }
+
     private fun parse(json: String): List<RemoteTab> {
         val tabs = JSONObject(json).optJSONObject("settings")?.optJSONArray("tabs") ?: return emptyList()
         return (0 until tabs.length()).map { index ->
