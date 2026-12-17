@@ -10,7 +10,7 @@ module Catalyst
         end
 
         def default_field_name_transformations(label)
-          label.to_s.gsub(/\b(id|url)\b/i, &:upcase)
+          Catalyst::TitleCase.fix_acronyms(label.to_s)
         end
       end
     end

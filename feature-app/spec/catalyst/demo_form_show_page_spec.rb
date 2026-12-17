@@ -149,7 +149,7 @@ RSpec.describe "DemoForm show page", type: :request do
     it "opens the profile tab by default" do
       expect(show).to have_tab(:show)
       expect(show.document.at_css("ul.tabs .nav-link.active").text.squish).to eq("Profile")
-      expect(show.document.css(".section-heading").map(&:text)).to include("Demo Form details")
+      expect(show.document.css(".section-heading").map(&:text)).to include("Demo Form Details")
     end
   end
 end

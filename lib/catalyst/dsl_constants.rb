@@ -45,6 +45,10 @@ module Catalyst
     SEARCH_FILTER_COLUMNS = %i[formatted_id id email name].freeze
     MCP_ALL_ACTIONS = %i[list get aggregate create update].freeze
 
+    TITLE_CASE_ACRONYMS = %w[ID URL API OTP PDF CSV SMS GST PAN UPI SKU FAQ SEO HTML JSON iOS].freeze
+    TITLE_CASE_MINOR_WORDS = %w[a an and as at but by for in nor of on or per the to via vs].freeze
+    TITLE_CASE_LOWERCASE_WORDS = %w[sq ft kg g km m cm mm ml l hr hrs min mins sec secs].freeze
+
     DEFAULT_ACTION_NAMES = %i[
       index new show create edit update destroy history custom_action export mentions rich_text_templates
     ].freeze

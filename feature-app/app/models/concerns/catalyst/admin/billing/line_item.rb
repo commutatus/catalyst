@@ -18,7 +18,7 @@ module Catalyst
 
           show page_title: :description do
             tab :profile, "" do
-              section "Line item details" do
+              section "Line Item Details" do
                 field :invoice_number, label: "Invoice"
                 field :description
                 field :quantity

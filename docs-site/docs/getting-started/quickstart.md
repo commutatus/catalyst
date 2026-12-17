@@ -134,7 +134,7 @@ module Catalyst
 
         show page_title: :title do
           tab :profile, "" do
-            section "Blog post details" do
+            section "Blog Post Details" do
               field :title
               field :description
               field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR

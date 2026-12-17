@@ -16,6 +16,14 @@ module Catalyst
           filter :blog_category_id, :single_select, helper_method: :select_options_for_blog_category, placeholder: "Blog Category"
           filter :is_featured, :single_select, helper_method: :ct_boolean_filter_options, filter_with: :featured_filter
 
+          column :id
+          column :title
+          column :description
+          column :slug, viewable: false
+          column :preview, field_type: :custom, helper_method: :blog_post_preview_link, header: "Preview"
+          column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
+          column :is_featured, header: "Featured?"
+
           custom_action name: "publish", path: ":id/publish", icon_name: "fa fa-check",
             route_type: "member", verb: :patch, display_type: :form_modal,
             display_if: lambda(&:draft?),
@@ -95,19 +103,11 @@ module Catalyst
               blog_post
             end
           end
-
-          column :id
-          column :title
-          column :description
-          column :slug, viewable: false
-          column :preview, field_type: :custom, helper_method: :blog_post_preview_link, header: "Preview"
-          column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
-          column :is_featured, header: "Featured?"
         end
 
         show page_title: :title do
           tab :profile, "" do
-            section "Blog Post details" do
+            section "Blog Post Details" do
               field :id, label: "ID"
               field :title
               field :slug

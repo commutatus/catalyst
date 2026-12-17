@@ -29,7 +29,7 @@ RSpec.describe "Leave Management", type: :system do
     it "shows request details and status actions" do
       visit "/catalyst/leave_requests/#{leave_request.id}"
 
-      expect(page).to have_content("Leave Request details")
+      expect(page).to have_content("Leave Request Details")
       expect(page).to have_content("Family appointment")
       expect(page).to have_content("Approve")
       expect(page).to have_content("Reject")

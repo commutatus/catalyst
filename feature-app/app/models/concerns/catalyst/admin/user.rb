@@ -29,9 +29,6 @@ module Catalyst
           filter %i[email first_name last_name], :search, placeholder: "Search"
           filter :ct_role_id, :single_select, helper_method: :select_options_for_ct_role, placeholder: "Role", display_name: "Role"
 
-          sort column: "updated_at", display_name: "Last Updated At"
-          sort column: "created_at", display_name: "Created At", default: true, default_direction: "desc"
-
           # Headline numbers. A hash with a previous value adds a trend badge and a "vs." line.
           row do
             section "", col_size: 4 do
@@ -52,7 +49,7 @@ module Catalyst
           end
 
           row do
-            section "Dynamic widgets", dynamic_fields: lambda { |_scope, _assoc_record|
+            section "Dynamic Widgets", dynamic_fields: lambda { |_scope, _assoc_record|
               metric_card "Dynamic total" do |records|
                 records.count
               end
@@ -129,9 +126,6 @@ module Catalyst
           filter %i[email first_name last_name], :search, placeholder: "Search"
           filter :ct_role_id, :single_select, helper_method: :select_options_for_ct_role, placeholder: "Role", display_name: "Role"
 
-          sort column: "updated_at", display_name: "Last Updated At"
-          sort column: "created_at", display_name: "Created At", default: true, default_direction: "desc"
-
           row do
             section "Charts" do
               chart :chart_data, chart_type: :pie_chart, x_label: "Month", y_label: "Count"
@@ -168,17 +162,17 @@ module Catalyst
 
         show page_title: :full_name do
           tab :profile, "" do
-            show_section "User Details" do
+            section "User Details" do
               field :first_name
               field :last_name
               field :email
               field :ct_role_name, label: "Role"
             end
-            show_section "Log Details" do
+            section "Log Details" do
               field :created_at, field_type: :date
               field :updated_at, field_type: :date, label: "Last Updated At"
             end
-            show_section "Insights" do
+            section "Insights" do
               chart "Profile completeness (%)", chart_type: :grade_gauge, chart_attrs: {height: "280px"} do |user|
                 user.profile_completeness
               end

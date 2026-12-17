@@ -31,7 +31,7 @@ RSpec.describe "Blog Management", type: :system do
     it "shows category details" do
       visit "/catalyst/blog_categories/#{blog_category.id}"
 
-      expect(page).to have_content("Blog Category details")
+      expect(page).to have_content("Blog Category Details")
       expect(page).to have_content("Product Updates")
       expect(page).to have_content(blog_category.slug)
     end
@@ -148,7 +148,7 @@ RSpec.describe "Blog Management", type: :system do
     it "shows post details with a preview link" do
       visit "/catalyst/blog_posts/#{published_post.id}"
 
-      expect(page).to have_content("Blog Post details")
+      expect(page).to have_content("Blog Post Details")
       expect(page).to have_content("Published Post")
       expect(page).to have_content(published_post.slug)
       expect(page).to have_content("Product Updates")

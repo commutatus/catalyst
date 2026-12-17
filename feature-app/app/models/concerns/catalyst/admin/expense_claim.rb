@@ -43,7 +43,7 @@ module Catalyst
 
         show page_title: :title do
           tab :details, "" do
-            section "Claim details" do
+            section "Claim Details" do
               field :title
               field :amount
               field :status, field_type: :badge, badge_class: STATUS_TAG_CLASS

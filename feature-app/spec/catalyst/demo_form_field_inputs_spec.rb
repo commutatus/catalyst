@@ -712,7 +712,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
       navigate_to_progressive_step(7)
 
-      expect(page).to have_content("Status (via collection)")
+      expect(page).to have_content("Status (via Collection)")
     end
   end
 

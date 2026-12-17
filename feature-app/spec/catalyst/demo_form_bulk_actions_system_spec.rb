@@ -35,7 +35,7 @@ RSpec.describe "DemoForm Bulk Actions", type: :system do
 
       first('input[data-behaviour="bulk-action-checkbox"]').check
       find(".bulk-action-bar [data-bs-toggle='menu']").click
-      find(".bulk-action-item", text: "Bulk Publish with Banner").click
+      find(".bulk-action-item", text: "Bulk Publish With Banner").click
 
       eventually do
         expect(page).to have_css("[data-behaviour='action-alerts-container'] .alert", wait: 0)
@@ -48,7 +48,7 @@ RSpec.describe "DemoForm Bulk Actions", type: :system do
 
       first('input[data-behaviour="bulk-action-checkbox"]').check
       find(".bulk-action-bar [data-bs-toggle='menu']").click
-      find(".bulk-action-item", text: "Bulk Publish with Banner").click
+      find(".bulk-action-item", text: "Bulk Publish With Banner").click
 
       eventually do
         expect(page).to have_css("[data-behaviour='action-alerts-container'] .alert", wait: 0)

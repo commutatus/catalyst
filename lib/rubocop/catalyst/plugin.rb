@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "lint_roller"
+require "yaml"
 
 require_relative "../../catalyst/dsl_constants"
 require_relative "../../catalyst/version"
@@ -25,12 +26,16 @@ module RuboCop
           context.engine == :rubocop
         end
 
+        DEFAULT_CONFIG = Pathname.new(__dir__).join("config/default.yml").realpath
+
+        # Standard's plugin config is first-in-wins, so host apps pass extra acronyms here instead of in `.rubocop.yml`.
         def rules(_context)
-          LintRoller::Rules.new(
-            type: :path,
-            config_format: :rubocop,
-            value: Pathname.new(__dir__).join("config/default.yml").realpath
-          )
+          acronyms = Array(@config["title_case_acronyms"])
+          return LintRoller::Rules.new(type: :path, config_format: :rubocop, value: DEFAULT_CONFIG) if acronyms.empty?
+
+          config = YAML.safe_load_file(DEFAULT_CONFIG)
+          config["Catalyst/TitleCase"]["Acronyms"] = acronyms
+          LintRoller::Rules.new(type: :object, config_format: :rubocop, value: config)
         end
       end
     end
