@@ -11,8 +11,10 @@ module Catalyst
       private
 
       def load_records
+        return load_commentable if creates_comment?
+
         if action.parent == "index" && action.route_type.to_s != "member"
-          authorize_collection_action
+          Catalyst::Authorization.authorize!(model.name, model.ar_model, action.name)
           return setup_filtered_records(params, fetch_records_for_show_or_associated_action)
         end
 
@@ -20,10 +22,10 @@ module Catalyst
         ar_object
       end
 
-      def authorize_collection_action
-        return Catalyst::Authorization.authorize!(model.name, model.ar_model, action.name) unless creates_comment?
-
-        Catalyst::Authorization.find_commentable!(*params.require(:ct_comment).values_at(:commentable_type, :commentable_id))
+      # The action's block receives @response_object, so it comments on the record that was authorised here.
+      def load_commentable
+        commentable = Catalyst::Authorization.find_commentable!(*params.require(:ct_comment).values_at(:commentable_type, :commentable_id))
+        assign_instance_variable(:@response_object, commentable)
       end
 
       def creates_comment? = model.name == "Catalyst::Comment" && action.name == "comments_create"

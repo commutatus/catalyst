@@ -41,7 +41,7 @@ RSpec.describe Catalyst::DemoFormController, type: :controller do
     it "denies the whole request when any selected record is outside the scope" do
       post_status_update(in_scope_form, out_of_scope_form, format: :turbo_stream)
 
-      expect(response).to redirect_to(access_denied_path)
+      expect(response).to have_http_status(:forbidden)
       expect(in_scope_form.reload).to be_published
       expect(out_of_scope_form.reload).to be_draft
     end

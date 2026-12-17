@@ -20,7 +20,7 @@ module Catalyst
 
       alias_method :succeeded?, :saved?
 
-      def denied? = response.redirect? && response.location.to_s.include?(Paths.access_denied)
+      def denied? = Paths.denied?(response)
 
       def signed_out? = Testing.sign_in_redirect?(response)
 

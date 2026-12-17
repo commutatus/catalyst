@@ -11,7 +11,7 @@ module Catalyst
         ct_permissions = Rails.cache.fetch("ct_permissions:#{ct_role.cache_key_with_version}", expires_in: PERMISSIONS_CACHE_TTL) do
           ct_role.ct_permissions
         end
-        ::Catalyst::Current.user_permissions = ct_permissions || []
+        ::Catalyst::Current.user_permissions = ct_permissions || ::Catalyst::Permission.none
       end
 
       def find_permission(model_name, action_name, scope_name = nil)
@@ -67,9 +67,7 @@ module Catalyst
       end
 
       def find_commentable!(type, id)
-        model = Catalyst::Model.find_by(name: type) || Catalyst.config.catalyst_models.find do |catalyst_model|
-          catalyst_model.ar_model.descendants.any? { |klass| klass.name == type }
-        end
+        model = nearest_model(type)
         raise NotAuthorizedError unless model && allowed?(model.name, model.ar_model, "comments")
 
         policy_scope(model.name, :show).find_by(id:) || raise(NotAuthorizedError, OUT_OF_SCOPE_MESSAGE)
@@ -93,6 +91,14 @@ module Catalyst
       end
 
       private
+
+      # ancestors lists a class before its parents, so an STI subclass uses its own admin model before its parent's.
+      def nearest_model(class_name)
+        klass = class_name.to_s.safe_constantize
+        return unless klass.is_a?(Class)
+
+        klass.ancestors.lazy.filter_map { |ancestor| Catalyst::Model.find_by(name: ancestor.name) }.first
+      end
 
       def ensure_within_scope!(record, scope)
         return unless scope.is_a?(ActiveRecord::Relation) && !scope.where_clause.empty?
