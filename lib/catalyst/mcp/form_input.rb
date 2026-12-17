@@ -15,6 +15,8 @@ module Catalyst
         def hidden? = field.input_type.to_sym == :hidden
 
         def file? = FILE_INPUT_TYPES.include?(field.input_type.to_sym)
+
+        def rich_text? = field.input_type.to_sym == :rich_text
       end
 
       NestedEntry = Struct.new(:nested_field, :conditions, :reflection, :form) do
@@ -158,7 +160,9 @@ module Catalyst
           end
           [entry.name, attachable]
         end
-        args.except(*files.map(&:name)).merge(uploads.to_h)
+        rich_texts = entries.select { |entry| entry.rich_text? && args.key?(entry.name) }
+          .to_h { |entry| [entry.name, RichText.with_attachments(args[entry.name])] }
+        args.except(*files.map(&:name)).merge(uploads.to_h, rich_texts)
       end
 
       def foreign_key_reflections
@@ -374,6 +378,7 @@ module Catalyst
       # replaced by its signed_id - the same value the admin UI submits after a
       # direct upload.
       def dynamic_value(entry, raw, record)
+        return RichText.with_attachments(raw) if entry.rich_text? && raw.is_a?(String)
         return raw if !entry.file? || !raw.is_a?(Hash) ||
           !(raw.key?("signed_id") || raw.key?("url") || raw.key?("base64"))
 
