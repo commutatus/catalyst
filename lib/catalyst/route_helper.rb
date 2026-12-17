@@ -16,6 +16,19 @@ module Catalyst
       routes.public_send(:"ct_#{action}_#{RouteHelper.route_model_name(model)}_path", *args, **opts)
     end
 
+    def safe_return_path(url)
+      uri = URI.parse(url.to_s)
+      return unless uri.path.to_s.match?(%r{\A/(?!/)})
+      return if uri.host ? uri.host != request.host : uri.scheme
+
+      path = uri.path
+      path += "?#{uri.query}" if uri.query
+      path += "##{uri.fragment}" if uri.fragment
+      path
+    rescue URI::Error
+      nil
+    end
+
     def self.route_model_name(model)
       name = case model
       when String, Symbol then model.to_s
