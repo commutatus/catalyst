@@ -40,7 +40,7 @@ module NestedFormHelper
     # The first column's body cells (nested_form_fields) read this attribute back from the field.
     (fields.first.header_html_attrs ||= {})["data-action-title-pad"] = action_count if table_layout && fields.any?
 
-    CmAdmin::UI::NestedFormTable::Component.new(
+    Catalyst::UI::NestedFormTable::Component.new(
       fields:, layout:, title: nested_table_field.label,
       action_columns: action_count,
       serial_numbers: columns[:serial_numbers],
@@ -60,7 +60,7 @@ module NestedFormHelper
     columns = (@nested_form_table_columns || {})[nested_table_field] ||
       {actions: allowed, serial_numbers: nested_table_field.show_serial_numbers.call(form.object)}
 
-    CmAdmin::UI::NestedFormTable::Row::Component.new(
+    Catalyst::UI::NestedFormTable::Row::Component.new(
       form:, table_name:, allowed:,
       action_columns: NESTED_FORM_ROW_ACTIONS.keys & (columns[:actions] | allowed),
       serial_numbers: layout == :table && columns[:serial_numbers]

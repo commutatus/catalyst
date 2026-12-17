@@ -4,7 +4,7 @@
 class ComponentPreviewController < ApplicationController
   include ViewComponent::PreviewActions
 
-  helper CmAdmin::ViewHelpers
-  helper CmAdmin::ApplicationHelper
+  helper Catalyst::ViewHelpers
+  helper Catalyst::ApplicationHelper
   helper LocalTimeHelper
 end
