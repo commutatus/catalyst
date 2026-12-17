@@ -16,6 +16,9 @@ RSpec.describe "display_if and default_scopes", type: :request do
 
   RSpec::Matchers.define_negated_matcher :exclude, :include
 
+  # CI seeds the test databases, so the table already holds other forms.
+  def published_ids = DemoForm.where(status: :published).ids
+
   def action(name) = ct_model.find_action(name)
 
   def column(name) = ct_model.available_fields[:index].find { |entry| entry.field_name == name }
@@ -39,7 +42,9 @@ RSpec.describe "display_if and default_scopes", type: :request do
     it "is left out of the export" do
       hide_column(:email)
 
-      expect(export_rows).to eq([["Id", "Name"], [draft.id, "Draft form"], [published.id, "Published form"]])
+      header, *rows = export_rows
+      expect(header).to eq(%w[Id Name])
+      expect(rows).to match_array(DemoForm.pluck(:id, :name)).and include([draft.id, "Draft form"])
     end
 
     it "stays out when the export falls back to every column" do
@@ -188,8 +193,8 @@ RSpec.describe "display_if and default_scopes", type: :request do
     end
 
     it "is left out of the MCP read tools" do
-      expect(mcp("list")["data"].pluck("id")).to eq([published.id])
-      expect(mcp("aggregate", function: "count")["result"]).to eq(1)
+      expect(mcp("list")["data"].pluck("id")).to match_array(published_ids)
+      expect(mcp("aggregate", function: "count")["result"]).to eq(published_ids.size)
       expect(mcp("get", id: draft.id.to_s)["error"]).to eq("Record not found")
       expect(mcp("get", id: published.id.to_s)["id"]).to eq(published.id)
     end
@@ -232,9 +237,9 @@ RSpec.describe "display_if and default_scopes", type: :request do
   it "applies the index action's own scopes to the export and the MCP listing tools" do
     allow(action("index")).to receive(:scopes).and_return([:published])
 
-    expect(export_rows.flatten).not_to include("Draft form")
-    expect(mcp("list")["data"].pluck("id")).to eq([published.id])
-    expect(mcp("aggregate", function: "count")["result"]).to eq(1)
+    expect(export_rows.flatten).to include("Published form").and exclude("Draft form")
+    expect(mcp("list")["data"].pluck("id")).to match_array(published_ids)
+    expect(mcp("aggregate", function: "count")["result"]).to eq(published_ids.size)
     expect(mcp("get", id: draft.id.to_s)["id"]).to eq(draft.id)
   end
 end
