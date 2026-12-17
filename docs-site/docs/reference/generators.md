@@ -193,6 +193,7 @@ rails generate catalyst:add_scheduler
 **Next steps:**
 
 - Add `Catalyst::CronJob, Catalyst::CronJobLog` to `config.included_models` in `catalyst.rb`
+- List the rake tasks and jobs it may run with [`config.cron_jobs`](../features/cron-jobs.md#registering-jobs)
 - Run `rails db:migrate`
 - Start Sidekiq for background job processing
 
