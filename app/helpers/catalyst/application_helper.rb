@@ -4,6 +4,7 @@ module Catalyst
     include BreadcrumbChainHelper
     include EnvironmentHelper
     include SupportTicketHelper
+    include CtBotMessageHelper
     include CtEmailLogHelper
     include CtWebhookEventHelper
 

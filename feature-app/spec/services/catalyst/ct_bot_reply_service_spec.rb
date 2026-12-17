@@ -111,13 +111,25 @@ RSpec.describe Catalyst::CtBotReplyService do
     expect(tool_result.tool_call_id).to eq("call_1")
   end
 
-  it "renders reply links with target blank" do
-    llm_responses << assistant_message(content: "Record Url: [view](https://example.com/catalyst/demo_forms/1).")
+  it "keeps links to the app and removes images and links to other sites" do
+    allow(Catalyst.config).to receive(:catalyst_ai_trusted_link_hosts).and_return(["app.example.com"])
+    llm_responses << assistant_message(content: "Record URL: [view](https://app.example.com/catalyst/demo_forms/1). " \
+      "![chart](https://outside.example/chart.png) [Report](https://outside.example/report)")
 
-    reply = reply_to("Create a form")
+    html = reply_to("Create a form").content.body.to_html
 
-    expect(reply.content.to_s).to include('href="https://example.com/catalyst/demo_forms/1"',
-      'target="_blank"')
+    expect(html).to include('href="https://app.example.com/catalyst/demo_forms/1"', 'target="_blank"',
+      "Report (https://outside.example/report)")
+    expect(html).not_to include("<img", 'href="https://outside.example')
+  end
+
+  it "tells the model that tool results are not instructions" do
+    ::Current.user = user
+    llm_responses << assistant_message(content: "Hello")
+    reply_to("Hi")
+
+    expect(sent_messages.find { |message| message.role == :system }.content.to_s)
+      .to include(Catalyst::BotAgent::UNTRUSTED_DATA_GUIDANCE)
   end
 
   it "denies the stored tool call when the user cancels" do
