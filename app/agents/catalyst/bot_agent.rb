@@ -8,6 +8,7 @@ class Catalyst::BotAgent < RubyLLM::Agent
   WRITE_TOOLS_GUIDANCE = <<~TEXT.squish
     Tools that change data (such as create tools) pause for the user to confirm before they run.
     Collect every required field first, then call the tool directly; do not ask for confirmation yourself.
+    If a request names a record and several records match, list the matches and ask which one — never pick one or act on all of them.
     When a write tool's result includes record_url, start your reply with a labeled "Record URL" field
     whose markdown link text is the record's formatted_id (returned as friendly_id), or its id if that is missing.
     If the user cancels, ask what they would like to change.
