@@ -6,9 +6,10 @@ module Catalyst
     STATUS_TAG_COLOR = {live: "ct-badge-green", expired: "ct-badge-red"}.freeze
 
     class_methods do
-      # A token acts as its owner, so neither the owner nor the type may come from the request.
+      # A token acts as its owner, so neither the owner, the type nor the value may come from the request.
+      # The model fills in the digest and prefix when it generates the token.
       def ct_server_attributes
-        {user_id: ::Current.user&.id, token_type: "pat"}
+        {user_id: ::Current.user&.id, token_type: "pat", token_digest: nil, token_prefix: nil}
       end
     end
 

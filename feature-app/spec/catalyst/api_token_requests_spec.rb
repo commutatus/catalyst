@@ -6,7 +6,7 @@ RSpec.describe "API tokens", type: :request do
   let(:role) { FactoryBot.create(:ct_role) }
   let(:user) { FactoryBot.create(:user, ct_role: role) }
   let(:other_user) { FactoryBot.create(:admin_user) }
-  let(:forged) { {user_id: other_user.id, token: "chosen-by-the-caller", token_digest: Catalyst::ApiToken.digest("chosen-by-the-caller"), token_type: "access"} }
+  let(:forged) { {user_id: other_user.id, token: "chosen-by-the-caller", token_digest: Catalyst::ApiToken.digest("chosen-by-the-caller"), token_prefix: "chosen-b", token_type: "access"} }
   let(:mcp_headers) { {"Content-Type" => "application/json", "Accept" => "application/json, text/event-stream"} }
 
   def mcp_request(token: nil, query: "", body: {})

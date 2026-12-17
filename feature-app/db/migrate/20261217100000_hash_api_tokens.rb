@@ -1,4 +1,4 @@
-class HashApiTokens < ActiveRecord::Migration[8.1]
+class HashApiTokens < ActiveRecord::Migration[8.0]
   def up
     add_column :api_tokens, :token_digest, :string unless column_exists?(:api_tokens, :token_digest)
     add_column :api_tokens, :token_prefix, :string unless column_exists?(:api_tokens, :token_prefix)
