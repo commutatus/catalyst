@@ -22,11 +22,7 @@ RSpec.describe Catalyst::DemoFormController, type: :controller do
   end
 
   context "when the bulk action's permission is limited to a scope" do
-    before do
-      allow(Catalyst::Model.find_by(name: "DemoForm")).to receive(:policy_scopes)
-        .and_return([{display_name: "Full Access", scope_name: "all"}, {display_name: "Published", scope_name: "published"}])
-      sign_in_with_scope("published")
-    end
+    before { sign_in_with_scope("published") }
 
     it "runs on records inside the scope" do
       post_status_update(in_scope_form)

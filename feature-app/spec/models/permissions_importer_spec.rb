@@ -64,6 +64,17 @@ RSpec.describe PermissionsImporter do
     expect(importer.import_status).to eq(:partial_success)
   end
 
+  it "reports a partial success when the valid rows already exist" do
+    role.ct_permissions.create!(ar_model_name: "DemoForm", action_name: "index", scope_name: "all")
+
+    expect(import(["DemoForm", "index", "all"], ["User", "index", "delete_all"]).import_status).to eq(:partial_success)
+  end
+
+  it "rejects a scope other than all for the email notifications permission" do
+    expect(import(["Catalyst::EmailLog", "receive_email_notifications", "delete_all"]).import_status).to eq(:failed)
+    expect(granted).to be_empty
+  end
+
   it "imports every permission that the permissions export writes" do
     role.update_permissions(Catalyst.config.catalyst_models.reject(&:override_policy)
       .to_h { |model| Catalyst::Testing::Roles.permission_params(model, :all) })

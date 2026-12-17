@@ -14,6 +14,7 @@ class PermissionsImporter
     @roles_created_count = 0
     @permissions_created_count = 0
     @permissions_updated_count = 0
+    @permissions_unchanged_count = 0
   end
 
   def run!
@@ -126,7 +127,10 @@ class PermissionsImporter
                 scope_name: permission_data[:scope_name]
               )
 
-              next if existing_permission
+              if existing_permission
+                @permissions_unchanged_count += 1
+                next
+              end
 
               conflicting_permission = Catalyst::Permission.find_by(
                 ct_role_id: role.id,
@@ -172,7 +176,7 @@ class PermissionsImporter
 
         @import_status = if @invalid_rows.empty?
           :success
-        elsif [@roles_created_count, @permissions_created_count, @permissions_updated_count].any?(&:positive?)
+        elsif [@roles_created_count, @permissions_created_count, @permissions_updated_count, @permissions_unchanged_count].any?(&:positive?)
           :partial_success
         else
           :failed
@@ -215,19 +219,11 @@ class PermissionsImporter
     model_name, action_name, scope_name = row_data.values_at("ar_model_name", "action_name", "scope_name").map(&:presence)
     return if model_name.nil? || action_name.nil? || scope_name.nil? || scope_name == Catalyst::NO_ACCESS
 
-    model = Catalyst::Model.find_by(name: Catalyst::Permission.new(ar_model_name: model_name).ar_model_name)
+    permission = Catalyst::Permission.new(ar_model_name: model_name, action_name:, scope_name:)
+    model = Catalyst::Model.find_by(name: permission.ar_model_name)
     return "#{model_name} is not a model with role permissions" if model.nil? || model.override_policy
+    return "#{action_name} is not an action of #{model_name}" if permission.declared_scopes.nil?
 
-    scopes = grantable_scopes(model, action_name)
-    return "#{action_name} is not an action of #{model_name}" if scopes.nil?
-
-    "#{scope_name} is not a scope of #{model_name}##{action_name}" if scopes.exclude?(scope_name)
-  end
-
-  def grantable_scopes(model, action_name)
-    return ["all"] if model.name == "Catalyst::EmailLog" && action_name == "receive_email_notifications"
-
-    action = model.available_actions.find { |available_action| available_action.name == action_name }
-    action && (model.permission_scope_options(action).map { |_label, scope_name| scope_name.to_s } | ["all"])
+    "#{scope_name} is not a scope of #{model_name}##{action_name}" unless permission.declared_scope?
   end
 end

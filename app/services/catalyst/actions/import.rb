@@ -5,8 +5,9 @@ module Catalyst
 
       def call
         import_params = params.permit(ct_file_import: %i[associated_model_id import_file]).to_h.fetch(:ct_file_import, {})
-        authorize_import!(import_params[:associated_model_id])
+        record = authorize_import!(member_import? ? params[:id] : import_params[:associated_model_id])
         file_import = ::Catalyst::FileImport.new(import_params)
+        file_import.associated_model_id = record&.id
         file_import.associated_model_name = model.name
         file_import.added_by = ::Current.user
 

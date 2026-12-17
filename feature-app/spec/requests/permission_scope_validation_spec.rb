@@ -5,7 +5,7 @@ RSpec.describe "Permission scope validation", type: :request do
   let(:target_role) { FactoryBot.create(:ct_role) }
 
   def save_permission(model_name, action_name, scope_name)
-    post "/catalyst/ct_roles/#{target_role.id}/create_role_permission",
+    catalyst_request :post, "/catalyst/ct_roles/#{target_role.id}/create_role_permission",
       params: {role_permission: {model_name => {action_name => {is_checked: "1", scope_name:}}}}
   end
 
@@ -42,6 +42,31 @@ RSpec.describe "Permission scope validation", type: :request do
       expect(granted).to be_empty
     end
 
+    it "rejects full access to an unknown model or action" do
+      save_permission("Kernel", "index", "all")
+      save_permission("DemoForm", "unknown_action", "all")
+
+      expect(granted).to be_empty
+    end
+
+    it "saves the email notifications permission with full access only" do
+      save_permission("Catalyst::EmailLog", "receive_email_notifications", "delete_all")
+      expect(granted).to be_empty
+
+      save_permission("Catalyst::EmailLog", "receive_email_notifications", "all")
+      expect(granted).to eq([["Catalyst::EmailLog", "receive_email_notifications", "all"]])
+    end
+
+    it "saves the create companion of a model that only declares new" do
+      model = Catalyst::Model.find_by(name: "DemoForm")
+      allow(model).to receive(:find_action).and_call_original
+      allow(model).to receive(:find_action).with("create").and_return(nil)
+
+      save_permission("DemoForm", "new", "published")
+
+      expect(granted).to contain_exactly(%w[DemoForm new published], %w[DemoForm create published])
+    end
+
     it "saves a declared scope" do
       save_permission("Catalyst::FileImport", "index", "only_current_user")
 
@@ -52,7 +77,7 @@ RSpec.describe "Permission scope validation", type: :request do
   describe "using a stored scope" do
     let!(:demo_form) { FactoryBot.create(:demo_form) }
 
-    it "shows no records and runs nothing when the stored scope is unknown" do
+    it "shows no records and runs nothing when the stored scope is unknown", catalyst_errors: :allow do
       store_scope(manager_role, "DemoForm", "index", "delete_all")
       catalyst_sign_in(role: manager_role)
 
@@ -62,7 +87,26 @@ RSpec.describe "Permission scope validation", type: :request do
     end
   end
 
-  describe "helpers that apply the stored scope" do
+  describe "caching the scope check" do
+    let!(:demo_form) { FactoryBot.create(:demo_form, :published) }
+
+    it "doesn't carry the result over to the next request", catalyst_errors: :allow do
+      store_scope(manager_role, "DemoForm", "index", "published")
+      catalyst_sign_in(role: manager_role)
+      record_path = "/catalyst/demo_forms/#{demo_form.id}"
+
+      get "/catalyst/demo_forms"
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(record_path)
+
+      allow(Catalyst::Model.find_by(name: "DemoForm")).to receive(:permission_scope_options).and_return([["Full Access", "all"]])
+      get "/catalyst/demo_forms"
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include(record_path)
+    end
+  end
+
+  describe "helpers that apply the stored scope", catalyst_errors: :allow do
     let(:role) { catalyst_role(DemoForm => %i[index]) }
     let(:user) { FactoryBot.create(:user, ct_role: role) }
     let(:permission_helper) { Object.new.extend(Catalyst::PermissionHelper) }
@@ -82,6 +126,33 @@ RSpec.describe "Permission scope validation", type: :request do
 
       expect(permission_helper.ct_permission_scoped_records(DemoForm)).to match_array(DemoForm.all)
       expect(widget_helper.send(:apply_permission_scope, DemoForm)).to match_array(DemoForm.all)
+    end
+
+    it "look a scope up once per request" do
+      store_scope(role, "DemoForm", "index", "published")
+      Catalyst::Authorization.load_permissions(user.reload)
+      model = Catalyst::Model.find_by(name: "DemoForm")
+      allow(model).to receive(:permission_scope_options).and_call_original
+
+      3.times { permission_helper.ct_permission_scoped_records(DemoForm) }
+      expect(model).to have_received(:permission_scope_options).once
+
+      Catalyst::Current.reset
+      Catalyst::Authorization.load_permissions(user)
+      permission_helper.ct_permission_scoped_records(DemoForm)
+      expect(model).to have_received(:permission_scope_options).twice
+    end
+
+    it "log and report an unknown scope once per request" do
+      store_scope(role, "DemoForm", "index", "delete_all")
+      Catalyst::Authorization.load_permissions(user.reload)
+      allow(Rails.logger).to receive(:warn)
+
+      reports = capture_error_reports { 3.times { permission_helper.ct_permission_scoped_records(DemoForm) } }
+
+      expect(reports.map { |report| [report.error.class, report.context[:role_id]] })
+        .to eq([[Catalyst::Authorization::UndeclaredScopeError, role.id]])
+      expect(Rails.logger).to have_received(:warn).with(/delete_all is not a declared scope of DemoForm#index/).once
     end
 
     it "return no records and run nothing for an unknown scope" do

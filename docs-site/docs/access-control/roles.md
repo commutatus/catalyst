@@ -83,7 +83,7 @@ catalyst do
 end
 ```
 
-Only scopes declared here can be granted. Saving or importing a permission with any other scope name is rejected, and a stored scope that is no longer declared returns no records. If you rename or remove a scope, update the roles that use it.
+Only scopes declared here can be granted. Saving or importing a permission with any other scope name is rejected, and a stored scope that is no longer declared returns no records and is logged and [reported](../features/error-reporting.md). If you rename or remove a scope, update the roles that use it.
 
 ## Using permission scopes in code
 

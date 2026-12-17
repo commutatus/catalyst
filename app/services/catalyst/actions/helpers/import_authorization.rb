@@ -2,13 +2,22 @@ module Catalyst
   module Actions
     module Helpers
       module ImportAuthorization
+        MISSING_RECORD_MESSAGE = "a member import needs the record it imports into".freeze
+
         private
 
-        def authorize_import!(associated_model_id)
-          record = find_import_record(associated_model_id) if associated_model_id.present?
-          return if Catalyst::Authorization.allowed?(model.name, record || model.ar_model, "import")
+        # Returns the record to import into, or nil for a collection import.
+        def authorize_import!(record_id)
+          raise ::Pundit::NotAuthorizedError, MISSING_RECORD_MESSAGE if member_import? && record_id.blank?
+
+          record = find_import_record(record_id) if record_id.present?
+          return record if Catalyst::Authorization.allowed?(model.name, record || model.ar_model, "import")
 
           raise ::Pundit::NotAuthorizedError, "not allowed to import #{model.name}"
+        end
+
+        def member_import?
+          model.find_action("import")&.route_type.to_s == "member"
         end
 
         def find_import_record(id)
