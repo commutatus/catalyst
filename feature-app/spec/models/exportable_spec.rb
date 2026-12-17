@@ -46,4 +46,45 @@ RSpec.describe Exportable do
         .to eq("https://be.example.com#{path}")
     end
   end
+
+  describe "#generate_excel" do
+    before do
+      Current.user = FactoryBot.create(:admin_user)
+      Catalyst::Authorization.load_permissions(Current.user)
+    end
+
+    after { Current.reset }
+
+    it "writes cells starting with = as text, whatever the global caxlsx setting is" do
+      FactoryBot.create(:job, title: "=1+1")
+      allow(Axlsx).to receive(:escape_formulas).and_return(false)
+      export = Catalyst::FileExport.new(params: {class_name: "Job", action_name: "index", columns: ["title"]})
+      path = export.generate_excel
+      sheet = Zip::File.open(path) { |zip| zip.read("xl/worksheets/sheet1.xml") }
+
+      expect(sheet).to include("<t>=1+1</t>")
+      expect(sheet).not_to include("<f>")
+    ensure
+      File.delete(path) if path && File.exist?(path)
+    end
+
+    it "fails instead of exporting every record when the filters are too large" do
+      filters = Catalyst::Utils.encode_filter_params({search: "a" * 200.kilobytes})
+      export = Catalyst::FileExport.new(params: {class_name: "Job", action_name: "index", columns: ["title"], filters:})
+
+      expect { export.generate_excel }.to raise_error(Catalyst::Utils::FilterParamsTooLargeError)
+    end
+  end
+
+  describe PermissionsExportJob do
+    it "writes role names starting with = as text" do
+      role = FactoryBot.create(:ct_role, name: "=1+1")
+      allow(Axlsx).to receive(:escape_formulas).and_return(false)
+      content = described_class.new.send(:generate_xlsx_content, [role.id])
+      sheet = Zip::File.open_buffer(StringIO.new(content)).read("xl/worksheets/sheet1.xml")
+
+      expect(sheet).to include("<t>=1+1</t>")
+      expect(sheet).not_to include("<f>")
+    end
+  end
 end

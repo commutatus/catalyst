@@ -25,8 +25,10 @@ class PermissionsImporter
       tempfile.write(@file_content)
       tempfile.rewind
 
+      Catalyst::ImportLimits.check_uncompressed_size!(tempfile.path) if extension == :xlsx
       spreadsheet = Roo::Spreadsheet.open(tempfile.path, extension:)
       sheet = spreadsheet.sheet(0)
+      check_row_count!(sheet, extension)
 
       headers = sheet.row(1).map(&:to_s)
 
@@ -170,6 +172,9 @@ class PermissionsImporter
       else
         @import_status = :success
       end
+    rescue Catalyst::ImportLimits::ExceededError => e
+      @invalid_rows << InvalidRow.new(line_number: 1, identifier: "limit_exceeded", errors: e.message)
+      @import_status = :failed
     rescue => e
       Sentry.capture_exception(e) if defined?(Sentry)
       @import_status = :failed
@@ -192,5 +197,14 @@ class PermissionsImporter
       failed_rows: @invalid_rows.size,
       status: import_status
     }
+  end
+
+  private
+
+  # Streams XLSX rows first, because last_row loads the whole sheet into memory.
+  def check_row_count!(sheet, extension)
+    return Catalyst::ImportLimits.check_row_count!(sheet.last_row.to_i - 1) unless extension == :xlsx
+
+    sheet.each_row_streaming.with_index { |_row, index| Catalyst::ImportLimits.check_row_count!(index) }
   end
 end

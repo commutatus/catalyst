@@ -3,12 +3,19 @@ module Catalyst
     VALID_AUTH_METHODS = %i[otp password custom].freeze
     VALID_OTP_DELIVERY_CHANNELS = %i[email phone phone_or_email].freeze
 
+    DEFAULT_IMPORT_LIMITS = {
+      max_file_size: 20.megabytes,
+      max_uncompressed_size: 200.megabytes,
+      max_rows: 50_000,
+      allowed_extensions: %w[csv tsv xls xlsx].freeze
+    }.freeze
+
     attr_accessor :layout, :included_models, :enable_tracking, :enable_email_logging, :enable_webhook_processing, :project_name, :sidebar,
       :email_template_settings, :display_date_format, :display_datetime_format,
       :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_oauth_enabled, :mcp_oauth_client_metadata_documents, :mcp_system_prompt, :layout_css_files,
       :stylesheet_import_paths, :user_lookup, :count_threshold, :hotwire_native_enabled, :hotwire_native_icons,
       :email_unsubscribe_base_url, :message_id_domain
-    attr_reader :auth_method, :otp_delivery_provider, :otp_delivery_channel
+    attr_reader :import_limits, :auth_method, :otp_delivery_provider, :otp_delivery_channel
     attr_writer :catalyst_models
 
     def initialize
@@ -40,6 +47,7 @@ module Catalyst
       @otp_delivery_provider = nil
       @otp_delivery_channel = :email
       @count_threshold = 50_000
+      @import_limits = DEFAULT_IMPORT_LIMITS
       @count_threshold = 50_000
       @email_unsubscribe_base_url = nil
       @hotwire_native_enabled = false
@@ -50,6 +58,16 @@ module Catalyst
     def catalyst_models
       Catalyst.initialize_pending_models
       @catalyst_models
+    end
+
+    # Limits left out keep their default.
+    def import_limits=(limits)
+      unknown = limits.keys - DEFAULT_IMPORT_LIMITS.keys
+      if unknown.any?
+        raise ArgumentError, "Unknown import_limits: #{unknown.join(", ")}. Valid limits are: #{DEFAULT_IMPORT_LIMITS.keys.join(", ")}"
+      end
+
+      @import_limits = DEFAULT_IMPORT_LIMITS.merge(limits).freeze
     end
 
     def auth_method=(method)

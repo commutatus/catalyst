@@ -41,6 +41,9 @@ module Catalyst
     rescue InvalidHeaderError => e
       @valid_header = false
       report_error(1, "invalid_header", e.message)
+    rescue ImportLimits::ExceededError => e
+      @success_count = 0 if self.class.use_transaction?
+      report_error(1, "limit_exceeded", e.message)
     rescue NotImplementedError => e
       report_error(1, "not_implemented", e.message)
     rescue => e
@@ -68,6 +71,7 @@ module Catalyst
 
     def run_import
       each_row do |row, line_number|
+        ImportLimits.check_row_count!(line_number - 1)
         row = sanitize_row(row)
         next if row.each_value.all?(&:blank?)
 
@@ -122,6 +126,7 @@ module Catalyst
     end
 
     def each_excel_row(path, extension, &)
+      ImportLimits.check_uncompressed_size!(path) if extension == :xlsx
       workbook = Roo::Spreadsheet.open(path, extension:)
       if extension == :xlsx && workbook.respond_to?(:each_row_streaming)
         each_xlsx_streaming_row(workbook, &)

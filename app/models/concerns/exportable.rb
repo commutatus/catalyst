@@ -37,7 +37,7 @@ module Exportable
       end
     end
 
-    filter_params = Catalyst::Utils.decode_filter_params(params[:filters]) || {}
+    filter_params = Catalyst::Utils.decode_filter_params(params[:filters], raise_if_too_large: true) || {}
     filter_params = filter_params.slice("search", "advanced") if filter_params["advanced"].present?
     filtered_data = if params[:table_source_method].present?
       records
@@ -157,7 +157,7 @@ module Exportable
   def fetch_export_records(klass, params, model, action_name, current_action)
     if params[:table_source_method].present?
       policy_scoped = Catalyst::Authorization.policy_scope(params[:class_name], :index, klass)
-      filter_params = Catalyst::Utils.decode_filter_params(params[:filters]) || {}
+      filter_params = Catalyst::Utils.decode_filter_params(params[:filters], raise_if_too_large: true) || {}
       scoped_filters = scope_filters_to_dashboard(filter_params, current_action)
       klass.send(params[:table_source_method], policy_scoped, scoped_filters)
     elsif params[:associated_class_name].present? && params[:parent_id].present?
@@ -385,6 +385,7 @@ module Exportable
 
     package = Axlsx::Package.new
     workbook = package.workbook
+    workbook.escape_formulas = true
     sheet = add_export_worksheet(workbook, columns)
 
     stream_records(records, include_keys) do |record|

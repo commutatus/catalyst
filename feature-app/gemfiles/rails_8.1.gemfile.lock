@@ -4,6 +4,7 @@ PATH
     better-platforms-catalyst (10.1.0)
       ar_lazy_preload (>= 2.1)
       blueprinter
+      caxlsx (>= 4.0)
       caxlsx_rails
       commonmarker (>= 2.10)
       csv (>= 3.3.0)

@@ -47,6 +47,7 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
   spec.add_dependency "ar_lazy_preload", ">= 2.1"
   spec.add_dependency "blueprinter"
+  spec.add_dependency "caxlsx", ">= 4.0"
   spec.add_dependency "caxlsx_rails"
   spec.add_dependency "commonmarker", ">= 2.10"
   spec.add_dependency "csv", ">= 3.3.0"

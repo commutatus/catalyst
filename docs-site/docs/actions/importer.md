@@ -53,6 +53,14 @@ end
 
 The uploaded file is stored as a `Catalyst::FileImport` and processed asynchronously by `FileImportProcessorJob`. The importer class must be autoloadable and accept `file_import:` in its initializer.
 
+## Limits
+
+Files over 20 MB, and file types other than CSV, TSV, XLS and XLSX, are rejected on upload. An import also stops at 50,000 rows, or before it starts if an XLSX file is over 200 MB once unzipped. Change these with [`import_limits`](../customization/configuration.md#import_limits).
+
+When an import reaches the row limit, the rows before it stay imported and the status is `:partial_success`. With `use_transaction?`, nothing is imported and the status is `:failed`.
+
+Custom importers only get the file size and file type checks. They must limit rows and unzipped size themselves.
+
 ## Writing an importer
 
 The base importer provides file download, CSV/TSV/XLS/XLSX parsing, header validation, blank-row skipping, value trimming, per-row error capture, counters, and import status calculation.
