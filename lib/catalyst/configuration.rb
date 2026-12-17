@@ -2,14 +2,16 @@ module Catalyst
   class Configuration
     VALID_AUTH_METHODS = %i[otp password custom].freeze
     VALID_OTP_DELIVERY_CHANNELS = %i[email phone phone_or_email].freeze
+    VALID_CONTENT_SECURITY_POLICY_MODES = %i[report_only enforce off].freeze
     GTM_CONTAINER_ID_FORMAT = /\AGTM-[A-Z0-9]+\z/
 
     attr_accessor :layout, :included_models, :enable_tracking, :enable_email_logging, :enable_webhook_processing, :project_name, :sidebar,
       :email_template_settings, :display_date_format, :display_datetime_format,
       :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_oauth_enabled, :mcp_oauth_client_metadata_documents, :mcp_system_prompt, :layout_css_files,
       :stylesheet_import_paths, :user_lookup, :count_threshold, :hotwire_native_enabled, :hotwire_native_icons,
-      :email_unsubscribe_base_url, :message_id_domain, :catalyst_ai_trusted_hosts, :catalyst_ai_save_request_payloads
-    attr_reader :gtm_container_id, :auth_method, :otp_delivery_provider, :otp_delivery_channel
+      :email_unsubscribe_base_url, :message_id_domain, :catalyst_ai_trusted_hosts, :catalyst_ai_save_request_payloads,
+      :content_security_policy_sources
+    attr_reader :content_security_policy_mode, :gtm_container_id, :auth_method, :otp_delivery_provider, :otp_delivery_channel
     attr_writer :catalyst_models
 
     def initialize
@@ -18,6 +20,8 @@ module Catalyst
       @catalyst_models = []
       @enable_tracking = false
       @gtm_container_id = nil
+      @content_security_policy_mode = :report_only
+      @content_security_policy_sources = {}
       @enable_email_logging = false
       @enable_webhook_processing = false
       @project_name = ""
@@ -55,6 +59,14 @@ module Catalyst
     def catalyst_models
       Catalyst.initialize_pending_models
       @catalyst_models
+    end
+
+    def content_security_policy_mode=(mode)
+      unless VALID_CONTENT_SECURITY_POLICY_MODES.include?(mode)
+        raise ArgumentError, "Invalid content_security_policy_mode: #{mode}. Valid options are: #{VALID_CONTENT_SECURITY_POLICY_MODES.join(", ")}"
+      end
+
+      @content_security_policy_mode = mode
     end
 
     def gtm_container_id=(container_id)
