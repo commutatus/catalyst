@@ -33,21 +33,23 @@ The first match wins:
 | Source        | Option                 | Format                                                                                                 |
 | ------------- | ---------------------- | ------------------------------------------------------------------------------------------------------ |
 | Remote scope  | `fetch_config: {...}`  | Options fetched remotely as the user types. See [Remote options](#remote-options).                     |
-| Helper method | `helper_method: :name` | Method in `Catalyst::CustomHelper` called with `(record, field_name)`; returns `[[label, value], ...]`. |
+| Helper method | `helper_method: :name` | Method in `Catalyst::CustomHelper` or `Catalyst::FilterOptionsHelper` called with `(record, field_name)`; returns `[[label, value], ...]`. |
 | Static list   | `collection: [...]`    | `[[label, value], ...]` or `[value, ...]`.                                                             |
 | Enum          | none                   | Used automatically when the field is an enum: `[[key.titleize, key], ...]`.                            |
 
 ## Helper methods
 
-A `helper_method` must be a public method of `Catalyst::CustomHelper` (in `app/helpers/catalyst/custom_helper.rb`), or of a named module it includes. Catalyst's own `Catalyst::FilterOptionsHelper` methods work too.
+A `helper_method` you write must be a public method of `Catalyst::CustomHelper` (in `app/helpers/catalyst/custom_helper.rb`), or of a named module it includes. Catalyst's own `Catalyst::FilterOptionsHelper` methods work too.
 
 When a select's options depend on another field, the browser asks `GET /requests/options` to call the helper again, passing `(parent_field, parent_value)`. The MCP `fetch_options` tool calls helpers the same way. Both only call a helper when:
 
 - it meets the rule above,
-- it is declared as `helper_method:` on a field or filter of some model, and
+- it is declared as `helper_method:` on a field or filter of some model (a name set only through `html_attrs` doesn't count), and
 - the user's `ct_role` has at least one permission on a model that declares it.
 
 Any other name — a method on `ApplicationHelper`, a private controller method, a Ruby or Rails built-in, or a helper only used by models the user can't open — returns an empty list and logs `Helper method not allowed`.
+
+Option helpers that Catalyst defines in its other modules, such as `available_locales` or `select_options_for_ct_user_groups`, fill a select when the page renders but can't be called this way. To use one for a dependent select or through `fetch_options`, define your own method in `Catalyst::CustomHelper` that returns the same options.
 
 :::warning Upgrading
 Earlier versions also called methods found elsewhere on the view or controller, and any public helper whether or not a field declared it. Move any such options helper into `Catalyst::CustomHelper`, and declare it with `helper_method:` on the field or filter that uses it.

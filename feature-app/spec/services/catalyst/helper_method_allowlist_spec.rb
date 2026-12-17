@@ -62,6 +62,41 @@ RSpec.describe Catalyst::HelperMethodAllowlist do
       expect(declared[:select_options_for_leave_type]).to include("LeaveRequest")
       expect(declared[:select_options_for_active_leave_type]).to include("LeaveRequest")
     end
+
+    it "does not add an entry when a helper is not declared" do
+      expect(described_class.declared_helpers[:spec_undeclared_options]).to be_nil
+      expect(described_class.declared_helpers).not_to have_key(:spec_undeclared_options)
+    end
+
+    it "gives a concurrent caller the complete hash while another thread is still building it" do
+      # A different model list makes the cache stale, so the first call has to rebuild it.
+      leave_request = Catalyst::Model.find_by(name: "LeaveRequest")
+      allow(Catalyst.config).to receive(:catalyst_models).and_return([leave_request])
+      concurrent_result = nil
+      building = false
+      allow(described_class).to receive(:each_helper_method).and_wrap_original do |original, *args, &block|
+        unless building
+          building = true
+          concurrent_result = Thread.new { described_class.declared_helpers }.value
+        end
+        original.call(*args, &block)
+      end
+
+      result = described_class.declared_helpers
+
+      expect(result[:select_options_for_leave_type]).to eq(Set["LeaveRequest"])
+      expect(concurrent_result).to eq(result)
+    end
+  end
+
+  describe ".each_helper_method" do
+    it "does not follow a reference to another model" do
+      leave_request = Catalyst::Model.find_by(name: "LeaveRequest")
+      section = Catalyst::Models::Section.new("Details", nil, leave_request, nil, nil, nil)
+      section.section_fields << Catalyst::Models::FormField.new(:status, :single_select, helper_method: :spec_status_options)
+
+      expect { |block| described_class.each_helper_method(section, &block) }.to yield_successive_args(:spec_status_options)
+    end
   end
 
   describe ".resolve_for" do

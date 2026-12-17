@@ -69,18 +69,27 @@ module Catalyst
     end
 
     # { helper_method => Set of model names } for every `helper_method:` declared in the DSL.
+    # The key and the hash are published in one assignment, so a concurrent request never sees one without the other.
     def declared_helpers
       models = Catalyst.config.catalyst_models
       key = models.map(&:object_id)
-      return @declared_helpers if @declared_helpers_key == key
+      cached_key, cached_helpers = @declared_helpers_cache
+      return cached_helpers if cached_key == key
 
-      @declared_helpers_key = key
-      @declared_helpers = models.each_with_object(Hash.new { |hash, k| hash[k] = Set.new }) do |model, declared|
-        each_helper_method([model.available_fields, model.available_actions]) { |helper| declared[helper.to_sym] << model.name }
-      end
+      build_declared_helpers(models).tap { |declared| @declared_helpers_cache = [key, declared].freeze }
+    end
+
+    def build_declared_helpers(models)
+      models.each_with_object({}) do |model, declared|
+        each_helper_method([model.available_fields, model.available_actions]) do |helper|
+          (declared[helper.to_sym] ||= Set.new) << model.name
+        end
+      end.freeze
     end
 
     # Walks the DSL objects (fields, sections, rows, tables, filters, actions) and yields each helper_method.
+    # A `Catalyst::Model` these objects point to is never followed, so a helper is only recorded under the model
+    # whose DSL declares it.
     def each_helper_method(node, seen = Set.new, &block)
       case node
       when Array, Set then node.each { |child| each_helper_method(child, seen, &block) }
