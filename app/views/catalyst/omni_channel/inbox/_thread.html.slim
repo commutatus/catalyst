@@ -1,0 +1,41 @@
+= turbo_stream_from "ct_conversation_#{conversation.id}"
+= turbo_frame_tag 'cm_thread' do
+  .cm-omni-inbox__thread data-controller="omni-thread"
+    .cm-omni-inbox__thread-header
+      .cm-omni-inbox__thread-title
+        h4 = conversation.display_name
+      .cm-omni-inbox__thread-actions
+        - if conversation.is_group?
+          = link_to 'Members', '#', class: 'cm-omni-inbox__members-btn', data: { action: 'click->omni-thread#toggleMembers' }
+        - elsif conversation.contact.present? && catalyst.respond_to?(:"ct_show_#{conversation.contact.class.name.underscore}_path")
+          = link_to 'Profile', catalyst.send(:"ct_show_#{conversation.contact.class.name.underscore}_path", conversation.contact), data: { turbo_frame: '_top' }, class: 'cm-omni-inbox__profile-btn'
+        - if ::Current.user.present? && conversation.ct_conversation_reads.exists?(user_id: ::Current.user.id)
+          = link_to 'Mark unread', catalyst.omni_channel_mark_unread_conversation_path(conversation),
+              data: { turbo_method: :post, turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__profile-btn'
+
+    .cm-omni-inbox__channel-tabs
+      - channel_tabs(conversation).each do |tab|
+        - if tab[:conversation]
+          = link_to channel_label(tab[:channel]), catalyst.omni_channel_conversation_path(tab[:conversation], channel: tab[:channel]),
+              data: { turbo_frame: 'cm_thread' },
+              class: "cm-omni-inbox__channel-tab #{'cm-omni-inbox__channel-tab--active' if tab[:channel].to_s == channel.to_s}"
+          - if tab[:unread].positive?
+            span.cm-omni-inbox__tab-badge = tab[:unread]
+        - else
+          span.cm-omni-inbox__channel-tab.cm-omni-inbox__channel-tab--disabled = channel_label(tab[:channel])
+
+    - if conversation.is_group?
+      .cm-omni-inbox__members-panel data-omni-thread-target="membersPanel"
+        - conversation.ct_conversation_participants.each do |participant|
+          .cm-omni-inbox__member
+            span = participant.identifier
+            = link_to 'Remove', catalyst.omni_channel_conversation_member_path(conversation, identifier: participant.identifier),
+                data: { turbo_method: :delete, turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__member-remove'
+        = form_with url: catalyst.omni_channel_conversation_members_path(conversation), method: :post,
+            data: { turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__member-add' do |form|
+          = form.text_field :identifiers, placeholder: 'Add member email', multiple: true
+          = form.submit 'Add'
+
+    = render 'catalyst/omni_channel/inbox/messages', conversation: conversation, messages: messages
+
+    = render 'catalyst/omni_channel/inbox/composer', conversation: conversation, draft: draft, channel: channel, error: local_assigns[:error]

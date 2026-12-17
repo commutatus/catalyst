@@ -4,7 +4,7 @@ Catalyst::Engine.routes.draw do
   mount Catalyst::SidekiqWeb => "/sidekiq"
 
   controller "static" do
-    get "/", action: "index"
+    get "/", action: "index", as: :root
     get "/access-denied", action: "error_403"
   end
 
@@ -15,6 +15,26 @@ Catalyst::Engine.routes.draw do
   scope :webhooks do
     post ":service/:event_id", to: Catalyst::WebhookRouter, as: :webhook_event
     post ":service", to: Catalyst::WebhookRouter, as: :webhook
+  end
+
+  get "omni_channel/inbox", to: "omni_channel/inbox#show", as: :ct_omni_inbox
+
+  namespace :omni_channel do
+    get "new_message", to: "inbox#new_message", as: :new_message
+    get "nav_badge", to: "inbox#nav_badge", as: :nav_badge
+    get "conversations", to: "conversations#index", as: :conversations_list
+    get "conversations/:id", to: "conversations#show", as: :conversation
+    post "conversations/:id/mark_unread", to: "conversations#mark_unread", as: :mark_unread_conversation
+    post "conversations", to: "conversations#create", as: :conversations
+    post "conversations/:conversation_id/messages", to: "messages#create", as: :conversation_messages
+    post "conversations/:conversation_id/messages/:id/retry", to: "messages#resend", as: :conversation_message_retry
+    get "conversations/:conversation_id/messages/:id/edit", to: "messages#edit", as: :edit_conversation_message
+    get "conversations/:conversation_id/draft", to: "drafts#show", as: :conversation_draft
+    put "conversations/:conversation_id/draft", to: "drafts#upsert"
+    get "draft", to: "drafts#show", as: :draft
+    put "draft", to: "drafts#upsert"
+    post "conversations/:conversation_id/members", to: "members#create", as: :conversation_members
+    delete "conversations/:conversation_id/members", to: "members#destroy", as: :conversation_member
   end
 
   scope :ct_api, as: :ct_api do

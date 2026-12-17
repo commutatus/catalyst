@@ -32,6 +32,7 @@ module FeatureApp
     # Previews live with the specs so they can use the feature app's models and are reused by `render_preview` in component specs.
     config.view_component.previews.paths << Rails.root.join("spec/components/previews").to_s
     config.view_component.previews.default_layout = "component_preview"
+    config.view_component.previews.controller = "ComponentPreviewController"
 
     config.active_record.yaml_column_permitted_classes = [Symbol, Hash, Array, ActiveSupport::TimeWithZone,
       ActiveSupport::TimeZone, ActiveSupport::HashWithIndifferentAccess,

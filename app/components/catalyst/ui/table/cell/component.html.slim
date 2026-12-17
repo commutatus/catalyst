@@ -1,0 +1,9 @@
+td *@column.cell_attrs
+  span.cell-content-wrapper data-field-type=@column.field_type class=content_classes
+    - if link?
+      = link_to(link_text, @url, data: {turbo_frame: "_top"})
+    - else
+      = value
+      - if drawer_partial.present?
+        = render partial: drawer_partial, locals: {ar_object: @record}
+    = helpers.copy_to_clipboard_button if copy_button?

@@ -11,6 +11,7 @@ require "catalyst/upgrade/compatibility_views"
 require "catalyst/engine"
 require "catalyst/authorization"
 require "catalyst/model"
+require "catalyst/table_column"
 require "catalyst/route_helper"
 require "catalyst/view_helpers"
 require "catalyst/utils"
@@ -28,6 +29,16 @@ require "catalyst/hotwire_native/tab_icon"
 require "catalyst/hotwire_native/path_configuration"
 require "catalyst/delivery_providers/email"
 require "catalyst/delivery_providers/gupshup"
+require "catalyst/omni_channel/authorization"
+require "catalyst/omni_channel/configuration"
+require "catalyst/omni_channel/status_transition_guard"
+require "catalyst/omni_channel/sync_email_status"
+require "catalyst/omni_channel/sync_sms_status"
+require "catalyst/omni_channel/broadcasts"
+require "catalyst/omni_channel/provider_registry"
+require "catalyst/omni_channel/providers/base"
+require "catalyst/omni_channel/providers/postmark_adapter"
+require "catalyst/omni_channel/providers/twilio_adapter"
 
 ActiveSupport.on_load(:active_job) do
   ActiveJob::Base.singleton_class.prepend Catalyst::Upgrade::LegacyNames::ActiveJobDeserialize
@@ -302,6 +313,7 @@ module Catalyst
       record: nil,
       thread_identifier: nil,
       notify_on_failure: true,
+      ct_message_id: nil,
       email_purpose: :transactional
     )
       record_attributes = if record
@@ -354,6 +366,7 @@ module Catalyst
         logo_url: logo_url,
         full_width: full_width,
         notify_on_failure: notify_on_failure,
+        ct_message_id: ct_message_id,
         email_purpose: email_purpose.presence&.to_s || "transactional",
         **record_attributes,
         **triggered_by_attributes

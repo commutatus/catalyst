@@ -17,6 +17,12 @@
 
   .ct-sidebar__menu-wrapper
     = navigation_links('sidebar')
+    - if Catalyst.config.omni_channel.enabled && defined?(current_user) && current_user.present?
+      = turbo_stream_from "ct_omni_inbox"
+      div data-controller="omni-nav-badge"
+        = render 'catalyst/omni_channel/inbox/nav_unread_signal'
+        div data-omni-nav-badge-target="badge" data-refresh-url=catalyst.omni_channel_nav_badge_path
+          = render 'catalyst/omni_channel/inbox/nav_unread_badge', user: current_user
 
   - if defined?(user_full_name)
     .sidebar__footer
@@ -40,7 +46,7 @@
               i.fa-solid.fa-key
               | Change Password
         .auth-option
-          = button_to destroy_user_session_path, method: :delete, class: 'auth-link', data: { turbo: :false }
+          = button_to main_app.destroy_user_session_path, method: :delete, class: 'auth-link', data: { turbo: :false }
             i.fa-solid.fa-arrow-right-from-bracket
             | Logout
 

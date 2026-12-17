@@ -7,7 +7,7 @@ module Catalyst
     def authenticate_webhook
       unless postmark.credentials_configured?
         head :not_found
-        throw :abort
+        return
       end
 
       authenticate_or_request_with_http_basic do |u, p|
@@ -19,7 +19,6 @@ module Catalyst
       return if postmark.valid_payload?
 
       head :bad_request
-      throw :abort
     end
 
     def process_webhook

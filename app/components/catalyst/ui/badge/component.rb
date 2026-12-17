@@ -11,7 +11,7 @@ module Catalyst
           @helper_text = helper_text
         end
 
-        def tag_class
+        def badge_class
           @badge_class || "ct-badge-#{@color}"
         end
       end

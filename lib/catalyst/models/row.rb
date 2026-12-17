@@ -1,6 +1,7 @@
 module Catalyst
   module Models
     class Row
+      include Utils::FieldDsl
       include ReusableBlocks
 
       # Description
@@ -24,21 +25,21 @@ module Catalyst
       def ar_model = @ct_model&.ar_model
 
       def form_field(field_name, options = {}, _arg = nil)
-        options[:ar_model] = @ct_model&.ar_model unless options.key?(:ar_model)
+        field = build_form_field(field_name, options)
         if @current_action.is_nested_field
           @nested_table_fields[@current_action.nested_table_name] ||= []
-          @nested_table_fields[@current_action.nested_table_name] << Catalyst::Models::FormField.new(field_name, options[:input_type], options)
+          @nested_table_fields[@current_action.nested_table_name] << field
         else
-          @row_fields << Catalyst::Models::FormField.new(field_name, options[:input_type], options)
+          @row_fields << field
         end
       end
 
       def field(field_name, options = {})
-        options[:ar_model] = @ct_model&.ar_model unless options.key?(:ar_model)
+        field = build_field(field_name, options)
         if @current_nested_field
-          @current_nested_field.fields << Catalyst::Models::Field.new(field_name, options)
+          @current_nested_field.fields << field
         else
-          @row_fields << Catalyst::Models::Field.new(field_name, options)
+          @row_fields << field
         end
       end
 

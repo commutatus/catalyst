@@ -32,6 +32,14 @@ module Catalyst
 
       result = Catalyst::Webhooks::EventRecorder.call(event: @webhook_event, attach_payload: -> { attach_webhook_payload })
       @should_process_webhook = result[:should_process]
+    rescue ActiveRecord::RecordNotUnique
+      # Two concurrent deliveries of the same event can both pass the
+      # find-then-create; the dedupe unique index makes the loser re-read.
+      @webhook_event = find_existing_webhook_event
+      return unless @webhook_event
+
+      result = Catalyst::Webhooks::EventRecorder.call(event: @webhook_event, attach_payload: -> { attach_webhook_payload })
+      @should_process_webhook = result[:should_process]
     end
 
     # Override in subclass to customise how the webhook is processed.
