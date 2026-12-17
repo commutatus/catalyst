@@ -45,11 +45,16 @@ module Catalyst
           {}
         end
 
-        def action_fields(ct_model, action_name)
-          return ct_model.available_fields[action_name] if action_name == :index
+        # Tool schemas are built once for every user, so they list all fields; responses pass a block to keep only the
+        # ones the current user may see.
+        def action_fields(ct_model, action_name, &visible)
+          if action_name == :index
+            fields = ct_model.available_fields[action_name]
+            return visible ? fields.select(&visible) : fields
+          end
 
           ct_model.available_fields[action_name].each_with_object([]) do |entity, acc|
-            collect_fields(entity, acc)
+            collect_fields(entity, acc, &visible)
           end
         end
 
@@ -173,18 +178,20 @@ module Catalyst
           schema
         end
 
-        def collect_fields(entity, fields)
+        def collect_fields(entity, fields, &visible)
+          return if visible && entity.respond_to?(:display_if) && !visible.call(entity)
+
           case entity
           when Catalyst::Models::Field, Catalyst::Models::Column
             fields << entity
           when Catalyst::Models::Section
             return if entity.parent_section
 
-            entity.section_fields.each { |item| collect_fields(item[:object], fields) }
-            entity.rows.each { |row| collect_fields(row, fields) }
+            entity.section_fields.each { |item| collect_fields(item[:object], fields, &visible) }
+            entity.rows.each { |row| collect_fields(row, fields, &visible) }
           when Catalyst::Models::Row
-            entity.row_fields.each { |field| collect_fields(field, fields) }
-            entity.sections.each { |section| collect_fields(section, fields) }
+            entity.row_fields.each { |field| collect_fields(field, fields, &visible) }
+            entity.sections.each { |section| collect_fields(section, fields, &visible) }
           end
         end
 

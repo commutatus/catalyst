@@ -19,7 +19,7 @@ module Catalyst
         raise ::Pundit::NotAuthorizedError if permitted.empty?
 
         permitted.each do |name|
-          return fetch_ar_object(scoped_records_source(action_name: name), params[:id], action_name: name)
+          return fetch_ar_object(reachable_records(name), params[:id], action_name: name)
         rescue ActiveRecord::RecordNotFound
           next
         end

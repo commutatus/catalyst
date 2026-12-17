@@ -51,7 +51,7 @@ module Catalyst
         return false if action.blank? || action.name.blank? || action.action_type.to_s == "tab_scoped"
         return false unless allowed?(model_name, model_name.constantize, action.name)
 
-        scoped_model = policy_scope(model_name, action.name).select(:id)
+        scoped_model = records_for(model_name, action.name).select(:id)
         record_in_scope = if action.route_type.to_s == "collection"
           scoped_model.exists?
         else
@@ -69,6 +69,23 @@ module Catalyst
         return klass.new(::Current.user, relation).resolve if klass
 
         raise NameError, "uninitialized constant #{scope_class_name(model_name, action_name)}"
+      end
+
+      # The records a user can reach for an action: the permission scope plus the model's default_scopes. Listings also
+      # pass the action whose own scopes narrow them. Use policy_scope alone to check a record after saving it, as an
+      # edit may move a record out of default_scopes (archiving it, for example).
+      def records_for(model_name, action_name, listing: nil, missing: :raise)
+        records = policy_scope(model_name, action_name, missing:)
+        apply_model_scopes(records, Catalyst::Model.find_by(name: model_name.to_s), listing)
+      end
+
+      def apply_model_scopes(records, model, action = nil)
+        scopes = (Array(model&.default_scopes) + Array(action&.scopes)).compact.uniq
+        scopes.reduce(records) { |scoped, scope| scoped.public_send(scope) }
+      end
+
+      def ensure_offered!(action, record)
+        raise ::Pundit::NotAuthorizedError unless action.offered_for?(record)
       end
 
       def authorize!(model_name, record, action_name, missing: :allow)
@@ -89,7 +106,7 @@ module Catalyst
         model = nearest_model(type)
         raise ::Pundit::NotAuthorizedError unless model && allowed?(model.name, model.ar_model, "comments")
 
-        policy_scope(model.name, :show).find_by(id:) || raise(::Pundit::NotAuthorizedError, OUT_OF_SCOPE_MESSAGE)
+        records_for(model.name, :show).find_by(id:) || raise(::Pundit::NotAuthorizedError, OUT_OF_SCOPE_MESSAGE)
       end
 
       # Saves the record and checks it against the permission scope inside the same transaction. The database evaluates

@@ -36,15 +36,11 @@ module Catalyst
               raise ::Pundit::NotAuthorizedError
             end
 
-            def action_scope
-              Catalyst::Authorization.policy_scope(model.name, exec_action.name, nil, missing: :none)
+            def action_scope(listing: nil)
+              Catalyst::Authorization.records_for(model.name, exec_action.name, listing:, missing: :none)
             end
 
-            def action_visible?(record)
-              ct_action.display_if.call(record) ? true : false
-            rescue
-              false
-            end
+            def action_visible?(record) = ct_action.offered_for?(record)
 
             def action_params(args, extra = {})
               form_args = form_input.params_for(args.except(*reserved_arg_names))

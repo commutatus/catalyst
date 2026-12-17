@@ -54,10 +54,11 @@ RSpec.describe "Catalyst action helpers", type: :request do
       expect(blog_post.reload.title).to eq("Original title")
     end
 
-    it "runs an action even when display_if hides it, as a crafted request would" do
+    it "is denied an action display_if hides" do
       expect(rejected_form).not_to offer_action(:approve)
 
-      expect(catalyst_run(rejected_form, :approve)).to fail_with("can publish only from draft status")
+      expect(catalyst_run(rejected_form, :approve).outcome).to eq("it was denied to the signed-in user")
+      expect(rejected_form.reload).to be_rejected
     end
 
     it "does not run for a user without the permission" do

@@ -5,6 +5,8 @@ module Catalyst
 
       def call
         Catalyst::Authorization.authorize!(model.name, ar_model, action.name)
+        # The page offers a bulk action before any record is selected, so its display_if has no record to receive.
+        Catalyst::Authorization.ensure_offered!(action, nil)
         authorize_selected_records!
         set_audit_context(action_type: action.action_type.to_s, action_name: action.name)
         result = process
@@ -59,7 +61,7 @@ module Catalyst
         return unless Catalyst::Authorization.scope_class(model.name, action.name)
 
         selected_ids = params[:selected_ids].to_s.split(",").uniq
-        scope = Catalyst::Authorization.policy_scope(model.name, action.name, ar_model)
+        scope = reachable_records(action.name)
         return if scope.where(id: selected_ids).count == selected_ids.size
 
         raise ::Pundit::NotAuthorizedError, Catalyst::Authorization::OUT_OF_SCOPE_MESSAGE

@@ -33,7 +33,7 @@ edit(display_name: "Edit", page_title: nil, page_description: nil, partial: nil,
 | `page_description` | `String`           | `nil`              | Text below the title.                                          |
 | `partial`          | `String`           | `nil`              | Render this partial instead of the default form.               |
 | `redirect_to`      | `Proc`             | `nil`              | Lambda receiving the updated record; returns the URL to go to. |
-| `display_if`       | `Proc`             | `->(_arg) { true }` | Lambda receiving the record; return `false` to hide the form. |
+| `display_if`       | `Proc`             | `->(_arg) { true }` | Lambda receiving the record; return `false` to hide Edit and refuse updates. |
 
 ## Recipes
 

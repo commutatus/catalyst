@@ -44,11 +44,7 @@ module Catalyst
               [filtered, failures]
             end
 
-            def selection_scope
-              index_action = ::Catalyst::Models::Action.find_by(ct_model, name: "index")
-              scopes = (Array(ct_model.default_scopes) + Array(index_action&.scopes)).compact.uniq
-              scopes.reduce(action_scope) { |records, scope| records.send(scope) }
-            end
+            def selection_scope = action_scope(listing: ct_model.find_action("index"))
 
             def run_processor(ids, args)
               ct_model.current_action = ct_action

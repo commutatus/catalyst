@@ -3,11 +3,7 @@ module Catalyst
     module Helpers
       module Filtering
         def apply_scopes(records, scoped_action = current_action)
-          scopes = (Array(model.default_scopes) + Array(scoped_action.scopes)).compact.uniq
-          scopes.each do |scope|
-            records = records.send(scope)
-          end
-          records
+          Catalyst::Authorization.apply_model_scopes(records, model, scoped_action)
         end
 
         def load_dashboard_records

@@ -62,6 +62,14 @@ module Catalyst
         self.steps = []
       end
 
+      # Whether display_if allows the action for the record. An action whose condition can't be evaluated isn't offered.
+      def offered_for?(record)
+        display_if.call(record) ? true : false
+      rescue => e
+        Catalyst.report_error(e, model: model_name, action: name, record_id: record.try(:id))
+        false
+      end
+
       def calendar?
         calendar_attr[:date_field].present?
       end

@@ -19,7 +19,7 @@ module Catalyst
 
             def perform(args, _server_context)
               Catalyst::Authorization.authorize!(model.name, model, :index, missing: :deny)
-              records = Catalyst::Authorization.policy_scope(model.name, :index, missing: :none)
+              records = Catalyst::Authorization.records_for(model.name, :index, listing: ct_model.find_action("index"), missing: :none)
               records = Filters.apply(records, ct_model, args["filters"] || {})
               function, column, group_by = args.values_at("function", "column", "group_by")
               validate_params(function, column, group_by)
@@ -79,10 +79,17 @@ module Catalyst
               ToolSchema.index_properties(ct_model).keys & model.column_names
             end
 
+            def hidden_columns
+              declared = ct_model.available_fields[:index]
+              (declared - RecordSerializer.visible_fields(ct_model, :index)).map { |field| ToolSchema.field_key(field) }
+            end
+
             def validate_params(function, column, group_by)
+              hidden = hidden_columns
               raise ArgumentError, "Invalid aggregate function: #{function}" unless AGGREGATE_FUNCTIONS.include?(function)
-              raise ArgumentError, "Invalid group_by column: #{group_by}" if group_by.present? && !group_columns(ct_model, model).include?(group_by)
+              raise ArgumentError, "Invalid group_by column: #{group_by}" if group_by.present? && !(group_columns(ct_model, model) - hidden).include?(group_by)
               raise ArgumentError, "Column '#{column}' is required for #{function} function" if column.blank? && function != "count"
+              raise ArgumentError, "Invalid column: #{column}" if hidden.include?(column)
               if column.present? && !numeric_columns(model).include?(column)
                 raise ArgumentError, "Column '#{column}' must be numeric for #{function} function"
               end

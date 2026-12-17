@@ -779,6 +779,7 @@ module Catalyst
           error_message:,
           action_type: :custom,
           parent: name,
+          display_if: @action.display_if,
           display_type: :route,
           &
         )

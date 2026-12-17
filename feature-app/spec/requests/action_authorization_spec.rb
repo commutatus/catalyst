@@ -82,6 +82,7 @@ RSpec.describe "Action authorization", type: :request do
 
     it "opens only the modal the role was granted" do
       catalyst_sign_in(role: catalyst_role(DemoForm => %i[archive]))
+      demo_form.update!(status: :published)
 
       get_modal("archive")
       expect(response).to have_http_status(:ok)

@@ -97,7 +97,7 @@ Allows moving to `to` from each state in `from` (a symbol or an array), and adds
 | `method`             | `Symbol`  | `nil`                     | Model method to run instead of `transition_to!`. See [Running your own method](#running-your-own-method). |
 | `guard`              | `Symbol`/`Proc` | `nil`              | Condition the record must meet for the move: a method name or a lambda receiving the record. Checked when offering the action, and for `transition_to!` and direct updates. |
 | `allow_bulk`          | `Boolean` | `false`                   | Also add a bulk action.                                                                                   |
-| `display_if`          | `Proc`    | `nil`                     | Extra condition for showing the action, checked after the transition rules.                               |
+| `display_if`          | `Proc`    | `nil`                     | Extra condition for showing and running the action, checked for each record of a bulk action too.         |
 | `icon_name`           | `String`  | `fa-solid fa-arrow-right` | Font Awesome icon class.                                                                                  |
 | `icon_style`          | `String`  | `nil`                     | Inline icon style.                                                                                        |
 | `modal_configuration` | `Hash`    | `{}`                      | Overrides the modal's `title`, `description` or `confirmation_text`.                                      |

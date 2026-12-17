@@ -140,6 +140,11 @@ module Catalyst
       def perform_state_transition(definition, transition, id, action_name)
         record = Catalyst::Authorization.find_record(Catalyst::Authorization.policy_scope(name, action_name), id)
         column = definition.column
+        display_if = transition.options[:display_if]
+        unless display_if.nil? || display_if.call(record)
+          record.errors.add(column, definition.guard_failure_message(transition.to))
+          raise ActiveRecord::RecordInvalid, record
+        end
         unless record.can_transition_to?(transition.to, on: column)
           record.errors.add(column, definition.transition_error(record, record[column], transition.to) ||
             definition.invalid_transition_message(record[column], transition.to))

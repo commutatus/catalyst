@@ -17,8 +17,9 @@ module Catalyst
         ar_object = if current_action.name == "new"
           prepare_resource(ar_model.new)
         else
-          prepare_resource(fetch_ar_object(scoped_records_source, params[:id], action_name: controller.action_name))
+          prepare_resource(fetch_ar_object(reachable_records, params[:id], action_name: controller.action_name))
         end
+        Catalyst::Authorization.ensure_offered!(current_action, ar_object) if current_action.name == "edit"
         prepare_progressive_form
         ar_object.assign_attributes(progressive_form_state)
         progressive_draft&.restore_attachments(ar_object)
@@ -53,7 +54,8 @@ module Catalyst
         if current_action.name == "new"
           progressive_form_params(params)
         else
-          record = fetch_ar_object(scoped_records_source, params[:id], action_name: controller.action_name)
+          record = fetch_ar_object(reachable_records, params[:id], action_name: controller.action_name)
+          Catalyst::Authorization.ensure_offered!(current_action, record)
           record.assign_attributes(progressive_form_attributes(params))
           progressive_draft&.restore_attachments(record)
           record

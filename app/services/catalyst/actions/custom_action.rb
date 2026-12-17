@@ -5,6 +5,7 @@ module Catalyst
         assign_instance_variable(:@current_action, action)
         set_audit_context(action_type: action.action_type.to_s, action_name: action.name)
         assign_instance_variable(:@ar_object, load_records)
+        Catalyst::Authorization.ensure_offered!(action, ar_object) unless pending_redirect
         render_page { custom_action_formats }
       end
 

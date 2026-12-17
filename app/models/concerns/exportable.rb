@@ -28,6 +28,8 @@ module Exportable
 
     records = fetch_export_records(klass, params, model, action_name, current_action)
     records = apply_calendar_day_restriction(records, params, current_action)
+    # A dashboard table's source method decides its own records, the same as on the page.
+    records = Catalyst::Authorization.apply_model_scopes(records, model, current_action) if params[:table_source_method].blank?
     if params[:selected_ids].present?
       ids = params[:selected_ids].split(",").map(&:strip).reject(&:blank?)
       records = if records.respond_to?(:where)
@@ -67,7 +69,7 @@ module Exportable
     url_column = Catalyst::Models::Column.new(:_record_url, header: "URL", exportable: true, field_type: :string) if columns&.include?("_record_url")
 
     selected = available_columns.filter do |col|
-      columns.include?(col.field_name.to_s) && !%w[id formatted_id].include?(col.field_name.to_s) && col.exportable
+      columns.include?(col.field_name.to_s) && !%w[id formatted_id].include?(col.field_name.to_s) && export_column_visible?(col)
     end
 
     if current_action&.action_type == :dashboard
@@ -81,7 +83,7 @@ module Exportable
   end
 
   def exportable_columns(klass, action_name: :index)
-    klass.available_fields[action_name].select(&:exportable)
+    klass.available_fields[action_name].select { |column| export_column_visible?(column) }
   end
 
   class_methods do
@@ -129,6 +131,8 @@ module Exportable
 
     formatted_id_column = available_columns.find { |col| col.field_name == :formatted_id }
     id_column = available_columns.find { |col| col.field_name == :id }
+    hidden_ids = [formatted_id_column, id_column].compact.reject { |col| col.display_if.call(::Current.user) }
+    columns = Array(columns) - hidden_ids.map { |col| col.field_name.to_s }
     if has_formatted_id
       if columns.include?("id")
         result << Catalyst::Models::Column.new(:id, header: id_column&.header || "System ID", exportable: true,
@@ -181,7 +185,7 @@ module Exportable
   end
 
   def fetch_child_records(klass, params, model, action_name)
-    parent_scoped = Catalyst::Authorization.policy_scope(model.name, :show, klass)
+    parent_scoped = Catalyst::Authorization.records_for(model.name, :show)
     parent_record = Catalyst::Authorization.find_record(parent_scoped, params[:parent_id])
     child_records = parent_record.send(params[:child_records])
     Catalyst::Authorization.policy_scope(model.name, action_name, child_records)

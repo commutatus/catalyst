@@ -620,6 +620,10 @@ The MCP server respects the same policy classes used by the web UI:
 | `<model>_create`    | `Catalyst::<Model>PolicyCreateScope` permission scope + `Catalyst::<Model>Policy#create?` |
 | `<model>_update`    | `Catalyst::<Model>PolicyUpdateScope` permission scope + `Catalyst::<Model>Policy#update?` |
 
+Tools also follow the model's DSL. Records outside `default_scopes` are not found, and list and aggregate apply the
+index action's own `scopes`. Columns, fields and sections hidden by `display_if` are left out of responses, and a hidden
+column can't be aggregated. An update is refused when the edit action's `display_if` rejects the record.
+
 MCP fails closed: if a model has no policy scope for the action, or the user has no
 `ct_role`, `list`, `get` and `aggregate` read no records and `create` and `update`
 are forbidden; every tool raises `Pundit::NotAuthorizedError` when the model has no
