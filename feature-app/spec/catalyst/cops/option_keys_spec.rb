@@ -81,6 +81,7 @@ RSpec.describe RuboCop::Cop::Catalyst::OptionKeys do
         new do
           step "One" do
             form_field :email, input_type: :email, is_required: true
+            form_field :user_ids, input_type: :multi_select, unique: true
           end
         end
         show do

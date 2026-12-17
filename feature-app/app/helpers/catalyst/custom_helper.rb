@@ -1,5 +1,7 @@
 module Catalyst
   module CustomHelper
+    include Catalyst::ProjectPlanningHelper
+
     def select_options_for_ct_role(_ = nil, _ = nil)
       ::Catalyst::Role.pluck(:name, :id)
     end

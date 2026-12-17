@@ -80,6 +80,7 @@ module Catalyst
           ct_helper_method: ct_field.helper_method&.to_s,
           controller: "select",
           bs_menu_width: "toggle",
+          select_unique_value: ct_field.unique,
           **select_fetch_data_attributes(form_obj, ct_field)
         }
         attrs = build_field_attributes(form_obj, ct_field, additional_class, {id: form_obj.field_id(ct_field.field_name)},
@@ -108,6 +109,7 @@ module Catalyst
           ct_helper_method: ct_field.helper_method&.to_s,
           controller: "select",
           bs_menu_width: "toggle",
+          select_unique_value: ct_field.unique,
           **select_fetch_data_attributes(form_obj, ct_field)
         }
         attrs = build_field_attributes(form_obj, ct_field, additional_class, {id: form_obj.field_id(ct_field.field_name)},
@@ -261,8 +263,7 @@ module Catalyst
       def ct_checkbox_group_field(form_obj, ct_field, value, additional_class)
         checkbox_options = select_collection_value(form_obj.object, ct_field)
         content_tag :div do
-          concat form_obj.text_field ct_field.field_name, name: "#{@model.ar_model.model_name.param_key}[#{ct_field.field_name}][]",
-            value: nil, hidden: true
+          concat form_obj.hidden_field ct_field.field_name, multiple: true, value: ""
           checkbox_options.each do |option_key, option_value|
             is_checked = value.include?(option_value)
             concat format_check_box(option_value || option_key, option_key, form_obj, ct_field, additional_class, is_checked)
@@ -470,8 +471,8 @@ module Catalyst
 
       def format_check_box(val, key, form_obj, ct_field, additional_class, is_checked)
         content_tag :div, class: "ct-check" do
-          checkbox_id = "#{@model.ar_model.model_name.param_key}_#{ct_field.field_name}_#{val}"
-          concat check_box_tag "#{@model.ar_model.model_name.param_key}[#{ct_field.field_name}][]", val, is_checked,
+          checkbox_id = form_obj.field_id(ct_field.field_name, val)
+          concat check_box_tag form_obj.field_name(ct_field.field_name, multiple: true), val, is_checked,
             merge_wrapper_options(
               {
                 class: "check #{additional_class}",

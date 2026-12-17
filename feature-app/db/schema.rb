@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_100001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -800,6 +800,62 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_100001) do
     t.index ["user_id"], name: "index_otp_requests_on_user_id"
   end
 
+  create_table "profiles", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "formatted_id"
+    t.string "job_title", null: false
+    t.text "biography"
+    t.date "birth_date"
+    t.string "time_zone", default: "UTC"
+    t.citext "alternate_email"
+    t.string "mobile_phone"
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["alternate_email"], name: "index_profiles_on_alternate_email", unique: true, where: "((alternate_email IS NOT NULL) AND (alternate_email <> ''::citext))"
+    t.index ["created_by_id"], name: "index_profiles_on_created_by_id"
+    t.index ["formatted_id"], name: "index_profiles_on_formatted_id", unique: true
+    t.index ["updated_by_id"], name: "index_profiles_on_updated_by_id"
+    t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
+  end
+
+  create_table "projects", force: :cascade do |t|
+    t.citext "name", null: false
+    t.string "formatted_id"
+    t.integer "status", default: 0, null: false
+    t.jsonb "status_change_log", default: {}, null: false
+    t.integer "team_capacity"
+    t.decimal "budget_amount", precision: 12, scale: 2
+    t.string "focus_areas", default: [], null: false, array: true
+    t.string "compliance_checks", default: [], null: false, array: true
+    t.bigint "related_project_ids", default: [], null: false, array: true
+    t.date "starts_on"
+    t.date "ends_on"
+    t.datetime "kickoff_at"
+    t.text "summary"
+    t.citext "contact_email"
+    t.string "contact_phone"
+    t.boolean "notifications_enabled", default: true, null: false
+    t.boolean "sponsor_acknowledged", default: false, null: false
+    t.string "delivery_mode"
+    t.string "billing_cycle"
+    t.string "theme_color", default: "#2563eb"
+    t.string "intake_reference"
+    t.string "reporting_region"
+    t.date "review_on"
+    t.string "source_channel", default: "admin"
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["contact_email"], name: "index_projects_on_contact_email", unique: true, where: "((contact_email IS NOT NULL) AND (contact_email <> ''::citext))"
+    t.index ["created_by_id"], name: "index_projects_on_created_by_id"
+    t.index ["formatted_id"], name: "index_projects_on_formatted_id", unique: true
+    t.index ["name"], name: "index_projects_on_name", unique: true
+    t.index ["updated_by_id"], name: "index_projects_on_updated_by_id"
+  end
+
   create_table "ruby_llm_batches", force: :cascade do |t|
     t.string "provider_batch_id", null: false
     t.string "provider", null: false
@@ -1090,6 +1146,59 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_100001) do
     t.index ["demo_form_id", "position"], name: "index_sub_forms_on_demo_form_id_and_position"
   end
 
+  create_table "task_assignments", force: :cascade do |t|
+    t.bigint "task_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_task_assignments_on_created_by_id"
+    t.index ["task_id", "user_id"], name: "index_task_assignments_on_task_id_and_user_id", unique: true
+    t.index ["task_id"], name: "index_task_assignments_on_task_id"
+    t.index ["updated_by_id"], name: "index_task_assignments_on_updated_by_id"
+    t.index ["user_id"], name: "index_task_assignments_on_user_id"
+  end
+
+  create_table "tasks", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.citext "title", null: false
+    t.string "formatted_id"
+    t.integer "status", default: 0, null: false
+    t.jsonb "status_change_log", default: {}, null: false
+    t.integer "position", default: 1, null: false
+    t.integer "effort_points"
+    t.decimal "estimated_hours", precision: 8, scale: 2
+    t.string "workstream"
+    t.string "deliverable_formats", default: [], null: false, array: true
+    t.string "required_checks", default: [], null: false, array: true
+    t.date "starts_on"
+    t.date "due_on"
+    t.datetime "reminder_at"
+    t.text "instructions"
+    t.citext "notification_email"
+    t.string "escalation_phone"
+    t.boolean "is_billable", default: true, null: false
+    t.boolean "approval_required", default: false, null: false
+    t.string "priority"
+    t.string "execution_mode"
+    t.string "label_color", default: "#16a34a"
+    t.string "external_ticket"
+    t.string "support_window"
+    t.date "follow_up_on"
+    t.string "capture_source", default: "admin"
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_tasks_on_created_by_id"
+    t.index ["formatted_id"], name: "index_tasks_on_formatted_id", unique: true
+    t.index ["notification_email"], name: "index_tasks_on_notification_email", unique: true, where: "((notification_email IS NOT NULL) AND (notification_email <> ''::citext))"
+    t.index ["project_id", "title"], name: "index_tasks_on_project_id_and_title", unique: true
+    t.index ["project_id"], name: "index_tasks_on_project_id"
+    t.index ["updated_by_id"], name: "index_tasks_on_updated_by_id"
+  end
+
   create_table "translations", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "interpolations"
@@ -1190,6 +1299,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_100001) do
   add_foreign_key "leave_requests", "leave_types"
   add_foreign_key "leave_requests", "users"
   add_foreign_key "otp_requests", "users"
+  add_foreign_key "profiles", "users"
+  add_foreign_key "profiles", "users", column: "created_by_id"
+  add_foreign_key "profiles", "users", column: "updated_by_id"
+  add_foreign_key "projects", "users", column: "created_by_id"
+  add_foreign_key "projects", "users", column: "updated_by_id"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
@@ -1197,5 +1311,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_100001) do
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "sub_forms", "demo_forms"
+  add_foreign_key "task_assignments", "tasks"
+  add_foreign_key "task_assignments", "users"
+  add_foreign_key "task_assignments", "users", column: "created_by_id"
+  add_foreign_key "task_assignments", "users", column: "updated_by_id"
+  add_foreign_key "tasks", "projects"
+  add_foreign_key "tasks", "users", column: "created_by_id"
+  add_foreign_key "tasks", "users", column: "updated_by_id"
   add_foreign_key "users", "ct_roles"
 end

@@ -12,6 +12,11 @@ class User < ApplicationRecord
   has_many :employee_leave_balances, dependent: :destroy
   has_many :compensatory_leave_credits, dependent: :destroy
   has_many :blog_posts, dependent: :destroy
+  has_one :profile, dependent: :destroy, inverse_of: :user
+  has_many :task_assignments, dependent: :destroy, inverse_of: :user
+  has_many :tasks, through: :task_assignments
+
+  scope :task_assignment_options, ->(**) { order(:first_name, :last_name) }
 
   validate :password_match, if: -> { password.present? }
   validate :password_complexity, if: -> { password.present? }

@@ -320,5 +320,8 @@ maintainers; its own navbar sidebar). Conventions:
   commits unless the change is intended:
   `git checkout -- feature-app/Gemfile.lock feature-app/gemfiles`.
 - There is no root `spec/` directory; write specs under `feature-app/spec/`.
+- Nested PostgreSQL array fields and association ID arrays need explicit `additional_permitted_fields`,
+  e.g. `[tasks_attributes: [{deliverable_formats: [], user_ids: []}]]` on the parent DSL.
+  Remote option scopes should accept `search:` and `**` because form fetches also pass record context.
 - See [AI rules and skills](#ai-rules-and-skills) for coding conventions (commit messages, comments, StandardRB,
   Prettier, DSL usage).

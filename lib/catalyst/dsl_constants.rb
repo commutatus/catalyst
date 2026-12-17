@@ -85,7 +85,7 @@ module Catalyst
       form_field: %i[
         field_name label header input_type collection disabled helper_method placeholder display_if html_attrs
         col_size helper_text image_preview can_create_new_entity header_html_attrs is_required default_value
-        timezone label_link fetch_config ar_model
+        timezone label_link fetch_config unique ar_model
       ],
       nested_form_field: %i[
         field_name display_type fields associated_fields parent_field header label submit_text is_deletable

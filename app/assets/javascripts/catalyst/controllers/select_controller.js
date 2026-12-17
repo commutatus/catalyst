@@ -135,9 +135,11 @@ export function syncCombobox(toggle) {
 }
 
 function menuItems(toggle) {
+  const available =
+    toggle.dataset.selectUniqueValue === "true" ? ":not(.d-none)" : "";
   return [
     ...toggle.nextElementSibling.querySelectorAll(
-      `.menu-item[data-bs-value]:not([data-bs-value=""]):not([data-bs-value="${SELECT_ALL_VALUE}"])`,
+      `.menu-item[data-bs-value]${available}:not([data-bs-value=""]):not([data-bs-value="${SELECT_ALL_VALUE}"])`,
     ),
   ];
 }
@@ -228,9 +230,38 @@ export function setComboboxOptions(toggle, options) {
 let optionsContainerCount = 0;
 
 export default class extends Controller {
-  static values = { fetchUrl: String, dependentFields: Object };
+  static values = {
+    fetchUrl: String,
+    dependentFields: Object,
+    unique: Boolean,
+  };
 
   connect() {
+    if (this.uniqueValue) {
+      this.element.addEventListener(
+        "show.bs.combobox",
+        this.filterUniqueOptions,
+      );
+      this.element.addEventListener(
+        "shown.bs.combobox",
+        this.filterUniqueOptions,
+      );
+      this.element.addEventListener("add.bs.combobox", this.preventDuplicate);
+      this.uniqueScope =
+        this.element.closest('[data-controller~="ct-nested-forms"]') ??
+        this.element.parentElement;
+      ["input", "change", "change.bs.combobox"].forEach((type) => {
+        this.uniqueScope.addEventListener(type, this.filterUniqueOptions);
+      });
+      this.uniqueObserver = new MutationObserver(this.filterUniqueOptions);
+      this.uniqueObserver.observe(this.uniqueScope, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["value", "disabled"],
+      });
+      this.filterUniqueOptions();
+    }
     if (!this.hasFetchUrlValue) return;
 
     this.form = this.element.closest("form");
@@ -252,6 +283,19 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.element.removeEventListener(
+      "show.bs.combobox",
+      this.filterUniqueOptions,
+    );
+    this.element.removeEventListener(
+      "shown.bs.combobox",
+      this.filterUniqueOptions,
+    );
+    this.element.removeEventListener("add.bs.combobox", this.preventDuplicate);
+    ["input", "change", "change.bs.combobox"].forEach((type) => {
+      this.uniqueScope?.removeEventListener(type, this.filterUniqueOptions);
+    });
+    this.uniqueObserver?.disconnect();
     if (!this.hasFetchUrlValue) return;
 
     clearTimeout(this.searchTimeout);
@@ -260,6 +304,71 @@ export default class extends Controller {
     this.changeScope?.removeEventListener("change", this.resetOptions);
     this.changeScope?.removeEventListener("input", this.resetOptions);
   }
+
+  uniqueSelectedValues() {
+    const scope = this.element.closest('[data-controller~="ct-nested-forms"]');
+    if (!scope) return new Set();
+
+    const selected = new Set();
+    scope
+      .querySelectorAll('[data-select-unique-value="true"]')
+      .forEach((other) => {
+        if (
+          other === this.element ||
+          other.dataset.ctId !== this.element.dataset.ctId ||
+          other.closest('[data-controller~="ct-nested-forms"]') !== scope
+        )
+          return;
+
+        const row = other.closest('[data-section="draggable"]');
+        const destroyed = [
+          ...(row?.querySelectorAll('input[name$="[_destroy]"]') ?? []),
+        ].some(
+          (input) =>
+            input.closest('[data-section="draggable"]') === row &&
+            ["1", "true"].includes(input.value),
+        );
+        if (destroyed) return;
+
+        const values = other.matches(":disabled")
+          ? other.nextElementSibling.querySelectorAll(
+              ".menu-item.selected[data-bs-value]",
+            )
+          : other.parentElement.querySelectorAll(
+              "input[data-combobox-value]:not(:disabled)",
+            );
+        values.forEach((element) => {
+          const value = element.dataset.bsValue ?? element.value;
+          if (value) selected.add(value);
+        });
+      });
+    return selected;
+  }
+
+  filterUniqueOptions = () => {
+    const selected = this.uniqueSelectedValues();
+    const menu = this.element.nextElementSibling;
+    menu.querySelectorAll(".menu-item[data-bs-value]").forEach((item) => {
+      item.classList.toggle("d-none", selected.has(item.dataset.bsValue));
+    });
+    menu.querySelector(".combobox-no-results")?.classList.toggle(
+      "d-none",
+      menuItems(this.element).some((item) => item.style.display !== "none"),
+    );
+    syncSelectAllState(this.element);
+  };
+
+  preventDuplicate = (event) => {
+    this.filterUniqueOptions();
+    const value = event.item?.dataset.bsValue;
+    if (
+      value &&
+      value !== SELECT_ALL_VALUE &&
+      this.uniqueSelectedValues().has(value)
+    ) {
+      event.preventDefault();
+    }
+  };
 
   debouncedFetchOptions = () => {
     clearTimeout(this.searchTimeout);
