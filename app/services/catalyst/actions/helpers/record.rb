@@ -278,7 +278,7 @@ module Catalyst
         def save_success_message
           if current_action&.name == "new" && params["commit_action"] == "submit_and_add_another"
             show_path = ct_path(:show, model, ar_object)
-            "#{model&.formatted_name} was created. <a class='toast-link' href='#{show_path}' target='_blank'>View now.</a>".html_safe
+            helpers.safe_join(["#{model&.formatted_name} was created. ", helpers.link_to("View now.", show_path, class: "toast-link", target: "_blank")])
           elsif current_action&.name == "new"
             "#{model&.formatted_name} was created."
           elsif current_action&.name == "edit"

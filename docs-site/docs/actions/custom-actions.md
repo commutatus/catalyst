@@ -220,6 +220,15 @@ custom_action name: 'approve', display_name: 'Approve', route_type: 'member', ve
 end
 ```
 
+Plain strings in `:header` and `:body` are escaped, so record data is safe to interpolate. To add a link or other markup, build it with Rails tag helpers such as `link_to`, `content_tag` and `safe_join`. Messages keep only basic tags (links, lists, icons and text formatting) and their `class`, `href`, `target`, `rel` and `aria-hidden` attributes.
+
+```ruby
+success_message: lambda { |demo_form|
+  helpers = ActionController::Base.helpers
+  { body: helpers.safe_join([demo_form.name, " was approved. ", helpers.link_to("View report", "/reports")]) }
+}
+```
+
 ### Observing action outcomes
 
 Each time a custom or bulk action's block runs, Catalyst publishes an `action.catalyst` event through `ActiveSupport::Notifications`. Subscribe to it to log or measure actions; the [spec helpers](../getting-started/testing.md) use it to tell whether an action succeeded.

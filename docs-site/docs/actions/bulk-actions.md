@@ -147,6 +147,8 @@ bulk_action name: "approve", execution_mode: :individual,
 end
 ```
 
+Plain strings are escaped in both messages. See [custom actions](./custom-actions.md#custom-success-and-error-messages) to add a link or other markup.
+
 ## Related
 
 - [Custom actions](./custom-actions.md)

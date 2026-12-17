@@ -29,6 +29,12 @@ module Catalyst
 
       def redirect(url) = Result.new(ar_object:, redirect_url: url)
 
+      def helpers = ActionController::Base.helpers
+
+      def error_list(messages)
+        helpers.content_tag(:ul, helpers.safe_join(messages.map { |message| helpers.content_tag(:li, message) }))
+      end
+
       def head(status) = Result.new(head: status)
 
       def render_page

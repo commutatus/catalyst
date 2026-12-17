@@ -162,12 +162,21 @@ module Catalyst
       "#{number_with_delimiter(count.to_i)}#{"+" if estimated} #{table_name.humanize.downcase} found"
     end
 
+    FLASH_TAGS = %w[a b br code div em i li ol p small span strong u ul].freeze
+    FLASH_ATTRIBUTES = %w[aria-hidden class href rel target].freeze
+
+    # Flashes lose their html_safe status in the session, so record and error text is escaped where a message
+    # is built. This only lets basic markup through, for flashes set without escaping.
+    def flash_html(message)
+      sanitize(message.to_s, tags: FLASH_TAGS, attributes: FLASH_ATTRIBUTES)
+    end
+
     def toast_message(message, toast_type)
       toast_color = {"success" => "toast-success", "alert" => "toast-danger"}.fetch(toast_type, "")
       tag.div class: "ct-toast-container" do
         tag.div class: "toast #{toast_color}", role: "alert", "aria-live": "assertive", "aria-atomic": "true", data: {behaviour: "toast", controller: "toast"} do
           tag.div class: "d-flex" do
-            concat tag.div message.html_safe, class: "toast-body"
+            concat tag.div flash_html(message), class: "toast-body"
             concat tag.button "", type: "button", class: "btn-close me-3 m-auto",
               data: {"bs-dismiss": "toast"}, "aria-label": "Close"
           end

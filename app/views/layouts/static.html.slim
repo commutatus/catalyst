@@ -14,7 +14,8 @@ html data-bs-theme="light" data-hotwire-native=hotwire_native_app?
   body
     - flash.each do |type, msg|
       .alert.m-5 class="theme-#{%w[alert error].include?(type.to_s) ? 'danger' : 'success'}" role="alert"
-        p = msg
+        / Not every controller using this layout includes Catalyst::ViewHelpers, so flash_html may be missing.
+        p = sanitize(msg.to_s, tags: Catalyst::ViewHelpers::FLASH_TAGS, attributes: Catalyst::ViewHelpers::FLASH_ATTRIBUTES)
     .catalyst-static
       .d-flex.flex-column.h-100
         = yield

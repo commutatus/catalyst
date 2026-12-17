@@ -94,12 +94,11 @@ module Catalyst
       end
 
       def code_block_failure_formats(response_object)
-        error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{ERB::Util.html_escape(error_message)}</li>" }.join
         error_alert = action.error_message.call(ar_object, response_object.errors).presence
         alert = {
           type: :error,
           header: error_alert&.dig(:header),
-          message: error_alert&.dig(:body) || "<ul>#{error_messages}</ul>",
+          message: error_alert&.dig(:body) || error_list(response_object.errors.full_messages),
           icon: error_alert&.dig(:icon) || "fa-solid fa-circle-xmark"
         }
         code_block_error_response(alert)
@@ -110,7 +109,7 @@ module Catalyst
         alert = {
           type: :error,
           header: error_alert&.dig(:header),
-          message: "<ul><li>#{error_alert&.dig(:body) || ERB::Util.html_escape(err.message)}</li></ul>",
+          message: error_list([error_alert&.dig(:body) || err.message]),
           icon: error_alert&.dig(:icon) || "fa-solid fa-circle-xmark"
         }
         code_block_error_response(alert)

@@ -1,10 +1,10 @@
 = turbo_frame_tag 'index_records'
   - if flash[:custom_action_success].present?
     .alert.theme-success.me-7 role="alert"
-      = flash[:custom_action_success].html_safe
+      = flash_html(flash[:custom_action_success])
   - if flash[:custom_action_error].present?
     .alert.theme-danger.me-7 role="alert"
-      = flash[:custom_action_error].html_safe
+      = flash_html(flash[:custom_action_error])
 
   .kanban-container data-controller="kanban" data-model-url="#{ct_path(:index, @model, view_type: params[:view_type])}"
     - column_names = @model.ar_model.send(params[:kanban_column_name]&.pluralize || @current_action.kanban_attr[:column_name].pluralize).keys
