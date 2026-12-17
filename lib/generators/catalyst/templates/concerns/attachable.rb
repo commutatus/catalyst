@@ -1,7 +1,17 @@
 module Attachable
   extend ActiveSupport::Concern
 
-  included do
+  MAX_ATTACHMENT_SIZE = 25.megabytes
+  DATA_URI = %r{\Adata:([-\w]+/[-\w+.]+)?;base64,(.*)}m
+
+  class_methods do
+    def attachment_max_size
+      MAX_ATTACHMENT_SIZE
+    end
+
+    def attachment_content_types(_attachment_type)
+      nil
+    end
   end
 
   def save_with_attachments
@@ -22,24 +32,9 @@ module Attachable
 
   def save_attachment
     self.class.attachment_types.each do |attachment_type|
-      next if send(:"#{attachment_type}_file").blank?
-
-      arr = []
-      if send(:"#{attachment_type}_file").instance_of?(Array)
-        arr = send(:"#{attachment_type}_file")
-      else
-        arr << send(:"#{attachment_type}_file")
-      end
-      arr.each do |x|
-        regexp = %r{\Adata:([-\w]+/[-\w+.]+)?;base64,(.*)}m
-        data_uri_parts = x[:content].match(regexp) || []
-        decoded_data = Base64.decode64(data_uri_parts[2])
-        filename = x[:filename]
-        filepath = "#{Rails.root}/tmp/#{filename}"
-        File.binwrite(filepath, decoded_data)
-        send(attachment_type.to_s).attach(io: File.open(filepath), filename: filename, content_type: data_uri_parts[1])
-        File.delete(filepath)
-      end
+      uploads = [send(:"#{attachment_type}_file")].flatten.compact_blank
+      files = uploads.map { |upload| attachment_from(attachment_type, upload) }
+      files.each { |file| send(attachment_type).attach(**file) }
     end
   end
 
@@ -52,6 +47,27 @@ module Attachable
   end
 
   private
+
+  def attachment_from(attachment_type, upload)
+    content_type, encoded_data = upload[:content].to_s.match(DATA_URI)&.captures
+    reject_attachment!(attachment_type, "is not a valid file") unless encoded_data
+
+    data = Base64.decode64(encoded_data)
+    reject_attachment!(attachment_type, "is too large") if data.bytesize > self.class.attachment_max_size
+
+    filename = File.basename(upload[:filename].to_s)
+    allowed_types = self.class.attachment_content_types(attachment_type)
+    if allowed_types&.exclude?(Marcel::MimeType.for(StringIO.new(data), name: filename, declared_type: content_type))
+      reject_attachment!(attachment_type, "has a file type that is not allowed")
+    end
+
+    {io: StringIO.new(data), filename: filename, content_type: content_type}
+  end
+
+  def reject_attachment!(attachment_type, message)
+    errors.add(attachment_type, message)
+    raise ActiveRecord::RecordInvalid, self
+  end
 
   def add_accessors_for_attachment_types
     self.class.attachment_types.each do |attachment_type|
