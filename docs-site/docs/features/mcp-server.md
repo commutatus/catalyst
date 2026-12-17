@@ -250,6 +250,10 @@ How it behaves:
   an old one revokes every token from that sign-in.
 - Redirect URIs must be `https`, or `http` on `localhost`/`127.0.0.1`, matched with the port
   ignored so Claude Code's ephemeral callback port works.
+- Only users with a `ct_role`, and for whom `can_access_admin_panel?` is true when your user model
+  defines it, can approve access. The same check runs when a code is exchanged, a token is refreshed
+  and on every MCP request with an OAuth token, so removing a user's role or access stops their
+  connections.
 - Tokens act as the user who approved access, with that user's role permissions. PATs keep working
   alongside OAuth.
 - Tokens are stored as SHA-256 digests in `ct_oauth_tokens`; set `revoked_at` on a row to cut off a
@@ -264,7 +268,7 @@ Policy, allow the client's callback (e.g. `https://claude.ai`), or the redirect 
 
 | Tool                | Description                                                                                                      |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `list_models`       | Returns every MCP-enabled Catalyst model and the actions exposed for each. Useful for discovery.                 |
+| `list_models`       | Returns the MCP-enabled models the user can access and the actions they can run on each. Useful for discovery.   |
 | `fetch_options`     | Fetches options for select filters given a helper method name.                                                   |
 | `current_user`      | Returns `Current.user` (the PAT's owner) serialized with the user model's `show` fields.                         |
 | `<model>_list`      | Paginated, sortable, filterable list of `<model>` records. Honors `Catalyst::<Model>PolicyIndexScope`.           |
@@ -362,6 +366,8 @@ result hash.
 ## Tool reference
 
 ### `list_models`
+
+Lists only the models the user's role can use through MCP, with the actions it can run on each.
 
 ```json
 { "type": "object", "properties": {} }
@@ -546,13 +552,16 @@ with one of these keys:
   after the bytes are uploaded. The file never passes through the chat.
 - `base64` (plus a required `filename`, optional `content_type`): only for small
   files, since the bytes go through the chat.
-- `url`: a public http(s) URL the server downloads (optional `filename` and
-  `content_type`). Redirects are not followed, and hosts that resolve to
-  loopback, private or link-local addresses are rejected.
+- `url`: a public http(s) URL on port 80 or 443 that the server downloads (optional
+  `filename` and `content_type`). Redirects are not followed, hosts that resolve to
+  private, loopback, link-local or other reserved addresses are rejected, and the
+  download must finish within 60 seconds.
 
 Multi-file fields take an array of these objects. Attaching replaces the existing
-file(s). Uploads are capped at 500 MB and validated by the model's own attachment
-rules.
+file(s). Files sent as `url` or `base64` are capped at 25 MB; change this with
+[`config.mcp_max_inline_upload_size`](../customization/configuration.md#mcp_max_inline_upload_size).
+Files sent through `file_upload_request` can be up to 500 MB. All files are validated
+by the model's own attachment rules.
 
 ### Uploading large files without the chat
 

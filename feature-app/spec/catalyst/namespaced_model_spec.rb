@@ -259,6 +259,8 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     end
 
     it "lists the model with its folded slug" do
+      role = Catalyst::Testing::Roles.build(Billing::Invoice => %i[index])
+      allow(::Current).to receive(:user).and_return(FactoryBot.create(:user, ct_role: role))
       slugs = JSON.parse(Catalyst::Mcp::Tools::Global::ListModelsTool.call.content.first[:text])["models"].map { |model| model["slug"] }
 
       expect(slugs).to include("billing_invoice")

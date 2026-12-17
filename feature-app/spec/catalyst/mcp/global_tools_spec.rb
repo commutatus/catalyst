@@ -1,12 +1,32 @@
 require "rails_helper"
 
 RSpec.describe "MCP global tools" do
+  include Catalyst::Testing::Helpers
+
   def call_global_tool(tool_class, **args)
     JSON.parse(tool_class.call(**args).content.first[:text])
   end
 
   describe Catalyst::Mcp::Tools::Global::ListModelsTool do
-    it "lists every MCP-enabled model with its slug and actions" do
+    def sign_in_with(permissions)
+      allow(::Current).to receive(:user).and_return(FactoryBot.create(:user, ct_role: catalyst_role(permissions)))
+    end
+
+    it "lists only the models and actions the role has a permission on" do
+      sign_in_with(DemoForm => %i[index])
+      models = call_global_tool(described_class)["models"]
+
+      expect(models.map { |model| model.slice("name", "actions") }).to eq([{"name" => "DemoForm", "actions" => %w[list aggregate]}])
+    end
+
+    it "lists nothing for a user without a role" do
+      allow(::Current).to receive(:user).and_return(FactoryBot.build(:user, ct_role: nil))
+
+      expect(call_global_tool(described_class)["models"]).to eq([])
+    end
+
+    it "lists every MCP-enabled model with its slug and actions for a role with every permission" do
+      sign_in_with(Catalyst::Mcp::Registry.mcp_models.to_h { |model| [model.ar_model, :all] })
       models = call_global_tool(described_class)["models"]
 
       expect(models.pluck("name")).to match_array(Catalyst::Mcp::Registry.mcp_models.map(&:name))

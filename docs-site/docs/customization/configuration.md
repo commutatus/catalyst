@@ -48,6 +48,7 @@ end
 | `mcp_enabled`                         | `Boolean`               | `false`                                         | Mounts the built-in MCP server endpoint at `<mount_path>/mcp`.                                                                                           |
 | `mcp_oauth_enabled`                   | `Boolean`               | `false`                                         | Lets MCP clients such as Claude sign in through OAuth instead of a PAT. Needs `mcp_enabled`.                                                             |
 | `mcp_oauth_client_metadata_documents` | `Boolean`               | `true`                                          | Lets OAuth clients identify themselves with a Client ID Metadata Document instead of registering.                                                        |
+| `mcp_max_inline_upload_size`          | `Integer`               | `25.megabytes`                                  | Largest file, in bytes, that MCP tools accept as a `url` or `base64` value.                                                                              |
 | `mcp_system_prompt`                   | `String\|nil`           | `nil`                                           | Custom system prompt sent to MCP AI clients during the `initialize` handshake.                                                                           |
 | `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the Catalyst CSS bundle.                                                                                         |
 | `stylesheet_import_paths`             | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
@@ -321,6 +322,16 @@ When `true`, the OAuth server advertises Client ID Metadata Document (CIMD) supp
 ```ruby
 config.mcp_oauth_client_metadata_documents = false
 ```
+
+### `mcp_max_inline_upload_size`
+
+The largest file, in bytes, that an MCP create, update or action tool accepts as a `url` or `base64` value. Larger files go through the `file_upload_request` tool, which uploads straight to storage.
+
+```ruby
+config.mcp_max_inline_upload_size = 50.megabytes
+```
+
+Base64 files sent to the `/mcp` endpoint are also limited by its 4 MB request size, so they can be about 3 MB at most whatever this is set to.
 
 ### `mcp_system_prompt`
 

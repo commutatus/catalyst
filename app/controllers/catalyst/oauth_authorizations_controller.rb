@@ -6,6 +6,7 @@ module Catalyst
     protect_from_forgery with: :exception
 
     before_action :require_signed_in_user
+    before_action :require_mcp_access
     before_action :build_authorization_request
 
     def new
@@ -27,6 +28,12 @@ module Catalyst
       return if current_user.present?
 
       respond_to?(:authenticate_user!, true) ? authenticate_user! : head(:unauthorized)
+    end
+
+    def require_mcp_access
+      return if Catalyst::Mcp::Oauth.user_can_sign_in?(current_user)
+
+      render :no_access, status: :forbidden
     end
 
     def build_authorization_request

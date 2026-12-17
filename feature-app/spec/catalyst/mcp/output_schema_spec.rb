@@ -85,8 +85,11 @@ RSpec.describe "MCP output schemas" do
     end
 
     it "matches the list_models output schema" do
+      role = Catalyst::Testing::Roles.build(DemoForm => %i[index])
+      allow(::Current).to receive(:user).and_return(FactoryBot.create(:user, ct_role: role))
       schema, response = global_output(Catalyst::Mcp::Tools::Global::ListModelsTool)
 
+      expect(response["models"]).not_to be_empty
       expect(schema_errors(schema, response)).to be_empty
     end
 
