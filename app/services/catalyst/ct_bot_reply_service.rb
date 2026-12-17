@@ -3,6 +3,8 @@ module Catalyst
     ERROR_MESSAGE = "Sorry, something went wrong. Please try again. " \
                     "If the problem persists, contact the developer.".freeze
     BROADCAST_INTERVAL = 0.25
+    TOOL_LIMIT_MESSAGE = "This needed too many steps, so I stopped. " \
+                         "Send a message to continue, or ask a narrower question.".freeze
     CONFIRMATION_PROMPT = "Please review the details below and confirm before I proceed.".freeze
 
     attr_reader :conversation
@@ -25,12 +27,17 @@ module Catalyst
 
     def reply_to_conversation
       @last_message_id = conversation.ct_bot_messages.maximum(:id)
+      limit_message = Catalyst::BotUsageLimits.new(conversation.user).reply_error
+      return save_notice(limit_message) if limit_message
+
       response = stream_reply
       if chat.pending_questions.empty? && (!response.stopped? || response.content.blank?)
         raise "Unexpected finish_reason: #{response.finish_reason.inspect}"
       end
 
       save_reply(response.content.to_s)
+    rescue RubyLLM::ToolRoundLimitError
+      save_notice(TOOL_LIMIT_MESSAGE)
     rescue => e
       Catalyst.report_error(e)
       Rails.logger.error("Catalyst::CtBotReplyService failed: #{e.class} - #{e.message}")
@@ -45,7 +52,16 @@ module Catalyst
     end
 
     def chat
-      @chat ||= Catalyst::BotAgent.find(conversation.id).before_request { |payload| @request_payloads << payload }
+      @chat ||= Catalyst::BotAgent.find(conversation.id).tap do |chat|
+        chat.before_request { |payload| @request_payloads << payload } if save_request_payloads?
+      end
+    end
+
+    def save_request_payloads? = Catalyst.config.catalyst_ai_save_request_payloads
+
+    def save_notice(text)
+      @reply = reply || conversation.ct_bot_messages.new(role: :assistant)
+      reply.update!(content: text, status: :success, read: false)
     end
 
     def reply
@@ -87,12 +103,14 @@ module Catalyst
     end
 
     def attach_request_payloads
+      return unless save_request_payloads?
+
       reply.ruby_llm_usages.each_with_index do |entry, index|
         payload = @request_payloads[index] || @request_payloads.last
         next if payload.blank?
 
         entry.request_payload.attach(
-          io: StringIO.new(payload.to_json),
+          io: StringIO.new(Catalyst::BotRequestPayloadRedactor.call(payload).to_json),
           filename: "request_payload-#{entry.id}.json",
           content_type: "application/json"
         )

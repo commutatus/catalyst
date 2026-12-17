@@ -59,6 +59,7 @@ class Catalyst::BotAgent < RubyLLM::Agent
 
   tools AskUserQuestionTool
   mcp Catalyst::BotMcp
+  tool_options { {rounds: Catalyst::BotUsageLimits[:tool_rounds_per_reply]} }
 
   around_join { |_queued, join| join.call(status: :success, read: true) }
 end

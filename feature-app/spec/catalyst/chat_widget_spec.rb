@@ -84,7 +84,7 @@ RSpec.describe "Chat widget", type: :request do
     it "renders the shared loading component for older message pages" do
       FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation, content: "Reply")
       10.times do
-        FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
+        FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation, artifact_reply: true)
         FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation, content: "Reply")
       end
 
@@ -207,13 +207,13 @@ RSpec.describe "Chat widget", type: :request do
       expect(Catalyst::BotConversation.order(:id).last.title).to eq("download.txt")
     end
 
-    it "redirects to the new form without creating anything when the first message is invalid" do
+    it "shows the chat again without creating anything when the first message is invalid" do
       expect do
         post "/catalyst/bot_conversations", params: {ct_bot_message: {content: ""}}
       end.not_to change(Catalyst::BotConversation, :count)
 
-      expect(response).to have_http_status(:see_other)
-      expect(response.location).to end_with("/catalyst/bot_conversations/new")
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("New Chat", "Content can&#39;t be blank")
     end
   end
 
@@ -261,6 +261,20 @@ RSpec.describe "Chat widget", type: :request do
         params: {ct_bot_message: {content: "Hello"}}
 
       expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "rejected messages" do
+    it "shows the reason and keeps the typed text" do
+      FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation, content: "Earlier reply")
+      text = "a" * (Catalyst::BotUsageLimits[:message_length] + 1)
+
+      expect do
+        post "/catalyst/bot_conversations/#{conversation.id}/messages", params: {ct_bot_message: {content: text}}
+      end.not_to change(Catalyst::BotMessage, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Earlier reply", "Content is too long (maximum is 20000 characters)", text)
     end
   end
 
@@ -366,6 +380,23 @@ RSpec.describe "Chat widget", type: :request do
 
       expect(artifact.reload).not_to be_open
       expect(artifact.response["approved"]).to be(false)
+    end
+
+    it "needs a decision for each write when there are several" do
+      calls = %w[call_1 call_2].map { |id| {"id" => id, "name" => "demo_form_create", "arguments" => {}} }
+      artifact.update!(payload: {"tool_calls" => calls})
+
+      get "/catalyst/bot_conversations/#{conversation.id}"
+      expect(response.body).to include('name="decisions[call_1]"', 'name="decisions[call_2]"')
+
+      post confirm_url, params: {decision: "confirm"}
+      expect(artifact.reload).to be_open
+
+      post confirm_url, params: {decision: "confirm", decisions: {call_1: "confirm"}}
+      expect(artifact.reload).to be_open
+
+      post confirm_url, params: {decision: "confirm", decisions: {call_1: "confirm", call_2: "cancel"}}
+      expect(artifact.reload.response["approved_tool_call_ids"]).to eq(["call_1"])
     end
 
     it "ignores an unknown decision" do

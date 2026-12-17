@@ -50,6 +50,8 @@ end
 | `mcp_oauth_client_metadata_documents` | `Boolean`               | `true`                                          | Lets OAuth clients identify themselves with a Client ID Metadata Document instead of registering.                                                        |
 | `mcp_system_prompt`                   | `String\|nil`           | `nil`                                           | Custom system prompt sent to MCP AI clients during the `initialize` handshake.                                                                           |
 | `catalyst_ai_trusted_link_hosts`      | `Array<String>`         | `[]`                                            | Other hosts that Catalyst AI replies may link to. The app's own host is always allowed.                                                                 |
+| `catalyst_ai_limits`                  | `Hash`                  | See [Limits](../features/catalyst-ai.md#limits) | Per-user usage limits for Catalyst AI. `nil` turns a limit off.                                                                                         |
+| `catalyst_ai_save_request_payloads`   | `Boolean`               | `false`                                         | Saves each Catalyst AI model request, without tool results, on its LLM Usage record.                                                                    |
 | `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the Catalyst CSS bundle.                                                                                         |
 | `stylesheet_import_paths`             | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
 | `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
@@ -353,6 +355,22 @@ config.catalyst_ai_trusted_link_hosts = ["docs.example.com"]
 ```
 
 The app's own host comes from `credentials[:be_url]` and the host in `default_url_options`. List every host your records' `ct_link` uses if it is different. Subdomains must be listed separately.
+
+### `catalyst_ai_limits`
+
+Per-user usage limits for Catalyst AI. Set only the ones you want to change; see [Limits](../features/catalyst-ai.md#limits) for the names and defaults. An unknown name raises an error.
+
+```ruby
+config.catalyst_ai_limits = {cost_per_day: 25, messages_per_minute: nil}
+```
+
+### `catalyst_ai_save_request_payloads`
+
+Saves each request sent to the model on its LLM Usage record, to help with debugging. Tool results are replaced with `[REDACTED]`, but the saved request still contains the user's conversation. Defaults to `false`.
+
+```ruby
+config.catalyst_ai_save_request_payloads = true
+```
 
 ## CSS Bundling
 
