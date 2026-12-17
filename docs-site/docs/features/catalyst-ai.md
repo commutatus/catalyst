@@ -15,7 +15,7 @@ Catalyst AI (CT Bot) is an opt-in chat assistant inside the admin panel. It answ
 - **Confirmed writes** — tools that change data never run until the user confirms
 - **Per-role opt-in** — the `is_catalyst_ai_enabled` flag on `Catalyst::Role`
 - **Cost tracking** — every LLM call recorded with tokens, cost and raw payload
-- **Permission-scoped answers** — the same Pundit scopes as the web UI, for the asking user
+- **Permission-scoped answers** — the same role permissions and scopes as the web UI, for the asking user
 
 ## Quick example
 
@@ -149,7 +149,7 @@ end
    in-process to `Catalyst::Mcp::Server` — so message history, pending tool
    calls and usage are read from the `ct_bot_*`/`ruby_llm_*` tables rather
    than replayed by hand. `Current.user` is set to the conversation owner, so
-   every MCP tool call is scoped by `Catalyst::<Model>PolicyIndexScope` for
+   every MCP tool call is scoped by the role's `index` permission for
    that user. Leftover pending questions (e.g. a confirmation card the user
    never answered) are declined, then `chat.complete` continues the run.
 4. Streamed chunks carry the persisted assistant record (`chunk.message`);
@@ -250,7 +250,7 @@ while Catalyst AI is enabled; disabling the flag removes them.
   conversation can't be forged.
 - Attachment previews are served inline only for non-SVG images; everything
   else downloads as an attachment.
-- The bot's data access goes through the same Pundit policies and scopes as
+- The bot's data access goes through the same role permissions and scopes as
   the web UI — it cannot see or create records the asking user couldn't. Reads
   run freely; any write needs the user's explicit confirmation first.
 

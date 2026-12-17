@@ -27,7 +27,7 @@ module Catalyst
       end
 
       # Signs in the given user, or a new one. Without a role, the new user's role has every permission the
-      # permissions screen could grant (all actions, `all` scope); `display_if` and `override_policy` still apply.
+      # permissions screen could grant (all actions, `all` scope); `display_if` still applies.
       def catalyst_sign_in(user = nil, role: nil)
         user ||= Catalyst::Testing.create_user(ct_role: role || Catalyst::Testing.full_access_role)
         if role && user.ct_role != role
