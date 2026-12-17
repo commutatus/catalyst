@@ -40,9 +40,12 @@ module Catalyst
         user
       end
 
+      # The reset only cancels sign-ins that no request has used yet. After a request the user is in the session
+      # cookie, so the next request has to log them out; a sign-in before that request still wins.
       def catalyst_sign_out
         @catalyst_signed_in_user = nil
         Warden.test_reset!
+        logout
       end
 
       # Every request a helper makes goes through here. A request that ends in an exception (a record
