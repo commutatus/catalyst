@@ -15,7 +15,7 @@ module Catalyst
         end
 
         def resource_params(form_params = params)
-          raw = form_params.require(model.ar_model.model_name.param_key.to_sym)
+          raw = form_params.require(model.ar_model.model_name.param_key.to_sym).except(*server_attributes.keys)
           parent_link = Catalyst::ParentLink.new(model, form_params)
           parent_keys = (form_action_name == :new) ? parent_link.permitted_keys(raw) : []
           Catalyst::FormParams.new(
@@ -26,7 +26,7 @@ module Catalyst
             additional: model.additional_permitted_fields + parent_keys,
             associated_record: parent_link.record,
             name: "#{model.name} #{form_action_name}"
-          ).permit.except(*server_attributes.keys)
+          ).permit
         end
 
         # Attributes the model sets itself when a record is created here, whatever the form declares or the request sends.
