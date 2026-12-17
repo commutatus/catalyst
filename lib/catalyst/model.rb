@@ -90,6 +90,14 @@ module Catalyst
         Catalyst.config.catalyst_models.find { |model| model.singular_route_key == singular_route_key.to_s }
       end
 
+      # Runs once the host's models are loaded (see engine.rb), not in kanban_view: a model can be initialized
+      # while its class body is still loading, before its enum is declared.
+      def validate_kanban_columns!
+        Catalyst.config.catalyst_models.each do |model|
+          model.available_actions.select(&:kanban?).each { |action| model.kanban_enum_column(action) }
+        end
+      end
+
       def delete_entity(entity_name)
         Catalyst.config.catalyst_models.delete_if { |x| x.name == entity_name }
       end
@@ -247,6 +255,14 @@ module Catalyst
 
     def find_action(name)
       available_actions.find { |action| action.name == name.to_s }
+    end
+
+    # Only the enum the DSL configured is grouped on: a column name from the request would reach the SQL.
+    def kanban_enum_column(action)
+      column = action.kanban_attr[:column_name].to_s
+      return column if ar_model.defined_enums.key?(column)
+
+      raise ArgumentError, "kanban_view column #{column.inspect} must be an enum on #{name}"
     end
 
     # Filters belong to an action; the search filter spans several columns, so it is found by its type.

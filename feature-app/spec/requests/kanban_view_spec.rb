@@ -91,4 +91,75 @@ RSpec.describe "Kanban view", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Draft form")
   end
+
+  it "treats a page below 1 as the first page" do
+    get "/catalyst/demo_forms", params: {view_type: "kanban", page: -1}
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Draft form", "Published form")
+  end
+
+  context "with a model defined in the spec" do
+    let(:ct_model) do
+      stub_const("KanbanTestForm", form_class)
+      Catalyst.initialize_pending_model(form_class)
+      Catalyst::Model.find_by(name: "KanbanTestForm")
+    end
+
+    after { Catalyst::Model.delete_entity("KanbanTestForm") }
+
+    def build_form_class(&enum_declaration)
+      Class.new(ApplicationRecord) do
+        self.table_name = "demo_forms"
+
+        catalyst do
+          actions only: []
+          index view_type: :kanban do
+            kanban_view "status"
+            column :name
+          end
+        end
+
+        class_eval(&enum_declaration) if enum_declaration
+      end
+    end
+
+    context "when the column is not an enum" do
+      let(:form_class) { build_form_class }
+
+      it "fails the boot check, without a query" do
+        ct_model
+        queries.clear
+
+        expect { Catalyst::Model.validate_kanban_columns! }
+          .to raise_error(ArgumentError, 'kanban_view column "status" must be an enum on KanbanTestForm')
+        expect(queries).to be_empty
+      end
+
+      it "runs the boot check when the app prepares its code" do
+        ct_model
+        allow(Catalyst).to receive(:apply_deferred_configuration!)
+
+        expect { Rails.application.reloader.prepare! }.to raise_error(ArgumentError, /must be an enum on KanbanTestForm/)
+      end
+    end
+
+    context "when the enum has a prefix" do
+      let(:form_class) { build_form_class { enum :status, {draft: 0, published: 1}, prefix: true } }
+
+      it "passes the boot check and loads each column's records" do
+        controller = Struct.new(:params).new(ActionController::Parameters.new)
+        controller.instance_variable_set(:@model, ct_model)
+        controller.instance_variable_set(:@current_action, ct_model.find_action(:index))
+        service = Catalyst::Actions::Index.new(
+          action: ct_model.find_action(:index), ar_model: form_class, params: controller.params, controller:
+        )
+
+        expect { Catalyst::Model.validate_kanban_columns! }.not_to raise_error
+        board = service.kanban_filter_by(controller.params, form_class.all, is_turbo_stream: true)
+        expect(board.data.transform_values { |records| records.map(&:id) })
+          .to eq("draft" => [draft_form.id], "published" => [published_form.id])
+      end
+    end
+  end
 end

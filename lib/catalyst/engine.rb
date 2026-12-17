@@ -65,6 +65,7 @@ module Catalyst
     # configured flags, while pending model initialization stays skipped there.
     config.to_prepare do
       Catalyst.apply_deferred_configuration! unless Catalyst::Engine.rake_task_excluded?
+      Catalyst::Model.validate_kanban_columns! unless Catalyst::Engine.excluded_process_running?
       if Catalyst.config.mcp_enabled && !Catalyst::Engine.excluded_process_running?
         Catalyst::Mcp::Server.build_tools!
       end

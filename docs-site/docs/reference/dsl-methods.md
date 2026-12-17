@@ -71,7 +71,7 @@ Used inside `index`. See [Index page](../views/index-page.md).
 | `filter`                  | A filter (search, select, range, date). See [Filters](../filters-search/filters.md). |
 | `sort`                    | A sortable column. See [Sorting](../filters-search/sorting.md).                      |
 | `scope_list`              | Model scopes applied to this listing only.                                           |
-| `kanban_view`             | Renders the listing as a kanban board grouped by a column.                           |
+| `kanban_view`             | Renders the listing as a kanban board grouped by an enum column.                     |
 | `eager_load_associations` | Associations to preload to avoid N+1 queries.                                        |
 
 ## Fields
