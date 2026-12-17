@@ -71,6 +71,12 @@ module Catalyst
         raise NameError, "uninitialized constant #{scope_class_name(model_name, action_name)}"
       end
 
+      def apply_permission_scope(relation, permission)
+        return relation.none unless permission.declared_scope?
+
+        relation.public_send(permission.scope_name.presence || :all)
+      end
+
       def authorize!(model_name, record, action_name, missing: :allow)
         klass = policy_class(model_name)
         return ::Pundit.authorize(::Current.user, record, :"#{action_name}?", policy_class: klass) if klass
@@ -133,11 +139,7 @@ module Catalyst
             define_method :resolve do
               # action_name = Current.request_params.dig("action")
               permission = find_permission_by(ar_model, action)
-              if permission.present? && permission.scope_name.present?
-                scope.send(permission.scope_name)
-              else
-                scope.all
-              end
+              permission.present? ? Catalyst::Authorization.apply_permission_scope(scope, permission) : scope.all
             end
 
             private

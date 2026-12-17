@@ -8,6 +8,14 @@ class Catalyst::Permission < ApplicationRecord
 
   validates :action_name, presence: true, uniqueness: {scope: %i[ar_model_name ct_role_id]}
 
+  def declared_scope?
+    return true if scope_name.blank? || scope_name == "all"
+
+    model = Catalyst::Model.find_by(name: ar_model_name)
+    action = model&.find_action(action_name)
+    action.present? && model.permission_scope_options(action).any? { |_label, declared_name| declared_name.to_s == scope_name }
+  end
+
   def sync_hidden_permission
     companion_action_name = {"new" => "create", "edit" => "update"}[action_name]
     return unless companion_action_name

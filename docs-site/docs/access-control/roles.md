@@ -83,6 +83,8 @@ catalyst do
 end
 ```
 
+Only scopes declared here can be granted. Saving or importing a permission with any other scope name is rejected, and a stored scope that is no longer declared returns no records. If you rename or remove a scope, update the roles that use it.
+
 ## Using permission scopes in code
 
 `ct_permission_scoped_records` filters records by the current user's permission scope — useful in background jobs, custom controllers and helpers where you need the same scoping as the admin UI. It lives in `Catalyst::PermissionHelper`:
@@ -106,7 +108,7 @@ ct_permission_scoped_records(model_class)
 - `model_class` — the ActiveRecord model class to scope (`User`, `Order`, …)
 - Returns an `ActiveRecord::Relation` scoped to the user's permissions
 
-It finds the user's permission for the model's `index` action, calls the permission's scope on the model when it isn't `'all'`, and falls back to `model_class.all`. Requires the user to have a `ct_role` with `ct_permissions`, and the model to define the scope.
+It finds the user's permission for the model's `index` action, and calls the permission's scope on the model when it isn't `'all'`. A scope that isn't declared in `policy_scopes` returns no records. Requires the user to have a `ct_role` with `ct_permissions`; without an `index` permission it returns `model_class.all`.
 
 ## Checking permissions in code
 
