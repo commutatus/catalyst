@@ -156,8 +156,10 @@ RSpec.describe "Kanban view", type: :request do
         )
 
         expect { Catalyst::Model.validate_kanban_columns! }.not_to raise_error
-        board = service.kanban_filter_by(controller.params, form_class.all, is_turbo_stream: true)
-        expect(board.data.transform_values { |records| records.map(&:id) })
+        # The test database can hold seeded forms, so the board only gets this spec's records.
+        records = form_class.where(id: [draft_form.id, published_form.id])
+        board = service.kanban_filter_by(controller.params, records, is_turbo_stream: true)
+        expect(board.data.transform_values { |cards| cards.map(&:id) })
           .to eq("draft" => [draft_form.id], "published" => [published_form.id])
       end
     end
