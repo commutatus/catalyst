@@ -124,6 +124,8 @@ Only request specs are covered:
 LeaveRequest has no catalyst action :aprove. Declared: :approve, :cancel, :index, ...
 ```
 
+`catalyst_role` also raises when the role rejects a permission, instead of returning a role without it.
+
 A request that raises, such as a record outside the user's policy scope (a 404), signs the user out of the test session. The helpers sign in again before each request they make; after such a request, call `catalyst_sign_in(user)` again before a plain `get` or `post` of your own.
 
 New users are built with your `user` factory. Records are yours to build: the helpers never create them.

@@ -13,6 +13,8 @@ class PermissionsImporter
     @import_status = nil
     @roles_created_count = 0
     @permissions_created_count = 0
+    @permissions_updated_count = 0
+    @permissions_unchanged_count = 0
   end
 
   def run!
@@ -50,6 +52,15 @@ class PermissionsImporter
         row_data = row_data.transform_values { |value| (value == "N/A") ? nil : value&.to_s&.strip }
 
         begin
+          if (error = permission_error(row_data))
+            @invalid_rows << InvalidRow.new(
+              line_number: index + 2,
+              identifier: permission_identifier(row_data),
+              errors: {permission: [error]}
+            )
+            next
+          end
+
           role = Catalyst::Role.find_or_initialize_by(name: row_data["role_name"]&.strip)
 
           if role.new_record?
@@ -78,7 +89,7 @@ class PermissionsImporter
               action_name: row_data["action_name"]&.strip,
               scope_name: scope_name,
               line_number: index + 2,
-              identifier: "#{row_data["role_name"]} - #{row_data["ar_model_name"]}##{row_data["action_name"]}"
+              identifier: permission_identifier(row_data)
             }
           end
         rescue => e
@@ -116,7 +127,10 @@ class PermissionsImporter
                 scope_name: permission_data[:scope_name]
               )
 
-              next if existing_permission
+              if existing_permission
+                @permissions_unchanged_count += 1
+                next
+              end
 
               conflicting_permission = Catalyst::Permission.find_by(
                 ct_role_id: role.id,
@@ -126,6 +140,7 @@ class PermissionsImporter
 
               if conflicting_permission
                 conflicting_permission.update!(scope_name: permission_data[:scope_name])
+                @permissions_updated_count += 1
                 next
               end
 
@@ -161,14 +176,14 @@ class PermissionsImporter
 
         @import_status = if @invalid_rows.empty?
           :success
-        elsif @roles_created_count.positive? || @permissions_created_count.positive?
+        elsif [@roles_created_count, @permissions_created_count, @permissions_updated_count, @permissions_unchanged_count].any?(&:positive?)
           :partial_success
         else
           :failed
         end
 
       else
-        @import_status = :success
+        @import_status = @invalid_rows.empty? ? :success : :failed
       end
     rescue => e
       Sentry.capture_exception(e) if defined?(Sentry)
@@ -192,5 +207,23 @@ class PermissionsImporter
       failed_rows: @invalid_rows.size,
       status: import_status
     }
+  end
+
+  private
+
+  def permission_identifier(row_data)
+    "#{row_data["role_name"]} - #{row_data["ar_model_name"]}##{row_data["action_name"]}"
+  end
+
+  def permission_error(row_data)
+    model_name, action_name, scope_name = row_data.values_at("ar_model_name", "action_name", "scope_name").map(&:presence)
+    return if model_name.nil? || action_name.nil? || scope_name.nil? || scope_name == Catalyst::NO_ACCESS
+
+    permission = Catalyst::Permission.new(ar_model_name: model_name, action_name:, scope_name:)
+    model = Catalyst::Model.find_by(name: permission.ar_model_name)
+    return "#{model_name} is not a model with role permissions" if model.nil? || model.override_policy
+    return "#{action_name} is not an action of #{model_name}" if permission.declared_scopes.nil?
+
+    "#{scope_name} is not a scope of #{model_name}##{action_name}" unless permission.declared_scope?
   end
 end

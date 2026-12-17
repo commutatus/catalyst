@@ -40,14 +40,7 @@
                         span.action-name
                           = action.display_name || action.name.titleize
                     .ct-select-tag class="#{permission.present? ? '' : 'hidden'}"
-                      - if action.name == 'rich_text_templates'
-                        - scope_options = Constant.ct_prompt_category.map { |category| ["#{category.name} Only", "#{category.name.downcase}_only"] } + [['All', 'all']]
-                      - else
-                        - scope_options = model.policy_scopes.map{ |policy_hash| [policy_hash[:display_name], policy_hash[:scope_name]] }
-                        - if action.tab_action?
-                          - associated_model = Catalyst::Model.find_by(name: action.associated_model_name)
-                          - child_scopes = associated_model&.policy_scopes&.map{ |policy_hash| [policy_hash[:display_name], policy_hash[:scope_name]] }
-                          - scope_options = child_scopes.to_a.uniq
+                      - scope_options = model.permission_scope_options(action)
                       = render Catalyst::UI::Select::Component.new(name: "role_permission[#{model.name}][#{action.name}][scope_name]",
                         options: scope_options, value: permission&.scope_name.presence || scope_options.first&.last,
                         placeholder: "Select scope", id: "policy-scope-#{model.name}-#{action.name}",

@@ -1,12 +1,15 @@
 module Catalyst
   module Actions
     class ImportForm < Base
+      include Helpers::ImportAuthorization
+
       def call
+        record = authorize_import!(params[:associated_model_id])
         import_action = Catalyst::Models::Action.find_by(model, name: "import")
         model.current_action = import_action
         ar_object = ::Catalyst::FileImport.new
-        ar_object.associated_model_name = params[:associated_model_name] || model.name
-        ar_object.associated_model_id = params[:associated_model_id]
+        ar_object.associated_model_name = model.name
+        ar_object.associated_model_id = record&.id
         assign_instance_variable(:@current_action, import_action)
         assign_instance_variable(:@action, import_action)
         assign_instance_variable(:@importer, model.importer)

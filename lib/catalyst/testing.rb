@@ -1,4 +1,5 @@
 require "catalyst/testing/dsl_verifier"
+require "catalyst/testing/roles"
 
 module Catalyst
   module Testing
@@ -70,9 +71,7 @@ module Catalyst
           actions = ct_model.available_actions.map(&:name) - %w[create update]
           params[ct_model.name] = actions.index_with { {"is_checked" => "1", "scope_name" => "all"} }
         end
-        ct_role.update_permissions(permissions)
-        ct_role.ct_permissions.reset
-        ct_role
+        Roles.grant(ct_role, permissions)
       end
     end
   end

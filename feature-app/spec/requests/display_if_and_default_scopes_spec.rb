@@ -234,6 +234,13 @@ RSpec.describe "display_if and default_scopes", type: :request do
     end
   end
 
+  it "returns no records when the stored permission scope is not declared", catalyst_errors: :allow do
+    user.ct_role.ct_permissions.find_by!(ar_model_name: "DemoForm", action_name: "index").update_columns(scope_name: "delete_all")
+    Catalyst::Authorization.load_permissions(user.reload)
+
+    expect { expect(Catalyst::Authorization.records_for("DemoForm", :index)).to be_empty }.not_to change(DemoForm, :count)
+  end
+
   it "applies the index action's own scopes to the export and the MCP listing tools" do
     allow(action("index")).to receive(:scopes).and_return([:published])
 

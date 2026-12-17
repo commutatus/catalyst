@@ -36,5 +36,6 @@ class CreateCtEmailLogs < ActiveRecord::Migration[<%= Rails::VERSION::STRING.to_
     add_index :ct_email_logs, :module_name
     add_index :ct_email_logs, :message_id
     add_index :ct_email_logs, :email_purpose
+    add_index :ct_email_logs, :references
   end
 end
