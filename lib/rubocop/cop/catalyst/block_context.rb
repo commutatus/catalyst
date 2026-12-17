@@ -165,9 +165,9 @@ module RuboCop
           end
         end
 
-        # `custom_action`/`bulk_action` repoint `@current_action` only for
-        # their form display types — any other display type registers the
-        # action without touching the slot. `tab` only swaps when it registers
+        # `custom_action`/`bulk_action` restore the enclosing action after
+        # configuring their forms, so following fields keep their owner.
+        # `tab` only swaps when it registers
         # a named action — a blank `action_name` looks up "show", which is a
         # no-op inside `show` but a swap anywhere else. The remaining action
         # blocks always swap, except nested in themselves (`index` inside
@@ -175,7 +175,7 @@ module RuboCop
         def mutator_swaps_action?(method, send_node, parent_method)
           case method
           when :custom_action, :bulk_action
-            form_display_type?(send_node)
+            false
           when :tab
             action_name = send_node.arguments[1]
             return false unless action_name

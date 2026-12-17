@@ -81,6 +81,14 @@ module Catalyst
       Catalyst::Authorization.define_policies(@ar_model, @available_actions) unless @override_policy
     end
 
+    def custom_actions_for(placement)
+      available_actions.select { |action| action.shown_in?(placement) }
+    end
+
+    def routing_actions
+      available_actions.sort_by { |action| [action.path.to_s.start_with?(":") ? 1 : 0, action.name] }
+    end
+
     class << self
       def find_by(search_hash)
         Catalyst.config.catalyst_models.find { |x| x.name == search_hash[:name] }

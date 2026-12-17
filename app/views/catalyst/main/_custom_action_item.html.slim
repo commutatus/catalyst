@@ -15,7 +15,7 @@
       .menu-item data-controller="fetch-modal" data-action="click->fetch-modal#open" data-fetch-modal-model-name-value="#{ct_model.route_key}" data-fetch-modal-action-name-value="#{custom_action.name}" data-fetch-modal-record-id-value="#{ar_object.id}"
         i class="#{custom_action.icon_name} me-3" style="#{custom_action.icon_style};"
         = custom_action_title(custom_action)
-    - when :link
+    - when :link, :page, :form_page
       = link_to base_path, class: 'menu-item', data: { turbo_frame: "_top" } do
         i class="#{custom_action.icon_name} me-3" style="#{custom_action.icon_style};"
         = custom_action_title(custom_action)
@@ -33,7 +33,7 @@
         span
           i class="#{custom_action.icon_name}" style="#{custom_action.icon_style};"
         = custom_action_title(custom_action)
-  - when :link
+  - when :link, :page, :form_page
     = link_to base_path, data: { turbo_frame: "_top" } do
       .popup-option
         span

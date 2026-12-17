@@ -100,11 +100,10 @@ RSpec.describe RuboCop::Cop::Catalyst::BlockContext do
     RUBY
   end
 
-  it "flags a custom_action directly under catalyst do with no preceding action block" do
-    expect_offense(<<~RUBY)
+  it "accepts a scoped custom_action without a preceding page block" do
+    expect_no_offenses(<<~RUBY)
       catalyst do
-        custom_action name: "assign", display_type: :modal, verb: :post do
-        ^^^^^^^^^^^^^ Catalyst/BlockContext: `custom_action` reads the current action — no preceding action block leaves it nil, crashing at boot.
+        custom_action name: "assign", on: :member, display_type: :modal, verb: :post do
         end
       end
     RUBY
@@ -495,13 +494,12 @@ RSpec.describe "Catalyst::BlockContext nested form and warning contexts" do
     RUBY
   end
 
-  it "warns when a form-type custom_action with followers is nested inside dashboard" do
-    expect_offense(<<~RUBY)
+  it "accepts followers after a form-type custom action in a dashboard" do
+    expect_no_offenses(<<~RUBY)
       catalyst do
         actions only: []
         dashboard :stats do
           custom_action name: :x, display_type: :form_modal, verb: :post do
-          ^^^^^^^^^^^^^ Catalyst/BlockContext: `custom_action` leaves `@current_action` pointing at its own action — calls after it inside `dashboard` attach to `custom_action`, not `dashboard`.
             form do
             end
             on_submit do
@@ -525,14 +523,13 @@ RSpec.describe "Catalyst::BlockContext nested form and warning contexts" do
     RUBY
   end
 
-  it "warns on an if-wrapped form-type custom_action when the if has siblings" do
-    expect_offense(<<~RUBY)
+  it "accepts siblings after an if-wrapped form-type custom action" do
+    expect_no_offenses(<<~RUBY)
       catalyst do
         actions only: []
         index do
           if flag
             custom_action name: :x, display_type: :form_modal, verb: :post do
-            ^^^^^^^^^^^^^ Catalyst/BlockContext: `custom_action` leaves `@current_action` pointing at its own action — calls after it inside `index` attach to `custom_action`, not `index`.
               form do
               end
               on_submit do
@@ -635,7 +632,6 @@ RSpec.describe "Catalyst::BlockContext top-level registration and nested actions
     expect_offense(<<~RUBY)
       catalyst do
         bulk_action name: :approve, display_type: :form_modal, verb: :post do
-        ^^^^^^^^^^^ Catalyst/BlockContext: `bulk_action` leaves `@current_action` pointing at its own action — calls after it at the top level of `catalyst do` attach to `bulk_action`, not the enclosing action.
           form do
           end
           on_submit do
@@ -648,28 +644,23 @@ RSpec.describe "Catalyst::BlockContext top-level registration and nested actions
     RUBY
   end
 
-  it "warns when a bulk_action is nested inside action_group — the group is silently dropped" do
-    expect_offense(<<~RUBY)
+  it "accepts bulk actions inside top-level action groups" do
+    expect_no_offenses(<<~RUBY)
       catalyst do
-        actions only: []
-        index do
-          action_group "g" do
-            bulk_action name: :x, display_type: :modal do
-            ^^^^^^^^^^^ Catalyst/BlockContext: `bulk_action` inside `action_group` silently attaches to an unintended action or is ignored — declare it inside the action block it belongs to.
-              records
-            end
+        action_group "g" do
+          bulk_action name: :x, display_type: :modal do
+            records
           end
         end
       end
     RUBY
   end
 
-  it "errors on a custom_action inside a top-level action_group with no preceding action" do
-    expect_offense(<<~RUBY)
+  it "accepts scoped custom actions inside a top-level group without a preceding page" do
+    expect_no_offenses(<<~RUBY)
       catalyst do
         action_group "g" do
-          custom_action name: :x, display_type: :modal, verb: :post do
-          ^^^^^^^^^^^^^ Catalyst/BlockContext: `custom_action` reads the current action — no preceding action block leaves it nil, crashing at boot.
+          custom_action name: :x, on: :member, display_type: :modal, verb: :post do
             record
           end
         end

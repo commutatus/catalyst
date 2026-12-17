@@ -8,6 +8,23 @@ RSpec.describe "DemoForm Bulk Actions", type: :system do
 
   before { login_as(user) }
 
+  it "runs grouped bulk actions only on selected rows" do
+    unselected = FactoryBot.create(:demo_form, :draft, user:)
+    visit "/catalyst/demo_forms"
+
+    find("input[data-behaviour='bulk-action-checkbox'][data-ar-object-id='#{demo_form.id}']").check
+    find(".bulk-action-bar [data-bs-toggle='menu']").click
+    within(".bulk-action-bar") do
+      expect(page).to have_css(".menu-header", text: "Bulk workflow")
+      find(".bulk-action-item", text: "Approve", exact_text: true).click
+    end
+    wait_for_open_dialog
+    within("dialog[open]") { click_button "Approve" }
+
+    eventually { expect(demo_form.reload).to be_published }
+    expect(unselected.reload).to be_draft
+  end
+
   it "shows the error alert inside the bulk form modal when a record fails" do
     demo_form.update_column(:name, nil)
     visit "/catalyst/demo_forms"

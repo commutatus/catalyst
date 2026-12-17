@@ -90,7 +90,7 @@ Catalyst::Engine.routes.draw do
       send(:get, ":id/custom_action_modal/:action_name", to: "#{model.singular_route_key}#custom_action_modal",
         as: "ct_custom_action_modal_#{model.singular_route_key}")
 
-      model.available_actions.sort_by(&:name).each do |act|
+      model.routing_actions.each do |act|
         next if act.action_type.to_s == "tab_scoped"
 
         if act.name == "history"

@@ -5,6 +5,99 @@ RSpec.describe "DemoForm custom actions", type: :request do
   let(:turbo_stream) { {"Accept" => "text/vnd.turbo-stream.html"} }
   let!(:demo_form) { FactoryBot.create(:demo_form, :draft, name: "Draft Form", age: 25, user:) }
 
+  describe "top-level action declarations" do
+    let(:model) { Catalyst::Model.find_by(name: "DemoForm") }
+
+    it "renders custom groups on show pages and bulk groups in the selection toolbar" do
+      get "/catalyst/demo_forms/#{demo_form.id}"
+      expect(response).to have_http_status(:ok)
+      html = Nokogiri::HTML(response.body)
+      expect(html.css(".entity-header__actions .menu-header").map(&:text).join).to include("Workflow")
+      expect(html.css(".entity-header__actions").text).not_to include("Export All", "Bulk workflow")
+
+      get "/catalyst/demo_forms"
+      expect(response).to have_http_status(:ok)
+      html = Nokogiri::HTML(response.body)
+      expect(html.css(".entity-header__actions").text).to include("Export All")
+      expect(html.css(".bulk-action-bar .menu-header").map(&:text).join).to include("Bulk workflow")
+    end
+
+    it "omits group headings when none of their actions are permitted" do
+      catalyst_sign_in(role: catalyst_role(DemoForm => %i[index show]))
+      get "/catalyst/demo_forms"
+      expect(response).to have_http_status(:ok)
+      html = Nokogiri::HTML(response.body)
+      expect(html.css(".bulk-action-bar .menu-header").map(&:text).join).not_to include("Bulk workflow")
+
+      get "/catalyst/demo_forms/#{demo_form.id}"
+      expect(response).to have_http_status(:ok)
+      html = Nokogiri::HTML(response.body)
+      expect(html.css(".entity-header__actions .menu-header").map(&:text).join).not_to include("Workflow")
+    end
+
+    it "preserves collection groups in desktop and mobile index controls" do
+      export = Catalyst::Models::Action.find_by(model, name: "export_all")
+      allow(export).to receive(:group_name).and_return("Exports")
+      get "/catalyst/demo_forms"
+      expect(response).to have_http_status(:ok)
+      html = Nokogiri::HTML(response.body)
+      expect(html.css(".entity-header__actions .custom-action-list .menu-header").map(&:text).join).to include("Exports")
+      expect(html.css("ul[aria-labelledby='mobileActionsDropdown'] .menu-header").map(&:text).join).to include("Exports")
+    end
+
+    it "honors independent header and row placements" do
+      action = Catalyst::Models::Action.find_by(model, name: "approve")
+      allow(action).to receive(:show_in).and_return([:index_row])
+      get "/catalyst/demo_forms/#{demo_form.id}"
+      html = Nokogiri::HTML(response.body)
+      expect(html.css(".entity-header__actions [data-bs-target^='#ApproveModal']")).to be_empty
+      expect(html.at_css("dialog[id^='ApproveModal']")).to be_nil
+
+      get "/catalyst/demo_forms/#{demo_form.id}/row_actions", headers: turbo_stream
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('data-fetch-modal-action-name-value="approve"', "Workflow")
+
+      allow(action).to receive(:show_in).and_return([:show_header])
+      get "/catalyst/demo_forms/#{demo_form.id}/row_actions", headers: turbo_stream
+      expect(response.body).not_to include('data-fetch-modal-action-name-value="approve"')
+    end
+
+    it "passes the full filtered relation to collection endpoints without pagination" do
+      FactoryBot.create_list(:demo_form, 22, :draft, user:)
+      get "/catalyst/demo_forms/filtered_count", headers: {"Accept" => "application/json"}
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to eq("count" => DemoForm.count)
+
+      get "/catalyst/demo_forms/filtered_count", params: {filters: Catalyst::Utils.encode_filter_params(search: "Draft Form")}, headers: {"Accept" => "application/json"}
+      expect(response.parsed_body).to eq("count" => 1)
+    end
+
+    it "applies action permissions and policy scope to collection endpoints" do
+      FactoryBot.create(:demo_form, user:)
+      allow(Catalyst::Authorization).to receive(:policy_scope).with("DemoForm", "filtered_count").and_return(DemoForm.where(id: demo_form.id))
+      get "/catalyst/demo_forms/filtered_count", headers: {"Accept" => "application/json"}
+      expect(response.parsed_body).to eq("count" => 1)
+
+      catalyst_sign_in(role: catalyst_role(DemoForm => %i[index show]))
+      get "/catalyst/demo_forms/filtered_count", headers: {"Accept" => "application/json"}
+      expect(response).to redirect_to("/catalyst/access-denied")
+    end
+
+    it "exports the authorized relation rather than querying all records in the handler" do
+      other = FactoryBot.create(:demo_form, user:)
+      allow(Catalyst::Authorization).to receive(:policy_scope).with("DemoForm", "export_all").and_return(DemoForm.where(id: demo_form.id))
+      get "/catalyst/demo_forms/export_all", headers: {"Accept" => "application/json"}
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.pluck("id")).to include(demo_form.id)
+      expect(response.parsed_body.pluck("id")).not_to include(other.id)
+
+      get "/catalyst/demo_forms/export_all"
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq("application/json")
+      expect(response.parsed_body.pluck("id")).to eq([demo_form.id])
+    end
+  end
+
   def approve(headers = {})
     patch catalyst_path(DemoForm, :approve, demo_form), headers:
   end

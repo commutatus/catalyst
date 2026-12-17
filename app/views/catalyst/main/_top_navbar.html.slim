@@ -31,7 +31,7 @@
             i.fa-regular.fa-plus
             | #{I18n.t(new_action.display_name, default: new_action.display_name)}
 
-        - available_index_actions = @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection}
+        - available_index_actions = @model.custom_actions_for(:index_header)
         - non_group_index_actions = available_index_actions.select{ |act| act.group_name.blank? && !act.import? }
         - grouped_index_actions = available_index_actions.select{ |act| act.group_name.present? && Catalyst::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name)
 
@@ -72,19 +72,24 @@
               = link_to  ct_path(:new, @model), class: 'menu-item' do
                 i.fa-regular.fa-plus
                 | #{I18n.t(new_action.display_name, default: new_action.display_name)}
-          - mobile_index_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :collection && !act.import? }
-          - mobile_index_actions.each do |custom_action|
-            - action_item = custom_action_items(custom_action, 'index')
-            - if action_item.present?
-              li
-                = action_item
+          - mobile_index_actions = @model.custom_actions_for(:index_header).reject(&:import?).select{ |act| Catalyst::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name)
+          - mobile_index_actions.each do |group_name, actions|
+            - if group_name.present?
+              li.menu-header
+                i class="#{actions.first.group_icon_name} me-3" style="#{actions.first.group_icon_style};"
+                | #{group_name}
+            - actions.each do |custom_action|
+              - action_item = custom_action_items(custom_action, 'index')
+              - if action_item.present?
+                li
+                  = action_item
     
     - elsif @current_action.name == 'show'
       .custom-action-list
         - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :member}
         - if import_action && Catalyst::Authorization.allowed?(@model.name, @ar_object, 'import') && import_action.display_if.call(@ar_object)
           = link_to 'Import', ct_path(:import_form, @model, associated_model_id: @ar_object.id), class: 'btn-primary ms-3'
-        - available_member_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :member }
+        - available_member_actions = @model.custom_actions_for(:show_header)
         - non_group_member_actions = available_member_actions.select{ |act| act.group_name.blank? && !act.import? }
         - grouped_member_actions = available_member_actions.select{ |act| act.group_name.present? && Catalyst::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name)
         - non_group_member_actions.each do |action|
@@ -134,7 +139,7 @@
               = link_to '', data: { bs_toggle: 'dialog', bs_target: "##{@model.constant_name}DestroyModal-#{@ar_object.id.to_s}" }, class: 'menu-item fg-danger' do
                 i.fa-regular.fa-trash-can.me-3
                 | #{I18n.t(destroy_action&.formatted_name, default: destroy_action&.formatted_name)}
-          - available_member_actions = @model.available_actions.filter{ |act| act.route_type&.to_sym == :member && Catalyst::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name)
+          - available_member_actions = @model.custom_actions_for(:show_header).select{ |act| Catalyst::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name)
           - available_member_actions.each do |group_name, actions|
             - if group_name.present?
               li.menu-header 

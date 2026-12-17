@@ -469,9 +469,11 @@ module Catalyst
       #    end
       #  end
       def action_group(name, icon_name: "fa fa-list", icon_style: nil)
+        previous_group = @current_group
         @current_group = {name:, icon_name:, icon_style:}
         yield
-        @current_group = nil
+      ensure
+        @current_group = previous_group
       end
 
       # Create a new custom action for model
@@ -530,44 +532,56 @@ module Catalyst
         layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil,
         modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil,
         icon_name: "fa fa-th-large", icon_style: nil, group_name: nil, success_message: ->(_) {},
-        error_message: ->(_, _) {}, alert_type: :flash, show_on_index: true, &)
+        error_message: ->(_, _) {}, alert_type: :flash, show_on_index: true, on: nil,
+        show_in: Catalyst::Model::CONFIG_OPTION_NOT_SET, &)
+        previous_action = @current_action
+        name = name.to_s
+        unless on.nil? || DslConstants::ROUTE_TYPES.include?(on.to_s.to_sym)
+          raise ArgumentError, "on must be :member or :collection"
+        end
+        if on && route_type && on.to_s != route_type.to_s
+          raise ArgumentError, "on and route_type must describe the same scope"
+        end
+        route_type = (on || route_type)&.to_s
+        parent = on ? nil : @current_action&.name
+        raise ArgumentError, "custom_action requires on: :member or :collection" if parent.nil? && route_type.nil?
+
+        path ||= (route_type == "member") ? ":id/#{name}" : name if route_type
+        placements = if on || show_in != Catalyst::Model::CONFIG_OPTION_NOT_SET
+          custom_action_placements(route_type, display_type, show_in, show_on_index)
+        end
+        if on && path.to_s.split("/").include?(":id") != (route_type == "member")
+          raise ArgumentError, "path must match the action's member or collection scope"
+        end
         @action = Catalyst::Models::CustomAction.new(
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
           layout_type:, partial:, path:,
-          parent: @current_action.name, display_type:, display_if:,
+          parent:, display_type:, display_if:,
           redirect_to:, action_type: :custom, route_type:,
           icon_name:, icon_style:, modal_configuration:,
           model_name: self.name, url_params:, alert_type:,
-          show_on_index:,
+          show_on_index:, show_in: placements,
           success_message:, error_message:, &
         )
-
-        @action.group_name = group_name if group_name.present?
-
-        if @current_group
-          @action.group_name = @current_group[:name]
-          @action.group_icon_name = @current_group[:icon_name]
-          @action.group_icon_style = @current_group[:icon_style]
-        end
+        custom_action = @action
+        apply_action_group(custom_action, group_name)
+        register_custom_action(custom_action)
 
         if %i[form_page form_modal].include?(display_type)
-          @current_action = @action
-          @available_actions << @action
-
+          @current_action = custom_action
           define_singleton_method(:on_submit) do |&code_block|
             if display_type == :form_modal
-              @action.code_block = code_block
+              custom_action.code_block = code_block
             else
-              @action.verb = :get
+              custom_action.verb = :get
               generate_update_action(name, path, verb, redirect_to, route_type, success_message, error_message, &code_block)
             end
           end
-
           yield
-        else
-          @available_actions << @action
         end
+      ensure
+        @current_action = previous_action
       end
 
       # Create a new bulk action for model
@@ -604,25 +618,27 @@ module Catalyst
       #   end
       def bulk_action(name: nil, display_name: nil, display_if: ->(_) { true }, redirection_url: nil, icon_name: nil,
         verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil, icon_style: nil,
-        execution_mode: :individual, success_message: ->(_arg) {}, error_message: ->(_arg) {}, alert_type: :banner, &)
+        execution_mode: :individual, success_message: ->(_arg) {}, error_message: ->(_arg) {}, alert_type: :banner,
+        group_name: nil, &)
+        previous_action = @current_action
         bulk_action = Catalyst::Models::BulkAction.new(
-          name:, display_name:, display_if:, modal_configuration:,
+          name: name.to_s, display_name:, display_if:, modal_configuration:,
           redirection_url:, icon_name:, action_type: :bulk_action,
           execution_mode:, verb:, display_type:, route_type:, partial:,
-          icon_style:, success_message:, error_message:, alert_type:, &
+          model_name: self.name, icon_style:, success_message:, error_message:, alert_type:, &
         )
+        apply_action_group(bulk_action, group_name)
+        register_custom_action(bulk_action)
         if display_type == :form_modal
           @action = bulk_action
-          @current_action = @action
-          @current_action.verb = :post
-          @available_actions << @action
+          @current_action = bulk_action
           define_singleton_method(:on_submit) do |&code_block|
-            @action.code_block = code_block
+            bulk_action.code_block = code_block
           end
           yield
-        else
-          @available_actions << bulk_action
         end
+      ensure
+        @current_action = previous_action
       end
 
       # Create a new filter for model
@@ -760,6 +776,45 @@ module Catalyst
 
       private
 
+      def register_custom_action(action)
+        raise ArgumentError, "Action name cannot be blank" if action.name.blank?
+
+        if @available_actions.any? { |existing| existing.name.to_s == action.name.to_s }
+          raise ArgumentError, "Action #{action.name} is already defined for #{name}"
+        end
+        @available_actions << action
+      end
+
+      def apply_action_group(action, group_name)
+        action.group_name = group_name if group_name.present?
+        return unless @current_group
+
+        action.group_name = @current_group[:name]
+        action.group_icon_name = @current_group[:icon_name]
+        action.group_icon_style = @current_group[:icon_style]
+      end
+
+      def custom_action_placements(route_type, display_type, show_in, show_on_index)
+        allowed = case route_type
+        when "member" then %i[index_row show_header]
+        when "collection" then %i[index_header]
+        else raise ArgumentError, "on must be :member or :collection"
+        end
+        if show_in == Catalyst::Model::CONFIG_OPTION_NOT_SET
+          return [] if display_type.to_s == "route"
+
+          return show_on_index ? allowed : allowed - [:index_row]
+        end
+        if !show_in.is_a?(Array) || show_in.any? { |placement| !placement.is_a?(String) && !placement.is_a?(Symbol) }
+          raise ArgumentError, "show_in must be an array of action placements"
+        end
+        placements = show_in.map(&:to_sym).uniq
+        if (placements - allowed).any? || (display_type.to_s == "route" && placements.any?)
+          raise ArgumentError, "show_in does not match the action's scope or display type"
+        end
+        placements
+      end
+
       def valid_show_on_index(value)
         return value if [nil, true, false].include?(value)
 
@@ -780,10 +835,11 @@ module Catalyst
           action_type: :custom,
           parent: name,
           display_type: :route,
+          show_in: [], model_name: self.name,
           &
         )
 
-        @available_actions << @update_action
+        register_custom_action(@update_action)
       end
 
       def generate_filter_for_columns(field_name, add_to_filter: true)
@@ -818,10 +874,11 @@ module Catalyst
           raise "Form block can be used only with custom action or bulk action"
         end
 
-        @available_fields[@current_action.name.to_sym] ||= []
+        form_action = @current_action
+        @available_fields[form_action.name.to_sym] ||= []
         yield
-
-        @current_action = Catalyst::Models::Action.find_by(self, name: @current_action.parent)
+      ensure
+        @current_action = form_action if form_action
       end
 
       def default_filter_type(db_column_name, filter_type)
