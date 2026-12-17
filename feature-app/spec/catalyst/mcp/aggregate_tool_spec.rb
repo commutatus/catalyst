@@ -51,6 +51,15 @@ RSpec.describe Catalyst::Mcp::Tools::Models::AggregateTool do
     expect(aggregate(function: "count", filters: {status: ["published"]})["result"]).to eq(1)
   end
 
+  it "reports an aggregate that runs past the statement timeout" do
+    allow_any_instance_of(ActiveRecord::Relation).to receive(:count).and_raise(ActiveRecord::QueryCanceled)
+
+    result = aggregate(function: "count")
+
+    expect(result["error"]).to eq("ArgumentError")
+    expect(result["message"]).to include("took longer than", "narrow it")
+  end
+
   describe "invalid requests" do
     it "requires a column for sum" do
       expect(aggregate(function: "sum")["message"]).to eq("Column '' is required for sum function")

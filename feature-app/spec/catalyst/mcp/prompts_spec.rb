@@ -60,6 +60,10 @@ RSpec.describe "MCP prompts" do
       expect(prompt_names(tools_with_suffixes("list", "get"))).to eq(["form_summary", "always_on"])
     end
 
+    it "lists the default-gated prompt when the user can only search records" do
+      expect(prompt_names(tools_with_suffixes("search"))).to eq(["form_summary", "always_on"])
+    end
+
     it "hides gated prompts from users without the tools" do
       expect(prompt_names(tools_with_suffixes("get"))).to eq(["always_on"])
     end

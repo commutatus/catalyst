@@ -74,6 +74,7 @@ module Catalyst
             ::PaperTrail.request.whodunnit = ::Current.user&.id if defined?(::PaperTrail)
 
             data = perform(args.transform_keys(&:to_s), server_context)
+            data = data.merge(resource_schema:) if data.is_a?(Hash) && ct_model
             ::MCP::Tool::Response.new(
               [{type: "text", text: data.to_json}],
               structured_content: data
@@ -122,12 +123,34 @@ module Catalyst
           end
 
           def model_tools
-            [Models::ListTool, Models::GetTool, Models::AggregateTool, Models::CreateTool, Models::UpdateTool]
+            [Models::ListTool, Models::GetTool, Models::AggregateTool, Models::SearchTool, Models::CreateTool, Models::UpdateTool]
           end
 
           def error_response(error, message = error)
             payload = {error:, message:}
             ::MCP::Tool::Response.new([{type: "text", text: payload.to_json}], error: true)
+          end
+
+          # The same scopes the admin index applies, so MCP selections match what the UI lists.
+          def apply_index_scopes(relation)
+            scopes = Array(ct_model.default_scopes) + Array(ct_model.find_action(:index)&.scopes)
+            scopes.compact.uniq.reduce(relation) { |records, scope| records.send(scope) }
+          end
+
+          # Attached to every model result so the assistant works from the real schema instead of guessing.
+          # Memoized per tool class: columns, scopes and constraints only change with a deploy.
+          def resource_schema
+            @resource_schema ||= begin
+              filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+              columns = ct_model.ar_model.columns.select { |column| filter.filter(column.name => column.name)[column.name] == column.name }
+              {
+                columns: columns.to_h { |column| [column.name, column.type] },
+                scopes: Array(ct_model.policy_scopes).map { |scope| scope[:scope_name].to_s },
+                required_for_create: columns.filter_map do |column|
+                  column.name unless column.null || column.default || column.default_function || column.name.in?(%w[id created_at updated_at])
+                end
+              }
+            end
           end
         end
       end

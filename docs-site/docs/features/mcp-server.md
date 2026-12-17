@@ -269,6 +269,7 @@ Policy, allow the client's callback (e.g. `https://claude.ai`), or the redirect 
 | `current_user`      | Returns `Current.user` (the PAT's owner) serialized with the user model's `show` fields.                         |
 | `<model>_list`      | Paginated, sortable, filterable list of `<model>` records. Honors `Catalyst::<Model>PolicyIndexScope`.           |
 | `<model>_get`       | Full record by ID or friendly ID, including nested-field associations. Honors `Catalyst::<Model>Policy#show?`.   |
+| `<model>_search`    | Free-text search with the model's own admin search fields. Built only when the index declares a `:search` filter. |
 | `<model>_aggregate` | `count`, `sum`, `avg`, `min`, `max`, optionally grouped by a column. Honors `Catalyst::<Model>PolicyIndexScope`. |
 | `<model>_create`    | Opt-in. Creates a `<model>` from its Catalyst form fields. Honors `Catalyst::<Model>Policy#create?`.             |
 | `<model>_update`    | Opt-in. Updates a `<model>` from its Catalyst edit form fields. Honors `Catalyst::<Model>Policy#update?`.        |
@@ -276,6 +277,34 @@ Policy, allow the client's callback (e.g. `https://claude.ai`), or the redirect 
 Tool names are derived from `Model.name.underscore` (e.g. `User` → `user_list`,
 `ApiToken` → `api_token_get`). Names longer than 64 characters are truncated
 while preserving the action suffix.
+
+### Results carry the model's schema
+
+Every successful result from a model tool includes a `resource_schema` — the
+model's real columns and their types, its permission scopes, and the attributes a
+create cannot omit — so the assistant works from the actual schema instead of
+guessing. Columns matched by `filter_parameters` are left out. Error responses
+carry only the `error` and `message`.
+
+### The search tool on upgrade
+
+`search` is one of the default MCP actions, so a model that calls `mcp_actions`
+without `only:` gains `<model>_search` on upgrade when its index declares a
+`:search` filter. To leave it out, list the actions with `mcp_actions only: [...]`
+and omit `search`.
+
+### Configuration
+
+```ruby
+Catalyst.configure do |config|
+  config.mcp_max_bulk_records = 50                 # cap bulk-action selections
+  config.mcp_query_timeout = 10                    # stop aggregates that run longer than this (seconds)
+end
+```
+
+Bulk action tools refuse selections larger than `mcp_max_bulk_records`
+(default 50), and aggregate queries that run past `mcp_query_timeout` seconds
+(default 10) are stopped and reported so the assistant can narrow them.
 
 ## Prompts (skills)
 

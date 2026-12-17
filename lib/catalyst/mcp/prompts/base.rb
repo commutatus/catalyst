@@ -10,7 +10,7 @@ module Catalyst
         class << self
           # Whether a user who can see +tools+ can complete this prompt. Hidden otherwise.
           def visible_for?(tools)
-            tools.any? { |tool| tool.try(:action_suffix).to_s.in?(%w[list aggregate]) }
+            tools.any? { |tool| tool.try(:action_suffix).to_s.in?(%w[list search aggregate]) }
           end
 
           def template(args, server_context: nil)

@@ -24,9 +24,10 @@ module Catalyst
             def bulk_mode? = exec_action.execution_mode.to_s == "bulk"
 
             def resolve_ids(args)
-              record_ids = Array(args["record_ids"]).map { |id| id.to_s.strip }.compact_blank
+              record_ids = Array(args["record_ids"]).map { |id| id.to_s.strip }.compact_blank.uniq
               filters = args["filters"].presence
               raise ArgumentError, "Provide record_ids or filters to select records" if record_ids.empty? && filters.nil?
+              enforce_record_cap!(record_ids.size)
 
               scope = selection_scope
               failures = []
@@ -40,15 +41,20 @@ module Catalyst
 
               scope = scope.where(id: ids) if record_ids.any?
               filtered = Filters.apply(scope, ct_model, filters, strict: true).pluck(:id).uniq
+              enforce_record_cap!(filtered.size)
               failures += (ids - filtered).map { |id| failure_entry(id, nil, "Record does not match the given filters") }
               [filtered, failures]
             end
 
-            def selection_scope
-              index_action = ::Catalyst::Models::Action.find_by(ct_model, name: "index")
-              scopes = (Array(ct_model.default_scopes) + Array(index_action&.scopes)).compact.uniq
-              scopes.reduce(action_scope) { |records, scope| records.send(scope) }
+            def enforce_record_cap!(count)
+              max = Catalyst.config.mcp_max_bulk_records.to_i
+              return if max <= 0 || count <= max
+
+              raise ArgumentError, "Select at most #{max} #{"record".pluralize(max)} at once " \
+                "(the selection has #{count}); narrow it with filters"
             end
+
+            def selection_scope = apply_index_scopes(action_scope)
 
             def run_processor(ids, args)
               ct_model.current_action = ct_action

@@ -204,6 +204,29 @@ RSpec.describe "MCP custom and bulk action tools" do
       expect(data["error"]).to eq("ArgumentError")
     end
 
+    it "refuses more records than config.mcp_max_bulk_records" do
+      Catalyst.config.mcp_max_bulk_records = 1
+
+      response, data = call_tool("demo_form_bulk_approve", "record_ids" => ids)
+
+      expect(response.error?).to be(true)
+      expect(data["error"]).to eq("ArgumentError")
+      expect(data["message"]).to include("Select at most 1 record at once", "the selection has 2", "narrow it")
+      expect(records.map { |r| r.reload.status }).to all(eq("draft"))
+    ensure
+      Catalyst.config.mcp_max_bulk_records = 50
+    end
+
+    it "applies no cap when config.mcp_max_bulk_records is nil" do
+      Catalyst.config.mcp_max_bulk_records = nil
+
+      _, data = call_tool("demo_form_bulk_approve", "record_ids" => ids)
+
+      expect(data["error"]).to be_nil
+    ensure
+      Catalyst.config.mcp_max_bulk_records = 50
+    end
+
     it "passes form fields to the bulk action code block" do
       _, data = call_tool("demo_form_bulk_status_update", "record_ids" => ids, "status" => "archived")
 
