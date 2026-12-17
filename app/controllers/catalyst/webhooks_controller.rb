@@ -1,5 +1,7 @@
 module Catalyst
   class WebhooksController < ActionController::Base
+    include WebhookAuthentication
+
     skip_forgery_protection
 
     rate_limit to: 1_000, within: 1.minute
@@ -7,8 +9,10 @@ module Catalyst
     before_action :authenticate_webhook
 
     def receive
-      log_webhook if Catalyst.config.enable_webhook_processing
-      process_webhook
+      with_replay_protection do
+        log_webhook if Catalyst.config.enable_webhook_processing
+        process_webhook
+      end
       webhook_success_response
     rescue => e
       Rails.logger.error("Webhook processing failed: #{e.class} #{e.message}")
@@ -18,14 +22,14 @@ module Catalyst
 
     private
 
-    # Override in subclass to authenticate the incoming webhook
-    # (e.g. HTTP Basic credentials, HMAC signature verification).
+    # Override in subclass to authenticate the incoming webhook, e.g. with
+    # verify_basic_auth! or verify_hmac_signature!. Every request is rejected
+    # until it is overridden, so don't call super.
     # Runs before the webhook is logged or processed, so
     # unauthenticated requests never create Catalyst::WebhookEvent records.
     # Render a response to reject the request.
     def authenticate_webhook
-      Rails.logger.warn("Webhook rejected: #{self.class.name} must override #authenticate_webhook")
-      head :unauthorized
+      reject_webhook("override #authenticate_webhook to authenticate and accept requests")
     end
 
     def log_webhook

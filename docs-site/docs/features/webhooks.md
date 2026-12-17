@@ -74,7 +74,7 @@ The gem defines `ct_service` for gem-managed services (e.g. `postmark`). Host ap
 # config/initializers/catalyst.rb
 Rails.application.reloader.to_prepare do
   Catalyst::WebhookEvent.class_eval do
-    enum :host_service, { chatgpt: 0, gemini: 1, gemini_batch: 2 }
+    enum :host_service, { chatgpt: 0, gemini: 1, gemini_batch: 2, stripe: 3, bright_data: 4 }
   end
 end
 ```
@@ -89,7 +89,7 @@ Integer values are scoped per-column — `ct_service` and `host_service` are ind
 
 **When `enable_webhook_processing` is enabled (default flow):**
 
-1. **Authenticates** the request via the `authenticate_webhook` before_action (override in subclass — unauthenticated requests never create `Catalyst::WebhookEvent` records)
+1. **Authenticates** the request via the `authenticate_webhook` before_action (override in subclass — until you do, every request gets `401 Unauthorized`; unauthenticated requests never create `Catalyst::WebhookEvent` records)
 2. **Finds** the existing webhook event via `find_existing_webhook_event` (override in subclass)
 3. **Creates** one via `create_webhook_event` when no pre-created event exists (override in subclass — e.g. Postmark)
 4. **Attaches** the incoming payload via `attach_webhook_payload` (skipped when `raw_payload` is already attached)
@@ -114,33 +114,122 @@ The job calls `event.process!` which:
 
 #### Methods to Override
 
-| Method                        | Required              | Description                                                                                                                                                                                                                                           |
-| ----------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `authenticate_webhook`        | Yes                   | Verifies the request before anything is logged or processed. Registered as a `before_action` on the base controller — override with your auth logic (HTTP Basic, HMAC signature, etc.) and render/abort to reject. Until you override it, every request gets a `401`.                 |
-| `find_existing_webhook_event` | Yes                   | Returns the pre-created `Catalyst::WebhookEvent` or `nil`. Defaults to `nil`.                                                                                                                                                                                 |
-| `create_webhook_event`        | When not pre-created  | Creates a `Catalyst::WebhookEvent` when `find_existing_webhook_event` returns `nil`. Used by gem-managed services that cannot pre-create (e.g. Postmark). Defaults to `nil`.                                                                                  |
-| `attach_webhook_payload`      | Recommended           | Attaches the incoming webhook payload to `raw_payload`. Called after the event is found or created. Default implementation attaches `webhook_payload.to_json` unless `raw_payload` is already attached. Override if you need custom attachment logic. |
-| `process_webhook`             | When logging disabled | Processes the webhook synchronously when `enable_webhook_processing` is `false`. The default implementation enqueues `ProcessWebhookEventJob` for logged events — call `super` to keep async processing.                                              |
-| `webhook_event_type`          | Yes                   | Returns the event type string. Defaults to `params[:event_type]`.                                                                                                                                                                                     |
-| `webhook_payload`             | Yes                   | Returns the webhook payload as a hash. Must be implemented by every subclass to explicitly permit safe fields. Stored as a JSON attachment via `raw_payload`.                                                                                         |
-| `webhook_event_id`            | Optional              | Returns the external ID for deduplication. Defaults to `nil`.                                                                                                                                                                                         |
-| `webhook_eventable`           | Optional              | Returns the associated record (polymorphic). Defaults to `nil`.                                                                                                                                                                                       |
+| Method                        | Required              | Description                                                                                                                                                                                                                                                                         |
+| ----------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `authenticate_webhook`        | Yes                   | Verifies the request before anything is logged or processed. Call `verify_basic_auth!` or `verify_hmac_signature!`, or render a response to reject. Defaults to rejecting every request with `401`, so don't call `super`. See [Authenticating requests](#authenticating-requests). |
+| `find_existing_webhook_event` | Yes                   | Returns the pre-created `Catalyst::WebhookEvent` or `nil`. Defaults to `nil`.                                                                                                                                                                                                       |
+| `create_webhook_event`        | When not pre-created  | Creates a `Catalyst::WebhookEvent` when `find_existing_webhook_event` returns `nil`. Used by gem-managed services that cannot pre-create (e.g. Postmark). Defaults to `nil`.                                                                                                        |
+| `attach_webhook_payload`      | Recommended           | Attaches the incoming webhook payload to `raw_payload`. Called after the event is found or created. Default implementation attaches `webhook_payload.to_json` unless `raw_payload` is already attached. Override if you need custom attachment logic.                               |
+| `process_webhook`             | When logging disabled | Processes the webhook synchronously when `enable_webhook_processing` is `false`. The default implementation enqueues `ProcessWebhookEventJob` for logged events — call `super` to keep async processing.                                                                            |
+| `webhook_event_type`          | Yes                   | Returns the event type string. Defaults to `params[:event_type]`.                                                                                                                                                                                                                   |
+| `webhook_payload`             | Yes                   | Returns the webhook payload as a hash. Must be implemented by every subclass to explicitly permit safe fields. Stored as a JSON attachment via `raw_payload`.                                                                                                                       |
+| `webhook_event_id`            | Optional              | Returns the external ID for deduplication. Defaults to `nil`.                                                                                                                                                                                                                       |
+| `webhook_replay_key`          | Optional              | Identifies a delivery so that a repeat is skipped. Defaults to the signature checked by `verify_hmac_signature!`. See [Replay protection](#replay-protection).                                                                                                                      |
+| `webhook_replay_window`       | Optional              | How long a delivery is remembered. Defaults to 10 minutes, or twice the `tolerance` when a timestamp is checked.                                                                                                                                                                    |
+| `webhook_eventable`           | Optional              | Returns the associated record (polymorphic). Defaults to `nil`.                                                                                                                                                                                                                     |
+
+### Authenticating requests
+
+Every `Catalyst::*WebhooksController` is reachable without signing in, so each one must check that requests come from the provider. A controller that doesn't override `authenticate_webhook` responds with `401 Unauthorized` and logs its name.
+
+Two helpers reject the request with `401` when the check fails. They also reject everything when the configured secret or credentials are blank.
+
+**HMAC signature.** The provider signs each request with a shared secret:
+
+```ruby
+def authenticate_webhook
+  verify_hmac_signature!(
+    secret: Rails.application.credentials.dig(:acme, :webhook_secret),
+    signature: request.headers["X-Acme-Signature"],
+    timestamp: request.headers["X-Acme-Timestamp"]
+  )
+end
+```
+
+| Option      | Default                                                | Description                                                                                                         |
+| ----------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `secret`    | Required                                               | The signing secret shared with the provider.                                                                        |
+| `signature` | Required                                               | The signature sent with the request. A leading `sha256=` (the algorithm name) is ignored.                           |
+| `timestamp` | Not checked                                            | When the request was signed, in Unix seconds. Pass it whenever the provider signs one; a missing value is rejected. |
+| `payload`   | Raw body, or `<timestamp>.<raw body>` with a timestamp | The exact string the provider signs. If you pass your own along with `timestamp`, it must include the timestamp.    |
+| `tolerance` | `5.minutes`                                            | How far the timestamp may be from the current time.                                                                 |
+| `algorithm` | `"sha256"`                                             | Any digest OpenSSL supports.                                                                                        |
+| `encoding`  | `:hex`                                                 | `:hex` or `:base64`.                                                                                                |
+
+**HTTP Basic Auth.** The provider sends a username and password:
+
+```ruby
+def authenticate_webhook
+  verify_basic_auth!(
+    username: Rails.application.credentials.dig(:acme, :webhook_username),
+    password: Rails.application.credentials.dig(:acme, :webhook_password)
+  )
+end
+```
+
+For any other scheme, render a response to reject the request. Returning `false` does not reject it:
+
+```ruby
+def authenticate_webhook
+  head :unauthorized unless valid_request?
+end
+```
+
+If an endpoint really must accept requests from anyone, override `authenticate_webhook` with an empty method.
+
+### Replay protection
+
+A valid request that is captured can be sent again. Two checks stop it from being processed twice:
+
+- **Timestamp:** `verify_hmac_signature!` rejects requests outside `tolerance` when you pass `timestamp`.
+- **Duplicates:** deliveries with the same `webhook_replay_key` get a `200 OK` but are not logged or processed again. Catalyst doesn't return an error, because the provider would keep retrying. If processing raises an error, the delivery is forgotten so the provider's retry works.
+
+The key defaults to the verified signature, so controllers that use `verify_hmac_signature!` are covered. If the provider sends a unique event ID in the signed body, use that instead, so that two different events with the same content are both processed:
+
+```ruby
+def webhook_replay_key
+  webhook_event_id
+end
+```
+
+Return `nil` to turn the duplicate check off. If the provider doesn't sign a timestamp, a request can be replayed once `webhook_replay_window` has passed. Use a longer window, or turn on webhook logging and return the logged event from `find_existing_webhook_event`.
+
+:::note
+
+Deliveries are remembered in `Rails.cache`. In production, use a cache store shared by all processes, such as Redis or Solid Cache. With a memory store each process has its own list, and with a null store duplicates are not detected.
+
+:::
 
 ### Example: Custom Webhook Controller
+
+Stripe signs requests in its own header format, so this example verifies them with the `stripe` gem. Add `stripe` to your [`host_service` enum](#host-app-services) first.
 
 ```ruby
 module Catalyst
   class StripeWebhooksController < WebhooksController
     private
 
-    # authenticate_webhook is already wired as a before_action by the base
-    # controller — just override the method with your auth logic.
     def authenticate_webhook
-      # Your authentication logic here
+      ::Stripe::Webhook.construct_event(
+        request.raw_post,
+        request.headers["Stripe-Signature"].to_s,
+        Rails.application.credentials.dig(:stripe, :webhook_secret)
+      )
+    rescue ::Stripe::SignatureVerificationError
+      head :unauthorized
     end
 
     def find_existing_webhook_event
       ::Catalyst::WebhookEvent.find_by(host_service: :stripe, event_id: webhook_event_id)
+    end
+
+    def create_webhook_event
+      ::Catalyst::WebhookEvent.create!(
+        host_service: :stripe,
+        event_type: webhook_event_type,
+        event_id: webhook_event_id,
+        status: :created
+      )
     end
 
     def webhook_event_type
@@ -148,7 +237,15 @@ module Catalyst
     end
 
     def webhook_event_id
-      request.headers['Stripe-Idempotency-Key']
+      params[:id]
+    end
+
+    def webhook_replay_key
+      webhook_event_id
+    end
+
+    def webhook_payload
+      params.permit(:id, :type, data: {object: %i[id status]}).to_h
     end
   end
 end
@@ -156,37 +253,61 @@ end
 
 ### Pre-create Pattern (Host App)
 
-Host apps pre-create webhook events before calling external services, embedding the event ID in the callback URL. When the webhook arrives, the controller finds the existing event and processes it:
+Host apps pre-create webhook events before calling external services, embedding the event ID in the callback URL. When the webhook arrives, the controller finds the existing event and processes it.
+
+Use a random `event_id`, so that nobody can guess the URL of a pending event. It is not a replacement for authentication, because URLs end up in logs:
 
 ```ruby
 # Before calling the external service:
 event = Catalyst::WebhookEvent.create!(
-  host_service: :chatgpt,
-  event_type: 'BrightData',
-  event_id: 'evt_123',
+  host_service: :bright_data,
+  event_type: "BrightData",
+  event_id: SecureRandom.urlsafe_base64(32),
   status: :created
 )
-event.raw_payload.attach(
-  io: StringIO.new('{}'),
-  filename: 'payload.json',
-  content_type: 'application/json'
-)
+# Send this as the callback URL: https://<host>/catalyst/webhooks/bright_data/<event.event_id>
 
 # In the webhook controller:
 module Catalyst
   class BrightDataWebhooksController < WebhooksController
     private
 
+    def authenticate_webhook
+      verify_basic_auth!(
+        username: Rails.application.credentials.dig(:bright_data, :webhook_username),
+        password: Rails.application.credentials.dig(:bright_data, :webhook_password)
+      )
+    end
+
     def find_existing_webhook_event
-      ::Catalyst::WebhookEvent.find_by(event_id: params[:event_id])
+      ::Catalyst::WebhookEvent.find_by(host_service: :bright_data, event_id: params[:event_id])
     end
 
     def webhook_event_type
-      'BrightData'
+      "BrightData"
+    end
+
+    def webhook_payload
+      params.permit(:snapshot_id, :status).to_h
     end
   end
 end
 ```
+
+Don't attach a placeholder to `raw_payload` when you create the event: the incoming payload is only stored when nothing is attached yet.
+
+### Upgrading existing controllers
+
+Before this default was added, a controller without `authenticate_webhook` accepted every request. Such controllers now respond with `401`. Search your app for `WebhooksController` and check each subclass:
+
+| The controller                                           | What to do                                                                                    |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Doesn't authenticate requests                            | Override `authenticate_webhook`, usually with one of the [helpers](#authenticating-requests). |
+| Authenticates in its own `before_action`                 | Move the check into `authenticate_webhook`.                                                   |
+| Calls `super` in `authenticate_webhook`                  | Remove the `super` call.                                                                      |
+| Overrides `authenticate_webhook` without calling `super` | Nothing.                                                                                      |
+
+The built-in Postmark webhook needs no change.
 
 ### Routing
 
@@ -240,7 +361,7 @@ The `Catalyst::WebhookEvent` model stores the following fields:
 | `uuid`          | string                   | Stable identifier assigned on creation (`SecureRandom`, backed by a unique index)                                                                         |
 | `error_message` | text                     | Error message if processing failed                                                                                                                        |
 | `processed_at`  | datetime                 | When the webhook was processed                                                                                                                            |
-| `eventable`     | polymorphic              | Optional associated record (e.g. the `Catalyst::EmailLog` the webhook arrived for)                                                                                |
+| `eventable`     | polymorphic              | Optional associated record (e.g. the `Catalyst::EmailLog` the webhook arrived for)                                                                        |
 | `recipient`     | polymorphic              | Optional recipient the event belongs to (e.g. `EmailRecipient`) — populated at receipt by matching the payload's recipient email against the log's record |
 | `original_link` | string                   | For Click events, the clicked URL (`OriginalLink`), denormalized at receipt so clicks can be grouped and counted in SQL                                   |
 
@@ -250,7 +371,7 @@ The `payload` method reads and parses the attachment on demand (cached per insta
 event.payload # => { "MessageID" => "...", "RecordType" => "Delivery", ... }
 ```
 
-There are no unique constraints on incoming webhook events (the only unique index is on `uuid`) — each incoming webhook is logged as a separate record. Processing idempotency (e.g. updating the same `Catalyst::EmailLog` recipient status for duplicate Postmark webhooks) must be handled by the service-specific processing logic (`PostmarkWebhookService` → `update_recipient_delivery_status`).
+Apart from the [duplicate check](#replay-protection), there are no unique constraints on incoming webhook events (the only unique index is on `uuid`) — each incoming webhook is logged as a separate record. Processing idempotency (e.g. updating the same `Catalyst::EmailLog` recipient status for duplicate Postmark webhooks) must be handled by the service-specific processing logic (`PostmarkWebhookService` → `update_recipient_delivery_status`).
 
 ### Processing Dispatch
 

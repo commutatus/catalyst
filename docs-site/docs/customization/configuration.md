@@ -272,7 +272,7 @@ Both keys can be overridden on individual `Catalyst.send_email` calls via the `e
 
 ### `enable_webhook_processing`
 
-When `true`, every webhook received by a `Catalyst::WebhooksController` subclass is logged to the `ct_webhook_events` table and processed asynchronously. When `false` (default), requests are authenticated and processed but no event record is created.
+When `true`, every webhook received by a `Catalyst::WebhooksController` subclass is logged to the `ct_webhook_events` table and processed asynchronously. When `false` (default), requests are authenticated and processed but no event record is created. In both cases, subclasses must override `authenticate_webhook`; until they do, every request is rejected with `401`.
 
 ```ruby
 config.enable_webhook_processing = true
