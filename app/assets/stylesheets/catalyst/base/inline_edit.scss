@@ -1,77 +1,323 @@
-.inline-edit {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
+@keyframes inline-edit-saved {
+  0%,
+  35% {
+    background-color: $green-lightest-clr;
+    border-color: $green-light-clr;
+  }
+}
 
-  &__display {
+.cell-content-wrapper:has(.inline-edit),
+.text-ellipsis:has(.inline-edit) {
+  overflow: visible;
+}
+
+tr:has(.inline-edit) > td {
+  vertical-align: middle;
+}
+
+.inline-edit {
+  --inline-edit-height: calc(1.5em + 0.375rem);
+  --inline-edit-padding-x: var(--btn-input-sm-padding-x);
+  --inline-edit-offset-y: calc((1.5em - var(--inline-edit-height)) / 2);
+  --inline-edit-offset-x: calc(-1 * (var(--inline-edit-padding-x) + 1px));
+  --inline-edit-offset-start: var(--inline-edit-offset-x);
+
+  td & {
+    --inline-edit-height: var(--btn-input-sm-min-height);
+    --inline-edit-offset-start: calc(-1 * var(--table-cell-padding-x, 0px));
+  }
+
+  & .form-control {
+    --control-min-height: var(--inline-edit-height);
+    --control-padding-y: 0;
+    --control-padding-x: var(--inline-edit-padding-x);
+    --control-font-size: inherit;
+    --control-line-height: 1.5;
+    --control-border-radius: var(--btn-input-sm-border-radius);
+  }
+
+  & .btn-icon {
+    --btn-min-height: var(--inline-edit-height);
+    --btn-font-size: var(--btn-input-sm-font-size);
+    --btn-border-radius: var(--btn-input-sm-border-radius);
+  }
+
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 100%;
+  vertical-align: top;
+
+  &__trigger {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    max-width: calc(
+      100% - var(--inline-edit-offset-start) - var(--inline-edit-offset-x)
+    );
+    min-height: var(--inline-edit-height);
+    padding: 0 var(--inline-edit-padding-x);
+    margin: var(--inline-edit-offset-y) var(--inline-edit-offset-x);
+    margin-inline-start: var(--inline-edit-offset-start);
+    font: inherit;
+    line-height: 1.5;
+    color: inherit;
+    text-align: left;
     cursor: pointer;
-    border-radius: 4px;
-    padding: 1px 4px;
-    margin-left: -4px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--btn-input-sm-border-radius);
+    transition:
+      background-color 0.12s,
+      border-color 0.12s;
 
-    &:hover {
-      background-color: $grey-lighter-clr;
+    &:hover,
+    &[aria-expanded="true"] {
+      background-color: $white;
+      border-color: $grey-regular-clr;
+    }
 
-      .inline-edit__icon {
-        visibility: visible;
-      }
+    &:focus-visible {
+      outline: none;
+      border-color: $informative-clr;
+      box-shadow: 0 0 0 0.2rem $blue-light-clr;
     }
   }
 
+  &__value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__status {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    font-size: 12px;
+    color: $ink-secondary-clr;
+  }
+
   &__icon {
-    visibility: hidden;
-    font-size: 11px;
-    color: $ink-lighter-clr;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+
+  &__trigger:hover &__icon,
+  &__trigger:focus-visible &__icon,
+  &__trigger[aria-expanded="true"] &__icon {
+    opacity: 1;
+  }
+
+  &__saved {
+    color: $positive-clr;
+  }
+
+  &__failed {
+    color: $error-clr;
   }
 
   &__empty {
     color: $ink-lightest-clr;
   }
 
-  &__input,
-  &__select {
-    width: auto;
-    min-width: 120px;
-    padding: 2px 6px;
-    font-size: inherit;
-    line-height: inherit;
-    border: 1px solid $brand-color;
-    border-radius: 4px;
-    color: $primary-text-clr;
+  &__add {
+    display: none;
+    color: $informative-clr;
+  }
+
+  &__trigger:hover &__empty,
+  &__trigger:focus-visible &__empty {
+    display: none;
+  }
+
+  &__trigger:hover &__add,
+  &__trigger:focus-visible &__add {
+    display: inline;
+  }
+
+  &.is-editing {
+    z-index: 5;
+  }
+
+  &.is-saving &__value {
+    opacity: 0.55;
+  }
+
+  &.is-saved &__trigger {
+    animation: inline-edit-saved 1.8s ease-out;
+  }
+
+  &.has-error &__trigger {
+    background-color: $red-lightest-clr;
+    border-color: $error-clr;
+  }
+
+  &__editor {
+    position: relative;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    min-width: 240px;
+    margin: var(--inline-edit-offset-y) var(--inline-edit-offset-x);
+    margin-inline-start: var(--inline-edit-offset-start);
     background-color: $white;
 
-    &:focus {
-      outline: none;
-      box-shadow: 0 0 0 2px $brand-hover-color;
+    &[hidden] {
+      display: none;
+    }
+
+    .form-control {
+      flex: 1;
+      min-width: 0;
+      height: var(--inline-edit-height);
+    }
+
+    .btn-icon {
+      flex: none;
+      width: var(--inline-edit-height);
+      height: var(--inline-edit-height);
     }
   }
 
-  &__select {
-    cursor: pointer;
+  &__hint {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    display: flex;
+    gap: 10px;
+    padding: 5px 8px;
+    font-size: 12px;
+    color: $ink-secondary-clr;
+    white-space: nowrap;
+    background-color: $white;
+    border: 1px solid $btn-group-border-clr;
+    border-radius: var(--radius-5);
+    box-shadow: 0 6px 16px rgba($black, 0.08);
+
+    &[hidden] {
+      display: none;
+    }
+
+    kbd {
+      padding: 0 4px;
+      font: inherit;
+      font-size: 11px;
+      color: $ink-light-clr;
+      background-color: $grey-lightest-clr;
+      border: 1px solid $btn-group-border-clr;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+    }
+
+    &--error {
+      color: $error-clr;
+      border-color: $red-light-clr;
+    }
   }
 
-  &__switch input {
+  &__menu {
+    --menu-min-width: 180px;
+    --menu-item-gap: 12px;
+    --menu-item-padding-x: 8px;
+    --menu-item-padding-y: 7px;
+  }
+
+  &--toggle &__menu {
+    --menu-min-width: 200px;
+  }
+
+  &__switch-item {
     cursor: pointer;
+
+    .switch {
+      margin: 0;
+    }
+  }
+
+  &__switch-state {
+    font-size: 13px;
+    color: $ink-secondary-clr;
   }
 
   &__error {
-    display: block;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 6px;
     font-size: 12px;
-    line-height: 1.3;
     color: $error-clr;
-    max-width: 220px;
-    white-space: normal;
+    white-space: nowrap;
+
+    &[hidden] {
+      display: none;
+    }
   }
 
-  &__confirm-modal {
-    white-space: normal;
+  &__retry,
+  &__undo {
+    min-height: auto;
+    padding: 0;
+    font-size: inherit;
+    border: 0;
   }
 
-  &__confirm-body {
-    overflow-wrap: break-word;
+  &__retry {
+    vertical-align: baseline;
+  }
+
+  &__toast {
+    color: $white;
+    background-color: $ink-regular-clr;
+    border: 0;
+  }
+
+  &__toast-body {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 10px 12px 10px 16px;
+  }
+
+  &__toast-icon {
+    flex: none;
+    color: $positive-clr;
+  }
+
+  &__toast-message {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__undo {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    font-weight: 600;
+    color: $blue-light-clr;
+    text-decoration: none;
+
+    &:hover {
+      color: $white;
+    }
+  }
+
+  &__toast-close {
+    display: inline-flex;
+    padding: 2px;
+    color: $ink-lightest-clr;
+    cursor: pointer;
+    background: none;
+    border: 0;
+
+    &:hover {
+      color: $white;
+    }
   }
 }

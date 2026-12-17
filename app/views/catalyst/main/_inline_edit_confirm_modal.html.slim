@@ -1,8 +1,0 @@
-= render Catalyst::UI::Modal::Component.new(id: "inline-edit-confirm-modal", title: "Confirm change", class: "inline-edit__confirm-modal") do |modal|
-  - modal.with_body do
-    div data-section="ct-inline-edit"
-      = render Catalyst::UI::Alert::Component.new(type: :info) do
-        p.inline-edit__confirm-body.mb-0
-  - modal.with_footer do
-    = render Catalyst::UI::Button::Component.new(label: "Cancel", variant: :secondary, data: { bs_dismiss: "dialog" })
-    = render Catalyst::UI::Button::Component.new(label: "Save changes", variant: :cta, data: { inline_edit_confirm: "" })

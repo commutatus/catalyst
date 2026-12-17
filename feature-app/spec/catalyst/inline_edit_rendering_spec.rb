@@ -34,8 +34,16 @@ RSpec.describe Catalyst::JobController, type: :controller do
       expect(response.body).not_to include('data-inline-edit-field-value="questions_count"')
     end
 
-    it "renders the shared confirmation modal once per page" do
-      expect(response.body.scan("inline-edit__confirm-modal").size).to eq(1)
+    it "lists the status options as badges with the current one selected" do
+      menu = Nokogiri::HTML5(response.body).at_css("tr#row-#{job.id} [data-inline-edit-field-value='status'] .menu")
+
+      expect(menu.css("[role='option']").map { |option| option.text.squish }).to eq(%w[DRAFT OPEN CLOSED])
+      expect(menu.at_css("[role='option'].selected")["data-inline-edit-value-param"]).to eq(job.status)
+      expect(menu.at_css("[role='option'] .badge, [role='option'] [class*='ct-badge']")).to be_present
+    end
+
+    it "does not render a confirmation dialog" do
+      expect(response.body).not_to include("inline-edit__confirm-modal")
     end
   end
 

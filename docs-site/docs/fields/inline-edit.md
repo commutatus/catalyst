@@ -16,7 +16,7 @@ column :title, inline_edit: true                      # index table
 field :status, field_type: :badge, inline_edit: true  # show page
 ```
 
-Editable values show a pencil icon (or a switch for `:toggle`). Every change is confirmed in a modal, then saved through the record's regular update endpoint (`PATCH :id`) as JSON — the same action, authorization, validations, and callbacks as the edit form, with the submitted params sliced down to just the edited field.
+Hovering an editable value outlines it and shows a pencil (or a chevron for dropdowns and toggles). Changes save straight away through the record's regular update endpoint (`PATCH :id`) as JSON — the same action, authorization, validations, and callbacks as the edit form, with the submitted params sliced down to just the edited field.
 
 ## Configuration
 
@@ -50,10 +50,12 @@ An invalid `type` or an unsupported `field_type` fails fast at boot. A read-only
 
 ## Interactions
 
-- **Input** — click the value, edit, then press `Enter` or click away to save; `Esc` cancels.
-- **Dropdown** — click the value and pick an option; the change submits immediately. `Esc` or clicking away cancels.
-- **Toggle** — flip the switch; the change submits immediately and reverts on error.
-- Every save shows a confirmation modal before the request is sent. Validation failures are shown next to the field.
+- **Input** — click the value to edit it in place. `Enter`, the ✓ button or clicking away saves; `Esc` or ✕ cancels. A validation error keeps the editor open with the message underneath.
+- **Dropdown** — click the value and pick an option; it saves immediately. Badge fields list their options as badges.
+- **Toggle** — the value shows as Yes / No; click it to open a menu with a switch. Flipping the switch saves immediately.
+- Dropdown and toggle saves show a toast with **Undo**.
+- While saving, a spinner shows in the value; a saved value flashes green with a ✓. A failed save reverts the value, outlines it in red and offers **Retry**.
+- Empty values show `—`, and `+ Add <field>` on hover.
 - On associated tables, the flag is read from the model that declared the column (the parent's tab action), while the edit-form and permission checks run against the row's own model — so a parent can make a child's field editable without the child flagging it on its own views.
 
 ## Example

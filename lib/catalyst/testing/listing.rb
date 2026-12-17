@@ -8,8 +8,8 @@ module Catalyst
     # the catalyst model of the rows.
     module Listing
       ROW_SELECTOR = "[data-ct-record-id]".freeze
-      # Inline-edit cells carry a hidden editor (a select's options, say) next to the value they show.
-      NOT_SHOWN_SELECTOR = "[hidden], select, textarea, template".freeze
+      # Inline-edit cells carry hidden editors and closed menus next to the value they show.
+      NOT_SHOWN_SELECTOR = "[hidden], select, textarea, template, .menu, .inline-edit__add".freeze
 
       def document = @document ||= Nokogiri::HTML5(response.body)
 

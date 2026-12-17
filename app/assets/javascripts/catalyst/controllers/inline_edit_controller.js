@@ -1,13 +1,25 @@
 import { Controller } from "@hotwired/stimulus";
 import * as bootstrap from "bootstrap";
 
-// Drives inline editing for index table cells and show page fields.
-// - input: click to edit, Enter/blur saves, Esc cancels
-// - dropdown: click to edit, change submits, Esc/blur cancels
-// - toggle: change submits, errors revert the switch
-// Every save is gated behind a confirmation modal to prevent accidental edits.
+const SAVED_FLASH_MS = 1800;
+const TOAST_DELAY_MS = 6000;
+const TOGGLE_MENU_CLOSE_MS = 350;
+
 export default class extends Controller {
-  static targets = ["display", "value", "editor", "error"];
+  static targets = [
+    "trigger",
+    "value",
+    "status",
+    "editor",
+    "input",
+    "hint",
+    "invalid",
+    "switch",
+    "switchState",
+    "error",
+    "errorMessage",
+  ];
+
   static values = {
     url: String,
     field: String,
@@ -18,86 +30,101 @@ export default class extends Controller {
   };
 
   connect() {
-    this.submitting = false;
-    this.cancelled = false;
+    this.idleIcon = this.statusTarget.firstElementChild?.cloneNode(true);
     this.savedValue = this.currentValue();
   }
 
   disconnect() {
-    bootstrap.Dialog.getInstance(this.confirmModalEl)?.dispose();
+    clearTimeout(this.savedTimer);
   }
 
-  edit(event) {
+  open(event) {
     event.preventDefault();
-    event.stopPropagation();
-    if (this.typeValue === "toggle" || this.submitting) return;
+    if (this.saving) return;
 
-    this.hideError();
-    this.displayTarget.hidden = true;
+    this.clearError();
+    this.inputTarget.value = this.savedValue ?? "";
+    this.showInvalid(null);
+    this.triggerTarget.hidden = true;
     this.editorTarget.hidden = false;
-    this.editorTarget.focus();
-    if (this.editorTarget.select) this.editorTarget.select();
+    this.element.classList.add("is-editing");
+    this.inputTarget.focus();
+    this.inputTarget.select();
   }
 
   keydown(event) {
-    if (event.key === "Escape") {
+    if (event.key === "Enter") {
       event.preventDefault();
-      this.cancelled = true;
-      this.cancel();
-    } else if (event.key === "Enter" && this.typeValue === "input") {
+      this.commit();
+      this.triggerTarget.focus();
+    } else if (event.key === "Escape") {
       event.preventDefault();
-      this.submit();
+      this.closeEditor();
+      this.triggerTarget.focus();
     }
   }
 
-  blur() {
-    if (this.cancelled) {
-      this.cancelled = false;
-      return;
-    }
-    if (this.submitting || this.typeValue === "toggle") return;
-
-    if (
-      this.typeValue === "input" &&
-      this.editorTarget.value !== this.savedValue
-    ) {
-      this.submit();
-    } else {
-      this.cancel();
-    }
+  save(event) {
+    event.preventDefault();
+    this.commit();
   }
 
-  cancel() {
-    if (this.typeValue === "toggle") {
-      this.editorTarget.checked = this.savedValue;
-      return;
-    }
-    this.editorTarget.value = this.savedValue;
+  cancel(event) {
+    event.preventDefault();
     this.closeEditor();
-    this.hideError();
+    this.triggerTarget.focus();
   }
 
-  async submit() {
-    if (this.submitting || !this.hasUrlValue || !this.hasFieldValue) return;
+  commit() {
+    if (this.editorTarget.hidden) return;
 
-    const value =
-      this.typeValue === "toggle"
-        ? this.editorTarget.checked
-        : this.editorTarget.value;
-    if (value === this.savedValue) {
-      this.cancel();
+    const draft = this.inputTarget.value;
+    if (draft === (this.savedValue ?? "")) {
+      this.closeEditor();
       return;
     }
 
-    this.submitting = true;
-    this.hideError();
+    this.closeEditor();
+    this.persist(draft, { optimistic: () => this.showText(draft) });
+  }
+
+  pick({ params }) {
+    const value = String(params.value);
+    if (value === this.savedValue) return;
+
+    const option = this.optionFor(value);
+    this.persist(value, {
+      optimistic: () => this.showOption(option),
+      toast: `${this.labelValue} changed to ${option?.textContent.trim() || value}`,
+    });
+  }
+
+  toggle() {
+    const checked = this.switchTarget.checked;
+    this.persist(checked, {
+      optimistic: () => this.showBoolean(checked),
+      toast: `${this.labelValue} set to ${checked ? "Yes" : "No"}`,
+    });
+    setTimeout(
+      () => bootstrap.Menu.getInstance(this.triggerTarget)?.hide(),
+      TOGGLE_MENU_CLOSE_MS,
+    );
+  }
+
+  retry() {
+    if (this.lastAttempt) this.persist(...this.lastAttempt);
+  }
+
+  async persist(value, options = {}) {
+    const previous = this.savedValue;
+    const previousDisplay = this.valueTarget.cloneNode(true).childNodes;
+    this.lastAttempt = [value, options];
+
+    this.clearError();
+    options.optimistic?.();
+    this.setState("saving");
 
     try {
-      if (!(await this.confirmChange())) {
-        this.cancel();
-        return;
-      }
-
       const response = await fetch(this.urlValue, {
         method: "PATCH",
         headers: {
@@ -113,141 +140,247 @@ export default class extends Controller {
       });
       const data = await response.json().catch(() => ({}));
 
-      if (response.ok && !response.redirected) {
-        this.savedValue = value;
-        this.applySuccess(data);
-      } else {
-        this.applyError(data.message || data.error || "Update failed");
+      if (!response.ok || response.redirected) {
+        this.restore(previous, previousDisplay);
+        this.fail(response.status, data.message, value);
+        return;
       }
-    } catch (_error) {
-      this.applyError("Update failed");
-    } finally {
-      this.submitting = false;
+
+      this.savedValue = this.normalize(value);
+      this.renderDisplay(data.display);
+      this.syncEditors();
+      this.setState("saved");
+      if (options.toast && !options.quiet) {
+        this.showUndoToast(options.toast, previous);
+      }
+    } catch {
+      this.restore(previous, previousDisplay);
+      this.fail(0, null, value);
     }
   }
 
-  applySuccess(data) {
-    if (this.hasValueTarget && data.display != null) {
-      // eslint-disable-next-line no-unsanitized/property -- display is rendered and HTML-escaped by the server's update action
-      this.valueTarget.innerHTML = data.display;
+  fail(status, message, attempted) {
+    if (status === 422 && this.typeValue === "input" && message) {
+      this.setState(null);
+      this.reopenWithError(String(attempted), message);
+      return;
     }
-    if (this.typeValue !== "toggle") {
-      this.editorTarget.value = this.savedValue;
-      this.closeEditor();
-    }
-    this.toast(data.message || "Saved");
+
+    this.setState("error");
+    this.errorMessageTarget.textContent =
+      status === 422 && message
+        ? `${message}. Change reverted.`
+        : "Couldn't save — change reverted.";
+    this.errorTarget.hidden = false;
   }
 
-  applyError(message) {
-    if (this.typeValue === "toggle")
-      this.editorTarget.checked = this.savedValue;
+  reopenWithError(draft, message) {
+    this.triggerTarget.hidden = true;
+    this.editorTarget.hidden = false;
+    this.element.classList.add("is-editing");
+    this.inputTarget.value = draft;
+    this.showInvalid(message);
+    this.inputTarget.focus();
+  }
 
-    if (this.hasErrorTarget) {
-      this.errorTarget.textContent = message;
-      this.errorTarget.hidden = false;
-    } else {
-      this.toast(message, "alert");
-    }
+  showInvalid(message) {
+    const invalid = Boolean(message);
+    this.invalidTarget.textContent = message || "";
+    this.invalidTarget.hidden = !invalid;
+    this.hintTarget.hidden = invalid;
+    this.inputTarget.classList.toggle("is-invalid", invalid);
+    this.inputTarget.setAttribute("aria-invalid", String(invalid));
   }
 
   closeEditor() {
-    if (this.hasEditorTarget) this.editorTarget.hidden = true;
-    if (this.hasDisplayTarget) this.displayTarget.hidden = false;
+    if (!this.hasEditorTarget) return;
+
+    this.editorTarget.hidden = true;
+    this.triggerTarget.hidden = false;
+    this.element.classList.remove("is-editing");
   }
 
-  hideError() {
-    if (this.hasErrorTarget) {
-      this.errorTarget.textContent = "";
-      this.errorTarget.hidden = true;
+  setState(state) {
+    clearTimeout(this.savedTimer);
+    this.saving = state === "saving";
+    this.element.classList.toggle("is-saving", state === "saving");
+    this.element.classList.toggle("is-saved", state === "saved");
+    this.element.classList.toggle("has-error", state === "error");
+    this.triggerTarget.setAttribute("aria-busy", String(this.saving));
+    this.statusTarget.replaceChildren(this.statusIcon(state));
+
+    if (state === "saved") {
+      this.savedTimer = setTimeout(() => this.setState(null), SAVED_FLASH_MS);
     }
   }
 
-  confirmChange() {
-    return new Promise((resolve) => {
-      const modal = this.confirmModal();
-      modal
-        .querySelector(".inline-edit__confirm-body")
-        .replaceChildren(...this.confirmMessage());
-
-      // The modal is shared, so drop this save's listeners once it settles.
-      const listeners = new AbortController();
-      const finish = (confirmed) => {
-        listeners.abort();
-        resolve(confirmed);
-      };
-
-      modal.querySelector("[data-inline-edit-confirm]").addEventListener(
-        "click",
-        () => {
-          finish(true);
-          bootstrap.Dialog.getInstance(modal)?.hide();
-        },
-        { signal: listeners.signal },
-      );
-      modal.addEventListener("hidden.bs.dialog", () => finish(false), {
-        signal: listeners.signal,
-      });
-      bootstrap.Dialog.getOrCreateInstance(modal).show();
-    });
-  }
-
-  // The modal is rendered once per page by the layout and shared
-  // across all editable values — only the body text is swapped per save.
-  confirmModal() {
-    if (!this.confirmModalEl) {
-      this.confirmModalEl = document.querySelector(
-        ".inline-edit__confirm-modal",
-      );
+  statusIcon(state) {
+    if (state === "saving") {
+      const spinner = document.createElement("span");
+      spinner.className = "spinner-border spinner-sm";
+      spinner.setAttribute("role", "status");
+      spinner.setAttribute("aria-label", "Saving");
+      return spinner;
     }
-    return this.confirmModalEl;
+    if (state === "saved" || state === "error") {
+      const icon = document.createElement("i");
+      icon.className =
+        state === "saved"
+          ? "fa-solid fa-check inline-edit__saved"
+          : "fa-solid fa-circle-exclamation inline-edit__failed";
+      icon.setAttribute("aria-hidden", "true");
+      return icon;
+    }
+    return this.idleIcon?.cloneNode(true) ?? "";
   }
 
-  confirmMessage() {
-    const strong = (text) => {
-      const element = document.createElement("strong");
-      element.textContent = text;
-      return element;
-    };
-    return [
-      "You're about to change ",
-      strong(this.labelValue || this.fieldValue),
-      " to ",
-      strong(this.pendingDisplayValue()),
-      ". Continue?",
-    ];
+  clearError() {
+    this.errorTarget.hidden = true;
+    this.element.classList.remove("has-error");
   }
 
-  pendingDisplayValue() {
+  restore(previous, previousDisplay) {
+    this.savedValue = previous;
+    this.valueTarget.replaceChildren(...previousDisplay);
+    this.syncEditors();
+  }
+
+  renderDisplay(display) {
+    if (display == null) return;
+
+    const template = document.createElement("template");
+    // eslint-disable-next-line no-unsanitized/property -- display is rendered and HTML-escaped by the server's update action
+    template.innerHTML = display;
+    this.valueTarget.replaceChildren(template.content);
+  }
+
+  syncEditors() {
     if (this.typeValue === "toggle") {
-      return this.editorTarget.checked ? "Yes" : "No";
+      const on = this.savedValue === true;
+      this.switchTarget.checked = on;
+      this.switchStateTarget.textContent = on ? "Yes" : "No";
+    } else if (this.typeValue === "dropdown") {
+      this.element.querySelectorAll('[role="option"]').forEach((option) => {
+        const selected =
+          option.dataset.inlineEditValueParam === this.savedValue;
+        option.classList.toggle("selected", selected);
+        option.setAttribute("aria-selected", String(selected));
+      });
     }
-    if (this.typeValue === "dropdown") {
-      return (
-        this.editorTarget.options[this.editorTarget.selectedIndex]?.text ||
-        this.editorTarget.value
-      );
+  }
+
+  showText(text) {
+    this.valueTarget.textContent = text;
+  }
+
+  showOption(option) {
+    const content = option?.querySelector(".menu-item-content");
+    if (content) {
+      this.valueTarget.replaceChildren(...content.cloneNode(true).childNodes);
     }
-    return this.editorTarget.value.trim() === ""
-      ? "(blank)"
-      : this.editorTarget.value;
+  }
+
+  showBoolean(checked) {
+    this.valueTarget.textContent = checked ? "Yes" : "No";
+    this.switchStateTarget.textContent = checked ? "Yes" : "No";
+  }
+
+  optionFor(value) {
+    return [...this.element.querySelectorAll('[role="option"]')].find(
+      (option) => option.dataset.inlineEditValueParam === value,
+    );
   }
 
   currentValue() {
-    if (!this.hasEditorTarget) return null;
-    return this.typeValue === "toggle"
-      ? this.editorTarget.checked
-      : this.editorTarget.value;
+    if (this.typeValue === "toggle") return this.switchTarget.checked;
+    if (this.typeValue === "dropdown") {
+      return (
+        this.element.querySelector('[role="option"].selected')?.dataset
+          .inlineEditValueParam ?? null
+      );
+    }
+    return this.inputTarget.value;
+  }
+
+  normalize(value) {
+    return typeof value === "boolean" ? value : String(value);
+  }
+
+  showUndoToast(message, previous) {
+    const container = document.querySelector(
+      '[data-behaviour="flash-container"]',
+    );
+    if (!container) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "ct-toast-container";
+    const toast = document.createElement("div");
+    toast.className = "toast inline-edit__toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+
+    const body = document.createElement("div");
+    body.className = "toast-body inline-edit__toast-body";
+    const icon = document.createElement("i");
+    icon.className = "fa-solid fa-circle-check inline-edit__toast-icon";
+    icon.setAttribute("aria-hidden", "true");
+    const text = document.createElement("span");
+    text.className = "inline-edit__toast-message";
+    text.textContent = message;
+    const undo = document.createElement("button");
+    undo.type = "button";
+    undo.className = "btn btn-link inline-edit__undo";
+    const undoIcon = document.createElement("i");
+    undoIcon.className = "fa-solid fa-rotate-left";
+    undoIcon.setAttribute("aria-hidden", "true");
+    undo.append(undoIcon, "Undo");
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "inline-edit__toast-close";
+    close.dataset.bsDismiss = "toast";
+    close.setAttribute("aria-label", "Dismiss");
+    const closeIcon = document.createElement("i");
+    closeIcon.className = "fa-solid fa-xmark";
+    closeIcon.setAttribute("aria-hidden", "true");
+    close.append(closeIcon);
+    body.append(icon, text, undo, close);
+    toast.append(body);
+    wrapper.append(toast);
+    container.replaceChildren(wrapper);
+
+    const instance = bootstrap.Toast.getOrCreateInstance(toast, {
+      autohide: true,
+      delay: TOAST_DELAY_MS,
+    });
+    undo.addEventListener(
+      "click",
+      () => {
+        instance.hide();
+        this.undo(previous);
+      },
+      { once: true },
+    );
+    instance.show();
+  }
+
+  undo(previous) {
+    if (this.typeValue === "toggle") {
+      this.switchTarget.checked = previous;
+      this.persist(previous, {
+        optimistic: () => this.showBoolean(previous),
+        quiet: true,
+      });
+    } else {
+      this.persist(previous, {
+        optimistic: () => this.showOption(this.optionFor(previous)),
+        quiet: true,
+      });
+    }
   }
 
   csrfToken() {
     return document
       .querySelector('meta[name="csrf-token"]')
       ?.getAttribute("content");
-  }
-
-  toast(message, type = "success") {
-    if (typeof window.toastMessage === "function") {
-      window.toastMessage(message, type);
-    }
   }
 }

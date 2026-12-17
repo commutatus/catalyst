@@ -173,12 +173,24 @@ module Catalyst
         config = field.inline_edit
         content_tag(:span, class: "inline-edit inline-edit--#{config[:type]}",
           data: inline_edit_data_attributes(ar_object, field, config)) do
-          concat(inline_edit_display_value(ar_object, field, clickable: config[:type] != :toggle, for_show_page:))
+          concat(inline_edit_trigger(ar_object, field, config, for_show_page:))
           concat(inline_edit_editor(ar_object, field, config))
-          concat(tag.span(class: "inline-edit__error", data: {inline_edit_target: "error"}, hidden: true))
+          concat(inline_edit_error_line)
         end
       rescue => e
         capture_field_error(e, ar_object, field.field_name)
+      end
+
+      def inline_edit_value(ar_object, field, for_show_page: false)
+        value = ERB::Util.html_escape(show_field_value(ar_object, field, for_show_page:))
+        value.presence || inline_edit_placeholder(field)
+      end
+
+      def inline_edit_placeholder(field)
+        tag.span(class: "inline-edit__placeholder") do
+          concat(tag.span("—", class: "inline-edit__empty"))
+          concat(tag.span("+ Add #{inline_edit_label(field).downcase}", class: "inline-edit__add"))
+        end
       end
 
       private
@@ -247,46 +259,100 @@ module Catalyst
           inline_edit_model_value: declaring_model&.name,
           inline_edit_param_value: record_model&.name&.underscore || ar_object.class.name.underscore,
           inline_edit_type_value: config[:type],
-          inline_edit_label_value: field.try(:label).presence || field.try(:header).presence || field.field_name.to_s.titleize
+          inline_edit_label_value: inline_edit_label(field)
         }
       end
 
-      def inline_edit_display_value(ar_object, field, clickable: true, for_show_page: false)
-        data = {inline_edit_target: "display"}
-        if clickable
-          data[:action] = "click->inline-edit#edit"
-          data.merge!(bs_toggle: "tooltip", bs_title: "Click to edit", bs_trigger: "hover")
-        end
-        content_tag(:span, class: "inline-edit__display", data:) do
-          concat(tag.span(class: "inline-edit__value", data: {inline_edit_target: "value"}) do
-            # Escapes plain Strings and stringifies other values (a Float
-            # would otherwise be dropped by the tag's block capture).
-            value = ERB::Util.html_escape(show_field_value(ar_object, field, for_show_page:))
-            value.presence || tag.span("—", class: "inline-edit__empty")
+      def inline_edit_label(field)
+        field.try(:label).presence || field.try(:header).presence || field.field_name.to_s.titleize
+      end
+
+      def inline_edit_trigger(ar_object, field, config, for_show_page:)
+        menu = config[:type] != :input
+        data = {inline_edit_target: "trigger"}
+        data.merge!(menu ? {bs_toggle: "menu", bs_strategy: "fixed", bs_placement: "bottom-start"} : {action: "inline-edit#open"})
+        data[:bs_auto_close] = "outside" if config[:type] == :toggle
+        aria = {label: "Edit #{inline_edit_label(field).downcase}"}
+        aria = aria.merge(haspopup: "menu", expanded: "false") if menu
+        content_tag(:button, type: "button", class: "inline-edit__trigger", data:, aria:) do
+          concat(tag.span(inline_edit_value(ar_object, field, for_show_page:), class: "inline-edit__value",
+            data: {inline_edit_target: "value"}))
+          concat(tag.span(class: "inline-edit__status", data: {inline_edit_target: "status"}) do
+            tag.i(class: "#{menu ? "fa-solid fa-chevron-down" : "fa-regular fa-pen"} inline-edit__icon", aria: {hidden: "true"})
           end)
-          concat(tag.i(class: "fa-regular fa-pen-to-square inline-edit__icon", aria: {hidden: "true"})) if clickable
         end
       end
 
       def inline_edit_editor(ar_object, field, config)
         case config[:type]
-        when :toggle
-          content_tag(:div, class: "switch inline-edit__switch") do
-            tag.input(type: "checkbox", role: "switch", switch: true,
-              checked: ar_object.send(field.field_name).present?,
-              aria: {label: field.try(:label).presence || field.try(:header).presence || field.field_name.to_s.titleize},
-              data: {inline_edit_target: "editor", action: "change->inline-edit#submit"})
+        when :toggle then inline_edit_toggle_menu(ar_object, field)
+        when :dropdown then inline_edit_dropdown_menu(ar_object, field, config)
+        else inline_edit_input(ar_object, field)
+        end
+      end
+
+      def inline_edit_input(ar_object, field)
+        content_tag(:span, class: "inline-edit__editor", hidden: true, data: {inline_edit_target: "editor"}) do
+          concat(tag.input(type: "text", value: ar_object.send(field.field_name).to_s, class: "form-control",
+            autocomplete: "off", aria: {label: inline_edit_label(field)},
+            data: {inline_edit_target: "input", action: "keydown->inline-edit#keydown blur->inline-edit#commit"}))
+          concat(inline_edit_icon_button("fa-solid fa-check", "Save", "btn-solid theme-primary", "mousedown->inline-edit#save"))
+          concat(inline_edit_icon_button("fa-solid fa-xmark", "Cancel", "btn-outline theme-secondary", "mousedown->inline-edit#cancel"))
+          concat(tag.span(class: "inline-edit__hint", data: {inline_edit_target: "hint"}) do
+            concat(tag.span { safe_join([tag.kbd("Enter"), " save"]) })
+            concat(tag.span { safe_join([tag.kbd("Esc"), " cancel"]) })
+          end)
+          concat(tag.span(class: "inline-edit__hint inline-edit__hint--error", role: "alert", hidden: true,
+            data: {inline_edit_target: "invalid"}))
+        end
+      end
+
+      def inline_edit_icon_button(icon, label, variant, action)
+        content_tag(:button, type: "button", class: "btn btn-icon #{variant}", aria: {label:}, data: {action:}) do
+          tag.i(class: icon, aria: {hidden: "true"})
+        end
+      end
+
+      def inline_edit_dropdown_menu(ar_object, field, config)
+        current = ar_object.send(field.field_name).to_s
+        content_tag(:div, class: "menu inline-edit__menu", role: "listbox", aria: {label: inline_edit_label(field)}) do
+          safe_join(inline_edit_collection(ar_object, field, config).map do |label, value|
+            value = value.to_s
+            content_tag(:button, type: "button", role: "option", class: ["menu-item", ("selected" if value == current)],
+              aria: {selected: value == current}, data: {action: "inline-edit#pick", inline_edit_value_param: value}) do
+              concat(tag.span(inline_edit_option_display(ar_object, field, label, value), class: "menu-item-content"))
+              concat(tag.i(class: "fa-solid fa-check menu-item-check", aria: {hidden: "true"}))
+            end
+          end)
+        end
+      end
+
+      def inline_edit_option_display(ar_object, field, label, value)
+        return label unless field.field_type.to_s == "badge"
+
+        preview = ar_object.dup
+        preview.send(:"#{field.field_name}=", value)
+        ERB::Util.html_escape(show_field_value(preview, field)).presence || label
+      end
+
+      def inline_edit_toggle_menu(ar_object, field)
+        checked = ar_object.send(field.field_name).present?
+        content_tag(:div, class: "menu inline-edit__menu") do
+          content_tag(:label, class: "menu-item inline-edit__switch-item") do
+            concat(tag.span(inline_edit_label(field), class: "menu-item-content"))
+            concat(tag.span(format_boolean_value(checked), class: "inline-edit__switch-state", data: {inline_edit_target: "switchState"}))
+            concat(content_tag(:span, class: "switch") do
+              tag.input(type: "checkbox", role: "switch", switch: true, checked:,
+                data: {inline_edit_target: "switch", action: "change->inline-edit#toggle"})
+            end)
           end
-        when :dropdown
-          content_tag(:select,
-            options_for_select(inline_edit_collection(ar_object, field, config), ar_object.send(field.field_name).to_s),
-            class: "form-select inline-edit__select", hidden: true,
-            data: {inline_edit_target: "editor",
-                   action: "change->inline-edit#submit keydown->inline-edit#keydown blur->inline-edit#blur"})
-        else
-          tag.input(type: "text", value: ar_object.send(field.field_name).to_s,
-            class: "inline-edit__input", hidden: true, autocomplete: "off",
-            data: {inline_edit_target: "editor", action: "keydown->inline-edit#keydown blur->inline-edit#blur"})
+        end
+      end
+
+      def inline_edit_error_line
+        content_tag(:span, class: "inline-edit__error", role: "alert", hidden: true, data: {inline_edit_target: "error"}) do
+          concat(tag.span(data: {inline_edit_target: "errorMessage"}))
+          concat(content_tag(:button, "Retry", type: "button", class: "btn btn-link inline-edit__retry", data: {action: "inline-edit#retry"}))
         end
       end
 

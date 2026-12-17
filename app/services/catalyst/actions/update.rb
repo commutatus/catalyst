@@ -64,9 +64,7 @@ module Catalyst
       end
 
       def inline_edit_display(field)
-        helpers = controller.helpers
-        value = ERB::Util.html_escape(helpers.show_field_value(ar_object, field))
-        value.presence || helpers.tag.span("—", class: "inline-edit__empty")
+        controller.helpers.inline_edit_value(ar_object, field)
       end
     end
   end
