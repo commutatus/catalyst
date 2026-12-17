@@ -101,20 +101,8 @@ module Exportable
 
   private
 
-  def find_table_widget(available_columns, table_source_method)
-    available_columns.flat_map do |col|
-      next unless col.is_a?(Catalyst::Models::Row)
-
-      col.sections.flat_map do |section|
-        section.widgets.select do |widget|
-          widget.is_a?(Catalyst::Models::Table) && widget.source_method.to_s == table_source_method.to_s
-        end
-      end
-    end.first
-  end
-
   def available_columns_for_table(available_columns, table_source_method)
-    target_table = find_table_widget(available_columns, table_source_method)
+    target_table = Catalyst::ExportRequest.find_table(available_columns, table_source_method)
     return [] unless target_table
 
     target_table.columns

@@ -42,6 +42,25 @@ module Catalyst
       url.start_with?("/") && !url.start_with?("//") && !url.match?(/[\x00-\x1f\\]/)
     end
 
+    # Shared with Exportable, which reads the export's columns from the same table, so a table that passes this check
+    # is also the one whose columns are exported.
+    def self.find_table(fields, source_method)
+      Array(fields).flat_map { |field| widgets_in(field) }.grep(Catalyst::Models::Table)
+        .find { |table| table.source_method.to_s == source_method.to_s }
+    end
+
+    def self.widgets_in(field)
+      case field
+      when Catalyst::Models::Row
+        Array(field.sections).flat_map { |section| Array(section.widgets) } + Array(field.widgets)
+      when Catalyst::Models::Section
+        Array(field.widgets)
+      else
+        []
+      end
+    end
+    private_class_method :widgets_in
+
     def ar_model = model.ar_model
 
     def nested_export?
@@ -83,7 +102,7 @@ module Catalyst
     # Dashboard tables: the source method must be the one a table on this dashboard declares.
     def authorize_table_export!
       requested = params[:table_source_method].to_s
-      table = dashboard_tables.find { |widget| widget.source_method.to_s == requested } if current_action.action_type.to_s == "dashboard"
+      table = self.class.find_table(model.available_fields[current_action.name.to_sym], requested) if current_action.action_type.to_s == "dashboard"
       if table.blank? || !ar_model.respond_to?(requested)
         raise InvalidRequest, "#{requested.inspect} is not a table on #{model.name}##{action_name}"
       end
@@ -111,22 +130,6 @@ module Catalyst
     rescue NoMethodError
       # The model's policy doesn't define the action, so it can't have been granted.
       raise ::Pundit::NotAuthorizedError
-    end
-
-    def dashboard_tables
-      Array(model.available_fields[current_action.name.to_sym]).flat_map { |field| widgets_in(field) }
-        .grep(Catalyst::Models::Table)
-    end
-
-    def widgets_in(field)
-      case field
-      when Catalyst::Models::Row
-        Array(field.sections).flat_map { |section| Array(section.widgets) } + Array(field.widgets)
-      when Catalyst::Models::Section
-        Array(field.widgets)
-      else
-        []
-      end
     end
   end
 end
