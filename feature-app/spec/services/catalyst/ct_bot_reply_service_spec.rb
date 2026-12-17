@@ -154,6 +154,51 @@ RSpec.describe Catalyst::CtBotReplyService do
     end
   end
 
+  describe "skill commands" do
+    let(:skill_steps) { "Answer this question from the platform's data: Which forms are drafts?" }
+    let(:explore_prompt) do
+      Class.new(Catalyst::Mcp::Prompts::Base) do
+        prompt_name "explore_data"
+        title "Explore data"
+        description "Answer a question from the platform's data."
+        arguments [argument("question", "The question to answer.", required: true)]
+        class << self
+          def instructions(args)
+            "Answer this question from the platform's data: #{args["question"]}"
+          end
+        end
+      end
+    end
+
+    around do |example|
+      original = Catalyst.config.mcp_prompts
+      Catalyst.config.mcp_prompts = [explore_prompt]
+      example.run
+    ensure
+      Catalyst.config.mcp_prompts = original
+    end
+
+    def system_texts = sent_messages.select { |message| message.role == :system }.map { |message| message.content.to_s }
+
+    it "sends the skill's steps to the model with the agent's instructions" do
+      llm_responses << assistant_message(content: "Two drafts.")
+
+      reply_to("/explore_data Which forms are drafts?")
+
+      expect(system_texts.size).to eq(2)
+      expect(system_texts.last).to include(skill_steps)
+    end
+
+    it "drops the steps once the user moves on to a plain message" do
+      llm_responses << assistant_message(content: "Two drafts.") << assistant_message(content: "Hello!")
+      reply_to("/explore_data Which forms are drafts?")
+
+      reply_to("Thanks")
+
+      expect(system_texts.join).not_to include(skill_steps)
+    end
+  end
+
   it "denies the stored tool call when the user cancels" do
     artifact = request_create.ct_bot_artifacts.sole
     artifact.decide!(false)

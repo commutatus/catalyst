@@ -28,6 +28,13 @@ class Catalyst::BotConversation < ApplicationRecord
     Catalyst::PlatformSettings.fetch(GREETING_SETTING_SLUG, DEFAULT_GREETING)
   end
 
+  # The steps of the skill when the latest user message is a slash command, for BotAgent to add to
+  # the request. Only that turn gets them: a later question must not be answered as the old skill.
+  def skill_instructions
+    latest = ct_bot_messages.user.order(:id).last
+    Catalyst::Mcp::Prompts::Command.instructions_for(latest&.content&.to_plain_text, user)
+  end
+
   def refresh_total_cost!
     update_column(:total_cost_cents, ct_bot_messages.sum(:total_cost_cents) +
       ct_bot_transcriptions.sum(:total_cost_cents))

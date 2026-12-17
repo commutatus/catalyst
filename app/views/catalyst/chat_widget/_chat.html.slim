@@ -8,7 +8,8 @@
 - read_url = catalyst.mark_read_ct_bot_conversation_path(conversation) if conversation
 - composer_actions = 'submit->chat-widget#send dragover->multi-file-upload#dragover dragenter->multi-file-upload#dragenter ' \
                      'dragleave->multi-file-upload#dragleave drop->multi-file-upload#drop submit->chat-voice-input#guardSubmit'
-- composer_data = { controller: 'multi-file-upload chat-voice-input', action: composer_actions, voice_state: 'idle',
+- skills = Catalyst::Mcp::Prompts::Command.available(Current.user)
+- composer_data = { controller: 'multi-file-upload chat-voice-input chat-skills', action: composer_actions, voice_state: 'idle',
                     chat_voice_input_url_value: catalyst.ct_bot_transcriptions_path(ct_bot_conversation_id: conversation&.id),
                     chat_voice_input_stream_value: Catalyst::CtBotTranscriptionChannel.signed_stream(Current.user) }
 
@@ -40,7 +41,14 @@
         = render 'catalyst/chat_widget/message', id: 'chat_widget_waiting', role: 'assistant', text: nil, pending: true
   = form_with url: form_url, scope: :ct_bot_message, multipart: true, class: 'chat-widget__composer', data: composer_data do |form|
     .chat-widget__files[data-section="image-preview" data-multi-file-upload-target="preview"]
-    lexxy-editor.chat-widget__input[name="ct_bot_message[content]" rows="2" placeholder="Ask anything..." attachments="false" data-chat-widget-target="input" data-chat-voice-input-target="input" data-action="keydown->chat-widget#onInputKeydown:capture"]
+    - if skills.any?
+      .chat-widget__skills[role="listbox" aria-label="Skills" hidden data-chat-skills-target="menu"]
+        - skills.each do |skill|
+          button.chat-widget__skill[type="button" role="option" data-chat-skills-target="item" data-name=skill.name_value data-action="mousedown->chat-skills#choose:prevent"]
+            span.chat-widget__skill-name = "/#{skill.name_value}"
+            span.chat-widget__skill-description = skill.description_value
+    - placeholder = skills.any? ? 'Ask anything, or type / for skills...' : 'Ask anything...'
+    lexxy-editor.chat-widget__input[name="ct_bot_message[content]" rows="2" placeholder=placeholder attachments="false" data-chat-widget-target="input" data-chat-voice-input-target="input" data-chat-skills-target="input" data-action="lexxy:change->chat-skills#filter keydown->chat-skills#navigate:capture keydown->chat-widget#onInputKeydown:capture"]
     = form.file_field :attachments, multiple: true, include_hidden: false, class: 'hidden',
                       direct_upload: main_app.respond_to?(:rails_direct_uploads_url),
                       data: { action: 'change->multi-file-upload#inputChanged', 'multi-file-upload-target': 'input', 'chat-widget-target': 'files', 'max-file-size': Catalyst::BotMessage::MAX_FILE_SIZE }

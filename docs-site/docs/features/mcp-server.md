@@ -370,6 +370,11 @@ end
 
 Prompt classes must subclass `MCP::Prompt` (as `Catalyst::Mcp::Prompts::Base` does).
 
+The Catalyst AI chat widget offers the same prompts as slash commands: type `/` in the
+message box to pick one, then the text for its main argument, e.g.
+`/expense_report total reimbursed amount`. The skill's steps are added to the
+model's instructions for that turn only, so the chat shows just what the user typed.
+
 ## Recipes
 
 ### Client config
