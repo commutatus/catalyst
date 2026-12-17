@@ -52,13 +52,13 @@ class Catalyst::CronJob < ApplicationRecord
   end
 
   def disable_job
-    Sidekiq::Cron::Job.find(name)&.disable!
+    Sidekiq::Cron::Job.find(name, Catalyst::CronNamespace::NAME)&.disable!
   end
 
   def execute_job
     return unless status == "active"
 
-    Sidekiq::Cron::Job.find(name)&.enqueue!
+    Sidekiq::Cron::Job.find(name, Catalyst::CronNamespace::NAME)&.enqueue!
   end
 
   def create_job
@@ -68,12 +68,12 @@ class Catalyst::CronJob < ApplicationRecord
       class: "CronJobWorker",
       args: [id],
       queue: "ct_cron",
-      namespace: "ct_cron"
+      namespace: Catalyst::CronNamespace::NAME
     )
   end
 
   def remove_job
-    job = Sidekiq::Cron::Job.find(name)
+    job = Sidekiq::Cron::Job.find(name, Catalyst::CronNamespace::NAME)
     job&.destroy
   end
 

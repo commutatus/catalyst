@@ -3,6 +3,8 @@ module Catalyst
     module FieldDisplayHelper
       include Catalyst::Models::Utils::CopyableHelper
 
+      CSS_COLOR = %r{\A(#\h{3,8}|[a-z]+|(rgb|hsl)a?\([\w\s.,%/+-]+\))\z}i
+
       def display_copy_button?(field, ar_object)
         return false unless copyable_enabled?(field, ar_object)
 
@@ -90,7 +92,7 @@ module Catalyst
           return unless color.present?
 
           content_tag :div, class: "d-flex flex-wrap gap-3 align-items-center" do
-            concat content_tag(:div, "", class: "color-shade-box", style: "background-color: #{color}")
+            concat content_tag(:div, "", class: "color-shade-box", style: "background-color: #{color}") if color.to_s.match?(CSS_COLOR)
             concat content_tag(:span, " #{color}")
           end
         when :attachment

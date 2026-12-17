@@ -25,6 +25,14 @@ RSpec.describe Catalyst::CronJobLog do
     end
   end
 
+  describe "#format_log_output" do
+    it "escapes HTML in the job's output" do
+      log = described_class.new(execution_log: "Imported <b>Acme</b>\nDone")
+
+      expect(log.format_log_output).to eq("<p>Imported &lt;b&gt;Acme&lt;/b&gt;</p><p>Done</p>")
+    end
+  end
+
   describe "admin configuration" do
     let(:log_model) { Catalyst.config.catalyst_models.find { |model| model.ar_model == described_class } }
     let(:cron_job_model) { Catalyst.config.catalyst_models.find { |model| model.ar_model == Catalyst::CronJob } }

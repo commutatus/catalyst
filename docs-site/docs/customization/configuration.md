@@ -52,6 +52,7 @@ end
 | `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the Catalyst CSS bundle.                                                                                         |
 | `stylesheet_import_paths`             | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
 | `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
+| `default_phone_country`               | `String`                | `'us'`                                          | ISO country code that phone fields start with. See below.                                                                                                |
 
 ## Layout & Branding
 
@@ -369,6 +370,16 @@ config.stylesheet_import_paths = [
 These paths are passed to the Sass compiler as `--load-path=<path>` flags and are combined with the default `layout_css_files` build.
 
 ## Pagination
+
+### `default_phone_country`
+
+The country selected in phone fields, including the one on the sign-in page, until the user picks another. Use a lowercase ISO 3166-1 alpha-2 code:
+
+```ruby
+config.default_phone_country = "in"
+```
+
+A field can override it with `html_attrs: {data: {"initial-country": "gb"}}`. Catalyst doesn't look up the visitor's country from their IP address.
 
 ### `count_threshold`
 

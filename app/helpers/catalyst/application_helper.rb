@@ -161,7 +161,7 @@ module Catalyst
             bc_assoc = entry["associated"] || entry[:associated]
             bc_parent = Catalyst::Model.find_by(name: bc_model.classify)
             bc_plural = bc_parent&.model_name&.pluralize || bc_model.pluralize
-            bc_obj = fetch_model_record(bc_model.classify.safe_constantize, bc_id)
+            bc_obj = fetch_breadcrumb_record(bc_parent, bc_id)
             bc_show_key = bc_parent&.available_actions&.find { |a| a.name == "show" }&.page_title
 
             partial_chain = bc_chain[0...idx]
@@ -355,6 +355,13 @@ module Catalyst
 
     def fallback_label(ar_model)
       "#{ar_model.class.name.titleize} - #{ar_model.id}"
+    end
+
+    def fetch_breadcrumb_record(model, id)
+      return if model.nil?
+
+      record = fetch_model_record(Catalyst::Authorization.policy_scope(model.name, :show, missing: :none), id)
+      record if record && Catalyst::Authorization.allowed?(model.name, record, :show)
     end
 
     def fetch_model_record(model_object, id)

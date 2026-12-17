@@ -33,7 +33,7 @@ class Catalyst::CronJobLog < ApplicationRecord
   def format_log_output
     return unless execution_log
 
-    execution_log.split("\n").map { |line| "<p>#{line}</p>" }.join
+    execution_log.split("\n").map { |line| "<p>#{ERB::Util.html_escape(line)}</p>" }.join
   end
 
   private

@@ -11,6 +11,7 @@ require "ruby_llm"
 require_relative "mcp"
 require_relative "webhook_router"
 require_relative "components_inflector"
+require_relative "cron_namespace"
 
 module Catalyst
   class Engine < Rails::Engine
@@ -173,17 +174,18 @@ module Catalyst
 
         config.on(:startup) do
           Rails.logger.info "Loading Sidekiq schedules..."
-          ::Catalyst::CronJob.all.each(&:schedule_job)
+          cron_jobs = ::Catalyst::CronJob.all.to_a
+          Catalyst::CronNamespace.remove_stale_jobs(cron_jobs.map(&:name))
+          cron_jobs.each(&:schedule_job)
           Rails.logger.info "Sidekiq schedules loaded successfully."
         end
 
         config.on(:shutdown) do
           Rails.logger.info "Shutting down Sidekiq..."
-          Sidekiq::Cron::Job.destroy_all!
+          Catalyst::CronNamespace.clear
           Rails.logger.info "Sidekiq shut down successfully."
         end
       end
-      Sidekiq::Cron.configure { |config| config.default_namespace = "ct_cron" }
     end
 
     initializer "catalyst.importmap", before: "importmap" do |app|
@@ -226,6 +228,7 @@ module Catalyst
 
     # Check for pending migrations after initialization
     config.after_initialize do
+      Catalyst::CronNamespace.register
       Catalyst::Upgrade::MigrationChecker.check_pending_migrations!
       Catalyst::ConfigDeploySync.check_config_deploy_sync!
       Catalyst::MobileSync.check_mobile_sync!

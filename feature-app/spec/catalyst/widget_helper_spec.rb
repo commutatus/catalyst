@@ -39,6 +39,21 @@ RSpec.describe Catalyst::ViewHelpers::WidgetHelper do
     end
   end
 
+  describe "a widget method that takes no records" do
+    it "runs on the records the role's dashboard scope permits" do
+      FactoryBot.create_list(:user, 2)
+      permitted = User.where(id: User.first.id)
+      User.define_singleton_method(:ct_spec_total) { count }
+      helper.params = {}
+      allow(helper).to receive(:apply_permission_scope).and_return(permitted)
+      allow(helper).to receive(:scope_filters_to_dashboard).and_return({})
+
+      expect(helper.send(:widget_data, User, :ct_spec_total)).to eq(1)
+    ensure
+      User.singleton_class.remove_method(:ct_spec_total)
+    end
+  end
+
   describe "#dashboard_widget_id" do
     let(:widget) { double(field_name: "recent_activity") }
     let(:widgets) { [double(field_name: "total_users"), widget] }
@@ -81,6 +96,12 @@ RSpec.describe Catalyst::ViewHelpers::WidgetHelper do
       expect(helper.send(:scoped_sort_params, table_widget)).to eq(
         "created_at" => {"dir" => "desc", "type" => "TIMESTAMP"}
       )
+    end
+
+    it "replaces a direction or type that isn't allowed" do
+      helper.params = ActionController::Parameters.new(sort: {created_at: {dir: "asc, (SELECT 1)", type: "TEXT) --"}})
+
+      expect(helper.send(:scoped_sort_params, table_widget)).to eq("created_at" => {"dir" => "asc", "type" => "STRING"})
     end
 
     it "ignores a non-parameter sort value" do

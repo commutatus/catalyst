@@ -62,6 +62,8 @@ Open the job's **Logs** tab for start/end times, status and a link to the output
 
 ## Notes
 
+- Catalyst's jobs use their own `ct_cron` namespace in sidekiq-cron, so they never replace or remove the host app's jobs. In the Sidekiq web UI, pick the `ct_cron` namespace on the Cron page to see them.
+- Slack notifications only accept incoming webhook URLs (`https://hooks.slack.com/services/...`).
 - All `ct_cron` jobs are removed from Sidekiq when Sidekiq stops; enabled jobs are re-queued automatically when it starts.
 - Newly created jobs are disabled by default.
 
