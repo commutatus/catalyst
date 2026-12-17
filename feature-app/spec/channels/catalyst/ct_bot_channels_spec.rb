@@ -3,6 +3,9 @@ require "rails_helper"
 RSpec.describe "Catalyst AI channels", type: :channel do
   include ActiveSupport::Testing::TimeHelpers
 
+  # Rails 8.2 subscribes through a real connection, which rspec-rails can't infer from a channel spec.
+  self._connection_class = ApplicationCable::Connection
+
   let(:ct_role) { FactoryBot.create(:ct_role, is_catalyst_ai_enabled: true) }
   let(:user) { FactoryBot.create(:user, ct_role:) }
   let(:conversation) { FactoryBot.create(:ct_bot_conversation, user:) }
@@ -12,7 +15,7 @@ RSpec.describe "Catalyst AI channels", type: :channel do
       subscribe(stream: token)
 
       expect(subscription).to be_confirmed
-      expect(subscription).to have_stream_from(stream_name)
+      assert_has_stream(stream_name)
     end
 
     it "rejects a forged or expired token" do
@@ -33,14 +36,18 @@ RSpec.describe "Catalyst AI channels", type: :channel do
       expect(subscription).to be_rejected
     end
 
-    it "rejects a connection that belongs to another user" do
-      stub_connection(current_user: FactoryBot.create(:user, ct_role:))
-      subscribe(stream: token)
-      expect(subscription).to be_rejected
+    context "when the connection identifies its user" do
+      self._connection_class = Class.new(ActionCable::Connection::Base) { identified_by :current_user }
 
-      stub_connection(current_user: user)
-      subscribe(stream: token)
-      expect(subscription).to be_confirmed
+      it "rejects a connection that belongs to another user" do
+        stub_connection(current_user: FactoryBot.create(:user, ct_role:))
+        subscribe(stream: token)
+        expect(subscription).to be_rejected
+
+        stub_connection(current_user: user)
+        subscribe(stream: token)
+        expect(subscription).to be_confirmed
+      end
     end
   end
 
