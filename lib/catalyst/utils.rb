@@ -1,3 +1,5 @@
+require "active_support/core_ext/numeric/bytes"
+
 module Catalyst::Utils
   # Longer than any URL Puma accepts, so only filters sent in a request body can reach it.
   MAX_ENCODED_FILTER_PARAMS_SIZE = 16.kilobytes

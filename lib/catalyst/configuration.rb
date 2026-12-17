@@ -1,3 +1,5 @@
+require "active_support/core_ext/numeric/bytes"
+
 module Catalyst
   class Configuration
     VALID_AUTH_METHODS = %i[otp password custom].freeze
