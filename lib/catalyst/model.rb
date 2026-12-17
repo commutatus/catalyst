@@ -188,6 +188,15 @@ module Catalyst
       @policy_scopes = ([{display_name: "Full Access", scope_name: "all"}] + value).uniq
     end
 
+    def permission_scope_options(action)
+      if action.name == "rich_text_templates"
+        return Constant.ct_prompt_category.map { |category| ["#{category.name} Only", "#{category.name.downcase}_only"] } + [%w[All all]]
+      end
+
+      scopes = action.tab_action? ? Catalyst::Model.find_by(name: action.associated_model_name)&.policy_scopes : policy_scopes
+      scopes.to_a.map { |scope| [scope[:display_name], scope[:scope_name]] }.uniq
+    end
+
     def default_scopes(value = CONFIG_OPTION_NOT_SET)
       return @default_scopes if value.equal?(CONFIG_OPTION_NOT_SET)
 
@@ -495,8 +504,15 @@ module Catalyst
 
           private
 
+          # Background callers would follow a redirect and read the access-denied page as a success, so they get a 403.
           def user_not_authorized
-            flash[:alert] = "You are not authorized to perform this action."
+            message = "You are not authorized to perform this action."
+            return render(json: {message:}, status: :forbidden) if request.format.json?
+            return render(turbo_stream: turbo_stream.update("ct-flash-container", helpers.toast_message(message, "alert")), status: :forbidden) if request.format.turbo_stream?
+            return render(html: helpers.turbo_frame_tag(turbo_frame_request_id) { message }, status: :forbidden) if turbo_frame_request?
+            return head(:forbidden) if request.xhr? || !request.format.html? || request.format == Mime::ALL
+
+            flash[:alert] = message
             redirect_to "#{Catalyst::Engine.mount_path}/access-denied"
           end
         end

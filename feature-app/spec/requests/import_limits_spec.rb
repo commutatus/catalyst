@@ -25,4 +25,11 @@ RSpec.describe "Import uploads over the limits", type: :request do
   it "queues a valid file" do
     expect { upload("roles.csv") }.to have_enqueued_job(FileImportProcessorJob)
   end
+
+  it "checks the import permission before the file" do
+    catalyst_sign_in(role: catalyst_role)
+    upload("roles.exe")
+
+    expect(response).to redirect_to("/catalyst/access-denied")
+  end
 end

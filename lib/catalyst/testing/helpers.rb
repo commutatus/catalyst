@@ -94,13 +94,13 @@ module Catalyst
       end
 
       # Makes the action's request as the signed-in user, or as the user given in as:, and returns :allowed,
-      # :denied (sent to the access-denied page), :not_found (outside the user's policy scope) or
+      # :denied (sent to the access-denied page, or a 403), :not_found (outside the user's policy scope) or
       # :unauthenticated (nobody is signed in).
       def catalyst_access(target, action_name, record = nil, as: nil)
         catalyst_sign_in(as) if as
         probe = AccessProbe.new(target, action_name, record)
         catalyst_request(probe.verb, probe.path, params: probe.params, headers: probe.headers)
-        return :denied if response.redirect? && response.location.to_s.include?(Paths.access_denied)
+        return :denied if Paths.denied?(response)
         return :unauthenticated if Catalyst::Testing.sign_in_redirect?(response)
 
         response.not_found? ? :not_found : :allowed

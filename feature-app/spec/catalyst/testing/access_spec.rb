@@ -127,6 +127,12 @@ RSpec.describe "Catalyst access helpers", type: :request do
       expect(response).to be_denied
     end
 
+    it "matches a Turbo Stream request refused with a 403" do
+      catalyst_sign_in(role: catalyst_role)
+
+      expect(catalyst_open(demo_form, :archive)).to be_denied
+    end
+
     it "passes negated for a request that went through" do
       expect(catalyst_index(DemoForm, as: viewer)).not_to be_denied
     end
