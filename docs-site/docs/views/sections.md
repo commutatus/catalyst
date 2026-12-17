@@ -60,6 +60,8 @@ end
 section "Preview", partial: "/catalyst/blog_post/preview"
 ```
 
+On a form, the partial's inputs are saved only if they are declared. See [Which params are saved](../fields/form-fields.md#which-params-are-saved).
+
 #### Dynamic fields
 
 `dynamic_fields` takes a lambda that runs per record and declares the section's fields by calling `field`, `form_field` and the other section methods. Use it when the field list depends on the record itself, instead of writing many `display_if`s. The lambda receives `(record, associated_record)` — the second argument is the record selected in a nested context.
