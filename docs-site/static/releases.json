@@ -707,5 +707,33 @@
     "has_breaking_changes": true,
     "has_migrations": false,
     "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-12"
+  },
+  {
+    "version": "10.3.1",
+    "date": "2026-12-14",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-12"
+  },
+  {
+    "version": "10.3.2",
+    "date": "2026-12-15",
+    "has_breaking_changes": true,
+    "has_migrations": true,
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-12"
+  },
+  {
+    "version": "10.3.3",
+    "date": "2026-12-16",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-12"
+  },
+  {
+    "version": "10.3.4",
+    "date": "2026-12-16",
+    "has_breaking_changes": true,
+    "has_migrations": true,
+    "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-12"
   }
 ]

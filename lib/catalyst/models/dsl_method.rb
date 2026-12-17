@@ -276,6 +276,7 @@ module Catalyst
       # @param show_count [Boolean] show count of records in tab, default is true
       # @param associated_model_name [String] the name of associated model, if not provided, it will be the child_records class name
       # @param relationship_type [Symbol] the type of relationship, +:has_many+ or +:has_one+
+      # @param group_name [String] or [Symbol] group this tab under a dropdown menu with other tabs sharing the name
       #
       # @example Creating a tab with has_many relationship
       #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'ct_association_index', show_count: true do
@@ -285,13 +286,18 @@ module Catalyst
       # @example Creating a tab with has_one relationship
       #   tab :profile, 'profile', associated_model: 'profile', layout_type: 'ct_association_show',
       #       relationship_type: :has_one, show_count: false
+      #
+      # @example Grouping tabs under one nav item
+      #   tab :booths, 'booths', associated_model: 'booths', group_name: 'Booth Management'
+      #   tab :booth_categories, 'booth_categories', associated_model: 'booth_categories', group_name: 'Booth Management'
       def tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
         display_if: nil, show_count: true, view_type: nil, associated_model_name: nil,
-        allow_create_action: -> { true }, eager_load_associations: nil, relationship_type: :has_many, &block)
+        allow_create_action: -> { true }, eager_load_associations: nil, relationship_type: :has_many,
+        group_name: nil, &block)
         action_name = action_name.to_s.delete(" ").underscore
         if action_name.to_s == ""
           @current_action = Catalyst::Models::Action.find_by(self, name: "show")
-          @available_tabs << Catalyst::Models::Tab.new(tab_name, "", display_if, show_count, relationship_type:)
+          @available_tabs << Catalyst::Models::Tab.new(tab_name, "", display_if, show_count, relationship_type:, group_name:)
         else
           action = Catalyst::Models::Action.new(name: action_name.to_s, verb: :get, path: ":id/#{action_name}",
             layout_type:, layout:, partial:, child_records: associated_model,
@@ -310,7 +316,8 @@ module Catalyst
           @available_actions << action
           @available_actions << nested_new_action
           @available_actions << nested_export_action
-          @available_tabs << Catalyst::Models::Tab.new(tab_name, action_name, display_if, show_count, &block)
+          @available_tabs << Catalyst::Models::Tab.new(tab_name, action_name, display_if, show_count, relationship_type:,
+            group_name:, &block)
         end
         yield if block
       end

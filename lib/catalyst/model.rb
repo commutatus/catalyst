@@ -180,7 +180,7 @@ module Catalyst
         layout_type: "ct_association_index", action_type: :tab, display_type: :page,
         model_name: name, associated_model_name: "Catalyst::Comment")
       @available_actions << action
-      @available_tabs << Catalyst::Models::Tab.new(value[:tab_name].presence || "Comments", "comments", nil, true)
+      @available_tabs << Catalyst::Models::Tab.new(value[:tab_name].presence || "Comments", "comments", nil, true, group_name: value[:group_name])
       @comments_tab = value.with_indifferent_access
     end
 

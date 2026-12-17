@@ -15,7 +15,10 @@
     padding: 12px 20px;
     border-bottom: 1px solid #e9ecef;
 
-    h3 { margin: 0; font-size: 18px; }
+    h3 {
+      margin: 0;
+      font-size: 18px;
+    }
   }
 
   &__new-message {
@@ -67,7 +70,8 @@
     flex-direction: column;
     gap: 8px;
 
-    input, select {
+    input,
+    select {
       width: 100%;
       border: 1px solid #dee2e6;
       border-radius: 6px;
@@ -84,7 +88,9 @@
     text-decoration: none;
     color: inherit;
 
-    &:hover { background: #f8f9fa; }
+    &:hover {
+      background: #f8f9fa;
+    }
   }
 
   &__row-top {
@@ -129,7 +135,10 @@
     padding: 1px 7px;
   }
 
-  &__tab-badge { position: static; margin-left: 4px; }
+  &__tab-badge {
+    position: static;
+    margin-left: 4px;
+  }
 
   &__thread-header {
     display: flex;
@@ -139,7 +148,10 @@
     padding: 12px 20px;
     border-bottom: 1px solid #e9ecef;
 
-    h4 { margin: 0; font-size: 16px; }
+    h4 {
+      margin: 0;
+      font-size: 16px;
+    }
   }
 
   &__thread-actions {
@@ -180,7 +192,10 @@
       font-weight: 600;
     }
 
-    &--disabled { color: #ced4da; cursor: default; }
+    &--disabled {
+      color: #ced4da;
+      cursor: default;
+    }
   }
 
   &__messages {
@@ -215,8 +230,12 @@
     display: flex;
     margin: 8px 0;
 
-    &--inbound { justify-content: flex-start; }
-    &--outbound { justify-content: flex-end; }
+    &--inbound {
+      justify-content: flex-start;
+    }
+    &--outbound {
+      justify-content: flex-end;
+    }
   }
 
   &__card {
@@ -231,7 +250,10 @@
       line-height: 1.5;
       word-break: break-word;
 
-      img { max-width: 100%; height: auto; }
+      img {
+        max-width: 100%;
+        height: auto;
+      }
     }
   }
 
@@ -247,7 +269,10 @@
       line-height: 1.5;
       word-break: break-word;
 
-      img { max-width: 100%; height: auto; }
+      img {
+        max-width: 100%;
+        height: auto;
+      }
     }
   }
 
@@ -297,14 +322,24 @@
     padding: 4px 0;
   }
 
-  &__member-remove { color: #dc3545; font-size: 12px; text-decoration: none; }
+  &__member-remove {
+    color: #dc3545;
+    font-size: 12px;
+    text-decoration: none;
+  }
 
   &__member-add {
     display: flex;
     gap: 8px;
     margin-top: 8px;
 
-    input { flex: 1; border: 1px solid #dee2e6; border-radius: 6px; padding: 5px 10px; font-size: 13px; }
+    input {
+      flex: 1;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 13px;
+    }
   }
 
   &__composer {
@@ -312,7 +347,9 @@
     border-top: 1px solid #e9ecef;
     padding: 12px 20px;
 
-    &:only-child { margin-top: auto; }
+    &:only-child {
+      margin-top: auto;
+    }
   }
 
   &__composer-row {
@@ -321,9 +358,23 @@
     gap: 8px;
     margin-bottom: 8px;
 
-    label { width: 60px; font-size: 12px; color: #868e96; flex-shrink: 0; }
-    input, select { flex: 1; border: 1px solid #dee2e6; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
-    .iti { flex: 1; }
+    label {
+      width: 60px;
+      font-size: 12px;
+      color: #868e96;
+      flex-shrink: 0;
+    }
+    input,
+    select {
+      flex: 1;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .iti {
+      flex: 1;
+    }
   }
 
   &__chips {
@@ -343,7 +394,10 @@
     align-items: center;
     gap: 4px;
 
-    a { color: #0d6efd; text-decoration: none; }
+    a {
+      color: #0d6efd;
+      text-decoration: none;
+    }
   }
 
   &__cc-btn {
@@ -355,7 +409,12 @@
     flex-shrink: 0;
   }
 
-  &__start-new { font-size: 12px; color: #0d6efd; text-decoration: none; flex-shrink: 0; }
+  &__start-new {
+    font-size: 12px;
+    color: #0d6efd;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
 
   &__composer-body {
     textarea,
@@ -397,7 +456,9 @@
     text-decoration: none;
     background: #f8f9fa;
 
-    &:hover { background: #e9ecef; }
+    &:hover {
+      background: #e9ecef;
+    }
   }
 
   &__composer-actions {
@@ -440,7 +501,10 @@
     color: #868e96;
   }
 
-  &__loading { padding: 20px; color: #868e96; }
+  &__loading {
+    padding: 20px;
+    color: #868e96;
+  }
 }
 
 .cm-nav-unread-item {

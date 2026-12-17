@@ -26,7 +26,19 @@ export default class extends Controller {
       const response = await fetch(url, { headers: { accept: "text/html" } });
       if (!response.ok) return;
 
-      this.badgeTarget.innerHTML = await response.text();
+      const parsed = new DOMParser().parseFromString(
+        await response.text(),
+        "text/html",
+      );
+      const incoming = parsed.querySelector("#cm_nav_unread_badge");
+      const badge = this.badgeTarget.querySelector("#cm_nav_unread_badge");
+      if (!incoming || !badge) return;
+
+      badge.hidden = incoming.hidden;
+      for (const selector of [".menu-name", ".cm-nav-unread-count"]) {
+        badge.querySelector(selector).textContent =
+          incoming.querySelector(selector).textContent;
+      }
     }, 500);
   }
 }

@@ -1,4 +1,8 @@
+require "catalyst/sidekiq_web"
+
 Catalyst::Engine.routes.draw do
+  mount Catalyst::SidekiqWeb => "/sidekiq"
+
   controller "static" do
     get "/", action: "index", as: :root
     get "/access-denied", action: "error_403"

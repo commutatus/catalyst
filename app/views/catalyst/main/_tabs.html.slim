@@ -8,33 +8,49 @@
       - available_tabs.delete(comment_tab)
       - available_tabs.insert(@model.comments_tab&.dig(:position).presence || 1, comment_tab)
 
-    - available_tabs.each do |nav_item|
-      - tab_custom_action = Catalyst::Models::Action.find_by(@model, name: nav_item.action_name)
-      - is_comment_tab = nav_item.action_name == 'comments'
-      - if nav_item.display_if.call(@ar_object)
-        - if nav_item.action_name.empty? || (nav_item.action_name.present? && Catalyst::Authorization.allowed?(@model.name, @model.ar_model, nav_item.action_name))
-          - nav_item_action_name = nav_item.action_name.present? ? nav_item.action_name : 'show'
-          li.nav-item class=("nav-overflow-keep" if !via_xhr && nav_item_action_name == action_name)
-            - unless via_xhr
-              = link_to(append_query_to_url(ct_path(nav_item_action_name, @ar_object, @ar_object, view_type: params[:view_type]), navigation_query), class: "nav-link #{ nav_item_action_name == action_name ? 'active' : ''}") do
+    - visible_tabs = available_tabs.select { |nav_item| nav_item.display_if.call(@ar_object) && (nav_item.action_name.empty? || Catalyst::Authorization.allowed?(@model.name, @model.ar_model, nav_item.action_name)) }
+    - nav_entries = []
+    - visible_tabs.each do |nav_item|
+      - if nav_item.group_name.blank?
+        - nav_entries << {group: nil, tabs: [nav_item]}
+      - else
+        - group_entry = nav_entries.find { |entry| entry[:group].to_s == nav_item.group_name.to_s }
+        - if group_entry
+          - group_entry[:tabs] << nav_item
+        - else
+          - nav_entries << {group: nav_item.group_name, tabs: [nav_item]}
+
+    - nav_entries.each do |entry|
+      - if via_xhr
+        - entry[:tabs].each do |_nav_item|
+          li.nav-item
+      - elsif entry[:group].blank?
+        - nav_item = entry[:tabs].first
+        - nav_item_action_name = nav_item.action_name.presence || 'show'
+        li.nav-item class=("nav-overflow-keep" if nav_item_action_name == action_name)
+          = link_to(append_query_to_url(ct_path(nav_item_action_name, @ar_object, @ar_object, view_type: params[:view_type]), navigation_query), class: "nav-link #{ nav_item_action_name == action_name ? 'active' : '' }", 'aria-current': (nav_item_action_name == action_name ? 'page' : nil)) do
+            span = I18n.t(tab_display_name(nav_item.nav_item_name), default: tab_display_name(nav_item.nav_item_name))
+            = ct_tab_count_badge(nav_item)
+      - else
+        - group_active = entry[:tabs].any? { |nav_item| (nav_item.action_name.presence || 'show') == action_name }
+        li.nav-item.nav-group-item class=("nav-overflow-keep" if group_active)
+          button.nav-link class=("active" if group_active) type="button" data-bs-toggle="menu" data-bs-placement="bottom-start" data-bs-strategy="fixed" aria-expanded="false" aria-haspopup="menu"
+            span = I18n.t(tab_display_name(entry[:group]), default: tab_display_name(entry[:group]))
+            i.fa-solid.fa-caret-down aria-hidden="true"
+          .menu.menu-scrollable
+            .menu-header
+              span.menu-header-label = I18n.t(tab_display_name(entry[:group]), default: tab_display_name(entry[:group]))
+              span.menu-header-back-icons
+                i.fa-solid.fa-caret-up aria-hidden="true"
+            - entry[:tabs].each do |nav_item|
+              - nav_item_action_name = nav_item.action_name.presence || 'show'
+              = link_to(append_query_to_url(ct_path(nav_item_action_name, @ar_object, @ar_object, view_type: params[:view_type]), navigation_query), class: "menu-item #{ nav_item_action_name == action_name ? 'active' : '' }", 'aria-current': (nav_item_action_name == action_name ? 'page' : nil)) do
                 span = I18n.t(tab_display_name(nav_item.nav_item_name), default: tab_display_name(nav_item.nav_item_name))
-                - if nav_item.action_name.present? && nav_item.show_count
-                  - association_name = is_comment_tab ? 'comments' : tab_custom_action&.child_records
-                  - if association_name.present? && @ar_object.respond_to?(association_name)
-                    - associated_records = @ar_object.send(association_name)
-                    - # For has_one relationships, show 0 or 1 instead of count
-                    - if nav_item.has_one?
-                      - record_count = associated_records.present? ? 1 : 0
-                    - else
-                      - associated_records = Catalyst::Authorization.policy_scope(@model.name, nav_item_action_name, associated_records)
-                      - tab_custom_action.scopes.each do |scope|
-                        - associated_records = associated_records.send(scope)
-                      - record_count = number_with_delimiter(associated_records&.count.to_i)
-                    span class="#{ nav_item_action_name == action_name ? 'active-badge' : 'in-active-badge' }" = record_count
+                = ct_tab_count_badge(nav_item)
 
     - if Catalyst::Authorization.allowed?(@model.name, @model.ar_model, :history) && catalyst.respond_to?("ct_history_#{@model.singular_route_key}_path".to_sym)
       li.nav-item class=("nav-overflow-keep" if !via_xhr && action_name == 'history')
-        = link_to I18n.t('History', default: 'History'), append_query_to_url(ct_path(:history, @ar_object, @ar_object), navigation_query), class: "nav-link #{ action_name == 'history' ? 'active' : ''}"
+        = link_to I18n.t('History', default: 'History'), append_query_to_url(ct_path(:history, @ar_object, @ar_object), navigation_query), class: "nav-link #{ action_name == 'history' ? 'active' : '' }", 'aria-current': (action_name == 'history' ? 'page' : nil)
 
     - unless via_xhr
       li.nav-item.nav-overflow-item

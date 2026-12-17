@@ -66,10 +66,9 @@ dialog.dialog#changePassword aria-labelledby="changePasswordLabel"
           li A lowercase letter (a–z)
           li A number (0–9)
           li A special character (e.g., !@#$%^&*()-_=+[]{}|;:'",.<>?/)
-    / password-error-alert is kept as a hook; the script fills this alert with the error message.
-    .alert.theme-danger.password-error-alert.mt-5.hidden role="alert" data-behaviour="change-password-error"
+    = render "layouts/change_password_error", message: nil
 
-  = form_tag('/update_password', data: { turbo: false, behaviour: 'change-password' }) do
+  = form_tag('/update_password', data: { behaviour: 'change-password' }) do
     = csrf_meta_tags
     - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path(email: current_user.email) : '#'
     .dialog-body

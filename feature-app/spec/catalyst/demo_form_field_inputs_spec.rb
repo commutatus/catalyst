@@ -414,8 +414,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         navigate_to_progressive_field("content")
 
-        # Rich text editor uses trix-editor
-        rich_text_editor = find("lexxy-editor[input=\"demo_form_content_trix_input_demo_form_#{demo_form.id}\"]", visible: false)
+        # Rails 8.2 renders the editor without the legacy trix input attribute.
+        rich_text_editor = find("lexxy-editor[name=\"demo_form[content]\"]", visible: false)
         expect(rich_text_editor).to be_present
       end
 

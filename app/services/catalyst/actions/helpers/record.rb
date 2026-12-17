@@ -218,20 +218,49 @@ module Catalyst
           reload_url = append_ct_bc_to_redirect_url(ct_path(:edit, model, ar_object)) if params["commit_action"] == "save_and_continue"
           respond(
             html: {redirect_to: redirect_url, allow_other_host: true, flash: {success: message}},
-            json: {json: {message:, data: {id: ar_object&.id, name: record_name}, reload_url:}, status: :ok}
+            json: {json: {message:, data: {id: ar_object&.id, name: record_name}, reload_url:}, status: :ok},
+            **drawer_saved_format(message)
           )
         rescue => e
           respond(
             html: {redirect_to: request.referrer || ct_path(:index, model), alert: e.message},
-            json: {json: {message: e.message}, status: :unprocessable_entity}
+            json: {json: {message: e.message}, status: :unprocessable_entity},
+            **drawer_errors_format([e.message])
           )
         end
 
         def save_failure_formats
           {
-            html: {render: "/catalyst/main/new", alert: "#{ctrl_action&.formatted_name} #{model&.formatted_name} was unsuccessful"},
-            json: {json: {message: ar_object.errors.full_messages.join(",")}, status: :unprocessable_entity}
+            # Turbo only renders a form response that redirects or fails, so a 200 would leave the errors unseen.
+            html: {render: "/catalyst/main/new", status: :unprocessable_entity, alert: "#{ctrl_action&.formatted_name} #{model&.formatted_name} was unsuccessful"},
+            json: {json: {message: ar_object.errors.full_messages.join(",")}, status: :unprocessable_entity},
+            **drawer_errors_format(ar_object.errors.full_messages)
           }
+        end
+
+        def drawer_submission?
+          params[:ct_drawer].present?
+        end
+
+        def drawer_saved_format(message)
+          return {} unless drawer_submission?
+
+          add_another = params["commit_action"] == "submit_and_add_another"
+          saved = {id: ar_object&.id, name: record_name}
+          {turbo_stream: -> {
+            if add_another
+              assign_instance_variable(:@ar_object, model.ar_model.new)
+              set_parent_association_from_drawer
+            end
+            {render: "catalyst/main/drawer_saved", locals: {message:, saved:, add_another:, source: params[:ct_drawer]}}
+          }}
+        end
+
+        def drawer_errors_format(messages)
+          return {} unless drawer_submission?
+
+          {turbo_stream: {stream: {action: :replace, target: "ct-drawer-errors", partial: "layouts/drawer_form_errors", locals: {messages:}},
+                          status: :unprocessable_entity}}
         end
 
         def save_redirect_url
