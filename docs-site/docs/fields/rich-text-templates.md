@@ -104,7 +104,7 @@ end
 | Field        | Description                             |
 | ------------ | --------------------------------------- |
 | `name`       | Template name (required, unique).       |
-| `slug`       | URL-friendly identifier, from the name. |
+| `slug`       | URL-friendly identifier, from the name; a typed slug is parameterized too (`My Prompt` becomes `my-prompt`). |
 | `prompt`     | Rich text content (ActionText).         |
 | `created_by` | User who created the template.          |
 | `updated_by` | User who last updated the template.     |

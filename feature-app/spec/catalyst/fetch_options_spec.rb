@@ -108,6 +108,15 @@ RSpec.describe "Fetch options", type: :request do
         expect(response.body).to include('id="ct-combobox-options-1-page-2"', 'loading="lazy"', "page=2")
       end
 
+      it "escapes option labels" do
+        FactoryBot.create(:admin_user, first_name: '<img src="x">', last_name: "Escapeme")
+
+        get "/catalyst/fetch_options", params: frame_params.merge(search: "escapeme"), headers: headers
+
+        expect(response.body).to include("&lt;img")
+        expect(response.body).not_to include("<img")
+      end
+
       it "renders the last page inside the requesting frame without a next-page frame" do
         FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
 

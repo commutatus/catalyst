@@ -37,6 +37,8 @@ The first match wins:
 | Static list   | `collection: [...]`    | `[[label, value], ...]` or `[value, ...]`.                                                             |
 | Enum          | none                   | Used automatically when the field is an enum: `[[key.titleize, key], ...]`.                            |
 
+Labels are escaped. For markup in a label, return HTML built with `content_tag` or `safe_join`.
+
 ## Remote options
 
 `fetch_config` loads options remotely, keeping the list out of the page. The select queries Catalyst's `fetch_options` endpoint with what the user typed and loads results in pages of 10. The config travels as a signed payload, so only the declared model, scope and methods are reachable.
