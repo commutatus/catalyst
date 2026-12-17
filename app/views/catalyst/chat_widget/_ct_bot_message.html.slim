@@ -1,6 +1,7 @@
-- html_attributes = ActionView::Base.sanitized_allowed_attributes + %w[target]
+- html_attributes = ActionView::Base.sanitized_allowed_attributes + %w[target rel]
 - html_tags = %w[p br strong b em i u del ul ol li code pre a blockquote hr h1 h2 h3 h4 h5 h6 table thead tbody tr th td]
-- text = sanitize(message.content.to_s, tags: html_tags, attributes: html_attributes)
+- content = message.assistant? ? Catalyst::BotContentFilter.call(message.content.to_s) : message.content.to_s
+- text = sanitize(content, tags: html_tags, attributes: html_attributes)
 - meta = local_time_ago(message.completed_at) if message.success? && message.completed_at
 - artifacts = message.ct_bot_artifacts if message.assistant? && message.success?
 - unless message.assistant? && !message.pending? && text.blank?
