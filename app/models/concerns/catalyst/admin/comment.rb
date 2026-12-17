@@ -13,13 +13,8 @@ module Catalyst
           page_title "Comments"
 
           custom_action name: "comments_create", route_type: "collection", verb: "post", path: "create",
-            display_type: :route do
+            display_type: :route do |commentable|
             content = params.dig("ct_comment", "content")
-            commentable_type = params.dig("ct_comment", "commentable_type")
-            commentable_id = params.dig("ct_comment", "commentable_id")
-
-            commentable = ::Catalyst::Authorization.find_commentable!(commentable_type, commentable_id)
-
             comment = ::Catalyst::Comment.new(content:, commentable:)
             comment.commenter = ::Current.user
             comment.save!

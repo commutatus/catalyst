@@ -2,18 +2,16 @@ module Catalyst
   module Actions
     module Helpers
       module Record
-        def fetch_ar_object(model_object, id)
+        def fetch_ar_object(model_object, id, action_name:)
           Catalyst::Authorization.find_record(model_object, id)
         rescue ActiveRecord::RecordNotFound
-          permitted = model.override_policy ||
-            Catalyst::Authorization.allowed?(model.name, model.ar_model, controller.action_name, missing: :allow)
-          raise if permitted
+          raise if model.override_policy || Catalyst::Authorization.allowed?(model.name, model.ar_model, action_name)
 
           raise ::Pundit::NotAuthorizedError
         end
 
         def fetch_record_from_show_scope
-          fetch_ar_object(Catalyst::Authorization.policy_scope(model.name, :show), params[:id])
+          fetch_ar_object(Catalyst::Authorization.policy_scope(model.name, :show), params[:id], action_name: :show)
         end
 
         def scoped_records_source(action_name: controller.action_name)
@@ -129,7 +127,7 @@ module Catalyst
           return unless current_action
 
           scoped_model = fetch_records_for_show_or_associated_action
-          assign_instance_variable(:@ar_object, fetch_ar_object(scoped_model, action_params[:id]))
+          assign_instance_variable(:@ar_object, fetch_ar_object(scoped_model, action_params[:id], action_name: show_or_associated_action_name))
           return unless current_action.child_records
 
           assign_instance_variable(:@reflection, model.ar_model.reflect_on_association(current_action.child_records))

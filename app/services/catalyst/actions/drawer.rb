@@ -21,7 +21,7 @@ module Catalyst
 
       def existing_record_drawer(drawer_action)
         scoped_model = Catalyst::Authorization.policy_scope(model.name, params[:action_name])
-        assign_instance_variable(:@ar_object, fetch_ar_object(scoped_model, params[:ar_object_id]))
+        assign_instance_variable(:@ar_object, fetch_ar_object(scoped_model, params[:ar_object_id], action_name: params[:action_name]))
         assign_instance_variable(:@alerts, drawer_action.alerts)
         return {partial: "layouts/drawer_show"} if params[:action_name] == "show"
 

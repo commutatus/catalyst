@@ -7,7 +7,7 @@ module Catalyst
 
         Catalyst::Authorization.authorize!(model.name, model.ar_model, modal_action.name, missing: :deny)
         assign_instance_variable(:@current_action, modal_action)
-        assign_instance_variable(:@ar_object, fetch_ar_object(scoped_model(modal_action), params[:id]))
+        assign_instance_variable(:@ar_object, fetch_ar_object(scoped_model(modal_action), params[:id], action_name: modal_action.name))
         modal_partial = if modal_action.name == "destroy"
           {partial: "/layouts/destroy_action_modal",
            locals: {ar_object:, from_action: "custom_action_modal", current_action: modal_action}}

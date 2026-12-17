@@ -29,14 +29,14 @@ module Catalyst
           response = subject.respond_to?(:response) ? subject.response : subject
           @status = response.status
           @location = response.location
-          response.redirect? && @location.to_s.include?(Catalyst::Testing::Paths.access_denied)
+          Catalyst::Testing::Paths.denied?(response)
         end
 
         failure_message do
           "expected the request to be denied, but it returned #{@status}#{" redirecting to #{@location}" if @location}"
         end
 
-        failure_message_when_negated { "expected the request not to be denied, but it was sent to the access-denied page" }
+        failure_message_when_negated { "expected the request not to be denied, but it was #{(@status == 403) ? "refused with a 403" : "sent to the access-denied page"}" }
       end
 
       define_method(:catalyst_target_label) do |target|

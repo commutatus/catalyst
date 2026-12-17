@@ -14,9 +14,9 @@ p.table-total-count.mb-7 = "#{humanized_ar_collection_count(@associated_ar_objec
               .check-box-space
                 span
                   input.check.check-sm type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
-            - if @associated_model
-            .row-action-cell
-              == render partial: 'catalyst/main/actions_dropdown', locals: { ct_model: @associated_model, ar_object: ar_object, is_kanban_view: false }
+            - if row_action_available?(@associated_model, @associated_ar_object)
+              .row-action-cell
+                == render partial: 'catalyst/main/actions_dropdown', locals: { ct_model: @associated_model, ar_object: ar_object, is_kanban_view: false }
           - attachment = ar_object.profile_picture
           - if attachment
             = image_tag(attachment.url, class: "card-img-top")
