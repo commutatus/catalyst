@@ -23,7 +23,7 @@ Model-level settings, declared once per model. See [Views](../views/index.md) an
 | `policy_scopes`               | Narrows the records a role can see. See [Roles & Permissions](../access-control/roles.md).                   |
 | `default_scopes`              | Model scopes applied to every action.                                                                        |
 | `override_policy`             | Uses a custom Pundit policy. See [Roles & Permissions](../access-control/roles.md).                          |
-| `additional_permitted_fields` | Extra params permitted on create/update beyond the declared `form_field`s.                                   |
+| `additional_permitted_fields` | Extra params saved on create/update beyond the form's fields. See [Which params are saved](../fields/form-fields.md#which-params-are-saved). |
 | `global_search_fields`        | Columns searched by global search. See [Global search](../filters-search/global-search.md).                  |
 | `mcp_actions`                 | Exposes list/get/aggregate (and opt-in create/update) over MCP. See [MCP server](../features/mcp-server.md). |
 | `importable`                  | Enables CSV import. See [Importers](../actions/importer.md).                                                 |

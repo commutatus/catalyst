@@ -31,6 +31,23 @@ RSpec.describe "API tokens", type: :request do
       expect(Catalyst::ApiToken.find_live_pat("chosen-by-the-caller")).to be_nil
     end
 
+    it "ignores the owner even when the form declares it or the request links to another user" do
+      owner_field = Catalyst::Models::FormField.new(:user_id, :hidden, ar_model: Catalyst::ApiToken)
+      allow(Catalyst::FormDefinition).to receive(:entities_for).and_wrap_original do |original, *args|
+        original.call(*args) + [owner_field]
+      end
+      post "/catalyst/api_tokens", params: {
+        api_token: forged.merge(name: "Linked", associated_class: "User", associated_id: other_user.id),
+        associated_class: "User", associated_id: other_user.id
+      }
+
+      api_token = Catalyst::ApiToken.find_by!(name: "Linked")
+      expect(api_token).to have_attributes(user:, token_type: "pat")
+
+      patch "/catalyst/api_tokens/#{api_token.id}", params: {api_token: forged.merge(name: "Edited")}
+      expect(api_token.reload).to have_attributes(user:, token_type: "pat", name: "Edited")
+    end
+
     it "does not change the owner or value of an existing token" do
       api_token = FactoryBot.create(:api_token, user:)
       patch "/catalyst/api_tokens/#{api_token.id}", params: {api_token: forged.merge(name: "Renamed")}
