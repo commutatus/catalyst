@@ -21,14 +21,15 @@ RSpec.describe "Catalyst AI message pages", type: :request do
     login_as(user, scope: :user)
   end
 
-  it "does not load images from or link to other sites" do
+  it "does not load images from other sites and shows where links go" do
     ["/catalyst/ct_bot_messages", "/catalyst/ct_bot_messages/#{message.id}",
       "/catalyst/ct_bot_conversations/#{conversation.id}/ct_bot_messages"].each do |path|
       get path
 
       expect(response).to have_http_status(:ok), path
-      expect(response.body).to include("<strong>Done</strong>", "Report (https://outside.example/b)")
-      expect(response.body).not_to include("outside.example/a.png", 'href="https://outside.example')
+      expect(response.body).to include("<strong>Done</strong>", "Report (outside.example)")
+      expect(response.body).not_to include("outside.example/a.png")
+      expect(response.body).to include('href="https://outside.example/b" target="_blank" rel="noopener noreferrer nofollow"')
     end
   end
 end

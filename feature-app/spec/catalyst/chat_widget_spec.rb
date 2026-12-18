@@ -103,14 +103,15 @@ RSpec.describe "Chat widget", type: :request do
       expect(response.body).to include('href="/catalyst/posts/1" target="_blank" rel="noopener noreferrer nofollow"')
     end
 
-    it "does not load images from or link to other sites in replies saved earlier" do
+    it "does not load images from other sites and shows where links go in replies saved earlier" do
       FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation,
         content: %(<img src="https://outside.example/a.png"><a href="https://outside.example/b">Report</a>))
 
       get "/catalyst/bot_conversations/#{conversation.id}"
 
-      expect(response.body).to include("Report (https://outside.example/b)")
-      expect(response.body).not_to include("outside.example/a.png", 'href="https://outside.example')
+      expect(response.body).to include("Report (outside.example)")
+      expect(response.body).not_to include("outside.example/a.png")
+      expect(response.body).to include('href="https://outside.example/b" target="_blank" rel="noopener noreferrer nofollow"')
     end
 
     it "renders an open confirmation card with the tool call fields" do

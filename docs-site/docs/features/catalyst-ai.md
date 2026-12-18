@@ -253,8 +253,10 @@ while Catalyst AI is enabled; disabling the flag removes them.
 - The bot's data access goes through the same role permissions and scopes as
   the web UI — it cannot see or create records the asking user couldn't. Reads
   run freely; any write needs the user's explicit confirmation first.
-- Replies never load images from other sites, and links to other sites are shown as plain text
-  with the full URL, so text stored in a record can't send data out. Allow more
+- Replies never load images from other sites, so text stored in a record can't
+  send data out on its own. Links to other sites open in a new tab and show their
+  host after the link text, such as `Report (example.org)`, so a link can't hide
+  where it goes. Links that aren't plain `http(s)` are shown as text. Trust more
   hosts with
   [`catalyst_ai_trusted_link_hosts`](../customization/configuration.md#catalyst_ai_trusted_link_hosts).
 

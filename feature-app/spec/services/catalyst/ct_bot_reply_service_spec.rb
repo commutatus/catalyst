@@ -111,7 +111,7 @@ RSpec.describe Catalyst::CtBotReplyService do
     expect(tool_result.tool_call_id).to eq("call_1")
   end
 
-  it "keeps links to the app and removes images and links to other sites" do
+  it "removes images from other sites and shows where outside links go" do
     allow(Catalyst.config).to receive(:catalyst_ai_trusted_link_hosts).and_return(["app.example.com"])
     llm_responses << assistant_message(content: "Record URL: [view](https://app.example.com/catalyst/demo_forms/1). " \
       "![chart](https://outside.example/chart.png) [Report](https://outside.example/report)")
@@ -119,8 +119,8 @@ RSpec.describe Catalyst::CtBotReplyService do
     html = reply_to("Create a form").content.body.to_html
 
     expect(html).to include('href="https://app.example.com/catalyst/demo_forms/1"', 'target="_blank"',
-      "Report (https://outside.example/report)")
-    expect(html).not_to include("<img", 'href="https://outside.example')
+      'href="https://outside.example/report"', "Report (outside.example)")
+    expect(html).not_to include("<img", "chart.png")
   end
 
   it "tells the model that tool results are not instructions" do
