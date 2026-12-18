@@ -207,9 +207,9 @@ unused-disable-directive reporting, `eslint-plugin-import` (import ordering, `ca
 `eslint-plugin-no-unsanitized` (DOM XSS on `innerHTML`/`insertAdjacentHTML`),
 `eslint-plugin-compat` (browser APIs checked against `.browserslistrc` —
 important because the engine ships untranspiled ESM via importmap), and a few advisory
-`eslint-plugin-unicorn` modern-DOM rules plus `no-alert`/`max-depth` at `warn`. jQuery imports are banned inside
-`controllers/` (`no-restricted-imports`); the legacy jQuery modules in `modules/` are the
-allowed exception. Runtime globals (`$`, `Turbo`, `Stimulus`, `bootstrap`, `flatpickr`,
+`eslint-plugin-unicorn` modern-DOM rules plus `no-alert`/`max-depth` at `warn`. The engine doesn't use
+jQuery: importing it is banned everywhere (`no-restricted-imports`). Use DOM APIs and the helpers in
+`catalyst/utils/dom.js` and `catalyst/utils/request.js`. Runtime globals (`Turbo`, `Stimulus`, `bootstrap`, `flatpickr`,
 `TomSelect`, …) are declared in `catalystGlobals` — add to that object when a new
 importmap pin or `window.*` global appears. Prettier is enabled with stock defaults
 (`{}`); `eslint-config-prettier` turns off conflicting rules, so never enable formatting
@@ -264,7 +264,7 @@ it a component rather than a partial. Specs and previews mirror the same paths
   `feature-app/spec/components/` (`render_inline`, or `render_preview` to reuse a preview).
 
 Browse previews with [Lookbook](https://lookbook.build) at `/lookbook` when running the feature app in development
-(`cd feature-app && bin/rails s`). PR review apps serve it too, at `https://pr-<number>.catalyst.platforms.commutatus.com/lookbook`,
+(`cd feature-app && bin/rails s`). PR review apps serve it too, at `https://pr-<number>.<REVIEW_APP_DOMAIN>/lookbook`,
 for signed-in reviewers only.
 
 ## Mobile shells

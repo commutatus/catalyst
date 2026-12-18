@@ -4,6 +4,7 @@ app_name: Catalyst
 
 ios:
   bundle_id: com.commutatus.catalyst
+  signing_git_url: git@github.com:commutatus/better-platforms-ios-certificates.git
 
 android:
   application_id: com.commutatus.catalyst

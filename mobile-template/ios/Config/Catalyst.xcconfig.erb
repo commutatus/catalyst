@@ -7,7 +7,7 @@ CATALYST_BUNDLE_ID = <%= settings.ios_bundle_id %>
 CATALYST_VERSION = <%= settings.version %>
 CATALYST_BUILD_NUMBER = <%= settings.build_number %>
 
-// The server the app loads. Overridable at launch with `-CatalystBaseURL <url>`.
+// The server the app loads. Debug builds can override it at launch with `-CatalystBaseURL <url>`.
 CATALYST_BASE_URL = <%= xcconfig(settings.ios_base_url) %>
 
 // Where the host app mounts Catalyst::Engine.

@@ -1,0 +1,14 @@
+.toast {
+  --toast-bg: var(--theme-bg-subtle, var(--bg-body));
+  --toast-color: var(--theme-fg, var(--fg-body));
+
+  .btn-close {
+    color: inherit;
+  }
+}
+
+.toast-link {
+  font-weight: var(--font-weight-semibold);
+  color: inherit;
+  text-decoration: underline !important;
+}

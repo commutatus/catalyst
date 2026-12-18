@@ -7,7 +7,8 @@ module Catalyst
       :email_template_settings, :display_date_format, :display_datetime_format,
       :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_oauth_enabled, :mcp_oauth_client_metadata_documents, :mcp_system_prompt, :layout_css_files,
       :stylesheet_import_paths, :user_lookup, :count_threshold, :hotwire_native_enabled, :hotwire_native_icons,
-      :email_unsubscribe_base_url, :message_id_domain, :default_phone_country
+      :email_unsubscribe_base_url, :message_id_domain, :default_phone_country, :catalyst_ai_trusted_hosts,
+      :catalyst_ai_save_request_payloads
     attr_reader :auth_method, :otp_delivery_provider, :otp_delivery_channel
     attr_writer :catalyst_models
 
@@ -46,11 +47,25 @@ module Catalyst
       @hotwire_native_icons = {}
       @message_id_domain = nil
       @default_phone_country = "us"
+      @catalyst_ai_trusted_hosts = []
+      @catalyst_ai_save_request_payloads = false
+      @catalyst_ai_limits = {}
     end
 
     def catalyst_models
       Catalyst.initialize_pending_models
       @catalyst_models
+    end
+
+    def catalyst_ai_limits
+      Catalyst::BotUsageLimits::DEFAULTS.merge(@catalyst_ai_limits)
+    end
+
+    def catalyst_ai_limits=(limits)
+      unknown = limits.keys - Catalyst::BotUsageLimits::DEFAULTS.keys
+      raise ArgumentError, "Unknown catalyst_ai_limits: #{unknown.join(", ")}" if unknown.any?
+
+      @catalyst_ai_limits = limits
     end
 
     def auth_method=(method)

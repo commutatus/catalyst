@@ -1,6 +1,5 @@
 import "@rails/actiontext";
 import "bootstrap";
-import jQuery from "jquery";
 import "lexxy";
 import LocalTime from "local-time";
 
@@ -10,9 +9,6 @@ import {
 } from "catalyst/modules/initialize_components";
 import { delegate, queryAll } from "catalyst/utils/dom";
 import { markViewChanged } from "catalyst/utils/view_state";
-
-window.jQuery = jQuery;
-window.$ = jQuery;
 
 document.addEventListener("turbo:load", () => {
   initializeComboboxes();

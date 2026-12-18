@@ -33,11 +33,11 @@ module Catalyst
             def authorize_action!
               return if Catalyst::Authorization.allowed?(model.name, model, exec_action.name)
 
-              raise ::Pundit::NotAuthorizedError
+              raise Catalyst::NotAuthorizedError
             end
 
             def action_scope
-              Catalyst::Authorization.policy_scope(model.name, exec_action.name, nil, missing: :none)
+              Catalyst::Authorization.policy_scope(model.name, exec_action.name)
             end
 
             def action_visible?(record)

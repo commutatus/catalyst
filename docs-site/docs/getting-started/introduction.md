@@ -44,7 +44,7 @@ Working on the gem itself? See [Contributing](../contributing/local-setup.md).
 
 ## Demo
 
-- Live demo: [cm-admin.labs.commutatus.com](http://cm-admin.labs.commutatus.com)
+- Live demo: [demo.betterplatforms.net](https://demo.betterplatforms.net/users/sign_in)
 - Demo app source: [commutatus/cm-admin-panel-demo](https://github.com/commutatus/cm-admin-panel-demo)
 
 ## Next steps
