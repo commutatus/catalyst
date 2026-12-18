@@ -47,6 +47,11 @@ RSpec.describe Catalyst::FontAwesome do
       expect(described_class.styles(:free)).to eq(%i[solid brands])
     end
 
+    it "accepts style names with underscores or dashes" do
+      with_config(styles: [:sharp_solid, "sharp-duotone-solid", :solid])
+      expect(described_class.styles(:pro)).to eq(%i[sharp-solid sharp-duotone-solid solid])
+    end
+
     it "defaults to Pro's common styles" do
       with_config
       expect(described_class.styles(:pro)).to include(:light, :duotone)

@@ -37,7 +37,8 @@ module Catalyst
     end
 
     def styles(for_variant = variant)
-      styles = Catalyst.config.font_awesome_styles&.map(&:to_sym)
+      # Font Awesome's file names use dashes: `:sharp_solid` and `"sharp-solid"` both mean `sharp-solid.scss`.
+      styles = Catalyst.config.font_awesome_styles&.map { |style| style.to_s.tr("_", "-").to_sym }
       styles ||= (for_variant == :pro) ? DEFAULT_PRO_STYLES : FREE_STYLES
       (for_variant == :pro) ? styles : styles & FREE_STYLES
     end
@@ -97,7 +98,7 @@ module Catalyst
       FileUtils.rm_rf(target)
       FileUtils.mkdir_p(target)
       chosen_styles.each do |style|
-        Dir.glob(File.join(package_dir(chosen), "webfonts", "fa-#{style.to_s.tr("_", "-")}-*")).each do |font|
+        Dir.glob(File.join(package_dir(chosen), "webfonts", "fa-#{style}-*")).each do |font|
           FileUtils.cp(font, target)
         end
       end
