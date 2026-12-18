@@ -7,8 +7,9 @@ module Catalyst
           # @param value text
           # @param selected toggle
           # @param multiple toggle
-          def playground(label: "Draft", value: "draft", selected: false, multiple: false)
-            render Component.new(label:, value:, selected:, multiple:)
+          # @param badge_class select { choices: [[None, ""], ct-badge-blue, ct-badge-yellow, ct-badge-orange, ct-badge-purple, ct-badge-cyan, ct-badge-green, ct-badge-gray, ct-badge-red] }
+          def playground(label: "Draft", value: "draft", selected: false, multiple: false, badge_class: "")
+            render Component.new(label:, value:, selected:, multiple:, badge_class:)
           end
         end
       end

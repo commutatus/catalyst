@@ -10,6 +10,7 @@ module Catalyst
       attr_accessor :db_column_name, :filter_type, :placeholder, :filter_with, :helper_method,
         :display_name, :active_by_default, :allow_empty_option, :display_if, :default_value,
         :allow_select_all_option
+      attr_reader :badge_class
       attr_writer :fetch_config
 
       SELECT_ALL_VALUE = "ct_select_all".freeze
@@ -102,10 +103,26 @@ module Catalyst
         self.display_name = humanized_field_value(db_column_name).titleize
         self.allow_select_all_option = true
         self.display_if = ->(_arg) { true }
+        self.badge_class = {}
       end
 
       def fetch_config(user = nil)
         FetchConfig.resolve(@fetch_config, user)
+      end
+
+      def badge_class=(value)
+        badge_classes = value.to_h.stringify_keys.with_indifferent_access
+        invalid = badge_classes.values.map(&:to_s) - DslConstants::BADGE_CLASSES
+        if invalid.any?
+          raise ArgumentError,
+            "badge_class must contain only valid badge classes like #{DslConstants::BADGE_CLASSES.sort.to_sentence(last_word_connector: ", or ")}, error in #{value} for filter #{db_column_name}"
+        end
+
+        @badge_class = badge_classes
+      end
+
+      def badge_class_for(value)
+        badge_class[value.to_s].presence&.to_s
       end
 
       # Methods to filter the records based on the filter type.

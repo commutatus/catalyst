@@ -431,6 +431,7 @@ module Catalyst
         options[:ar_model] = ar_model unless options.key?(:ar_model)
         @available_fields[@current_action.name.to_sym] << Catalyst::Models::Column.new(field_name, options)
         set_calendar_attributes(field_name, options)
+        inherit_filter_badge_class(field_name)
       end
 
       def set_calendar_attributes(field_name, options)
@@ -634,6 +635,8 @@ module Catalyst
       # @param active_by_default [Boolean] make filter active by default
       # @param allow_select_all_option [Boolean] show a "(Select All)" option in multi_select that checks every option, default true
       # @param default_value [Proc] the default value lambda for the filter when no filter params are provided
+      # @param badge_class [Hash] option value => +ct-badge-*+ class, shows select options as coloured badges.
+      #   Defaults to the badge_class of the same-named column in the action.
       # @param fetch_config [Hash, Proc] lazily fetch options for single_select or multi_select via a model scope,
       #   same as form fields: { model:, scope_name:, dependent_fields:, title_method:, value_method:, override_search: }.
       #   The scope receives search: and the dependent filters' current selections; dependent_fields name other
@@ -661,6 +664,7 @@ module Catalyst
         if @current_action
           @current_action.filters ||= []
           @current_action.filters << Catalyst::Models::Filter.new(db_column_name:, filter_type:, options:)
+          inherit_filter_badge_class(db_column_name)
         else
           # Fallback to model level for backward compatibility
           @filters << Catalyst::Models::Filter.new(db_column_name:, filter_type:, options:)
@@ -802,6 +806,19 @@ module Catalyst
             ar_model.columns_hash.key?(field_name.to_s)
           add_to_search_filter(field_name, existing_filters)
         end
+      end
+
+      # Columns and filters can be declared in either order, so both sides call this.
+      def inherit_filter_badge_class(field_name)
+        select_filter = Array(@current_action&.filters).find do |filter|
+          %i[single_select multi_select].include?(filter.filter_type) && filter.db_column_name.to_s == field_name.to_s
+        end
+        return if select_filter.nil? || select_filter.badge_class.present?
+
+        badge_column = Array(@available_fields[@current_action.name.to_sym]).find do |field|
+          field.is_a?(Catalyst::Models::Column) && field.field_name.to_s == field_name.to_s && field.badge_class.present?
+        end
+        select_filter.badge_class = badge_column.badge_class if badge_column
       end
 
       def add_to_search_filter(field_name, existing_filters)

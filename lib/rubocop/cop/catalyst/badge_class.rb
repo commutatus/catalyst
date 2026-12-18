@@ -3,7 +3,7 @@
 module RuboCop
   module Cop
     module Catalyst
-      # Checks `badge_class:` values on `column` and `field` DSL calls. Only
+      # Checks `badge_class:` values on `column`, `field` and `filter` DSL calls. Only
       # `ct-badge-*` classes in `DslConstants::BADGE_CLASSES` are valid;
       # anything else fails boot-time validation.
       #
@@ -18,7 +18,7 @@ module RuboCop
 
         MSG = "Unknown badge class `%<klass>s`. Valid classes: %<classes>s."
         MSG_NOT_HASH = "`badge_class` must be a hash of status => `ct-badge-*` class."
-        DSL_METHODS = %i[column field].freeze
+        DSL_METHODS = %i[column field filter].freeze
         RESTRICT_ON_SEND = DSL_METHODS
 
         def on_send(node)

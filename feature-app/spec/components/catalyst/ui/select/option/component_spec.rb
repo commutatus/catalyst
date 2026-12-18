@@ -19,6 +19,19 @@ RSpec.describe Catalyst::UI::Select::Option::Component do
     expect(page).to have_css("button.menu-item[data-bs-value='false']", text: "No")
   end
 
+  it "uppercases the label when given a badge_class" do
+    render_inline(described_class.new(label: "Draft", value: "draft", badge_class: "ct-badge-blue"))
+
+    expect(page).to have_css("button.menu-item[data-bs-value='draft'] .status-tag.ct-badge-blue", text: "DRAFT")
+    expect(page).to have_no_css("button.menu-item[badge_class]")
+  end
+
+  it "stringifies non-string badge labels" do
+    render_inline(described_class.new(label: 42, value: "42", badge_class: "ct-badge-blue"))
+
+    expect(page).to have_css(".status-tag.ct-badge-blue", text: "42")
+  end
+
   it "renders the check icon only for multiple selects" do
     render_inline(described_class.new(label: "Draft", value: "draft", multiple: true))
 
