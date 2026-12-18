@@ -13,7 +13,7 @@ module Catalyst
       :stylesheet_import_paths, :user_lookup, :count_threshold, :hotwire_native_enabled, :hotwire_native_icons,
       :email_unsubscribe_base_url, :message_id_domain, :catalyst_ai_trusted_hosts, :catalyst_ai_save_request_payloads,
       :content_security_policy_sources, :font_awesome_styles
-    attr_reader :font_awesome, :mcp_max_inline_upload_size, :content_security_policy_mode, :gtm_container_id, :auth_method, :otp_delivery_provider, :otp_delivery_channel
+    attr_reader :font_awesome, :cron_jobs, :mcp_max_inline_upload_size, :content_security_policy_mode, :gtm_container_id, :auth_method, :otp_delivery_provider, :otp_delivery_channel
     attr_writer :catalyst_models
 
     def initialize
@@ -54,6 +54,7 @@ module Catalyst
       @hotwire_native_enabled = false
       @hotwire_native_icons = {}
       @message_id_domain = nil
+      @cron_jobs = Catalyst::CronJobs.new
       @catalyst_ai_trusted_hosts = []
       @catalyst_ai_save_request_payloads = false
       @catalyst_ai_limits = {}

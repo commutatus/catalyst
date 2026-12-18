@@ -61,6 +61,7 @@ end
 | `font_awesome`                        | `Symbol`                | `:auto`                                         | `:auto`, `:free` or `:pro`. Which Font Awesome build Catalyst serves. See [Icons](#icons-font-awesome).                                                   |
 | `font_awesome_styles`                 | `Array<Symbol>\|nil`     | `nil`                                           | Font Awesome styles to bundle. `nil` bundles solid, regular and brands (plus light, thin and duotone with Pro).                                          |
 | `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
+| `cron_jobs`                           | `Catalyst::CronJobs`    | Catalyst's own jobs                             | The rake tasks and job classes that cron jobs may run. See [Cron Jobs](../features/cron-jobs.md#registering-jobs).                                       |
 
 ## Layout & Branding
 
@@ -491,6 +492,19 @@ config.stylesheet_import_paths = [
 ```
 
 These paths are passed to the Sass compiler as `--load-path=<path>` flags and are combined with the default `layout_css_files` build.
+
+## Cron jobs
+
+### `cron_jobs`
+
+The rake tasks and job classes that admins can schedule. Anything not listed is rejected when a cron job is saved and never runs.
+
+```ruby
+config.cron_jobs.register_rake "reports:daily"
+config.cron_jobs.register :retention, "RetentionJob"
+```
+
+See [Registering jobs](../features/cron-jobs.md#registering-jobs), and [Upgrading existing apps](../features/cron-jobs.md#upgrading-existing-apps) if your app already has cron jobs.
 
 ## Pagination
 

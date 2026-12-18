@@ -3,6 +3,7 @@ require_relative "utils/helpers"
 require_relative "utils/field_type_validation"
 require_relative "utils/copyable_helper"
 require_relative "utils/column_type_mapper"
+require_relative "utils/inline_edit"
 
 module Catalyst
   module Models
@@ -12,11 +13,12 @@ module Catalyst
       include Utils::FieldTypeValidation
       include Utils::CopyableHelper
       include Utils::ColumnTypeMapper
+      include Utils::InlineEdit
 
       attr_accessor :field_name, :label, :label_method, :header, :field_type, :format, :precision,
         :width, :helper_method, :preview, :link_text, :prefix, :suffix, :badge_class, :height,
         :display_if, :association_name, :association_type, :col_size, :header_html_attrs,
-        :display_as_local_time, :copyable, :copy_format, :timezone, :badge_helper_texts
+        :display_as_local_time, :copyable, :copy_format, :timezone, :badge_helper_texts, :inline_edit
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -41,6 +43,7 @@ module Catalyst
         validation_for_association
         validate_field_type
         validate_badge_classes
+        normalize_inline_edit
       end
 
       def set_default_values

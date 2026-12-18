@@ -87,7 +87,7 @@ jobs:
           key: ${{ steps.gem-cache.outputs.cache-primary-key }}
 
       - name: Install Node.js
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .tool-versions
 
@@ -118,7 +118,7 @@ jobs:
 
       - name: Upload screenshots
         if: always() && (github.ref == 'refs/heads/main' || failure())
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: spec-screenshots-${{ matrix.rails-version }}
           path: feature-app/artifacts/screenshots

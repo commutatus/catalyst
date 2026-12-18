@@ -41,8 +41,8 @@ bulk_action(name: nil, display_name: nil, display_if: ->(_) { true }, redirectio
 | `redirection_url`     | `String` | referrer            | Where to go afterwards.                                                                          |
 | `route_type`          | `String` | `nil`               | `member` or `collection`.                                                                        |
 | `partial`             | `String` | `nil`               | Partial rendered by the action.                                                                  |
-| `success_message`     | `Proc`   | `->(_arg) { nil }`  | Receives the successful records; returns `{ header:, body:, icon: }`.                            |
-| `error_message`       | `Proc`   | `->(_arg) { nil }`  | Receives the failed records; returns `{ header:, body:, icon: }`.                                |
+| `success_message`     | `Proc`   | `->(_arg) { nil }`  | Receives the successful records; returns `{ header:, body:, icon: }`. A plain String is accepted as the `body`. |
+| `error_message`       | `Proc`   | `->(_arg) { nil }`  | Receives the failed records; returns `{ header:, body:, icon: }`. A plain String is accepted as the `body`.     |
 | `alert_type`          | `Symbol` | `:banner`           | Success alert style: `:banner` or `:flash`.                                                      |
 
 `execution_mode` decides what the block receives: `:individual` calls it once per selected `id`; `:bulk` calls it once with the array of `ids`.
