@@ -44,6 +44,14 @@ RSpec.describe Catalyst::Testing::Helpers, type: :request do
       )
     end
 
+    it "raises when the role rejects a permission" do
+      allow_any_instance_of(Catalyst::Permission).to receive(:declared_scope?).and_return(false)
+
+      expect { catalyst_role(LeaveRequest => {index: :user_only}) }
+        .to raise_error(ArgumentError, "user_only is not a scope of LeaveRequest#index")
+      expect { Catalyst::Testing.full_access_role }.to raise_error(ArgumentError, /all is not a scope of DemoForm#index/)
+    end
+
     it "raises on a class without a catalyst block" do
       expect { catalyst_role(Catalyst::Permission => %i[index]) }.to raise_error(ArgumentError, "Catalyst::Permission has no catalyst block")
     end

@@ -231,15 +231,10 @@ module Catalyst
 
       def apply_permission_scope(ar_object)
         model_class = ar_object.name.constantize
-        dashboard_scope_name = get_dashboard_permission_scope(model_class)
-        ar_object.send(dashboard_scope_name)
-      end
+        permission = find_permission_by(model_class, @current_action) if @current_action.present?
+        return ar_object.none if permission.nil?
 
-      def get_dashboard_permission_scope(model_class)
-        return nil unless defined?(@current_action) && @current_action.present?
-
-        permission = find_permission_by(model_class, @current_action)
-        permission&.scope_name
+        Catalyst::Authorization.apply_permission_scope(ar_object, permission)
       end
     end
   end

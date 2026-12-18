@@ -32,6 +32,7 @@ class PermissionsExportJob < ApplicationJob
     all_scopes = (ct_models.flat_map(&:policy_scopes).pluck(:scope_name).compact.map(&:to_s).uniq.sort + [Catalyst::NO_ACCESS]).uniq
 
     package = Axlsx::Package.new do |p|
+      p.workbook.escape_formulas = true
       p.workbook.add_worksheet(name: "Permissions Export") do |sheet|
         header_style = sheet.styles.add_style(
           bg_color: "D3D3D3",

@@ -49,13 +49,7 @@ RSpec.describe "DemoForm authorization", type: :request do
     let!(:published_forms) { FactoryBot.create_list(:demo_form, 2, status: "published", user: owner) }
     let!(:draft_forms) { FactoryBot.create_list(:demo_form, 2, status: "draft", user: owner) }
 
-    before do
-      allow(DemoForm).to receive(:published).and_return(DemoForm.where(status: "published"))
-      # DemoForm declares no policy_scopes, so catalyst_role rightly refuses :published; the permission is written directly.
-      role = catalyst_role
-      Catalyst::Permission.create!(ct_role: role, ar_model_name: "DemoForm", action_name: "index", scope_name: "published")
-      catalyst_sign_in(role:)
-    end
+    before { catalyst_sign_in(role: catalyst_role(DemoForm => {index: :published})) }
 
     it "lists only the records in the permission scope" do
       index = catalyst_index(DemoForm)
