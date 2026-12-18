@@ -33,4 +33,14 @@ RSpec.describe Catalyst::Auth::AuthenticateOtp do
     expect(result[:success]).to be false
     expect(result[:errors]).to eq(["Invalid OTP"])
   end
+
+  it "rejects a user without admin access and leaves the OTP unused" do
+    otp_request = Catalyst::OtpRequest.generate!(user:, delivery_channel: :email)
+    allow_any_instance_of(User).to receive(:can_access_admin_panel?).and_return(false)
+
+    result = described_class.call(identifier: user.email, otp: otp_request.otp.to_s)
+
+    expect(result).to eq(success: false, user: nil, errors: ["Invalid OTP"])
+    expect(otp_request.reload).to be_created
+  end
 end

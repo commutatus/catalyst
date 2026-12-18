@@ -28,33 +28,106 @@ RSpec.describe Catalyst::Mcp::Upload do
       end
     end
 
-    def stub_remote_response(response)
-      http = Net::HTTP.new("files.example.com", 443)
-      allow(described_class).to receive(:public_address).and_return("93.184.216.34")
-      allow(Net::HTTP).to receive(:new).and_return(http)
-      allow(http).to receive(:start).and_yield
-      allow(http).to receive(:request).and_yield(response)
+    it "rejects reserved and translated addresses" do
+      %w[198.18.0.1 192.0.0.8 224.0.0.1 240.0.0.1 :: 64:ff9b::a00:5 2002:a00:5:: ::ffff:10.0.0.5].each do |ip|
+        allow(Addrinfo).to receive(:getaddrinfo).and_return([Addrinfo.tcp("93.184.216.34", 443), Addrinfo.tcp(ip, 443)])
+
+        expect { described_class.attachable("url" => "https://files.example.com/a.png") }.to raise_error(ArgumentError, "url host is not allowed"), ip
+      end
     end
 
-    it "fails when the remote server does not return a success" do
-      stub_remote_response(Net::HTTPNotFound.new("1.1", "404", "Not Found"))
+    it "rejects urls on other ports" do
+      expect(Addrinfo).not_to receive(:getaddrinfo)
 
-      expect { described_class.attachable("url" => "https://files.example.com/a.png") }.to raise_error(ArgumentError, "url responded with 404")
+      expect { described_class.attachable("url" => "http://files.example.com:6379/a.png") }.to raise_error(ArgumentError, "url must use port 80 or 443")
     end
 
-    it "stops reading url downloads at the size limit" do
-      stub_const("Catalyst::Mcp::Upload::MAX_UPLOAD_BYTES", 3)
-      response = Net::HTTPOK.new("1.1", "200", "OK")
-      allow(response).to receive(:read_body).and_yield("abcd")
-      stub_remote_response(response)
+    context "with a remote server" do
+      let(:url_file) { {"url" => "https://files.example.com/a.png"} }
+      let(:limit_message) { "file exceeds the 3 Bytes limit for url and base64 uploads, use file_upload_request instead" }
 
-      expect { described_class.attachable("url" => "https://files.example.com/a.png") }.to raise_error(ArgumentError, "file exceeds the upload size limit")
+      def stub_remote_response(response, chunks: [], &while_reading)
+        response.define_singleton_method(:read_body) do |&block|
+          while_reading&.call
+          chunks.each(&block)
+        end
+        http = Net::HTTP.new("files.example.com", 443)
+        allow(described_class).to receive(:public_address).and_return("93.184.216.34")
+        allow(Net::HTTP).to receive(:new).and_return(http)
+        allow(http).to receive(:start) { |&block| block.call }
+        allow(http).to receive(:request) { |_request, &block|
+          block.call(response)
+          response
+        }
+      end
+
+      def ok_response(headers = {})
+        Net::HTTPOK.new("1.1", "200", "OK").tap { |response| headers.each { |name, value| response[name] = value } }
+      end
+
+      it "streams the body to a file" do
+        stub_remote_response(ok_response("Content-Type" => "image/png"), chunks: %w[pn g])
+
+        attachable = described_class.attachable(url_file)
+        expect(attachable.read).to eq("png")
+        expect(attachable.original_filename).to eq("a.png")
+        expect(attachable.content_type).to eq("image/png")
+      end
+
+      it "fails when the remote server does not return a success" do
+        stub_remote_response(Net::HTTPNotFound.new("1.1", "404", "Not Found"))
+
+        expect { described_class.attachable(url_file) }.to raise_error(ArgumentError, "url responded with 404")
+      end
+
+      it "stops reading at the inline limit" do
+        allow(Catalyst.config).to receive(:mcp_max_inline_upload_size).and_return(3)
+        read = []
+        chunks = %w[ab cd ef].each.lazy.map { |chunk| chunk.tap { read << chunk } }
+        stub_remote_response(ok_response, chunks:)
+
+        expect { described_class.attachable(url_file) }.to raise_error(ArgumentError, limit_message)
+        expect(read).to eq(%w[ab cd])
+      end
+
+      it "rejects a declared size over the inline limit without reading the body" do
+        allow(Catalyst.config).to receive(:mcp_max_inline_upload_size).and_return(3)
+        stub_remote_response(ok_response("Content-Length" => "4")) { raise "body was read" }
+
+        expect { described_class.attachable(url_file) }.to raise_error(ArgumentError, limit_message)
+      end
+
+      it "gives up when the whole download takes too long" do
+        stub_const("Catalyst::Mcp::Upload::DOWNLOAD_TIMEOUT", 0.05)
+        stub_remote_response(ok_response) { sleep 2 }
+
+        expect { described_class.attachable(url_file) }.to raise_error(ArgumentError, "url could not be downloaded")
+      end
+
+      it "fails when the connection drops before the whole file arrives" do
+        stub_remote_response(ok_response) { raise EOFError }
+
+        expect { described_class.attachable(url_file) }.to raise_error(ArgumentError, "url could not be downloaded")
+      end
+
+      it "rejects base64 over the inline limit before decoding" do
+        allow(Catalyst.config).to receive(:mcp_max_inline_upload_size).and_return(3)
+
+        expect { described_class.attachable("base64" => "%%%%%%%%", "filename" => "a.png") }.to raise_error(ArgumentError, limit_message)
+      end
+
+      it "accepts base64 of exactly the inline limit with a data URL prefix" do
+        allow(Catalyst.config).to receive(:mcp_max_inline_upload_size).and_return(3)
+
+        expect(described_class.attachable("base64" => "data:image/png;base64,cG5n", "filename" => "a.png").read).to eq("png")
+      end
     end
 
-    it "rejects base64 payloads over the size limit before decoding" do
-      stub_const("Catalyst::Mcp::Upload::MAX_UPLOAD_BYTES", 3)
+    it "only accepts a positive byte count as the inline limit" do
+      config = Catalyst::Configuration.new
 
-      expect { described_class.attachable("base64" => "YWJjZA==", "filename" => "a.png") }.to raise_error(ArgumentError, "file exceeds the upload size limit")
+      expect(config.mcp_max_inline_upload_size).to eq(25.megabytes)
+      [nil, 0, "25 MB"].each { |value| expect { config.mcp_max_inline_upload_size = value }.to raise_error(ArgumentError) }
     end
 
     describe "signed uploads" do

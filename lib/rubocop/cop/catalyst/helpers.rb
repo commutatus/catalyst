@@ -14,7 +14,6 @@ module RuboCop
         # only yields them for form display types), option lambdas like
         # `display_if:`, and methods that stash blocks for later (`define_method`).
         CODE_CONTEXT_METHODS = ::Catalyst::DslConstants::PAYLOAD_BLOCK_METHODS.freeze
-        DSL_LAMBDA_OPTIONS = %i[dynamic_fields].freeze
 
         # Blocks on these methods run immediately while keeping `self` — calls
         # inside are still DSL, e.g. `FIELDS.each { |f| column f }` or
@@ -66,7 +65,7 @@ module RuboCop
           return true if DEFERRED_METHODS.include?(send.method_name)
           return !eager_iterator?(send) if send.receiver
           return true if CODE_CONTEXT_METHODS.include?(send.method_name)
-          return !dsl_evaluated_lambda?(block) if %i[lambda proc].include?(send.method_name)
+          return true if %i[lambda proc].include?(send.method_name)
 
           %i[custom_action bulk_action].include?(send.method_name) && !form_display_type?(send)
         end
@@ -93,16 +92,6 @@ module RuboCop
 
           form_types = send.method?(:bulk_action) ? %i[form_modal] : %i[form_modal form_page]
           form_types.include?(pair.value.value)
-        end
-
-        # `dynamic_fields:` lambdas are instance_eval'd on the section — their
-        # contents are real declarations, unlike every other option lambda.
-        # Only `section`, `show_section` and `row` accept the option.
-        def dsl_evaluated_lambda?(block)
-          parent = block.parent
-          return false unless parent&.pair_type? && parent.key.sym_type? && DSL_LAMBDA_OPTIONS.include?(parent.key.value)
-
-          %i[section show_section row].include?(parent.each_ancestor(:send).first&.method_name)
         end
 
         # The nearest enclosing DSL-parent block that isn't the send's own
@@ -143,8 +132,8 @@ module RuboCop
         end
 
         # `if`/`else` branches are mutually exclusive — declarations on
-        # different arms of one conditional can't both run (dynamic_fields
-        # lambdas do this deliberately to vary a section's shape). The branch
+        # different arms of one conditional can't both run (`dynamic:` blocks
+        # do this deliberately to vary a section's shape). The branch
         # path records which arm of each enclosing conditional the call is on.
         def branch_path(send_node, block)
           path = []
@@ -184,13 +173,6 @@ module RuboCop
             send = ancestor.send_node
             next if send.equal?(send_node) || send.receiver
 
-            # `section "x", dynamic_fields: ->(r) { field :y }` — the lambda is
-            # instance_eval'd on the section; its contents see the section
-            # context even though `section` here has no do-block.
-            if %i[lambda proc].include?(send.method_name) && dsl_evaluated_lambda?(ancestor)
-              declaring = ancestor.parent.each_ancestor(:send).first
-              return declaring&.method_name
-            end
             next unless ::Catalyst::DslConstants::DSL_PARENT_BLOCKS.include?(send.method_name)
 
             return :_top if %i[catalyst cm_admin].include?(send.method_name)

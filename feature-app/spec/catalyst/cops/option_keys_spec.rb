@@ -106,6 +106,40 @@ RSpec.describe RuboCop::Cop::Catalyst::OptionKeys do
     RUBY
   end
 
+  it "accepts dynamic: on new, edit and section" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        new dynamic: true do |record, assoc|
+          section "x" do
+            form_field :name
+          end
+        end
+        edit dynamic: ->(record, assoc) { record.persisted? } do |record, assoc|
+          section "x" do
+            form_field :name
+          end
+        end
+        show do
+          section "Job", dynamic: true do |record, assoc|
+            field :name
+          end
+        end
+      end
+    RUBY
+  end
+
+  it "flags the removed dynamic_fields: option on section" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        show do
+          section "Job", dynamic_fields: ->(record, assoc) { field :name } do
+                         ^^^^^^^^^^^^^^ Catalyst/OptionKeys: Unknown option `dynamic_fields` for `section` — raises ArgumentError at boot.
+          end
+        end
+      end
+    RUBY
+  end
+
   it "warns for keys silently dropped by table/all_db_columns" do
     expect_offense(<<~RUBY)
       catalyst do
