@@ -6,6 +6,7 @@ require "catalyst/view_helpers"
 
 module Catalyst
   class ExportsController < ApplicationController
+    include Catalyst::RequiresAuthentication
     include Catalyst::ActionRunner
 
     before_action :set_current_user_permission

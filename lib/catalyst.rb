@@ -129,6 +129,7 @@ module Catalyst
 
   class Error < StandardError; end
 
+  class AuthenticationNotConfiguredError < Error; end
   class NotAuthorizedError < Error; end
 
   ERROR_SOURCE = "catalyst"

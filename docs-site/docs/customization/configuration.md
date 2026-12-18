@@ -30,6 +30,8 @@ end
 | `project_name`                        | `String`                | `''`                                            | Display name shown in the browser title and header.                                                                                                      |
 | `sidebar`                             | `Array`                 | `[]`                                            | Custom sidebar navigation entries. When empty, the sidebar is auto-generated from `included_models`.                                                     |
 | `auth_method`                         | `Symbol`                | `:otp`                                          | Authentication strategy. Valid values: `:otp`, `:password`, `:custom`.                                                                                   |
+| `authenticate_with`                   | `Symbol\|Proc`          | `:authenticate_user!`                           | Controller method or proc that every admin request, export and `/api-docs` must pass.                                                                    |
+| `allow_unauthenticated`               | `Boolean`               | `false`                                         | Serves the admin without signing in. Only for an admin that is meant to be public.                                                                       |
 | `user_class`                          | `String\|Class`         | `'User'`                                        | The host app user model. Used by auth lookup, mentions, support tickets, and history. Accepts a class or the model name as a string.                     |
 | `user_lookup`                         | `Proc`                  | email/phone lookup                              | Lambda that resolves a user from an identifier (email or phone). Override for custom lookup logic.                                                       |
 | `otp_delivery_channel`                | `Symbol`                | `:email`                                        | How OTPs are delivered. Valid values: `:email`, `:phone`, `:phone_or_email`.                                                                             |
@@ -134,11 +136,33 @@ config.auth_method = :password
 
 - `:otp` — identifier-based OTP login. The user enters their email or phone and receives a one-time code.
 - `:password` — identifier + password login.
-- `:custom` — host app provides its own authentication flow. The Devise strategy signs the user in directly via `super(user)`.
+- `:custom` — host app provides its own authentication flow. Catalyst does not register its Devise strategy.
 
 The chosen method also toggles password-related UI (e.g. "forgot password" links are only shown for `:password`).
 
 See [OtpAndAuth](../access-control/authentication-otp.md) for the full setup guide including migration from host-app controllers to the gem.
+
+### `authenticate_with`
+
+Every controller that serves the admin calls this before it handles a request, including when the host app has its own `Catalyst::ApplicationController`. Defaults to `:authenticate_user!`, which Devise defines for a `User` model. Set it when your app signs users in another way:
+
+```ruby
+config.authenticate_with = :authenticate_admin_user!
+# or a proc, run in the controller
+config.authenticate_with = -> { redirect_to main_app.login_path unless Current.user }
+```
+
+If the method doesn't exist, requests raise `Catalyst::AuthenticationNotConfiguredError` instead of serving the page.
+
+The same check protects Swagger UI at `/api-docs` and its OpenAPI file.
+
+### `allow_unauthenticated`
+
+Turns the check above off. Anyone who can reach the app can then open the admin and `/api-docs`, so leave it `false` unless the admin is meant to be public. It has no effect on `before_action`s in your own controllers.
+
+```ruby
+config.allow_unauthenticated = true
+```
 
 ### `user_class`
 
