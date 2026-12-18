@@ -14,7 +14,12 @@ module Catalyst
       render_result(service.call)
     end
 
+    # Inline edits PATCH through the regular update action even when the
+    # record's edit form is progressive — they are single-field JSON updates,
+    # not wizard submissions.
     def progressive_form_action?
+      return false if params[:inline_field].present?
+
       @current_action&.progressive? && @current_action.name.in?(%w[new edit])
     end
 
@@ -32,6 +37,7 @@ module Catalyst
       options = options.respond_to?(:call) ? options.call : options.dup
       options.delete(:flash_alerts)&.each { |alert| set_alert(**alert) }
       options.delete(:banners)&.each { |key, banner| flash[key] = render_alert_flash(**banner) }
+      escape_flash_options(options)
       stream = options.delete(:stream)
       if stream
         render turbo_stream: turbo_stream.public_send(stream[:action], stream[:target], **stream.except(:action, :target)), **options
@@ -42,6 +48,12 @@ module Catalyst
       else
         render(*Array(options.delete(:render)), **options)
       end
+    end
+
+    # Flashes are printed as HTML, and these may hold exception or validation messages.
+    def escape_flash_options(options)
+      %i[alert notice].each { |key| options[key] = ERB::Util.html_escape(options[key]) if options[key].present? }
+      options[:flash] = options[:flash].transform_values { |message| ERB::Util.html_escape(message) } if options[:flash].present?
     end
 
     def set_alert(type:, header:, message:, icon:)
@@ -58,12 +70,14 @@ module Catalyst
     end
 
     def set_flash_alert_content(header:, message: nil, icon: nil)
-      content = "<div>"
-      content += "<span class='mr-2 me-2'><i class='#{icon}'></i></span>"
-      content += "<span>#{header}</span>"
-      content += "<div>#{message}</div>" if message.present?
-      content += "</div>"
-      content.html_safe
+      tags = ActionController::Base.helpers
+      tags.content_tag(:div) do
+        tags.safe_join([
+          tags.content_tag(:span, tags.content_tag(:i, nil, class: icon), class: "mr-2 me-2"),
+          tags.content_tag(:span, header),
+          (tags.content_tag(:div, message) if message.present?)
+        ].compact)
+      end
     end
   end
 end

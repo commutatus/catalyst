@@ -128,7 +128,7 @@ module Catalyst
       app.routes.prepend do
         get "/api-docs/v1/swagger.yaml", to: "catalyst/api/api_docs#swagger_v1"
 
-        mount Rswag::Ui::Engine => "/api-docs"
+        mount ->(env) { Catalyst::Api::ApiDocsController.action(:ui).call(env) }, at: "/api-docs", as: :catalyst_api_docs
       end
     end
 

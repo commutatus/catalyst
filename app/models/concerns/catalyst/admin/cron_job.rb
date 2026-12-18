@@ -8,7 +8,7 @@ module Catalyst
                         active: "ct-badge-green", failed: "ct-badge-red"}.freeze
     included do
       catalyst do
-        actions except: %i[import]
+        actions
         display_name "Cron Job"
         icon_name "fa-solid fa-clock"
         index do
@@ -56,10 +56,10 @@ module Catalyst
               @job
             end
 
-            show_section "Cron Job Details" do
+            section "Cron Job Details" do
               field :name
               field :cron_string
-              field :command
+              field :command, label: "Job"
               field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR, label: "Job Status"
               field :last_run_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
               field :last_run_status, field_type: :badge, badge_class: STATUS_TAG_COLOR, display_if: lambda { |record|
@@ -75,7 +75,7 @@ module Catalyst
               end
             end
 
-            show_section "Log Details" do
+            section "Log Details" do
               field :created_at, field_type: :date, format: "%d %b, %Y"
               field :updated_at, field_type: :date, format: "%d %b, %Y", label: "Last Updated At"
             end
@@ -95,7 +95,7 @@ module Catalyst
           section "Details" do
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
-            form_field :command, input_type: :string
+            form_field :command, input_type: :single_select, label: "Job", helper_method: :ct_cron_job_options
             form_field :notification_emails, input_type: :text, label: "Notification Emails",
               helper_text: "Comma-separated email addresses for notifications (e.g., admin@example.com, user@example.com)"
           end
@@ -111,7 +111,7 @@ module Catalyst
           section "Details" do
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
-            form_field :command, input_type: :string
+            form_field :command, input_type: :single_select, label: "Job", helper_method: :ct_cron_job_options
           end
           section "Notifications" do
             nested_form_field :notifiables do

@@ -4,6 +4,8 @@ module Catalyst
   # Built with `Class.new`, as the model controllers are: a class Rails sees inside the engine's
   # namespace only gets the engine's route helpers, and the layout links to the host app's (sign out, root).
   HotwireNativeMenuController = Class.new(ApplicationController) do
+    include Catalyst::RequiresAuthentication
+
     helper Catalyst::ViewHelpers
     helper ::LocalTimeHelper
 

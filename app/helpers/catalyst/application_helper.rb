@@ -220,9 +220,10 @@ module Catalyst
       links
     end
 
+    # The alert component prints its header and body as HTML, so plain strings are escaped here.
     def render_alert_flash(header:, body:, icon:)
       render_to_string(
-        Catalyst::UI::Alert::Component.new(header:, body:, icon:, wrapper: false),
+        Catalyst::UI::Alert::Component.new(header: ERB::Util.html_escape(header), body: ERB::Util.html_escape(body), icon:, wrapper: false),
         formats: [:html],
         layout: false
       )

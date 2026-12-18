@@ -30,6 +30,8 @@ end
 | `project_name`                        | `String`                | `''`                                            | Display name shown in the browser title and header.                                                                                                      |
 | `sidebar`                             | `Array`                 | `[]`                                            | Custom sidebar navigation entries. When empty, the sidebar is auto-generated from `included_models`.                                                     |
 | `auth_method`                         | `Symbol`                | `:otp`                                          | Authentication strategy. Valid values: `:otp`, `:password`, `:custom`.                                                                                   |
+| `authenticate_with`                   | `Symbol\|Proc`          | `:authenticate_user!`                           | Controller method or proc that every admin request, export and `/api-docs` must pass.                                                                    |
+| `allow_unauthenticated`               | `Boolean`               | `false`                                         | Serves the admin without signing in. Only for an admin that is meant to be public.                                                                       |
 | `user_class`                          | `String\|Class`         | `'User'`                                        | The host app user model. Used by auth lookup, mentions, support tickets, and history. Accepts a class or the model name as a string.                     |
 | `user_lookup`                         | `Proc`                  | email/phone lookup                              | Lambda that resolves a user from an identifier (email or phone). Override for custom lookup logic.                                                       |
 | `otp_delivery_channel`                | `Symbol`                | `:email`                                        | How OTPs are delivered. Valid values: `:email`, `:phone`, `:phone_or_email`.                                                                             |
@@ -59,6 +61,7 @@ end
 | `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the Catalyst CSS bundle.                                                                                         |
 | `stylesheet_import_paths`             | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
 | `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
+| `cron_jobs`                           | `Catalyst::CronJobs`    | Catalyst's own jobs                             | The rake tasks and job classes that cron jobs may run. See [Cron Jobs](../features/cron-jobs.md#registering-jobs).                                       |
 | `default_phone_country`               | `String`                | `'us'`                                          | ISO country code that phone fields start with. See below.                                                                                                |
 
 ## Layout & Branding
@@ -134,11 +137,33 @@ config.auth_method = :password
 
 - `:otp` — identifier-based OTP login. The user enters their email or phone and receives a one-time code.
 - `:password` — identifier + password login.
-- `:custom` — host app provides its own authentication flow. The Devise strategy signs the user in directly via `super(user)`.
+- `:custom` — host app provides its own authentication flow. Catalyst does not register its Devise strategy.
 
 The chosen method also toggles password-related UI (e.g. "forgot password" links are only shown for `:password`).
 
 See [OtpAndAuth](../access-control/authentication-otp.md) for the full setup guide including migration from host-app controllers to the gem.
+
+### `authenticate_with`
+
+Every controller that serves the admin calls this before it handles a request, including when the host app has its own `Catalyst::ApplicationController`. Defaults to `:authenticate_user!`, which Devise defines for a `User` model. Set it when your app signs users in another way:
+
+```ruby
+config.authenticate_with = :authenticate_admin_user!
+# or a proc, run in the controller
+config.authenticate_with = -> { redirect_to main_app.login_path unless Current.user }
+```
+
+If the method doesn't exist, requests raise `Catalyst::AuthenticationNotConfiguredError` instead of serving the page.
+
+The same check protects Swagger UI at `/api-docs` and its OpenAPI file.
+
+### `allow_unauthenticated`
+
+Turns the check above off. Anyone who can reach the app can then open the admin and `/api-docs`, so leave it `false` unless the admin is meant to be public. It has no effect on `before_action`s in your own controllers.
+
+```ruby
+config.allow_unauthenticated = true
+```
 
 ### `user_class`
 
@@ -248,7 +273,7 @@ Both keys can be overridden on individual `Catalyst.send_email` calls via the `e
 
 ### `enable_webhook_processing`
 
-When `true`, every webhook received by a `Catalyst::WebhooksController` subclass is logged to the `ct_webhook_events` table and processed asynchronously. When `false` (default), requests are authenticated and processed but no event record is created.
+When `true`, every webhook received by a `Catalyst::WebhooksController` subclass is logged to the `ct_webhook_events` table and processed asynchronously. When `false` (default), requests are authenticated and processed but no event record is created. In both cases, subclasses must override `authenticate_webhook`; until they do, every request is rejected with `401`.
 
 ```ruby
 config.enable_webhook_processing = true
@@ -457,6 +482,19 @@ config.stylesheet_import_paths = [
 ```
 
 These paths are passed to the Sass compiler as `--load-path=<path>` flags and are combined with the default `layout_css_files` build.
+
+## Cron jobs
+
+### `cron_jobs`
+
+The rake tasks and job classes that admins can schedule. Anything not listed is rejected when a cron job is saved and never runs.
+
+```ruby
+config.cron_jobs.register_rake "reports:daily"
+config.cron_jobs.register :retention, "RetentionJob"
+```
+
+See [Registering jobs](../features/cron-jobs.md#registering-jobs), and [Upgrading existing apps](../features/cron-jobs.md#upgrading-existing-apps) if your app already has cron jobs.
 
 ## Pagination
 

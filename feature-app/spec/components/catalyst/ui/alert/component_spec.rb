@@ -15,6 +15,13 @@ RSpec.describe Catalyst::UI::Alert::Component do
     expect(page).to have_css(".alert.theme-primary .alert-banner-icon i.fa-circle-info")
   end
 
+  it "omits the icon when icon is false" do
+    render_inline(described_class.new(body: "Plain", type: :danger, icon: false))
+
+    expect(page).to have_no_css(".alert-banner-icon")
+    expect(page).to have_css(".alert.theme-danger > .alert-banner-content .alert-banner-text", text: "Plain")
+  end
+
   it "renders header and body as HTML, as the alert DSL allows" do
     render_inline(described_class.new(header: "<em>Hi</em>", body: "<strong>Locked</strong>"))
 

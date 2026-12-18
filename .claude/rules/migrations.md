@@ -1,6 +1,6 @@
 ---
 paths:
-  - "db/migrate/**/*"
+  - "**/db/migrate/**/*"
 ---
 
 # Migrations
