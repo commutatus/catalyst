@@ -5,12 +5,12 @@
 // Without the .css extension, Sass compiles the package's styles in instead of leaving an @import.
 @use "intl-tel-input/build/css/intlTelInput";
 
-// The package's image paths are relative to its own folder, so point them at the copies Catalyst ships.
+// The package's image paths are relative to its own folder, so point them at its images in the asset pipeline.
 :root {
-  --iti-path-flags-1x: url("catalyst/intl_tel_input/flags.webp");
-  --iti-path-flags-2x: url("catalyst/intl_tel_input/flags@2x.webp");
-  --iti-path-globe-1x: url("catalyst/intl_tel_input/globe.webp");
-  --iti-path-globe-2x: url("catalyst/intl_tel_input/globe@2x.webp");
+  --iti-path-flags-1x: url("intl-tel-input/build/img/flags.webp");
+  --iti-path-flags-2x: url("intl-tel-input/build/img/flags@2x.webp");
+  --iti-path-globe-1x: url("intl-tel-input/build/img/globe.webp");
+  --iti-path-globe-2x: url("intl-tel-input/build/img/globe@2x.webp");
 }
 
 // Bootstrap 6 puts its own styles in cascade layers and its utilities no longer use

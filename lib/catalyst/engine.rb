@@ -209,6 +209,8 @@ module Catalyst
     initializer "catalyst.assets" do |app|
       app.config.assets.paths << root.join("app/assets/builds")
       app.config.assets.paths << root.join("vendor/javascript")
+      # npm packages, installed by Catalyst::CssBundler before assets compile. The manifest links only the files Catalyst uses.
+      app.config.assets.paths << root.join("node_modules")
       app.config.assets.paths << Lexxy::Engine.root.join("app/assets/stylesheets")
       app.config.assets.precompile += %w[catalyst_manifest lexxy.min.js local-time.es2017-esm.js]
     end
