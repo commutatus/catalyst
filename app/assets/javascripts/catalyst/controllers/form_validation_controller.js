@@ -249,14 +249,13 @@ export default class extends Controller {
       await customElements.whenDefined("lexxy-editor");
       delete form.dataset.lexxySubmitDeferred;
     }
-    // Trigger jQuery submit handlers first; native form.submit() skips them.
-    if (window.jQuery) {
-      const event = window.jQuery.Event("submit");
-      window.jQuery(form).trigger(event);
-      if (typeof form.submit !== "function" && !event.isDefaultPrevented()) {
-        HTMLFormElement.prototype.submit.call(form);
-      }
-    } else {
+    // Turbo only intercepts real submit events; form.submit() fires none
+    // and would skip the progressive-form data sync in onSubmit.
+    const submitEvent = new Event("submit", {
+      bubbles: true,
+      cancelable: true,
+    });
+    if (form.dispatchEvent(submitEvent)) {
       HTMLFormElement.prototype.submit.call(form);
     }
     window.hasUnsavedChanges = false;

@@ -1,13 +1,13 @@
 ---
 title: Roles & Permissions
 sidebar_label: 🛡️ Roles & Permissions
-description: Manage roles and per-action permissions with scopes, backed by dynamically generated Pundit policies.
+description: Manage roles and per-action permissions with scopes.
 sidebar_position: 2
 ---
 
 # Roles & Permissions
 
-Admins create roles (`Catalyst::Role`) and enable permissions per model and action from the **Roles** page. Catalyst turns them into Pundit policies at runtime, optionally limited to a permission scope. Each user gets one role.
+Admins create roles (`Catalyst::Role`) and enable permissions per model and action from the **Roles** page. Every admin page, action, export, search and MCP tool checks these permissions, optionally limited to a permission scope. Each user gets one role, and a user without a role can't open anything.
 
 ## Quick example
 
@@ -39,7 +39,7 @@ Requires the `paper_trail` gem.
 rails g migration AddCtRoleToUser ct_role:references
 ```
 
-The column name must be `ct_role_id`, or the policy fails.
+The column name must be `ct_role_id`, or every permission check fails.
 
 ### 3. Add the unique index for bulk permission updates
 
@@ -52,7 +52,7 @@ Adds a unique index on `(ar_model_name, action_name, ct_role_id)` so bulk permis
 ### 4. Assign roles to users
 
 1. Add `request_params` as an attribute in `app/models/current.rb`.
-2. Set it on every request so Catalyst can identify the action in the Pundit policy:
+2. Set it on every request so Catalyst can identify the action being checked:
 
 ```ruby title="app/controllers/concerns/authentication.rb"
 module Authentication
@@ -142,23 +142,34 @@ column :note_type, header: 'Note Type', field_type: :enum, display_if: lambda { 
 
 Avoid role checks like `Current.user&.role?('admin')` or `Current.user.ct_role.name == 'admin'` — they bypass the permission system.
 
-## Overriding policies
+## How permissions are checked
 
-Policies are generated for every model by default. Set `override_policy` to supply your own:
+A user may run an action on a model only when their role has a permission for that action. The action must be one the model declares, so a permission left behind for a removed action grants nothing. Records are limited to the permission's scope from `policy_scopes`, or not limited when the scope is **Full Access**. Access checks raise `Catalyst::NotAuthorizedError`, which admin pages turn into the access-denied page.
 
-```ruby
-catalyst do
-  override_policy true
-end
+## Sidekiq dashboard
+
+Catalyst mounts the Sidekiq web UI (with Sidekiq-Cron's tab) at `/sidekiq` under the path you mount Catalyst at (for example `/catalyst/sidekiq`). Only signed-in users whose role has **Background jobs** switched on can open it. Signed-out visitors are redirected to sign in, and users without access are sent to the access-denied page.
+
+Install the migration that adds the switch to roles, then turn it on from a role's edit page:
+
+```bash
+bin/rails catalyst:install_migrations
+bin/rails db:migrate
 ```
 
-```ruby title="app/policies/catalyst/user_policy.rb"
-class Catalyst::UserPolicy < ApplicationPolicy
-  def index?
-    true
+The migration is required: until it runs, the roles pages and the dashboard raise an error.
+
+To decide access yourself, define `can_access_sidekiq?` on your user model. When it is defined, Catalyst uses it instead of the role switch:
+
+```ruby
+class User < ApplicationRecord
+  def can_access_sidekiq?
+    email.end_with?("@example.com")
   end
 end
 ```
+
+A Sidekiq UI your app mounts itself, such as `mount Sidekiq::Web => "/sidekiq"` in `config/routes.rb`, is not protected by Catalyst. Remove it, along with `require "sidekiq/web"`.
 
 ## Recipes
 

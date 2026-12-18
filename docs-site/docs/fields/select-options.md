@@ -37,6 +37,8 @@ The first match wins:
 | Static list   | `collection: [...]`    | `[[label, value], ...]` or `[value, ...]`.                                                             |
 | Enum          | none                   | Used automatically when the field is an enum: `[[key.titleize, key], ...]`.                            |
 
+Labels are escaped. For markup in a label, return HTML built with `content_tag` or `safe_join`.
+
 ## Helper methods
 
 A `helper_method` you write must be a public method of `Catalyst::CustomHelper` (in `app/helpers/catalyst/custom_helper.rb`), or of a named module it includes. Catalyst's own `Catalyst::FilterOptionsHelper` methods work too.

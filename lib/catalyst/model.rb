@@ -28,7 +28,6 @@ require_relative "models/state_machine_dsl"
 
 require "pagy"
 require "axlsx"
-require "pundit"
 require "local_time"
 require "csv_importer"
 require "dry-validation"
@@ -48,7 +47,7 @@ module Catalyst
 
     attr_accessor :available_actions, :actions_set, :available_fields, :filters,
       :available_tabs, :bulk_actions, :alerts, :sort_columns, :tables
-    attr_writer :additional_permitted_fields, :icon_name, :display_name, :override_policy, :visible_on_sidebar,
+    attr_writer :additional_permitted_fields, :icon_name, :display_name, :visible_on_sidebar,
       :global_search_fields, :mcp_enabled, :description
 
     attr_reader :name, :ar_model, :importer
@@ -65,7 +64,6 @@ module Catalyst
       @current_action = nil
       @available_tabs ||= []
       @available_fields ||= {index: [], show: [], edit: [], new: [], import: []}.with_indifferent_access
-      @override_policy = false
       @filters ||= []
       @policy_scopes ||= [{display_name: "Full Access", scope_name: "all"}]
       @default_scopes ||= []
@@ -78,7 +76,6 @@ module Catalyst
       actions unless @actions_set
       build_state_machines
       define_controller
-      Catalyst::Authorization.define_policies(@ar_model, @available_actions) unless @override_policy
     end
 
     class << self
@@ -178,7 +175,7 @@ module Catalyst
         layout_type: "ct_association_index", action_type: :tab, display_type: :page,
         model_name: name, associated_model_name: "Catalyst::Comment")
       @available_actions << action
-      @available_tabs << Catalyst::Models::Tab.new(value[:tab_name].presence || "Comments", "comments", nil, true)
+      @available_tabs << Catalyst::Models::Tab.new(value[:tab_name].presence || "Comments", "comments", nil, true, group_name: value[:group_name])
       @comments_tab = value.with_indifferent_access
     end
 
@@ -200,10 +197,9 @@ module Catalyst
       self.additional_permitted_fields = value
     end
 
-    def override_policy(value = CONFIG_OPTION_NOT_SET)
-      return @override_policy if value.equal?(CONFIG_OPTION_NOT_SET)
-
-      self.override_policy = value
+    def override_policy(*)
+      raise Catalyst::Error, "#{name}: override_policy was removed. Access to every model now comes from roles and permissions, " \
+        "so delete override_policy and its policy class, and grant the access through a role."
     end
 
     def global_search_fields(value = CONFIG_OPTION_NOT_SET)
@@ -485,13 +481,7 @@ module Catalyst
     def define_controller
       if @available_actions.present?
         klass = Class.new(Catalyst::ResourceController) do
-          include Pundit::Authorization
-
-          rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
-
-          def pundit_user
-            ::Current.user
-          end
+          rescue_from Catalyst::NotAuthorizedError, with: :user_not_authorized
 
           private
 

@@ -50,25 +50,17 @@ RSpec.describe "Blog Management", type: :system do
 
       page.execute_script(<<~JS)
         window.drawerSubmitState = null;
-        const originalAjax = window.jQuery.ajax;
-        window.jQuery.ajax = function (options) {
-          if (options.url === "/catalyst/blog_categories" && options.method === "post") {
-            const originalSuccess = options.success;
-            options.success = function (...args) {
-              const drawer = document.querySelector("dialog.drawer");
-              const submit = drawer.querySelector('[data-behaviour="form_submit"]');
-              const spinner = drawer.querySelector('[data-behaviour="form_submit_spinner"]');
-              window.drawerSubmitState = {
-                submitDisabled: submit.disabled,
-                submitHidden: submit.classList.contains("visually-hidden"),
-                spinnerVisible: !spinner.classList.contains("visually-hidden"),
-                spinnerText: spinner.textContent.trim()
-              };
-              return originalSuccess.apply(this, args);
-            };
-          }
-          return originalAjax.apply(this, arguments);
-        };
+        document.addEventListener("turbo:before-fetch-response", () => {
+          const drawer = document.querySelector("dialog.drawer");
+          const submit = drawer.querySelector('[data-behaviour="form_submit"]');
+          const spinner = drawer.querySelector('[data-behaviour="form_submit_spinner"]');
+          window.drawerSubmitState = {
+            submitDisabled: submit.disabled,
+            submitHidden: submit.classList.contains("visually-hidden"),
+            spinnerVisible: !spinner.classList.contains("visually-hidden"),
+            spinnerText: spinner.textContent.trim()
+          };
+        }, { once: true });
       JS
 
       within "dialog.drawer" do
@@ -112,6 +104,21 @@ RSpec.describe "Blog Management", type: :system do
       expect(page).to have_no_selector("dialog.drawer[open]")
       expect(page.current_url).to eq(form_page_url)
       eventually { expect(BlogCategory.exists?(name: "Second Drawer Category")).to be(true) }
+    end
+
+    it "selects the created category in the field the drawer was opened from" do
+      visit "/catalyst/blog_posts/new"
+
+      find(".drawer-btn", text: "New Blog Category").click
+      within "dialog.drawer" do
+        fill_in "blog_category_name", with: "Drawer Selected Category"
+        click_button "Submit"
+      end
+
+      expect(page).to have_no_selector("dialog.drawer")
+      expect(page).to have_css(".toast-body", text: "Blog Category was created.")
+      category = BlogCategory.find_by!(name: "Drawer Selected Category")
+      expect(find("input[name='blog_post[blog_category_id]']", visible: :all).value).to eq(category.id.to_s)
     end
   end
 
@@ -167,6 +174,25 @@ RSpec.describe "Blog Management", type: :system do
 
       expect(page).to have_content("Fresh Post Title")
       expect(BlogPost.find_by!(title: "Fresh Post Title").blog_category).to eq(blog_category)
+    end
+
+    it "sets up the comboboxes of a form re-rendered after a failed save" do
+      visit "/catalyst/blog_posts/new"
+
+      fill_in "blog_post_title", with: "Published Post"
+      fill_in "blog_post_description", with: "Duplicate title"
+      select_combobox_option "Product Updates", "input[name='blog_post[blog_category_id]']"
+      click_button "Submit"
+
+      expect(page).to have_content("Title has already been taken")
+      combobox_ready = "bootstrap.Combobox.getInstance(document.querySelector('[data-bs-toggle=\"combobox\"]')) !== null"
+      eventually { expect(page.evaluate_script(combobox_ready)).to be(true) }
+
+      fill_in "blog_post_title", with: "Unique Post Title"
+      click_button "Submit"
+
+      expect(page).to have_content("Unique Post Title")
+      expect(BlogPost.find_by!(title: "Unique Post Title").blog_category).to eq(blog_category)
     end
 
     it "searches posts by title" do

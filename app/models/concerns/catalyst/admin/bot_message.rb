@@ -23,7 +23,7 @@ module Catalyst
           column :title, field_type: :association, association_name: "ct_bot_conversation",
             association_type: "belongs_to", header: "Conversation"
           column :role, field_type: :badge, badge_class: ROLE_TAG_COLOR
-          column :content, field_type: :rich_text
+          column :content, field_type: :custom, helper_method: :ct_bot_message_content
           column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
           column :read, field_type: :boolean
           column :total_cost, field_type: :money, header: "Total Cost (USD)"
@@ -39,7 +39,7 @@ module Catalyst
               field :role, field_type: :badge, badge_class: ROLE_TAG_COLOR
               field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
               field :read, field_type: :boolean
-              field :content, field_type: :rich_text
+              field :content, field_type: :custom, helper_method: :ct_bot_message_content
               field :attachments, field_type: :attachment
               field :total_cost, label: "Total Cost (USD)"
             end

@@ -1,0 +1,10 @@
+#ct-drawer-errors
+  .alert.theme-danger.flag-alert.mb-7 class=("hidden" if messages.blank?) role="alert" data-behavior="flag-alert"
+    .alert-banner-icon.flex-shrink-0 aria-hidden="true"
+      i.fa.fa-exclamation-triangle
+    .alert-banner-content
+      p.alert-heading.alert-banner-header.fw-semibold.mb-1
+        | Error: unable to save #{@ar_object.class.name.downcase}
+      ul.alert-banner-text data-behavior="error-list"
+        - messages.each do |message|
+          li = message

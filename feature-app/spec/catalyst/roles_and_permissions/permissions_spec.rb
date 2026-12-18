@@ -544,15 +544,6 @@ RSpec.describe "Roles & Permissions - Permissions", type: :system do
       end
     end
 
-    context "models with override_policy" do
-      it "does not display models with override_policy set to true" do
-        visit "/catalyst/ct_roles/#{test_role.id}"
-        click_link "Permissions"
-
-        expect(page).to have_css(".permission-form")
-      end
-    end
-
     context "comprehensive permission and scope submission" do
       it "submits form with no changes without error" do
         test_role.ct_permissions.create(action_name: "index", ar_model_name: "User", scope_name: "all")

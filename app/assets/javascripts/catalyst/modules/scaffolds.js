@@ -1,6 +1,5 @@
 import "@rails/actiontext";
 import "bootstrap";
-import jQuery from "jquery";
 import "lexxy";
 import LocalTime from "local-time";
 
@@ -8,131 +7,100 @@ import {
   initializeComboboxes,
   initializeVisibleColumnsSortable,
 } from "catalyst/modules/initialize_components";
+import { delegate, queryAll } from "catalyst/utils/dom";
 import { markViewChanged } from "catalyst/utils/view_state";
-
-window.jQuery = jQuery;
-window.$ = jQuery;
 
 document.addEventListener("turbo:load", () => {
   initializeComboboxes();
 
   // scroll to bottom of comments
-  const list = $("[data-behaviour='comments-wrapper']");
-  if (list.length) {
+  const list = document.querySelector("[data-behaviour='comments-wrapper']");
+  if (list) {
     setTimeout(() => {
-      list.scrollTop(list[0].scrollHeight);
+      list.scrollTop = list.scrollHeight;
     }, 50);
   }
 
   // scroll to top if there are form validation errors
-  const formErrors = $(".flag-alert, .alert.theme-danger");
-  if (formErrors.length) {
-    formErrors[0].scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  document
+    .querySelector(".flag-alert, .alert.theme-danger")
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   LocalTime.start();
-
-  const bsToast = $('[data-behaviour="toast"]')[0];
-  if (bsToast) {
-    const toast = new bootstrap.Toast(bsToast);
-    toast.show();
-  }
 
   initializeVisibleColumnsSortable();
 });
 
-$(document).on("click", '[data-behaviour="toggle-profile-popup"]', (e) => {
-  e.stopPropagation();
-  $('[data-behaviour="profile-popup"]').toggleClass("hidden");
+const PROFILE_POPUP = '[data-behaviour="profile-popup"]';
+const PROFILE_POPUP_TOGGLE = '[data-behaviour="toggle-profile-popup"]';
+
+delegate("click", PROFILE_POPUP_TOGGLE, () => {
+  queryAll(PROFILE_POPUP).forEach((popup) => popup.classList.toggle("hidden"));
 });
 
-$(document).on("click", (e) => {
-  const popup = $('[data-behaviour="profile-popup"]');
-  if (!popup.is(e.target) && popup.has(e.target).length === 0) {
-    popup.addClass("hidden");
-  }
+document.addEventListener("click", (event) => {
+  if (event.target.closest?.(PROFILE_POPUP_TOGGLE)) return;
+  queryAll(PROFILE_POPUP).forEach((popup) => {
+    if (!popup.contains(event.target)) popup.classList.add("hidden");
+  });
 });
 
-$(document).on(
-  "click",
-  '[data-behaviour="permission-check-box"]',
-  function (_e) {
-    const form_check = $(this).closest(".permission-check");
-    const form_field = $(this).closest(".form-field");
-    if ($(this).is(":checked")) {
-      form_check.find(".ct-select-tag").removeClass("hidden");
-    } else {
-      form_check.find(".ct-select-tag").addClass("hidden");
-    }
-    if (
-      form_field.find('[data-behaviour="permission-check-box"]:checked')
-        .length ===
-      form_field.find('[data-behaviour="permission-check-box"]').length
-    ) {
-      form_field
-        .find('[data-behaviour="permission-check-all"]')
-        .prop("checked", true);
-    } else {
-      form_field
-        .find('[data-behaviour="permission-check-all"]')
-        .prop("checked", false);
-    }
-  },
-);
+const PERMISSION_CHECK_BOX = '[data-behaviour="permission-check-box"]';
+const PERMISSION_CHECK_ALL = '[data-behaviour="permission-check-all"]';
 
-$(document).on(
-  "click",
-  '[data-behaviour="permission-check-all"]',
-  function (_e) {
-    const form_field = $(this).closest(".form-field");
-    if ($(this).is(":checked")) {
-      form_field
-        .find('[data-behaviour="permission-check-box"]')
-        .prop("checked", true);
-      form_field.find(".ct-select-tag").removeClass("hidden");
-    } else {
-      form_field
-        .find('[data-behaviour="permission-check-box"]')
-        .prop("checked", false);
-      form_field.find(".ct-select-tag").addClass("hidden");
-    }
-  },
-);
+function setChecked(root, selector, checked) {
+  queryAll(selector, root).forEach((checkbox) => {
+    checkbox.checked = checked;
+  });
+}
 
-$(document).on("change", '[data-behaviour="permission-toggle"]', function (_e) {
-  const isOn = this.checked;
-  const targetName = this.id.replace("toggle-", "");
-  const formInner = $(`[data-target="${targetName}"]`);
+function toggleSelectTags(root, show) {
+  queryAll(".ct-select-tag", root).forEach((tag) => {
+    tag.classList.toggle("hidden", !show);
+  });
+}
 
-  if (formInner) {
-    if (!isOn) {
-      formInner
-        .find('[data-behaviour="permission-check-all"]')
-        .prop("checked", false);
-      formInner
-        .find('[data-behaviour="permission-check-box"]')
-        .prop("checked", false);
-      formInner.find(".ct-select-tag").addClass("hidden");
-    }
+delegate("click", PERMISSION_CHECK_BOX, (_event, checkbox) => {
+  const formCheck = checkbox.closest(".permission-check");
+  if (formCheck) toggleSelectTags(formCheck, checkbox.checked);
 
-    formInner.toggleClass("hidden");
-  }
+  const formField = checkbox.closest(".form-field");
+  if (!formField) return;
+  const allChecked = queryAll(PERMISSION_CHECK_BOX, formField).every(
+    (box) => box.checked,
+  );
+  setChecked(formField, PERMISSION_CHECK_ALL, allChecked);
 });
 
-$(document).on("input", '[data-behaviour="permission-search"]', function () {
-  const searchText = this.value.toLowerCase();
-  const wrapper = $('[data-section="permission-models-wrapper"]');
-  const items = wrapper.find('[data-section="permission-model-item"]');
+delegate("click", PERMISSION_CHECK_ALL, (_event, checkAll) => {
+  const formField = checkAll.closest(".form-field");
+  if (!formField) return;
+  setChecked(formField, PERMISSION_CHECK_BOX, checkAll.checked);
+  toggleSelectTags(formField, checkAll.checked);
+});
 
-  items.each(function () {
-    const nameDiv = $(this).find('[data-section="permission-model-name"]');
-    const nameText = nameDiv.text().toLowerCase();
-
-    if (nameText.includes(searchText) || searchText === "") {
-      $(this).show();
-    } else {
-      $(this).hide();
+delegate("change", '[data-behaviour="permission-toggle"]', (_event, toggle) => {
+  const targetName = toggle.id.replace("toggle-", "");
+  queryAll(`[data-target="${CSS.escape(targetName)}"]`).forEach((formInner) => {
+    if (!toggle.checked) {
+      setChecked(formInner, PERMISSION_CHECK_ALL, false);
+      setChecked(formInner, PERMISSION_CHECK_BOX, false);
+      toggleSelectTags(formInner, false);
     }
+    formInner.classList.toggle("hidden");
+  });
+});
+
+delegate("input", '[data-behaviour="permission-search"]', (_event, input) => {
+  const searchText = input.value.toLowerCase();
+  queryAll(
+    '[data-section="permission-models-wrapper"] [data-section="permission-model-item"]',
+  ).forEach((item) => {
+    const name =
+      item
+        .querySelector('[data-section="permission-model-name"]')
+        ?.textContent.toLowerCase() ?? "";
+    item.style.display = name.includes(searchText) ? "" : "none";
   });
 });
 
@@ -148,30 +116,28 @@ document.addEventListener("turbo:load", () => {
   });
 });
 
-document.addEventListener("turbo:load", () => {
-  $(document).on(
-    "click",
-    "[data-behaviour='kanban-view'], [data-behaviour='card-view'], [data-behaviour='calendar-view']",
-    function () {
-      const url = new URL(window.location.href);
-      const view_type = $(this).data("behaviour").split("-")[0];
-      url.searchParams.delete("view_type");
-      if (view_type === "kanban" || view_type === "calendar")
-        url.searchParams.delete("page");
-      url.searchParams.delete("calendar_day");
-      url.searchParams.set("view_type", view_type);
-      markViewChanged();
-      window.location.replace(url.toString());
-    },
-  );
-
-  $(document).on("click", "[data-behaviour='table-view']", () => {
+delegate(
+  "click",
+  "[data-behaviour='kanban-view'], [data-behaviour='card-view'], [data-behaviour='calendar-view']",
+  (_event, button) => {
     const url = new URL(window.location.href);
+    const viewType = button.dataset.behaviour.split("-")[0];
     url.searchParams.delete("view_type");
+    if (viewType === "kanban" || viewType === "calendar")
+      url.searchParams.delete("page");
     url.searchParams.delete("calendar_day");
+    url.searchParams.set("view_type", viewType);
     markViewChanged();
     window.location.replace(url.toString());
-  });
+  },
+);
+
+delegate("click", "[data-behaviour='table-view']", () => {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("view_type");
+  url.searchParams.delete("calendar_day");
+  markViewChanged();
+  window.location.replace(url.toString());
 });
 
 document.addEventListener("turbo:load", () => {

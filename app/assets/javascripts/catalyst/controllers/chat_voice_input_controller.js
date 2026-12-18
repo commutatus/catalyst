@@ -132,8 +132,10 @@ export default class extends Controller {
             ?.content,
         },
       });
-      if (!response.ok && this.requestId === requestId)
-        this.fail(DEFAULT_ERROR);
+      if (!response.ok) {
+        const { error } = await response.json().catch(() => ({}));
+        if (this.requestId === requestId) this.fail(error || DEFAULT_ERROR);
+      }
     } catch (error) {
       if (error.name !== "AbortError" && this.requestId === requestId)
         this.fail(DEFAULT_ERROR);

@@ -74,6 +74,7 @@ end
 | `mentions_model` | `Class`   | **Yes**  | -       | The model class for @mentions (e.g., `::User`) |
 | `position`       | `Integer` | No       | `1`     | Tab position on the show page                  |
 | `default_scopes` | `Array`   | No       | `[]`    | Scopes to apply on mentions_model query        |
+| `group_name`     | `String`  | No       | -       | Group the Comments tab under a dropdown menu   |
 
 ### Example with All Options
 

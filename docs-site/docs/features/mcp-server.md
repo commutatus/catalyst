@@ -7,7 +7,7 @@ sidebar_position: 11
 
 # MCP Server
 
-Catalyst includes a [Model Context Protocol](https://modelcontextprotocol.io) server that exposes MCP-enabled models to AI clients (Claude Desktop, Cursor, Windsurf, Copilot Chat) over JSON-RPC. Clients authenticate with Personal Access Tokens or, when enabled, by signing in through OAuth (the "Connect" flow in Claude). Every tool call goes through the same Pundit scopes as the web UI.
+Catalyst includes a [Model Context Protocol](https://modelcontextprotocol.io) server that exposes MCP-enabled models to AI clients (Claude Desktop, Cursor, Windsurf, Copilot Chat) over JSON-RPC. Clients authenticate with Personal Access Tokens or, when enabled, by signing in through OAuth (the "Connect" flow in Claude). Every tool call goes through the same role permissions and scopes as the web UI.
 
 ## Quick example
 
@@ -146,7 +146,7 @@ end
 
 > The controller also sets `Catalyst::Current.user_permissions` (cached on
 > `ct_role.cache_key_with_version`) so `Catalyst::PermissionHelper` and
-> `Pundit::<Model>Policy` work exactly as they do for web requests.
+> `Catalyst::Authorization` work exactly as they do for web requests.
 
 ### 5. (Optional) Manage PATs from the Catalyst UI
 
@@ -267,11 +267,11 @@ Policy, allow the client's callback (e.g. `https://claude.ai`), or the redirect 
 | `list_models`       | Returns every MCP-enabled Catalyst model and the actions exposed for each. Useful for discovery.                 |
 | `fetch_options`     | Fetches options for select filters given a helper method name.                                                   |
 | `current_user`      | Returns `Current.user` (the PAT's owner) serialized with the user model's `show` fields.                         |
-| `<model>_list`      | Paginated, sortable, filterable list of `<model>` records. Honors `Catalyst::<Model>PolicyIndexScope`.           |
-| `<model>_get`       | Full record by ID or friendly ID, including nested-field associations. Honors `Catalyst::<Model>Policy#show?`.   |
-| `<model>_aggregate` | `count`, `sum`, `avg`, `min`, `max`, optionally grouped by a column. Honors `Catalyst::<Model>PolicyIndexScope`. |
-| `<model>_create`    | Opt-in. Creates a `<model>` from its Catalyst form fields. Honors `Catalyst::<Model>Policy#create?`.             |
-| `<model>_update`    | Opt-in. Updates a `<model>` from its Catalyst edit form fields. Honors `Catalyst::<Model>Policy#update?`.        |
+| `<model>_list`      | Paginated, sortable, filterable list of `<model>` records. Honors the role's `index` permission and its scope.   |
+| `<model>_get`       | Full record by ID or friendly ID, including nested-field associations. Honors the role's `show` permission.      |
+| `<model>_aggregate` | `count`, `sum`, `avg`, `min`, `max`, optionally grouped by a column. Honors the role's `index` permission scope.  |
+| `<model>_create`    | Opt-in. Creates a `<model>` from its Catalyst form fields. Honors the role's `create` permission.                |
+| `<model>_update`    | Opt-in. Updates a `<model>` from its Catalyst edit form fields. Honors the role's `update` permission.           |
 
 Tool names are derived from `Model.name.underscore` (e.g. `User` → `user_list`,
 `ApiToken` → `api_token_get`). Names longer than 64 characters are truncated
@@ -426,7 +426,7 @@ its `show`, plus `id`, `friendly_id` (if supported), `record_url` and `nested_fi
 The Catalyst model is resolved per call by exact match on `Current.user`'s
 class name — no output schema is declared since it can't be known before the
 record exists. The tool is self-scoped — it can only ever return the
-caller's own record, so no policy scope or `authorize!` check is applied.
+caller's own record, so no permission scope or `authorize!` check is applied.
 
 ### `<model>_list`
 
@@ -438,8 +438,8 @@ caller's own record, so no policy scope or `authorize!` check is applied.
 | `sort_direction` | string  | `asc`   | `asc` or `desc`                                           |
 | `filters`        | object  | `{}`    | Filter parameters based on index filters                  |
 
-Records are filtered through `Catalyst::<Model>PolicyIndexScope` — the same
-scope used by the Catalyst index page and exports.
+Records are filtered through the scope of the role's `index` permission — the
+same scope used by the Catalyst index page and exports.
 
 #### Response structure
 
@@ -511,7 +511,7 @@ Returns the fields declared on `show` (empty when none are declared), plus:
 
 Returns `{ "function": "sum", "column": "age", "result": 90 }`, or
 `{ "function": "sum", "column": "age", "group_by": "status", "results": { "draft": 50, "published": 40 } }`
-when grouped. Records are filtered through `Catalyst::<Model>PolicyIndexScope`.
+when grouped. Records are filtered through the scope of the role's `index` permission.
 
 ## Per-model control
 
@@ -610,22 +610,20 @@ In `<association>_attributes` rows, `id` selects an existing child to update
 
 ## Permissions
 
-The MCP server respects the same policy classes used by the web UI:
+The MCP server checks the same [role permissions](../access-control/roles.md) as the web UI:
 
-| Action              | Policy hook                                                                               |
-| ------------------- | ----------------------------------------------------------------------------------------- |
-| `<model>_list`      | `Catalyst::<Model>Policy#index?` + `Catalyst::<Model>PolicyIndexScope#resolve`            |
-| `<model>_get`       | `Catalyst::<Model>PolicyIndexScope#resolve` + `Catalyst::<Model>Policy#show?`             |
-| `<model>_aggregate` | `Catalyst::<Model>Policy#index?` + `Catalyst::<Model>PolicyIndexScope#resolve`            |
-| `<model>_create`    | `Catalyst::<Model>PolicyCreateScope` permission scope + `Catalyst::<Model>Policy#create?` |
-| `<model>_update`    | `Catalyst::<Model>PolicyUpdateScope` permission scope + `Catalyst::<Model>Policy#update?` |
+| Action              | Permission checked                                     |
+| ------------------- | ------------------------------------------------------ |
+| `<model>_list`      | `index`, with its scope                                |
+| `<model>_get`       | `index` scope to find the record, then `show`          |
+| `<model>_aggregate` | `index`, with its scope                                |
+| `<model>_create`    | `create`, with its scope checked on the saved record   |
+| `<model>_update`    | `update`, with its scope checked on the saved record   |
 
-MCP fails closed: if a model has no policy scope for the action, or the user has no
+MCP fails closed: if the user's role has no permission for the action, or the user has no
 `ct_role`, `list`, `get` and `aggregate` read no records and `create` and `update`
-are forbidden; every tool raises `Pundit::NotAuthorizedError` when the model has no
-`Policy` class. When
-`Pundit::NotAuthorizedError` is raised, MCP returns a structured `Forbidden`
-error to the client (not a 500).
+are forbidden. When `Catalyst::NotAuthorizedError` is raised, MCP returns a structured
+`Forbidden` error to the client (not a 500).
 
 ## Error responses
 
@@ -636,7 +634,7 @@ Errors are returned as MCP tool errors with a JSON-encoded body:
 | Missing `Authorization` header      | 401              | `{ "error": "Authorization token required" }`                                                                             |
 | Unknown / expired PAT               | 401              | `{ "error": "Invalid or expired token" }`                                                                                 |
 | `ActiveRecord::RecordNotFound`      | 200 (tool error) | `{ "error": "Record not found", "message": "Record not found" }`                                                          |
-| `Pundit::NotAuthorizedError`        | 200 (tool error) | `{ "error": "Forbidden", "message": "Forbidden" }`                                                                        |
+| `Catalyst::NotAuthorizedError`      | 200 (tool error) | `{ "error": "Forbidden", "message": "Forbidden" }`                                                                        |
 | Invalid arguments (`ArgumentError`) | 200 (tool error) | `{ "error": "ArgumentError", "message": "<validation message>" }`                                                         |
 | `ActiveRecord::RecordInvalid`       | 200 (tool error) | `{ "error": "Validation failed", "message": "Validation failed: <errors>" }`                                              |
 | Other `StandardError`               | 200 (tool error) | `{ "error": "InternalError", "message": "Something went wrong" }`; the exception detail goes to `Rails.logger.error` only |

@@ -41,20 +41,6 @@
           color: $ink-regular-clr;
           background-color: transparent;
         }
-
-        .in-active-badge {
-          @extend .badge !optional;
-
-          background: $gray-200;
-          color: $ink-lighter-clr;
-        }
-
-        .active-badge {
-          @extend .badge !optional;
-
-          background-color: $brand-color;
-          color: $white;
-        }
       }
 
       .nav-link.active {
@@ -62,12 +48,93 @@
         border-bottom-color: $brand-color;
         background-color: $white;
       }
+
+      .in-active-badge {
+        @extend .badge !optional;
+
+        background: $gray-200;
+        color: $ink-lighter-clr;
+      }
+
+      .active-badge {
+        @extend .badge !optional;
+
+        background-color: $brand-color;
+        color: $white;
+      }
     }
 
     // 80dvh ignores the menu's top offset; the toggle lives in the sticky
     // header, so cap to the space left under it instead
     .nav-overflow-menu {
       --menu-max-height: calc(100dvh - 260px);
+
+      // Relocated submenus render inline when stacked — the More menu is the
+      // scroller, so the inner menu must not scroll itself
+      .submenu > .menu {
+        max-height: none;
+        overflow-y: visible;
+      }
+
+      // The invisible upstream Back row overlays the group header, so the
+      // whole title row acts as the back button — a reversed submenu trigger
+      .submenu > .menu > .menu-back {
+        position: absolute;
+        inset-inline: 0;
+        top: 0;
+
+        > .menu-item {
+          padding-block: var(--menu-header-padding-y);
+          font-size: var(--menu-font-size);
+          color: transparent;
+
+          &:active {
+            color: transparent;
+            background-color: var(--menu-item-hover-bg);
+          }
+        }
+      }
+
+      .submenu > .menu > .menu-header {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: var(--menu-item-gap);
+        font-weight: var(--font-weight-normal);
+        color: var(--menu-item-color);
+        pointer-events: none;
+
+        &::before {
+          content: "";
+          display: inline-block;
+          flex-shrink: 0;
+          width: 0.375em;
+          height: 0.375em;
+          border-color: currentcolor;
+          border-style: solid;
+          border-width: 0 0 0.125em 0.125em;
+          transform: rotate(45deg);
+        }
+
+        // Long group names ellipsize to one line — a wrapped header would
+        // extend past the .menu-back overlay and create dead clicks
+        > .menu-header-label {
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        > .menu-header-back-icons {
+          display: inline-flex;
+          align-items: center;
+        }
+      }
+    }
+
+    .menu-header-back-icons {
+      display: none;
     }
   }
 

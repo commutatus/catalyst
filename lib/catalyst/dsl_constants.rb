@@ -226,7 +226,6 @@ module Catalyst
       policy_scopes: (0..1),
       default_scopes: (0..1),
       additional_permitted_fields: (0..1),
-      override_policy: (0..1),
       global_search_fields: (0..1),
       mcp_enabled: (0..1),
       description: (0..1)
@@ -247,7 +246,7 @@ module Catalyst
       calendar_view: %i[date_field end_field color_by],
       tab: %i[
         associated_model layout_type layout partial display_if show_count view_type associated_model_name
-        allow_create_action eager_load_associations relationship_type
+        allow_create_action eager_load_associations relationship_type group_name
       ],
       row: %i[display_if html_attrs],
       section: %i[display_if col_size html_attrs partial dynamic_fields],
@@ -450,7 +449,6 @@ module Catalyst
       policy_scopes: Set.new(MODEL_EVAL_CONTEXTS),
       default_scopes: Set.new(MODEL_EVAL_CONTEXTS),
       additional_permitted_fields: Set.new(MODEL_EVAL_CONTEXTS),
-      override_policy: Set.new(MODEL_EVAL_CONTEXTS),
       global_search_fields: Set.new(MODEL_EVAL_CONTEXTS),
       mcp_enabled: Set.new(MODEL_EVAL_CONTEXTS),
       description: Set.new(MODEL_EVAL_CONTEXTS)
@@ -496,7 +494,7 @@ module Catalyst
     NON_ROUTING_METHODS = Set[
       :index, :show, :new, :edit, :destroy, :dashboard, :tab, :custom_action, :bulk_action,
       :importable, :action_group, :actions, :sort, :icon_name, :display_name, :visible_on_sidebar,
-      :comments_tab, :policy_scopes, :default_scopes, :additional_permitted_fields, :override_policy,
+      :comments_tab, :policy_scopes, :default_scopes, :additional_permitted_fields,
       :global_search_fields, :mcp_enabled, :description
     ].freeze
 
@@ -547,7 +545,7 @@ module Catalyst
     DEAD_BLOCK_METHODS = Set[:destroy, :field, :form_field, :column, :filter, :sort, :paginate, :alert_box, :alert,
       :page_title, :page_description, :title_icon, :kanban_view, :calendar_view, :scope_list, :eager_load_associations,
       :all_db_columns, :actions, :mcp_actions, :comments_tab, :icon_name, :display_name, :visible_on_sidebar,
-      :policy_scopes, :default_scopes, :additional_permitted_fields, :override_policy, :global_search_fields,
+      :policy_scopes, :default_scopes, :additional_permitted_fields, :global_search_fields,
       :mcp_enabled, :description].freeze
 
     # Methods whose block is stored and called later at request time — calls
