@@ -6,26 +6,28 @@
 
 /* You can override the default Infima variables here. */
 :root {
-  --ifm-color-primary: #6f42c1;
-  --ifm-color-primary-dark: #653caf;
-  --ifm-color-primary-darker: #5e39a5;
-  --ifm-color-primary-darkest: #4c2e88;
-  --ifm-color-primary-light: #7a4acb;
-  --ifm-color-primary-lighter: #8455d1;
-  --ifm-color-primary-lightest: #9b6be0;
+  /* BetterPlatforms Digital Blue and its shades. */
+  --ifm-color-primary: #386aff;
+  --ifm-color-primary-dark: #1953ff;
+  --ifm-color-primary-darker: #0947ff;
+  --ifm-color-primary-darkest: #0037da;
+  --ifm-color-primary-light: #4c79ff;
+  --ifm-color-primary-lighter: #5680ff;
+  --ifm-color-primary-lightest: #7497ff;
   --ifm-code-font-size: 95%;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
 }
 
 /* For readability concerns, you should choose a lighter palette in dark mode. */
 [data-theme="dark"] {
-  --ifm-color-primary: #9b6be0;
-  --ifm-color-primary-dark: #8e5ed8;
-  --ifm-color-primary-darker: #8656d2;
-  --ifm-color-primary-darkest: #7245b8;
-  --ifm-color-primary-light: #a87bed;
-  --ifm-color-primary-lighter: #b48cf5;
-  --ifm-color-primary-lightest: #c9a9fa;
+  /* The lighter Digital Blue the brand uses on dark backgrounds. */
+  --ifm-color-primary: #5983ff;
+  --ifm-color-primary-dark: #3769ff;
+  --ifm-color-primary-darker: #255cff;
+  --ifm-color-primary-darkest: #003df1;
+  --ifm-color-primary-light: #6a8fff;
+  --ifm-color-primary-lighter: #7296ff;
+  --ifm-color-primary-lightest: #8ba8ff;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
 }
 
