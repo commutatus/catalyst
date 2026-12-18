@@ -2,10 +2,8 @@
 @use "bootstrap/scss/bootstrap" with (
   $blue: #0d6efd
 );
-// Without the .css extension, Sass compiles the package's styles in instead of leaving an @import.
 @use "intl-tel-input/build/css/intlTelInput";
 
-// The package's image paths are relative to its own folder, so point them at its images in the asset pipeline.
 :root {
   --iti-path-flags-1x: url("intl-tel-input/build/img/flags.webp");
   --iti-path-flags-2x: url("intl-tel-input/build/img/flags@2x.webp");
