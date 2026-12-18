@@ -17,6 +17,17 @@ RSpec.describe Catalyst::Notifiable do
     end
   end
 
+  it "doesn't stop a cron job with an older non-Slack URL from saving unless that URL is edited" do
+    allow_any_instance_of(Catalyst::CronJob).to receive(:schedule_job)
+    cron_job = Catalyst::CronJob.create!(name: "nightly", cron_string: "@daily", command: "true")
+    legacy = cron_job.notifiables.new(notification_type: "slack_webhook", value: "https://discord.com/api/webhooks/1/abc")
+    legacy.save!(validate: false)
+    nested = {id: legacy.id, notification_type: "slack_webhook", value: legacy.value}
+
+    expect(cron_job.update(name: "nightly-renamed", notifiables_attributes: [nested])).to be(true)
+    expect(cron_job.update(notifiables_attributes: [nested.merge(value: "https://discord.com/api/webhooks/2/def")])).to be(false)
+  end
+
   it "reports a missing value instead of raising" do
     expect(value_errors(nil)).to include("can't be blank")
     expect(value_errors(nil, notification_type: "email")).to include("can't be blank")
