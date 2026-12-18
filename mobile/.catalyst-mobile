@@ -18,6 +18,7 @@ files:
 - android/app/src/main/res/drawable/fa_regular_briefcase.xml
 - android/app/src/main/res/drawable/fa_regular_clock.xml
 - android/app/src/main/res/drawable/fa_regular_comments.xml
+- android/app/src/main/res/drawable/fa_regular_file_lines.xml
 - android/app/src/main/res/drawable/fa_regular_message.xml
 - android/app/src/main/res/drawable/fa_regular_microphone.xml
 - android/app/src/main/res/drawable/fa_solid_bell_slash.xml
@@ -88,6 +89,8 @@ files:
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_clock.imageset/fa_regular_clock.svg
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_comments.imageset/Contents.json
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_comments.imageset/fa_regular_comments.svg
+- ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_file_lines.imageset/Contents.json
+- ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_file_lines.imageset/fa_regular_file_lines.svg
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_message.imageset/Contents.json
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_message.imageset/fa_regular_message.svg
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_microphone.imageset/Contents.json

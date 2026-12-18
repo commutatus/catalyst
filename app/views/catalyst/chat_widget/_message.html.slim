@@ -7,7 +7,7 @@
     .chat-widget__files[data-section="image-preview"]
       - files.each do |file|
         = render 'catalyst/chat_widget/file', file:
-  - if text.present? || files.none?
+  - if text.present? || local_assigns[:pending]
     .chat-widget__bubble.lexxy-content[data-copy-target=("source" if copyable)]
       - if text.present?
         = text

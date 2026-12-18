@@ -23,13 +23,22 @@ module Catalyst
           base_data = fields(record, ct_model, :show)
           if record.respond_to?(:friendly_id) || record.respond_to?(:formatted_id)
             base_data["friendly_id"] =
-              record.try(:friendly_id) || record.try(:formatted_id)
+              record.try(:formatted_id).presence || record.try(:friendly_id).presence
           end
 
           base_data.merge(
             record_url: ::Catalyst.record_url_for(record),
+            record_title: record_title(record, ct_model),
             nested_fields: nested_fields_for(ct_model, record)
           )
+        end
+
+        def record_title(record, ct_model)
+          title_key = Catalyst::Models::Action.find_by(ct_model, name: "show")&.page_title
+          title = record.public_send(title_key) if title_key.is_a?(Symbol) && record.respond_to?(title_key)
+          title.presence || record.try(:ct_display_name).presence || record.try(:name).presence ||
+            record.try(:formatted_id).presence || record.try(:friendly_id).presence ||
+            ct_model.formatted_name
         end
 
         private
@@ -125,32 +134,20 @@ module Catalyst
         def serialize_nested(nested_field, ar_object)
           return [] unless ar_object.respond_to?(nested_field.field_name)
 
-          records = Array(ar_object.send(nested_field.field_name))
-          attrs = nested_field.fields.map { |f| f.field_name.to_s }
-          records.map { |r| record_subset(r, attrs) }
+          Array(ar_object.send(nested_field.field_name)).map do |record|
+            row = nested_field.fields.each_with_object({"id" => record.try(:id)}) do |field, acc|
+              key = ToolSchema.field_key(field)
+              next if key.blank?
+
+              acc[key.to_s] = field_value(record, field)
+            end
+            row["record_url"] = ::Catalyst.record_url_for(record) if record.is_a?(::ActiveRecord::Base)
+            row
+          end
         end
 
         def section_visible?(section, ar_object)
           section.display_if.respond_to?(:call) ? section.display_if.call(ar_object) : true
-        end
-
-        def record_subset(record, attrs)
-          base_data = attrs.each_with_object({"id" => record.try(:id)}) do |attr, acc|
-            next unless record.respond_to?(attr)
-
-            acc[attr] = record.send(attr)
-          end
-
-          if record.is_a?(::ActiveRecord::Base) && record.class.respond_to?(:rich_text_association_names)
-            record.class.rich_text_association_names.each do |association_name|
-              field_name = association_name.to_s.sub(/^rich_text_/, "")
-              next unless attrs.include?(field_name) && record.respond_to?(field_name)
-
-              base_data[field_name] = record.send(field_name)&.body&.to_s
-            end
-          end
-
-          base_data
         end
       end
     end

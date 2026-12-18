@@ -30,7 +30,7 @@ module Catalyst
         def title
           title = ActionController::Base.helpers.strip_tags(ct_bot_message_attributes[:content]).to_s.squish.presence ||
             Array(ct_bot_message_attributes[:attachments]).map { |file| file_name_for(file) }.join(", ")
-          title.truncate(TITLE_LENGTH)
+          CGI.unescapeHTML(title).truncate(TITLE_LENGTH)
         end
 
         def file_name_for(file)

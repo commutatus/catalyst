@@ -7,6 +7,7 @@ module Catalyst
     include CtBotMessageHelper
     include CtEmailLogHelper
     include CtWebhookEventHelper
+    include ChatConfirmationHelper
 
     # Allow if policy is not defined.
     DISPLAY_NAME_KEYS = %i[ct_display_name name].freeze

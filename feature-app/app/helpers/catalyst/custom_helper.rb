@@ -34,6 +34,10 @@ module Catalyst
       end
     end
 
+    def select_options_for_demo_form(_ = nil, _ = nil)
+      ::DemoForm.order(:name).pluck(:name, :id)
+    end
+
     def select_options_for_demo_form_status(_ = nil, _ = nil)
       ::DemoForm.statuses.keys.map { |status| [status.to_s.titleize, status] }
     end

@@ -142,9 +142,63 @@ RSpec.describe "Chat widget", type: :request do
 
       get "/catalyst/bot_conversations/#{conversation.id}"
 
-      expect(response.body).to include("Demo form create")
+      expect(response.body).to include("Create Demo Form")
       expect(response.body).to include("Bot Form")
       expect(response.body).to include('value="confirm"', 'value="cancel"')
+      expect(response.body).to include('data-state="open"')
+    end
+
+    it "renders a cancelled confirmation card without actions after the user cancels" do
+      bot_message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
+      artifact = FactoryBot.create(:ct_bot_artifact, :confirmation, ct_bot_message: bot_message)
+      artifact.decide!(false)
+
+      get "/catalyst/bot_conversations/#{conversation.id}"
+
+      expect(response.body).not_to include('value="confirm"', 'value="cancel"')
+      expect(response.body).to include("Cancelled")
+      expect(response.body).to include('data-state="cancelled"')
+    end
+
+    it "renders a confirmed confirmation card without actions after the user confirms" do
+      bot_message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
+      artifact = FactoryBot.create(:ct_bot_artifact, :confirmation, ct_bot_message: bot_message)
+      artifact.decide!(true)
+
+      get "/catalyst/bot_conversations/#{conversation.id}"
+
+      expect(response.body).not_to include('value="confirm"', 'value="cancel"')
+      expect(response.body).to include("Confirmed")
+      expect(response.body).to include('data-state="confirmed"')
+    end
+
+    it "loads permissions when reopening a confirmed card containing associated records" do
+      Catalyst::Permission.find_or_create_by!(ct_role_id: ct_role.id, ar_model_name: "User", action_name: "show", scope_name: "all")
+      bot_message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
+      FactoryBot.create(:ct_bot_artifact, :confirmation, ct_bot_message: bot_message,
+        closed_at: Time.current, response: {"approved" => true},
+        payload: {"tool_calls" => [{"name" => "demo_form_create", "arguments" => {"name" => "Bot Form", "user_id" => user.id}}]})
+      Catalyst::Current.user_permissions = nil
+
+      get "/catalyst/bot_conversations/#{conversation.id}"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('data-state="confirmed"')
+      expect(Nokogiri::HTML.fragment(response.body).at_css(".chat-widget__confirmation-fields").text).to include(user.full_name)
+    end
+
+    it "does not expose associated record names when show permission is absent" do
+      associated_user = FactoryBot.create(:user, first_name: "Hidden", last_name: "Association")
+      bot_message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
+      FactoryBot.create(:ct_bot_artifact, :confirmation, ct_bot_message: bot_message,
+        payload: {"tool_calls" => [{"name" => "demo_form_create", "arguments" => {"user_id" => associated_user.id}}]})
+      Catalyst::Current.user_permissions = nil
+
+      get "/catalyst/bot_conversations/#{conversation.id}"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Unavailable record")
+      expect(response.body).not_to include(associated_user.full_name)
     end
 
     it "renders a single question card without steps" do

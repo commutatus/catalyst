@@ -1,5 +1,5 @@
 - text = ct_bot_message_html(message)
 - meta = local_time_ago(message.completed_at) if message.success? && message.completed_at
 - artifacts = message.ct_bot_artifacts if message.assistant? && message.success?
-- unless message.assistant? && !message.pending? && text.blank?
+- unless message.assistant? && !message.pending? && text.blank? && artifacts.blank?
   = render 'catalyst/chat_widget/message', id: dom_id(message), role: message.role, text:, meta:, unread: message.unread?, pending: message.pending?, artifacts:, files: message.attachments
