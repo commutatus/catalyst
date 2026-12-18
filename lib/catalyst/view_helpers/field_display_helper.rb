@@ -165,13 +165,19 @@ module Catalyst
       def inline_editable_field(ar_object, field, for_show_page: false)
         return show_field_value(ar_object, field, for_show_page:) unless inline_edit_enabled?(ar_object, field)
 
-        config = field.inline_edit
-        content_tag(:span, class: "inline-edit inline-edit--#{config[:type]}",
-          data: inline_edit_data_attributes(ar_object, field, config)) do
-          concat(inline_edit_trigger(ar_object, field, config, for_show_page:))
-          concat(inline_edit_editor(ar_object, field, config))
-          concat(inline_edit_error_line)
-        end
+        declaring_model, record_model = inline_edit_models(ar_object)
+        render Catalyst::UI::InlineEdit::Component.new(
+          type: field.inline_edit[:type],
+          url: ct_path(:update, ar_object, ar_object.id),
+          field_name: field.field_name,
+          model_name: declaring_model.name,
+          action_name: declaring_model.inline_edit_action_for(field),
+          param_key: record_model.name.underscore,
+          label: inline_edit_label(field),
+          display: inline_edit_value(ar_object, field, for_show_page:),
+          saved_value: inline_edit_saved_value(ar_object, field),
+          options: inline_edit_options(ar_object, field)
+        )
       rescue => e
         capture_field_error(e, ar_object, field.field_name)
       end
@@ -268,82 +274,22 @@ module Catalyst
         end
       end
 
-      def inline_edit_data_attributes(ar_object, field, config)
-        declaring_model, record_model = inline_edit_models(ar_object)
-        {
-          controller: "inline-edit",
-          inline_edit_url_value: ct_path(:update, ar_object, ar_object.id),
-          inline_edit_field_value: field.field_name,
-          inline_edit_model_value: declaring_model.name,
-          inline_edit_action_value: declaring_model.inline_edit_action_for(field),
-          inline_edit_param_value: record_model.name.underscore,
-          inline_edit_type_value: config[:type],
-          inline_edit_label_value: inline_edit_label(field)
-        }
-      end
-
       def inline_edit_label(field)
         field.try(:label).presence || field.try(:header).presence || field.field_name.to_s.titleize
       end
 
-      def inline_edit_trigger(ar_object, field, config, for_show_page:)
-        menu = config[:type] != :input
-        data = {inline_edit_target: "trigger"}
-        data.merge!(menu ? {bs_toggle: "menu", bs_strategy: "fixed", bs_placement: "bottom-start"} : {action: "inline-edit#open"})
-        data[:bs_auto_close] = "outside" if config[:type] == :toggle
-        aria = {label: "Edit #{inline_edit_label(field).downcase}"}
-        aria = aria.merge(haspopup: "menu", expanded: "false") if menu
-        content_tag(:button, type: "button", class: "inline-edit__trigger", data:, aria:) do
-          concat(tag.span(inline_edit_value(ar_object, field, for_show_page:), class: "inline-edit__value",
-            data: {inline_edit_target: "value"}))
-          concat(tag.span(class: "inline-edit__status", data: {inline_edit_target: "status"}) do
-            tag.i(class: "#{menu ? "fa-solid fa-chevron-down" : "fa-regular fa-pen"} inline-edit__icon", aria: {hidden: "true"})
-          end)
-        end
+      def inline_edit_saved_value(ar_object, field)
+        value = ar_object.send(field.field_name)
+        (field.inline_edit[:type] == :toggle) ? value.present?.to_s : value.to_s
       end
 
-      def inline_edit_editor(ar_object, field, config)
-        case config[:type]
-        when :toggle then inline_edit_toggle_menu(ar_object, field)
-        when :dropdown then inline_edit_dropdown_menu(ar_object, field, config)
-        else inline_edit_input(ar_object, field)
-        end
-      end
+      def inline_edit_options(ar_object, field)
+        return [] unless field.inline_edit[:type] == :dropdown
 
-      def inline_edit_input(ar_object, field)
-        content_tag(:span, class: "inline-edit__editor", hidden: true,
-          data: {inline_edit_target: "editor", action: "keydown->inline-edit#keydown focusout->inline-edit#focusout"}) do
-          concat(tag.input(type: "text", value: ar_object.send(field.field_name).to_s, class: "form-control",
-            autocomplete: "off", aria: {label: inline_edit_label(field)}, data: {inline_edit_target: "input"}))
-          concat(inline_edit_icon_button("fa-solid fa-check", "Save", "btn-solid theme-primary", "inline-edit#save"))
-          concat(inline_edit_icon_button("fa-solid fa-xmark", "Cancel", "btn-outline theme-secondary", "inline-edit#cancel"))
-          concat(tag.span(class: "inline-edit__hint", data: {inline_edit_target: "hint"}) do
-            concat(tag.span { safe_join([tag.kbd("Enter"), " save"]) })
-            concat(tag.span { safe_join([tag.kbd("Esc"), " cancel"]) })
-          end)
-          concat(tag.span(class: "inline-edit__hint inline-edit__hint--error", role: "alert", hidden: true,
-            data: {inline_edit_target: "invalid"}))
-        end
-      end
-
-      def inline_edit_icon_button(icon, label, variant, action)
-        content_tag(:button, type: "button", class: "btn btn-icon #{variant}", aria: {label:},
-          data: {action: "mousedown->inline-edit#keepFocus click->#{action}"}) do
-          tag.i(class: icon, aria: {hidden: "true"})
-        end
-      end
-
-      def inline_edit_dropdown_menu(ar_object, field, config)
         current = ar_object.send(field.field_name).to_s
-        content_tag(:div, class: "menu inline-edit__menu", role: "listbox", aria: {label: inline_edit_label(field)}) do
-          safe_join(inline_edit_collection(ar_object, field, config).map do |label, value|
-            value = value.to_s
-            content_tag(:button, type: "button", role: "option", class: ["menu-item", ("selected" if value == current)],
-              aria: {selected: value == current}, data: {action: "inline-edit#pick", value:}) do
-              concat(tag.span(inline_edit_option_display(field, label, value), class: "menu-item-content"))
-              concat(tag.i(class: "fa-solid fa-check menu-item-check", aria: {hidden: "true"}))
-            end
-          end)
+        inline_edit_collection(ar_object, field, field.inline_edit).map do |label, value|
+          value = value.to_s
+          {value:, label: inline_edit_option_display(field, label, value), selected: value == current}
         end
       end
 
@@ -351,38 +297,11 @@ module Catalyst
         (field.field_type.to_s == "badge") ? field_badge(field, value) : label
       end
 
-      def inline_edit_toggle_menu(ar_object, field)
-        checked = ar_object.send(field.field_name).present?
-        content_tag(:div, class: "menu inline-edit__menu") do
-          content_tag(:label, class: "menu-item inline-edit__switch-item") do
-            concat(tag.span(inline_edit_label(field), class: "menu-item-content"))
-            concat(tag.span(format_boolean_value(checked), class: "inline-edit__switch-state", data: {inline_edit_target: "switchState"}))
-            concat(content_tag(:span, class: "switch") do
-              tag.input(type: "checkbox", role: "switch", switch: true, checked:,
-                data: {inline_edit_target: "switch", action: "change->inline-edit#toggle"})
-            end)
-          end
-        end
-      end
-
-      def inline_edit_error_line
-        content_tag(:span, class: "inline-edit__error", role: "alert", hidden: true, data: {inline_edit_target: "error"}) do
-          concat(tag.span(data: {inline_edit_target: "errorMessage"}))
-          concat(content_tag(:button, "Retry", type: "button", class: "btn btn-link inline-edit__retry",
-            data: {inline_edit_target: "retry", action: "inline-edit#retry"}))
-        end
-      end
-
       def inline_edit_collection(ar_object, field, config)
-        if config[:collection].present?
-          config[:collection]
-        elsif config[:helper_method].present?
-          send(config[:helper_method], ar_object, field.field_name)
-        elsif ar_object.class.defined_enums.key?(field.field_name.to_s)
-          ar_object.class.defined_enums[field.field_name.to_s].keys.map { |key| [key.titleize, key] }
-        else
-          []
-        end
+        @_inline_edit_collections ||= {}
+        @_inline_edit_collections[[field.object_id, ar_object.class.name, ar_object.id]] ||=
+          Catalyst::FieldOptions.resolve(ar_object, field.field_name, collection: config[:collection],
+            helper_method: config[:helper_method]) { |method| send(method, ar_object, field.field_name) } || []
       end
 
       def format_datetime_display(ar_object, field, field_value)

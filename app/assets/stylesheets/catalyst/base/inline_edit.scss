@@ -182,10 +182,6 @@ tr:has(.inline-edit) > td {
     margin-inline-start: var(--inline-edit-offset-start);
     background-color: $white;
 
-    &[hidden] {
-      display: none;
-    }
-
     .form-control {
       flex: 1;
       min-width: 0;
@@ -217,19 +213,12 @@ tr:has(.inline-edit) > td {
     border-radius: var(--radius-5);
     box-shadow: 0 6px 16px rgba($black, 0.08);
 
-    &[hidden] {
-      display: none;
-    }
-
     kbd {
-      padding: 0 4px;
-      font: inherit;
-      font-size: 11px;
-      color: $ink-light-clr;
-      background-color: $grey-lightest-clr;
+      --kbd-color: #{$ink-light-clr};
+      --kbd-bg: #{$grey-lightest-clr};
+
       border: 1px solid $btn-group-border-clr;
       border-bottom-width: 2px;
-      border-radius: 4px;
     }
 
     &--error {
@@ -276,10 +265,6 @@ tr:has(.inline-edit) > td {
     font-size: $t6-text;
     color: $error-clr;
     white-space: nowrap;
-
-    &[hidden] {
-      display: none;
-    }
   }
 
   &__retry {
@@ -288,10 +273,6 @@ tr:has(.inline-edit) > td {
     font-size: inherit;
     vertical-align: baseline;
     border: 0;
-
-    &[hidden] {
-      display: none;
-    }
   }
 }
 

@@ -22,17 +22,14 @@ module Catalyst
 
       # Inline edits PATCH a single field through this action. The field must be
       # flagged `inline_edit` on the declaring model's views, appear on the
-      # record's edit form, and be writable — otherwise the update is rejected.
+      # record's edit form, and be a permitted param — otherwise the update is rejected.
       def inline_field_error(ar_object)
         return if params[:inline_field].blank?
 
         field = inline_edit_field
         return "#{params[:inline_field]} is not editable inline" if field.blank? || !model.edit_form_field?(params[:inline_field], ar_object)
-        unless ar_object.respond_to?(:"#{field.field_name}=") && resource_params.key?(field.field_name.to_s)
-          return "#{field.field_name} cannot be updated"
-        end
 
-        nil
+        "#{field.field_name} cannot be updated" unless resource_params.key?(field.field_name.to_s)
       end
 
       # The `inline_edit` flag lives on the declaring model's views, which can
@@ -54,10 +51,7 @@ module Catalyst
       end
 
       def inline_field_failure(error)
-        respond(
-          html: {redirect_to: request.referrer || ct_path(:index, model), alert: error},
-          json: {json: {message: error}, status: :unprocessable_entity}
-        )
+        respond(json: {json: {message: error}, status: :unprocessable_entity})
       end
 
       # The Stimulus controller swaps the cell's content for the re-rendered

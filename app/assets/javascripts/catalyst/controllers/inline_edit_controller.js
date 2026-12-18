@@ -28,11 +28,11 @@ export default class extends Controller {
     param: String,
     type: String,
     label: String,
+    saved: String,
   };
 
   connect() {
     this.idleIcon = this.statusTarget.firstElementChild?.cloneNode(true);
-    this.savedValue = this.currentValue();
   }
 
   disconnect() {
@@ -43,15 +43,19 @@ export default class extends Controller {
     event.preventDefault();
     if (this.saving) return;
 
-    this.clearError();
     this.rejectedDraft = null;
-    this.inputTarget.value = this.savedValue ?? "";
-    this.showInvalid(null);
+    this.showEditor(this.savedValue);
+    this.inputTarget.select();
+  }
+
+  showEditor(draft, message = null) {
+    this.clearError();
+    this.inputTarget.value = draft;
+    this.showInvalid(message);
     this.triggerTarget.hidden = true;
     this.editorTarget.hidden = false;
     this.element.classList.add("is-editing");
     this.inputTarget.focus();
-    this.inputTarget.select();
   }
 
   keydown(event) {
@@ -90,7 +94,7 @@ export default class extends Controller {
     if (this.editorTarget.hidden) return;
 
     const draft = this.inputTarget.value;
-    if (draft === (this.savedValue ?? "")) {
+    if (draft === this.savedValue) {
       this.closeEditor();
       return;
     }
@@ -116,7 +120,7 @@ export default class extends Controller {
 
   toggle() {
     if (this.saving) {
-      this.switchTarget.checked = this.savedValue;
+      this.switchTarget.checked = this.savedValue === "true";
       return;
     }
 
@@ -167,7 +171,7 @@ export default class extends Controller {
         return;
       }
 
-      this.savedValue = this.normalize("value" in data ? data.value : value);
+      this.savedValue = String(("value" in data ? data.value : value) ?? "");
       this.rejectedDraft = null;
       this.renderDisplay(data.display);
       this.syncEditors();
@@ -184,7 +188,7 @@ export default class extends Controller {
     if (status === 422 && rejected && this.typeValue === "input") {
       this.setState(null);
       this.rejectedDraft = String(attempted);
-      this.reopenWithError(this.rejectedDraft, message);
+      this.showEditor(this.rejectedDraft, message);
       return;
     }
 
@@ -194,15 +198,6 @@ export default class extends Controller {
       : "Couldn't save — change reverted.";
     this.retryTarget.hidden = !(status === 0 || status >= 500);
     this.errorTarget.hidden = false;
-  }
-
-  reopenWithError(draft, message) {
-    this.triggerTarget.hidden = true;
-    this.editorTarget.hidden = false;
-    this.element.classList.add("is-editing");
-    this.inputTarget.value = draft;
-    this.showInvalid(message);
-    this.inputTarget.focus();
   }
 
   showInvalid(message) {
@@ -278,7 +273,7 @@ export default class extends Controller {
 
   syncEditors() {
     if (this.typeValue === "toggle") {
-      const on = this.savedValue === true;
+      const on = this.savedValue === "true";
       this.switchTarget.checked = on;
       this.switchStateTarget.textContent = on ? "Yes" : "No";
     } else if (this.typeValue === "dropdown") {
@@ -310,22 +305,6 @@ export default class extends Controller {
     return [...this.element.querySelectorAll('[role="option"]')].find(
       (option) => option.dataset.value === value,
     );
-  }
-
-  currentValue() {
-    if (this.typeValue === "toggle") return this.switchTarget.checked;
-    if (this.typeValue === "dropdown") {
-      return (
-        this.element.querySelector('[role="option"].selected')?.dataset.value ??
-        null
-      );
-    }
-    return this.inputTarget.value;
-  }
-
-  normalize(value) {
-    if (this.typeValue === "toggle") return Boolean(value);
-    return value == null ? "" : String(value);
   }
 
   csrfToken() {

@@ -393,16 +393,16 @@ module Catalyst
 
     # Whether the given attribute appears on this model's edit form. When the
     # model has no `edit`, the edit form falls back to all attributes, so
-    # every field counts as present. When a record is given, the matched form
-    # field's `display_if` is evaluated against it.
+    # every field counts as present. When a record is given, the `display_if`
+    # of the field and of every section around it is evaluated against it.
     def edit_form_field?(field_name, ar_object = nil)
-      return true if edit_form_fields_by_name.nil?
+      return true if edit_form_entries.nil?
 
-      form_field = edit_form_fields_by_name[field_name.to_s]
-      return false if form_field.blank?
-      return true if ar_object.nil? || !form_field.respond_to?(:display_if) || form_field.display_if.nil?
+      entry = edit_form_entries[field_name.to_s]
+      return false if entry.blank?
+      return true if ar_object.nil?
 
-      form_field.display_if.call(ar_object)
+      Catalyst::FormDefinition.visible?(entry.conditions, ar_object, ActionController::Parameters.new)
     end
 
     def model_name
@@ -551,10 +551,6 @@ module Catalyst
 
     private
 
-    def edit_step_entities
-      Catalyst::Models::Action.find_by(self, name: "edit")&.steps&.flat_map(&:entities) || []
-    end
-
     def inline_editable_fields
       @inline_editable_fields ||= available_fields.flat_map do |action_name, entities|
         Array(entities).flat_map { |entity| extract_fields(entity) }
@@ -563,15 +559,13 @@ module Catalyst
       end
     end
 
-    # Sections inside `step` blocks live on the edit action's steps rather
-    # than in available_fields[:edit], so progressive forms need both.
-    def edit_form_fields_by_name
-      return @edit_form_fields_by_name if defined?(@edit_form_fields_by_name)
+    def edit_form_entries
+      return @edit_form_entries if defined?(@edit_form_entries)
 
-      entities = Array(available_fields[:edit]) + edit_step_entities
-      @edit_form_fields_by_name = if entities.present?
-        entities.flat_map { |entity| extract_fields(entity) }.select { |field| field.respond_to?(:field_name) }
-          .each_with_object({}) { |field, by_name| by_name[field.field_name.to_s] ||= field }
+      entities = Catalyst::FormDefinition.entities_for(self, :edit)
+      @edit_form_entries = if entities.present?
+        Catalyst::FormDefinition.new(ar_model, entities, include_partials: true).entries
+          .each_with_object({}) { |entry, by_name| by_name[entry.name] ||= entry }
       end
     end
 
