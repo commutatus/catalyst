@@ -12,6 +12,7 @@ module Catalyst
         end
 
         def reachable_records(action_name = controller.action_name)
+          Catalyst::Authorization.authorize!(model.name, ar_model, action_name)
           Catalyst::Authorization.records_for(model.name, action_name)
         end
 

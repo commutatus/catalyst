@@ -83,6 +83,8 @@ RSpec.describe "Return path after a form", type: :request do
   describe "custom actions" do
     let(:action) { Catalyst::Model.find_by(name: "DemoForm").find_action("activate") }
 
+    before { demo_form.update!(is_active: false) }
+
     def activate(referer) = post("/catalyst/demo_forms/#{demo_form.id}/activate", headers: {"Referer" => referer})
 
     it "return to the in-app page they ran from" do
