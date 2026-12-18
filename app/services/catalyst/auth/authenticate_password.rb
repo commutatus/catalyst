@@ -12,7 +12,7 @@ module Catalyst
 
       def call
         user = Catalyst.config.user_lookup.call(identifier)
-        return failure unless user.present? && user.valid_password?(password)
+        return failure unless user&.can_access_admin_panel? && user.valid_password?(password)
 
         {success: true, user:, errors: []}
       end
