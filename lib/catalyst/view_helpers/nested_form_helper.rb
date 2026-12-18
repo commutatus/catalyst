@@ -59,12 +59,9 @@ module NestedFormHelper
     button_class = options[:button_class] || "btn-ghost"
     icon_class = options[:class] || "fa-regular fa-trash-can"
 
-    output + content_tag(:button,
-      type: "button",
-      class: button_class,
-      data: {action: "click->ct-nested-forms#remove"}) do
-               content_tag(:i, nil, class: icon_class)
-             end
+    output + render(Catalyst::UI::Button::Component.new(variant: nil, class: button_class, data: {action: "click->ct-nested-forms#remove"})) do
+      content_tag(:i, nil, class: icon_class)
+    end
   end
 
   def nested_form_clone_link(options = {})

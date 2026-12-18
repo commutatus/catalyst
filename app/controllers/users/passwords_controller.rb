@@ -5,6 +5,8 @@ module Users
     layout "ct_session"
     helper Catalyst::ViewHelpers
 
+    include Catalyst::SendsContentSecurityPolicy
+
     rate_limit to: 60, within: 1.minute
 
     before_action :validate_reset_password_token

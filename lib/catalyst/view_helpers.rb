@@ -93,8 +93,8 @@ module Catalyst
 
     def modal_footer
       tag.div class: "dialog-footer", data: {behaviour: "export-modal-footer"} do
-        concat tag.button "Close", type: "button", class: "btn-secondary", data: {bs_dismiss: "dialog"}
-        concat tag.button "Export", type: "submit", class: "btn btn-primary", data: {behaviour: "export-submit"}
+        concat render(Catalyst::UI::Button::Component.new(label: "Close", variant: :secondary, data: {bs_dismiss: "dialog"}))
+        concat render(Catalyst::UI::Button::Component.new(label: "Export", type: :submit, variant: :primary, data: {behaviour: "export-submit"}))
       end
     end
 
@@ -172,16 +172,8 @@ module Catalyst
     end
 
     def toast_message(message, toast_type)
-      toast_color = {"success" => "toast-success", "alert" => "toast-danger"}.fetch(toast_type, "")
-      tag.div class: "ct-toast-container" do
-        tag.div class: "toast #{toast_color}", role: "alert", "aria-live": "assertive", "aria-atomic": "true", data: {behaviour: "toast", controller: "toast"} do
-          tag.div class: "d-flex" do
-            concat tag.div flash_html(message), class: "toast-body"
-            concat tag.button "", type: "button", class: "btn-close me-3 m-auto",
-              data: {"bs-dismiss": "toast"}, "aria-label": "Close"
-          end
-        end
-      end
+      type = Catalyst::UI::Toast::Component.theme_for(toast_type) || :info
+      render Catalyst::UI::Toast::Component.new(message: flash_html(message), type:)
     end
 
     def project_name_with_env

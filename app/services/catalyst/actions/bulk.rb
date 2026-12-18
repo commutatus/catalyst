@@ -54,15 +54,12 @@ module Catalyst
       private
 
       # The block receives the posted ids as they are, so ids outside the permission's scope are refused before it runs.
-      # Models with override_policy and no scope class for the action have no scope to check against.
       def authorize_selected_records!
-        return unless Catalyst::Authorization.scope_class(model.name, action.name)
-
         selected_ids = params[:selected_ids].to_s.split(",").uniq
         scope = Catalyst::Authorization.policy_scope(model.name, action.name, ar_model)
         return if scope.where(id: selected_ids).count == selected_ids.size
 
-        raise ::Pundit::NotAuthorizedError, Catalyst::Authorization::OUT_OF_SCOPE_MESSAGE
+        raise Catalyst::NotAuthorizedError, Catalyst::Authorization::OUT_OF_SCOPE_MESSAGE
       end
 
       def notify_bulk_action(failed_records)

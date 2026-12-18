@@ -55,10 +55,21 @@ export default class extends Controller {
     }).catch(() => {});
   }
 
+  sameOriginUrl(value) {
+    try {
+      const url = new URL(value, window.location.origin);
+      return url.origin === window.location.origin ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
   navigateAfterDiscard() {
     const form = this.element.closest("form");
     const referrerField = form?.querySelector('input[name="referrer"]');
-    const referrerUrl = referrerField?.value || null;
+    const referrerUrl = referrerField?.value
+      ? this.sameOriginUrl(referrerField.value)
+      : null;
     const defaultRedirect = window.catalystConfig?.defaultRedirectPath;
 
     if (referrerUrl) {

@@ -484,7 +484,7 @@ end
 Dashboard helpers automatically receive permission-scoped data:
 
 1. **Dashboard-specific permissions**: Uses `scope_name` from permissions with matching `action_name` and `ar_model_name`
-2. **Policy scope fallback**: Falls back to `Catalyst::{Model}PolicyIndexScope` if no dashboard-specific scope
+2. **Index permission fallback**: Falls back to the scope of the role's `index` permission if no dashboard-specific scope
 3. **Filter integration**: Dashboard filters are automatically scoped and passed to helper methods
 
 ## Filters, permissions and errors

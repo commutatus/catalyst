@@ -159,8 +159,8 @@ RSpec.describe "Flash views", type: :view do
 
   it "sanitizes kanban banners" do
     flash[:custom_action_success] = unsafe
-    kanban = Struct.new(:column_count, :data).new({}, {})
-    assign(:model, double(ar_model: double(statuses: {})))
+    kanban = Struct.new(:column_count, :data, :group_column).new({}, {}, "status")
+    assign(:model, double(ar_model: double(statuses: {}, defined_enums: {"status" => {}})))
     assign(:ar_object, kanban)
     params[:kanban_column_name] = "status"
     allow(view).to receive(:ct_path).and_return("/")

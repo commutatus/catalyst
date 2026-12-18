@@ -7,7 +7,7 @@
       = flash_html(flash[:custom_action_error])
 
   .kanban-container data-controller="kanban" data-model-url="#{ct_path(:index, @model, view_type: params[:view_type])}"
-    - column_names = @model.ar_model.send(params[:kanban_column_name]&.pluralize || @current_action.kanban_attr[:column_name].pluralize).keys
+    - column_names = @model.ar_model.defined_enums.fetch(@ar_object.group_column).keys
     = hidden_field_tag :kanban_column_names, column_names
     - column_names.each do |column_name|
       .kanban-list class="#{column_name}-status-field"

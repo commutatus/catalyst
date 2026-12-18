@@ -33,7 +33,7 @@ module Catalyst
 
       def failed_for?(record) = failed_ids.map(&:to_s).include?((record.respond_to?(:id) ? record.id : record).to_s)
 
-      def denied? = response.redirect? && response.location.to_s.include?(Paths.access_denied)
+      def denied? = Paths.denied?(response)
 
       def label = "#{ct_model.name} action :#{action.name}"
 

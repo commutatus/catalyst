@@ -91,7 +91,7 @@ module Catalyst
         foreign_key: "job_id",
         referrer: "#{mount_path}/jobs/#{record.id}/job_applications"
       }.to_query
-      link_to "Apply", apply_url, class: "btn-secondary", data: {turbo_frame: "_top"}
+      render Catalyst::UI::Button::Component.new(label: "Apply", href: apply_url, variant: :secondary, data: {turbo_frame: "_top"})
     end
 
     def select_options_for_preference(_ = nil, _ = nil)

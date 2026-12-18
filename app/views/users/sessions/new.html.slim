@@ -52,5 +52,4 @@
             = hidden_field_tag identifier_field_type, '', data: { auth_mirror: identifier_field_type }
             = hidden_field_tag "user[#{identifier_field_type == 'phone' ? 'phone_number' : 'email'}]", '', data: { auth_mirror: identifier_field_type }
           .form-actions
-            = f.submit 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta', data: { submit_loading_target: 'submit' }
-            = render Catalyst::UI::Loading::Component.new(class: 'btn-loading auth-btn-cta visually-hidden', data: { submit_loading_target: 'loading' })
+            = render Catalyst::UI::Button::Component.new(label: 'Continue', id: 'login-submit-btn', type: :submit, variant: :cta, class: 'auth-btn-cta', name: 'commit', value: 'Continue', data: { submit_loading_target: 'submit' })

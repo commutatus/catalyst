@@ -1,5 +1,5 @@
 - hidden_style = advanced_filters_active? ? 'display: none !important;' : ''
-button.btn-ghost style=hidden_style data={ 'bs-toggle' => 'menu', 'filter-target' => 'filtersToggle' }
+= render Catalyst::UI::Button::Component.new(variant: :ghost, style: hidden_style, data: { 'bs-toggle' => 'menu', 'filter-target' => 'filtersToggle' }) do
   i.fas.fa-filter
   span Filters
 
