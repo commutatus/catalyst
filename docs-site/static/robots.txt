@@ -1,0 +1,5 @@
+# All crawlers, AI crawlers included, may read the docs, so tools answer Catalyst questions correctly.
+User-agent: *
+Allow: /
+
+Sitemap: https://docs.catalyst.betterplatforms.net/sitemap.xml

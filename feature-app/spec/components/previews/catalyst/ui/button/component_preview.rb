@@ -21,7 +21,7 @@ module Catalyst
         end
 
         def as_link
-          render Component.new(label: "Open docs", variant: :secondary, href: "https://docs.catalyst.commutatus.com/docs")
+          render Component.new(label: "Open docs", variant: :secondary, href: "https://docs.catalyst.betterplatforms.net/docs")
         end
 
         def disabled_link

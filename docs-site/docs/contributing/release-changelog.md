@@ -86,7 +86,7 @@ Appends release metadata to `docs-site/static/releases.json`:
   "date": "2026-09-07",
   "has_breaking_changes": false,
   "has_migrations": false,
-  "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-09"
+  "docs_url": "https://docs.catalyst.betterplatforms.net/docs/release-notes/2026-09"
 }
 ```
 

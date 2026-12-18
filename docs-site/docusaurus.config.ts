@@ -9,6 +9,13 @@ const caseSensitiveFs = !fs.existsSync(
   path.join(__dirname, "DOCUSAURUS.CONFIG.TS"),
 );
 
+const trackingId = (name: string, pattern: RegExp): string | undefined => {
+  const id = process.env[name]?.trim();
+  return id && pattern.test(id) ? id : undefined;
+};
+const gtmContainerId = trackingId("DOCS_GTM_CONTAINER_ID", /^GTM-[A-Z0-9]+$/);
+const clarityProjectId = trackingId("DOCS_CLARITY_PROJECT_ID", /^[a-z0-9]+$/i);
+
 const config: Config = {
   title: "Catalyst Docs",
   tagline: "Documentation for Catalyst",
@@ -18,7 +25,7 @@ const config: Config = {
     v4: true,
   },
 
-  url: "https://docs.catalyst.commutatus.com",
+  url: "https://docs.catalyst.betterplatforms.net",
   baseUrl: "/",
 
   organizationName: "commutatus",
@@ -55,9 +62,22 @@ const config: Config = {
         theme: {
           customCss: "./src/css/custom.css",
         },
+        ...(gtmContainerId && {
+          googleTagManager: { containerId: gtmContainerId },
+        }),
       } satisfies Preset.Options,
     ],
   ],
+
+  headTags: clarityProjectId
+    ? [
+        {
+          tagName: "script",
+          attributes: {},
+          innerHTML: `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${clarityProjectId}");`,
+        },
+      ]
+    : [],
 
   plugins: [
     [

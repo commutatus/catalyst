@@ -26,7 +26,7 @@ Install the gem
 
 ## Documentation
 
-You can find more detailed documentation [here](https://docs.catalyst.commutatus.com/)
+You can find more detailed documentation [here](https://docs.catalyst.betterplatforms.net/)
 
 ## Demo
 

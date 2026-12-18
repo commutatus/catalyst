@@ -123,7 +123,7 @@ jobs:
           WARNING: ${{ steps.notes.outputs.warning }}
           MIGRATION_COMMANDS: ${{ steps.notes.outputs.migration_commands }}
         run: |
-          DOCS_URL="https://docs.catalyst.commutatus.com/docs/release-notes/$(date +%Y-%m)"
+          DOCS_URL="https://docs.catalyst.betterplatforms.net/docs/release-notes/$(date +%Y-%m)"
           ruby .github/lib/notify_slack_release.rb \
             "$VERSION" \
             "${{ github.repository }}" \

@@ -188,7 +188,7 @@ module Catalyst
           message = save_success_message
           reload_url = append_ct_bc_to_redirect_url(ct_path(:edit, model, ar_object)) if params["commit_action"] == "save_and_continue"
           respond(
-            html: {redirect_to: redirect_url, allow_other_host: true, flash: {success: message}, **created_notice_banner},
+            html: {redirect_to: redirect_url, allow_other_host: current_action.redirect_to.present?, flash: {success: message}, **created_notice_banner},
             json: {json: {message:, data: {id: ar_object&.id, name: record_name}, reload_url:}, status: :ok},
             **drawer_saved_format(message)
           )
@@ -247,12 +247,9 @@ module Catalyst
         def save_redirect_url
           if current_action.redirect_to.present?
             current_action.redirect_to.call(ar_object)
-          elsif %w[submit_and_add_another save_and_continue].include?(params["commit_action"])
-            request.referrer
-          elsif params["referrer"]
-            params["referrer"]
           else
-            ct_path(:show, model, ar_object)
+            back_to_form = %w[submit_and_add_another save_and_continue].include?(params["commit_action"])
+            safe_return_path(back_to_form ? request.referrer : params["referrer"]) || ct_path(:show, model, ar_object)
           end
         end
 

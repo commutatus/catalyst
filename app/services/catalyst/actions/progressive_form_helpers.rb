@@ -108,7 +108,7 @@ module Catalyst
         message = save_success_message
         reload_url = append_ct_bc_to_redirect_url(ct_path(:edit, model, ar_object)) if params["commit_action"] == "save_and_continue"
         respond(
-          html: {redirect_to: redirect_url, allow_other_host: true, flash: {success: message}},
+          html: {redirect_to: redirect_url, allow_other_host: current_action.redirect_to.present?, flash: {success: message}},
           json: {json: {message:, data: {id: ar_object&.id, name: record_name}, reload_url:}, status: :ok}
         )
       rescue => e
