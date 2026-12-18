@@ -19,7 +19,7 @@ RSpec.describe Catalyst::Notifiable do
 
   it "doesn't stop a cron job with an older non-Slack URL from saving unless that URL is edited" do
     allow_any_instance_of(Catalyst::CronJob).to receive(:schedule_job)
-    cron_job = Catalyst::CronJob.create!(name: "nightly", cron_string: "@daily", command: "true")
+    cron_job = Catalyst::CronJob.create!(name: "nightly", cron_string: "@daily", command: "leaves:update_statuses")
     legacy = cron_job.notifiables.new(notification_type: "slack_webhook", value: "https://discord.com/api/webhooks/1/abc")
     legacy.save!(validate: false)
     nested = {id: legacy.id, notification_type: "slack_webhook", value: legacy.value}
