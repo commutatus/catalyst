@@ -1,14 +1,16 @@
 name: Review app
 
-# Deploys feature-app/ for a PR to https://pr-<number>.catalyst.platforms.commutatus.com with its own Neon branch,
+# Deploys feature-app/ for a PR to https://pr-<number>.<REVIEW_APP_DOMAIN> with its own Neon branch,
 # and tears both down when the PR closes. Every non-draft PR to main gets one once its tests pass: the Tests
 # workflow calls this one after its test job, and this workflow's own pull_request trigger only handles teardown.
 # The Fly app is cm-admin-pr-<number> (also on its fly.dev URL); the custom domain reaches it through the
 # cm-admin-review-router app over Flycast (see feature-app/review-router), which must already be set up.
 #
-# Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, CATALYST_AI_OPENROUTER_API_KEY and variables FLY_ORG and NEON_PROJECT_ID.
+# Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, CATALYST_AI_OPENROUTER_API_KEY and variables FLY_ORG, NEON_PROJECT_ID and
+# REVIEW_APP_DOMAIN (the wildcard domain the review router serves, without the pr-<number>. prefix).
 # Reviewers are the users in feature-app/db/seeds/review.rb; they sign in with an emailed OTP.
 # PRs from forks and from Dependabot get no Actions secrets, so they are skipped.
+# Only PRs opened by members or owners of the GitHub organisation get a review app; outside collaborators don't.
 # When a push changes mobile/, the mobile workflow uploads app builds that open the review app.
 
 on:
@@ -25,7 +27,7 @@ env:
   FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
   FLY_APP: cm-admin-pr-${{ github.event.pull_request.number }}
   NEON_BRANCH: pr-${{ github.event.pull_request.number }}
-  APP_DOMAIN: pr-${{ github.event.pull_request.number }}.catalyst.platforms.commutatus.com
+  APP_DOMAIN: pr-${{ github.event.pull_request.number }}.${{ vars.REVIEW_APP_DOMAIN }}
 
 jobs:
   # The event payload predates the test jobs, so the PR may have closed (and been torn down) since.
@@ -34,7 +36,8 @@ jobs:
       github.event.action != 'closed' &&
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login != 'dependabot[bot]'
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      contains(fromJSON('["MEMBER", "OWNER"]'), github.event.pull_request.author_association)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -212,7 +215,7 @@ jobs:
     permissions:
       contents: read
     with:
-      base_url: https://pr-${{ github.event.pull_request.number }}.catalyst.platforms.commutatus.com
+      base_url: https://pr-${{ github.event.pull_request.number }}.${{ vars.REVIEW_APP_DOMAIN }}
       changelog: "This build is for PR #${{ github.event.pull_request.number }}."
 
   teardown:

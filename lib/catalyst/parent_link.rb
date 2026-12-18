@@ -43,11 +43,7 @@ module Catalyst
 
     def visible?
       record.present? && %i[show index].any? do |action_name|
-        next unless Catalyst::Authorization.allowed?(parent_model.name, record, action_name, missing: :allow)
-
-        # Models with override_policy can have no scope class for the action.
-        Catalyst::Authorization.scope_class(parent_model.name, action_name).nil? ||
-          Catalyst::Authorization.policy_scope(parent_model.name, action_name).exists?(record.id)
+        Catalyst::Authorization.policy_scope(parent_model.name, action_name).exists?(record.id)
       end
     end
 

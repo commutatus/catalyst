@@ -25,8 +25,8 @@ module FeatureApp
 
     config.x.project_settings.name = "Catalyst - Feature Test App"
     config.x.project_settings.slug = "feature_test_app"
-    config.x.project_settings.logo_url = "https://cm-asset-cdn-bucket.s3.ap-south-1.amazonaws.com/cm-badge.png"
-    config.x.project_settings.favicon_url = "https://cm-asset-cdn-bucket.s3.ap-south-1.amazonaws.com/favicon-32x32.png"
+    config.x.project_settings.logo_url = Rails.application.credentials.dig(:project_settings, :logo_url)
+    config.x.project_settings.favicon_url = Rails.application.credentials.dig(:project_settings, :favicon_url)
     config.x.project_settings.default_from_email = "no-reply@commutatus.com"
 
     # Previews live with the specs so they can use the feature app's models and are reused by `render_preview` in component specs.

@@ -22,6 +22,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// Fetches the path configuration, then builds one tab (and one Navigator) per `settings.tabs` entry.
     /// Runs at launch and again after sign-in, when the server starts listing the user's tabs.
     private func load() {
+        AppConfig.excludeWebDataFromBackup()
         signedOutObservations = []
         window?.rootViewController = StatusViewController(message: nil, retry: nil)
         signedOutNavigator = nil

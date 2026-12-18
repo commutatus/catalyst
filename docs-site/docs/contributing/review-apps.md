@@ -10,7 +10,7 @@ sidebar_position: 2
 Every non-draft pull request to `main` gets its own running copy of `feature-app/`, built from the PR's code, at:
 
 ```
-https://pr-<number>.catalyst.platforms.commutatus.com
+https://pr-<number>.<REVIEW_APP_DOMAIN>
 ```
 
 Reviewers can click through the change in a real app instead of pulling the branch locally. The app is redeployed on every push and destroyed when the PR is closed or merged.
@@ -47,7 +47,7 @@ PR opened / reopened / pushed to / marked ready for review
        └─ Post or update the "Review app:" comment on the PR
   └─ mobile job                                  (only when the push changes mobile/)
        └─ .github/workflows/catalyst-mobile.yml: ios beta and android beta
-            with APP_BASE_URL https://pr-<number>.catalyst.platforms.commutatus.com
+            with APP_BASE_URL https://pr-<number>.<REVIEW_APP_DOMAIN>
             and CHANGELOG "This build is for PR #<number>."
 
 PR closed or merged
@@ -79,6 +79,9 @@ The deploy job is skipped when:
 
 - the PR is a **draft** (marking it ready for review triggers the deploy);
 - the PR comes from a **fork** or from **Dependabot**, since GitHub doesn't give those runs the Actions secrets;
+- the PR author isn't a **member or owner of the `commutatus` organisation** (GitHub's `author_association`), so
+  outside collaborators with push access don't get one. A member whose organisation membership is private may show
+  up as a collaborator, so make your membership public under **Organisation → People** if your PRs get no review app;
 - the PR targets a branch other than `main`;
 - every changed file is documentation: `**/*.md`, `**/*.mdx`, `docs/**` or `docs-site/**`
 
@@ -104,10 +107,10 @@ Add an entry to the `users` list in `feature-app/db/seeds/review.rb` and merge i
 ### Routing
 
 ```
-Browser ── https://pr-42.catalyst.platforms.commutatus.com
+Browser ── https://pr-42.<REVIEW_APP_DOMAIN>
    │
    ▼
-Fly edge (TLS, wildcard certificate *.catalyst.platforms.commutatus.com)
+Fly edge (TLS, wildcard certificate *.<REVIEW_APP_DOMAIN>)
    │
    ▼
 Catalyst-review-router (Caddy)
@@ -155,6 +158,7 @@ Each PR gets a Neon branch named `pr-<number>`, branched from the project's defa
 | `POSTMARK_API_TOKEN` | Secret   | Sending OTP and other emails from review apps             |
 | `FLY_ORG`            | Variable | Fly organisation that review apps are created in          |
 | `NEON_PROJECT_ID`    | Variable | Neon project that PR branches are created in              |
+| `REVIEW_APP_DOMAIN`  | Variable | Wildcard domain the review router serves; apps get `pr-<number>.<REVIEW_APP_DOMAIN>` |
 
 ### One-off router setup
 
@@ -163,13 +167,13 @@ The router has to exist before any review app is reachable on the custom domain.
 ```bash
 fly apps create Catalyst-review-router --org <FLY_ORG>
 fly deploy
-fly certs add "*.catalyst.platforms.commutatus.com"
+fly certs add "*.<REVIEW_APP_DOMAIN>"
 ```
 
 Then add two records in Route 53:
 
-1. the `_acme-challenge` CNAME that `fly certs setup "*.catalyst.platforms.commutatus.com"` prints;
-2. `*.catalyst.platforms.commutatus.com` CNAME `Catalyst-review-router.fly.dev`.
+1. the `_acme-challenge` CNAME that `fly certs setup "*.<REVIEW_APP_DOMAIN>"` prints;
+2. `*.<REVIEW_APP_DOMAIN>` CNAME `Catalyst-review-router.fly.dev`.
 
 After changing the `Caddyfile`, run `fly deploy` in that directory again.
 

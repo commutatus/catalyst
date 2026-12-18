@@ -250,7 +250,6 @@ Register it as `Billing::Invoice` in `config.included_models`. Everything Cataly
 | Admin URL                             | `/admin/billing_invoices`                                                             |
 | Route helpers                         | `ct_index_billing_invoice_path`, `ct_show_billing_invoice_path`, …                    |
 | Form params                           | `billing_invoice[...]`                                                                |
-| Policy override                       | `Catalyst::BillingInvoicePolicy` in `app/policies/catalyst/billing_invoice_policy.rb` |
 | Custom views                          | `app/views/catalyst/billing_invoice/`                                                 |
 | MCP tools                             | `billing_invoice_list`, `billing_invoice_get`, …                                      |
 | Factory for [app tests](./testing.md) | `:billing_invoice`                                                                    |

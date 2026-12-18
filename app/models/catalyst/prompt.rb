@@ -13,7 +13,7 @@ class Catalyst::Prompt < ApplicationRecord
 
   validates :name, :slug, presence: true, uniqueness: {case_sensitive: false}
 
-  before_validation :set_slug_from_name
+  before_validation :normalize_slug
   after_save :create_category_associations
 
   scope :with_category, lambda { |category_name|
@@ -66,8 +66,8 @@ class Catalyst::Prompt < ApplicationRecord
 
   private
 
-  def set_slug_from_name
-    self.slug = name&.parameterize if slug.blank?
+  def normalize_slug
+    self.slug = (slug.presence || name).to_s.parameterize if slug.blank? || slug_changed?
   end
 
   def create_category_associations

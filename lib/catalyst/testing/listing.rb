@@ -38,7 +38,7 @@ module Catalyst
 
       def summary = "#{response.status} response listing #{record_ids.size} record(s): #{record_ids.join(", ").presence || "none"}"
 
-      def denied? = response.redirect? && response.location.to_s.include?(Paths.access_denied)
+      def denied? = Paths.denied?(response)
 
       def record_id(record) = (record.respond_to?(:id) ? record.id : record).to_s
 
