@@ -199,7 +199,7 @@ end
 
 To change the limit for every model, define `attachment_max_size` in `ApplicationRecord`; a model's own definition wins over it.
 
-A file that is not a valid data URI, is too large or has another type raises `ActiveRecord::RecordInvalid` with an error on the attachment.
+A file that is not a valid data URI, is too large or has another type raises `ActiveRecord::RecordInvalid` with an error on the attachment. Every upload is checked before the record is saved, so `save_with_attachments` and `update!` save nothing when one is rejected.
 
 :::danger[Update existing copies]
 

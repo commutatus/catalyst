@@ -13,6 +13,7 @@ RSpec.describe "Attachable concern copied by catalyst:add_graphql" do
     end
   end
   let(:record) { model.find(FactoryBot.create(:demo_form).id).tap { |record| record.send(:add_accessors_for_attachment_types) } }
+  let(:new_attributes) { FactoryBot.attributes_for(:demo_form).merge(user: FactoryBot.create(:user)) }
   let(:outside_file) { Rails.root.join("attachable_outside_tmp.txt") }
 
   after { FileUtils.rm_f(outside_file) }
@@ -61,6 +62,40 @@ RSpec.describe "Attachable concern copied by catalyst:add_graphql" do
     parent = Class.new(DemoForm) { def self.attachment_max_size = 4 }
     child = Class.new(parent) { include AttachableTemplate::Attachable }
     expect(child.attachment_max_size).to eq(4)
+  end
+
+  it "rejects an oversized upload before decoding it" do
+    model.define_singleton_method(:attachment_max_size) { 4 }
+    record.image_file = upload("a.txt", "a" * 100)
+
+    expect(Base64).not_to receive(:decode64)
+    expect { record.save_attachment }.to raise_error(ActiveRecord::RecordInvalid, /Image is too large/)
+  end
+
+  it "neither creates the record nor attaches anything when an upload of another attachment is rejected" do
+    new_record = model.new(new_attributes)
+    new_record.image_file = upload("a.txt")
+    new_record.documents_file = [{filename: "b.txt", content: "bad"}]
+
+    expect { new_record.save_with_attachments }.to raise_error(ActiveRecord::RecordInvalid)
+    expect([new_record.persisted?, ActiveStorage::Attachment.count]).to eq([false, 0])
+  end
+
+  it "creates the record and attaches its uploads" do
+    new_record = model.new(new_attributes.merge(image_file: upload("a.txt")))
+
+    new_record.save_with_attachments
+
+    expect(model.find(new_record.id).image.download).to eq("hello")
+  end
+
+  it "keeps the saved attributes when an update has a rejected upload" do
+    expect { record.update!(name: "Changed", image_file: {filename: "a.txt", content: "bad"}) }
+      .to raise_error(ActiveRecord::RecordInvalid)
+    expect(record.reload.name).not_to eq("Changed")
+
+    expect(record.update!(name: "Changed", image_file: upload("a.txt"))).to be(true)
+    expect([record.reload.name, record.image.attached?]).to eq(["Changed", true])
   end
 
   it "checks the real type of a file against the allowed types, not the one the client sent" do
