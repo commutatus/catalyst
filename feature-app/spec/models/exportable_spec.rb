@@ -102,4 +102,37 @@ RSpec.describe Exportable do
       }.to raise_error(ArgumentError, /not a table/)
     end
   end
+
+  describe "#get_selected_columns" do
+    let(:user_model) { Catalyst::Model.find_by(name: "User") }
+    let(:dashboard) { Catalyst::Models::Action.find_by(user_model, name: "dashboard_user") }
+
+    it "exports the columns of a dashboard table declared in a top-level section" do
+      section = Catalyst::Models::Section.new("Tables", dashboard, user_model, nil, nil, nil) do
+        table :recent_activity, associated_model_name: "User" do
+          column :email
+        end
+      end
+      allow(user_model).to receive(:available_fields).and_return(dashboard_user: [section])
+
+      columns = export.get_selected_columns(class_name: "User", action_name: "dashboard_user", columns: %w[email],
+        table_source_method: "recent_activity", current_action: dashboard)
+
+      expect(columns.map(&:field_name)).to eq([:email])
+    end
+
+    it "exports the columns of a dashboard table placed directly on a row" do
+      # Row has no table method, so the widget is added directly.
+      row = Catalyst::Models::Row.new(dashboard, user_model, nil, nil) {}
+      row.widgets << Catalyst::Models::Table.new(:recent_activity, dashboard.name, associated_model_name: "User") do
+        column :email
+      end
+      allow(user_model).to receive(:available_fields).and_return(dashboard_user: [row])
+
+      columns = export.get_selected_columns(class_name: "User", action_name: "dashboard_user", columns: %w[email],
+        table_source_method: "recent_activity", current_action: dashboard)
+
+      expect(columns.map(&:field_name)).to eq([:email])
+    end
+  end
 end
