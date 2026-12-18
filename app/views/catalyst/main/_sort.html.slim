@@ -53,5 +53,5 @@ div data-controller="sort"
         i.fa-solid.fa-plus
         | Add Sort
     .sort-menu__bottom
-      button.btn.btn-sm.btn-ghost data-action="click->sort#reset"
+      = render Catalyst::UI::Button::Component.new(variant: :ghost, data: { action: "click->sort#reset" }) do
         | Reset

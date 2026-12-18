@@ -53,8 +53,5 @@
                       span.action-name Receive Notifications
                   input[type="hidden" value="all" name="role_permission[Catalyst::EmailLog][receive_email_notifications][scope_name]"]
     .form-submit-button-container
-      = f.submit 'Save Changes', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "new_ct_permission", turbo_submits_with: 'Submitting...' }
-      = button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }, disabled: true) do
-        = content_tag(:span, '', class: 'spinner-border spinner-sm', role: 'status')
-        |  Submitting...
-      = link_to 'Discard', catalyst.ct_index_ct_role_path, class: "btn-secondary ml-10"
+      = render Catalyst::UI::Button::Component.new(label: 'Save Changes', type: :submit, variant: :cta, name: 'commit', value: 'Save Changes', loading_text: 'Submitting...', data: { behaviour: 'form_submit', form_class: "new_ct_permission" })
+      = render Catalyst::UI::Button::Component.new(label: 'Discard', href: catalyst.ct_index_ct_role_path, variant: :secondary, class: 'ml-10')

@@ -42,7 +42,4 @@
 .dialog-footer
   / Wrapper holds the upload-in-progress tooltip, as a disabled button fires no mouse events.
   .d-inline-block
-    = button_tag "#{custom_action.modal_configuration[:confirmation_text] || 'Update'}", class: (custom_action.modal_configuration[:button_class] || "btn-cta"), form: modal_form_id, data: { behaviour: 'custom_form_submit', controller: "custom-form-submit", action: "custom-form-submit#submit" }
-    = button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'custom_form_submit_spinner' }, disabled: true) do
-      = content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
-      = ' Submitting...'
+    = render Catalyst::UI::Button::Component.new(label: (custom_action.modal_configuration[:confirmation_text] || 'Update'), type: :submit, variant: (custom_action.modal_configuration[:button_class] ? nil : :cta), class: custom_action.modal_configuration[:button_class], loading_text: 'Submitting...', form: modal_form_id, data: { behaviour: 'custom_form_submit', controller: 'custom-form-submit', action: 'custom-form-submit#submit' })

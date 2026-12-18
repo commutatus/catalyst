@@ -15,6 +15,34 @@ name: Review app
 
 on:
   workflow_call:
+    # Not required: fork and Dependabot PRs don't have them, and every job here skips those
+    secrets:
+      FLY_API_TOKEN:
+        required: false
+      NEON_API_KEY:
+        required: false
+      POSTMARK_API_TOKEN:
+        required: false
+      CATALYST_AI_OPENROUTER_API_KEY:
+        required: false
+      APP_STORE_CONNECT_KEY_ID:
+        required: false
+      APP_STORE_CONNECT_ISSUER_ID:
+        required: false
+      APP_STORE_CONNECT_PRIVATE_KEY:
+        required: false
+      FASTLANE_IOS_MATCH_PASSWORD:
+        required: false
+      FASTLANE_IOS_MATCH_DEPLOY_KEY:
+        required: false
+      PLAY_STORE_SERVICE_ACCOUNT_JSON:
+        required: false
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
   pull_request:
     branches: [main]
     types: [closed]
@@ -24,10 +52,12 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
   FLY_APP: cm-admin-pr-${{ github.event.pull_request.number }}
   NEON_BRANCH: pr-${{ github.event.pull_request.number }}
   APP_DOMAIN: pr-${{ github.event.pull_request.number }}.${{ vars.REVIEW_APP_DOMAIN }}
+
+permissions:
+  contents: read
 
 jobs:
   # The event payload predates the test jobs, so the PR may have closed (and been torn down) since.
@@ -89,14 +119,16 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up flyctl
-        uses: superfly/flyctl-actions/setup-flyctl@master
+        uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # v1.6
 
       - name: Create Neon branch
         id: neon
-        uses: neondatabase/create-branch-action@v6
+        uses: neondatabase/create-branch-action@fb620d43d4c565abaf088b848a4e28e5c4ea4d9c # 6.3.1
         with:
           project_id: ${{ vars.NEON_PROJECT_ID }}
           api_key: ${{ secrets.NEON_API_KEY }}
@@ -104,6 +136,7 @@ jobs:
 
       - name: Create Fly app
         env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
           FLY_ORG: ${{ vars.FLY_ORG }}
         run: |
           if ! flyctl apps create "$FLY_APP" --org "$FLY_ORG" > create.log 2>&1; then
@@ -113,6 +146,8 @@ jobs:
 
       # Sets AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_ENDPOINT_URL_S3, AWS_REGION and BUCKET_NAME on the app.
       - name: Create Tigris bucket
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           if ! flyctl storage create --app "$FLY_APP" --name "$FLY_APP" --yes > storage.log 2>&1; then
             cat storage.log
@@ -121,6 +156,7 @@ jobs:
 
       - name: Set secrets
         env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
           # Direct (unpooled) URL: PgBouncer's transaction mode breaks prepared statements and migration locks.
           DATABASE_URL: ${{ steps.neon.outputs.db_url }}
           POSTMARK_API_TOKEN: ${{ secrets.POSTMARK_API_TOKEN }}
@@ -140,6 +176,8 @@ jobs:
       # Retried: the remote builder's push to Fly's internal registry occasionally flakes
       # ("dial tcp [fdaa::3]:5000: connect: connection refused") and a rerun lands on a healthy path.
       - name: Deploy
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           for attempt in 1 2 3; do
             flyctl deploy . --config feature-app/fly.review.toml --app "$FLY_APP" \
@@ -150,6 +188,8 @@ jobs:
           done
 
       - name: Set up CORS for direct uploads to the Tigris bucket
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         shell: bash
         run: |
           machine=$(flyctl machine list --app "$FLY_APP" --json | jq -r '.[0].id')
@@ -178,13 +218,15 @@ jobs:
 
       # After the deploy: on an app with no IPs yet, the first deploy only adds public ones.
       - name: Allocate Flycast address for the router
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           if ! flyctl ips list --app "$FLY_APP" --json | jq -e 'any(.[]; .Type == "private_v6")' > /dev/null; then
             flyctl ips allocate-v6 --private --app "$FLY_APP"
           fi
 
       - name: Comment review app URL
-        uses: actions/github-script@v8
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         with:
           script: |
             const marker = '<!-- review-app -->';
@@ -211,7 +253,16 @@ jobs:
     needs: [pr-state, deploy]
     if: needs.pr-state.outputs.mobile_changed == 'true'
     uses: ./.github/workflows/catalyst-mobile.yml
-    secrets: inherit
+    secrets:
+      APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+      FASTLANE_IOS_MATCH_PASSWORD: ${{ secrets.FASTLANE_IOS_MATCH_PASSWORD }}
+      FASTLANE_IOS_MATCH_DEPLOY_KEY: ${{ secrets.FASTLANE_IOS_MATCH_DEPLOY_KEY }}
+      PLAY_STORE_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     permissions:
       contents: read
     with:
@@ -229,10 +280,12 @@ jobs:
       contents: read
     steps:
       - name: Set up flyctl
-        uses: superfly/flyctl-actions/setup-flyctl@master
+        uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # v1.6
 
       # Every closed PR lands here, including ones that never had a review app, so missing resources are fine.
       - name: Destroy Fly app and its bucket
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           if flyctl status --app "$FLY_APP" > /dev/null 2>&1; then
             # Destroying the app doesn't remove buckets made with `fly storage create`.
@@ -244,7 +297,7 @@ jobs:
 
       - name: Delete Neon branch
         continue-on-error: true
-        uses: neondatabase/delete-branch-action@v3
+        uses: neondatabase/delete-branch-action@4468d825d5a88ef4012f1705a82f02ec3072f776 # v3.2.1
         with:
           project_id: ${{ vars.NEON_PROJECT_ID }}
           api_key: ${{ secrets.NEON_API_KEY }}

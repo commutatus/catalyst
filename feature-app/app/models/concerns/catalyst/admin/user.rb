@@ -29,8 +29,11 @@ module Catalyst
           filter %i[email first_name last_name], :search, placeholder: "Search"
           filter :ct_role_id, :single_select, helper_method: :select_options_for_ct_role, placeholder: "Role", display_name: "Role"
 
+          # Each dashboard has its own sort options.
+          # standard:disable Catalyst/SortOptions
           sort column: "updated_at", display_name: "Last Updated At"
           sort column: "created_at", display_name: "Created At", default: true, default_direction: "desc"
+          # standard:enable Catalyst/SortOptions
 
           # Headline numbers. A hash with a previous value adds a trend badge and a "vs." line.
           row do
@@ -129,8 +132,11 @@ module Catalyst
           filter %i[email first_name last_name], :search, placeholder: "Search"
           filter :ct_role_id, :single_select, helper_method: :select_options_for_ct_role, placeholder: "Role", display_name: "Role"
 
+          # Each dashboard has its own sort options.
+          # standard:disable Catalyst/SortOptions
           sort column: "updated_at", display_name: "Last Updated At"
           sort column: "created_at", display_name: "Created At", default: true, default_direction: "desc"
+          # standard:enable Catalyst/SortOptions
 
           row do
             section "Charts" do
@@ -168,17 +174,17 @@ module Catalyst
 
         show page_title: :full_name do
           tab :profile, "" do
-            show_section "User Details" do
+            section "User Details" do
               field :first_name
               field :last_name
               field :email
               field :ct_role_name, label: "Role"
             end
-            show_section "Log Details" do
+            section "Log Details" do
               field :created_at, field_type: :date
               field :updated_at, field_type: :date, label: "Last Updated At"
             end
-            show_section "Insights" do
+            section "Insights" do
               chart "Profile completeness (%)", chart_type: :grade_gauge, chart_attrs: {height: "280px"} do |user|
                 user.profile_completeness
               end
@@ -188,7 +194,7 @@ module Catalyst
           end
 
           tab :user_tokens, "user_tokens", associated_model: :user_pat_tokens, layout_type: "ct_association_index" do
-            column :token
+            column :token_prefix
             column :token_type_display, header: "Token Type"
             column :status, field_type: :badge, badge_class: Catalyst::Admin::ApiToken::STATUS_TAG_COLOR
             column :expires_at
