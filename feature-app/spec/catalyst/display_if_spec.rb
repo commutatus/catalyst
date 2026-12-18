@@ -32,13 +32,13 @@ RSpec.describe "DisplayIf", type: :system do
     it "shows price field when is_active is true" do
       visit "/catalyst/demo_forms/#{active_form.id}"
 
-      expect(page).to have_content("Price")
+      expect(page).to have_css(".card-info__label", exact_text: "Price")
       expect(page).to have_content("99.99")
     end
 
     it "hides price field when is_active is false" do
       visit "/catalyst/demo_forms/#{inactive_form.id}"
-      expect(page).to_not have_content("Price")
+      expect(page).to_not have_css(".card-info__label", exact_text: "Price")
       expect(page).to_not have_content("88.88")
     end
   end

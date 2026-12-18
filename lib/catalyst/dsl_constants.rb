@@ -76,12 +76,12 @@ module Catalyst
         field_name field_type header format prefix suffix exportable round height width ct_css_class link url
         custom_method helper_method managable lockable drawer_partial badge_class display_if association_name
         association_type viewable link_text export_method add_to_filter card_image card_footer card_title no_wrap
-        display_as_local_time field_identifier copyable copy_format timezone precision badge_helper_texts ar_model
+        display_as_local_time field_identifier copyable copy_format timezone precision badge_helper_texts inline_edit ar_model
       ],
       field: %i[
         field_name label label_method header field_type format precision width helper_method preview link_text
         prefix suffix badge_class height display_if association_name association_type col_size header_html_attrs
-        display_as_local_time copyable copy_format timezone badge_helper_texts ar_model
+        display_as_local_time copyable copy_format timezone badge_helper_texts inline_edit ar_model
       ],
       form_field: %i[
         field_name label header input_type disabled helper_method placeholder display_if html_attrs
