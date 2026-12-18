@@ -24,12 +24,8 @@ module Devise
           end
         end
 
-        if Catalyst.config.auth_method == :custom
-          super(@user)
-        else
-          encoded_identifier = URI.encode_www_form_component(identifier_value)
-          redirect!("/sign_in_with_credentials?identifier=#{encoded_identifier}&email=#{encoded_identifier}")
-        end
+        encoded_identifier = URI.encode_www_form_component(identifier_value)
+        redirect!("/sign_in_with_credentials?identifier=#{encoded_identifier}&email=#{encoded_identifier}")
       end
 
       private
