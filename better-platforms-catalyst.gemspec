@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
   spec.description = "Catalyst provides a streamlined and efficient solution for building customized admin panels within the context of Rails applications. " \
                      "Its robust features empower developers to effortlessly generate and manage administrative interfaces with precision and ease."
   spec.homepage = "https://github.com/commutatus/catalyst"
-  spec.license = "MIT"
+  spec.license = "Apache-2.0"
   spec.required_ruby_version = ">= 3.3.0"
 
   spec.metadata = {
@@ -39,7 +39,7 @@ Gem::Specification.new do |spec|
     tracked_files.select do |f|
       f.match?(%r{\A(app|config|deploy-config|lib|mobile-template|vendor)/}) ||
         f.match?(%r{\Adocs-site/docs/.*\.md\z}) ||
-        %w[package.json package-lock.json README.md LICENSE.txt CHANGELOG.md].include?(f)
+        %w[package.json package-lock.json README.md LICENSE NOTICE CHANGELOG.md].include?(f)
     end
   end
   spec.bindir = "exe"
