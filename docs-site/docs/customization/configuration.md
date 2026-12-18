@@ -38,7 +38,10 @@ end
 | `display_date_format`                 | `String`                | `'%b %-d, %Y'`                                  | `strftime` format date pickers show values in. See [Date Format](../fields/date-format.md).                                                              |
 | `display_datetime_format`             | `String`                | `'%b %-d, %Y, %-I:%M %p'`                       | `strftime` format date-time pickers show values in. See [Date Format](../fields/date-format.md).                                                         |
 | `global_search_models`                | `Array<Class>`          | `[]`                                            | Models searchable from the global search bar.                                                                                                            |
-| `enable_tracking`                     | `Boolean`               | `false`                                         | Enables Google Tag Manager / tracking snippets in the layout.                                                                                            |
+| `enable_tracking`                     | `Boolean`               | `false`                                         | Loads Google Tag Manager in the layouts. Also needs `gtm_container_id`.                                                                                  |
+| `gtm_container_id`                    | `String\|nil`           | `nil`                                           | Your Google Tag Manager container, e.g. `"GTM-ABC1234"`.                                                                                                 |
+| `content_security_policy_mode`        | `Symbol`                | `:report_only`                                  | `:report_only`, `:enforce` or `:off`. See [Content Security Policy](#content-security-policy).                                                           |
+| `content_security_policy_sources`     | `Hash`                  | `{}`                                            | Sources to add to the Content-Security-Policy.                                                                                                           |
 | `enable_email_logging`                | `Boolean`               | `false`                                         | Logs every `Catalyst.send_email` delivery to the `ct_email_logs` table.                                                                                   |
 | `enable_webhook_processing`           | `Boolean`               | `false`                                         | Logs incoming webhooks to `ct_webhook_events` and processes them asynchronously.                                                                         |
 | `email_template_settings`             | `Hash`                  | `{ show_copyright: true, footer_content: nil }` | Default email template options (copyright footer, custom footer content).                                                                                |
@@ -254,11 +257,13 @@ See [Webhooks](../features/webhooks.md) for the full pipeline, including dedupli
 
 ## Tracking
 
-### `enable_tracking`
+### `enable_tracking` and `gtm_container_id`
 
-When `true`, Catalyst injects Google Tag Manager snippets into the layout head and body. Use this only in environments where GTM is configured.
+When `enable_tracking` is `true` and `gtm_container_id` is set, Catalyst adds the Google Tag Manager snippets to the layout head and body. Catalyst has no default container: with tracking on and no ID, nothing is loaded and a warning is logged at boot.
 
-The GTM container is shared by every Catalyst app, so traffic across all of them lands in one place. To keep each app's data separable, Catalyst pushes these values to `dataLayer` before the GTM loader runs, so tags firing on the container-loaded event can read them:
+Anyone who can edit the container can run scripts in your admin panel, so use a container your team controls.
+
+Catalyst pushes these values to `dataLayer` before the GTM loader runs, so tags firing on the container-loaded event can read them. They keep data separable when several apps share a container:
 
 | Key           | Value                                                                                                                                         |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -267,6 +272,48 @@ The GTM container is shared by every Catalyst app, so traffic across all of them
 
 ```ruby
 config.enable_tracking = true
+config.gtm_container_id = "GTM-ABC1234"
+```
+
+## Content Security Policy
+
+Catalyst sends a [Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP) with its admin, sign-in, password reset, unsubscribe and access denied pages. It limits where scripts, images and requests can come from, so injected content can do less harm.
+
+If your app sets its own policy with `config.content_security_policy` in Rails, Catalyst keeps yours and doesn't send its own.
+
+### `content_security_policy_mode`
+
+| Value          | What it does                                                                         |
+| -------------- | ------------------------------------------------------------------------------------ |
+| `:report_only` | Default. Blocks nothing. Violations show in the browser console.                     |
+| `:enforce`     | Blocks everything the policy doesn't allow.                                          |
+| `:off`         | Sends no policy.                                                                     |
+
+:::warning
+
+Don't enforce the policy yet if you rely on Catalyst's icons. The Font Awesome kit adds them in a way the policy blocks, so they disappear.
+
+:::
+
+### `content_security_policy_sources`
+
+Adds sources to Catalyst's defaults. Keys are Rails' directive names and values are one source or a list:
+
+```ruby
+config.content_security_policy_sources = {
+  img_src: ["https://images.example.com"],
+  connect_src: ["https://api.example.com"],
+  report_uri: "/csp-reports"
+}
+```
+
+Catalyst already allows your app, its `asset_host` when that is a string, the default Active Storage service, the hosts of your logo, favicon and login image, and Google Tag Manager when it is on. Add the hosts of any other storage service, outside images, and tags loaded by Google Tag Manager.
+
+Inline scripts in your own views need the nonce, and inline handlers such as `onclick` are not allowed:
+
+```slim
+= javascript_tag nonce: true do
+  | console.log("Hello");
 ```
 
 ## Hotwire Native mobile apps

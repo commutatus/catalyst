@@ -17,14 +17,14 @@ html data-bs-theme="light" data-hotwire-native=hotwire_native_app?
     = stylesheet_link_tag 'lexxy'
 
     script src="https://kit.fontawesome.com/9c93dde7a7.js" data-mutate-approach="sync"
-    script
+    script nonce=content_security_policy_nonce
       | window.catalystConfig = {
       |   displayDateFormat: "#{j Catalyst.config.display_date_format}",
       |   displayDateTimeFormat: "#{j Catalyst.config.display_datetime_format}",
       |   mountPath: "#{j Catalyst::Engine.mount_path}",
       |   defaultRedirectPath: "#{j Current.user&.ct_role&.default_redirect_path || ''}"
       | };
-    script src="https://raw.githack.com/SortableJS/Sortable/master/Sortable.js"
+    = javascript_include_tag 'Sortable.min', nonce: true
 
     - if Rails.configuration.x.project_settings.favicon_url.present?
       link rel="icon" sizes="32x32" href=Rails.configuration.x.project_settings.favicon_url

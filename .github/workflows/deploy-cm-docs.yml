@@ -35,6 +35,9 @@ jobs:
 
       - name: Build site
         working-directory: docs-site
+        env:
+          DOCS_GTM_CONTAINER_ID: ${{ secrets.DOCS_GTM_CONTAINER_ID }}
+          DOCS_CLARITY_PROJECT_ID: ${{ secrets.DOCS_CLARITY_PROJECT_ID }}
         run: npm run build
 
       - name: Upload Build Artifact
