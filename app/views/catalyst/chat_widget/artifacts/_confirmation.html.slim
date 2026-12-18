@@ -16,5 +16,5 @@
                 input.chat-widget__option-input[type="radio" name="decisions[#{call['id']}]" value=decision required=true]
                 span.chat-widget__option-label = decision.humanize
     .chat-widget__confirmation-actions
-      button.chat-widget__option-cancel[type="submit" name="decision" value="cancel" formnovalidate=true] = several ? 'Cancel all' : 'Cancel'
-      button.chat-widget__option-submit[type="submit" name="decision" value="confirm"] = several ? 'Continue' : 'Confirm'
+      = render Catalyst::UI::Button::Component.new(label: (several ? 'Cancel all' : 'Cancel'), variant: nil, type: :submit, name: 'decision', value: 'cancel', formnovalidate: true, class: 'chat-widget__option-cancel')
+      = render Catalyst::UI::Button::Component.new(label: (several ? 'Continue' : 'Confirm'), variant: nil, type: :submit, name: 'decision', value: 'confirm', class: 'chat-widget__option-submit')

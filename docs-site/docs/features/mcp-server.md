@@ -97,43 +97,13 @@ already discover through `list_models` and the tool schemas.
 
 ### 4. Wire up Personal Access Tokens (PATs)
 
-The MCP controller's auth check looks up tokens against your host app's `ApiToken`
-model. The model needs a `token_type` enum (with at least a `pat` value) and
-an `expires_at` column.
+PATs are stored in the gem's `Catalyst::ApiToken` model (table `api_tokens`). Only a SHA-256 digest and the
+first 8 characters of each token are kept, so a database leak doesn't expose working tokens. Run
+`rails generate catalyst:hash_api_tokens` and `rails db:migrate` if your table still has a `token` column; see
+[Hash API Tokens](../reference/generators.md#hash-api-tokens-generator).
 
-#### Migration
-
-```ruby
-class AddTokenTypeToApiTokens < ActiveRecord::Migration[8.1]
-  def change
-    add_column :api_tokens, :token_type, :integer, default: 0, null: false
-    add_column :api_tokens, :expires_at, :datetime
-  end
-end
-```
-
-#### Model
-
-```ruby
-class ApiToken < ApplicationRecord
-  belongs_to :user
-
-  enum :token_type, %i[access refresh pat]
-
-  scope :live, -> { where(expires_at: [nil, Time.current..]) }
-
-  validates :token, presence: true
-  validates :token_type, presence: true
-
-  before_validation :generate_token, on: :create
-
-  private
-
-  def generate_token
-    self.token ||= SecureRandom.hex(32)
-  end
-end
-```
+Don't define your own `Catalyst::ApiToken` model: a copy that looks tokens up by the old `token` column stops
+working after that migration.
 
 #### Current attributes
 
@@ -150,24 +120,16 @@ end
 
 ### 5. (Optional) Manage PATs from the Catalyst UI
 
-Register `ApiToken` like any other admin model. A ready-made concern is
-included with Catalyst — just `include` it and add the model to
-`config.included_models`:
-
-```ruby
-# app/models/api_token.rb
-class ApiToken < ApplicationRecord
-  include Catalyst::Admin::ApiToken
-  # ...rest of the model...
-end
-```
+Add the model to `config.included_models`:
 
 ```ruby
 # config/initializers/catalyst.rb
-config.included_models = [..., ApiToken]
+config.included_models = [..., Catalyst::ApiToken]
 ```
 
 Now there's an "API Tokens" sidebar entry where users can create PATs.
+A token always belongs to the user who creates it and acts with that user's permissions. The full token is
+shown once, right after it is created.
 
 ### 6. (Optional) Let clients sign in with OAuth
 
@@ -303,12 +265,15 @@ the exact JSON shape varies by client; the universal fields are `serverUrl`
 
 ### Generating a PAT
 
-Either through the Catalyst UI (**API Tokens → Add API Token**, set
-`token_type = pat`) or in a console:
+Either through the Catalyst UI (**API Tokens → Add API Token**) or, for another user such as a service account,
+in a console. `token` returns the full token only on the record you just created:
 
 ```ruby
-user.api_tokens.create!(name: 'MCP Client', token_type: :pat, expires_at: 30.days.from_now)
+Catalyst::ApiToken.create!(user:, name: 'MCP Client', token_type: :pat, expires_at: 30.days.from_now).token
 ```
+
+Send the token in the `Authorization: Bearer <token>` header; tokens in the URL or the request body are rejected.
+A PAT also stops working while its owner can't sign in (Devise's `active_for_authentication?` is false).
 
 ### Calling tools manually (debugging)
 

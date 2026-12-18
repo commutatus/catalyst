@@ -210,6 +210,7 @@ export default class extends Controller {
     const button = event.target.closest('[data-behaviour="form_submit"]');
     if (!button) return;
     event.preventDefault();
+    if (button.hasAttribute("aria-disabled")) return;
     const form = button.closest("form");
     if (!form) return;
     const commitAction = button.dataset.commitAction;
@@ -368,22 +369,17 @@ export default class extends Controller {
 
   showLoading(form) {
     const scope = form || document;
-    scope
-      .querySelectorAll('[data-behaviour="form_submit_spinner"]')
-      .forEach((el) => el.classList.remove("visually-hidden"));
     scope.querySelectorAll('[data-behaviour="form_submit"]').forEach((el) => {
-      el.classList.add("visually-hidden");
-      el.disabled = true;
+      el.setAttribute("aria-busy", "true");
+      el.setAttribute("aria-disabled", "true");
     });
   }
 
   resetButtons(form) {
     const scope = form || document;
-    scope
-      .querySelectorAll('[data-behaviour="form_submit_spinner"]')
-      .forEach((el) => el.classList.add("visually-hidden"));
     scope.querySelectorAll('[data-behaviour="form_submit"]').forEach((el) => {
-      el.classList.remove("visually-hidden");
+      el.removeAttribute("aria-busy");
+      el.removeAttribute("aria-disabled");
       el.disabled = false;
     });
     scope

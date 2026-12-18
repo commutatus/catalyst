@@ -93,8 +93,8 @@ module Catalyst
 
     def modal_footer
       tag.div class: "dialog-footer", data: {behaviour: "export-modal-footer"} do
-        concat tag.button "Close", type: "button", class: "btn-secondary", data: {bs_dismiss: "dialog"}
-        concat tag.button "Export", type: "submit", class: "btn btn-primary", data: {behaviour: "export-submit"}
+        concat render(Catalyst::UI::Button::Component.new(label: "Close", variant: :secondary, data: {bs_dismiss: "dialog"}))
+        concat render(Catalyst::UI::Button::Component.new(label: "Export", type: :submit, variant: :primary, data: {behaviour: "export-submit"}))
       end
     end
 

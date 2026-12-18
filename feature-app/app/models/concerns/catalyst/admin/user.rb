@@ -29,6 +29,12 @@ module Catalyst
           filter %i[email first_name last_name], :search, placeholder: "Search"
           filter :ct_role_id, :single_select, helper_method: :select_options_for_ct_role, placeholder: "Role", display_name: "Role"
 
+          # Each dashboard has its own sort options.
+          # standard:disable Catalyst/SortOptions
+          sort column: "updated_at", display_name: "Last Updated At"
+          sort column: "created_at", display_name: "Created At", default: true, default_direction: "desc"
+          # standard:enable Catalyst/SortOptions
+
           # Headline numbers. A hash with a previous value adds a trend badge and a "vs." line.
           row do
             section "", col_size: 4 do
@@ -126,6 +132,12 @@ module Catalyst
           filter %i[email first_name last_name], :search, placeholder: "Search"
           filter :ct_role_id, :single_select, helper_method: :select_options_for_ct_role, placeholder: "Role", display_name: "Role"
 
+          # Each dashboard has its own sort options.
+          # standard:disable Catalyst/SortOptions
+          sort column: "updated_at", display_name: "Last Updated At"
+          sort column: "created_at", display_name: "Created At", default: true, default_direction: "desc"
+          # standard:enable Catalyst/SortOptions
+
           row do
             section "Charts" do
               chart :chart_data, chart_type: :pie_chart, x_label: "Month", y_label: "Count"
@@ -182,7 +194,7 @@ module Catalyst
           end
 
           tab :user_tokens, "user_tokens", associated_model: :user_pat_tokens, layout_type: "ct_association_index" do
-            column :token
+            column :token_prefix
             column :token_type_display, header: "Token Type"
             column :status, field_type: :badge, badge_class: Catalyst::Admin::ApiToken::STATUS_TAG_COLOR
             column :expires_at

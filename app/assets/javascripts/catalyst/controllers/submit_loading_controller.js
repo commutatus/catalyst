@@ -1,12 +1,14 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Shows a loading indicator in place of the submit button while a form
-// submission is in flight, and disables the button so the form can't be
-// submitted twice. These forms perform full page loads, so the loading
-// state clears when the response renders; the pageshow handler restores
-// it if the browser serves this page from the back/forward cache.
+// Marks the submit button as loading while a form submission is in flight.
+// The button stays in place (aria-busy + aria-disabled) so focus isn't lost
+// and the layout doesn't shift; aria-disabled alone doesn't block implicit
+// submission (Enter in a field), so the submitting flag on the form guards
+// against a second submit. These forms perform full page loads, so the
+// loading state clears when the response renders; the pageshow handler
+// restores it if the browser serves this page from the back/forward cache.
 export default class extends Controller {
-  static targets = ["submit", "loading"];
+  static targets = ["submit"];
 
   connect() {
     this.restore = this.restore.bind(this);
@@ -17,21 +19,24 @@ export default class extends Controller {
     window.removeEventListener("pageshow", this.restore);
   }
 
-  start() {
-    if (this.hasSubmitTarget) {
-      this.submitTarget.disabled = true;
-      this.submitTarget.classList.add("visually-hidden");
+  start(event) {
+    if (event.defaultPrevented) return;
+    if (this.element.dataset.submitting === "true") {
+      event.preventDefault();
+      return;
     }
-    if (this.hasLoadingTarget)
-      this.loadingTarget.classList.remove("visually-hidden");
+    this.element.dataset.submitting = "true";
+    this.submitTargets.forEach((button) => {
+      button.setAttribute("aria-busy", "true");
+      button.setAttribute("aria-disabled", "true");
+    });
   }
 
   restore() {
-    if (this.hasSubmitTarget) {
-      this.submitTarget.disabled = false;
-      this.submitTarget.classList.remove("visually-hidden");
-    }
-    if (this.hasLoadingTarget)
-      this.loadingTarget.classList.add("visually-hidden");
+    delete this.element.dataset.submitting;
+    this.submitTargets.forEach((button) => {
+      button.removeAttribute("aria-busy");
+      button.removeAttribute("aria-disabled");
+    });
   }
 }

@@ -1,4 +1,8 @@
 = turbo_stream.update "ct-flash-container", toast_message(message, "success")
+- if local_assigns[:notice]
+  = turbo_stream.update_all "[data-behaviour='action-alerts-container']" do
+    .alert.theme-success role="alert"
+      = render Catalyst::UI::Alert::Component.new(**notice, wrapper: false)
 - if source[:from_field_id].present? || source[:field_name].present?
   = turbo_stream_action_tag :add_combobox_option, "data-field-id": source[:from_field_id], "data-field-name": source[:field_name], "data-value": saved[:id], "data-label": saved[:name]
 - if add_another

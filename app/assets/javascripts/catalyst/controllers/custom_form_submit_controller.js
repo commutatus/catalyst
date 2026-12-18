@@ -11,7 +11,12 @@ export default class extends Controller {
       event.target.closest?.("form") ??
       this.element.closest(".dialog")?.querySelector("form");
     if (!form) return;
-    if (hasPendingUploads(form)) {
+    // aria-disabled doesn't block implicit submission (Enter in a field),
+    // so guard against a second submit while one is already in flight.
+    if (
+      hasPendingUploads(form) ||
+      this.submitButton()?.hasAttribute("aria-disabled")
+    ) {
       event.preventDefault();
       return;
     }
@@ -31,12 +36,20 @@ export default class extends Controller {
   }
 
   toggleButtons(submitting) {
-    const dialog = this.element.closest(".dialog");
-    dialog
-      ?.querySelector('[data-behaviour="custom_form_submit"]')
-      ?.classList.toggle("visually-hidden", submitting);
-    dialog
-      ?.querySelector('[data-behaviour="custom_form_submit_spinner"]')
-      ?.classList.toggle("visually-hidden", !submitting);
+    const button = this.submitButton();
+    if (!button) return;
+    if (submitting) {
+      button.setAttribute("aria-busy", "true");
+      button.setAttribute("aria-disabled", "true");
+    } else {
+      button.removeAttribute("aria-busy");
+      button.removeAttribute("aria-disabled");
+    }
+  }
+
+  submitButton() {
+    return this.element
+      .closest(".dialog")
+      ?.querySelector('[data-behaviour="custom_form_submit"]');
   }
 }
