@@ -28,13 +28,6 @@ RSpec.describe PermissionsImporter do
     end
   end
 
-  it "rejects a model whose permissions are managed by its own policy" do
-    allow(Catalyst::Model.find_by(name: "User")).to receive(:override_policy).and_return(true)
-
-    expect(import(["User", "index", "all"]).import_status).to eq(:failed)
-    expect(granted).to be_empty
-  end
-
   it "doesn't create a role from a rejected row" do
     content = "Role Name,Default Redirect Path,Model Name,Action Name,Scope Name\nBrand new,,User,index,delete_all\n"
     file_import = instance_double(Catalyst::FileImport, import_file: double(download: content))
@@ -76,7 +69,7 @@ RSpec.describe PermissionsImporter do
   end
 
   it "imports every permission that the permissions export writes" do
-    role.update_permissions(Catalyst.config.catalyst_models.reject(&:override_policy)
+    role.update_permissions(Catalyst.config.catalyst_models
       .to_h { |model| Catalyst::Testing::Roles.permission_params(model, :all) })
     exported = PermissionsExportJob.new.send(:generate_xlsx_content, [role.id])
     file_import = instance_double(Catalyst::FileImport, import_file: double(download: exported))

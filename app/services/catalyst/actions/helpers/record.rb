@@ -2,19 +2,17 @@ module Catalyst
   module Actions
     module Helpers
       module Record
-        def fetch_ar_object(model_object, id, action_name:)
+        def fetch_ar_object(model_object, id)
           Catalyst::Authorization.find_record(model_object, id)
-        rescue ActiveRecord::RecordNotFound
-          raise if model.override_policy || Catalyst::Authorization.allowed?(model.name, model.ar_model, action_name)
-
-          raise ::Pundit::NotAuthorizedError
         end
 
         def fetch_record_from_show_scope
-          fetch_ar_object(Catalyst::Authorization.policy_scope(model.name, :show), params[:id], action_name: :show)
+          Catalyst::Authorization.authorize!(model.name, model.ar_model, :show)
+          fetch_ar_object(Catalyst::Authorization.policy_scope(model.name, :show), params[:id])
         end
 
         def scoped_records_source(action_name: controller.action_name)
+          Catalyst::Authorization.authorize!(model.name, ar_model, action_name)
           Catalyst::Authorization.policy_scope(model.name, action_name, ar_model)
         end
 
@@ -126,8 +124,9 @@ module Catalyst
           assign_instance_variable(:@current_action, Catalyst::Models::Action.find_by(model, name: action_name.to_s))
           return unless current_action
 
+          Catalyst::Authorization.authorize!(model.name, model.ar_model, action_name)
           scoped_model = fetch_records_for_show_or_associated_action
-          assign_instance_variable(:@ar_object, fetch_ar_object(scoped_model, action_params[:id], action_name: show_or_associated_action_name))
+          assign_instance_variable(:@ar_object, fetch_ar_object(scoped_model, action_params[:id]))
           return unless current_action.child_records
 
           assign_instance_variable(:@reflection, model.ar_model.reflect_on_association(current_action.child_records))

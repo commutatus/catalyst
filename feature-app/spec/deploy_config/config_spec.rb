@@ -60,8 +60,8 @@ RSpec.describe Hatchbox::Config do
     end
 
     it "normalises a host without a scheme" do
-      with_env("APP_URL" => "errors-staging.betterplatforms.dev") do
-        expect(described_class.app_url).to eq("https://errors-staging.betterplatforms.dev")
+      with_env("APP_URL" => "myapp-staging.example.com") do
+        expect(described_class.app_url).to eq("https://myapp-staging.example.com")
       end
     end
 

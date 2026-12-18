@@ -45,7 +45,7 @@ RSpec.describe Catalyst::Mcp::Tools::Models::GetTool do
   end
 
   it "reports a record the user may not view" do
-    allow(Catalyst::Authorization).to receive(:authorize!).and_raise(Pundit::NotAuthorizedError)
+    allow(Catalyst::Authorization).to receive(:authorize!).and_raise(Catalyst::NotAuthorizedError)
 
     expect(call_mcp_tool("demo_form", "get", id: demo_form.id.to_s)["error"]).to eq("Forbidden")
   end

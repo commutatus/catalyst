@@ -37,13 +37,31 @@ class Catalyst::BotArtifact < ApplicationRecord
     close_with_reply!({answers: answers.compact}, answer_summary(answers))
   end
 
-  def decide!(approved)
+  # decisions maps every tool call id to true or false, so no write runs without its own approval.
+  # false cancels every call, and true is only accepted for a card with one call.
+  def decide!(decisions)
     return false unless confirmation?
 
-    close_with_reply!({approved:}, approved ? "Confirmed" : "Cancelled")
+    if decisions == false || (decisions == true && tool_calls.one?)
+      decisions = tool_calls.to_h { |call| [call["id"], decisions] }
+    end
+    return false unless decisions.is_a?(Hash)
+    return false unless tool_calls.all? { |call| decisions[call["id"]].in?([true, false]) }
+
+    approved_ids = tool_calls.pluck("id").select { |id| decisions[id] }
+    close_with_reply!({approved: approved_ids.any?, approved_tool_call_ids: approved_ids}, decision_summary(approved_ids))
   end
 
   private
+
+  def decision_summary(approved_ids)
+    return "Cancelled" if approved_ids.empty?
+    return "Confirmed" if approved_ids.size == tool_calls.size
+
+    tool_calls.map do |call|
+      "#{call["name"].humanize} — #{approved_ids.include?(call["id"]) ? "Confirmed" : "Cancelled"}"
+    end.join("\n")
+  end
 
   def clean_answer(question, answer)
     labels = (question["type"] == "text") ? [] : Array(answer&.dig(:selected)).compact_blank.uniq
@@ -53,10 +71,13 @@ class Catalyst::BotArtifact < ApplicationRecord
 
     return if picked.empty?
     return false if unknown_labels.any?
+    return false if text && text_limit && text.length > text_limit
     return false if picked.many? && question["type"] != "multi_select"
 
     {question_id: question["id"], selected: labels, text:}.compact_blank
   end
+
+  def text_limit = Catalyst::BotUsageLimits[:message_length]
 
   def required?(question) = question["is_required"] != false
 
@@ -78,23 +99,28 @@ class Catalyst::BotArtifact < ApplicationRecord
       update!(response:, closed_at: Time.current)
       settle_tool_calls
       ct_bot_message.ct_bot_conversation.ct_bot_messages
-        .create!(role: :user, status: :success, content: ERB::Util.html_escape(content).gsub("\n", "<br>"))
+        .create!(role: :user, status: :success, artifact_reply: true, content: ERB::Util.html_escape(content).gsub("\n", "<br>"))
       true
     end
   end
 
   def settle_tool_calls
     call_ids = confirmation? ? tool_calls.pluck("id") : [tool_call_id]
-    pending = RubyLLM::ActiveRecord::ToolCall.where(tool_call_id: call_ids, result_id: nil)
+    conversation = ct_bot_message.ct_bot_conversation
+    pending = RubyLLM::ActiveRecord::ToolCall.where(tool_call_id: call_ids, result_id: nil,
+      message_type: Catalyst::BotMessage.polymorphic_name, message_id: conversation.ct_bot_messages.select(:id))
     return if pending.empty?
 
-    Current.user ||= ct_bot_message.ct_bot_conversation.user
-    chat = Catalyst::BotAgent.find(ct_bot_message.ct_bot_conversation_id)
-    decision = (confirmation? && !approved?) ? :decline : :approve
-    pending.each { |call| chat.public_send(decision, call.tool_call_id) }
+    Current.user ||= conversation.user
+    chat = Catalyst::BotAgent.find(conversation.id)
+    pending.each { |call| run_call?(call) ? chat.approve(call.tool_call_id) : chat.decline(call.tool_call_id) }
     chat.run_tools
   rescue => e
     Rails.logger.warn("Catalyst::BotArtifact##{id} could not settle tool calls #{call_ids}: #{e.class} - #{e.message}")
+  end
+
+  def run_call?(call)
+    question? || response["approved_tool_call_ids"].include?(call.tool_call_id)
   end
 
   def assign_question_ids

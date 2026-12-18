@@ -9,7 +9,6 @@
     .form-section-container[data-section="permission-models-wrapper"]
       - all_permissions = @ar_object.ct_permissions.group_by(&:ar_model_name)
       - ct_models.each do |model|
-        - next if model.override_policy == true
         - next if Catalyst::Role::CATALYST_AI_MODELS.include?(model.name) && !@ar_object.catalyst_ai_enabled?
         .form-container[data-section="permission-model-item"]
           .form-title-wrapper

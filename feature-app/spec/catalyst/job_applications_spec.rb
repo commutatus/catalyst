@@ -20,8 +20,9 @@ RSpec.describe "Job applications", type: :system do
       click_button "+ Add Question"
       click_button "+ Add Question"
 
-      question_inputs = all("input[name^='job[job_questions_attributes]'][name$='[question]']")
-      expect(question_inputs.size).to eq(2)
+      question_selector = "input[name^='job[job_questions_attributes]'][name$='[question]']"
+      expect(page).to have_css(question_selector, count: 2)
+      question_inputs = all(question_selector)
       question_inputs[0].fill_in with: "Why do you want to join?"
       question_inputs[1].fill_in with: "Share your portfolio link"
       all("input[type='checkbox'][name^='job[job_questions_attributes]'][name$='[is_required]']")[1].set(false)

@@ -65,16 +65,17 @@ module Catalyst
           filtered_result.paging = {}
           filtered_result.paging["next_page"] = true
 
-          group_column = params[:kanban_column_name] || current_action.kanban_attr[:column_name]
-          group_record_count = final_data_without_sort.group(group_column).count
+          group_column = model.kanban_enum_column(current_action)
+          filtered_result.group_column = group_column
+          group_record_count = final_data_without_sort.group(group_column.to_sym).count
 
-          per_page = params[:per_page] || 20
-          page = params[:page] || 1
+          per_page = kanban_per_page
+          page = [params[:page].to_i, 1].max
           max_page = (group_record_count.reject { |k, _v| k.nil? }.values.max.to_i / per_page.to_f).ceil
           filtered_result.paging["next_page"] = (page.to_i < max_page)
           filtered_result.column_count = group_record_count.reject { |key, _value| key.blank? }
 
-          column_names = model.ar_model.send(params[:kanban_column_name]&.pluralize || current_action.kanban_attr[:column_name].pluralize).keys
+          column_names = model.ar_model.defined_enums.fetch(group_column).keys
           if current_action.kanban_attr[:only].present?
             column_names &= current_action.kanban_attr[:only]
           elsif current_action.kanban_attr[:exclude].present?
@@ -85,7 +86,7 @@ module Catalyst
             filtered_result.data[column] = ""
             next if page.to_i > (total_count.to_i / per_page.to_f).ceil
 
-            _, records = pagy(final_data.send(column), items: per_page.to_i)
+            _, records = pagy(final_data.where(group_column => column), items: per_page, page:)
             filtered_result.data[column] = if is_turbo_stream
               records
             else
@@ -94,6 +95,15 @@ module Catalyst
             end
           end
           filtered_result
+        end
+
+        KANBAN_PER_PAGE = 20
+        KANBAN_MAX_PER_PAGE = 100
+
+        # Cards loaded per column. Capped so one request can't render every card of every column.
+        def kanban_per_page
+          per_page = params[:per_page].to_i
+          per_page.positive? ? [per_page, KANBAN_MAX_PER_PAGE].min : KANBAN_PER_PAGE
         end
 
         def calendar_filter_by(params, records, filter_params = {})
