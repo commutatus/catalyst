@@ -1,6 +1,6 @@
 ---
 paths:
-  - "app/services/**/*.rb"
+  - "**/app/services/**/*.rb"
 ---
 
 # Service Object Guidelines

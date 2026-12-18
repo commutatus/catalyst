@@ -1,9 +1,9 @@
 = turbo_frame_tag 'index_records'
   - if flash[:custom_action_success].present?
-    .alert.theme-success.me-7 role="alert"
+    = render Catalyst::UI::Alert::Component.new(type: :success, icon: false, class: "me-7", role: "alert") do
       = flash[:custom_action_success].html_safe
   - if flash[:custom_action_error].present?
-    .alert.theme-danger.me-7 role="alert"
+    = render Catalyst::UI::Alert::Component.new(type: :danger, icon: false, class: "me-7", role: "alert") do
       = flash[:custom_action_error].html_safe
 
   .kanban-container data-controller="kanban" data-model-url="#{ct_path(:index, @model, view_type: params[:view_type])}"
