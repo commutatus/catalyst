@@ -11,6 +11,7 @@ Catalyst.configure do |config|
   config.hotwire_native_enabled = true
   config.mcp_oauth_enabled = true
   config.count_threshold = Rails.env.test? ? nil : 5
+  config.cron_jobs.register_rake "leaves:update_statuses", "compensatory_leave_credits:lapse_expired"
   config.mcp_system_prompt = <<~PROMPT
     You are reading records from the Catalyst feature test platform via MCP tools.
 

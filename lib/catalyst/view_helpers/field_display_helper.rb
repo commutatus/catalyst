@@ -80,12 +80,7 @@ module Catalyst
         when :enum
           ar_object.send(field.field_name).to_s.titleize
         when :badge
-          status_value = ar_object.send(field.field_name.to_s).to_s.to_sym
-          badge_class = field.badge_class[status_value].to_s
-          badge_helper_text = field.badge_helper_texts[status_value].to_s
-
-          render Catalyst::UI::Badge::Component.new(label: status_value.to_s.titleize.upcase,
-            badge_class:, helper_text: badge_helper_text)
+          field_badge(field, ar_object.send(field.field_name.to_s))
         when :color_picker
           color = ar_object.send(field.field_name)
           return unless color.present?
@@ -164,6 +159,53 @@ module Catalyst
         capture_field_error(e, ar_object, column.field_name)
       end
 
+      # Renders the field value wrapped in an inline-edit component when the
+      # column/field opted in via `inline_edit:` and the current user may update
+      # the record. Falls back to the plain display value otherwise.
+      def inline_editable_field(ar_object, field, for_show_page: false)
+        return show_field_value(ar_object, field, for_show_page:) unless inline_edit_enabled?(ar_object, field)
+
+        declaring_model, record_model = inline_edit_models(ar_object)
+        render Catalyst::UI::InlineEdit::Component.new(
+          type: field.inline_edit[:type],
+          url: ct_path(:update, ar_object, ar_object.id),
+          field_name: field.field_name,
+          model_name: declaring_model.name,
+          action_name: declaring_model.inline_edit_action_for(field),
+          param_key: record_model.name.underscore,
+          label: inline_edit_label(field),
+          display: inline_edit_value(ar_object, field, for_show_page:),
+          saved_value: inline_edit_saved_value(ar_object, field),
+          options: inline_edit_options(ar_object, field)
+        )
+      rescue => e
+        capture_field_error(e, ar_object, field.field_name)
+      end
+
+      def inline_edit_value(ar_object, field, for_show_page: false)
+        value = ERB::Util.html_escape(show_field_value(ar_object, field, for_show_page:))
+        value.presence || inline_edit_placeholder(field)
+      end
+
+      def field_badge(field, value)
+        status_value = value.to_s.to_sym
+        render Catalyst::UI::Badge::Component.new(label: status_value.to_s.titleize.upcase,
+          badge_class: field.badge_class[status_value].to_s, helper_text: field.badge_helper_texts[status_value].to_s)
+      end
+
+      def inline_edit_show_link(path)
+        link_to(path, class: "inline-edit__show-link", title: "Open", aria: {label: "Open record"}, data: {turbo_frame: "_top"}) do
+          tag.i(class: "fa-solid fa-arrow-up-right-from-square", aria: {hidden: "true"})
+        end
+      end
+
+      def inline_edit_placeholder(field)
+        tag.span(class: "inline-edit__placeholder") do
+          concat(tag.span("—", class: "inline-edit__empty"))
+          concat(tag.span("+ Add #{inline_edit_label(field).downcase}", class: "inline-edit__add"))
+        end
+      end
+
       private
 
       # Browsers ignore whitespace and control characters in a scheme, so they are removed before checking it.
@@ -182,6 +224,84 @@ module Catalyst
         ActionText::ContentHelper.sanitizer.sanitize(html,
           tags: ActionText::ContentHelper.allowed_tags + %w[thead tfoot caption colgroup col],
           attributes: ActionText::ContentHelper.allowed_attributes).to_s.html_safe
+      end
+
+      def inline_edit_enabled?(ar_object, field)
+        return false if field.inline_edit.blank?
+
+        @_inline_edit_enabled ||= {}
+        key = [field.object_id, ar_object.class.name, ar_object.id]
+        return @_inline_edit_enabled[key] if @_inline_edit_enabled.key?(key)
+
+        @_inline_edit_enabled[key] = inline_edit_allowed?(ar_object, field)
+      end
+
+      def inline_edit_allowed?(ar_object, field)
+        return false unless ar_object.respond_to?(:"#{field.field_name}=")
+
+        # The column/field may be declared on a parent model's tab action while
+        # the row renders an associated record — resolve the declaring model
+        # for the `inline_edit` flag, and the record's own model for the
+        # edit-form and permission checks.
+        declaring_model, record_model = inline_edit_models(ar_object)
+        return false if declaring_model.blank? || record_model.blank?
+        return false if declaring_model.inline_edit_action_for(field).blank?
+        return false unless record_model.edit_form_field?(field.field_name, ar_object)
+        return false if record_model.find_action("update").blank?
+        return false if field.inline_edit[:type] == :dropdown && inline_edit_collection(ar_object, field, field.inline_edit).blank?
+
+        inline_edit_permitted?(record_model, record_model.find_action("edit"), ar_object)
+      rescue => e
+        Catalyst.report_error(e, model: ar_object.class.name, field: field.field_name, record_id: ar_object.try(:id))
+        false
+      end
+
+      # The permission-scope query runs once per record per request — without
+      # this, every editable cell in a row would repeat it.
+      def inline_edit_permitted?(record_model, edit_action, ar_object)
+        @_inline_edit_permitted ||= {}
+        cache_key = [record_model.name, edit_action.object_id, ar_object.id]
+        return @_inline_edit_permitted[cache_key] if @_inline_edit_permitted.key?(cache_key)
+
+        @_inline_edit_permitted[cache_key] = Catalyst::Authorization.display_action?(record_model.name, edit_action, ar_object)
+      end
+
+      def inline_edit_models(ar_object)
+        @_inline_edit_models ||= {}
+        @_inline_edit_models[ar_object.class.name] ||= begin
+          record_model = Catalyst::Model.find_by(name: ar_object.class.name)
+          [@model || record_model, record_model]
+        end
+      end
+
+      def inline_edit_label(field)
+        field.try(:label).presence || field.try(:header).presence || field.field_name.to_s.titleize
+      end
+
+      def inline_edit_saved_value(ar_object, field)
+        value = ar_object.send(field.field_name)
+        (field.inline_edit[:type] == :toggle) ? value.present?.to_s : value.to_s
+      end
+
+      def inline_edit_options(ar_object, field)
+        return [] unless field.inline_edit[:type] == :dropdown
+
+        current = ar_object.send(field.field_name).to_s
+        inline_edit_collection(ar_object, field, field.inline_edit).map do |label, value|
+          value = value.to_s
+          {value:, label: inline_edit_option_display(field, label, value), selected: value == current}
+        end
+      end
+
+      def inline_edit_option_display(field, label, value)
+        (field.field_type.to_s == "badge") ? field_badge(field, value) : label
+      end
+
+      def inline_edit_collection(ar_object, field, config)
+        @_inline_edit_collections ||= {}
+        @_inline_edit_collections[[field.object_id, ar_object.class.name, ar_object.id]] ||=
+          Catalyst::FieldOptions.resolve(ar_object, field.field_name, collection: config[:collection],
+            helper_method: config[:helper_method]) { |method| send(method, ar_object, field.field_name) } || []
       end
 
       def format_datetime_display(ar_object, field, field_value)
@@ -349,7 +469,7 @@ module Catalyst
       end
 
       def value_with_prefix_and_suffix(ar_object, field)
-        value = show_field_value(ar_object, field, for_show_page: true)
+        value = inline_editable_field(ar_object, field, for_show_page: true)
         content_tag(:div, class: "card-info__description cell-content-wrapper",
           data: {field_type: field.field_type || "string", copy_format: field.copy_format}.compact) do
           concat field.prefix

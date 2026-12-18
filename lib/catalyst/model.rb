@@ -390,6 +390,32 @@ module Catalyst
       @display_name.presence || singular_route_key.titleize
     end
 
+    # Finds the column/field configured with `inline_edit:` for the given
+    # attribute name, preferring the one declared on `action_name`'s view so
+    # the saved value is re-rendered with the definition that was edited.
+    def inline_editable_field(field_name, action_name = nil)
+      candidates = inline_editable_fields.select { |entry| entry[:name] == field_name.to_s }
+      (candidates.find { |entry| entry[:action] == action_name.to_s } || candidates.first)&.dig(:field)
+    end
+
+    def inline_edit_action_for(field)
+      inline_editable_fields.find { |entry| entry[:field].equal?(field) }&.dig(:action)
+    end
+
+    # Whether the given attribute appears on this model's edit form. When the
+    # model has no `edit`, the edit form falls back to all attributes, so
+    # every field counts as present. When a record is given, the `display_if`
+    # of the field and of every section around it is evaluated against it.
+    def edit_form_field?(field_name, ar_object = nil)
+      return true if edit_form_entries.nil?
+
+      entry = edit_form_entries[field_name.to_s]
+      return false if entry.blank?
+      return true if ar_object.nil?
+
+      Catalyst::FormDefinition.visible?(entry.conditions, ar_object, ActionController::Parameters.new)
+    end
+
     def model_name
       @display_name.present? ? @display_name : @name
     end
@@ -535,6 +561,38 @@ module Catalyst
     end
 
     private
+
+    def inline_editable_fields
+      @inline_editable_fields ||= available_fields.flat_map do |action_name, entities|
+        Array(entities).flat_map { |entity| extract_fields(entity) }
+          .select { |field| field.respond_to?(:inline_editable?) && field.inline_editable? }
+          .map { |field| {action: action_name.to_s, name: field.field_name.to_s, field:} }
+      end
+    end
+
+    def edit_form_entries
+      return @edit_form_entries if defined?(@edit_form_entries)
+
+      entities = Catalyst::FormDefinition.entities_for(self, :edit)
+      @edit_form_entries = if entities.present?
+        Catalyst::FormDefinition.new(ar_model, entities, include_partials: true).entries
+          .each_with_object({}) { |entry, by_name| by_name[entry.name] ||= entry }
+      end
+    end
+
+    def extract_fields(entity)
+      case entity
+      when Catalyst::Models::Section
+        fields = entity.section_fields.filter_map { |item| item[:object] if item[:type] == :field }
+        fields + entity.rows.flat_map { |row| extract_fields(row) } +
+          entity.nested_sections.flat_map { |section| extract_fields(section) }
+      when Catalyst::Models::Row
+        entity.sections.flat_map { |section| extract_fields(section) } +
+          entity.row_fields.flat_map { |field| extract_fields(field) }
+      else
+        [entity]
+      end
+    end
 
     def replace_constant(namespace, name, value)
       namespace.send(:remove_const, name) if namespace.const_defined?(name, false)
