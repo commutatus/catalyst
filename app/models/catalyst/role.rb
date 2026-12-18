@@ -56,6 +56,8 @@ class Catalyst::Role < ApplicationRecord
       end
     end
 
+    return false unless declared_scopes?(changes)
+
     deleted.each do |model_name, action_arr|
       ct_permissions.where(ar_model_name: model_name, action_name: action_arr).delete_all
     end
@@ -74,6 +76,16 @@ class Catalyst::Role < ApplicationRecord
   end
 
   private
+
+  def declared_scopes?(permissions)
+    return true if ActiveRecord::Base.db_task_running?
+
+    undeclared = permissions.reject { |attributes| Catalyst::Permission.new(attributes).declared_scope? }
+    undeclared.each do |permission|
+      errors.add(:base, "#{permission[:scope_name]} is not a scope of #{permission[:ar_model_name]}##{permission[:action_name]}")
+    end
+    undeclared.empty?
+  end
 
   def catalyst_ai_just_disabled?
     saved_change_to_is_catalyst_ai_enabled? && !is_catalyst_ai_enabled

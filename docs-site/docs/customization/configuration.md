@@ -61,6 +61,7 @@ end
 | `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the Catalyst CSS bundle.                                                                                         |
 | `stylesheet_import_paths`             | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
 | `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
+| `import_limits`                       | `Hash`                  | See below                                       | Largest file, unzipped size and row count, and the file types, that imports accept. Set a limit to `nil` to turn it off.                               |
 | `cron_jobs`                           | `Catalyst::CronJobs`    | Catalyst's own jobs                             | The rake tasks and job classes that cron jobs may run. See [Cron Jobs](../features/cron-jobs.md#registering-jobs).                                       |
 | `default_phone_country`               | `String`                | `'us'`                                          | ISO country code that phone fields start with. See below.                                                                                                |
 
@@ -482,6 +483,22 @@ config.stylesheet_import_paths = [
 ```
 
 These paths are passed to the Sass compiler as `--load-path=<path>` flags and are combined with the default `layout_css_files` build.
+
+## Imports
+
+### `import_limits`
+
+Limits for files uploaded to an [import page](../actions/importer.md). Limits you leave out keep their default, and `nil` turns one off.
+
+| Limit                   | Default                | Description                                                               |
+| ----------------------- | ---------------------- | ------------------------------------------------------------------------- |
+| `max_file_size`         | `20.megabytes`         | Largest file, checked on upload.                                          |
+| `allowed_extensions`    | `%w[csv tsv xls xlsx]` | Lowercase file extensions, without the dot, checked on upload.            |
+| `max_uncompressed_size` | `200.megabytes`        | Largest total size of an XLSX file once unzipped, checked before parsing. |
+
+```ruby
+config.import_limits = {max_file_size: 50.megabytes, max_uncompressed_size: 500.megabytes}
+```
 
 ## Cron jobs
 

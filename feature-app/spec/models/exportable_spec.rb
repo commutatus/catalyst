@@ -101,6 +101,32 @@ RSpec.describe Exportable do
         generate(class_name: "User", action_name: "dashboard_user", table_source_method: "delete_all", columns: %w[id])
       }.to raise_error(ArgumentError, /not a table/)
     end
+
+    it "writes cells starting with = as text, whatever the global caxlsx setting is" do
+      FactoryBot.create(:job, title: "=1+1")
+      allow(Axlsx).to receive(:escape_formulas).and_return(false)
+      @path = generate(class_name: "Job", action_name: "index", columns: ["title"])
+      sheet = Zip::File.open(@path) { |zip| zip.read("xl/worksheets/sheet1.xml") }
+
+      expect(sheet).to include("<t>=1+1</t>")
+      expect(sheet).not_to include("<f>")
+    end
+
+    it "fails instead of exporting every record when the filters are too large" do
+      filters = Catalyst::Utils.encode_filter_params({search: "a" * 200.kilobytes})
+
+      expect { generate(class_name: "Job", action_name: "index", columns: ["title"], filters:) }
+        .to raise_error(Catalyst::Utils::FilterParamsTooLargeError)
+    end
+
+    it "marks the export failed without raising again, so the job isn't retried" do
+      filters = Catalyst::Utils.encode_filter_params({search: "a" * 200.kilobytes})
+      file_export = FactoryBot.create(:ct_file_export, exported_by: Current.user,
+        params: {class_name: "Job", action_name: "index", columns: ["title"], filters:})
+
+      expect { GenerateExportFileJob.perform_now(file_export) }.not_to raise_error
+      expect(file_export.reload).to have_attributes(status: "failed", error_message: "The filters are too large")
+    end
   end
 
   describe "#get_selected_columns" do
@@ -133,6 +159,18 @@ RSpec.describe Exportable do
         table_source_method: "recent_activity", current_action: dashboard)
 
       expect(columns.map(&:field_name)).to eq([:email])
+    end
+  end
+
+  describe PermissionsExportJob do
+    it "writes role names starting with = as text" do
+      role = FactoryBot.create(:ct_role, name: "=1+1")
+      allow(Axlsx).to receive(:escape_formulas).and_return(false)
+      content = described_class.new.send(:generate_xlsx_content, [role.id])
+      sheet = Zip::File.open_buffer(StringIO.new(content)).read("xl/worksheets/sheet1.xml")
+
+      expect(sheet).to include("<t>=1+1</t>")
+      expect(sheet).not_to include("<f>")
     end
   end
 end

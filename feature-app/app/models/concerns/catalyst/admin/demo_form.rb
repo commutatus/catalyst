@@ -10,6 +10,7 @@ module Catalyst
         mcp_actions only: %i[list get aggregate create update approve activate assign_user
           quick_edit bulk_approve bulk_status_update bulk_delete export_all filtered_count]
         icon_name "fa fa-database"
+        policy_scopes [{display_name: "Published", scope_name: "published"}]
         description "Demo forms for testing all Catalyst field types and features."
 
         index view_type: :kanban do

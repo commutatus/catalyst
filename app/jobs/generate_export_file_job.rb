@@ -16,6 +16,9 @@ class GenerateExportFileJob < ApplicationJob
     end
 
     send_export_email(file_export)
+  rescue Catalyst::Utils::FilterParamsTooLargeError => e
+    # Not raised again: it fails the same way on every retry.
+    file_export&.mark_failed(e.message)
   rescue => e
     file_export&.mark_failed(e.message)
     raise e
