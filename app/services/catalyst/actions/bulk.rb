@@ -84,14 +84,16 @@ module Catalyst
           else
             "#{records.size} rows were processed successfully"
           end
-          message_alert = action.success_message.call(records).presence
+          message_alert = alert_hash(action.success_message.call(records), :success_message)
           message = message_alert&.dig(:body) || default_message
           default_icon = "fa fa-check-circle"
         else
-          failed_errors = records.map { |r| "<li>#{r.formatted_error_message}</li>" }.join
           failed_count = records.sum { |r| r.failed_id.is_a?(Array) ? r.failed_id.size : 1 }
-          default_message = "<div>#{failed_count} #{"row".pluralize(failed_count)} #{(failed_count == 1) ? "was" : "were"} unsuccessful</div><ul>#{failed_errors}</ul>"
-          message_alert = action.error_message.call(records).presence
+          default_message = helpers.safe_join([
+            helpers.content_tag(:div, "#{failed_count} #{"row".pluralize(failed_count)} #{(failed_count == 1) ? "was" : "were"} unsuccessful"),
+            error_list(records.map(&:formatted_error_message))
+          ])
+          message_alert = alert_hash(action.error_message.call(records), :error_message)
           message = message_alert&.dig(:body).presence || default_message
           default_icon = "fa fa-circle-xmark"
         end

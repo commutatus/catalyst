@@ -1,5 +1,6 @@
 module Catalyst
   class GlobalSearchController < ApplicationController
+    include Catalyst::RequiresAuthentication
     include Catalyst::ActionRunner
     include Catalyst::ApplicationHelper
     include Catalyst::ViewHelpers

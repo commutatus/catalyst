@@ -1,5 +1,6 @@
 module Catalyst
   class CtBotArtifactsController < ApplicationController
+    include Catalyst::RequiresAuthentication
     include CatalystAgentAccess
     include ActionRunner
 

@@ -164,9 +164,18 @@ module Catalyst
       "#{number_with_delimiter(count.to_i)}#{"+" if estimated} #{table_name.humanize.downcase} found"
     end
 
+    FLASH_TAGS = %w[a b br code div em i li ol p small span strong u ul].freeze
+    FLASH_ATTRIBUTES = %w[aria-hidden class href rel target].freeze
+
+    # Flashes lose their html_safe status in the session, so record and error text is escaped where a message
+    # is built. This only lets basic markup through, for flashes set without escaping.
+    def flash_html(message)
+      sanitize(message.to_s, tags: FLASH_TAGS, attributes: FLASH_ATTRIBUTES)
+    end
+
     def toast_message(message, toast_type)
       type = Catalyst::UI::Toast::Component.theme_for(toast_type) || :info
-      render Catalyst::UI::Toast::Component.new(message:, type:)
+      render Catalyst::UI::Toast::Component.new(message: flash_html(message), type:)
     end
 
     def project_name_with_env

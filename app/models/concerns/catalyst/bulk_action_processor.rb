@@ -22,16 +22,16 @@ module Catalyst
           @formatted_error_message = nil
         rescue => e
           @error_message = e.message
-          record_identifier = ERB::Util.html_escape(ar_object.send(column_name).to_s)
-          @formatted_error_message =
+          message =
             case e
             when NoMethodError, NameError
-              "#{record_identifier} - #{ERB::Util.html_escape(e.message.slice(0..(e.message.index(" for") || -1)))}"
+              e.message.slice(0..(e.message.index(" for") || -1))
             when ActiveRecord::RecordInvalid
-              "#{record_identifier} - #{ERB::Util.html_escape(e.record.errors.full_messages.join(", "))}"
+              e.record.errors.full_messages.join(", ")
             else
-              "#{record_identifier} - #{ERB::Util.html_escape(e.message)}"
+              e.message
             end
+          @formatted_error_message = ERB::Util.html_escape("#{ar_object.send(column_name)} - #{message}")
         end
         if @error_message
           @invalid_records << OpenStruct.new({row_identifier: ar_object.send(column_name), formatted_error_message: @formatted_error_message,
