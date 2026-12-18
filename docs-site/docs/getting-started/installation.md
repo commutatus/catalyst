@@ -38,7 +38,7 @@ bundle install
 rails generate catalyst:install
 ```
 
-This installs Action Text and `i18n-active_record`, mounts the engine at `/admin`, creates `config/initializers/catalyst.rb`, `app/policies/application_policy.rb` and the `catalyst/custom.js` / `custom.css` assets, and runs the file import/export migrations. See the [Install generator](../reference/generators.md#install-generator) for the full list.
+This installs Action Text and `i18n-active_record`, mounts the engine at `/admin`, creates `config/initializers/catalyst.rb` and the `catalyst/custom.js` / `custom.css` assets, and runs the file import/export migrations. See the [Install generator](../reference/generators.md#install-generator) for the full list.
 
 ## 3. Set up authentication
 

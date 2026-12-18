@@ -71,7 +71,12 @@ module Catalyst
             end
           end
 
-          tab :constant_maps, "constant_maps", display_if: lambda(&:is_active?)
+          tab :constant_maps, "constant_maps", display_if: lambda(&:is_active?), group_name: "Related Records"
+
+          tab :constants, "constants", associated_model: "constants", layout_type: "ct_association_index",
+            display_if: lambda(&:is_active?), group_name: "Related Records" do
+            column :name
+          end
         end
 
         new page_title: "Add Demo Form", page_description: "Enter all details to add Demo Form" do

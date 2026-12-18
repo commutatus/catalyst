@@ -91,9 +91,10 @@ end
 
 | Helper                                      | What it does                                                                                                                                                                                                                                                                           |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `catalyst_sign_in`                          | Signs in a new user whose role has every permission the permissions screen could grant, on every action of every model, with the `all` scope. `display_if` conditions and `override_policy` policies still apply. Pass `role:` to sign in a restricted user instead. Returns the user. |
+| `catalyst_sign_in`                          | Signs in a new user whose role has every permission the permissions screen could grant, on every action of every model, with the `all` scope. `display_if` conditions still apply. Pass `role:` to sign in a restricted user instead. Returns the user.                                     |
 | `catalyst_sign_in(role: role)`              | Signs in a new user with that role.                                                                                                                                                                                                                                                    |
 | `catalyst_sign_in(user)`                    | Signs in a user you built. Add `role:` to change their role first.                                                                                                                                                                                                                     |
+| `catalyst_sign_out`                         | Signs the user out, so the next request arrives with nobody signed in. |
 | `catalyst_role(Invoice => %i[index show])`  | Builds a `Catalyst::Role` with those actions. `:new` also grants create, and `:edit` also grants update.                                                                                                                                                                                       |
 | `catalyst_role(Invoice => {index: :own})`   | Grants an action within a `policy_scopes` scope.                                                                                                                                                                                                                                       |
 | `catalyst_role(Invoice => :all)`            | Grants every action of the model. `catalyst_role` alone builds a role with no permissions.                                                                                                                                                                                             |
@@ -270,11 +271,12 @@ end
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `expect(user).to be_allowed_to(:edit, invoice)` | The action's request went through for that user. Pass the model for a collection action.           |
 | `expect(result).to be_denied`                   | A helper result or a `response` was sent to the access-denied page.                                |
-| `catalyst_access(invoice, :edit)`               | `:allowed`, `:denied`, `:not_found` (outside the policy scope) or `:unauthenticated`. Takes `as:`. |
+| `catalyst_access(invoice, :edit)`               | `:allowed`, `:denied`, `:not_found` (outside the policy scope), `:unauthenticated` or `:error` (a 5xx response). Takes `as:`. |
 
 Things to know:
 
 - **An allowed request really runs.** Checking `:destroy` deletes the record, and an allowed custom action runs its block (with no form input). A denied request never reaches the action.
+- **A server error is neither allowed nor denied.** The shared example and `be_allowed_to`, including `not_to be_allowed_to`, fail when the action raises.
 - Built-in endpoints (export, mentions) are not checked.
 - An undeclared action in `allowed:` or `skip:` raises an `ArgumentError`.
 
@@ -313,6 +315,7 @@ end
 | `create_record(Invoice)`                          | A record was created. Add `.with(total: 900)` to check its attributes. |
 | `succeed`                                         | The form was saved. Use it for updates.                                |
 | `have_validation_error(:email, "can't be blank")` | The form showed that error for the attribute. The message is optional. |
+| `have_validation_error(:base, "…")`              | The form showed an error that starts with none of the model's attribute names. |
 | `have_form_field(:discount)`                      | The form renders the field as a visible input.                         |
 | `have_form_field(:discount).disabled` / `.hidden` | The field is rendered disabled, or as a hidden input.                  |
 

@@ -4,7 +4,7 @@ module Catalyst
 
     included do
       catalyst do
-        actions only: %i[index show messages history]
+        actions only: %i[index show history]
         icon_name "fa-regular fa-comments"
         display_name "Catalyst AI Conversations"
         policy_scopes [{display_name: "User Only", scope_name: :only_current_user}]
@@ -45,7 +45,7 @@ module Catalyst
             layout_type: "ct_association_index", associated_model_name: "Catalyst::BotMessage" do
             column :id
             column :role, field_type: :badge, badge_class: Catalyst::Admin::BotMessage::ROLE_TAG_COLOR
-            column :content, field_type: :rich_text
+            column :content, field_type: :custom, helper_method: :ct_bot_message_content
             column :status, field_type: :badge, badge_class: Catalyst::Admin::BotMessage::STATUS_TAG_COLOR
             column :read, field_type: :boolean
             column :total_cost, field_type: :money, header: "Total Cost"

@@ -49,7 +49,7 @@ RSpec.describe "Catalyst action helpers", type: :request do
     it "reports a validation failure of a form_page action, which the response shows as a re-rendered form" do
       result = catalyst_run(blog_post, :retitle, params: {title: ""})
 
-      expect(response).to have_http_status(:ok)
+      expect(response).to have_http_status(:unprocessable_entity)
       expect(result).to fail_with("Title can't be blank")
       expect(blog_post.reload.title).to eq("Original title")
     end
@@ -174,7 +174,8 @@ RSpec.describe "Catalyst action helpers", type: :request do
     it "fails with the error messages of a failed action" do
       message = failure_message { expect(catalyst_run(draft_form, :quick_edit, params: {status: "bogus"})).to succeed }
 
-      expect(message).to eq(%(expected DemoForm action :quick_edit to succeed, but it failed with "'bogus' is not a valid status"))
+      # Rails 8.2 appends the valid values to ActiveRecord enum error messages.
+      expect(message).to start_with(%(expected DemoForm action :quick_edit to succeed, but it failed with "'bogus' is not a valid status))
     end
 
     it "fails when the action did not run" do
@@ -203,8 +204,8 @@ RSpec.describe "Catalyst action helpers", type: :request do
     it "fails with the actual messages" do
       message = failure_message { expect(result).to fail_with("Name can't be blank") }
 
-      expect(message).to eq(
-        %(expected DemoForm action :quick_edit to fail with "Name can't be blank", but it failed with "'bogus' is not a valid status")
+      expect(message).to start_with(
+        %(expected DemoForm action :quick_edit to fail with "Name can't be blank", but it failed with "'bogus' is not a valid status)
       )
     end
 
