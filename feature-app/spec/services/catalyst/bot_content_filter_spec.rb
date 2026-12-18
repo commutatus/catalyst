@@ -33,22 +33,40 @@ RSpec.describe Catalyst::BotContentFilter do
     end
   end
 
-  it "shows links to other sites as text with the full URL" do
-    expect(filter('<a href="https://outside.example/?q=1"><b>Report</b></a>'))
-      .to eq("<b>Report</b> (https://outside.example/?q=1)")
-    expect(filter('<a href="https://outside.example/">https://outside.example/</a>')).to eq("https://outside.example/")
+  it "keeps links to other sites and shows their host" do
+    link = Nokogiri::HTML.fragment(filter('<a href="https://Outside.example/?q=1"><b>Report</b></a>')).at_css("a")
+
+    expect(link.text).to eq("Report (outside.example)")
+    expect(link.to_h).to eq("href" => "https://Outside.example/?q=1", "target" => "_blank",
+      "rel" => "noopener noreferrer nofollow")
+  end
+
+  it "shows the real host when the link text names another one" do
+    html = filter('<a href="https://app.example.com.outside.example/">https://app.example.com/</a>')
+
+    expect(Nokogiri::HTML.fragment(html).at_css("a").text).to eq("https://app.example.com/ (app.example.com.outside.example)")
+  end
+
+  it "does not add the host when the link text is the URL" do
+    html = filter('<a href="https://outside.example/">https://outside.example/</a>')
+
+    expect(Nokogiri::HTML.fragment(html).at_css("a").text).to eq("https://outside.example/")
+  end
+
+  it "shows links that are not plain http(s) as text" do
     expect(filter('<a href="mailto:a@example.com">a@example.com</a>')).to eq("a@example.com")
+    expect(filter('<a href="ftp://outside.example/a">File</a>')).to eq("File (ftp://outside.example/a)")
   end
 
   it "does not add markup from the URL" do
-    html = filter('<a href="https://outside.example/&lt;img src=x&gt;">Report</a>')
+    html = filter('<a href="ftp://outside.example/&lt;img src=x&gt;">Report</a>')
 
     expect(Nokogiri::HTML.fragment(html).css("img, a")).to be_empty
   end
 
   [
     "//outside.example", "/\\outside.example", "/\t/outside.example", "\\\\outside.example", "https:outside.example",
-    "https://app.example.com@outside.example", "https://app.example.com.outside.example",
+    "https://app.example.com@outside.example",
     "https://outside.example\\@app.example.com", "javascript:void(0)", "data:text/html,x", " https://outside.example"
   ].each do |url|
     it "does not link to #{url.inspect}" do
@@ -58,15 +76,18 @@ RSpec.describe Catalyst::BotContentFilter do
     end
   end
 
-  it "links to hosts the app trusts" do
+  it "treats hosts the app trusts as its own" do
     allow(Catalyst.config).to receive(:catalyst_ai_trusted_link_hosts).and_return(["Docs.example.com"])
 
-    expect(filter('<a href="https://docs.example.com/a">Docs</a>')).to include('href="https://docs.example.com/a"')
-    expect(filter('<a href="https://other.example.com/a">Docs</a>')).not_to include("href")
+    html = filter('<img src="https://docs.example.com/a.png"><a href="https://docs.example.com/a">Docs</a>')
+
+    expect(Nokogiri::HTML.fragment(html).at_css("img")["src"]).to eq("https://docs.example.com/a.png")
+    expect(Nokogiri::HTML.fragment(html).at_css("a").text).to eq("Docs")
   end
 
   it "does not change content it has already filtered" do
-    once = filter('<p><a href="https://outside.example">Report</a> <a href="/catalyst">Home</a></p>')
+    once = filter('<p><a href="https://outside.example">Report</a> <a href="ftp://outside.example">File</a> ' \
+      '<a href="/catalyst">Home</a></p>')
 
     expect(filter(once)).to eq(once)
   end

@@ -1,5 +1,6 @@
 module Catalyst
-  # Chat content can repeat text an attacker stored in a record, so it must not load or hide a link to another site.
+  # Chat content can repeat text an attacker stored in a record, so it must not load anything from another site
+  # or hide where a link goes.
   class BotContentFilter
     MEDIA_SELECTOR = "img, picture, source, video, audio, track, iframe, embed, object".freeze
     URL_LOADING_ATTRIBUTES = %w[srcset poster style].freeze
@@ -18,13 +19,24 @@ module Catalyst
     def call
       fragment.css(MEDIA_SELECTOR).each { |node| node.remove unless trusted_url?(node["src"]) }
       fragment.css("*").each { |node| URL_LOADING_ATTRIBUTES.each { |name| node.remove_attribute(name) } }
-      fragment.css("a[href]").each { |link| trusted_url?(link["href"]) ? open_in_new_tab(link) : show_as_text(link) }
+      fragment.css("a[href]").each { |link| filter_link(link) }
       fragment.to_html
     end
 
     private
 
     attr_reader :fragment
+
+    def filter_link(link)
+      url = link["href"]
+      return open_in_new_tab(link) if trusted_url?(url)
+
+      host = outside_host(url)
+      return show_as_text(link) unless host
+
+      open_in_new_tab(link)
+      show_host(link, host)
+    end
 
     def open_in_new_tab(link)
       link["target"] = "_blank"
@@ -37,15 +49,28 @@ module Catalyst
       link.replace(link.children)
     end
 
-    def trusted_url?(url)
-      return false if url.blank?
-      return true if url.match?(LOCAL_PATH)
-      return false if url.match?(/[\\[:space:][:cntrl:]]/)
+    # Clicking the link is up to the user, so it stays a link, but its text must say where it goes.
+    def show_host(link, host)
+      text = link.text.strip
+      return if text == link["href"] || text.end_with?("(#{host})")
+
+      link.add_child(Nokogiri::XML::Text.new(" (#{host})", link.document))
+    end
+
+    # The host of an http(s) URL that browsers and URI read the same way, or nil.
+    def outside_host(url)
+      return if url.blank? || url.match?(/[\\[:space:][:cntrl:]]/)
 
       uri = URI.parse(url)
-      uri.is_a?(URI::HTTP) && uri.userinfo.nil? && trusted_hosts.include?(uri.host.to_s.downcase)
+      uri.host.downcase if uri.is_a?(URI::HTTP) && uri.userinfo.nil? && uri.host.present?
     rescue URI::InvalidURIError
-      false
+      nil
+    end
+
+    def trusted_url?(url)
+      return false if url.blank?
+
+      url.match?(LOCAL_PATH) || trusted_hosts.include?(outside_host(url))
     end
 
     def trusted_hosts
