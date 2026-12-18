@@ -207,7 +207,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
 
   describe "export" do
     before do
-      grant("Billing::Invoice", "index")
+      grant("Billing::Invoice", "index", "export")
       allow(Rails.application.credentials).to receive(:[]).and_call_original
       allow(Rails.application.credentials).to receive(:[]).with(:be_url).and_return("https://admin.example.com")
       Current.user = user
