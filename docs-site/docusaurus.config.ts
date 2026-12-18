@@ -96,8 +96,8 @@ const config: Config = {
     navbar: {
       title: "Catalyst",
       logo: {
-        alt: "Commutatus Logo",
-        src: "img/logo.png",
+        alt: "BetterPlatforms",
+        src: "img/better-platforms-mark.svg",
       },
       items: [
         {
