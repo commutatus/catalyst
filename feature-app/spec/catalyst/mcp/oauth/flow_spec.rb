@@ -322,22 +322,31 @@ RSpec.describe "MCP OAuth", type: :request do
   end
 
   {
-    "has no role" => ->(user) {
-      user.update_column(:ct_role_id, nil)
-      user.reload
+    "has no role" => {
+      revoke: ->(user) {
+        user.update_column(:ct_role_id, nil)
+        user.reload
+      },
+      blocked: -> {
+        expect(response).to have_http_status(:forbidden)
+        expect(response.body).to include("Access not allowed")
+      }
     },
-    "has no admin panel access" => ->(_user) { allow_any_instance_of(User).to receive(:can_access_admin_panel?).and_return(false) }
-  }.each do |reason, revoke|
+    "has no admin panel access" => {
+      revoke: ->(_user) { allow_any_instance_of(User).to receive(:can_access_admin_panel?).and_return(false) },
+      blocked: -> { expect(response).to redirect_to("/users/sign_in") }
+    }
+  }.each do |reason, behaviour|
     context "when the user #{reason}" do
-      define_method(:revoke_access) { instance_exec(user, &revoke) }
+      define_method(:revoke_access) { instance_exec(user, &behaviour[:revoke]) }
+      define_method(:expect_blocked) { instance_exec(&behaviour[:blocked]) }
 
-      it "shows a no access page instead of the consent screen" do
+      it "is turned away instead of seeing the consent screen" do
         revoke_access
         sign_in user
         get "/catalyst/oauth/authorize", params: authorize_params
 
-        expect(response).to have_http_status(:forbidden)
-        expect(response.body).to include("Access not allowed")
+        expect_blocked
         expect(response.body).not_to include("Allow access?")
       end
 
@@ -346,7 +355,7 @@ RSpec.describe "MCP OAuth", type: :request do
         sign_in user
         post "/catalyst/oauth/authorize", params: authorize_params.merge(decision: "approve")
 
-        expect(response).to have_http_status(:forbidden)
+        expect_blocked
         expect(Catalyst::OauthGrant.count).to eq(0)
       end
 

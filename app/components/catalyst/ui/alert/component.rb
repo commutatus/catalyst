@@ -15,7 +15,7 @@ module Catalyst
           @header = header
           @body = body
           @type = validate_inclusion!(:type, LEGACY_TYPES.fetch(type.to_sym, type.to_sym), TYPES)
-          @icon = icon.presence || DEFAULT_ICONS.fetch(@type, FALLBACK_ICON)
+          @icon = (icon == false) ? nil : icon.presence || DEFAULT_ICONS.fetch(@type, FALLBACK_ICON)
           @wrapper = wrapper
           @html_attrs = html_attrs
         end

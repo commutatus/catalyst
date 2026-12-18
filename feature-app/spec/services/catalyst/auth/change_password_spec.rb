@@ -31,4 +31,14 @@ RSpec.describe Catalyst::Auth::ChangePassword do
     expect(result[:success]).to be false
     expect(result[:message]).to include("uppercase")
   end
+
+  it "escapes the errors and separates them with line breaks" do
+    allow(user).to receive(:update).and_return(false)
+    user.errors.add(:base, "<b>First</b>")
+    user.errors.add(:base, "Second")
+
+    result = call(current_password: "ValidPass1!", password: "weak", password_confirmation: "weak")
+
+    expect(result[:message]).to eq("&lt;b&gt;First&lt;/b&gt;<br>Second")
+  end
 end

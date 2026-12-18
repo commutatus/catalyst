@@ -26,9 +26,10 @@ module Catalyst
           filter :updated_at, :date, placeholder: "Updated at"
 
           column :id
-          column :name, card_title: true
-          column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
-          column :email
+          column :name, card_title: true, inline_edit: true
+          column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR, inline_edit: true
+          column :email, inline_edit: true
+          column :is_featured, inline_edit: true, add_to_filter: false
           column :user_id
         end
 
@@ -36,8 +37,8 @@ module Catalyst
           tab :profile, "" do
             section "Demo Form details" do
               field :id
-              field :name
-              field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
+              field :name, inline_edit: true
+              field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR, inline_edit: true
               field :age, field_type: :integer
               field :price, field_type: :decimal, display_if: lambda(&:is_active?)
               field :budget, field_type: :money
@@ -48,8 +49,8 @@ module Catalyst
               field :category_names
               field :birth_date, field_type: :date, format: "%d-%m-%Y"
               field :last_login_at, field_type: :datetime, format: "%d-%m-%Y %H:%M:%S,%Z"
-              field :description, field_type: :text
-              field :is_featured
+              field :description, field_type: :text, inline_edit: true
+              field :is_featured, inline_edit: true
               field :full_name, field_type: :association, association_type: "belongs_to", association_name: "user"
               field :content, field_type: :rich_text
               field :image, field_type: :image
@@ -59,6 +60,8 @@ module Catalyst
               field :email
               field :phone
               field :theme_color
+              # Flagged inline_edit but left off the edit form, so specs can check it renders as plain text.
+              field :api_token, inline_edit: true
             end
 
             section "Constants" do
@@ -68,7 +71,7 @@ module Catalyst
             end
 
             section "Active Section", display_if: lambda(&:is_active?) do
-              field :is_active
+              field :is_active, inline_edit: true
             end
           end
 

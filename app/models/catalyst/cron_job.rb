@@ -23,6 +23,7 @@ class Catalyst::CronJob < ApplicationRecord
 
   validates :cron_string, :command, presence: true
   validates :name, presence: true, uniqueness: true
+  validate :command_is_registered, if: -> { command.present? && command_changed? }
 
   accepts_nested_attributes_for :cron_job_logs, allow_destroy: true
   accepts_nested_attributes_for :notifiables, allow_destroy: true
@@ -77,11 +78,21 @@ class Catalyst::CronJob < ApplicationRecord
     job&.destroy
   end
 
+  def registered_job
+    Catalyst.config.cron_jobs.find(command)
+  end
+
   def last_run_status
     last_run_log&.status || "scheduled"
   end
 
   def last_run_output
     last_run_log&.execution_log&.truncate(1000)
+  end
+
+  private
+
+  def command_is_registered
+    errors.add(:command, "is not a registered cron job") unless registered_job
   end
 end

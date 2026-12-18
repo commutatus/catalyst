@@ -297,7 +297,7 @@ module Catalyst
               concat input_field_for_column(form_obj, field, is_required:)
               concat tag.small field.helper_text, class: "form-text fg-3" if field.helper_text.present?
               error_message = field_error_messages(resource, field.field_name).first
-              concat(tag.div("#{field.label} #{error_message}".html_safe, class: "invalid-feedback")) if error_message
+              concat(tag.div("#{field.label} #{error_message}", class: "invalid-feedback")) if error_message
             end)
           end
         end

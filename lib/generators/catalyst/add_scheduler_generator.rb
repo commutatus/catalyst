@@ -13,6 +13,7 @@ module Catalyst
 
         say "\n✅ Scheduler setup complete!"
         say "👉 Add `Catalyst::CronJob, Catalyst::CronJobLog` to `config.included_models` in `catalyst.rb`"
+        say "📋 List the rake tasks and jobs it may run with `config.cron_jobs` in `catalyst.rb`"
         say "⚙️  Then run `rails db:migrate` and start Sidekiq.\n"
       end
     end

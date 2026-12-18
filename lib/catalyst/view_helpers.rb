@@ -36,7 +36,8 @@ module Catalyst
 
     def export_modal(klass, action_name: :index, associated_klass: nil, required_filters: nil, columns: nil, modal_id: nil, table_source_method: nil)
       has_default_email = Rails.configuration.x.project_settings.default_from_email.present?
-      tag.dialog class: "dialog dialog-scrollable form-modal", id: modal_id, data: {behaviour: "export-modal"}, aria: {labelledby: modal_id} do
+      render Catalyst::UI::Modal::Component.new(id: modal_id, scrollable: true, class: "form-modal",
+        data: {behaviour: "export-modal"}, aria: {labelledby: modal_id}) do
         tag.div class: (has_default_email ? "export-modal-content" : "ct-dialog-content").to_s, data: {behaviour: "export-modal-content"} do
           if has_default_email
             modal_content(klass, action_name, associated_klass, required_filters, columns, modal_id, table_source_method)
@@ -99,10 +100,7 @@ module Catalyst
     end
 
     def modal_content_with_error(modal_id = "exportModalLabel")
-      concat(content_tag(:div, class: "dialog-header") do
-        concat tag.h5 "Export Data", class: "dialog-title", id: modal_id, data: {behaviour: "export-modal-title"}
-        concat tag.button type: "button", class: "btn-close", data: {bs_dismiss: "dialog"}, aria: {label: "Close"}
-      end)
+      concat modal_header(modal_id)
       concat(content_tag(:div, class: "dialog-body") do
         p "Your application does not have a default sender, so we can't send out any emails, please contact a developer."
       end)
@@ -162,9 +160,18 @@ module Catalyst
       "#{number_with_delimiter(count.to_i)}#{"+" if estimated} #{table_name.humanize.downcase} found"
     end
 
+    FLASH_TAGS = %w[a b br code div em i li ol p small span strong u ul].freeze
+    FLASH_ATTRIBUTES = %w[aria-hidden class href rel target].freeze
+
+    # Flashes lose their html_safe status in the session, so record and error text is escaped where a message
+    # is built. This only lets basic markup through, for flashes set without escaping.
+    def flash_html(message)
+      sanitize(message.to_s, tags: FLASH_TAGS, attributes: FLASH_ATTRIBUTES)
+    end
+
     def toast_message(message, toast_type)
       type = Catalyst::UI::Toast::Component.theme_for(toast_type) || :info
-      render Catalyst::UI::Toast::Component.new(message:, type:)
+      render Catalyst::UI::Toast::Component.new(message: flash_html(message), type:)
     end
 
     def project_name_with_env
