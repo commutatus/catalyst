@@ -14,7 +14,7 @@ html data-bs-theme="light" data-hotwire-native=hotwire_native_app?
   body
     - flash.each do |type, msg|
       = render Catalyst::UI::Alert::Component.new(type: %w[alert error].include?(type.to_s) ? :danger : :success, icon: false, class: "m-5", role: "alert") do
-        p = msg
+        p = sanitize(msg.to_s, tags: Catalyst::ViewHelpers::FLASH_TAGS, attributes: Catalyst::ViewHelpers::FLASH_ATTRIBUTES)
     .catalyst-static
       .d-flex.flex-column.h-100
         = yield

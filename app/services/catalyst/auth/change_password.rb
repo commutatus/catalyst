@@ -21,13 +21,15 @@ module Catalyst
         if user.update(password:, password_confirmation:)
           {success: true, user:, message: SUCCESS_MESSAGE, errors: []}
         else
-          failure(user.errors.full_messages.join("<br>"))
+          failure(helpers.safe_join(user.errors.full_messages, helpers.tag.br))
         end
       end
 
       private
 
       attr_reader :user, :current_password, :password, :password_confirmation
+
+      def helpers = ActionController::Base.helpers
 
       def failure(message)
         {success: false, user:, message:, errors: [message]}
