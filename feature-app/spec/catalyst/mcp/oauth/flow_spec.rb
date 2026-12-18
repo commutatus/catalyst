@@ -321,6 +321,58 @@ RSpec.describe "MCP OAuth", type: :request do
     end
   end
 
+  {
+    "has no role" => ->(user) {
+      user.update_column(:ct_role_id, nil)
+      user.reload
+    },
+    "has no admin panel access" => ->(_user) { allow_any_instance_of(User).to receive(:can_access_admin_panel?).and_return(false) }
+  }.each do |reason, revoke|
+    context "when the user #{reason}" do
+      define_method(:revoke_access) { instance_exec(user, &revoke) }
+
+      it "shows a no access page instead of the consent screen" do
+        revoke_access
+        sign_in user
+        get "/catalyst/oauth/authorize", params: authorize_params
+
+        expect(response).to have_http_status(:forbidden)
+        expect(response.body).to include("Access not allowed")
+        expect(response.body).not_to include("Allow access?")
+      end
+
+      it "does not issue a grant" do
+        revoke_access
+        sign_in user
+        post "/catalyst/oauth/authorize", params: authorize_params.merge(decision: "approve")
+
+        expect(response).to have_http_status(:forbidden)
+        expect(Catalyst::OauthGrant.count).to eq(0)
+      end
+
+      it "refuses to exchange an authorization code" do
+        code = authorize_and_get_code
+        revoke_access
+        exchange_code(code)
+
+        expect(response.parsed_body["error"]).to eq("invalid_grant")
+      end
+
+      it "stops tokens issued earlier from working or refreshing" do
+        exchange_code(authorize_and_get_code)
+        tokens = response.parsed_body
+        revoke_access
+
+        mcp_request(tokens["access_token"])
+        expect(response).to have_http_status(:unauthorized)
+
+        post "/catalyst/oauth/token",
+          params: {grant_type: "refresh_token", refresh_token: tokens["refresh_token"], client_id: client.client_id}
+        expect(response.parsed_body["error"]).to eq("invalid_grant")
+      end
+    end
+  end
+
   it "deletes the user's grants and tokens when the user is destroyed" do
     exchange_code(authorize_and_get_code)
 

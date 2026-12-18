@@ -323,7 +323,7 @@ end
 Things to know:
 
 - **Nested fields** take the `nested_form_field` name and a list of rows: `invoice_lines: [{description: "Hosting"}]`. Pass `id:` to change a row and `_destroy: "1"` to remove one.
-- **Attributes are strict.** A name that is not a `form_field` of the form raises an `ArgumentError`, because the request would send a field the user cannot fill in. Forms that declare no fields, or declare them in `dynamic_fields`, accept any name.
+- **Attributes are strict.** A name that is not a `form_field` of the form raises an `ArgumentError`, because the request would send a field the user cannot fill in. Forms that declare no fields, dynamic forms, and forms with a dynamic section accept any name.
 - A **progressive form** is submitted as its last step with all attributes at once. Moving between steps is not covered.
 - A `belongs_to` error such as "User must exist" is found under the form field's name, `:user_id`.
 

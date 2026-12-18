@@ -27,6 +27,7 @@ class PermissionsImporter
       tempfile.write(@file_content)
       tempfile.rewind
 
+      Catalyst::ImportLimits.check_uncompressed_size!(tempfile.path) if extension == :xlsx
       spreadsheet = Roo::Spreadsheet.open(tempfile.path, extension:)
       sheet = spreadsheet.sheet(0)
 
@@ -185,6 +186,9 @@ class PermissionsImporter
       else
         @import_status = @invalid_rows.empty? ? :success : :failed
       end
+    rescue Catalyst::ImportLimits::ExceededError => e
+      @invalid_rows << InvalidRow.new(line_number: 1, identifier: "limit_exceeded", errors: e.message)
+      @import_status = :failed
     rescue => e
       Sentry.capture_exception(e) if defined?(Sentry)
       @import_status = :failed

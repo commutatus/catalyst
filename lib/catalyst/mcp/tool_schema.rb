@@ -97,7 +97,7 @@ module Catalyst
               base64: {type: "string", description: "File contents encoded as base64, with a data: URL prefix allowed. Provide with filename. Use only for small files, since the bytes go through the chat. Attaching replaces existing file(s)"},
               filename: {type: "string", description: "Required with base64. Optional for url"},
               content_type: {type: "string", description: "MIME type such as image/png. Detected from the file when omitted"},
-              url: {type: "string", description: "Public http or https URL to download the file from. Redirects are not followed"}
+              url: {type: "string", description: "Public http or https URL to download the file from, up to #{Upload.inline_limit_label}. Redirects are not followed"}
             }
           }
           (input_type == :multi_file_upload) ? {type: "array", items: file} : file

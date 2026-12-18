@@ -51,6 +51,7 @@ end
 | `mcp_enabled`                         | `Boolean`               | `false`                                         | Mounts the built-in MCP server endpoint at `<mount_path>/mcp`.                                                                                           |
 | `mcp_oauth_enabled`                   | `Boolean`               | `false`                                         | Lets MCP clients such as Claude sign in through OAuth instead of a PAT. Needs `mcp_enabled`.                                                             |
 | `mcp_oauth_client_metadata_documents` | `Boolean`               | `true`                                          | Lets OAuth clients identify themselves with a Client ID Metadata Document instead of registering.                                                        |
+| `mcp_max_inline_upload_size`          | `Integer`               | `25.megabytes`                                  | Largest file, in bytes, that MCP tools accept as a `url` or `base64` value.                                                                              |
 | `mcp_system_prompt`                   | `String\|nil`           | `nil`                                           | Custom system prompt sent to MCP AI clients during the `initialize` handshake.                                                                           |
 | `catalyst_ai_trusted_hosts`      | `Array<String>`         | `[]`                                            | Other hosts Catalyst AI replies may show images from, such as your file storage. Links to any host work either way.                       |
 | `catalyst_ai_limits`                  | `Hash`                  | See [Limits](../features/catalyst-ai.md#limits) | Per-user usage limits for Catalyst AI. `nil` turns a limit off.                                                                                         |
@@ -58,6 +59,7 @@ end
 | `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the Catalyst CSS bundle.                                                                                         |
 | `stylesheet_import_paths`             | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
 | `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
+| `import_limits`                       | `Hash`                  | See below                                       | Largest file, unzipped size and row count, and the file types, that imports accept. Set a limit to `nil` to turn it off.                               |
 
 ## Layout & Branding
 
@@ -372,6 +374,16 @@ When `true`, the OAuth server advertises Client ID Metadata Document (CIMD) supp
 config.mcp_oauth_client_metadata_documents = false
 ```
 
+### `mcp_max_inline_upload_size`
+
+The largest file, in bytes, that an MCP create, update or action tool accepts as a `url` or `base64` value. Larger files go through the `file_upload_request` tool, which uploads straight to storage.
+
+```ruby
+config.mcp_max_inline_upload_size = 50.megabytes
+```
+
+Base64 files sent to the `/mcp` endpoint are also limited by its 4 MB request size, so they can be about 3 MB at most whatever this is set to.
+
 ### `mcp_system_prompt`
 
 A custom system prompt sent to the AI client during the MCP `initialize` handshake. This is the right place to inject domain-specific knowledge, business semantics, and known limitations the AI should respect.
@@ -445,6 +457,22 @@ config.stylesheet_import_paths = [
 ```
 
 These paths are passed to the Sass compiler as `--load-path=<path>` flags and are combined with the default `layout_css_files` build.
+
+## Imports
+
+### `import_limits`
+
+Limits for files uploaded to an [import page](../actions/importer.md). Limits you leave out keep their default, and `nil` turns one off.
+
+| Limit                   | Default                | Description                                                               |
+| ----------------------- | ---------------------- | ------------------------------------------------------------------------- |
+| `max_file_size`         | `20.megabytes`         | Largest file, checked on upload.                                          |
+| `allowed_extensions`    | `%w[csv tsv xls xlsx]` | Lowercase file extensions, without the dot, checked on upload.            |
+| `max_uncompressed_size` | `200.megabytes`        | Largest total size of an XLSX file once unzipped, checked before parsing. |
+
+```ruby
+config.import_limits = {max_file_size: 50.megabytes, max_uncompressed_size: 500.megabytes}
+```
 
 ## Pagination
 
