@@ -29,8 +29,9 @@ RSpec.describe Catalyst::ContentSecurityPolicy do
 
     it "allows the logo's host and the storage host" do
       allow(described_class).to receive(:storage_origin).and_return("https://bucket.example.com")
+      allow(Rails.configuration.x.project_settings).to receive(:logo_url).and_return("https://logos.example.com/logo.png")
 
-      expect(directives["img-src"]).to include("https://cm-asset-cdn-bucket.s3.ap-south-1.amazonaws.com", "https://bucket.example.com")
+      expect(directives["img-src"]).to include("https://logos.example.com", "https://bucket.example.com")
       expect(directives["connect-src"]).to include("https://bucket.example.com")
       expect(directives["media-src"]).to include("https://bucket.example.com")
     end
