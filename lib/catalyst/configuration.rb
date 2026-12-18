@@ -17,8 +17,8 @@ module Catalyst
       :email_template_settings, :display_date_format, :display_datetime_format,
       :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_oauth_enabled, :mcp_oauth_client_metadata_documents, :mcp_system_prompt, :layout_css_files,
       :stylesheet_import_paths, :user_lookup, :count_threshold, :hotwire_native_enabled, :hotwire_native_icons,
-      :email_unsubscribe_base_url, :message_id_domain, :catalyst_ai_trusted_hosts, :catalyst_ai_save_request_payloads,
-      :content_security_policy_sources, :authenticate_with, :allow_unauthenticated
+      :email_unsubscribe_base_url, :message_id_domain, :default_phone_country, :catalyst_ai_trusted_hosts,
+      :catalyst_ai_save_request_payloads, :content_security_policy_sources, :authenticate_with, :allow_unauthenticated
     attr_reader :import_limits, :cron_jobs, :mcp_max_inline_upload_size, :content_security_policy_mode, :gtm_container_id, :auth_method, :otp_delivery_provider, :otp_delivery_channel
     attr_writer :catalyst_models
 
@@ -62,6 +62,7 @@ module Catalyst
       @hotwire_native_enabled = false
       @hotwire_native_icons = {}
       @message_id_domain = nil
+      @default_phone_country = "us"
       @cron_jobs = Catalyst::CronJobs.new
       @catalyst_ai_trusted_hosts = []
       @catalyst_ai_save_request_payloads = false

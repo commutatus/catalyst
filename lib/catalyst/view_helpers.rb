@@ -214,7 +214,8 @@ module Catalyst
       return unless auth_layout == required_layout
       return unless login_image_url.present?
 
-      "background-image: url(#{login_image_url});"
+      escaped_url = login_image_url.to_s.gsub(/["\\[:cntrl:]]/) { |char| format("%%%02X", char.ord) }
+      %(background-image: url("#{escaped_url}");)
     end
   end
 end

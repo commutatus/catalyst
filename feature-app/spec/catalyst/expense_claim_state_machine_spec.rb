@@ -146,7 +146,7 @@ RSpec.describe "ExpenseClaim state machine actions", type: :request do
       errors = instance_double(ActiveModel::Errors, full_messages: ["Rejection comment can't be blank"])
 
       expect(action.error_message.call(claim, errors)).to eq(
-        header: "Expense claim couldn't be moved to rejected", body: "Rejection comment can't be blank"
+        header: "Expense claim couldn't be moved to rejected", body: "Rejection comment can&#39;t be blank"
       )
     end
 

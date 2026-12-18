@@ -134,7 +134,7 @@ module Catalyst
       def transition_error_message(transition)
         model_label = ar_model.model_name.human
         target = transition.to.to_s.humanize.downcase
-        ->(_record, errors) { {header: "#{model_label} couldn't be moved to #{target}", body: errors.full_messages.to_sentence} }
+        ->(_record, errors) { {header: "#{model_label} couldn't be moved to #{target}", body: ERB::Util.html_escape(errors.full_messages.to_sentence)} }
       end
 
       def perform_state_transition(definition, transition, id, action_name)

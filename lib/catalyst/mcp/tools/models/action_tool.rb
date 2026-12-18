@@ -61,7 +61,8 @@ module Catalyst
             end
 
             def alert_body(alert)
-              alert&.dig(:body)
+              body = alert&.dig(:body)
+              body && CGI.unescapeHTML(body.to_s)
             end
 
             def result_payload(result)

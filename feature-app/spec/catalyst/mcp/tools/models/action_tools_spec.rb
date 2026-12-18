@@ -349,6 +349,10 @@ RSpec.describe "MCP custom and bulk action tools" do
     end
   end
 
+  it "returns an alert's HTML-escaped body as plain text" do
+    expect(Catalyst::Mcp::Tools::Models::ActionTool.send(:alert_body, {body: "Comment can&#39;t be blank"})).to eq("Comment can't be blank")
+  end
+
   describe "tool offering" do
     def advertised_tool_names
       Catalyst::Mcp::Server.build.send(:list_tools, {})[:tools].pluck(:name)
