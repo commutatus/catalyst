@@ -34,6 +34,8 @@ object RemoteTabs {
         connection.connectTimeout = 15_000
         connection.readTimeout = 15_000
         connection.useCaches = false
+        // The request carries the session cookie, which a redirect would pass on to wherever it points.
+        connection.instanceFollowRedirects = false
         AppConfig.requestHeaders(context).forEach { (name, value) -> connection.setRequestProperty(name, value) }
         try {
             val status = connection.responseCode
@@ -49,6 +51,9 @@ object RemoteTabs {
 
     fun cached(context: Context): List<RemoteTab>? =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_JSON, null)?.let(::parse)
+
+    fun clear(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { remove(KEY_JSON) }
 
     private fun parse(json: String): List<RemoteTab> {
         val tabs = JSONObject(json).optJSONObject("settings")?.optJSONArray("tabs") ?: return emptyList()
