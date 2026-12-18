@@ -144,9 +144,7 @@ Avoid role checks like `Current.user&.role?('admin')` or `Current.user.ct_role.n
 
 ## How permissions are checked
 
-A user may run an action on a model only when their role has a permission for that action. The action must be one the model declares, so a permission left behind for a removed action grants nothing. Records are limited to the permission's scope from `policy_scopes`, or not limited when the scope is **Full Access**.
-
-There are no policy classes to write. Catalyst no longer generates Pundit policies, `ApplicationPolicy` is gone, and `override_policy` raises an error at boot: grant the access through a role instead. Access checks raise `Catalyst::NotAuthorizedError`, which admin pages turn into the access-denied page.
+A user may run an action on a model only when their role has a permission for that action. The action must be one the model declares, so a permission left behind for a removed action grants nothing. Records are limited to the permission's scope from `policy_scopes`, or not limited when the scope is **Full Access**. Access checks raise `Catalyst::NotAuthorizedError`, which admin pages turn into the access-denied page.
 
 ## Sidekiq dashboard
 

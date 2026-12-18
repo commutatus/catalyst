@@ -6,8 +6,6 @@ module Catalyst
           Catalyst::Authorization.find_record(model_object, id)
         end
 
-        # Checked before the scope, which is empty without the permission, so a user who may not run the action is
-        # sent to the access-denied page instead of getting a 404.
         def fetch_record_from_show_scope
           Catalyst::Authorization.authorize!(model.name, model.ar_model, :show)
           fetch_ar_object(Catalyst::Authorization.policy_scope(model.name, :show), params[:id])
