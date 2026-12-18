@@ -1,5 +1,7 @@
 module Catalyst
   class EmailUnsubscriptionsController < ::ActionController::Base
+    include Catalyst::SendsContentSecurityPolicy
+
     layout "ct_session"
     helper Catalyst::ViewHelpers
 

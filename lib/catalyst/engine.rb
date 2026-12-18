@@ -78,6 +78,14 @@ module Catalyst
       end
     end
 
+    # Host apps usually replace Catalyst::ApplicationController with their own class, so the policy is
+    # added to whichever one is loaded instead of in the engine's file.
+    config.to_prepare do
+      next if Catalyst::Engine.excluded_process_running?
+
+      Catalyst::ApplicationController.include(Catalyst::SendsContentSecurityPolicy)
+    end
+
     # Evaluate each model's catalyst block once its file has finished loading,
     # after any enums declared below the Catalyst concern (see Catalyst.defer_model_initialization).
     initializer "catalyst.deferred_model_initialization" do
