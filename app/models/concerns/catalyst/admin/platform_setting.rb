@@ -50,9 +50,11 @@ module Catalyst
             input_type = setting&.dig(:input_type) || :text
 
             form_field :description, input_type: :text
-            form_field ::Catalyst::PlatformSetting::UPLOAD_FILE_TYPES.include?(input_type) ? :file : :value,
-              input_type: input_type,
-              helper_method: :ct_platform_setting_value_options
+            field_options = {input_type:}
+            if %i[single_select multi_select].include?(input_type)
+              field_options[:helper_method] = :ct_platform_setting_value_options
+            end
+            form_field ::Catalyst::PlatformSetting::UPLOAD_FILE_TYPES.include?(input_type) ? :file : :value, **field_options
           }
         end
       end

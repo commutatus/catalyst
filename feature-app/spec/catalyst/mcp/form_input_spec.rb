@@ -95,6 +95,16 @@ RSpec.describe Catalyst::Mcp::FormInput do
     end
   end
 
+  describe "#invoke_helper" do
+    it "invokes built-in filter option helpers" do
+      record = Catalyst::PlatformSetting.new(name: "Login Layout")
+
+      options = form_input.send(:invoke_helper, :ct_platform_setting_value_options, record, :value)
+
+      expect(options).to eq(%w[background_image split_screen])
+    end
+  end
+
   describe "#attributes_for" do
     it "drops fields whose own, section or nested section display_if is false" do
       attributes = form_input.attributes_for(all_args)

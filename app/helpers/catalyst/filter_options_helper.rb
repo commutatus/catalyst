@@ -16,10 +16,6 @@ module Catalyst
       ::Catalyst::FileImport.statuses.keys.map { |status| [status.titleize, status] }
     end
 
-    def ct_api_token_type_options(_ = nil, _ = nil)
-      [%w[PAT pat]]
-    end
-
     def ct_platform_setting_value_options(record = nil, _ = nil)
       setting = ::Catalyst::PlatformSetting::DEFAULT_SETTINGS.find { |s| s[:name] == record&.name }
       setting&.dig(:collection) || []

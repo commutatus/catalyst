@@ -421,7 +421,7 @@ module Catalyst
       end
 
       def invoke_helper(symbol, record, field_name, params = ActionController::Parameters.new)
-        helper = Object.new.extend(::Catalyst::CustomHelper)
+        helper = Object.new.extend(::Catalyst::FilterOptionsHelper, ::Catalyst::CustomHelper)
         helper.define_singleton_method(:params) { params }
         helper.send(symbol, record, field_name)
       end
