@@ -40,8 +40,10 @@
         = render 'catalyst/chat_widget/message', id: 'chat_widget_waiting', role: 'assistant', text: nil, pending: true
   = form_with url: form_url, scope: :ct_bot_message, multipart: true, class: 'chat-widget__composer', data: composer_data do |form|
     .chat-widget__files[data-section="image-preview" data-multi-file-upload-target="preview"]
-    lexxy-editor.chat-widget__input[name="ct_bot_message[content]" rows="2" placeholder="Ask anything..." attachments="false" data-chat-widget-target="input" data-chat-voice-input-target="input" data-action="keydown->chat-widget#onInputKeydown:capture"]
-    = form.file_field :attachments, multiple: true, include_hidden: false, class: 'hidden',
+    - if local_assigns[:error].present?
+      p.chat-widget__question-error[role="alert"] = error
+    lexxy-editor.chat-widget__input[name="ct_bot_message[content]" value=local_assigns[:draft] rows="2" placeholder="Ask anything..." attachments="false" data-chat-widget-target="input" data-chat-voice-input-target="input" data-action="keydown->chat-widget#onInputKeydown:capture"]
+    = form.file_field :attachments, multiple: true, include_hidden: false, accept: Catalyst::BotUsageLimits[:attachment_types]&.join(','), class: 'hidden',
                       direct_upload: main_app.respond_to?(:rails_direct_uploads_url),
                       data: { action: 'change->multi-file-upload#inputChanged', 'multi-file-upload-target': 'input', 'chat-widget-target': 'files', 'max-file-size': Catalyst::BotMessage::MAX_FILE_SIZE }
     .chat-widget__composer-footer

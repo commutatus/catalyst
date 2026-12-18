@@ -14,6 +14,7 @@ module Catalyst
         actions only: %i[index show]
         icon_name "fa-solid fa-coins"
         display_name "LLM Usages"
+        policy_scopes [{display_name: "User Only", scope_name: :only_current_user}]
         visible_on_sidebar false
 
         index do

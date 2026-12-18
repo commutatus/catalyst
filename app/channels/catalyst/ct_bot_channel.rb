@@ -1,22 +1,21 @@
 module Catalyst
   class CtBotChannel < ActionCable::Channel::Base
+    include UserBoundStream
+
     class << self
       def broadcasting_for_conversation(conversation_id)
         "catalyst:ct_bot_conversation:#{conversation_id}"
       end
 
       def signed_stream(conversation)
-        verifier.generate(conversation.id, expires_in: 24.hours)
-      end
-
-      def verifier
-        Rails.application.message_verifier("catalyst/ct_bot_channel")
+        sign_stream(conversation.user_id, conversation_id: conversation.id)
       end
     end
 
     def subscribed
-      conversation_id = self.class.verifier.verified(params[:stream])
-      conversation_id ? stream_from(self.class.broadcasting_for_conversation(conversation_id)) : reject
+      data = stream_data
+      conversation = Catalyst::BotConversation.find_by(id: data[:conversation_id], user_id: data[:user_id]) if data
+      conversation ? stream_from(self.class.broadcasting_for_conversation(conversation.id)) : reject
     end
   end
 end
