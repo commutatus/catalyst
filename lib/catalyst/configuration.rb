@@ -8,7 +8,6 @@ module Catalyst
     DEFAULT_IMPORT_LIMITS = {
       max_file_size: 20.megabytes,
       max_uncompressed_size: 200.megabytes,
-      max_rows: 50_000,
       allowed_extensions: %w[csv tsv xls xlsx].freeze
     }.freeze
 
@@ -50,7 +49,6 @@ module Catalyst
       @otp_delivery_channel = :email
       @count_threshold = 50_000
       @import_limits = DEFAULT_IMPORT_LIMITS
-      @count_threshold = 50_000
       @email_unsubscribe_base_url = nil
       @hotwire_native_enabled = false
       @hotwire_native_icons = {}
@@ -64,6 +62,8 @@ module Catalyst
 
     # Limits left out keep their default.
     def import_limits=(limits)
+      raise ArgumentError, "import_limits must be a Hash, got #{limits.inspect}" unless limits.is_a?(Hash)
+
       unknown = limits.keys - DEFAULT_IMPORT_LIMITS.keys
       if unknown.any?
         raise ArgumentError, "Unknown import_limits: #{unknown.join(", ")}. Valid limits are: #{DEFAULT_IMPORT_LIMITS.keys.join(", ")}"

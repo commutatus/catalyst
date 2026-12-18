@@ -30,7 +30,6 @@ class PermissionsImporter
       Catalyst::ImportLimits.check_uncompressed_size!(tempfile.path) if extension == :xlsx
       spreadsheet = Roo::Spreadsheet.open(tempfile.path, extension:)
       sheet = spreadsheet.sheet(0)
-      check_row_count!(sheet, extension)
 
       headers = sheet.row(1).map(&:to_s)
 
@@ -215,13 +214,6 @@ class PermissionsImporter
   end
 
   private
-
-  # Streams XLSX rows first, because last_row loads the whole sheet into memory.
-  def check_row_count!(sheet, extension)
-    return Catalyst::ImportLimits.check_row_count!(sheet.last_row.to_i - 1) unless extension == :xlsx
-
-    sheet.each_row_streaming.with_index { |_row, index| Catalyst::ImportLimits.check_row_count!(index) }
-  end
 
   def permission_identifier(row_data)
     "#{row_data["role_name"]} - #{row_data["ar_model_name"]}##{row_data["action_name"]}"

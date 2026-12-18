@@ -37,9 +37,13 @@ RSpec.describe "Import limits" do
 
   describe "config" do
     it "keeps the defaults of limits that are left out" do
-      Catalyst.config.import_limits = {max_rows: nil}
+      Catalyst.config.import_limits = {max_uncompressed_size: nil}
 
-      expect(Catalyst.config.import_limits).to include(max_rows: nil, max_file_size: 20.megabytes)
+      expect(Catalyst.config.import_limits).to include(max_uncompressed_size: nil, max_file_size: 20.megabytes)
+    end
+
+    it "rejects a value that is not a hash" do
+      expect { Catalyst.config.import_limits = nil }.to raise_error(ArgumentError, /must be a Hash/)
     end
 
     it "rejects unknown limits" do
@@ -81,27 +85,13 @@ RSpec.describe "Import limits" do
       importer_class.new(file_import: file_import(content, filename).tap(&:save!)).tap(&:run!)
     end
 
-    before { Catalyst.config.import_limits = {max_rows: 2} }
-
-    it "accepts files at the row limit" do
-      expect(run(csv(2), "a.csv").import_status).to eq(:success)
-    end
-
-    it "stops at the row limit and keeps the rows before it" do
-      {"a.csv" => csv(4), "a.xlsx" => xlsx([["name"], ["Row 0"], ["Row 1"], ["Row 2"]])}.each do |filename, content|
+    it "imports CSV and XLSX files within the limits" do
+      {"a.csv" => csv(2), "a.xlsx" => xlsx([["name"], ["Row 0"], ["Row 1"]])}.each do |filename, content|
         importer_class.imported.clear
-        importer = run(content, filename)
 
+        expect(run(content, filename).import_status).to eq(:success)
         expect(importer_class.imported).to eq(["Row 0", "Row 1"])
-        expect(importer.import_status).to eq(:partial_success)
-        expect(importer.invalid_rows.map(&:errors)).to eq(["File has too many rows (maximum is 2)"])
       end
-    end
-
-    it "fails the whole import when it uses a transaction" do
-      importer_class.define_singleton_method(:use_transaction?) { true }
-
-      expect(run(csv(4), "a.csv").import_status).to eq(:failed)
     end
 
     it "rejects an XLSX file that is too large once unzipped, without parsing it" do
@@ -122,27 +112,17 @@ RSpec.describe "Import limits" do
     end
 
     it "imports files within the limits" do
-      Catalyst.config.import_limits = {max_rows: 2}
-
       expect(run(xlsx(rows), "a.xlsx").import_status).to eq(:success)
       expect(Catalyst::Role.where(name: ["Limit A", "Limit B"]).count).to eq(2)
     end
 
-    it "creates nothing when a limit is exceeded" do
-      [{max_rows: 1}, {max_uncompressed_size: 1.kilobyte}].each do |limits|
-        Catalyst.config.import_limits = limits
-        importer = run(xlsx(rows), "a.xlsx")
+    it "creates nothing when an XLSX file is too large once unzipped" do
+      Catalyst.config.import_limits = {max_uncompressed_size: 1.kilobyte}
+      importer = run(xlsx(rows), "a.xlsx")
 
-        expect(importer.import_status).to eq(:failed)
-        expect(importer.invalid_rows.sole.errors).to start_with("File ")
-      end
+      expect(importer.import_status).to eq(:failed)
+      expect(importer.invalid_rows.sole.errors).to eq("File is too large once unzipped (maximum is 1 KB)")
       expect(Catalyst::Role.where(name: ["Limit A", "Limit B"])).to be_empty
-    end
-
-    it "checks the rows of CSV files" do
-      Catalyst.config.import_limits = {max_rows: 1}
-
-      expect(run(rows.map { |row| "#{row.first}\n" }.join, "a.csv").import_status).to eq(:failed)
     end
   end
 end

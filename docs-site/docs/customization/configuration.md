@@ -380,10 +380,9 @@ Limits for files uploaded to an [import page](../actions/importer.md). Limits yo
 | `max_file_size`         | `20.megabytes`         | Largest file, checked on upload.                                          |
 | `allowed_extensions`    | `%w[csv tsv xls xlsx]` | Lowercase file extensions, without the dot, checked on upload.            |
 | `max_uncompressed_size` | `200.megabytes`        | Largest total size of an XLSX file once unzipped, checked before parsing. |
-| `max_rows`              | `50_000`               | Most rows below the header, including blank ones.                         |
 
 ```ruby
-config.import_limits = {max_file_size: 50.megabytes, max_rows: 200_000}
+config.import_limits = {max_file_size: 50.megabytes, max_uncompressed_size: 500.megabytes}
 ```
 
 ## Pagination

@@ -74,6 +74,14 @@ RSpec.describe Exportable do
 
       expect { export.generate_excel }.to raise_error(Catalyst::Utils::FilterParamsTooLargeError)
     end
+
+    it "marks the export failed without raising again, so the job isn't retried" do
+      filters = Catalyst::Utils.encode_filter_params({search: "a" * 200.kilobytes})
+      file_export = FactoryBot.create(:ct_file_export, params: {class_name: "Job", action_name: "index", columns: ["title"], filters:})
+
+      expect { GenerateExportFileJob.perform_now(file_export) }.not_to raise_error
+      expect(file_export.reload).to have_attributes(status: "failed", error_message: "The filters are too large")
+    end
   end
 
   describe PermissionsExportJob do

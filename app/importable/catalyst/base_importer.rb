@@ -42,7 +42,6 @@ module Catalyst
       @valid_header = false
       report_error(1, "invalid_header", e.message)
     rescue ImportLimits::ExceededError => e
-      @success_count = 0 if self.class.use_transaction?
       report_error(1, "limit_exceeded", e.message)
     rescue NotImplementedError => e
       report_error(1, "not_implemented", e.message)
@@ -71,7 +70,6 @@ module Catalyst
 
     def run_import
       each_row do |row, line_number|
-        ImportLimits.check_row_count!(line_number - 1)
         row = sanitize_row(row)
         next if row.each_value.all?(&:blank?)
 
