@@ -11,6 +11,9 @@ class Catalyst::FileImport < ApplicationRecord
 
   has_one_attached :import_file
 
+  # Only on create, so lowering a limit doesn't stop the job from updating earlier imports.
+  validate :import_file_within_limits, on: :create
+
   after_create_commit :process_uploaded_file
 
   store_accessor :error_report, :invalid_row_items
@@ -61,5 +64,21 @@ class Catalyst::FileImport < ApplicationRecord
       "partial_success" => "catalyst/mailers/file_import/partial_success",
       "failed" => "catalyst/mailers/file_import/failed"
     }[status.to_s]
+  end
+
+  private
+
+  def import_file_within_limits
+    return unless import_file.attached?
+
+    extensions = Catalyst::ImportLimits[:allowed_extensions]
+    if extensions&.exclude?(import_file.filename.extension.downcase)
+      errors.add(:import_file, "must be one of these types: #{extensions.join(", ")}")
+    end
+
+    max_size = Catalyst::ImportLimits[:max_file_size]
+    return unless max_size && import_file.byte_size > max_size
+
+    errors.add(:import_file, "is too large (maximum is #{ActiveSupport::NumberHelper.number_to_human_size(max_size)})")
   end
 end

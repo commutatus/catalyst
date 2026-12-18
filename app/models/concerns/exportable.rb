@@ -180,7 +180,7 @@ module Exportable
   # Filters are stored encoded in the export's params. Only values for filters the action declares reach the query and
   # the host's filter scopes, the same as on the index page.
   def permitted_export_filters(model, filter_definitions)
-    model.permitted_filter_params(Catalyst::Utils.decode_filter_params(params["filters"]), filter_definitions)
+    model.permitted_filter_params(Catalyst::Utils.decode_filter_params(params["filters"], raise_if_too_large: true), filter_definitions)
   end
 
   def export_filter_definitions(params, current_action)
@@ -381,6 +381,7 @@ module Exportable
 
     package = Axlsx::Package.new
     workbook = package.workbook
+    workbook.escape_formulas = true
     sheet = add_export_worksheet(workbook, columns)
 
     stream_records(records, include_keys) do |record|

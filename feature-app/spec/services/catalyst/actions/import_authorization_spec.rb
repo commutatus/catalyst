@@ -42,12 +42,7 @@ RSpec.describe "Import authorization for a host model" do
 
     after { model.available_actions.delete(import_action) }
 
-    def import(params)
-      authorize(Catalyst::Actions::Import, params)
-    rescue ActiveRecord::RecordInvalid => error
-      # These params have no file, so an authorised import stops at the file import's own validations.
-      error.record
-    end
+    def import(params) = authorize(Catalyst::Actions::Import, params)
 
     it "denies a request without a record id" do
       [Catalyst::Actions::Import, Catalyst::Actions::ImportForm].each do |service_class|
@@ -62,12 +57,11 @@ RSpec.describe "Import authorization for a host model" do
     end
 
     it "imports into the record in the URL, not the submitted one" do
-      allow(Catalyst::FileImport).to receive(:new).and_wrap_original do |original, *args|
-        original.call(*args).tap { |file_import| allow(file_import).to receive(:save!) { raise ActiveRecord::RecordInvalid, file_import } }
-      end
+      # An import that can't be saved is shown on the form again, so its record can be read from the result.
+      allow_any_instance_of(Catalyst::FileImport).to receive(:save).and_return(false)
 
       [{associated_model_id: ""}, {associated_model_id: other_record.id}].each do |submitted|
-        expect(import(id: record.id, ct_file_import: submitted).associated_model_id).to eq(record.id)
+        expect(import(id: record.id, ct_file_import: submitted).ar_object.associated_model_id).to eq(record.id)
       end
     end
   end
