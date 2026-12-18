@@ -6,11 +6,9 @@ RSpec.describe "Enforced Content-Security-Policy", type: :system do
 
   before { allow(Catalyst.config).to receive(:content_security_policy_mode).and_return(:enforce) }
 
-  # The Font Awesome kit adds its icons as inline scripts without a nonce, so it can't run yet.
   def violations
     page.driver.browser.logs.get(:browser).map(&:message)
       .select { |message| message.include?("Content Security Policy") }
-      .reject { |message| message.start_with?("https://kit.fontawesome.com/") }
   end
 
   it "blocks nothing of Catalyst's own" do

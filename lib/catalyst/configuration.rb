@@ -1,3 +1,5 @@
+require "catalyst/font_awesome"
+
 module Catalyst
   class Configuration
     VALID_AUTH_METHODS = %i[otp password custom].freeze
@@ -10,8 +12,8 @@ module Catalyst
       :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_oauth_enabled, :mcp_oauth_client_metadata_documents, :mcp_system_prompt, :layout_css_files,
       :stylesheet_import_paths, :user_lookup, :count_threshold, :hotwire_native_enabled, :hotwire_native_icons,
       :email_unsubscribe_base_url, :message_id_domain, :catalyst_ai_trusted_hosts, :catalyst_ai_save_request_payloads,
-      :content_security_policy_sources
-    attr_reader :content_security_policy_mode, :gtm_container_id, :auth_method, :otp_delivery_provider, :otp_delivery_channel
+      :content_security_policy_sources, :font_awesome_styles
+    attr_reader :font_awesome, :content_security_policy_mode, :gtm_container_id, :auth_method, :otp_delivery_provider, :otp_delivery_channel
     attr_writer :catalyst_models
 
     def initialize
@@ -54,6 +56,8 @@ module Catalyst
       @catalyst_ai_trusted_hosts = []
       @catalyst_ai_save_request_payloads = false
       @catalyst_ai_limits = {}
+      @font_awesome = :auto
+      @font_awesome_styles = nil
     end
 
     def catalyst_models
@@ -67,6 +71,15 @@ module Catalyst
       end
 
       @content_security_policy_mode = mode
+    end
+
+    # :auto builds Font Awesome Pro when FONTAWESOME_PACKAGE_TOKEN is set for the build, Free otherwise.
+    def font_awesome=(mode)
+      unless Catalyst::FontAwesome::MODES.include?(mode)
+        raise ArgumentError, "Invalid font_awesome: #{mode.inspect}. Valid options are: #{Catalyst::FontAwesome::MODES.join(", ")}"
+      end
+
+      @font_awesome = mode
     end
 
     def gtm_container_id=(container_id)

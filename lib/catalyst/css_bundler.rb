@@ -1,3 +1,5 @@
+require "catalyst/font_awesome"
+
 module Catalyst::CssBundler
   module_function
 
@@ -21,6 +23,7 @@ module Catalyst::CssBundler
   def run_npm!(script, env: {})
     ensure_output_dir
     npm_install!
+    Catalyst::FontAwesome.prepare!(output_dir)
     system(env, "npm run #{script}", chdir: engine_root) || raise("Catalyst `npm run #{script}` failed")
   end
 
@@ -28,7 +31,8 @@ module Catalyst::CssBundler
     mappings = [
       "#{engine_root}/app/assets/stylesheets/catalyst/application.css.scss:#{output_dir}/catalyst/application.css",
       "#{engine_root}/app/assets/stylesheets/catalyst/ct_session.css.scss:#{output_dir}/catalyst/ct_session.css",
-      "#{Rails.root}/app/assets/stylesheets/application.scss:#{output_dir}/application.css"
+      "#{Rails.root}/app/assets/stylesheets/application.scss:#{output_dir}/application.css",
+      "#{Catalyst::FontAwesome.entry_path}:#{output_dir}/catalyst/fontawesome.css"
     ]
 
     Catalyst.config.layout_css_files.each do |css_file|

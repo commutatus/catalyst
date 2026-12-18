@@ -9,7 +9,7 @@ html data-bs-theme="light"
     = stylesheet_link_tag "catalyst/ct_session", "data-turbo-track": "reload"
     = javascript_importmap_tags
     = javascript_import_module_tag "catalyst/application"
-    script src="https://kit.fontawesome.com/9c93dde7a7.js" data-mutate-approach="sync"
+    = stylesheet_link_tag 'catalyst/fontawesome', media: 'all', 'data-turbo-track': 'reload'
     - if Rails.configuration.x.project_settings.favicon_url.present?
       link rel="icon" sizes="32x32" href=Rails.configuration.x.project_settings.favicon_url
   body

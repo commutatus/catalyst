@@ -1,7 +1,6 @@
 require "rails_helper"
 
 RSpec.describe "Layout scripts", type: :request do
-  let(:font_awesome_host) { "kit.fontawesome.com" }
   let(:document) { Nokogiri::HTML(response.body) }
 
   def outside_hosts(urls)
@@ -9,13 +8,18 @@ RSpec.describe "Layout scripts", type: :request do
   end
 
   shared_examples "a page without outside scripts" do
-    it "loads scripts, styles and modules from the app, apart from the Font Awesome kit" do
+    it "loads scripts, styles and modules from the app" do
       expect(response).to have_http_status(:ok)
-      expect(outside_hosts(document.css("script[src]").pluck("src")) - [font_awesome_host]).to be_empty
+      expect(outside_hosts(document.css("script[src]").pluck("src"))).to be_empty
       expect(outside_hosts(document.css("link[rel=stylesheet], link[rel=modulepreload]").pluck("href"))).to be_empty
 
       imports = JSON.parse(document.at_css("script[type=importmap]").text)["imports"]
       expect(outside_hosts(imports.values)).to be_empty
+    end
+
+    it "serves Font Awesome from the app's own assets" do
+      expect(document.css("link[rel=stylesheet]").pluck("href")).to include(a_string_matching(%r{/catalyst/fontawesome}))
+      expect(response.body).not_to include("fontawesome.com")
     end
   end
 
