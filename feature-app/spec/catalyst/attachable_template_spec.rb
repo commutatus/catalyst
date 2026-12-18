@@ -55,6 +55,14 @@ RSpec.describe "Attachable concern copied by catalyst:add_graphql" do
     expect { record.save_attachment }.to change { record.image.attached? }.to(true)
   end
 
+  it "defaults the size limit to 1 GB and uses one set in a parent class" do
+    expect(model.attachment_max_size).to eq(1.gigabyte)
+
+    parent = Class.new(DemoForm) { def self.attachment_max_size = 4 }
+    child = Class.new(parent) { include AttachableTemplate::Attachable }
+    expect(child.attachment_max_size).to eq(4)
+  end
+
   it "checks the real type of a file against the allowed types, not the one the client sent" do
     model.define_singleton_method(:attachment_content_types) { |attachment_type| %w[image/png] if attachment_type == :image }
     record.image_file = upload("a.png", "%PDF-1.4", type: "image/png")

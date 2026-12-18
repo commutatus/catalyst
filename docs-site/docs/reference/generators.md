@@ -194,8 +194,10 @@ end
 | Class method                                | Default  | Description                                                                                        |
 | ------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------- |
 | `attachment_types`                          | Required | The attachments that can be set through `<name>_file`                                              |
-| `attachment_max_size`                       | 25 MB    | The largest file accepted, after decoding                                                          |
+| `attachment_max_size`                       | 1 GB     | The largest file accepted, after decoding                                                          |
 | `attachment_content_types(attachment_type)` | `nil`    | The content types accepted, checked against the file's own contents. `nil` accepts every type |
+
+To change the limit for every model, define `attachment_max_size` in `ApplicationRecord`; a model's own definition wins over it.
 
 A file that is not a valid data URI, is too large or has another type raises `ActiveRecord::RecordInvalid` with an error on the attachment.
 

@@ -1,12 +1,13 @@
 module Attachable
   extend ActiveSupport::Concern
 
-  MAX_ATTACHMENT_SIZE = 25.megabytes
+  MAX_ATTACHMENT_SIZE = 1.gigabyte
   DATA_URI = %r{\Adata:([-\w]+/[-\w+.]+)?;base64,(.*)}m
 
   class_methods do
+    # Defined in a parent class such as ApplicationRecord, it sets the limit for every model.
     def attachment_max_size
-      MAX_ATTACHMENT_SIZE
+      defined?(super) ? super : MAX_ATTACHMENT_SIZE
     end
 
     def attachment_content_types(_attachment_type)
