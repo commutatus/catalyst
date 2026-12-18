@@ -361,7 +361,7 @@ module Catalyst
     def fetch_breadcrumb_record(model, id)
       return if model.nil?
 
-      record = fetch_model_record(Catalyst::Authorization.policy_scope(model.name, :show, missing: :none), id)
+      record = fetch_model_record(Catalyst::Authorization.policy_scope(model.name, :show), id)
       record if record && Catalyst::Authorization.allowed?(model.name, record, :show)
     end
 

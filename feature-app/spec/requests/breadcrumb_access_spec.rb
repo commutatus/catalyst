@@ -28,7 +28,7 @@ RSpec.describe "Breadcrumbs from the URL", type: :request do
   it "shows only the ID when the record is outside the role's scope" do
     catalyst_sign_in(role: catalyst_role(DemoForm => %i[index show], BlogPost => %i[index show]))
     allow(Catalyst::Authorization).to receive(:policy_scope).and_call_original
-    allow(Catalyst::Authorization).to receive(:policy_scope).with("BlogPost", :show, missing: :none).and_return(BlogPost.none)
+    allow(Catalyst::Authorization).to receive(:policy_scope).with("BlogPost", :show).and_return(BlogPost.none)
 
     expect(breadcrumbs).not_to include("Unreleased Figures")
   end
