@@ -3,7 +3,8 @@ require "rails_helper"
 RSpec.describe "Fetch options", type: :request do
   include Warden::Test::Helpers
 
-  let(:user) { FactoryBot.create(:admin_user) }
+  # A fixed name, so a random Faker name like "Maryalice" never matches the "alice" searches below.
+  let(:user) { FactoryBot.create(:admin_user, first_name: "Signed", last_name: "In") }
   let(:searchable_class) do
     Class.new(User) do
       scope :catalyst_search, ->(search:, ct_role_id: nil) {
@@ -106,6 +107,15 @@ RSpec.describe "Fetch options", type: :request do
         expect(response.body).to include('<turbo-frame id="ct-combobox-options-1"')
         expect(response.body.scan('class="menu-item').size).to eq(10)
         expect(response.body).to include('id="ct-combobox-options-1-page-2"', 'loading="lazy"', "page=2")
+      end
+
+      it "escapes option labels" do
+        FactoryBot.create(:admin_user, first_name: '<img src="x">', last_name: "Escapeme")
+
+        get "/catalyst/fetch_options", params: frame_params.merge(search: "escapeme"), headers: headers
+
+        expect(response.body).to include("&lt;img")
+        expect(response.body).not_to include("<img")
       end
 
       it "renders the last page inside the requesting frame without a next-page frame" do

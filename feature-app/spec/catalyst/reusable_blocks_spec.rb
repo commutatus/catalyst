@@ -6,8 +6,7 @@ RSpec.describe "Reusable catalyst blocks" do
   after do
     model_names.each do |name|
       Catalyst::Model.delete_entity(name)
-      %W[#{name}Controller #{name}Policy].each { |const| Catalyst.send(:remove_const, const) if Catalyst.const_defined?(const, false) }
-      Catalyst.constants.grep(/\A#{name}Policy.+Scope\z/).each { |const| Catalyst.send(:remove_const, const) }
+      Catalyst.send(:remove_const, "#{name}Controller") if Catalyst.const_defined?("#{name}Controller", false)
     end
   end
 

@@ -17,34 +17,17 @@ module Catalyst
       def find_permission(model_name, action_name, scope_name = nil)
         conditions = {ar_model_name: model_name.to_s, action_name: action_name.to_s}
         conditions[:scope_name] = scope_name if scope_name.present?
-        ::Catalyst::Current.user_permissions.find_by(conditions)
+        ::Catalyst::Current.user_permissions&.find_by(conditions)
       end
 
-      def policy_class(model_name)
-        policy_class_name(model_name).safe_constantize
-      end
+      # A user may run an action when their role has a permission for it. The action must also be one the model declares,
+      # so a permission left behind for a removed action grants nothing. The record is accepted for the callers' sake:
+      # permissions are per model and action, and records are limited by the permission's scope (see policy_scope).
+      def allowed?(model_name, _record, action_name)
+        return false if model_name.blank? || action_name.blank?
+        return false if Catalyst::Model.find_by(name: model_name.to_s)&.find_action(action_name).nil?
 
-      def scope_class(model_name, action_name)
-        scope_class_name(model_name, action_name).safe_constantize
-      end
-
-      def policy_class_name(model_name)
-        "Catalyst::#{Catalyst::Model.constant_name_for(model_name)}Policy"
-      end
-
-      def scope_class_name(model_name, action_name)
-        "#{policy_class_name(model_name)}#{action_name.to_s.classify}Scope"
-      end
-
-      def policy(model_name, record)
-        policy_class(model_name)&.new(::Current.user, record)
-      end
-
-      def allowed?(model_name, record, action_name, missing: :deny)
-        instance = policy(model_name, record)
-        return instance.send(:"#{action_name}?") if instance.respond_to?(:"#{action_name}?")
-
-        missing == :allow
+        find_permission(model_name, action_name).present?
       end
 
       def display_action?(model_name, action, record = nil)
@@ -61,21 +44,19 @@ module Catalyst
         record_in_scope && action.display_if.call(record)
       end
 
-      def policy_scope(model_name, action_name, relation = nil, missing: :raise)
+      # The records the user may run the action on: those in the scope chosen for the permission, or none without one.
+      def policy_scope(model_name, action_name, relation = nil)
         relation ||= model_name.to_s.constantize
-        klass = scope_class(model_name, action_name)
-        return relation.none if missing == :none && klass.nil?
-        return relation.none if missing == :none && ::Current.user.try(:ct_role).nil?
-        return klass.new(::Current.user, relation).resolve if klass
+        return relation.none unless allowed?(model_name, relation, action_name)
 
-        raise NameError, "uninitialized constant #{scope_class_name(model_name, action_name)}"
+        scope_name = find_permission(model_name, action_name)&.scope_name
+        scope_name.present? ? relation.send(scope_name) : relation.all
       end
 
-      def authorize!(model_name, record, action_name, missing: :allow)
-        klass = policy_class(model_name)
-        return ::Pundit.authorize(::Current.user, record, :"#{action_name}?", policy_class: klass) if klass
+      def authorize!(model_name, record, action_name)
+        raise NotAuthorizedError unless allowed?(model_name, record, action_name)
 
-        raise ::Pundit::NotAuthorizedError if missing == :deny
+        record
       end
 
       def find_record(scope, id)
@@ -87,7 +68,7 @@ module Catalyst
 
       # Saves the record and checks it against the permission scope inside the same transaction. The database evaluates
       # the scope exactly as the read path does, so IN subqueries, OR and joins are enforced too. A record outside the
-      # scope is rolled back and raises Pundit::NotAuthorizedError.
+      # scope is rolled back and raises Catalyst::NotAuthorizedError.
       #
       # This replaces the old pre-save check. That check turned the scope into attribute values with scope_for_create,
       # which keeps only equality conditions, so IN subqueries, OR and joins were silently dropped. An empty result was
@@ -102,64 +83,12 @@ module Catalyst
         end
       end
 
-      def define_policies(ar_model, available_actions)
-        policy_name = "#{Catalyst::Model.constant_name_for(ar_model.name)}Policy"
-        if available_actions.present?
-          klass = Class.new(ApplicationPolicy) do
-            include Catalyst::PermissionHelper
-
-            available_actions.each do |action|
-              define_method :"#{action.name}?" do
-                return false unless ::Current.user.respond_to?(:ct_role_id)
-                return false if ::Current.user.ct_role.nil?
-                return false if Catalyst::Current.user_permissions.empty?
-
-                has_access_to?(ar_model, action)
-              end
-            end
-          end
-        end
-        policy = replace_constant(Catalyst, policy_name, klass)
-
-        available_actions.each do |action|
-          next if %w[custom_action_modal custom_action].include?(action.name)
-
-          klass = Class.new(policy) do
-            def initialize(user, scope)
-              @user = user
-              @scope = scope
-            end
-
-            define_method :resolve do
-              # action_name = Current.request_params.dig("action")
-              permission = find_permission_by(ar_model, action)
-              if permission.present? && permission.scope_name.present?
-                scope.send(permission.scope_name)
-              else
-                scope.all
-              end
-            end
-
-            private
-
-            attr_reader :user, :scope
-          end
-          replace_constant(Catalyst, "#{policy_name}#{action.name.classify}Scope", klass)
-          replace_constant(policy, "#{action.name.classify}Scope", klass)
-        end
-      end
-
       private
 
       def ensure_within_scope!(record, scope)
         return unless scope.is_a?(ActiveRecord::Relation) && !scope.where_clause.empty?
 
-        raise ::Pundit::NotAuthorizedError, OUT_OF_SCOPE_MESSAGE unless scope.exists?(record.id)
-      end
-
-      def replace_constant(namespace, name, value)
-        namespace.send(:remove_const, name) if namespace.const_defined?(name, false)
-        namespace.const_set(name, value)
+        raise NotAuthorizedError, OUT_OF_SCOPE_MESSAGE unless scope.exists?(record.id)
       end
     end
   end

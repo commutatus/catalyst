@@ -4,6 +4,7 @@ module Catalyst
     include BreadcrumbChainHelper
     include EnvironmentHelper
     include SupportTicketHelper
+    include CtBotMessageHelper
     include CtEmailLogHelper
     include CtWebhookEventHelper
 
@@ -132,9 +133,9 @@ module Catalyst
       false
     end
 
-    def actions_filter(model, record, action_type, missing: :deny)
+    def actions_filter(model, record, action_type)
       model.available_actions.select do |action|
-        action.action_type == action_type && Catalyst::Authorization.allowed?(model.name, record, action.name, missing:)
+        action.action_type == action_type && Catalyst::Authorization.allowed?(model.name, record, action.name)
       end
     end
 

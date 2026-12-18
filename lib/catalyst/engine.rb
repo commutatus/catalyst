@@ -206,6 +206,7 @@ module Catalyst
     end
 
     rake_tasks do
+      load Catalyst::Engine.root.join("lib/tasks/catalyst_ai.rake")
       load Catalyst::Engine.root.join("lib/tasks/catalyst_css.rake")
       load Catalyst::Engine.root.join("lib/tasks/catalyst_deploy_config.rake")
       load Catalyst::Engine.root.join("lib/tasks/catalyst_verify.rake")

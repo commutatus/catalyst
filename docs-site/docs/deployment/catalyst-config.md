@@ -9,6 +9,8 @@ sidebar_position: 3
 
 Catalyst Config is the mechanism Catalyst uses to bundle and sync deploy configuration files (like `.hatchbox/`) from the gem into your application. It works like Rails migrations — but for config files instead of database schema.
 
+It is opt-in. Run `rails g catalyst:hatchbox` to install the files; apps that never do are not checked or warned.
+
 ## How It Works
 
 ```
@@ -18,9 +20,9 @@ deploy-config/            ← gem source (ships with Catalyst)
 ```
 
 1. The gem stores all deploy config files in `deploy-config/` at the gem root
-2. `rake catalyst:deploy_config:sync` copies everything inside `deploy-config/` to your app root
-3. A `.deploy-config` marker file at your app root records a SHA256 checksum of the bundled config
-4. On every boot in development, Catalyst compares the stored checksum against the current checksum of the gem's `deploy-config/` directory and warns if they differ
+2. `rails g catalyst:hatchbox` copies everything inside `deploy-config/` to your app root, and `rake catalyst:deploy_config:sync` refreshes it later
+3. A `.deploy-config` marker file at your app root records a SHA256 checksum of the bundled config. Its presence is what opts the app in
+4. On every boot in development, in apps that have the marker, Catalyst compares the stored checksum against the current checksum of the gem's `deploy-config/` directory and warns if they differ
 
 ## Checksum Tracking
 
@@ -36,12 +38,13 @@ No manual version bump is needed — changing any file inside `deploy-config/` p
 
 | Task | Command | Description |
 |------|---------|-------------|
-| Sync | `rake catalyst:deploy_config:sync` | Copies everything from `deploy-config/` to app root and writes the marker |
-| Check | `rake catalyst:deploy_config:check` | Fails (non-zero exit) if config is out of date — use in CI |
+| Install | `rails g catalyst:hatchbox` | Opts in: copies everything from `deploy-config/` to app root and writes the marker |
+| Sync | `rake catalyst:deploy_config:sync` | Refreshes the copied files and the marker; fails if the app hasn't opted in |
+| Check | `rake catalyst:deploy_config:check` | Fails (non-zero exit) if config is out of date — use in CI. Passes with a note if the app hasn't opted in |
 
 ## Boot Check
 
-In development, Catalyst checks config sync on every boot. If the marker checksum is stale or missing, you'll see:
+In development, Catalyst checks config sync on every boot in apps that have the `.deploy-config` marker. If the checksum is stale, you'll see:
 
 ```
 ⚠️  Deploy Config is out of date
@@ -83,7 +86,7 @@ deploy-config/
 
 2. Commit and release a new gem version
 
-That's it — no code changes needed. The checksum changes automatically, so all apps will get the sync warning on next boot and `rake catalyst:deploy_config:sync` will copy the new files to their app root.
+That's it — no code changes needed. The checksum changes automatically, so every app that opted in gets the sync warning on next boot and `rake catalyst:deploy_config:sync` will copy the new files to their app root.
 
 ### Modifying an Existing Config File
 

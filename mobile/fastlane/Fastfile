@@ -100,6 +100,7 @@ end
 # Every app of an Apple team shares one certificate; match creates a new bundle id's profile on its first build.
 def sync_signing(api_key)
   # match only reads its password from MATCH_PASSWORD.
+  UI.user_error!("Set ios.signing_git_url in config/catalyst_mobile.yml to sign iOS builds") if MATCH_GIT_URL.empty?
   ENV["MATCH_PASSWORD"] = required_env("FASTLANE_IOS_MATCH_PASSWORD")
   options = {
     type: "appstore",

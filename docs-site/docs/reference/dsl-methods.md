@@ -22,7 +22,6 @@ Model-level settings, declared once per model. See [Views](../views/index.md) an
 | `comments_tab`                | Adds a comments tab to the show page. See [Comments & Mentions](../features/comments-mentions.md).           |
 | `policy_scopes`               | Narrows the records a role can see. See [Roles & Permissions](../access-control/roles.md).                   |
 | `default_scopes`              | Model scopes applied to every action.                                                                        |
-| `override_policy`             | Uses a custom Pundit policy. See [Roles & Permissions](../access-control/roles.md).                          |
 | `additional_permitted_fields` | Extra params permitted on create/update beyond the declared `form_field`s.                                   |
 | `global_search_fields`        | Columns searched by global search. See [Global search](../filters-search/global-search.md).                  |
 | `mcp_actions`                 | Exposes list/get/aggregate (and opt-in create/update) over MCP. See [MCP server](../features/mcp-server.md). |
