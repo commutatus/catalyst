@@ -5,7 +5,6 @@ module Attachable
   DATA_URI = %r{\Adata:([-\w]+/[-\w+.]+)?;base64,(.*)}m
 
   class_methods do
-    # Defined in a parent class such as ApplicationRecord, it sets the limit for every model.
     def attachment_max_size
       defined?(super) ? super : MAX_ATTACHMENT_SIZE
     end
