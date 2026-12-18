@@ -13,7 +13,7 @@ A guide is published for every release that needs action from the host app, such
 
 ## For AI Agents
 
-- Before upgrading, read every guide between the app's current version and the target version, oldest first. [`releases.json`](https://docs.catalyst.commutatus.com/releases.json) lists every release. Entries that have a guide also include `upgrade_guide_url` and `requires_manual_intervention`.
+- Before upgrading, read every guide between the app's current version and the target version, oldest first. [`releases.json`](https://docs.catalyst.betterplatforms.net/releases.json) lists every release. Entries that have a guide also include `upgrade_guide_url` and `requires_manual_intervention`.
 - When a guide starts with a **Manual intervention required** notice, or `requires_manual_intervention` is `true`, don't apply that upgrade automatically. Summarize the steps for the user and get their confirmation before you run commands or change code.
 - Major version upgrades always need the user's confirmation.
 

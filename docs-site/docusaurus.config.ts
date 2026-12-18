@@ -18,7 +18,7 @@ const config: Config = {
     v4: true,
   },
 
-  url: "https://docs.catalyst.commutatus.com",
+  url: "https://docs.catalyst.betterplatforms.net",
   baseUrl: "/",
 
   organizationName: "commutatus",
