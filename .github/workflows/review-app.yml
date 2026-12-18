@@ -9,6 +9,7 @@ name: Review app
 # Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, CATALYST_AI_OPENROUTER_API_KEY and variables FLY_ORG and NEON_PROJECT_ID.
 # Reviewers are the users in feature-app/db/seeds/review.rb; they sign in with an emailed OTP.
 # PRs from forks and from Dependabot get no Actions secrets, so they are skipped.
+# Only PRs opened by members or owners of the GitHub organisation get a review app; outside collaborators don't.
 # When a push changes mobile/, the mobile workflow uploads app builds that open the review app.
 
 on:
@@ -34,7 +35,8 @@ jobs:
       github.event.action != 'closed' &&
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login != 'dependabot[bot]'
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      contains(fromJSON('["MEMBER", "OWNER"]'), github.event.pull_request.author_association)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

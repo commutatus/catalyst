@@ -79,6 +79,9 @@ The deploy job is skipped when:
 
 - the PR is a **draft** (marking it ready for review triggers the deploy);
 - the PR comes from a **fork** or from **Dependabot**, since GitHub doesn't give those runs the Actions secrets;
+- the PR author isn't a **member or owner of the `commutatus` organisation** (GitHub's `author_association`), so
+  outside collaborators with push access don't get one. A member whose organisation membership is private may show
+  up as a collaborator, so make your membership public under **Organisation → People** if your PRs get no review app;
 - the PR targets a branch other than `main`;
 - every changed file is documentation: `**/*.md`, `**/*.mdx`, `docs/**` or `docs-site/**`
 
