@@ -240,7 +240,7 @@ Create and update save only what the submitted form lets the user fill in. Any o
 | Params listed in `additional_permitted_fields`                                 | Fields hidden by `display_if`, or `disabled`                           |
 | The parent's key, when the form is opened from the parent's tab                | A parent the user can't see, or one without a tab for the model        |
 
-A hidden field is still saved when another value in the same submission reveals it. A form that declares no fields shows every column, so every column is saved.
+A hidden field is still saved when another value in the same submission reveals it. A form that declares no fields shows every column, so every column is saved. For a `dynamic:` form or section, the fields are the ones its block declares for the record being saved.
 
 Inputs that Catalyst doesn't render need to be declared. These include inputs in a section's `partial`, inputs added by JavaScript, fields with a custom `html_attrs: {name: ...}`, and names such as `data[key]`. Declare a partial's inputs in the section's block, or list them in `additional_permitted_fields`:
 

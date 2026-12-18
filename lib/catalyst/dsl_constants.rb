@@ -239,8 +239,8 @@ module Catalyst
       index: %i[display_name page_title page_description partial view_type],
       dashboard: %i[display_name icon_name page_title page_description partial show_on_index],
       show: %i[display_name page_title page_description partial],
-      edit: %i[display_name page_title page_description partial redirect_to display_if],
-      new: %i[display_name page_title page_description partial redirect_to allow_create_action],
+      edit: %i[display_name page_title page_description partial redirect_to display_if dynamic],
+      new: %i[display_name page_title page_description partial redirect_to allow_create_action dynamic],
       destroy: %i[display_name page_title page_description confirmation_text partial display_if],
       title_icon: %i[icon_name url tooltip display_if],
       kanban_view: %i[exclude only],
@@ -250,7 +250,7 @@ module Catalyst
         allow_create_action eager_load_associations relationship_type group_name
       ],
       row: %i[display_if html_attrs],
-      section: %i[display_if col_size html_attrs partial dynamic_fields],
+      section: %i[display_if col_size html_attrs partial dynamic],
       show_section: %i[display_if col_size html_attrs partial],
       nested_form_section: %i[display_if col_size html_attrs partial],
       custom_action: %i[

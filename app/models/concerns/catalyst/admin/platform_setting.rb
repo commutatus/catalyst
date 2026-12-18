@@ -15,7 +15,7 @@ module Catalyst
 
           filter %i[name], :search, placeholder: "Search"
           filter :category_id, :multi_select, helper_method: :select_options_for_setting_category,
-            active_by_default: true
+                                              active_by_default: true
 
           sort column: "updated_at", display_name: "Updated At", default: true, default_direction: "desc"
 
@@ -45,17 +45,15 @@ module Catalyst
         end
 
         edit page_title: "Edit Setting", page_description: "Enter all details to edit Setting" do
-          section "Setting Details", dynamic_fields: lambda { |record, _|
+          section "Setting Details", dynamic: true do |record, _|
             setting = ::Catalyst::PlatformSetting::DEFAULT_SETTINGS.find { |s| s[:name] == record.name }
             input_type = setting&.dig(:input_type) || :text
 
             form_field :description, input_type: :text
-            field_options = {input_type:}
-            if %i[single_select multi_select].include?(input_type)
-              field_options[:helper_method] = :ct_platform_setting_value_options
-            end
-            form_field ::Catalyst::PlatformSetting::UPLOAD_FILE_TYPES.include?(input_type) ? :file : :value, **field_options
-          }
+            form_field ::Catalyst::PlatformSetting::UPLOAD_FILE_TYPES.include?(input_type) ? :file : :value,
+                       input_type: input_type,
+                       collection: setting&.dig(:collection)
+          end
         end
       end
     end

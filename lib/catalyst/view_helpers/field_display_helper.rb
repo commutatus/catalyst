@@ -228,25 +228,12 @@ module Catalyst
         nil
       end
 
-      # Sections are shared DSL config, so dynamic fields go on a per-request copy; memoized so the page and
-      # dashboard_widgets see the same widget objects.
-      def evaluate_dynamic_fields(section, ar_object)
-        return section unless section.dynamic_fields.present?
+      def evaluate_dynamic_section(section, ar_object)
+        return section unless section.dynamic?
 
         @evaluated_dynamic_sections ||= {}.compare_by_identity
         evaluated = (@evaluated_dynamic_sections[section] ||= {}.compare_by_identity)
-        evaluated[ar_object] ||= build_dynamic_section(section, ar_object)
-      end
-
-      def build_dynamic_section(section, ar_object)
-        section.dup.tap do |copy|
-          copy.section_fields = []
-          copy.widgets = []
-          copy.rows = section.rows.dup
-          copy.nested_table_fields = section.nested_table_fields.dup
-          copy.nested_sections = section.nested_sections.dup
-          copy.instance_exec(ar_object, associated_record_from_params, &section.dynamic_fields)
-        end
+        evaluated[ar_object] ||= section.evaluate(ar_object, associated_record_from_params)
       end
 
       def show_field(ar_object, field)

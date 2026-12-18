@@ -32,17 +32,17 @@ end
 ### Options
 
 ```ruby
-section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &block)
+section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic: false, &block)
 ```
 
-| Name             | Type      | Default | Description                                          |
-| ---------------- | --------- | ------- | ---------------------------------------------------- |
-| `section_name`   | `String`  | required | Section title (`""` for none).                      |
-| `display_if`     | `Proc`    | `nil`   | Lambda receiving the record; return `false` to hide. |
-| `col_size`       | `Integer` | `nil`   | Width in the 12-column grid.                         |
-| `html_attrs`     | `Hash`    | `nil`   | HTML attributes for the section element.             |
-| `partial`        | `String`  | `nil`   | Render this partial as the section content.          |
-| `dynamic_fields` | `Proc`    | `nil`   | Lambda evaluated per record that declares the section's fields. See below. |
+| Name           | Type              | Default  | Description                                                                         |
+| -------------- | ----------------- | -------- | ----------------------------------------------------------------------------------- |
+| `section_name` | `String`          | required | Section title (`""` for none).                                                      |
+| `display_if`   | `Proc`            | `nil`    | Lambda receiving the record; return `false` to hide.                                |
+| `col_size`     | `Integer`         | `nil`    | Width in the 12-column grid.                                                        |
+| `html_attrs`   | `Hash`            | `nil`    | HTML attributes for the section element.                                            |
+| `partial`      | `String`          | `nil`    | Render this partial as the section content.                                         |
+| `dynamic`      | `Boolean \| Proc` | `false`  | Run the block per record, with `record` and `associated_record`. See below.         |
 
 ```ruby
 section("Basic Information", display_if: ->(current_object) { current_object.name == "John" }, col_size: 6, html_attrs: { class: "section-class" }) do
@@ -62,25 +62,21 @@ section "Preview", partial: "/catalyst/blog_post/preview"
 
 On a form, the partial's inputs are saved only if they are declared. See [Which params are saved](../fields/form-fields.md#which-params-are-saved).
 
-#### Dynamic fields
+#### Dynamic sections
 
-`dynamic_fields` takes a lambda that runs per record and declares the section's fields by calling `field`, `form_field` and the other section methods. Use it when the field list depends on the record itself, instead of writing many `display_if`s. The lambda receives `(record, associated_record)` — the second argument is the record selected in a nested context.
+With `dynamic: true` the section's block runs for each record, when the section renders, instead of once when the model loads. It receives `(record, associated_record)`, where the second argument is the record selected in a nested context. Use it when the field list depends on the record itself, instead of writing many `display_if`s.
 
 **Fields that depend on the record.** A settings page where the input type comes from the setting's own definition:
 
 ```ruby
 edit page_title: "Edit Setting" do
-  section "Setting Details", dynamic_fields: ->(record, _assoc) {
+  section "Setting Details", dynamic: true do |record, _associated_record|
     setting = Catalyst::PlatformSetting::DEFAULT_SETTINGS.find { |s| s[:name] == record.name }
     input_type = setting&.dig(:input_type) || :text
 
     form_field :description, input_type: :text
-    field_options = {input_type:}
-    if %i[single_select multi_select].include?(input_type)
-      field_options[:helper_method] = :ct_platform_setting_value_options
-    end
-    form_field :value, **field_options
-  }
+    form_field :value, input_type: input_type, collection: setting&.dig(:collection)
+  end
 end
 ```
 
@@ -88,7 +84,7 @@ end
 
 ```ruby
 new do
-  section "Job", dynamic_fields: ->(job_application, job) {
+  section "Job", dynamic: true do |job_application, job|
     job_application.job ||= job if job.is_a?(Job)
     job_application.build_answers_for_questions
 
@@ -100,11 +96,23 @@ new do
     end
     form_field :job_title, input_type: :string, disabled: ->(_) { true },
       display_if: ->(obj) { obj.job.present? }
-  }
+  end
 end
 ```
 
-`dynamic_fields` also works on show pages — the lambda is evaluated per record before the section renders.
+**Decide per record.** `dynamic:` also takes a proc, called with `(record, associated_record)`. When it returns `false`, the block runs once without a record (both arguments are `nil`) and that result is reused, like a section without `dynamic:`:
+
+```ruby
+new do
+  section "Job", dynamic: ->(record, _associated_record) { record.job.blank? } do |record, associated_record|
+    form_field :job_id, input_type: :single_select
+  end
+end
+```
+
+Dynamic sections also work on show pages: the block runs per record before the section renders. Every section of a [dynamic `new` or `edit` form](./new-page.md#build-the-whole-form-per-record) is dynamic, whatever its own `dynamic:` says.
+
+A dynamic section's fields only exist once a record is known, so a `nested_form_field` inside one isn't added to the permitted params, and MCP tools and `catalyst_form` specs accept any field name for the form.
 
 #### Hide a section conditionally
 
@@ -116,7 +124,7 @@ end
 
 ## `nested_form_section`
 
-A section nested inside a `section`. On forms it renders a titled sub-group inside the parent section instead of a separate card; on show pages it renders a nested card inside the parent section's card. It holds the same things a `section` does — `field`, `form_field`, `nested_form_field` and `row` — and takes the same options except `dynamic_fields`.
+A section nested inside a `section`. On forms it renders a titled sub-group inside the parent section instead of a separate card; on show pages it renders a nested card inside the parent section's card. It holds the same things a `section` does — `field`, `form_field`, `nested_form_field` and `row` — and takes the same options except `dynamic`.
 
 ### Options
 

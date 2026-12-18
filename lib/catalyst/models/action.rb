@@ -11,7 +11,7 @@ module Catalyst
         :display_type, :action_type, :redirection_url, :icon_name, :icon_style, :scopes, :view_type, :kanban_attr, :calendar_attr,
         :model_name, :redirect_to, :execution_mode, :eager_load_associations, :parent_path, :associated_model_name,
         :alerts, :allow_create_action, :filters, :alert_type, :confirmation_text, :group_name, :relationship_type,
-        :show_on_index, :steps, :title_icon
+        :show_on_index, :steps, :title_icon, :dynamic, :form_block
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = DslConstants::DISPLAY_TYPES
@@ -84,6 +84,18 @@ module Catalyst
 
       def export?
         name == "export"
+      end
+
+      def dynamic_form? = form_block.present?
+
+      def form_entities(ct_model, record = nil, associated_record = nil)
+        return Array(ct_model.available_fields[name.to_sym]) unless dynamic_form?
+
+        if DynamicOption.enabled?(dynamic, record, associated_record)
+          DynamicForm.new(self, ct_model, dynamic: true).evaluate(record, associated_record)
+        else
+          @static_form_entities ||= DynamicForm.new(self, ct_model, dynamic: false).evaluate(nil, nil)
+        end
       end
 
       def progressive?
