@@ -131,9 +131,10 @@ RSpec.describe Catalyst::DemoFormController, type: :controller do
     context "when the user has no update permission" do
       let(:user) { FactoryBot.create(:user) }
 
-      it "redirects to access denied and leaves the record unchanged" do
+      it "responds forbidden with a message and leaves the record unchanged" do
         patch :update, params: inline_params(field: "name", value: "Nope"), format: :json
-        expect(response).to redirect_to("/catalyst/access-denied")
+        expect(response).to have_http_status(:forbidden)
+        expect(response.parsed_body["message"]).to be_present
         expect(demo_form.reload.name).to eq("Draft Record")
       end
     end

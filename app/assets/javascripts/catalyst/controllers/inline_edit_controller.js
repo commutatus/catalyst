@@ -180,8 +180,8 @@ export default class extends Controller {
   }
 
   fail(status, message, attempted) {
-    const rejected = status === 422 && Boolean(message);
-    if (rejected && this.typeValue === "input") {
+    const rejected = [403, 422].includes(status) && Boolean(message);
+    if (status === 422 && rejected && this.typeValue === "input") {
       this.setState(null);
       this.rejectedDraft = String(attempted);
       this.reopenWithError(this.rejectedDraft, message);
@@ -258,7 +258,7 @@ export default class extends Controller {
 
   clearError() {
     this.errorTarget.hidden = true;
-    this.element.classList.remove("has-error");
+    if (this.element.classList.contains("has-error")) this.setState(null);
   }
 
   restore(previous, previousDisplay) {

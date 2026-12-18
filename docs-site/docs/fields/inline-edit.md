@@ -56,6 +56,7 @@ An invalid `type` or an unsupported `field_type` fails fast at boot. A read-only
 - Dropdown and toggle saves also show a success toast.
 - While saving, a spinner shows in the value; a saved value flashes green with a ✓. A failed save reverts the value, outlines it in red and offers **Retry**.
 - Empty values show `—`, and `+ Add <field>` on hover.
+- When the first column of a table is editable, a small open icon next to it still links to the record.
 - On associated tables, the flag is read from the model that declared the column (the parent's tab action), while the edit-form and permission checks run against the row's own model — so a parent can make a child's field editable without the child flagging it on its own views.
 
 ## Example

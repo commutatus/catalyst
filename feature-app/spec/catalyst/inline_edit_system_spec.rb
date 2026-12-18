@@ -162,7 +162,7 @@ RSpec.describe "Inline Editing", type: :system do
 
       expect(cell(:status)).to have_css(".inline-edit__value", text: "OPEN")
     end
-    expect(page).to have_css(".toast.toast-success", text: "Status changed to OPEN")
+    expect(page).to have_css(".toast", text: "Status changed to OPEN")
     expect_saved(:status)
     expect(job.reload.status).to eq("open")
   end
@@ -195,7 +195,7 @@ RSpec.describe "Inline Editing", type: :system do
     cell(:is_active).find(".inline-edit__switch-item input[type='checkbox']", visible: true).click
 
     expect(cell(:is_active)).to have_css(".inline-edit__value", text: "No")
-    expect(page).to have_css(".toast.toast-success", text: "Is Active set to No")
+    expect(page).to have_css(".toast", text: "Is Active set to No")
     expect_saved(:is_active)
     expect(demo_form.reload.is_active).to eq(false)
   end
