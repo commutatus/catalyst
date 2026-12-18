@@ -100,6 +100,38 @@ RSpec.describe "DemoForm bulk actions", type: :request do
     end
   end
 
+  describe "success_message and error_message that return a String" do
+    before do
+      action = Catalyst::Model.find_by(name: "DemoForm").find_action(:bulk_approve)
+      allow(action).to receive_messages(
+        success_message: ->(_records) { "Every selected form was approved" },
+        error_message: ->(_records) { "No selected form could be approved" }
+      )
+    end
+
+    it "uses the String as the success alert body" do
+      post_bulk(:bulk_approve, [draft_form], headers: {"Referer" => "/catalyst/demo_forms"})
+
+      expect(flash["custom_action_success"]).to include("Every selected form was approved")
+    end
+
+    it "uses the String as the error alert body instead of the failure list" do
+      post_bulk(:bulk_approve, [rejected_form])
+
+      expect(response.body).to include("No selected form could be approved")
+      expect(response.body).not_to include("<ul>")
+    end
+
+    it "raises a DSL error when the message returns something else" do
+      action = Catalyst::Model.find_by(name: "DemoForm").find_action(:bulk_approve)
+      service = Catalyst::Actions::Bulk.new(action:, ar_model: DemoForm, params: {}, controller: nil)
+
+      expect { service.send(:alert_hash, [:unexpected], :success_message) }.to raise_error(
+        ArgumentError, "Approve success_message must return a Hash like {header:, body:, icon:} or a String, got Array"
+      )
+    end
+  end
+
   describe "bulk_delete, which is not a modal" do
     before do
       allow_any_instance_of(DemoForm).to receive(:destroy!).and_raise("cannot be deleted")

@@ -4,10 +4,10 @@
 div data-behaviour="action-alerts-container"
   - if flash[:custom_action_error].present?
     = render Catalyst::UI::Alert::Component.new(type: :danger, icon: false, class: alert_class, role: "alert") do
-      = flash[:custom_action_error].html_safe
+      = flash_html(flash[:custom_action_error])
   - if flash[:custom_action_success].present?
     = render Catalyst::UI::Alert::Component.new(type: :success, icon: false, class: alert_class, role: "alert") do
-      = flash[:custom_action_success].html_safe
+      = flash_html(flash[:custom_action_success])
 
 - if @ar_object.respond_to?(:errors) && @ar_object.errors.present? && !@current_action&.progressive?
   == render partial: 'catalyst/main/form_errors', locals: { alert_class: alert_class }

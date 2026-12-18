@@ -27,7 +27,7 @@ module Users
         flash[:notice] = "Password updated successfully. Log in to access your account."
         redirect_to "/users/sign_in"
       else
-        flash[:alert] = result[:errors].join("<br>")
+        flash[:alert] = helpers.safe_join(result[:errors], helpers.tag.br)
         redirect_to edit_user_password_path(reset_password_token: params[:reset_password_token])
       end
     end
