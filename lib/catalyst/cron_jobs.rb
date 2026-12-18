@@ -17,10 +17,18 @@ module Catalyst
     Job = Data.define(:key, :class_name, :arguments) do
       def run
         job = class_name.constantize
-        result = (job < ActiveJob::Base) ? job.perform_now(*arguments) : job.new.perform(*arguments)
-        raise result if result.is_a?(Exception)
+        (job < ActiveJob::Base) ? perform_once(job.new(*arguments)) : job.new.perform(*arguments)
 
         yield "Ran #{class_name}"
+      end
+
+      private
+
+      # The cron schedule is the retry: a failed run is logged as failed instead of being enqueued again by retry_on,
+      # which would run the job a second time outside the cron job's log.
+      def perform_once(job)
+        job.define_singleton_method(:retry_job) { |options = {}| raise options.fetch(:error) }
+        job.perform_now
       end
     end
 

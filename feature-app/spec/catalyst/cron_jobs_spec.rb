@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Catalyst::CronJobs do
+  include ActiveJob::TestHelper
+
   subject(:registry) { Catalyst::CronJobs.new }
 
   let(:recorder) { Class.new { def perform(*arguments) = arguments.empty? ? raise("no arguments") : Rails.cache.write("cron_job_spec", arguments) } }
@@ -62,7 +64,7 @@ RSpec.describe Catalyst::CronJobs do
       expect(Rails.cache).to have_received(:write).with("cron_job_spec", ["weekly"])
     end
 
-    it "raises the error of an Active Job that would retry" do
+    it "raises the error of an Active Job that would retry, without enqueuing a retry" do
       stub_const("RetryingJob", Class.new(ActiveJob::Base) {
         retry_on StandardError
         def perform = raise("provider is down")
@@ -70,6 +72,19 @@ RSpec.describe Catalyst::CronJobs do
       registry.register(:retrying, "RetryingJob")
 
       expect { run("retrying") }.to raise_error("provider is down")
+      expect(RetryingJob).not_to have_been_enqueued
+    end
+
+    it "still runs the rescue handlers of an Active Job" do
+      stub_const("DiscardingJob", Class.new(ActiveJob::Base) {
+        discard_on(ArgumentError) { Rails.cache.write("cron_job_spec", "discarded") }
+        def perform = raise(ArgumentError)
+      })
+      registry.register(:discarding, "DiscardingJob")
+      allow(Rails.cache).to receive(:write)
+
+      expect(run("discarding")).to eq(["Ran DiscardingJob"])
+      expect(Rails.cache).to have_received(:write).with("cron_job_spec", "discarded")
     end
 
     it "runs a rake task without a shell" do

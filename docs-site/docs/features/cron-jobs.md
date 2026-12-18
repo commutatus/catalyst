@@ -64,7 +64,7 @@ end
 | Method                           | Runs                                                                                                              |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `register_rake(*tasks)`          | `bundle exec rake <task>`, without a shell. Task arguments are part of the name, so each combination is listed.     |
-| `register(key, job, args: [])`   | An Active Job or Sidekiq job class, given as a string, inside the cron worker. `args` come from code, not from the admin. |
+| `register(key, job, args: [])`   | An Active Job or Sidekiq job class, given as a string, inside the cron worker. `args` come from code, not from the admin. A failed run is logged as failed and waits for the next schedule: `retry_on` doesn't enqueue a retry. |
 
 Register only tasks that are safe for anyone who can manage cron jobs. Rails ships destructive ones such as `db:drop`.
 
