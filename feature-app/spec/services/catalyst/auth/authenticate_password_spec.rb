@@ -27,4 +27,13 @@ RSpec.describe Catalyst::Auth::AuthenticatePassword do
     expect(result[:success]).to be false
     expect(result[:errors]).to eq(["Invalid password"])
   end
+
+  it "rejects a user without admin access" do
+    user
+    allow_any_instance_of(User).to receive(:can_access_admin_panel?).and_return(false)
+
+    result = described_class.call(identifier: user.email, password: "ValidPass1!")
+
+    expect(result).to eq(success: false, user: nil, errors: ["Invalid password"])
+  end
 end
