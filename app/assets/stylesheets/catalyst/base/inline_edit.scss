@@ -1,0 +1,288 @@
+@keyframes inline-edit-saved {
+  0%,
+  35% {
+    background-color: $green-lightest-clr;
+    border-color: $green-light-clr;
+  }
+}
+
+.cell-content-wrapper:has(.inline-edit),
+.text-ellipsis:has(.inline-edit) {
+  overflow: visible;
+}
+
+tr:has(.inline-edit) > td {
+  vertical-align: middle;
+}
+
+.inline-edit {
+  --inline-edit-height: calc(1.5em + 0.375rem);
+  --inline-edit-padding-x: var(--btn-input-sm-padding-x);
+  --inline-edit-offset-y: calc((1.5em - var(--inline-edit-height)) / 2);
+  --inline-edit-offset-x: calc(-1 * (var(--inline-edit-padding-x) + 1px));
+  --inline-edit-offset-start: var(--inline-edit-offset-x);
+
+  td & {
+    --inline-edit-height: var(--btn-input-sm-min-height);
+    --inline-edit-offset-start: calc(-1 * var(--table-cell-padding-x, 0px));
+
+    .inline-edit__value {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  & .form-control {
+    --control-min-height: var(--inline-edit-height);
+    --control-padding-y: 0;
+    --control-padding-x: var(--inline-edit-padding-x);
+    --control-font-size: inherit;
+    --control-line-height: 1.5;
+    --control-border-radius: var(--btn-input-sm-border-radius);
+  }
+
+  & .btn-icon {
+    --btn-min-height: var(--inline-edit-height);
+    --btn-font-size: var(--btn-input-sm-font-size);
+    --btn-border-radius: var(--btn-input-sm-border-radius);
+  }
+
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 100%;
+  vertical-align: top;
+
+  &__trigger {
+    @include flex($align: center);
+
+    gap: 8px;
+    max-width: calc(
+      100% - var(--inline-edit-offset-start) - var(--inline-edit-offset-x)
+    );
+    min-height: var(--inline-edit-height);
+    padding: 0 var(--inline-edit-padding-x);
+    margin: var(--inline-edit-offset-y) var(--inline-edit-offset-x);
+    margin-inline-start: var(--inline-edit-offset-start);
+    font: inherit;
+    line-height: 1.5;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--btn-input-sm-border-radius);
+    transition:
+      background-color 0.12s,
+      border-color 0.12s;
+
+    &:hover,
+    &[aria-expanded="true"] {
+      background-color: $white;
+      border-color: $grey-regular-clr;
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-color: $informative-clr;
+      box-shadow: 0 0 0 0.2rem $blue-light-clr;
+    }
+  }
+
+  &__value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__status {
+    @include flex($justify: center, $align: center);
+
+    flex: none;
+    width: 14px;
+    height: 14px;
+    font-size: $t6-text;
+    color: $ink-secondary-clr;
+  }
+
+  &__saved {
+    color: $positive-clr;
+  }
+
+  &__failed {
+    color: $error-clr;
+  }
+
+  &__empty {
+    color: $ink-lightest-clr;
+  }
+
+  &__add {
+    color: $informative-clr;
+  }
+
+  @media (hover: hover) {
+    &__icon {
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+
+    &__trigger:hover &__icon,
+    &__trigger:focus-visible &__icon,
+    &__trigger[aria-expanded="true"] &__icon {
+      opacity: 1;
+    }
+
+    &__add {
+      display: none;
+    }
+
+    &__trigger:hover &__empty,
+    &__trigger:focus-visible &__empty {
+      display: none;
+    }
+
+    &__trigger:hover &__add,
+    &__trigger:focus-visible &__add {
+      display: inline;
+    }
+  }
+
+  @media (hover: none) {
+    &__empty {
+      display: none;
+    }
+  }
+
+  &.is-editing {
+    z-index: 1;
+  }
+
+  &.is-saving &__value {
+    opacity: 0.55;
+  }
+
+  &.is-saved &__trigger {
+    animation: inline-edit-saved 1.8s ease-out;
+  }
+
+  &.has-error &__trigger {
+    background-color: $red-lightest-clr;
+    border-color: $error-clr;
+  }
+
+  &__editor {
+    @include flex($align: center);
+
+    position: relative;
+    gap: 4px;
+    min-width: 240px;
+    margin: var(--inline-edit-offset-y) var(--inline-edit-offset-x);
+    margin-inline-start: var(--inline-edit-offset-start);
+    background-color: $white;
+
+    .form-control {
+      flex: 1;
+      min-width: 0;
+      height: var(--inline-edit-height);
+    }
+
+    .btn-icon {
+      flex: none;
+      width: var(--inline-edit-height);
+      height: var(--inline-edit-height);
+    }
+  }
+
+  &__hint {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+
+    @include flex;
+
+    gap: 10px;
+    padding: 5px 8px;
+    font-size: $t6-text;
+    color: $ink-secondary-clr;
+    white-space: nowrap;
+    background-color: $white;
+    border: 1px solid $btn-group-border-clr;
+    border-radius: var(--radius-5);
+    box-shadow: 0 6px 16px rgba($black, 0.08);
+
+    kbd {
+      --kbd-color: #{$ink-light-clr};
+      --kbd-bg: #{$grey-lightest-clr};
+
+      border: 1px solid $btn-group-border-clr;
+      border-bottom-width: 2px;
+    }
+
+    &--error {
+      color: $error-clr;
+      border-color: $red-light-clr;
+    }
+
+    @media (pointer: coarse) {
+      &:not(&--error) {
+        display: none;
+      }
+    }
+  }
+
+  &__menu {
+    --menu-min-width: 180px;
+    --menu-item-gap: 12px;
+    --menu-item-padding-x: 8px;
+    --menu-item-padding-y: 7px;
+  }
+
+  &--toggle &__menu {
+    --menu-min-width: 200px;
+  }
+
+  &__switch-item {
+    cursor: pointer;
+
+    .switch {
+      margin: 0;
+    }
+  }
+
+  &__switch-state {
+    font-size: $t5-text;
+    color: $ink-secondary-clr;
+  }
+
+  &__error {
+    @include flex($align: center);
+
+    gap: 6px;
+    margin-top: 6px;
+    font-size: $t6-text;
+    color: $error-clr;
+    white-space: nowrap;
+  }
+
+  &__retry {
+    min-height: auto;
+    padding: 0;
+    font-size: inherit;
+    vertical-align: baseline;
+    border: 0;
+  }
+}
+
+.inline-edit__show-link {
+  margin-inline-start: 6px;
+  font-size: $t6-text;
+  color: $ink-secondary-clr;
+  vertical-align: middle;
+
+  &:hover {
+    color: $informative-clr;
+  }
+}

@@ -403,8 +403,14 @@ module Catalyst
       # @params badge_helper_texts [Hash] the helper text shown as a tooltip icon next to the badge, example: { approved: 'Reviewed by admin', rejected: 'Check rejection reason' }
       # @params display_if [Proc] A lambda that takes the current object and return true or false
       # @params no_wrap [Boolean] whether to wrap the content of the field or not. Default false.
+      # @params inline_edit [Boolean, Hash] enable inline editing of the column value in place. +true+ picks an
+      #   editor based on the field type (+:boolean+ -> toggle switch, +:enum+/+:badge+ -> dropdown, otherwise
+      #   text input). Pass a hash for finer control, e.g. +{ type: :dropdown, collection: [["Draft", "draft"]] }+.
+      #   Requires the +update+ permission; saves through the standard model update flow.
       # @example Creating a column
       #  column('name', field_type: :string)
+      #  column('name', inline_edit: true)
+      #  column('status', field_type: :badge, inline_edit: { type: :dropdown })
       def column(field_name, options = {})
         return unless @current_action.instance_of?(Catalyst::Models::Action)
 

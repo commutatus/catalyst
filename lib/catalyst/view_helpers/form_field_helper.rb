@@ -427,14 +427,9 @@ module Catalyst
         fetch_config = fetch_config_for_field(ct_field, object)
         if fetch_config
           fetch_selected_options(object, ct_field, value, fetch_config)
-        elsif ct_field.helper_method
-          send(ct_field.helper_method, object, ct_field.field_name)
-        elsif ct_field.collection
-          ct_field.collection
-        elsif object.class.defined_enums[ct_field.field_name.to_s]
-          object.class.send(ct_field.field_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
         else
-          []
+          Catalyst::FieldOptions.resolve(object, ct_field.field_name, collection: ct_field.collection,
+            helper_method: ct_field.helper_method) { |method| send(method, object, ct_field.field_name) } || []
         end
       end
 
