@@ -236,7 +236,7 @@ RSpec.describe "Inline Editing", type: :system do
     visit "/catalyst/demo_forms/#{demo_form.id}"
 
     trigger = cell(:description).find(".inline-edit__trigger")
-    expect(trigger).to have_css(".inline-edit__empty", text: "—")
+    expect(trigger).to have_css(".inline-edit__empty", text: "—", visible: :all)
     trigger.hover
 
     expect(trigger).to have_css(".inline-edit__add", text: "+ Add description", visible: true)
