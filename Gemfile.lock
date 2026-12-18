@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    better-platforms-catalyst (10.3.0)
+    better-platforms-catalyst (10.3.5)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
@@ -22,7 +22,6 @@ PATH
       money-rails (>= 3.0.0)
       ostruct (>= 0.6.0)
       pagy (~> 4.11.0)
-      pundit (~> 2.5.0)
       rails (>= 8.0.2)
       roo (>= 2.10.0)
       rswag-ui (~> 2.17.0)
@@ -314,8 +313,6 @@ GEM
     prism (2.1.0)
     prism (2.1.0-arm64-darwin)
     prism (2.1.0-x86_64-linux-gnu)
-    pundit (2.5.2)
-      activesupport (>= 3.0.0)
     raabro (1.4.0)
     racc (1.8.1)
     rack (3.2.8)
@@ -490,7 +487,6 @@ DEPENDENCIES
   better-platforms-catalyst!
   lefthook
   pagy (~> 4.11.0)
-  pundit
   rake (~> 13.0)
   slim
   standard

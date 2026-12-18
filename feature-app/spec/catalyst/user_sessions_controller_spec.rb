@@ -173,7 +173,7 @@ RSpec.describe Users::SessionsController, type: :controller do
     before { sign_in user }
 
     it "rejects an incorrect current password" do
-      post :update_password, params: {
+      post :update_password, format: :json, params: {
         current_password: "wrong",
         password: "NewPass1!",
         password_confirmation: "NewPass1!"
@@ -184,7 +184,7 @@ RSpec.describe Users::SessionsController, type: :controller do
     end
 
     it "updates the password when the current password is valid" do
-      post :update_password, params: {
+      post :update_password, format: :json, params: {
         current_password: "ValidPass1!",
         password: "NewPass1!",
         password_confirmation: "NewPass1!"
@@ -193,6 +193,36 @@ RSpec.describe Users::SessionsController, type: :controller do
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["success"]).to be true
       expect(user.reload.valid_password?("NewPass1!")).to be true
+    end
+
+    context "when the change password form submits through Turbo" do
+      render_views
+
+      it "replaces the error alert with the reason" do
+        post :update_password, format: :turbo_stream, params: {
+          current_password: "wrong",
+          password: "NewPass1!",
+          password_confirmation: "NewPass1!"
+        }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+        expect(response.body).to include('action="replace" target="change-password-error"')
+        expect(response.body).to include(Catalyst::Auth::ChangePassword::INCORRECT_CURRENT_MESSAGE)
+      end
+
+      it "redirects back with a notice once the password is changed" do
+        request.env["HTTP_REFERER"] = "http://test.host/catalyst/blog_posts"
+        post :update_password, format: :turbo_stream, params: {
+          current_password: "ValidPass1!",
+          password: "NewPass1!",
+          password_confirmation: "NewPass1!"
+        }
+
+        expect(response).to redirect_to("http://test.host/catalyst/blog_posts")
+        expect(response).to have_http_status(:see_other)
+        expect(flash[:notice]).to eq(Catalyst::Auth::ChangePassword::SUCCESS_MESSAGE)
+      end
     end
   end
 end

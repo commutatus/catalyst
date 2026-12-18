@@ -1,6 +1,5 @@
 module Catalyst
   module PermissionHelper
-    # Used in Catalyst::Authorization.define_policies while creating policies.
     def has_access_to?(ar_model, action)
       find_permission_by(ar_model, action).present?
     end

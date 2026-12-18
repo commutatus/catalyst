@@ -103,11 +103,7 @@ module Catalyst
 
     def markdown_to_html(markdown)
       html = Commonmarker.to_html(markdown, plugins: {syntax_highlighter: nil})
-      fragment = Nokogiri::HTML.fragment(html)
-      fragment.css("a[href]").each do |link|
-        link["target"] = "_blank"
-      end
-      fragment.to_html
+      Catalyst::BotContentFilter.call(html)
     end
   end
 end

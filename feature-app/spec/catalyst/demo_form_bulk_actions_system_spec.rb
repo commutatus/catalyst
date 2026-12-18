@@ -15,7 +15,7 @@ RSpec.describe "DemoForm Bulk Actions", type: :system do
     first('input[data-behaviour="bulk-action-checkbox"]').check
     find(".bulk-action-bar [data-bs-toggle='menu']").click
     find(".bulk-action-item", text: "Update Status").click
-    expect(page).to have_selector("dialog[open]", wait: 5)
+    wait_for_open_dialog
 
     within("dialog[open]") do
       select_combobox_option "Published", "input[name='demo_form[status]']"

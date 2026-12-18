@@ -79,8 +79,11 @@ The deploy job is skipped when:
 
 - the PR is a **draft** (marking it ready for review triggers the deploy);
 - the PR comes from a **fork** or from **Dependabot**, since GitHub doesn't give those runs the Actions secrets;
+- the PR author isn't a **member or owner of the `commutatus` organisation** (GitHub's `author_association`), so
+  outside collaborators with push access don't get one. A member whose organisation membership is private may show
+  up as a collaborator, so make your membership public under **Organisation → People** if your PRs get no review app;
 - the PR targets a branch other than `main`;
-- every changed file is documentation: `**/*.md`, `**/*.mdx`, `docs/**` or `docs-site/**`.
+- every changed file is documentation: `**/*.md`, `**/*.mdx`, `docs/**` or `docs-site/**`
 
 ## Using a Review App
 
@@ -177,7 +180,7 @@ After changing the `Caddyfile`, run `fly deploy` in that directory again.
 
 | Symptom                                           | Likely cause and fix                                                                                                                                                     |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| No **Review app** comment on the PR               | The PR is a draft, from a fork or Dependabot, or only touches docs. Check the "Review app" workflow run in the Actions tab.                                               |
+| No **Review app** comment on the PR               | The PR is a draft, from a fork or Dependabot, or only touches specs or docs. Check the "Review app" workflow run in the Actions tab.                                               |
 | "No review app here." (404)                       | The Fly app doesn't exist yet or the host is mistyped. Wait for the deploy job to finish.                                                                                |
 | Deploy fails in the release command               | A migration or seed failed. Check the release logs with `fly logs --app Catalyst-pr-<number>`.                                                                           |
 | The domain hangs or errors but `fly.dev` works    | The app has no Flycast address, or the router is down. Re-run the workflow, or check `fly status --app Catalyst-review-router`.                                         |

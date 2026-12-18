@@ -592,7 +592,8 @@
 // The nested form table and its "Add" footer form one box with the same rounded corners as
 // fields: the wrapper draws the outer border, so the table drops its own outer edges.
 .nested-form-table-wrapper {
-  overflow-y: auto;
+  max-width: 100%;
+  overflow: auto;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-5);
 

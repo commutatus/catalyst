@@ -119,25 +119,25 @@ RSpec.describe Catalyst::ApiToken, type: :model do
       end
     end
 
-    it "resolves the user_only scope through the index policy scope" do
+    it "resolves the user_only scope through the index permission" do
       role = FactoryBot.create(:ct_role)
       scoped_user = FactoryBot.create(:user, ct_role: role)
-      Catalyst::Permission.create!(ct_role: role, ar_model_name: "ApiToken", action_name: "index", scope_name: "user_only")
+      Catalyst::Permission.create!(ct_role: role, ar_model_name: "Catalyst::ApiToken", action_name: "index", scope_name: "user_only")
       Current.user = scoped_user
       Catalyst::Current.user_permissions = role.ct_permissions
 
-      resolved = Catalyst::ApiTokenPolicyIndexScope.new(scoped_user, Catalyst::ApiToken).resolve
+      resolved = Catalyst::Authorization.policy_scope("Catalyst::ApiToken", :index)
       expect(resolved).to match_array(Catalyst::ApiToken.where(user: scoped_user))
     end
 
-    it "resolves the pat scope through the index policy scope" do
+    it "resolves the pat scope through the index permission" do
       role = FactoryBot.create(:ct_role)
       scoped_user = FactoryBot.create(:user, ct_role: role)
-      Catalyst::Permission.create!(ct_role: role, ar_model_name: "ApiToken", action_name: "index", scope_name: "pat")
+      Catalyst::Permission.create!(ct_role: role, ar_model_name: "Catalyst::ApiToken", action_name: "index", scope_name: "pat")
       Current.user = scoped_user
       Catalyst::Current.user_permissions = role.ct_permissions
 
-      resolved = Catalyst::ApiTokenPolicyIndexScope.new(scoped_user, Catalyst::ApiToken).resolve
+      resolved = Catalyst::Authorization.policy_scope("Catalyst::ApiToken", :index)
       expect(resolved).to match_array([own_pat, other_pat])
     end
   end

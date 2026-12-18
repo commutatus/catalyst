@@ -107,7 +107,7 @@ RSpec.describe "DemoForm bulk media upload", type: :system do
       navigate_to_progressive_step(8)
 
       card = find(".grid-table .nested-fields")
-      expect(card).to have_css("[data-section='destroy-attachment'] .btn-link", text: "quarterl...nal.pdf")
+      expect(card).to have_css("[data-section='destroy-attachment'] .btn-link", text: "quart...nal.pdf")
       expect(card).to have_css("[data-section='destroy-attachment'] .ct-upload-file-info")
       expect(card).to have_css("[data-section='destroy-attachment'] .btn-ghost")
       expect(card).to have_css("img[src*='preview_unavailable']")

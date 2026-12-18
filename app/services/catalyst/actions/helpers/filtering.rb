@@ -65,7 +65,7 @@ module Catalyst
           filtered_result.paging = {}
           filtered_result.paging["next_page"] = true
 
-          group_column = kanban_group_column
+          group_column = model.kanban_enum_column(current_action)
           filtered_result.group_column = group_column
           group_record_count = final_data_without_sort.group(group_column.to_sym).count
 
@@ -86,7 +86,7 @@ module Catalyst
             filtered_result.data[column] = ""
             next if page.to_i > (total_count.to_i / per_page.to_f).ceil
 
-            _, records = pagy(final_data.public_send(column), items: per_page.to_i)
+            _, records = pagy(final_data.where(group_column => column), items: per_page, page:)
             filtered_result.data[column] = if is_turbo_stream
               records
             else
@@ -104,14 +104,6 @@ module Catalyst
         def kanban_per_page
           per_page = params[:per_page].to_i
           per_page.positive? ? [per_page, KANBAN_MAX_PER_PAGE].min : KANBAN_PER_PAGE
-        end
-
-        # Only the enum the DSL configured is grouped on: a column name from the request would reach the SQL.
-        def kanban_group_column
-          column = current_action.kanban_attr[:column_name].to_s
-          return column if column.in?(model.ar_model.defined_enums.keys)
-
-          raise ArgumentError, "kanban_view column #{column.inspect} must be an enum on #{model.ar_model.name}"
         end
 
         def calendar_filter_by(params, records, filter_params = {})

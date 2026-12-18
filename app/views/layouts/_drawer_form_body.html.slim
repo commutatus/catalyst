@@ -1,0 +1,5 @@
+.form-page
+  .form-page__body
+    = render "layouts/drawer_form_errors", messages: @ar_object.errors.full_messages
+    - if @model.present?
+      = generate_form(@ar_object, @model, is_drawer_form: true)

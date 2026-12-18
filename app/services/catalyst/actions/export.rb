@@ -12,7 +12,7 @@ module Catalyst
         file_export = ::Catalyst::FileExport.create!(associated_model_name:, exported_by: ::Current.user, expires_at: DateTime.now + 1.day,
           params: export_params, action_name: "export", url: params[:url])
         Result.new(file_export:, formats: formats_for(file_export))
-      rescue ::Pundit::NotAuthorizedError => e
+      rescue ::Catalyst::NotAuthorizedError => e
         rejected(e, "You are not authorized to export this data.", :forbidden)
       rescue ::Catalyst::ExportRequest::InvalidRequest => e
         rejected(e, "This export request is not valid.", :unprocessable_content)
