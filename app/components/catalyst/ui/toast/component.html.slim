@@ -1,0 +1,9 @@
+/ Bootstrap 6 toast coloured by `.theme-*`; window.toastMessage in shared_scaffolds.js builds the same markup.
+.toast-container.ct-toast-container.position-fixed.bottom-0.end-0.p-5
+  = tag.div class: ["toast", "theme-#{@type}"], "aria-atomic": "true", data: data_attributes, **live_region_attributes do
+    .d-flex.align-items-center
+      .toast-body.d-flex.align-items-center.gap-2.flex-grow-1
+        - if @icon.present?
+          i.flex-shrink-0 class=@icon aria-hidden="true"
+        div == @message
+      button.btn-close.me-3.flex-shrink-0 type="button" data-bs-dismiss="toast" aria-label="Close"

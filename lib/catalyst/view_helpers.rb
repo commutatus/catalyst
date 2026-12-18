@@ -163,16 +163,8 @@ module Catalyst
     end
 
     def toast_message(message, toast_type)
-      toast_color = {"success" => "toast-success", "alert" => "toast-danger"}.fetch(toast_type, "")
-      tag.div class: "ct-toast-container" do
-        tag.div class: "toast #{toast_color}", role: "alert", "aria-live": "assertive", "aria-atomic": "true", data: {behaviour: "toast", controller: "toast"} do
-          tag.div class: "d-flex" do
-            concat tag.div message.html_safe, class: "toast-body"
-            concat tag.button "", type: "button", class: "btn-close me-3 m-auto",
-              data: {"bs-dismiss": "toast"}, "aria-label": "Close"
-          end
-        end
-      end
+      type = Catalyst::UI::Toast::Component.theme_for(toast_type) || :info
+      render Catalyst::UI::Toast::Component.new(message:, type:)
     end
 
     def project_name_with_env
