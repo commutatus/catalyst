@@ -392,8 +392,6 @@ module Catalyst
       def allowed_option_values(field, record, params)
         options = if field.helper_method.present?
           invoke_helper(field.helper_method, record, field.field_name, params)
-        elsif field.collection.is_a?(Array)
-          field.collection
         elsif record.class.defined_enums[field.field_name.to_s].present?
           record.class.public_send(field.field_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
         end

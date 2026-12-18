@@ -52,7 +52,7 @@ module Catalyst
             form_field :description, input_type: :text
             form_field ::Catalyst::PlatformSetting::UPLOAD_FILE_TYPES.include?(input_type) ? :file : :value,
               input_type: input_type,
-              collection: setting&.dig(:collection)
+              helper_method: :ct_platform_setting_value_options
           }
         end
       end

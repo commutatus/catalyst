@@ -22,7 +22,7 @@ RSpec.describe Catalyst::Mcp::FormInput do
         form_field :image, input_type: :single_file_upload
         form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status
         form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency
-        form_field :tag_ids, input_type: :multi_select, collection: [["Tag A", 1], ["Tag B", 2]]
+        form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag_ids
         form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
 
         nested_form_section "Contact", display_if: ->(record) { record.age.to_i >= 18 } do
@@ -77,9 +77,9 @@ RSpec.describe Catalyst::Mcp::FormInput do
       expect(properties["image"]["properties"].keys).to include("base64", "filename", "content_type", "url")
     end
 
-    it "lists collection values inside the items schema for multi-value fields" do
+    it "exposes the helper method for multi-value fields" do
       expect(properties["tag_ids"]).to include("type" => %w[array null])
-      expect(properties["tag_ids"]["items"]).to include("enum" => [1, 2])
+      expect(properties["tag_ids"]).to include("x-helper-method" => "select_options_for_tag_ids")
     end
 
     it "exposes nested form fields as <association>_attributes" do
@@ -169,7 +169,7 @@ RSpec.describe Catalyst::Mcp::FormInput do
       expect(attributes.keys).not_to include("constant_maps_attributes")
     end
 
-    it "accepts select values within the helper method or collection options" do
+    it "accepts select values within the helper method options" do
       currency = FactoryBot.create(:constant, :currency)
       category = FactoryBot.create(:constant, :category)
       attributes = form_input.attributes_for(all_args.merge(
@@ -187,7 +187,7 @@ RSpec.describe Catalyst::Mcp::FormInput do
         .to raise_error(ActiveRecord::RecordInvalid, /invalid option/)
     end
 
-    it "rejects multi select values outside the collection" do
+    it "rejects multi select values outside the helper method options" do
       expect { form_input.attributes_for(all_args.merge("tag_ids" => [1, 99])) }
         .to raise_error(ActiveRecord::RecordInvalid, /99/)
     end
@@ -223,13 +223,13 @@ RSpec.describe Catalyst::Mcp::FormInput do
         action = new_action
         [
           Catalyst::Models::Section.new("Details", action, ct_model, nil, nil, nil) do
-            form_field :user_id, input_type: :single_select, collection: [["Allowed", 1]],
+            form_field :user_id, input_type: :single_select, helper_method: :select_options_for_user,
               fetch_config: {model: "User", scope_name: "catalyst_search"}
           end
         ]
       end
 
-      it "accepts values outside the collection without option validation" do
+      it "accepts values outside the helper options without option validation" do
         attributes = form_input.attributes_for({"user_id" => "999"})
 
         expect(attributes).to include("user_id" => "999")
@@ -328,7 +328,7 @@ RSpec.describe Catalyst::Mcp::FormInput do
         form_field "data[title]", input_type: :string
         form_field "data[views]", input_type: :integer
         form_field "data[cover]", input_type: :single_file_upload
-        form_field "data[status]", input_type: :single_select, collection: [["Draft", "draft"], ["Live", "live"]]
+        form_field "data[status]", input_type: :single_select, helper_method: :select_options_for_data_status
         form_field "data[secret]", input_type: :string, display_if: ->(item) { item.is_featured? }
         form_field :mood, input_type: :string
       end
@@ -416,12 +416,12 @@ RSpec.describe Catalyst::Mcp::FormInput do
         expect(attributes["data"]["cover"]).to eq("media-123")
       end
 
-      it "rejects dynamic select values outside the collection" do
+      it "rejects dynamic select values outside the helper options" do
         expect { dynamic_form.attributes_for({"data" => {"status" => "bogus"}}) }
           .to raise_error(ActiveRecord::RecordInvalid, /bogus/)
       end
 
-      it "accepts dynamic select values within the collection" do
+      it "accepts dynamic select values within the helper options" do
         attributes = dynamic_form.attributes_for({"data" => {"status" => "live"}})
 
         expect(attributes["data"]["status"]).to eq("live")

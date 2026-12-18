@@ -101,5 +101,17 @@ module Catalyst
         ["Option 3", "option_3"]
       ]
     end
+
+    def select_options_for_credit_value(_ = nil, _ = nil)
+      [["Full Day (1.0)", 1.0], ["Half Day (0.5)", 0.5]]
+    end
+
+    def select_options_for_tag_ids(_ = nil, _ = nil)
+      [["Tag A", 1], ["Tag B", 2]]
+    end
+
+    def select_options_for_data_status(_ = nil, _ = nil)
+      [["Draft", "draft"], ["Live", "live"]]
+    end
   end
 end

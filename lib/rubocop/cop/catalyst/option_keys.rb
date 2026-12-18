@@ -110,7 +110,10 @@ module RuboCop
         # Keys the runtime removed entirely — they raise a dedicated error
         # pointing at the replacement.
         def removed_option(method, key)
-          ::Catalyst::DslConstants::DEPRECATED_FILTER_OPTIONS[key] if method == :filter
+          case method
+          when :filter then ::Catalyst::DslConstants::DEPRECATED_FILTER_OPTIONS[key]
+          when :form_field then ::Catalyst::DslConstants::DEPRECATED_FORM_FIELD_OPTIONS[key]
+          end
         end
 
         # Literal values the runtime whitelists — severity follows what the

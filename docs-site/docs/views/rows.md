@@ -52,7 +52,7 @@ edit page_title: "Edit Post" do
       form_field :body, input_type: :rich_text
     end
     section "Meta", col_size: 4 do
-      form_field :status, input_type: :single_select, collection: %w[draft published]
+      form_field :status, input_type: :single_select, helper_method: :status_options
     end
   end
 end

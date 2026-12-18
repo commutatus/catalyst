@@ -71,6 +71,25 @@ RSpec.describe RuboCop::Cop::Catalyst::OptionKeys do
     RUBY
   end
 
+  it "flags the removed collection option on filter and form_field" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        index do
+          filter :status, :single_select, collection: %w[a b]
+                                          ^^^^^^^^^^ Catalyst/OptionKeys: `collection:` is no longer supported on `filter` — use `helper_method:` instead.
+        end
+        new do
+          step "One" do
+            section "S" do
+              form_field :status, input_type: :single_select, collection: %w[a b]
+                                                              ^^^^^^^^^^ Catalyst/OptionKeys: `collection:` is no longer supported on `form_field` — use `helper_method:` instead.
+            end
+          end
+        end
+      end
+    RUBY
+  end
+
   it "does not flag valid option keys or splat-hidden hashes" do
     expect_no_offenses(<<~RUBY)
       catalyst do

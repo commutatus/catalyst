@@ -421,16 +421,12 @@ module Catalyst
         end
       end
 
-      # Refactor: Collection argument can be removed.
-      # helper_method argument will accept a method where value can be passed.
       def select_collection_value(object, ct_field, value = nil)
         fetch_config = fetch_config_for_field(ct_field, object)
         if fetch_config
           fetch_selected_options(object, ct_field, value, fetch_config)
         elsif ct_field.helper_method
           send(ct_field.helper_method, object, ct_field.field_name)
-        elsif ct_field.collection
-          ct_field.collection
         elsif object.class.defined_enums[ct_field.field_name.to_s]
           object.class.send(ct_field.field_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
         else
@@ -442,7 +438,7 @@ module Catalyst
         pairs = fetch_config.selected_option_pairs(value)
         return pairs if pairs
 
-        return ct_field.collection.presence || [] if ct_field.helper_method.blank?
+        return [] if ct_field.helper_method.blank?
 
         send(ct_field.helper_method, object, ct_field.field_name)
       end

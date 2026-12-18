@@ -227,13 +227,13 @@ module Catalyst
           step "Field Parameter Examples" do
             section "Field Parameter Examples" do
               form_field :status, input_type: :single_select,
-                collection: [%w[Draft draft], %w[Published published], %w[Rejected rejected], %w[Archived archived]],
-                label: "Status (via collection)"
+                helper_method: :select_options_for_demo_form_status,
+                label: "Status (via helper method)"
               form_field :name, input_type: :string, disabled: lambda(&:is_featured?),
                 html_attrs: {"data-custom-attr" => "test-value"}, col_size: 6,
                 label: "Name (disabled when featured)"
               form_field :preference, input_type: :radio_button_group,
-                collection: [["Option A", "option_a"], ["Option B", "option_b"]],
+                helper_method: :select_options_for_preference,
                 header_html_attrs: {class: "btn btn-outline-primary btn-sm"}
               form_field :renewal_date, input_type: :date, label: "Renewal date (default year selector)",
                 html_attrs: {data: {default_year_selector: true}}

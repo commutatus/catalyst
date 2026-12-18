@@ -712,12 +712,12 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
       navigate_to_progressive_step(7)
 
-      expect(page).to have_content("Status (via collection)")
+      expect(page).to have_content("Status (via helper method)")
     end
   end
 
-  describe "form_field parameter: collection" do
-    it "renders select options from a static collection array" do
+  describe "form_field parameter: helper_method" do
+    it "renders select options from a helper method" do
       visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       navigate_to_progressive_step(7)
@@ -727,14 +727,14 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       expect(option_values).to include("draft", "published", "rejected", "archived")
     end
 
-    it "renders radio button group options from a static collection array" do
+    it "renders radio button group options from a helper method" do
       visit "/catalyst/demo_forms/#{demo_form.id}/edit"
 
       navigate_to_progressive_step(7)
 
       all_preference_radios = page.all("input[name='demo_form[preference]'][type='radio']")
       radio_values = all_preference_radios.map(&:value)
-      expect(radio_values).to include("option_a", "option_b")
+      expect(radio_values).to include("option_1", "option_2", "option_3")
     end
   end
 
