@@ -52,6 +52,13 @@ module Catalyst
     paths.add "app/contracts", eager_load: true
     paths.add "app/blueprints", eager_load: true
 
+    # `code` is matched exactly so fields such as country_code and postcode stay readable in logs.
+    FILTERED_PARAMETERS = [:otp, :token, :client_secret, :code_verifier, :project_key, /\Acode\z/].freeze
+
+    initializer "catalyst.filter_parameters" do |app|
+      app.config.filter_parameters |= FILTERED_PARAMETERS
+    end
+
     initializer "catalyst.beta_version_check" do
       if Rails.env.production? && Catalyst::VERSION.include?("beta")
         raise "Catalyst: beta version (#{Catalyst::VERSION}) is not allowed in #{Rails.env} environment."
@@ -202,6 +209,8 @@ module Catalyst
     initializer "catalyst.assets" do |app|
       app.config.assets.paths << root.join("app/assets/builds")
       app.config.assets.paths << root.join("vendor/javascript")
+      # npm packages, installed by Catalyst::CssBundler before assets compile. The manifest links only the files Catalyst uses.
+      app.config.assets.paths << root.join("node_modules")
       app.config.assets.paths << Lexxy::Engine.root.join("app/assets/stylesheets")
       app.config.assets.precompile += %w[catalyst_manifest lexxy.min.js local-time.es2017-esm.js]
     end
@@ -233,6 +242,9 @@ module Catalyst
       Catalyst::MobileSync.check_mobile_sync!
       Catalyst.disallow_deprecations_in_development
       Catalyst::AirbrakeErrorSubscriber.register_if_airbrake_loaded!
+      if Catalyst.config.enable_tracking && Catalyst.config.gtm_container_id.blank?
+        Rails.logger&.warn("Catalyst: enable_tracking is on but gtm_container_id is not set, so Google Tag Manager is not loaded.")
+      end
     end
   end
 end
