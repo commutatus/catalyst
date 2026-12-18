@@ -381,7 +381,8 @@ module Catalyst
         end
         form_for(resource, url: url_with_query_params || url, method:, html: html_attrs,
           data: form_data) do |form_obj|
-          concat form_obj.text_field "referrer", class: "normal-input", hidden: true, value: params[:referrer], name: "referrer" if params[:referrer]
+          referrer = safe_return_path(params[:referrer])
+          concat form_obj.text_field "referrer", class: "normal-input", hidden: true, value: referrer, name: "referrer" if referrer
           if params[:polymorphic_name].present?
             concat form_obj.text_field "#{params[:polymorphic_name]}_type", class: "normal-input", hidden: true,
               value: params[:associated_class].classify
@@ -414,6 +415,7 @@ module Catalyst
 
       def extract_query_params(url)
         query_params = {}
+        referrer = safe_return_path(params[:referrer])
         has_polymorphic_name = params[:polymorphic_name].present?
         has_association = params[:associated_id].present? && params[:associated_class].present?
         return if !has_polymorphic_name && !has_association
@@ -421,7 +423,8 @@ module Catalyst
         query_params[:polymorphic_name] = params[:polymorphic_name]
         query_params[:associated_id] = params[:associated_id]
         query_params[:associated_class] = params[:associated_class]
-        query_params[:referrer] = params[:referrer] if params[:referrer].present?
+        query_params[:foreign_key] = params[:foreign_key] if params[:foreign_key].present?
+        query_params[:referrer] = referrer if referrer
         query_params[:ct_bc] = normalize_ct_bc(params[:ct_bc]) if params[:ct_bc].present?
 
         "#{url}?#{query_params.to_query}" unless query_params.empty?

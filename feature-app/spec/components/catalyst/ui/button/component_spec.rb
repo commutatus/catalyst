@@ -44,6 +44,39 @@ RSpec.describe Catalyst::UI::Button::Component do
     expect(page).to have_css("a.disabled[aria-disabled='true'][tabindex='-1']:not([href])", text: "Docs")
   end
 
+  it "renders the loading state with aria-busy and aria-disabled" do
+    render_inline(described_class.new(label: "Save", loading: true))
+
+    expect(page).to have_css("button[aria-busy='true'][aria-disabled='true'] .btn-spinner")
+  end
+
+  it "renders loading_text so it can swap in while busy" do
+    render_inline(described_class.new(label: "Save", loading: true, loading_text: "Saving…"))
+
+    expect(page).to have_css("button .btn-loading-label", text: "Saving…")
+    expect(page).to have_css("button .btn-label", text: "Save")
+  end
+
+  it "renders the spinner markup without aria-busy when not loading" do
+    render_inline(described_class.new(label: "Save"))
+
+    expect(page).to have_css("button .btn-spinner", visible: :all)
+    expect(page).to have_no_css("button[aria-busy]", visible: :all)
+  end
+
+  it "does not render spinner markup on links" do
+    render_inline(described_class.new(label: "Docs", href: "/docs"))
+
+    expect(page).to have_no_css(".btn-spinner", visible: :all)
+  end
+
+  it "omits the variant class when variant is nil" do
+    render_inline(described_class.new(label: "Update", variant: nil, class: "btn-danger"))
+
+    expect(page).to have_css("button.btn-danger", text: "Update")
+    expect(page).to have_no_css("button[class*='btn-primary']")
+  end
+
   it "rejects unknown variants" do
     expect { described_class.new(label: "Save", variant: :huge) }.to raise_error(ArgumentError, /variant must be one of/)
   end

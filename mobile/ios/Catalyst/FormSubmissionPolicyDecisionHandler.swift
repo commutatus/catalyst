@@ -23,6 +23,11 @@ struct FormSubmissionPolicyDecisionHandler: WebViewPolicyDecisionHandler {
     }
 
     func handle(navigationAction: WKNavigationAction, configuration: Navigator.Configuration, navigator: Navigating) -> WebViewPolicyManager.Decision {
+        // A form that posts to another site would otherwise show that site inside the app.
+        if let url = navigationAction.request.url, !OriginPolicy.isAppOrigin(url) {
+            navigator.route(url)
+            return .cancel
+        }
         if let webView = navigationAction.targetFrame?.webView {
             LoadWatcher.shared.watch(webView)
         }

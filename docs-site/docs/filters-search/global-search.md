@@ -8,7 +8,7 @@ doc_type: feature
 
 # Global Search
 
-Users press **⌘ + K** / **Ctrl + K** anywhere to search records across models. Results use each model's `:search` filter, respect Pundit policies and return up to 5 records per model. Models are searched in parallel; the modal also suggests matching model pages (typing "user" suggests the Users index page) and supports keyboard navigation.
+Users press **⌘ + K** / **Ctrl + K** anywhere to search records across models. Results use each model's `:search` filter, respect role permissions and return up to 5 records per model. Models are searched in parallel; the modal also suggests matching model pages (typing "user" suggests the Users index page) and supports keyboard navigation.
 
 ## Quick example
 
@@ -100,9 +100,9 @@ end
 2. After typing at least 2 characters, a debounced request (300ms) is sent to the server.
 3. The server iterates over `global_search_models` in parallel threads.
 4. For each model:
-   - Checks if the user has `index` policy access.
+   - Checks if the user's role has the `index` permission.
    - Checks if a `:search` filter is defined on the index action.
-   - Applies policy scopes and default scopes.
+   - Applies the permission's scope and default scopes.
    - Runs the search filter and limits results to 5 records.
 5. Results are sorted by the original model order and rendered via Turbo Stream.
 6. Additionally, model pages matching the query string are suggested at the bottom.
@@ -181,7 +181,7 @@ end
 
 ## Notes
 
-- Models without a `:search` filter or without index policy access are automatically excluded.
+- Models without a `:search` filter or without the `index` permission are automatically excluded.
 - The search respects all default scopes and action-level scopes configured on the model.
 - The search modal will not open if another modal is already visible on the page.
 - The placeholder in the search input automatically shows the first 3 configured model names.

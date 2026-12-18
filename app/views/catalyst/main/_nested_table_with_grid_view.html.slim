@@ -1,14 +1,14 @@
 .toggle-btns-section
   .btn-group.toggle-btn-group role="group" aria-label="Nested Form Toggle"
     - if nested_table_field.default_view_type == :table
-      a.btn.btn-ghost.active data-view="table" data-toggle="nested-form-view" data-action="click->ct-nested-forms#toggleView"
+      = render Catalyst::UI::Button::Component.new(variant: :ghost, class: "active", data: { view: "table", toggle: "nested-form-view", action: "click->ct-nested-forms#toggleView" }) do
         i.fa-regular.fa-table
-      a.btn.btn-ghost data-view="grid" data-toggle="nested-form-view" data-action="click->ct-nested-forms#toggleView"
+      = render Catalyst::UI::Button::Component.new(variant: :ghost, data: { view: "grid", toggle: "nested-form-view", action: "click->ct-nested-forms#toggleView" }) do
         i.fa-regular.fa-grid
     - else
-      a.btn.btn-ghost.active data-view="grid" data-toggle="nested-form-view" data-action="click->ct-nested-forms#toggleView"
+      = render Catalyst::UI::Button::Component.new(variant: :ghost, class: "active", data: { view: "grid", toggle: "nested-form-view", action: "click->ct-nested-forms#toggleView" }) do
         i.fa-regular.fa-grid
-      a.btn.btn-ghost data-view="table" data-toggle="nested-form-view" data-action="click->ct-nested-forms#toggleView"
+      = render Catalyst::UI::Button::Component.new(variant: :ghost, data: { view: "table", toggle: "nested-form-view", action: "click->ct-nested-forms#toggleView" }) do
         i.fa-regular.fa-table
 
 .nested-form-table-wrapper
@@ -38,7 +38,7 @@
 
 - if form.object._reflections.with_indifferent_access[association.to_s]&.macro == :has_many && nested_table_field.is_creatable.call(form.object)
   .nested-table-footer
-    button.btn.btn-primary type="button" data-action="click->ct-nested-forms#add"
+    = render Catalyst::UI::Button::Component.new(variant: :primary, data: { action: "click->ct-nested-forms#add" }) do
       = nested_table_field.submit_text
 
 template data-ct-nested-forms-target="template"

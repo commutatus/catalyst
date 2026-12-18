@@ -7,27 +7,26 @@
       == render partial: 'catalyst/main/filters/filters', locals: { filters: toolbar_filters }
     - if export_info[:can_export]
       .export-container
-        button.btn-dark data-bs-toggle="dialog" data-bs-target="##{export_info[:modal_id]}"
+        = render Catalyst::UI::Button::Component.new(variant: :dark, data: { bs_toggle: "dialog", bs_target: "##{export_info[:modal_id]}" }) do
           i.fa-regular.fa-file-export.me-1
           | Export
 = render partial: 'catalyst/main/alerts', locals: { alert_class: 'ms-7 me-7 table-index-alert' }
 .table-top.index-page-table-top
   .table-top__column-action
     - if can_display_new_associated_action?
-      a href=new_associated_record_url
-        button.btn-secondary
-          i.fa-regular.fa-plus
-          span.action-label #{I18n.t("new", default: "Add")}
+      = render Catalyst::UI::Button::Component.new(href: new_associated_record_url, variant: :secondary) do
+        i.fa-regular.fa-plus
+        span.action-label #{I18n.t("new", default: "Add")}
 
     - view_types = index_toolbar_view_types
     - if view_types.any?
       .view-modes-group
-        .btn.btn-ghost data-behaviour="table-view" class="#{params[:view_type].blank? ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type].blank? ? 'true' : 'false'}"
-          i.fa.fa-table
+        - table_active = params[:view_type].blank?
+        = render Catalyst::UI::Button::Component.new(variant: :ghost, icon: "fa fa-table", class: class_names("btn", "active-view-mode": table_active), "aria-label": "Table", "aria-pressed": table_active.to_s, data: { behaviour: "table-view" })
         - view_types.each do |view_type|
-          .btn.btn-ghost data-behaviour="#{view_type}-view" class="#{params[:view_type] == view_type ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type] == view_type ? 'true' : 'false'}" title=view_type.titleize
-            i class="#{view_type_to_icon_class[view_type]}"
-    button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="dialog"
+          - active = params[:view_type] == view_type
+          = render Catalyst::UI::Button::Component.new(variant: :ghost, icon: view_type_to_icon_class[view_type], class: class_names("btn", "active-view-mode": active), title: view_type.titleize, "aria-label": view_type.titleize, "aria-pressed": active.to_s, data: { behaviour: "#{view_type}-view" })
+    = render Catalyst::UI::Button::Component.new(variant: :dark, class: "column-btn", data: { bs_target: "#columnActionModal", bs_toggle: "dialog" }) do
       i.fa-solid.fa-sliders-simple
     - sort_entity = index_toolbar_sort_entity
     - sort_ar_object = index_toolbar_sort_ar_object

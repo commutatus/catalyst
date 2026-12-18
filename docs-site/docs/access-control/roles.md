@@ -1,13 +1,13 @@
 ---
 title: Roles & Permissions
 sidebar_label: 🛡️ Roles & Permissions
-description: Manage roles and per-action permissions with scopes, backed by dynamically generated Pundit policies.
+description: Manage roles and per-action permissions with scopes.
 sidebar_position: 2
 ---
 
 # Roles & Permissions
 
-Admins create roles (`Catalyst::Role`) and enable permissions per model and action from the **Roles** page. Catalyst turns them into Pundit policies at runtime, optionally limited to a permission scope. Each user gets one role.
+Admins create roles (`Catalyst::Role`) and enable permissions per model and action from the **Roles** page. Every admin page, action, export, search and MCP tool checks these permissions, optionally limited to a permission scope. Each user gets one role, and a user without a role can't open anything.
 
 ## Quick example
 
@@ -39,7 +39,7 @@ Requires the `paper_trail` gem.
 rails g migration AddCtRoleToUser ct_role:references
 ```
 
-The column name must be `ct_role_id`, or the policy fails.
+The column name must be `ct_role_id`, or every permission check fails.
 
 ### 3. Add the unique index for bulk permission updates
 
@@ -52,7 +52,7 @@ Adds a unique index on `(ar_model_name, action_name, ct_role_id)` so bulk permis
 ### 4. Assign roles to users
 
 1. Add `request_params` as an attribute in `app/models/current.rb`.
-2. Set it on every request so Catalyst can identify the action in the Pundit policy:
+2. Set it on every request so Catalyst can identify the action being checked:
 
 ```ruby title="app/controllers/concerns/authentication.rb"
 module Authentication
@@ -142,25 +142,9 @@ column :note_type, header: 'Note Type', field_type: :enum, display_if: lambda { 
 
 Avoid role checks like `Current.user&.role?('admin')` or `Current.user.ct_role.name == 'admin'` — they bypass the permission system.
 
-## Overriding policies
+## How permissions are checked
 
-Policies are generated for every model by default. Set `override_policy` to supply your own:
-
-```ruby
-catalyst do
-  override_policy true
-end
-```
-
-```ruby title="app/policies/catalyst/user_policy.rb"
-class Catalyst::UserPolicy < ApplicationPolicy
-  def index?
-    true
-  end
-end
-```
-
-`ApplicationPolicy` denies every action and its scope returns no records, so a custom policy must define each action it allows, and a scope class for each action that loads records (for example `Catalyst::UserPolicyIndexScope`). A model that has no policy is denied.
+A user may run an action on a model only when their role has a permission for that action. The action must be one the model declares, so a permission left behind for a removed action grants nothing. Records are limited to the permission's scope from `policy_scopes`, or not limited when the scope is **Full Access**. Access checks raise `Catalyst::NotAuthorizedError`, which admin pages turn into the access-denied page.
 
 ## Sidekiq dashboard
 
@@ -215,6 +199,16 @@ root 'catalyst/static#index'
 ```ruby
 add_column :ct_roles, :default_redirect_path, :string, default: "#{Catalyst::Engine.mount_path}/users"
 ```
+
+## What a missing permission blocks
+
+A role without a permission can't use that action from any route: pages, drawers, modals, collection actions and MCP tools all check it, and the action's policy scope returns no records.
+
+A denied page request is redirected to the access-denied page. Denied JSON, XHR and Turbo requests get a 403 instead: JSON with a `message`, Turbo Streams with a toast.
+
+- A dashboard table lists nothing unless the role has the **Index** permission on the table's model.
+- A record's tabs and history need the **Show** permission on the record as well as their own.
+- Posting a comment needs the **Comments** permission on the record's model, and the record must be inside the role's **Show** scope.
 
 ## Related
 

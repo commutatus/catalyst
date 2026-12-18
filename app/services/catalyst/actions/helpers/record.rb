@@ -7,29 +7,58 @@ module Catalyst
         end
 
         def fetch_record_from_show_scope
+          Catalyst::Authorization.authorize!(model.name, model.ar_model, :show)
           fetch_ar_object(Catalyst::Authorization.policy_scope(model.name, :show), params[:id])
         end
 
         def scoped_records_source(action_name: controller.action_name)
+          Catalyst::Authorization.authorize!(model.name, ar_model, action_name)
           Catalyst::Authorization.policy_scope(model.name, action_name, ar_model)
         end
 
         def resource_params(form_params = params)
-          columns = model.ar_model.columns_hash.map do |_key, ar_adapter|
-            ar_adapter.sql_type_metadata.sql_type.ends_with?("[]") ? {ar_adapter.name => []} : ar_adapter.name.to_sym
+          raw = form_params.require(model.ar_model.model_name.param_key.to_sym).except(*server_attributes.keys)
+          parent_link = Catalyst::ParentLink.new(model, form_params)
+          parent_keys = (form_action_name == :new) ? parent_link.permitted_keys(raw) : []
+          Catalyst::FormParams.new(
+            raw:,
+            record: form_probe_record,
+            definition: Catalyst::FormDefinition.new(model.ar_model, form_entities, include_partials: true),
+            params: form_params,
+            additional: model.additional_permitted_fields + parent_keys,
+            associated_record: parent_link.record,
+            name: "#{model.name} #{form_action_name}"
+          ).permit
+        end
+
+        # Attributes the model sets itself when a record is created here, whatever the form declares or the request sends.
+        def server_attributes
+          model.ar_model.try(:ct_server_attributes) || {}
+        end
+
+        def form_action_name = (current_action&.name == "edit") ? :edit : :new
+
+        # A form that declares no fields renders an input for every column (see FormHelper#form_with_all_fields).
+        def form_entities
+          entities = Catalyst::FormDefinition.entities_for(model, form_action_name)
+          return entities if entities.present?
+
+          names = model.ar_model.column_names - Catalyst::REJECTABLE_FIELDS
+          names += model.ar_model.stored_attributes.values.flatten.map(&:to_s)
+          names.map do |name|
+            Catalyst::Models::FormField.new(name.to_sym, nil, ar_model: model.ar_model)
           end
-          columns += model.ar_model.stored_attributes.values.flatten
-          permittable_fields = model.additional_permitted_fields + columns.reject { |i| Catalyst::REJECTABLE_FIELDS.include?(i) }
-          permittable_fields += attachment_fields(model.ar_model.name.constantize)
-          nested_table_fields = get_nested_table_fields(model.available_fields[:new])
-          nested_table_fields += get_nested_table_fields(model.available_fields[:edit])
-          nested_table_fields += get_nested_table_fields(current_action.steps.flat_map(&:entities)) if current_action&.progressive?
-          nested_fields = nested_table_fields.uniq.map do |nested_table_field|
-            generate_nested_params(nested_table_field)
+        end
+
+        # The form's fields depend on the record as it was when the form was shown, so this is loaded separately from
+        # the record being saved.
+        def form_probe_record
+          record = (form_action_name == :new) ? model.ar_model.new : fetch_ar_object(scoped_records_source, params[:id])
+          state = progressive_form_state.reject do |name, _value|
+            name.end_with?("_ids", "_attributes") || !record.respond_to?(:"#{name}=")
           end
-          permittable_fields += nested_fields
-          model.ar_model.columns.map { |col| permittable_fields << col.name.split("_cents") if col.name.include?("_cents") }
-          form_params.require(model.ar_model.model_name.param_key.to_sym).permit(*permittable_fields)
+          record.assign_attributes(state)
+          record
         end
 
         def get_nested_table_fields(fields)
@@ -42,65 +71,6 @@ module Catalyst
             end
           end
           nested_table_fields.flatten
-        end
-
-        def generate_nested_params(nested_table_field)
-          nested_ar_model = if nested_table_field.parent_field
-            nested_table_field.parent_field.to_s.classify.constantize
-          else
-            model.ar_model
-          end
-          reflection = nested_ar_model.reflect_on_association(nested_table_field.field_name.to_sym)
-          association_name = reflection&.name
-
-          column_names = reflection&.klass&.column_names || []
-          column_names = column_names.map { |column_name| column_name.gsub("_cents", "") }
-          column_names = column_names.reject { |column_name| Catalyst::REJECTABLE_FIELDS.include?(column_name) }.map(&:to_sym) + %i[id _destroy]
-
-          nested_table_field.associated_fields&.each do |associated_field|
-            column_names << generate_nested_params(associated_field)
-          end
-          column_names += attachment_fields(reflection.klass) if reflection
-          model.additional_permitted_fields.each do |permitted_field|
-            next unless permitted_field.is_a?(Hash)
-
-            process_nested_field_attributes(permitted_field, nested_table_field, column_names)
-          end
-          {"#{association_name}_attributes" => column_names}
-        end
-
-        def attachment_fields(model_object)
-          model_object.reflect_on_all_associations.map do |reflection|
-            next if reflection.options[:polymorphic]
-
-            if reflection.class.name.include?("HasOne")
-              reflection.name.to_s.gsub("_attachment", "").gsub("rich_text_", "").to_sym
-            elsif reflection.class.name.include?("HasMany")
-              {reflection.name.to_s.gsub("_attachments", "") => []}
-            end
-          end.compact
-        end
-
-        def process_nested_field_attributes(permitted_field, nested_table_field, column_names)
-          nested_field_key = "#{nested_table_field.field_name}_attributes"
-
-          return unless permitted_field.with_indifferent_access.key?(nested_field_key)
-
-          attrs = permitted_field.with_indifferent_access[nested_field_key]
-          process_attribute_array(attrs, column_names) if attrs.is_a?(Array)
-        end
-
-        def process_attribute_array(attrs, column_names)
-          attrs.each do |attr_item|
-            case attr_item
-            when Hash
-              attr_item.with_indifferent_access.each do |key, value|
-                column_names << {key => []} if value.is_a?(Array)
-              end
-            when Symbol
-              column_names << attr_item
-            end
-          end
         end
 
         def prepare_resource(ar_object)
@@ -122,6 +92,7 @@ module Catalyst
           assign_instance_variable(:@current_action, Catalyst::Models::Action.find_by(model, name: action_name.to_s))
           return unless current_action
 
+          Catalyst::Authorization.authorize!(model.name, model.ar_model, action_name)
           scoped_model = fetch_records_for_show_or_associated_action
           assign_instance_variable(:@ar_object, fetch_ar_object(scoped_model, action_params[:id]))
           return unless current_action.child_records
@@ -217,7 +188,7 @@ module Catalyst
           message = save_success_message
           reload_url = append_ct_bc_to_redirect_url(ct_path(:edit, model, ar_object)) if params["commit_action"] == "save_and_continue"
           respond(
-            html: {redirect_to: redirect_url, allow_other_host: true, flash: {success: message}},
+            html: {redirect_to: redirect_url, allow_other_host: current_action.redirect_to.present?, flash: {success: message}, **created_notice_banner},
             json: {json: {message:, data: {id: ar_object&.id, name: record_name}, reload_url:}, status: :ok},
             **drawer_saved_format(message)
           )
@@ -247,13 +218,23 @@ module Catalyst
 
           add_another = params["commit_action"] == "submit_and_add_another"
           saved = {id: ar_object&.id, name: record_name}
+          notice = created_notice
           {turbo_stream: -> {
             if add_another
               assign_instance_variable(:@ar_object, model.ar_model.new)
               set_parent_association_from_drawer
             end
-            {render: "catalyst/main/drawer_saved", locals: {message:, saved:, add_another:, source: params[:ct_drawer]}}
+            {render: "catalyst/main/drawer_saved", locals: {message:, saved:, add_another:, source: params[:ct_drawer], notice:}}
           }}
+        end
+
+        def created_notice
+          ar_object.try(:ct_created_notice)
+        end
+
+        def created_notice_banner
+          notice = created_notice
+          notice ? {banners: {custom_action_success: notice}} : {}
         end
 
         def drawer_errors_format(messages)
@@ -266,12 +247,9 @@ module Catalyst
         def save_redirect_url
           if current_action.redirect_to.present?
             current_action.redirect_to.call(ar_object)
-          elsif %w[submit_and_add_another save_and_continue].include?(params["commit_action"])
-            request.referrer
-          elsif params["referrer"]
-            params["referrer"]
           else
-            ct_path(:show, model, ar_object)
+            back_to_form = %w[submit_and_add_another save_and_continue].include?(params["commit_action"])
+            safe_return_path(back_to_form ? request.referrer : params["referrer"]) || ct_path(:show, model, ar_object)
           end
         end
 

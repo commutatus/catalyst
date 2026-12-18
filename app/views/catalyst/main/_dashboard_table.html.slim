@@ -7,7 +7,7 @@
       - if table&.sort_columns&.present?
         = render 'catalyst/main/sort', sort_entity: table, ar_object: records
       - if Catalyst::Authorization.allowed?(table_model.name, table_model, :export)
-        button.btn.btn-dark.column-btn data-bs-target="#exportModalDashboard#{table.table_id}" data-bs-toggle="dialog"
+        = render Catalyst::UI::Button::Component.new(variant: :dark, class: "column-btn", data: { bs_target: "#exportModalDashboard#{table.table_id}", bs_toggle: "dialog" }) do
           i.fa-solid.fa-file-export.me-1
           | Export
   - if table.description.present?

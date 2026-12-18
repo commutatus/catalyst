@@ -21,12 +21,10 @@ Add Catalyst to an existing Rails app and mount it at `/admin`.
 ## 1. Add the gem
 
 ```ruby title="Gemfile"
-source "https://gems.betterplatforms.dev" do
-  gem "better-platforms-catalyst"
-end
+gem "better-platforms-catalyst"
 ```
 
-Keep the `source` block: an unrelated gem called `catalyst` is published on rubygems.org.
+The gem is `better-platforms-catalyst`: an unrelated gem called `catalyst` is published on rubygems.org.
 
 ```bash
 bundle install
@@ -38,7 +36,7 @@ bundle install
 rails generate catalyst:install
 ```
 
-This installs Action Text and `i18n-active_record`, mounts the engine at `/admin`, creates `config/initializers/catalyst.rb`, `app/policies/application_policy.rb` and the `catalyst/custom.js` / `custom.css` assets, and runs the file import/export migrations. See the [Install generator](../reference/generators.md#install-generator) for the full list.
+This installs Action Text and `i18n-active_record`, mounts the engine at `/admin`, creates `config/initializers/catalyst.rb` and the `catalyst/custom.js` / `custom.css` assets, and runs the file import/export migrations. See the [Install generator](../reference/generators.md#install-generator) for the full list.
 
 ## 3. Set up authentication
 

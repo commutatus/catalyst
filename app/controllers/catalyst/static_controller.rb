@@ -1,5 +1,7 @@
 module Catalyst
   class StaticController < ::ActionController::Base
+    include Catalyst::SendsContentSecurityPolicy
+
     rate_limit to: 300, within: 1.minute
 
     layout "static"

@@ -45,7 +45,7 @@ Inside the block you can use:
 | `column` / `all_db_columns`    | Columns of the listing. See [Columns](../fields/columns.md). |
 | `filter`                       | Filters. See [Filters](../filters-search/filters.md).        |
 | `sort`                         | Sort options. See [Sorting](../filters-search/sorting.md).   |
-| `kanban_view`                  | Group a `:kanban` view by a column. See below.               |
+| `kanban_view`                  | Group a `:kanban` view by an enum column. See below.         |
 | `calendar_view`                | Declare a `:calendar` view. See below.                       |
 | `scope_list`                   | Model scopes always applied to this listing. See below.      |
 | `eager_load_associations`      | Preload associations to avoid N+1 queries. See below.        |
@@ -57,7 +57,7 @@ Inside the block you can use:
 | --------- | ---------------------------------------------------------------------------------- |
 | `:table`  | Default table layout with pagination.                                              |
 | `:card`   | Media-rich models. Mark columns with `card_title`, `card_image` and `card_footer`. |
-| `:kanban` | A board grouped by a status-like column. Needs `kanban_view`.                      |
+| `:kanban` | A board grouped by an enum column, such as a status. Needs `kanban_view`.          |
 | `:calendar` | A month calendar, one record per day. Needs `calendar_view`.                   |
 
 ## Recipes
@@ -72,7 +72,9 @@ index view_type: :kanban do
 end
 ```
 
-The column must be an enum: each enum key becomes a board column. Pass enum keys (as strings) to `only:` to keep just those columns, or to `exclude:` to drop some (`only:` wins when both are set).
+The column must be a Rails `enum` on the model: each enum key becomes a board column. Any other column, such as a plain string, raises an `ArgumentError` when the app boots. Pass enum keys (as strings) to `only:` to keep just those columns, or to `exclude:` to drop some (`only:` wins when both are set).
+
+Each board column loads 20 cards at a time, or the `per_page` in the URL up to a maximum of 100, and loads more as you scroll. A `PER_PAGE_OPTIONS` value above 100 still loads 100 cards at a time on a board.
 
 ### Calendar view
 

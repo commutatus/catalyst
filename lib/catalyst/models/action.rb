@@ -66,6 +66,10 @@ module Catalyst
         calendar_attr[:date_field].present?
       end
 
+      def kanban?
+        kanban_attr[:column_name].present?
+      end
+
       def has_one?
         relationship_type.to_sym == :has_one
       end
