@@ -69,7 +69,8 @@ module Catalyst
       def assignable_names = entries.select(&:input?).map(&:name) + foreign_keys.keys
 
       def any_input?
-        entries.any? { |entry| entry.input? || entry.hidden? } || nested_entries.any? || loose_attributes.any?
+        entries.any? { |entry| entry.input? || entry.hidden? } || nested_entries.any? || loose_attributes.any? ||
+          @definition.dynamic_sections.any?
       end
 
       def schema
@@ -279,14 +280,7 @@ module Catalyst
       end
 
       def resolved_dynamic_entries(record, params)
-        @definition.dynamic_sections.flat_map do |dynamic|
-          next [] unless visible?(dynamic.conditions, record, params)
-
-          @definition.resolve_dynamic_section(dynamic, record, associated_record_for(params)).entries
-        rescue => e
-          Rails.logger.error "[mcp] dynamic_fields for #{ar_model} failed: #{e.class}: #{e.message}"
-          []
-        end
+        @definition.resolved_definitions(record, associated_record_for(params), params).drop(1).flat_map(&:entries)
       end
 
       def associated_record_for(params)
@@ -390,12 +384,9 @@ module Catalyst
       end
 
       def allowed_option_values(field, record, params)
-        options = if field.helper_method.present?
-          invoke_helper(field.helper_method, record, field.field_name, params)
-        elsif field.collection.is_a?(Array)
-          field.collection
-        elsif record.class.defined_enums[field.field_name.to_s].present?
-          record.class.public_send(field.field_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
+        collection = field.collection if field.collection.is_a?(Array)
+        options = ::Catalyst::FieldOptions.resolve(record, field.field_name, collection:, helper_method: field.helper_method) do |method|
+          invoke_helper(method, record, field.field_name, params)
         end
         return if options.nil?
 

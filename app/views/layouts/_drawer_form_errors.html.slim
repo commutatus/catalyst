@@ -1,10 +1,5 @@
 #ct-drawer-errors
-  .alert.theme-danger.flag-alert.mb-7 class=("hidden" if messages.blank?) role="alert" data-behavior="flag-alert"
-    .alert-banner-icon.flex-shrink-0 aria-hidden="true"
-      i.fa.fa-exclamation-triangle
-    .alert-banner-content
-      p.alert-heading.alert-banner-header.fw-semibold.mb-1
-        | Error: unable to save #{@ar_object.class.name.downcase}
-      ul.alert-banner-text data-behavior="error-list"
-        - messages.each do |message|
-          li = message
+  = render Catalyst::UI::Alert::Component.new(type: :danger, icon: "fa fa-exclamation-triangle", header: h("Error: unable to save #{@ar_object.class.name.downcase}"), class: class_names("flag-alert mb-7", hidden: messages.blank?), role: "alert", data: {behavior: "flag-alert"}) do
+    ul data-behavior="error-list"
+      - messages.each do |message|
+        li = message

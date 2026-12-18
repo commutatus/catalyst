@@ -2,6 +2,7 @@ require_relative "utils/associations"
 require_relative "utils/field_type_validation"
 require_relative "utils/copyable_helper"
 require_relative "utils/column_type_mapper"
+require_relative "utils/inline_edit"
 
 module Catalyst
   module Models
@@ -10,12 +11,13 @@ module Catalyst
       include Utils::FieldTypeValidation
       include Utils::CopyableHelper
       include Utils::ColumnTypeMapper
+      include Utils::InlineEdit
 
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
         :ct_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :badge_class,
         :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
         :card_image, :card_footer, :card_title, :no_wrap, :display_as_local_time, :field_identifier, :copyable, :copy_format,
-        :timezone, :precision, :badge_helper_texts
+        :timezone, :precision, :badge_helper_texts, :inline_edit
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -56,6 +58,7 @@ module Catalyst
         validation_for_association
         validate_field_type
         validate_badge_classes
+        normalize_inline_edit
       end
 
       # returns a string value as a header (either field_name or value present in header attribute)

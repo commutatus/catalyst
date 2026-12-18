@@ -75,12 +75,12 @@ module Catalyst
         field_name field_type header format prefix suffix exportable round height width ct_css_class link url
         custom_method helper_method managable lockable drawer_partial badge_class display_if association_name
         association_type viewable link_text export_method add_to_filter card_image card_footer card_title no_wrap
-        display_as_local_time field_identifier copyable copy_format timezone precision badge_helper_texts ar_model
+        display_as_local_time field_identifier copyable copy_format timezone precision badge_helper_texts inline_edit ar_model
       ],
       field: %i[
         field_name label label_method header field_type format precision width helper_method preview link_text
         prefix suffix badge_class height display_if association_name association_type col_size header_html_attrs
-        display_as_local_time copyable copy_format timezone badge_helper_texts ar_model
+        display_as_local_time copyable copy_format timezone badge_helper_texts inline_edit ar_model
       ],
       form_field: %i[
         field_name label header input_type collection disabled helper_method placeholder display_if html_attrs
@@ -238,8 +238,8 @@ module Catalyst
       index: %i[display_name page_title page_description partial view_type],
       dashboard: %i[display_name icon_name page_title page_description partial show_on_index],
       show: %i[display_name page_title page_description partial],
-      edit: %i[display_name page_title page_description partial redirect_to display_if],
-      new: %i[display_name page_title page_description partial redirect_to allow_create_action],
+      edit: %i[display_name page_title page_description partial redirect_to display_if dynamic],
+      new: %i[display_name page_title page_description partial redirect_to allow_create_action dynamic],
       destroy: %i[display_name page_title page_description confirmation_text partial display_if],
       title_icon: %i[icon_name url tooltip display_if],
       kanban_view: %i[exclude only],
@@ -249,7 +249,7 @@ module Catalyst
         allow_create_action eager_load_associations relationship_type group_name
       ],
       row: %i[display_if html_attrs],
-      section: %i[display_if col_size html_attrs partial dynamic_fields],
+      section: %i[display_if col_size html_attrs partial dynamic],
       show_section: %i[display_if col_size html_attrs partial],
       nested_form_section: %i[display_if col_size html_attrs partial],
       custom_action: %i[

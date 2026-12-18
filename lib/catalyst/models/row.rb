@@ -10,7 +10,7 @@ module Catalyst
 
       attr_accessor :sections, :display_if, :row_fields, :widgets, :html_attrs
 
-      def initialize(current_action, ct_model, display_if, html_attrs, &)
+      def initialize(current_action, ct_model, display_if, html_attrs, dynamic: false, &)
         @sections = []
         @row_fields = []
         @widgets = []
@@ -18,6 +18,7 @@ module Catalyst
         @html_attrs = html_attrs || {}
         @current_action = current_action
         @ct_model = ct_model
+        @dynamic = dynamic
         instance_eval(&)
       end
 
@@ -54,9 +55,9 @@ module Catalyst
         @widgets << Catalyst::Models::MetricCard.new(field_name, options, &)
       end
 
-      def section(section_name, col_size: nil, display_if: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &block)
+      def section(section_name, col_size: nil, display_if: nil, html_attrs: nil, partial: nil, dynamic: false, &)
         @sections << Catalyst::Models::Section.new(section_name, @current_action, @ct_model, display_if, html_attrs, col_size, partial,
-          dynamic_fields, &block)
+          dynamic: @dynamic || dynamic, &)
       end
 
       # This method is deprecated. Use section instead.

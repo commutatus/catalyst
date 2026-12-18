@@ -2,8 +2,8 @@
 paths:
   - "**/*.rb"
   - "**/*.rake"
-  - "Rakefile"
-  - "Gemfile"
+  - "**/Rakefile"
+  - "**/Gemfile"
 ---
 
 # Ruby Code Formatting

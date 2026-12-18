@@ -61,6 +61,7 @@ end
 | `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the Catalyst CSS bundle.                                                                                         |
 | `stylesheet_import_paths`             | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
 | `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
+| `cron_jobs`                           | `Catalyst::CronJobs`    | Catalyst's own jobs                             | The rake tasks and job classes that cron jobs may run. See [Cron Jobs](../features/cron-jobs.md#registering-jobs).                                       |
 
 ## Layout & Branding
 
@@ -480,6 +481,19 @@ config.stylesheet_import_paths = [
 ```
 
 These paths are passed to the Sass compiler as `--load-path=<path>` flags and are combined with the default `layout_css_files` build.
+
+## Cron jobs
+
+### `cron_jobs`
+
+The rake tasks and job classes that admins can schedule. Anything not listed is rejected when a cron job is saved and never runs.
+
+```ruby
+config.cron_jobs.register_rake "reports:daily"
+config.cron_jobs.register :retention, "RetentionJob"
+```
+
+See [Registering jobs](../features/cron-jobs.md#registering-jobs), and [Upgrading existing apps](../features/cron-jobs.md#upgrading-existing-apps) if your app already has cron jobs.
 
 ## Pagination
 

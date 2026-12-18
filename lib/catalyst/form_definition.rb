@@ -24,13 +24,21 @@ module Catalyst
       def entities = nested_field.fields + nested_field.associated_fields
     end
 
-    DynamicSection = Struct.new(:section, :conditions)
+    DynamicSection = Struct.new(:section, :conditions) do
+      def entities_for(record, associated_record) = [section.evaluate(record, associated_record)]
+    end
+
+    DynamicForm = Struct.new(:ct_model, :action, :conditions) do
+      def entities_for(record, associated_record) = action.form_entities(ct_model, record, associated_record)
+    end
 
     attr_reader :ar_model, :entries, :nested_entries, :dynamic_sections
 
     class << self
       def entities_for(ct_model, action_name)
         action = ::Catalyst::Models::Action.find_by(ct_model, name: action_name.to_s)
+        return [DynamicForm.new(ct_model, action, [])] if action&.dynamic_form?
+
         Array(ct_model.available_fields[action_name]) + Array(action&.steps).flat_map(&:entities)
       end
 
@@ -59,17 +67,30 @@ module Catalyst
       Array(entities).each { |entity| collect(entity, []) }
     end
 
-    # Section objects are shared DSL config, so the fields dynamic_fields declares go on a copy.
+    # A failing dynamic section in a static form only loses its own fields, as dynamic_fields did. Inside a
+    # dynamic form the error propagates: skipping it would save the record without the form's values.
+    def resolved_definitions(record, associated_record, params, visible_only: true)
+      definitions = []
+      pending = [[self, false]]
+      until pending.empty?
+        definition, in_dynamic_form = pending.shift
+        definitions << definition
+        definition.dynamic_sections.each do |dynamic|
+          strict = in_dynamic_form || dynamic.is_a?(DynamicForm)
+          next if visible_only && !self.class.visible?(dynamic.conditions, record, params)
+
+          pending << [definition.resolve_dynamic_section(dynamic, record, associated_record), strict]
+        rescue => e
+          raise if strict
+
+          Rails.logger.error "[catalyst] dynamic fields for #{record.class} failed: #{e.class}: #{e.message}"
+        end
+      end
+      definitions
+    end
+
     def resolve_dynamic_section(dynamic, record, associated_record)
-      section = dynamic.section.dup
-      section.section_fields = []
-      section.widgets = []
-      section.rows = section.rows.dup
-      section.nested_table_fields = []
-      section.nested_sections = []
-      section.dynamic_fields = nil
-      section.instance_exec(record, associated_record, &dynamic.section.dynamic_fields)
-      self.class.new(ar_model, [section], include_partials: @include_partials)
+      self.class.new(ar_model, dynamic.entities_for(record, associated_record), include_partials: @include_partials)
     end
 
     private
@@ -86,13 +107,15 @@ module Catalyst
         (entity.row_fields + entity.sections).each { |item| collect(item, conditions) }
       when ::Catalyst::Models::Step
         entity.entities.each { |item| collect(item, conditions) }
+      when DynamicForm
+        @dynamic_sections << entity
       end
     end
 
     def collect_section(section, conditions)
       return if section.partial && !@include_partials
 
-      if section.dynamic_fields
+      if section.dynamic?
         @dynamic_sections << DynamicSection.new(section, conditions)
         return
       end

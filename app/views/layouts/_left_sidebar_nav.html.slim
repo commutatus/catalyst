@@ -44,11 +44,7 @@
             i.fa-solid.fa-arrow-right-from-bracket
             | Logout
 
-dialog.dialog#changePassword aria-labelledby="changePasswordLabel"
-  .dialog-header
-    h5#changePasswordLabel.dialog-title
-      | Change Password
-    button.btn-close aria-label="Close" data-bs-dismiss="dialog" type="button"
+= render Catalyst::UI::Modal::Component.new(id: "changePassword", title: "Change Password") do
   div.p-5
     = render Catalyst::UI::Alert::Component.new(header: "Password Requirements", type: :info, icon: "fa fa-circle-info", class: "custom-auth-alert", role: "note") do
       p To keep your account secure, your password must meet the following minimum requirements:
