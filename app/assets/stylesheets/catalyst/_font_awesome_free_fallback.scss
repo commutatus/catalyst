@@ -1,0 +1,70 @@
+// Only in Free builds: Pro styles and Catalyst's Pro-only icons fall back to Free ones.
+.fal,
+.fa-light,
+.fat,
+.fa-thin,
+.fad,
+.fa-duotone,
+.fass,
+.fasr,
+.fasl,
+.fast,
+.fa-sharp,
+.fa-sharp-duotone {
+  -webkit-font-smoothing: antialiased;
+  display: var(--fa-display, inline-block);
+  // stylelint-disable-next-line font-family-no-missing-generic-family-keyword -- an icon font has no generic fallback
+  font-family: "Font Awesome 6 Free";
+  font-style: normal;
+  font-variant: normal;
+  font-weight: 900;
+  line-height: 1;
+  text-rendering: auto;
+
+  // Free only draws the glyph for its own style classes (`.fa-solid`, `.far`, …).
+  &::before {
+    content: var(#{$fa-icon-property});
+  }
+}
+
+$catalyst-pro-icon-fallbacks: (
+  "arrow-down-arrow-up": $fa-var-arrows-up-down,
+  "arrow-down-left-and-arrow-up-right-to-center":
+    $fa-var-down-left-and-up-right-to-center,
+  "arrow-progress": $fa-var-bars-progress,
+  "arrow-up-right-and-arrow-down-left-from-center":
+    $fa-var-up-right-and-down-left-from-center,
+  "chart-kanban": $fa-var-table-columns,
+  "ellipsis-stroke-vertical": $fa-var-ellipsis-vertical,
+  "grid": $fa-var-table-cells,
+  "grip-dots-vertical": $fa-var-grip-vertical,
+  "messages": $fa-var-comments,
+  "sidebar": $fa-var-bars,
+  "sliders-simple": $fa-var-sliders,
+  "sparkle": $fa-var-wand-magic-sparkles,
+  "webhook": $fa-var-plug,
+);
+
+@each $name, $icon in $catalyst-pro-icon-fallbacks {
+  .#{$fa-css-prefix}-#{$name} {
+    // stylelint-disable-next-line scss/no-global-function-names -- same as Font Awesome's own _icons.scss
+    #{$fa-icon-property}: unquote('"#{$icon}"');
+  }
+}
+
+// Free's regular font has few icons; missing glyphs fall back to the solid font.
+@font-face {
+  font-family: "Catalyst Font Awesome Solid Fallback";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: $fa-font-display;
+  src:
+    url("#{$fa-font-path}/fa-solid-900.woff2") format("woff2"),
+    url("#{$fa-font-path}/fa-solid-900.ttf") format("truetype");
+}
+
+.far,
+.fa-regular {
+  // stylelint-disable-next-line font-family-no-missing-generic-family-keyword -- an icon font has no generic fallback
+  font-family: "Font Awesome 6 Free", "Catalyst Font Awesome Solid Fallback";
+}

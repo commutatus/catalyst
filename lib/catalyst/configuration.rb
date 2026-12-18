@@ -1,4 +1,5 @@
 require "active_support/core_ext/numeric/bytes"
+require "catalyst/font_awesome"
 
 module Catalyst
   class Configuration
@@ -18,8 +19,9 @@ module Catalyst
       :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_oauth_enabled, :mcp_oauth_client_metadata_documents, :mcp_system_prompt, :layout_css_files,
       :stylesheet_import_paths, :user_lookup, :count_threshold, :hotwire_native_enabled, :hotwire_native_icons,
       :email_unsubscribe_base_url, :message_id_domain, :default_phone_country, :catalyst_ai_trusted_hosts,
-      :catalyst_ai_save_request_payloads, :content_security_policy_sources, :authenticate_with, :allow_unauthenticated
-    attr_reader :import_limits, :cron_jobs, :mcp_max_inline_upload_size, :content_security_policy_mode, :gtm_container_id, :auth_method, :otp_delivery_provider, :otp_delivery_channel
+      :catalyst_ai_save_request_payloads, :content_security_policy_sources, :authenticate_with, :allow_unauthenticated,
+      :font_awesome_styles
+    attr_reader :font_awesome, :import_limits, :cron_jobs, :mcp_max_inline_upload_size, :content_security_policy_mode, :gtm_container_id, :auth_method, :otp_delivery_provider, :otp_delivery_channel
     attr_writer :catalyst_models
 
     def initialize
@@ -67,6 +69,8 @@ module Catalyst
       @catalyst_ai_trusted_hosts = []
       @catalyst_ai_save_request_payloads = false
       @catalyst_ai_limits = {}
+      @font_awesome = :auto
+      @font_awesome_styles = nil
     end
 
     def catalyst_models
@@ -98,6 +102,14 @@ module Catalyst
       end
 
       @content_security_policy_mode = mode
+    end
+
+    def font_awesome=(mode)
+      unless Catalyst::FontAwesome::MODES.include?(mode)
+        raise ArgumentError, "Invalid font_awesome: #{mode.inspect}. Valid options are: #{Catalyst::FontAwesome::MODES.join(", ")}"
+      end
+
+      @font_awesome = mode
     end
 
     def gtm_container_id=(container_id)

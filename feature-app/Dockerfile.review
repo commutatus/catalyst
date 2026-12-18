@@ -34,8 +34,10 @@ RUN cp config/database.review.yml config/database.yml
 RUN bundle install && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git
 
-# Also runs catalyst:scss:build, which needs npm in the repo root.
-RUN SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile && \
+# Also runs catalyst:scss:build, which needs npm in the repo root. With the optional
+# FONTAWESOME_PACKAGE_TOKEN build secret it builds Font Awesome Pro; without it, Free.
+RUN --mount=type=secret,id=FONTAWESOME_PACKAGE_TOKEN,env=FONTAWESOME_PACKAGE_TOKEN \
+    SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile && \
     rm -rf /app/node_modules tmp/cache
 
 FROM base

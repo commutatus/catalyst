@@ -274,7 +274,7 @@ Each tab opens the entry's page (a model's index page, by default). Choosing whi
 
 ## Tab icons
 
-Tabs show the same Font Awesome icons as the web sidebar. `rails catalyst:mobile:sync` draws an image for every icon the sidebar can show (each model's `icon_name` and every `icon_name` in `config.sidebar`), from [Font Awesome Free](https://fontawesome.com/search?ic=free) 6.7.2, the version the web pages load:
+Tabs show the same Font Awesome icons as the web sidebar. `rails catalyst:mobile:sync` draws an image for every icon the sidebar can show (each model's `icon_name` and every `icon_name` in `config.sidebar`), from [Font Awesome Free](https://fontawesome.com/search?ic=free) 6.7.2, the version Catalyst's web pages are built with:
 
 - **iOS**: a template SVG in `Assets.xcassets/TabIcons/`, tinted like a system symbol.
 - **Android**: a vector drawable in `res/drawable/`.

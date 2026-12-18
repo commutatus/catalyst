@@ -60,6 +60,8 @@ end
 | `catalyst_ai_save_request_payloads`   | `Boolean`               | `false`                                         | Saves each Catalyst AI model request, without tool results, on its LLM Usage record.                                                                    |
 | `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the Catalyst CSS bundle.                                                                                         |
 | `stylesheet_import_paths`             | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
+| `font_awesome`                        | `Symbol`                | `:auto`                                         | `:auto`, `:free` or `:pro`. Which Font Awesome build Catalyst serves. See [Icons](#icons-font-awesome).                                                   |
+| `font_awesome_styles`                 | `Array<Symbol>\|nil`     | `nil`                                           | Font Awesome styles to bundle. `nil` bundles solid, regular and brands (plus light, thin and duotone with Pro).                                          |
 | `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
 | `import_limits`                       | `Hash`                  | See below                                       | Largest file, unzipped size and row count, and the file types, that imports accept. Set a limit to `nil` to turn it off.                               |
 | `cron_jobs`                           | `Catalyst::CronJobs`    | Catalyst's own jobs                             | The rake tasks and job classes that cron jobs may run. See [Cron Jobs](../features/cron-jobs.md#registering-jobs).                                       |
@@ -316,12 +318,6 @@ If your app sets its own policy with `config.content_security_policy` in Rails, 
 | `:enforce`     | Blocks everything the policy doesn't allow.                                          |
 | `:off`         | Sends no policy.                                                                     |
 
-:::warning
-
-Don't enforce the policy yet if you rely on Catalyst's icons. The Font Awesome kit adds them in a way the policy blocks, so they disappear.
-
-:::
-
 ### `content_security_policy_sources`
 
 Adds sources to Catalyst's defaults. Keys are Rails' directive names and values are one source or a list:
@@ -458,6 +454,45 @@ Saves each request sent to the model on its LLM Usage record, to help with debug
 ```ruby
 config.catalyst_ai_save_request_payloads = true
 ```
+
+## Icons (Font Awesome)
+
+Catalyst serves Font Awesome from your app's own assets. `assets:precompile` builds `catalyst/fontawesome.css` and copies the webfonts next to it, so pages load no script from Font Awesome's CDN and don't count against a kit's page views.
+
+By default it builds [Font Awesome Free](https://fontawesome.com/search?ic=free). To use Pro, give the build your [Pro package token](https://docs.fontawesome.com/web/setup/packages) in `FONTAWESOME_PACKAGE_TOKEN`. Catalyst then installs `@fortawesome/fontawesome-pro` (the same version as Free) into `tmp/catalyst_fontawesome` and builds from it. The token is only read during the build: npm reads it from the environment, and it's never written to disk or sent to browsers.
+
+| Build has `FONTAWESOME_PACKAGE_TOKEN` | `font_awesome` | Result                     |
+| ------------------------------------- | -------------- | -------------------------- |
+| No                                    | `:auto`        | Free                       |
+| Yes                                   | `:auto`        | Pro                        |
+| Either                                | `:free`        | Free                       |
+| No                                    | `:pro`         | The build fails            |
+| Yes                                   | `:pro`         | Pro                        |
+
+Set `:pro` when your app uses Pro icons, so a missing token fails the deploy instead of shipping Free.
+
+Because the choice is made when assets are built, the token must be available to `assets:precompile`, for example as a CI secret or a Docker build secret. A runtime-only environment variable doesn't switch anything.
+
+```dockerfile title="Dockerfile"
+RUN --mount=type=secret,id=FONTAWESOME_PACKAGE_TOKEN,env=FONTAWESOME_PACKAGE_TOKEN \
+    SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
+```
+
+### `font_awesome`
+
+```ruby
+config.font_awesome = :pro # or :auto (default), :free
+```
+
+### `font_awesome_styles`
+
+Pro has many styles, and each adds its fonts to your assets. List only the ones your app uses:
+
+```ruby
+config.font_awesome_styles = %i[solid regular light brands]
+```
+
+A Free build ignores Pro-only styles. Classes such as `fa-light` or `fa-duotone` then show Free's solid icon of the same name. The few Pro-only icons Catalyst's own pages use (such as `fa-sidebar` and `fa-grip-dots-vertical`) get a similar Free icon; any other icon only Pro has shows nothing.
 
 ## CSS Bundling
 

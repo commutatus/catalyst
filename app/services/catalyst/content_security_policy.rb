@@ -2,9 +2,6 @@ module Catalyst
   # Builds the Content-Security-Policy for Catalyst's pages. Host apps add their own sources with
   # `config.content_security_policy_sources`.
   class ContentSecurityPolicy
-    # The kit script downloads its icons from the second host.
-    FONT_AWESOME_KIT = "https://kit.fontawesome.com".freeze
-    FONT_AWESOME_ICONS = "https://ka-p.fontawesome.com".freeze
     GOOGLE_TAG_MANAGER = "https://www.googletagmanager.com".freeze
     GOOGLE_ANALYTICS = %w[https://*.google-analytics.com https://*.analytics.google.com].freeze
     # Looks up the visitor's country for phone fields.
@@ -64,12 +61,12 @@ module Catalyst
     def default_sources
       {
         default_src: [:self],
-        script_src: [:self, asset_origin, FONT_AWESOME_KIT, *tag_manager],
+        script_src: [:self, asset_origin, *tag_manager],
         style_src: [:self, :unsafe_inline, asset_origin],
         font_src: [:self, :data, asset_origin],
         img_src: [:self, :data, :blob, asset_origin, storage_origin, *branding_origins, *tag_manager, *analytics],
         media_src: [:self, :data, :blob, storage_origin],
-        connect_src: [:self, storage_origin, COUNTRY_LOOKUP, FONT_AWESOME_ICONS, *tag_manager, *analytics],
+        connect_src: [:self, storage_origin, COUNTRY_LOOKUP, *tag_manager, *analytics],
         frame_src: [:self, *tag_manager],
         frame_ancestors: [:self],
         base_uri: [:self],
