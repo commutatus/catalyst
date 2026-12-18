@@ -22,6 +22,7 @@ module Catalyst
     FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select, :string].freeze
 
     DEPRECATED_FILTER_OPTIONS = {collection: :helper_method}.freeze
+    DEPRECATED_FORM_FIELD_OPTIONS = {collection: :helper_method}.freeze
 
     DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
     DEPRECATED_DISPLAY_TYPES = Set[:icon_only].freeze
@@ -83,7 +84,7 @@ module Catalyst
         display_as_local_time copyable copy_format timezone badge_helper_texts inline_edit ar_model
       ],
       form_field: %i[
-        field_name label header input_type collection disabled helper_method placeholder display_if html_attrs
+        field_name label header input_type disabled helper_method placeholder display_if html_attrs
         col_size helper_text image_preview can_create_new_entity header_html_attrs is_required default_value
         timezone label_link fetch_config ar_model
       ],

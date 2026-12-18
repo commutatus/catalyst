@@ -150,7 +150,9 @@ module Catalyst
         server_attributes = ar_model.try(:ct_server_attributes).to_h.stringify_keys
         ar_model.reflect_on_all_associations(:belongs_to).each_with_object({}) do |reflection, acc|
           fk = reflection.foreign_key.to_s
-          next if reflection.polymorphic? || AUDIT_FOREIGN_KEYS.include?(fk) || server_attributes.key?(fk) || entries.any? { |entry| entry.name == fk }
+          next if reflection.polymorphic? || AUDIT_FOREIGN_KEYS.include?(fk) || server_attributes.key?(fk) || entries.any? do |entry|
+            entry.name == fk
+          end
           next if nested_entries.any? { |nested| nested.reflection.name == reflection.name }
           next unless ar_model.attribute_names.include?(fk) && ::Catalyst::Model.find_by(name: reflection.klass.name)
 
@@ -163,7 +165,7 @@ module Catalyst
         {
           "type" => %w[string integer null],
           "description" => "ID of the associated #{klass_name} record. " \
-            "Find IDs with #{Catalyst::Model.mcp_name_for(klass_name)}_list or #{Catalyst::Model.mcp_name_for(klass_name)}_get.",
+                           "Find IDs with #{Catalyst::Model.mcp_name_for(klass_name)}_list or #{Catalyst::Model.mcp_name_for(klass_name)}_get.",
           "x-model-name" => klass_name
         }
       end
@@ -239,8 +241,8 @@ module Catalyst
 
       def loose_schema(name, kind)
         description = "Additional attribute permitted by the form. Dynamic form fields " \
-          "(e.g. \"#{name}[field-key]\") are sent as values keyed by their inner name; " \
-          "file-typed values accept the same upload object as file fields."
+                      "(e.g. \"#{name}[field-key]\") are sent as values keyed by their inner name; " \
+                      "file-typed values accept the same upload object as file fields."
         case kind
         when :object then {type: "object", additionalProperties: true, description:}
         when :array then {type: "array", description:}
@@ -263,8 +265,11 @@ module Catalyst
           value = args[name]
           next if value.nil?
 
-          result[name] = (value.is_a?(Hash) && grouped[name].present?) ?
-            apply_dynamic_entries(grouped[name], value, record, params) : value
+          result[name] = if value.is_a?(Hash) && grouped[name].present?
+            apply_dynamic_entries(grouped[name], value, record, params)
+          else
+            value
+          end
         end
 
         grouped.fetch(nil, []).each do |entry|
@@ -414,7 +419,7 @@ module Catalyst
       end
 
       def invoke_helper(symbol, record, field_name, params = ActionController::Parameters.new)
-        helper = Object.new.extend(::Catalyst::CustomHelper)
+        helper = Object.new.extend(::Catalyst::FilterOptionsHelper, ::Catalyst::CustomHelper)
         helper.define_singleton_method(:params) { params }
         helper.send(symbol, record, field_name)
       end

@@ -59,7 +59,7 @@ module Catalyst
               label: "User", placeholder: "Select User"
             form_field :earned_on, input_type: :date
             form_field :credit_value, input_type: :single_select,
-              collection: [["Full Day (1.0)", 1.0], ["Half Day (0.5)", 0.5]]
+              helper_method: :select_options_for_credit_value
             form_field :reason, input_type: :text
           end
         end
@@ -72,7 +72,7 @@ module Catalyst
               label: "User", placeholder: "Select User"
             form_field :earned_on, input_type: :date
             form_field :credit_value, input_type: :single_select,
-              collection: [["Full Day (1.0)", 1.0], ["Half Day (0.5)", 0.5]]
+              helper_method: :select_options_for_credit_value
             form_field :expires_on, input_type: :date,
               display_if: ->(_) { ::Current.user&.permission_with_scope?(model_name: "CompensatoryLeaveCredit", action_name: "edit", scope_name: "all") }
             form_field :reason, input_type: :text

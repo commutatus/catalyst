@@ -73,6 +73,34 @@ RSpec.describe Catalyst::Mcp::ToolSchema do
     end
   end
 
+  describe ".form_field_schema" do
+    let(:model_with_virtual_enum) do
+      Class.new do
+        def self.columns_hash = {}
+
+        def self.defined_enums
+          {"virtual_status" => {"draft" => 0, "published" => 1}}
+        end
+      end
+    end
+
+    it "exposes enum values for a single-select field without a column" do
+      field = Catalyst::Models::FormField.new(:virtual_status, :single_select)
+
+      schema = described_class.form_field_schema(field, model_with_virtual_enum)
+
+      expect(schema["enum"]).to eq(%w[draft published])
+    end
+
+    it "exposes enum values inside the items schema for a multi-select field without a column" do
+      field = Catalyst::Models::FormField.new(:virtual_status, :multi_select)
+
+      schema = described_class.form_field_schema(field, model_with_virtual_enum)
+
+      expect(schema[:items][:enum]).to eq(%w[draft published])
+    end
+  end
+
   describe ".index_properties" do
     it "declares only the index columns" do
       keys = json(described_class.index_properties(ct_model)).keys

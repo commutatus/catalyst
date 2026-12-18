@@ -77,12 +77,11 @@ module Catalyst
             schema["x-helper-method"] = field.helper_method.to_s
             schema["x-model-name"] = ar_model.name
             description << "Call fetch_options with helper_method '#{field.helper_method}' to get valid values"
-          elsif field.collection.is_a?(Array)
-            values = field.collection.map { |option| option.is_a?(Array) ? option.last : option }
+          elsif (enum_values = ar_model.defined_enums[field.field_name.to_s])
             if multi_value
-              schema[:items] = (schema[:items] || {}).merge(enum: values)
+              schema[:items] = (schema[:items] || {}).merge(enum: enum_values.keys)
             else
-              schema["enum"] = values
+              schema["enum"] = enum_values.keys
             end
           end
           schema[:description] = description.join(". ") if description.any?

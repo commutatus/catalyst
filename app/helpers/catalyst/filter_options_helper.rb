@@ -20,5 +20,10 @@ module Catalyst
     def ct_file_import_status_options(_ = nil, _ = nil)
       ::Catalyst::FileImport.statuses.keys.map { |status| [status.titleize, status] }
     end
+
+    def ct_platform_setting_value_options(record = nil, _ = nil)
+      setting = ::Catalyst::PlatformSetting::DEFAULT_SETTINGS.find { |s| s[:name] == record&.name }
+      setting&.dig(:collection) || []
+    end
   end
 end

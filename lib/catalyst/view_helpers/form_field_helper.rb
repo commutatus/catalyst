@@ -414,22 +414,25 @@ module Catalyst
             end
           end)
           if ct_field.input_type == :single_file_upload
-            concat render(Catalyst::UI::Button::Component.new(variant: :ghost, icon: "fa-regular fa-xmark", data: {action: "click->single-file-upload#removeAttachment"}))
+            concat render(Catalyst::UI::Button::Component.new(variant: :ghost, icon: "fa-regular fa-xmark",
+              data: {action: "click->single-file-upload#removeAttachment"}))
           elsif ct_field.input_type == :multi_file_upload
-            concat render(Catalyst::UI::Button::Component.new(variant: :ghost, icon: "fa-regular fa-xmark", data: {action: "click->multi-file-upload#removeAttachment"}))
+            concat render(Catalyst::UI::Button::Component.new(variant: :ghost, icon: "fa-regular fa-xmark",
+              data: {action: "click->multi-file-upload#removeAttachment"}))
           end
         end
       end
 
-      # Refactor: Collection argument can be removed.
-      # helper_method argument will accept a method where value can be passed.
       def select_collection_value(object, ct_field, value = nil)
         fetch_config = fetch_config_for_field(ct_field, object)
         if fetch_config
           fetch_selected_options(object, ct_field, value, fetch_config)
         else
           Catalyst::FieldOptions.resolve(object, ct_field.field_name, collection: ct_field.collection,
-            helper_method: ct_field.helper_method) { |method| send(method, object, ct_field.field_name) } || []
+            helper_method: ct_field.helper_method) do |method|
+            send(method, object,
+              ct_field.field_name)
+          end || []
         end
       end
 
@@ -437,7 +440,7 @@ module Catalyst
         pairs = fetch_config.selected_option_pairs(value)
         return pairs if pairs
 
-        return ct_field.collection.presence || [] if ct_field.helper_method.blank?
+        return [] if ct_field.helper_method.blank?
 
         send(ct_field.helper_method, object, ct_field.field_name)
       end
