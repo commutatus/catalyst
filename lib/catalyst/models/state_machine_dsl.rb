@@ -176,7 +176,8 @@ module Catalyst
       def transition_form_values(action_name, record)
         form_params = params.fetch(ar_model.model_name.param_key, {})
         definition = Catalyst::FormDefinition.new(ar_model, @available_fields[action_name.to_sym], include_partials: true)
-        field_names = definition.resolved_definitions(record, nil, form_params).flat_map(&:entries).map(&:name).uniq
+        field_names = definition.resolved_definitions(record, nil, form_params, visible_only: false)
+          .flat_map(&:entries).map(&:name).uniq
         return {} if field_names.empty?
 
         # Every declared field is passed, blank or not, so method: methods always get the same keywords and the

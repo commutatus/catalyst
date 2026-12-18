@@ -67,14 +67,22 @@ module Catalyst
       Array(entities).each { |entity| collect(entity, []) }
     end
 
-    def resolved_definitions(record, associated_record, params)
-      definitions = [self]
-      definitions.each do |definition|
+    # A failing dynamic section in a static form only loses its own fields, as dynamic_fields did. Inside a
+    # dynamic form the error propagates: skipping it would save the record without the form's values.
+    def resolved_definitions(record, associated_record, params, visible_only: true)
+      definitions = []
+      pending = [[self, false]]
+      until pending.empty?
+        definition, in_dynamic_form = pending.shift
+        definitions << definition
         definition.dynamic_sections.each do |dynamic|
-          next unless self.class.visible?(dynamic.conditions, record, params)
+          strict = in_dynamic_form || dynamic.is_a?(DynamicForm)
+          next if visible_only && !self.class.visible?(dynamic.conditions, record, params)
 
-          definitions << definition.resolve_dynamic_section(dynamic, record, associated_record)
+          pending << [definition.resolve_dynamic_section(dynamic, record, associated_record), strict]
         rescue => e
+          raise if strict
+
           Rails.logger.error "[catalyst] dynamic fields for #{record.class} failed: #{e.class}: #{e.message}"
         end
       end

@@ -214,6 +214,57 @@ RSpec.describe "Dynamic new/edit forms and sections" do
     end
   end
 
+  describe "resolving the fields a request can set" do
+    def resolved_names(model, action_name, **)
+      definition = Catalyst::FormDefinition.new(DemoForm, Catalyst::FormDefinition.entities_for(model, action_name))
+      definition.resolved_definitions(record, nil, {}, **).flat_map(&:entries).map { |entry| entry.name.to_s }
+    end
+
+    before { allow(Rails.logger).to receive(:error) }
+
+    it "skips a failing dynamic section in a static form and keeps the other fields" do
+      model = build_model("FailingSectionProbe") do
+        edit do
+          section("Static") { form_field :name }
+          section("Broken", dynamic: true) { |_record, _| raise "boom" }
+        end
+      end
+
+      expect(resolved_names(model, :edit)).to eq(["name"])
+      expect(Rails.logger).to have_received(:error).with(/RuntimeError: boom/)
+    end
+
+    it "raises when a dynamic form's block fails" do
+      model = build_model("FailingFormProbe") do
+        edit(dynamic: true) { |_record, _| raise "boom" }
+      end
+
+      expect { resolved_names(model, :edit) }.to raise_error(RuntimeError, "boom")
+    end
+
+    it "raises when a section of a dynamic form fails" do
+      model = build_model("FailingFormSectionProbe") do
+        edit dynamic: true do |_record, _|
+          section("Static") { form_field :name }
+          section("Broken") { |_section_record, _| raise "boom" }
+        end
+      end
+
+      expect { resolved_names(model, :edit) }.to raise_error(RuntimeError, "boom")
+    end
+
+    it "leaves out hidden dynamic sections unless visible_only: false" do
+      model = build_model("HiddenSectionProbe") do
+        edit do
+          section("Hidden", dynamic: true, display_if: ->(_record) { false }) { |_record, _| form_field :name }
+        end
+      end
+
+      expect(resolved_names(model, :edit)).to be_empty
+      expect(resolved_names(model, :edit, visible_only: false)).to eq(["name"])
+    end
+  end
+
   describe "rendering", type: :request do
     let!(:user) { catalyst_sign_in }
     let(:job) { FactoryBot.create(:job, title: "Designer") }
