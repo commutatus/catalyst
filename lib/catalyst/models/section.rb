@@ -39,8 +39,6 @@ module Catalyst
 
       def dynamic? = dynamic.present?
 
-      # A dynamic section declares its fields on a copy, because the section itself is DSL config shared by every
-      # request. When a `dynamic:` proc returns false, the block runs once without a record and that copy is reused.
       def evaluate(record, associated_record = nil)
         return self unless dynamic? && dynamic_block
 

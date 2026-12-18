@@ -16,7 +16,6 @@ module Catalyst
 
       def names(ct_model, action_name) = self.for(ct_model, action_name).reject(&:nested?).map { |entry| entry.name.to_s }
 
-      # A dynamic form or section declares its fields while it renders, so they cannot be listed up front.
       def dynamic?(ct_model, action_name)
         return true if ct_model.find_action(action_name)&.dynamic_form?
 

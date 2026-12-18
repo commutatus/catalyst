@@ -1,7 +1,5 @@
 module Catalyst
   module Models
-    # Runs the block of a dynamic new/edit action for one record and collects the rows and sections it declares.
-    # The action's DSL config is shared by every request, so each evaluation builds its own entities.
     class DynamicForm
       include ReusableBlocks
 

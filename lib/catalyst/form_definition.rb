@@ -28,7 +28,6 @@ module Catalyst
       def entities_for(record, associated_record) = [section.evaluate(record, associated_record)]
     end
 
-    # A new or edit form declared with dynamic:, whose rows and sections are only known once it runs for a record.
     DynamicForm = Struct.new(:ct_model, :action, :conditions) do
       def entities_for(record, associated_record) = action.form_entities(ct_model, record, associated_record)
     end
@@ -68,9 +67,6 @@ module Catalyst
       Array(entities).each { |entity| collect(entity, []) }
     end
 
-    # This definition followed by one for each dynamic section and form that is visible for the record. A dynamic
-    # form's sections are dynamic too, so the definitions resolved from it are resolved in turn. One that fails leaves
-    # its fields out instead of failing the request.
     def resolved_definitions(record, associated_record, params)
       definitions = [self]
       definitions.each do |definition|

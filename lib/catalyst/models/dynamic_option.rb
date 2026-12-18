@@ -1,6 +1,5 @@
 module Catalyst
   module Models
-    # The `dynamic:` option of new, edit and section: a Boolean, or a proc called with (record, associated_record).
     module DynamicOption
       module_function
 

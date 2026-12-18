@@ -88,8 +88,6 @@ module Catalyst
 
       def dynamic_form? = form_block.present?
 
-      # The rows and sections a new/edit form renders for a record. A dynamic form runs its block per record, and all
-      # its sections are dynamic; when a `dynamic:` proc returns false the block runs once without a record instead.
       def form_entities(ct_model, record = nil, associated_record = nil)
         return Array(ct_model.available_fields[name.to_sym]) unless dynamic_form?
 

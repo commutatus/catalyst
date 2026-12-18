@@ -228,7 +228,6 @@ module Catalyst
         nil
       end
 
-      # Memoized so the page and dashboard_widgets see the same widget objects.
       def evaluate_dynamic_section(section, ar_object)
         return section unless section.dynamic?
 
