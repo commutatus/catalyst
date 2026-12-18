@@ -154,7 +154,7 @@ end
 
 **A method.** Pass its name as a symbol, as in the examples above. Use this when the query is long or shared.
 
-A block or method on a dashboard is offered the permitted records and then the active filters. It receives as many as it accepts, so `|scope|`, `|scope, filters|` and no arguments all work. On a show page a block receives the record, and a method is called on the record with no arguments.
+A block or method on a dashboard is offered the permitted records and then the active filters. It receives as many as it accepts, so `|scope|`, `|scope, filters|` and no arguments all work. A method with no arguments is called on the permitted records. On a show page a block receives the record, and a method is called on the record with no arguments.
 
 #### Data shapes
 

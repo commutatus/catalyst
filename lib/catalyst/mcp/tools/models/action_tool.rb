@@ -36,15 +36,11 @@ module Catalyst
               raise Catalyst::NotAuthorizedError
             end
 
-            def action_scope
-              Catalyst::Authorization.policy_scope(model.name, exec_action.name)
+            def action_scope(listing: nil)
+              Catalyst::Authorization.records_for(model.name, exec_action.name, listing:)
             end
 
-            def action_visible?(record)
-              ct_action.display_if.call(record) ? true : false
-            rescue
-              false
-            end
+            def action_visible?(record) = ct_action.offered_for?(record)
 
             def action_params(args, extra = {})
               form_args = form_input.params_for(args.except(*reserved_arg_names))
@@ -61,7 +57,8 @@ module Catalyst
             end
 
             def alert_body(alert)
-              alert&.dig(:body)
+              body = alert&.dig(:body)
+              body && CGI.unescapeHTML(body.to_s)
             end
 
             def result_payload(result)

@@ -88,7 +88,7 @@ module Catalyst
 
       {
         header: "Copy your API token now",
-        body: "It won't be shown again. <code class='user-select-all text-break'>#{ERB::Util.html_escape(token)}</code>",
+        body: ERB::Util.html_escape("It won't be shown again. ") + "<code class='user-select-all text-break'>".html_safe + token + "</code>".html_safe,
         icon: "fa fa-key"
       }
     end

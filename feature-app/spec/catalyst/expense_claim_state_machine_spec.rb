@@ -146,12 +146,12 @@ RSpec.describe "ExpenseClaim state machine actions", type: :request do
       errors = instance_double(ActiveModel::Errors, full_messages: ["Rejection comment can't be blank"])
 
       expect(action.error_message.call(claim, errors)).to eq(
-        header: "Expense claim couldn't be moved to rejected", body: "Rejection comment can't be blank"
+        header: "Expense claim couldn't be moved to rejected", body: "Rejection comment can&#39;t be blank"
       )
     end
 
-    it "fails when the record can't make the move" do
-      expect(catalyst_run(claim, :status_to_reimbursed)).to fail_with("Status can't change from draft to reimbursed")
+    it "is denied when the record can't make the move" do
+      expect(catalyst_run(claim, :status_to_reimbursed).outcome).to eq("it was denied to the signed-in user")
       expect(claim.reload).to be_draft
     end
   end

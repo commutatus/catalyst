@@ -4,6 +4,7 @@ html data-bs-theme="light"
     = render 'layouts/shared/gtm_head'
     title = Rails.configuration.x.project_settings.name
     meta[name="viewport" content="width=device-width,initial-scale=1"]
+    meta[name="catalyst-default-phone-country" content=Catalyst.config.default_phone_country]
     = csrf_meta_tags
     = csp_meta_tag
     = stylesheet_link_tag "catalyst/ct_session", "data-turbo-track": "reload"

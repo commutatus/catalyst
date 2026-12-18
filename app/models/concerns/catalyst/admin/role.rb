@@ -24,8 +24,11 @@ module Catalyst::Admin::Role
           display_type: :modal,
           success_message: lambda { |_|
             {
-              body: "Your Export Permission request is being processed. " \
-                    "<a href='#{Catalyst::Engine.mount_path}/ct_file_exports/#{Catalyst::FileExport.last.id}'>View the File Export record for more details.</a>"
+              body: ActionController::Base.helpers.safe_join([
+                "Your Export Permission request is being processed. ",
+                ActionController::Base.helpers.link_to("View the File Export record for more details.",
+                  "#{Catalyst::Engine.mount_path}/ct_file_exports/#{Catalyst::FileExport.last.id}")
+              ])
             }
           },
           icon_name: "fa-solid fa-file-excel",

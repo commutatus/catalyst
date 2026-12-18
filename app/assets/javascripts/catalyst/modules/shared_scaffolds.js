@@ -222,6 +222,10 @@ document.addEventListener("turbo:before-stream-render", (event) => {
   };
 });
 
+const defaultPhoneCountry = () =>
+  document.querySelector('meta[name="catalyst-default-phone-country"]')
+    ?.content || "us";
+
 const intlTelInputInitialization = () => {
   const telInputs = document.querySelectorAll("[type=tel]");
   if (!telInputs.length) return;
@@ -233,7 +237,11 @@ const intlTelInputInitialization = () => {
     const formatAsYouType = dataValue(input, "format-as-you-type") || true;
     const formatOnDisplay = dataValue(input, "format-on-display") || true;
     const separateDialCode = dataValue(input, "separate-dial-code") || false;
-    const initialCountry = dataValue(input, "initial-country") || "auto";
+    const requestedCountry = dataValue(input, "initial-country");
+    const initialCountry =
+      requestedCountry && requestedCountry !== "auto"
+        ? requestedCountry
+        : defaultPhoneCountry();
     const onlyCountries = dataValue(input, "only-countries") || [];
     const excludeCountries = dataValue(input, "exclude-countries") || [];
     // Store the original value if it exists (from database, includes country code)
@@ -245,12 +253,6 @@ const intlTelInputInitialization = () => {
       formatOnDisplay: [true, "true"].includes(formatOnDisplay),
       strictMode: true,
       nationalMode: [true, "true"].includes(nationalMode),
-      geoIpLookup: (callback) => {
-        fetch("https://ipapi.co/json")
-          .then((res) => res.json())
-          .then((data) => callback(data.country_code))
-          .catch(() => callback("us"));
-      },
       loadUtils: () => import("intl-tel-input-utils"),
       initialCountry,
       separateDialCode: [true, "true"].includes(separateDialCode),

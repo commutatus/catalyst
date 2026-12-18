@@ -43,7 +43,7 @@ custom_action(name: nil, page_title: nil, page_description: nil, display_name: n
 | `path`                | String  | URL path. Use `:id` for member routes (e.g. `':id/approve'`).                                  |
 | `route_type`          | String  | `member` (operates on a single record) or `collection` (operates on many).                     |
 | `display_type`        | Symbol  | How the action is rendered. See [Display types](#display-types).                               |
-| `display_if`          | Proc    | Lambda receiving the record; return `true` to show the action.                                 |
+| `display_if`          | Proc    | Lambda receiving the record; return `true` to show the action. Also checked when the action runs. |
 | `icon_name`           | String  | Font Awesome icon class, e.g. `'fa-regular fa-circle-check'`.                                  |
 | `icon_style`          | String  | Inline icon style, e.g. `'--fa-primary-color: #ff6b6b;'`.                                      |
 | `modal_configuration` | Hash    | Modal `title`, `description`, and `confirmation_text` for modal display types.                 |
@@ -218,6 +218,15 @@ custom_action name: 'approve', display_name: 'Approve', route_type: 'member', ve
   demo_form.approved!
   demo_form
 end
+```
+
+Plain strings in `:header` and `:body` are escaped, so record data is safe to interpolate. To add a link or other markup, build it with Rails tag helpers such as `link_to`, `content_tag` and `safe_join`. Messages keep only basic tags (links, lists, icons and text formatting) and their `class`, `href`, `target`, `rel` and `aria-hidden` attributes.
+
+```ruby
+success_message: lambda { |demo_form|
+  helpers = ActionController::Base.helpers
+  { body: helpers.safe_join([demo_form.name, " was approved. ", helpers.link_to("View report", "/reports")]) }
+}
 ```
 
 ### Observing action outcomes

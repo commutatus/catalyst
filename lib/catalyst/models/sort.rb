@@ -28,6 +28,13 @@ module Catalyst
         display_if.call(context)
       end
 
+      def normalize_params(params)
+        normalized = params.to_h.slice("dir", "type")
+        normalized["dir"] = self.class.normalized_direction(normalized["dir"]) if normalized.key?("dir")
+        normalized["type"] = self.class.normalized_datatype(datatype || normalized["type"]) if normalized.key?("type")
+        normalized
+      end
+
       class << self
         def default_sort_params(sort_entity:)
           default_sorts = sort_entity.sort_columns.select(&:configured_as_default?)
@@ -108,8 +115,6 @@ module Catalyst
           records.order("#{ct_model.ar_model.table_name}.#{sort.column} #{direction} NULLS LAST")
         end
 
-        private
-
         def normalized_direction(direction)
           direction = direction.to_s.downcase
           VALID_DIRECTIONS.include?(direction) ? direction : "asc"
@@ -119,6 +124,8 @@ module Catalyst
           datatype = datatype.to_s.upcase
           VALID_DATATYPES.include?(datatype) ? datatype : "STRING"
         end
+
+        private
 
         def find_jsonb_column(ct_model, column_name)
           return unless ct_model.ar_model.column_for_attribute(column_name).present?

@@ -1,10 +1,22 @@
 require "catalyst/testing/dsl_verifier"
+require "catalyst/testing/roles"
 
 module Catalyst
   module Testing
     SWALLOWED_ERROR_MARKER = "ERR: Contact Support".freeze
 
     class << self
+      # Runs the block as if the action's display_if passed, for checks about permissions and rendering that use a record
+      # built without knowing which state the action needs. update runs under edit's condition.
+      def ignoring_display_if(ct_model, action)
+        actions = [action, (ct_model.find_action("edit") if action.name == "update")].compact
+        conditions = actions.map(&:display_if)
+        actions.each { |entry| entry.display_if = ->(_record) { true } }
+        yield
+      ensure
+        actions.zip(conditions).each { |entry, condition| entry.display_if = condition }
+      end
+
       def models
         # A model's catalyst block only registers once its class has loaded.
         Rails.application.eager_load!
@@ -59,9 +71,7 @@ module Catalyst
           actions = ct_model.available_actions.map(&:name) - %w[create update]
           params[ct_model.name] = actions.index_with { {"is_checked" => "1", "scope_name" => "all"} }
         end
-        ct_role.update_permissions(permissions)
-        ct_role.ct_permissions.reset
-        ct_role
+        Roles.grant(ct_role, permissions)
       end
     end
   end

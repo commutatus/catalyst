@@ -116,18 +116,22 @@ module Catalyst
           columns_to_render.each do |column|
             field_name = column.is_a?(Hash) ? column[:field] : column.field_name
             label = column.is_a?(Hash) ? column[:label] : column.header
-            next if column.is_a?(Catalyst::Models::Column) && !column.exportable
+            next if column.is_a?(Catalyst::Models::Column) && !export_column_visible?(column)
 
             concat create_custom_checkbox(field_name, label)
           end
         else
-          klass.available_fields[action_name]&.select(&:exportable)&.each do |column|
+          klass.available_fields[action_name]&.select { |column| export_column_visible?(column) }&.each do |column|
             next if %w[id formatted_id].include?(column.field_name.to_s)
 
             concat create_checkbox(column)
           end
         end
       end
+    end
+
+    def export_column_visible?(column)
+      column.exportable && column.display_if.call(::Current.user)
     end
 
     def id_export_checkboxes(columns)
@@ -160,9 +164,18 @@ module Catalyst
       "#{number_with_delimiter(count.to_i)}#{"+" if estimated} #{table_name.humanize.downcase} found"
     end
 
+    FLASH_TAGS = %w[a b br code div em i li ol p small span strong u ul].freeze
+    FLASH_ATTRIBUTES = %w[aria-hidden class href rel target].freeze
+
+    # Flashes lose their html_safe status in the session, so record and error text is escaped where a message
+    # is built. This only lets basic markup through, for flashes set without escaping.
+    def flash_html(message)
+      sanitize(message.to_s, tags: FLASH_TAGS, attributes: FLASH_ATTRIBUTES)
+    end
+
     def toast_message(message, toast_type)
       type = Catalyst::UI::Toast::Component.theme_for(toast_type) || :info
-      render Catalyst::UI::Toast::Component.new(message:, type:)
+      render Catalyst::UI::Toast::Component.new(message: flash_html(message), type:)
     end
 
     def project_name_with_env
@@ -205,7 +218,8 @@ module Catalyst
       return unless auth_layout == required_layout
       return unless login_image_url.present?
 
-      "background-image: url(#{login_image_url});"
+      escaped_url = login_image_url.to_s.gsub(/["\\[:cntrl:]]/) { |char| format("%%%02X", char.ord) }
+      %(background-image: url("#{escaped_url}");)
     end
   end
 end

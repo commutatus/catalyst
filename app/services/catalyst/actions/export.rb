@@ -49,8 +49,10 @@ module Catalyst
           {
             custom_action_success: {
               header: "Export Queued",
-              body: "You'll receive the exported file in the File Exports tab and your email shortly.
-                    <a href='#{catalyst.ct_show_ct_file_export_path(file_export)}'>View the File Export record.</a>",
+              body: helpers.safe_join([
+                "You'll receive the exported file in the File Exports tab and your email shortly. ",
+                helpers.link_to("View the File Export record.", catalyst.ct_show_ct_file_export_path(file_export))
+              ]),
               icon: "fa fa-check-circle"
             }
           }

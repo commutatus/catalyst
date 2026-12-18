@@ -53,6 +53,30 @@ end
 
 The uploaded file is stored as a `Catalyst::FileImport` and processed asynchronously by `FileImportProcessorJob`. The importer class must be autoloadable and accept `file_import:` in its initializer.
 
+## Permissions
+
+Opening the import page and uploading a file both need the model's **Import** permission, set on the role's Permissions tab. With `route_type: :member`, the record must also be inside that permission's scope, and a request without a record is denied. Users without it are sent to the access-denied page, and no file import is created.
+
+A model with `override_policy` isn't managed from the Permissions tab, so its own policy must define `import?`. Without it, nobody can import:
+
+```ruby
+class Catalyst::InvoicePolicy < ApplicationPolicy
+  def import?
+    user.finance_manager?
+  end
+end
+```
+
+### Importing roles and permissions
+
+The **Import** permission on Role lets a user grant any role, including their own, any permission, so give it only to administrators. Each row must name a model, an action and a scope that the role's Permissions tab offers. Other rows are reported as failed, and the valid rows are still imported.
+
+## Limits
+
+Files over 20 MB, and file types other than CSV, TSV, XLS and XLSX, are rejected on upload. An XLSX file over 200 MB once unzipped fails before it is parsed. Change these with [`import_limits`](../customization/configuration.md#import_limits).
+
+Custom importers only get the file size and file type checks. They must limit the unzipped size themselves.
+
 ## Writing an importer
 
 The base importer provides file download, CSV/TSV/XLS/XLSX parsing, header validation, blank-row skipping, value trimming, per-row error capture, counters, and import status calculation.

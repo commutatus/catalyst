@@ -1,10 +1,10 @@
 = turbo_frame_tag 'index_records'
   - if flash[:custom_action_success].present?
     = render Catalyst::UI::Alert::Component.new(type: :success, icon: false, class: "me-7", role: "alert") do
-      = flash[:custom_action_success].html_safe
+      = flash_html(flash[:custom_action_success])
   - if flash[:custom_action_error].present?
     = render Catalyst::UI::Alert::Component.new(type: :danger, icon: false, class: "me-7", role: "alert") do
-      = flash[:custom_action_error].html_safe
+      = flash_html(flash[:custom_action_error])
 
   .kanban-container data-controller="kanban" data-model-url="#{ct_path(:index, @model, view_type: params[:view_type])}"
     - column_names = @model.ar_model.defined_enums.fetch(@ar_object.group_column).keys

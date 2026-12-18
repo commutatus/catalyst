@@ -1,4 +1,14 @@
+require "active_support/core_ext/numeric/bytes"
+
 module Catalyst::Utils
+  # Longer than any URL Puma accepts, so only filters sent in a request body can reach it.
+  MAX_ENCODED_FILTER_PARAMS_SIZE = 16.kilobytes
+  MAX_FILTER_PARAMS_SIZE = 100.kilobytes
+
+  class FilterParamsTooLargeError < StandardError
+    def initialize(message = "The filters are too large") = super
+  end
+
   class << self
     def serialize_csv_columns(*columns, **hashes)
       # Turns an arbitrary list of args and kwargs into a list of params to be used in a form
@@ -49,16 +59,18 @@ module Catalyst::Utils
     end
 
     # Accepts a base64url-encoded zlib-compressed JSON string, and returns a
-    # filters hash.
-    def decode_filter_params(value)
+    # filters hash. Filters over the size limits are ignored, unless
+    # raise_if_too_large is set.
+    def decode_filter_params(value, raise_if_too_large: false)
       return value unless value.is_a?(String)
       return {} if value.blank?
+      raise FilterParamsTooLargeError if value.bytesize > MAX_ENCODED_FILTER_PARAMS_SIZE
 
       decoded = begin
         padded = value.ljust((value.length + 3) & ~3, "=")
         raw = Base64.urlsafe_decode64(padded)
         json = begin
-          Zlib::Inflate.inflate(raw)
+          inflate_filter_params(raw)
         rescue Zlib::Error
           raw
         end
@@ -74,6 +86,10 @@ module Catalyst::Utils
         nil
       end
       parsed.is_a?(Hash) ? parsed : {}
+    rescue FilterParamsTooLargeError
+      raise if raise_if_too_large
+
+      {}
     end
 
     def flatten_hash(hash, prefix = "", separator = "_")
@@ -98,6 +114,22 @@ module Catalyst::Utils
         hash[:associations][key] = base(hash[:associations][key], tokens.shift, tokens)
       end
       hash
+    end
+
+    private
+
+    # Inflates in chunks, so it stops at the limit instead of holding all the output in memory.
+    def inflate_filter_params(raw)
+      json = +"".b
+      inflater = Zlib::Inflate.new
+      inflater.inflate(raw) do |chunk|
+        json << chunk
+        raise FilterParamsTooLargeError if json.bytesize > MAX_FILTER_PARAMS_SIZE
+      end
+      inflater.finish
+      json
+    ensure
+      inflater&.close
     end
   end
 end

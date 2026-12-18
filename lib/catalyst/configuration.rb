@@ -1,3 +1,4 @@
+require "active_support/core_ext/numeric/bytes"
 require "catalyst/font_awesome"
 
 module Catalyst
@@ -7,13 +8,20 @@ module Catalyst
     VALID_CONTENT_SECURITY_POLICY_MODES = %i[report_only enforce off].freeze
     GTM_CONTAINER_ID_FORMAT = /\AGTM-[A-Z0-9]+\z/
 
+    DEFAULT_IMPORT_LIMITS = {
+      max_file_size: 20.megabytes,
+      max_uncompressed_size: 200.megabytes,
+      allowed_extensions: %w[csv tsv xls xlsx].freeze
+    }.freeze
+
     attr_accessor :layout, :included_models, :enable_tracking, :enable_email_logging, :enable_webhook_processing, :project_name, :sidebar,
       :email_template_settings, :display_date_format, :display_datetime_format,
       :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_oauth_enabled, :mcp_oauth_client_metadata_documents, :mcp_system_prompt, :layout_css_files,
       :stylesheet_import_paths, :user_lookup, :count_threshold, :hotwire_native_enabled, :hotwire_native_icons,
-      :email_unsubscribe_base_url, :message_id_domain, :catalyst_ai_trusted_hosts, :catalyst_ai_save_request_payloads,
-      :content_security_policy_sources, :font_awesome_styles
-    attr_reader :font_awesome, :cron_jobs, :mcp_max_inline_upload_size, :content_security_policy_mode, :gtm_container_id, :auth_method, :otp_delivery_provider, :otp_delivery_channel
+      :email_unsubscribe_base_url, :message_id_domain, :default_phone_country, :catalyst_ai_trusted_hosts,
+      :catalyst_ai_save_request_payloads, :content_security_policy_sources, :authenticate_with, :allow_unauthenticated,
+      :font_awesome_styles
+    attr_reader :font_awesome, :import_limits, :cron_jobs, :mcp_max_inline_upload_size, :content_security_policy_mode, :gtm_container_id, :auth_method, :otp_delivery_provider, :otp_delivery_channel
     attr_writer :catalyst_models
 
     def initialize
@@ -34,6 +42,8 @@ module Catalyst
         footer_content: nil
       }.with_indifferent_access
       @auth_method = :otp
+      @authenticate_with = :authenticate_user!
+      @allow_unauthenticated = false
       @display_date_format = "%b %-d, %Y"
       @display_datetime_format = "%b %-d, %Y, %-I:%M %p"
       @global_search_models = []
@@ -49,11 +59,12 @@ module Catalyst
       @otp_delivery_provider = nil
       @otp_delivery_channel = :email
       @count_threshold = 50_000
-      @count_threshold = 50_000
+      @import_limits = DEFAULT_IMPORT_LIMITS
       @email_unsubscribe_base_url = nil
       @hotwire_native_enabled = false
       @hotwire_native_icons = {}
       @message_id_domain = nil
+      @default_phone_country = "us"
       @cron_jobs = Catalyst::CronJobs.new
       @catalyst_ai_trusted_hosts = []
       @catalyst_ai_save_request_payloads = false
@@ -65,6 +76,18 @@ module Catalyst
     def catalyst_models
       Catalyst.initialize_pending_models
       @catalyst_models
+    end
+
+    # Limits left out keep their default.
+    def import_limits=(limits)
+      raise ArgumentError, "import_limits must be a Hash, got #{limits.inspect}" unless limits.is_a?(Hash)
+
+      unknown = limits.keys - DEFAULT_IMPORT_LIMITS.keys
+      if unknown.any?
+        raise ArgumentError, "Unknown import_limits: #{unknown.join(", ")}. Valid limits are: #{DEFAULT_IMPORT_LIMITS.keys.join(", ")}"
+      end
+
+      @import_limits = DEFAULT_IMPORT_LIMITS.merge(limits).freeze
     end
 
     def mcp_max_inline_upload_size=(bytes)

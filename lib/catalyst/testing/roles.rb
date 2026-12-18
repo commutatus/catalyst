@@ -14,7 +14,13 @@ module Catalyst
       end
 
       def apply(ct_role, permissions)
-        ct_role.update_permissions(permissions.to_h { |target, actions| permission_params(Dsl.model(target), actions) })
+        grant(ct_role, permissions.to_h { |target, actions| permission_params(Dsl.model(target), actions) })
+      end
+
+      def grant(ct_role, params)
+        # update_permissions returns nil when nothing changed, and false only when it rejects a scope.
+        raise ArgumentError, ct_role.errors.full_messages.to_sentence if ct_role.update_permissions(params) == false
+
         ct_role.ct_permissions.reset
         ct_role
       end

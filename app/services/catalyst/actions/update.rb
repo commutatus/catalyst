@@ -3,7 +3,8 @@ module Catalyst
     class Update < Base
       def call
         set_audit_context(action_name: "update")
-        ar_object = fetch_ar_object(scoped_records_source, params[:id])
+        ar_object = fetch_ar_object(reachable_records, params[:id])
+        Catalyst::Authorization.ensure_offered!(action, ar_object)
         error = inline_field_error(ar_object)
         return inline_field_failure(error) if error
 

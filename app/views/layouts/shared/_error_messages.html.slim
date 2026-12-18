@@ -2,7 +2,7 @@
   #error_explanation.d-flex.flex-column.gap-5[data-turbo-cache="false"]
     - if alert.present?
       = render Catalyst::UI::Alert::Component.new(type: :danger, icon: false, role: "alert") do
-        p = alert&.html_safe
+        p = flash_html(alert)
     - if notice.present?
       = render Catalyst::UI::Alert::Component.new(type: :success, icon: false, class: "notice", role: "status") do
-        p = notice&.html_safe
+        p = flash_html(notice)

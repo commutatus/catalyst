@@ -5,6 +5,8 @@ module Catalyst
 
       def call
         Catalyst::Authorization.authorize!(model.name, ar_model, action.name)
+        # The page offers a bulk action before any record is selected, so its display_if has no record to receive.
+        Catalyst::Authorization.ensure_offered!(action, nil)
         authorize_selected_records!
         set_audit_context(action_type: action.action_type.to_s, action_name: action.name)
         result = process
@@ -56,7 +58,7 @@ module Catalyst
       # The block receives the posted ids as they are, so ids outside the permission's scope are refused before it runs.
       def authorize_selected_records!
         selected_ids = params[:selected_ids].to_s.split(",").uniq
-        scope = Catalyst::Authorization.policy_scope(model.name, action.name, ar_model)
+        scope = reachable_records(action.name)
         return if scope.where(id: selected_ids).count == selected_ids.size
 
         raise Catalyst::NotAuthorizedError, Catalyst::Authorization::OUT_OF_SCOPE_MESSAGE
@@ -86,9 +88,11 @@ module Catalyst
           message = message_alert&.dig(:body) || default_message
           default_icon = "fa fa-check-circle"
         else
-          failed_errors = records.map { |r| "<li>#{r.formatted_error_message}</li>" }.join
           failed_count = records.sum { |r| r.failed_id.is_a?(Array) ? r.failed_id.size : 1 }
-          default_message = "<div>#{failed_count} #{"row".pluralize(failed_count)} #{(failed_count == 1) ? "was" : "were"} unsuccessful</div><ul>#{failed_errors}</ul>"
+          default_message = helpers.safe_join([
+            helpers.content_tag(:div, "#{failed_count} #{"row".pluralize(failed_count)} #{(failed_count == 1) ? "was" : "were"} unsuccessful"),
+            error_list(records.map(&:formatted_error_message))
+          ])
           message_alert = alert_hash(action.error_message.call(records), :error_message)
           message = message_alert&.dig(:body).presence || default_message
           default_icon = "fa fa-circle-xmark"

@@ -134,12 +134,17 @@ module Catalyst
       def transition_error_message(transition)
         model_label = ar_model.model_name.human
         target = transition.to.to_s.humanize.downcase
-        ->(_record, errors) { {header: "#{model_label} couldn't be moved to #{target}", body: errors.full_messages.to_sentence} }
+        ->(_record, errors) { {header: "#{model_label} couldn't be moved to #{target}", body: ERB::Util.html_escape(errors.full_messages.to_sentence)} }
       end
 
       def perform_state_transition(definition, transition, id, action_name)
         record = Catalyst::Authorization.find_record(Catalyst::Authorization.policy_scope(name, action_name), id)
         column = definition.column
+        display_if = transition.options[:display_if]
+        unless display_if.nil? || display_if.call(record)
+          record.errors.add(column, definition.guard_failure_message(transition.to))
+          raise ActiveRecord::RecordInvalid, record
+        end
         unless record.can_transition_to?(transition.to, on: column)
           record.errors.add(column, definition.transition_error(record, record[column], transition.to) ||
             definition.invalid_transition_message(record[column], transition.to))

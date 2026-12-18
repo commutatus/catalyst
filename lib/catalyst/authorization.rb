@@ -3,6 +3,8 @@ module Catalyst
     PERMISSIONS_CACHE_TTL = 1.day
     OUT_OF_SCOPE_MESSAGE = "not authorized to perform this action on a record outside your permission scope".freeze
 
+    UndeclaredScopeError = Class.new(StandardError)
+
     class << self
       def load_permissions(user = ::Current.user)
         ct_role = user.ct_role if user.respond_to?(:ct_role)
@@ -34,7 +36,7 @@ module Catalyst
         return false if action.blank? || action.name.blank? || action.action_type.to_s == "tab_scoped"
         return false unless allowed?(model_name, model_name.constantize, action.name)
 
-        scoped_model = policy_scope(model_name, action.name).select(:id)
+        scoped_model = records_for(model_name, action.name).select(:id)
         record_in_scope = if action.route_type.to_s == "collection"
           scoped_model.exists?
         else
@@ -49,8 +51,31 @@ module Catalyst
         relation ||= model_name.to_s.constantize
         return relation.none unless allowed?(model_name, relation, action_name)
 
-        scope_name = find_permission(model_name, action_name)&.scope_name
-        scope_name.present? ? relation.send(scope_name) : relation.all
+        apply_permission_scope(relation, find_permission(model_name, action_name))
+      end
+
+      # The records a user can reach for an action: the permission scope plus the model's default_scopes. Listings also
+      # pass the action whose own scopes narrow them. Use policy_scope alone to check a record after saving it, as an
+      # edit may move a record out of default_scopes (archiving it, for example).
+      def records_for(model_name, action_name, listing: nil)
+        records = policy_scope(model_name, action_name)
+        apply_model_scopes(records, Catalyst::Model.find_by(name: model_name.to_s), listing)
+      end
+
+      def apply_model_scopes(records, model, action = nil)
+        scopes = (Array(model&.default_scopes) + Array(action&.scopes)).compact.uniq
+        scopes.reduce(records) { |scoped, scope| scoped.public_send(scope) }
+      end
+
+      def ensure_offered!(action, record)
+        raise NotAuthorizedError unless action.offered_for?(record)
+      end
+
+      def apply_permission_scope(relation, permission)
+        return relation.all if permission.scope_name.blank? || permission.scope_name == "all"
+        return relation.none unless runnable_scope?(permission)
+
+        relation.public_send(permission.scope_name)
       end
 
       def authorize!(model_name, record, action_name)
@@ -70,7 +95,7 @@ module Catalyst
         model = nearest_model(type)
         raise NotAuthorizedError unless model && allowed?(model.name, model.ar_model, "comments")
 
-        policy_scope(model.name, :show).find_by(id:) || raise(NotAuthorizedError, OUT_OF_SCOPE_MESSAGE)
+        records_for(model.name, :show).find_by(id:) || raise(NotAuthorizedError, OUT_OF_SCOPE_MESSAGE)
       end
 
       # Saves the record and checks it against the permission scope inside the same transaction. The database evaluates
@@ -91,6 +116,25 @@ module Catalyst
       end
 
       private
+
+      # Cached per request because visibility checks apply a scope once per action per row. It also means that an
+      # undeclared scope is reported once per request.
+      def runnable_scope?(permission)
+        key = permission.values_at(:ar_model_name, :action_name, :scope_name)
+        ::Catalyst::Current.declared_scopes.fetch(key) do
+          declared = permission.declared_scope?
+          report_undeclared_scope(permission) unless declared
+          ::Catalyst::Current.declared_scopes[key] = declared
+        end
+      end
+
+      def report_undeclared_scope(permission)
+        message = "#{permission.scope_name} is not a declared scope of #{permission.ar_model_name}##{permission.action_name}, " \
+          "so role #{permission.ct_role_id} sees no records"
+        # Logged as well because Rails.error does nothing when the host app has no error subscriber.
+        Rails.logger.warn("[catalyst] #{message}")
+        Catalyst.report_error(UndeclaredScopeError.new(message), role_id: permission.ct_role_id)
+      end
 
       # ancestors lists a class before its parents, so an STI subclass uses its own admin model before its parent's.
       def nearest_model(class_name)
