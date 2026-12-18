@@ -8,7 +8,7 @@
 - remove_class = 'hidden' unless advanced_active
 
 .advanced-filters data-controller="advanced-filters" data-advanced-filters-operators-value=advanced_filter_operators_json data-action="change->advanced-filters#connectorChanged change->advanced-filters#fieldChanged change->advanced-filters#operatorChanged hide.bs.menu->advanced-filters#applyOnClose"
-  = button_tag class: "advanced-filters__toggle #{hidden_class}", type: "button", data: { "filter-target": "advancedFiltersToggle", "advanced-filters-target": "toggle", "bs-toggle": "menu", "bs-auto-close": "outside", "bs-expanded": "false" } do
+  = render Catalyst::UI::Button::Component.new(variant: nil, class: "advanced-filters__toggle #{hidden_class}", data: { "filter-target": "advancedFiltersToggle", "advanced-filters-target": "toggle", "bs-toggle": "menu", "bs-auto-close": "outside", "bs-expanded": "false" }) do
     span Advanced Filters
     span.active-badge class=badge_class data-advanced-filters-target="badge" = advanced_conditions.size
     span.advanced-filters__toggle-remove class=remove_class title="Remove advanced filters" data-action="click->advanced-filters#removeAdvancedFilters" data-advanced-filters-target="toggleRemove"
@@ -37,12 +37,12 @@
         template data-advanced-filters-target="valueTemplate" data-db-column=filter.db_column_name
           = render 'catalyst/main/filters/advanced_filter_value_date', filter: filter
       .advanced-filters__actions
-        button.advanced-filters__add type="button" data-action="click->advanced-filters#addCondition"
+        = render Catalyst::UI::Button::Component.new(variant: nil, class: "advanced-filters__add", data: { action: "click->advanced-filters#addCondition" }) do
           i.fa-solid.fa-plus
           | Add condition
-        button.advanced-filters__add type="button" data-action="click->advanced-filters#addGroup"
+        = render Catalyst::UI::Button::Component.new(variant: nil, class: "advanced-filters__add", data: { action: "click->advanced-filters#addGroup" }) do
           i.fa-solid.fa-plus
           | Add condition group
     .advanced-filters__footer
-      button.advanced-filters__clear type="button" data-action="click->advanced-filters#clear" Clear
-      button.advanced-filters__apply type="button" data-action="click->advanced-filters#apply" Apply
+      = render Catalyst::UI::Button::Component.new(label: 'Clear', variant: nil, class: "advanced-filters__clear", data: { action: "click->advanced-filters#clear" })
+      = render Catalyst::UI::Button::Component.new(label: 'Apply', variant: nil, class: "advanced-filters__apply", data: { action: "click->advanced-filters#apply" })

@@ -33,8 +33,7 @@
       padding: 4px 8px;
     }
 
-    [type="submit"],
-    .btn-loading {
+    [type="submit"] {
       font-size: $t4-text;
       padding: 4px 8px;
 
@@ -45,12 +44,6 @@
         border-color: var(--primary-bg) !important;
         color: var(--white) !important;
       }
-    }
-
-    .btn-loading:disabled {
-      background-color: #{shade-color($primary, 10%)} !important;
-      border-color: var(--primary-bg) !important;
-      color: var(--white) !important;
     }
 
     [type="button"]:not(.btn-cta),

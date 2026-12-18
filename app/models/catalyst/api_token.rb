@@ -1,7 +1,10 @@
 class Catalyst::ApiToken < ApplicationRecord
   self.table_name = "api_tokens"
 
-  has_paper_trail
+  JWT_ALGORITHM = "HS256"
+  TOKEN_PREFIX_LENGTH = 8
+
+  has_paper_trail skip: [:token_digest]
 
   enum :token_type, %i[access refresh pat]
 
@@ -9,11 +12,16 @@ class Catalyst::ApiToken < ApplicationRecord
 
   belongs_to :user, class_name: Catalyst.config.user_class.to_s
 
+  attr_readonly :user_id, :token_type, :token_digest, :token_prefix
+
+  # The full token, available only on the instance that created it. The database keeps its digest.
+  attr_reader :token
+
   scope :user_only, -> { where(user_id: Current.user&.id) }
   scope :live, -> { where(expires_at: [nil, Time.current..]) }
   scope :expired, -> { where(expires_at: ...Time.current) }
 
-  validates :token, presence: true
+  validates :token_digest, presence: true, on: :create
   validates :token_type, presence: true
   validates :name, presence: true
   validates :name, length: {maximum: 100}
@@ -42,35 +50,36 @@ class Catalyst::ApiToken < ApplicationRecord
     live? ? "live" : "expired"
   end
 
+  def self.digest(token)
+    Catalyst::Mcp::Oauth.digest(token)
+  end
+
   def self.find_live_pat(token)
-    where(token_type: :pat)
-      .where("expires_at IS NULL OR expires_at > ?", Time.current)
-      .find_by(token:)
+    live.pat.find_by(token_digest: digest(token)) if token.present?
   end
 
   def self.verify!(token, token_type: "access")
-    secret_token = Rails.application.credentials.dig(:auth, :"#{token_type}_token_secret")
-    data = JWT.decode(token, secret_token).first.with_indifferent_access
+    data = JWT.decode(token, jwt_secret(token_type), true, algorithm: JWT_ALGORITHM).first.with_indifferent_access
     raise StandardError, "Invalid token" unless data.key?(:user_id)
 
-    return if data[:user_id].zero?
-
-    token_record = Catalyst::ApiToken.live.find_by(token:, user_id: data[:user_id])
+    token_record = live.find_by(token_digest: digest(token), user_id: data[:user_id], token_type:)
     raise StandardError, "Token not found" unless token_record
 
     token_record
   end
 
+  def self.jwt_secret(token_type)
+    Rails.application.credentials.dig(:auth, :"#{token_type}_token_secret").presence ||
+      raise(StandardError, "Missing auth.#{token_type}_token_secret in credentials")
+  end
+  private_class_method :jwt_secret
+
   private
 
   def generate_token
-    new_token = case token_type
-    when "access", "refresh"
-      generate_jwt_token
-    else
-      SecureRandom.hex(32)
-    end
-    self.token ||= new_token
+    @token ||= %w[access refresh].include?(token_type) ? generate_jwt_token : SecureRandom.hex(32)
+    self.token_digest = self.class.digest(@token)
+    self.token_prefix = @token.first(TOKEN_PREFIX_LENGTH)
   end
 
   def generate_jwt_token
@@ -83,8 +92,7 @@ class Catalyst::ApiToken < ApplicationRecord
       jti: SecureRandom.hex(8)
     }
 
-    secret_token = Rails.application.credentials.dig(:auth, :"#{token_type}_token_secret")
-    JWT.encode(payload, secret_token)
+    JWT.encode(payload, self.class.send(:jwt_secret, token_type), JWT_ALGORITHM)
   end
 
   def set_expires_at

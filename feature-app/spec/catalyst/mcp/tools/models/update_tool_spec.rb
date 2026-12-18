@@ -173,6 +173,12 @@ RSpec.describe Catalyst::Mcp::Tools::Models::UpdateTool do
         expect(data["error"]).to eq("Forbidden")
         expect(record.reload.name).to eq("Old Name")
       end
+
+      it "returns forbidden for an unknown id too, so ids can't be probed" do
+        _response, data = call_tool("id" => record.id + 1000, "name" => "New Name")
+
+        expect(data["error"]).to eq("Forbidden")
+      end
     end
   end
 end

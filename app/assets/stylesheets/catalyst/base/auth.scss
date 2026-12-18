@@ -172,12 +172,6 @@
         margin-top: 24px;
       }
 
-      // Loading stand-in shown in place of the submit button while a
-      // sign-in request is in flight; keeps the button's footprint.
-      .ct-loading.auth-btn-cta {
-        color: $white;
-      }
-
       .resend-otp-container {
         @include flex($justify: center, $align: center);
 

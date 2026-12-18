@@ -53,7 +53,7 @@ A reusable workflow (`workflow_call`) invoked by `release-cm-gem.yml` after the 
 Gathers everything the AI needs into `/tmp/release-context/`:
 
 - **`git_log`** — commits since the previous tag (up to 50)
-- **`pr_bodies`** — merged PR titles and bodies since the previous tag's commit date (via `gh pr list --search "merged:>=<tag_date>"`)
+- **`pr_bodies`** — merged PR titles and bodies since the previous tag's commit date (via `gh pr list --search "merged:>=<tag_date>"`). PRs from forks only contribute their number, link and author: outside contributors can edit a title or description after the review, and the generated docs are pushed straight to `main`
 - **`docs_diff`** — diff stat and content of `docs-site/` changes since the previous tag
 
 ### `generate_release_notes.rb`
@@ -86,7 +86,7 @@ Appends release metadata to `docs-site/static/releases.json`:
   "date": "2026-09-07",
   "has_breaking_changes": false,
   "has_migrations": false,
-  "docs_url": "https://docs.catalyst.commutatus.com/docs/release-notes/2026-09"
+  "docs_url": "https://docs.catalyst.betterplatforms.net/docs/release-notes/2026-09"
 }
 ```
 

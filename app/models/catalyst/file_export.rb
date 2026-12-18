@@ -19,7 +19,20 @@ class Catalyst::FileExport < ApplicationRecord
 
   scope :only_current_user, -> { where(exported_by_id: ::Current.user&.id) }
 
-  delegate :url, to: :export_file, prefix: true, allow_nil: true
+  # The page the export came from, shown as a link. Rows created before exports were validated, or by host code, may hold
+  # any value, so only a same-origin path is linked.
+  def request_path
+    url if url.present? && Catalyst::ExportRequest.safe_path?(url)
+  end
+
+  def expired?
+    expires_at.present? && expires_at.past?
+  end
+
+  # No download link once the export has expired.
+  def export_file_url(...)
+    export_file&.url(...) unless expired?
+  end
 
   def exported_by_name
     return unless exported_by
