@@ -51,6 +51,71 @@ RSpec.describe Catalyst::BotMessage, type: :model do
       expect(message.errors[:attachments]).to include("must be smaller than 10MB each")
     end
 
+    it "limits the length of a user message" do
+      limit = Catalyst::BotUsageLimits[:message_length]
+
+      expect(FactoryBot.build(:ct_bot_message, :from_user, content: "a" * limit)).to be_valid
+      expect(FactoryBot.build(:ct_bot_message, :from_user, content: "a" * (limit + 1))).not_to be_valid
+      expect(FactoryBot.build(:ct_bot_message, content: "a" * (limit + 1))).to be_valid
+    end
+
+    it "limits the number of files" do
+      message = FactoryBot.build(:ct_bot_message, :from_user)
+      6.times { |i| message.attachments.attach(io: StringIO.new("text"), filename: "#{i}.txt", content_type: "text/plain") }
+
+      expect(message).not_to be_valid
+      expect(message.errors[:attachments]).to eq(["can't be more than 5"])
+    end
+
+    it "only accepts supported file types" do
+      message = FactoryBot.build(:ct_bot_message, :from_user)
+      message.attachments.attach(io: StringIO.new("# Notes"), filename: "notes.md", content_type: "application/octet-stream")
+      expect(message).to be_valid
+
+      message.attachments.attach(io: StringIO.new("<svg/>"), filename: "logo.svg", content_type: "image/svg+xml")
+      expect(message).not_to be_valid
+      expect(message.errors[:attachments]).to eq(["have an unsupported type: logo.svg"])
+    end
+
+    it "limits how many messages a user can send, across their conversations" do
+      user = FactoryBot.create(:user)
+      allow(Catalyst::BotUsageLimits).to receive(:[]).and_call_original
+      allow(Catalyst::BotUsageLimits).to receive(:[]).with(:messages_per_minute).and_return(1)
+      allow(Catalyst::BotUsageLimits).to receive(:[]).with(:messages_per_day).and_return(2)
+      build_message = -> { FactoryBot.build(:ct_bot_message, :from_user, ct_bot_conversation: FactoryBot.create(:ct_bot_conversation, user:)) }
+      first = build_message.call.tap(&:save!)
+
+      expect(build_message.call.tap(&:validate).errors[:base]).to eq([Catalyst::BotUsageLimits::RATE_MESSAGE])
+      expect(FactoryBot.build(:ct_bot_message, :from_user)).to be_valid
+
+      first.update_column(:created_at, 2.minutes.ago)
+      build_message.call.save!
+      expect(build_message.call.tap(&:validate).errors[:base]).to eq([Catalyst::BotUsageLimits::DAILY_MESSAGE])
+
+      Catalyst::BotMessage.user.update_all(created_at: 25.hours.ago)
+      expect(build_message.call).to be_valid
+    end
+
+    it "rejects a message in a chat over its cost limit, but not in a new chat" do
+      conversation = FactoryBot.create(:ct_bot_conversation)
+      conversation.update_column(:total_cost_cents, 1_000)
+
+      message = FactoryBot.build(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
+      expect(message.tap(&:validate).errors[:base]).to eq([Catalyst::BotUsageLimits::CHAT_COST_MESSAGE])
+
+      other_chat = FactoryBot.create(:ct_bot_conversation, user: conversation.user)
+      expect(FactoryBot.build(:ct_bot_message, :from_user, ct_bot_conversation: other_chat)).to be_valid
+    end
+
+    it "has no limit when the app sets it to nil" do
+      allow(Catalyst.config).to receive(:catalyst_ai_limits)
+        .and_return(Catalyst::BotUsageLimits::DEFAULTS.transform_values { nil })
+      message = FactoryBot.build(:ct_bot_message, :from_user, content: "a" * 30_000)
+      message.attachments.attach(io: StringIO.new("<svg/>"), filename: "logo.svg", content_type: "image/svg+xml")
+
+      expect(message).to be_valid
+    end
+
     it "does not allow a user message while the previous one is still processing" do
       FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
 

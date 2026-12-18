@@ -35,12 +35,14 @@ export default class extends Controller {
       { headers: { Accept: "text/vnd.turbo-stream.html" } },
     )
       .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.text();
+        if (!response.ok && response.status !== 403)
+          throw new Error(`HTTP ${response.status}`);
+        return response.text().then((html) => ({ html, ok: response.ok }));
       })
-      .then(async (html) => {
+      .then(async ({ html, ok }) => {
         this.removeLoadingOverlay();
         Turbo.renderStreamMessage(html);
+        if (!ok) return;
         await new Promise((resolve) => requestAnimationFrame(resolve));
         const modalElement = modalContainer.children[0];
         if (!modalElement) return;

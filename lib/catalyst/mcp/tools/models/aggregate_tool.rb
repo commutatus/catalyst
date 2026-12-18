@@ -18,8 +18,8 @@ module Catalyst
             end
 
             def perform(args, _server_context)
-              Catalyst::Authorization.authorize!(model.name, model, :index, missing: :deny)
-              records = Catalyst::Authorization.policy_scope(model.name, :index, missing: :none)
+              Catalyst::Authorization.authorize!(model.name, model, :index)
+              records = Catalyst::Authorization.policy_scope(model.name, :index)
               records = Filters.apply(records, ct_model, args["filters"] || {})
               function, column, group_by = args.values_at("function", "column", "group_by")
               validate_params(function, column, group_by)

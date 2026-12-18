@@ -49,13 +49,12 @@ module Catalyst
             def lookup_options(helper_method, context = nil)
               return [] unless ::Current.user.try(:ct_role)
 
-              sym = helper_method.to_sym
-              return [] unless ::Catalyst::FilterOptionsHelper.method_defined?(sym) ||
-                ::Catalyst::CustomHelper.method_defined?(sym)
+              sym = ::Catalyst::HelperMethodAllowlist.resolve_for(helper_method, ::Current.user)
+              return [] unless sym
 
               record = build_context_record(context)
               helper = build_helper_context
-              record ? helper.send(sym, record) : helper.send(sym)
+              record ? helper.public_send(sym, record) : helper.public_send(sym)
             rescue => e
               Rails.logger.error "[mcp] lookup_options error for #{helper_method}: #{e.message}"
               []

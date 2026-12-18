@@ -36,7 +36,7 @@ module Catalyst
         end
       end
 
-      def denied? = response.redirect? && response.location.to_s.include?(Paths.access_denied)
+      def denied? = Paths.denied?(response)
 
       private
 

@@ -24,10 +24,10 @@ module Catalyst
               ::Catalyst::Current.action_type = "default#{Mcp::AUDIT_MARKER}"
               ::Catalyst::Current.action_name = "update"
 
-              policy_scope = Catalyst::Authorization.policy_scope(model.name, :update, missing: :none)
+              Catalyst::Authorization.authorize!(model.name, model, :update)
+              policy_scope = Catalyst::Authorization.policy_scope(model.name, :update)
               record = Catalyst::Authorization.find_record(policy_scope, args["id"])
               record.assign_attributes(form_input.attributes_for(args.except("id"), record: model.find(record.id)))
-              Catalyst::Authorization.authorize!(model.name, record, :update, missing: :deny)
               raise ActiveRecord::RecordInvalid, record unless Catalyst::Authorization.save_within_scope(record, policy_scope)
 
               RecordSerializer.show(record, ct_model)

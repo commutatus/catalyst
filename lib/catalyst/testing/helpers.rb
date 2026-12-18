@@ -27,7 +27,7 @@ module Catalyst
       end
 
       # Signs in the given user, or a new one. Without a role, the new user's role has every permission the
-      # permissions screen could grant (all actions, `all` scope); `display_if` and `override_policy` still apply.
+      # permissions screen could grant (all actions, `all` scope); `display_if` still applies.
       def catalyst_sign_in(user = nil, role: nil)
         user ||= Catalyst::Testing.create_user(ct_role: role || Catalyst::Testing.full_access_role)
         if role && user.ct_role != role
@@ -38,6 +38,14 @@ module Catalyst
         @catalyst_signed_in_user = user
         login_as(user, scope: Catalyst::Testing.warden_scope(user))
         user
+      end
+
+      # The reset only cancels sign-ins that no request has used yet. After a request the user is in the session
+      # cookie, so the next request has to log them out; a sign-in before that request still wins.
+      def catalyst_sign_out
+        @catalyst_signed_in_user = nil
+        Warden.test_reset!
+        logout
       end
 
       # Every request a helper makes goes through here. A request that ends in an exception (a record
@@ -53,8 +61,7 @@ module Catalyst
         catalyst_sign_in(as) if as
         index = IndexRequest.new(model, **options)
         catalyst_request(:get, index.path, params: index.params)
-        # An index with default filters redirects to itself with the filters in the URL.
-        2.times { follow_redirect! if response.redirect? && response.location.exclude?(Paths.access_denied) }
+        follow_filter_redirects!(index.path)
         IndexPage.new(Dsl.model(model), response)
       end
 
@@ -94,16 +101,18 @@ module Catalyst
       end
 
       # Makes the action's request as the signed-in user, or as the user given in as:, and returns :allowed,
-      # :denied (sent to the access-denied page), :not_found (outside the user's policy scope) or
-      # :unauthenticated (nobody is signed in).
+      # :denied (sent to the access-denied page, or a 403), :not_found (outside the user's policy scope),
+      # :unauthenticated (nobody is signed in) or :error (the action raised, rendered as a 5xx response).
       def catalyst_access(target, action_name, record = nil, as: nil)
         catalyst_sign_in(as) if as
         probe = AccessProbe.new(target, action_name, record)
         catalyst_request(probe.verb, probe.path, params: probe.params, headers: probe.headers)
-        return :denied if response.redirect? && response.location.to_s.include?(Paths.access_denied)
+        return :denied if Paths.denied?(response)
         return :unauthenticated if Catalyst::Testing.sign_in_redirect?(response)
 
-        response.not_found? ? :not_found : :allowed
+        return :not_found if response.not_found?
+
+        response.server_error? ? :error : :allowed
       rescue ActiveRecord::RecordNotFound
         :not_found
       end
@@ -145,9 +154,9 @@ module Catalyst
         ct_model = Dsl.model(record)
         page = ShowPage.new(ct_model, record, nil)
         tab_action = ct_model.find_action(page.declared_tab!(tab)) if tab && tab.to_s != "show"
-        catalyst_request(:get, Paths.action(ct_model, tab_action || Dsl.action(ct_model, :show), record))
-        # A tab whose associated index has default filters redirects to itself with the filters in the URL.
-        2.times { follow_redirect! if response.redirect? && response.location.exclude?(Paths.access_denied) }
+        path = Paths.action(ct_model, tab_action || Dsl.action(ct_model, :show), record)
+        catalyst_request(:get, path)
+        follow_filter_redirects!(path)
         ShowPage.new(ct_model, record, response, tab_action:)
       end
 
@@ -157,6 +166,15 @@ module Catalyst
       end
 
       private
+
+      # An index or tab with default filters redirects to itself with the filters in the URL. A redirect to
+      # the sign-in page means the session was lost, which an empty page would hide, so it raises.
+      def follow_filter_redirects!(requested_path)
+        2.times { follow_redirect! if response.redirect? && response.location.exclude?(Paths.access_denied) && !Catalyst::Testing.sign_in_redirect?(response) }
+        return unless Catalyst::Testing.sign_in_redirect?(response)
+
+        raise Catalyst::Error, "#{requested_path} redirected to the sign-in page: nobody is signed in. Call catalyst_sign_in first, or pass as:"
+      end
 
       def catalyst_submit(action_request)
         events = []
