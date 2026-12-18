@@ -236,25 +236,26 @@ Limits apply to each user and are on by default. Daily limits count the last 24 
 
 | Limit                       | Default                                                      | What it limits                                             |
 | --------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
-| `tool_rounds_per_reply`     | `25`                                                         | Times the model can ask for tools in one reply             |
-| `message_length`            | `20_000`                                                     | Characters in a message or typed answer                    |
+| `tool_rounds_per_reply`     | `1000`                                                       | Times the model can ask for tools in one reply             |
+| `message_length`            | `20_000`                                                     | Characters in one message or typed answer                  |
 | `attachments_per_message`   | `5`                                                          | Files on one message. Each file can be up to 10 MB         |
 | `attachment_types`          | PNG, JPEG, GIF, WebP, PDF, text, CSV, Markdown, JSON, Word and Excel | Content types a message accepts                    |
 | `messages_per_minute`       | `10`                                                         | Messages a user can send                                   |
 | `messages_per_day`          | `200`                                                        | Messages a user can send, including card answers           |
 | `transcriptions_per_minute` | `10`                                                         | Voice recordings a user can send                           |
 | `transcriptions_per_day`    | `50`                                                         | Voice recordings a user can send                           |
-| `cost_per_day`              | `10`                                                         | Recorded cost in USD of a user's replies and transcriptions |
+| `cost_per_chat`             | `10`                                                         | Recorded cost in USD of one chat, over its whole life      |
+| `cost_per_day`              | `100`                                                        | Recorded cost in USD of a user's replies and transcriptions |
 
 Set only the ones you want to change. `nil` turns a limit off:
 
 ```ruby
 # config/initializers/catalyst.rb
-config.catalyst_ai_limits = {cost_per_day: 25, messages_per_minute: nil}
+config.catalyst_ai_limits = {cost_per_day: 250, messages_per_minute: nil}
 ```
 
-The cost is checked before each reply, so one reply can go over it. Models with no known price record no cost, so
-keep the message limits on too.
+Costs are checked before each reply, so one reply can go over a cost limit. A chat over `cost_per_chat` asks the user to
+start a new chat. Models with no known price record no cost, so keep the message limits on too.
 
 ## Admin views
 

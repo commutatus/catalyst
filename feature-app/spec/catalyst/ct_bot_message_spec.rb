@@ -96,6 +96,17 @@ RSpec.describe Catalyst::BotMessage, type: :model do
       expect(build_message.call).to be_valid
     end
 
+    it "rejects a message in a chat over its cost limit, but not in a new chat" do
+      conversation = FactoryBot.create(:ct_bot_conversation)
+      conversation.update_column(:total_cost_cents, 1_000)
+
+      message = FactoryBot.build(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
+      expect(message.tap(&:validate).errors[:base]).to eq([Catalyst::BotUsageLimits::CHAT_COST_MESSAGE])
+
+      other_chat = FactoryBot.create(:ct_bot_conversation, user: conversation.user)
+      expect(FactoryBot.build(:ct_bot_message, :from_user, ct_bot_conversation: other_chat)).to be_valid
+    end
+
     it "has no limit when the app sets it to nil" do
       allow(Catalyst.config).to receive(:catalyst_ai_limits)
         .and_return(Catalyst::BotUsageLimits::DEFAULTS.transform_values { nil })

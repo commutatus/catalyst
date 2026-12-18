@@ -87,7 +87,7 @@ class Catalyst::BotMessage < ApplicationRecord
       errors.add(:content, "is too long (maximum is #{max_length} characters)")
     end
     files_within_limits
-    usage_error = Catalyst::BotUsageLimits.new(ct_bot_conversation.user).message_error if ct_bot_conversation&.user
+    usage_error = Catalyst::BotUsageLimits.new(ct_bot_conversation.user, ct_bot_conversation).message_error if ct_bot_conversation&.user
     errors.add(:base, usage_error) if usage_error
   end
 

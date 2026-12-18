@@ -184,9 +184,17 @@ RSpec.describe Catalyst::CtBotReplyService do
     it "does not call the model once the user is over the daily cost limit" do
       conversation.ct_bot_messages.create!(role: :user, status: :success, content: "Hi")
       Catalyst::RubyLlmUsage.create!(owner: user, operation: "chat", provider: "openrouter", model: "test",
-        status: "succeeded", total_cost: 10)
+        status: "succeeded", total_cost: 100)
 
       expect(run_reply.content.to_plain_text).to eq(Catalyst::BotUsageLimits::DAILY_MESSAGE)
+      expect(sent_tool_names).to be_empty
+    end
+
+    it "does not call the model once the chat is over its cost limit" do
+      conversation.ct_bot_messages.create!(role: :user, status: :success, content: "Hi")
+      conversation.update_column(:total_cost_cents, 1_000)
+
+      expect(run_reply.content.to_plain_text).to eq(Catalyst::BotUsageLimits::CHAT_COST_MESSAGE)
       expect(sent_tool_names).to be_empty
     end
   end

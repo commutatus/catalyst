@@ -363,7 +363,7 @@ The app's own host comes from `credentials[:be_url]` and the host in `default_ur
 Per-user usage limits for Catalyst AI. Set only the ones you want to change; see [Limits](../features/catalyst-ai.md#limits) for the names and defaults. An unknown name raises an error.
 
 ```ruby
-config.catalyst_ai_limits = {cost_per_day: 25, messages_per_minute: nil}
+config.catalyst_ai_limits = {cost_per_day: 250, messages_per_minute: nil}
 ```
 
 ### `catalyst_ai_save_request_payloads`

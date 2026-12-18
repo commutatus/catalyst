@@ -27,7 +27,7 @@ module Catalyst
 
     def reply_to_conversation
       @last_message_id = conversation.ct_bot_messages.maximum(:id)
-      limit_message = Catalyst::BotUsageLimits.new(conversation.user).reply_error
+      limit_message = Catalyst::BotUsageLimits.new(conversation.user, conversation).reply_error
       return save_notice(limit_message) if limit_message
 
       response = stream_reply
