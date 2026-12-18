@@ -17,7 +17,7 @@ module Catalyst
       catalyst do
         icon_name "fa fa-key"
         display_name "API Tokens"
-        actions
+        actions except: %i[mentions]
         policy_scopes [
           {scope_name: "user_only", display_name: "User Only"},
           {scope_name: "pat", display_name: "PAT Only"}
