@@ -1,6 +1,5 @@
 pin "catalyst/application"
 pin "catalyst/custom"
-pin "jquery", to: "https://ga.jspm.io/npm:jquery@3.6.0/dist/jquery.js", preload: true
 # Bootstrap 6 ships ESM only; the bundle includes its Floating UI and Vanilla Calendar Pro peer dependencies.
 pin "bootstrap", to: "bootstrap.bundle.min.js", preload: true # 6.0.0-alpha.2
 pin "vanilla-calendar-pro", to: "https://ga.jspm.io/npm:vanilla-calendar-pro@3.4.0/index.mjs"
