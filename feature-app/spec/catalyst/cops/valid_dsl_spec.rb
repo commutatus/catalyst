@@ -38,13 +38,18 @@ RSpec.describe "Catalyst cops on valid real-world DSL" do
               field :job_id
             end
           end
-          section "Job", dynamic_fields: ->(record, assoc) {
+          section "Job", dynamic: ->(record, assoc) { record.persisted? } do |record, assoc|
             if record.job.present?
               field :job_id
             else
               field :job_id
             end
-          } do
+          end
+        end
+
+        edit dynamic: true do |record, assoc|
+          section "Details" do
+            form_field :name
           end
         end
 

@@ -1,14 +1,15 @@
-require "ipaddr"
 require "net/http"
 require "openssl"
 require "tempfile"
+require "timeout"
 
 module Catalyst
   module Mcp
     module Upload
-      BLOCKED_NETWORKS = %w[0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12
-        192.168.0.0/16 ::1/128 fc00::/7 fe80::/10].map { |cidr| IPAddr.new(cidr) }.freeze
       MAX_UPLOAD_BYTES = 500.megabytes
+      ALLOWED_URL_PORTS = [80, 443].freeze
+      DATA_URL_PREFIX = /\Adata:[^,]*,/
+      DOWNLOAD_TIMEOUT = 60
       SIGNED_ID_PURPOSE = :mcp_file_upload
 
       class << self
@@ -46,7 +47,15 @@ module Catalyst
           }
         end
 
+        def inline_limit_label = ActiveSupport::NumberHelper.number_to_human_size(max_inline_bytes)
+
         private
+
+        def max_inline_bytes = ::Catalyst.config.mcp_max_inline_upload_size
+
+        def inline_limit_exceeded!
+          raise ArgumentError, "file exceeds the #{inline_limit_label} limit for url and base64 uploads, use file_upload_request instead"
+        end
 
         def blob_for(signed_id)
           blob = ActiveStorage::Blob.find_signed(signed_id.to_s, purpose: SIGNED_ID_PURPOSE)
@@ -60,65 +69,87 @@ module Catalyst
 
         def from_base64(value)
           raise ArgumentError, "filename is required with base64" if value["filename"].blank?
-          raise ArgumentError, "file exceeds the upload size limit" if value["base64"].to_s.bytesize > MAX_UPLOAD_BYTES / 3 * 4
 
-          uploaded(decode_base64(value["base64"]), value["filename"], value["content_type"])
+          bytes = decode_base64(value["base64"].to_s)
+          tempfile = build_tempfile(value["filename"])
+          tempfile.write(bytes)
+          uploaded(tempfile, value["filename"], value["content_type"])
         end
 
         def from_url(value)
           uri = URI.parse(value["url"])
-          raise ArgumentError, "url must be http or https" unless uri.is_a?(URI::HTTP)
+          raise ArgumentError, "url must be http or https" unless uri.is_a?(URI::HTTP) && uri.host.present?
+          raise ArgumentError, "url must use port 80 or 443" unless ALLOWED_URL_PORTS.include?(uri.port)
 
-          bytes, remote_type = download(uri, public_address(uri.host))
           filename = value["filename"].presence || File.basename(uri.path).presence || "upload"
-          uploaded(bytes, filename, value["content_type"].presence || remote_type)
+          tempfile = build_tempfile(filename)
+          remote_type = download(uri, public_address(uri), tempfile)
+          uploaded(tempfile, filename, value["content_type"].presence || remote_type)
         rescue URI::InvalidURIError
           raise ArgumentError, "url is not valid"
+        rescue
+          tempfile&.close!
+          raise
         end
 
-        def uploaded(bytes, filename, content_type)
-          tempfile = Tempfile.new(["upload", File.extname(filename)], binmode: true)
-          tempfile.write(bytes)
+        def build_tempfile(filename) = Tempfile.new(["upload", File.extname(filename)], binmode: true)
+
+        def uploaded(tempfile, filename, content_type)
           tempfile.rewind
           ActionDispatch::Http::UploadedFile.new(tempfile:, filename:, type: content_type.presence)
         end
 
         def decode_base64(data)
-          data.to_s.sub(/\Adata:[^,]*,/, "").unpack1("m0")
-        rescue ArgumentError
-          raise ArgumentError, "base64 is not valid"
+          encoded = data.delete_prefix(data[DATA_URL_PREFIX].to_s)
+          inline_limit_exceeded! if encoded.bytesize > max_inline_bytes.ceildiv(3) * 4
+
+          begin
+            bytes = encoded.unpack1("m0")
+          rescue ArgumentError
+            raise ArgumentError, "base64 is not valid"
+          end
+          inline_limit_exceeded! if bytes.bytesize > max_inline_bytes
+          bytes
         end
 
-        def download(uri, address)
+        def download(uri, address, tempfile)
           http = Net::HTTP.new(uri.host, uri.port)
           http.ipaddr = address
           http.use_ssl = uri.scheme == "https"
           http.open_timeout = 5
           http.read_timeout = 15
-          bytes = +"".b
-          response = http.start do
-            http.request(Net::HTTP::Get.new(uri)) do |res|
-              raise ArgumentError, "url responded with #{res.code}" unless res.is_a?(Net::HTTPSuccess)
-
-              res.read_body { |chunk| raise ArgumentError, "file exceeds the upload size limit" if (bytes << chunk).bytesize > MAX_UPLOAD_BYTES }
-            end
+          http.ignore_eof = false
+          http.max_retries = 0 # a retry would append to the bytes already written
+          response = Timeout.timeout(DOWNLOAD_TIMEOUT) do
+            http.start { http.request(Net::HTTP::Get.new(uri)) { |res| write_body(res, tempfile) } }
           end
-          [bytes, response.content_type]
-        rescue Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError
+          response.content_type
+        rescue Timeout::Error, EOFError, SocketError, SystemCallError, OpenSSL::SSL::SSLError
           raise ArgumentError, "url could not be downloaded"
         end
 
-        def public_address(host)
-          addresses = Addrinfo.getaddrinfo(host, nil).map { |info| IPAddr.new(info.ip_address.split("%").first).native }
-          raise ArgumentError, "url host is not allowed" if addresses.empty? || addresses.any? { |address| blocked_address?(address) }
+        def write_body(response, tempfile)
+          raise ArgumentError, "url responded with #{response.code}" unless response.is_a?(Net::HTTPSuccess)
+
+          inline_limit_exceeded! if response.content_length.to_i > max_inline_bytes
+
+          written = 0
+          response.read_body do |chunk|
+            written += chunk.bytesize
+            inline_limit_exceeded! if written > max_inline_bytes
+            tempfile.write(chunk)
+          end
+        end
+
+        def public_address(uri)
+          addresses = ::Catalyst::PublicAddress.resolve(uri.host, uri.port)
+          unless addresses.any? && addresses.all? { |address| ::Catalyst::PublicAddress.public?(address) }
+            raise ArgumentError, "url host is not allowed"
+          end
 
           addresses.first.to_s
         rescue SocketError
           raise ArgumentError, "url host is not allowed"
-        end
-
-        def blocked_address?(address)
-          BLOCKED_NETWORKS.any? { |network| network.include?(address) }
         end
       end
     end

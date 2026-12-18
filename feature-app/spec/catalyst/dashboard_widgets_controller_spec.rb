@@ -59,7 +59,7 @@ RSpec.describe Catalyst::UserController, type: :controller do
     def dynamic_section
       Catalyst::Model.find_by(name: "User").available_fields[:dashboard_user]
         .flat_map { |field| field.try(:sections).to_a }
-        .find { |section| section.try(:dynamic_fields).present? }
+        .find { |section| section.try(:dynamic?) }
     end
 
     def widget_body(name)

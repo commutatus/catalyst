@@ -36,8 +36,7 @@ module Catalyst
 
         # Only the tools the user may run, so tools/list and tools/call never see the rest.
         def tools_for(user)
-          ::Catalyst::Authorization.load_permissions(user)
-          granted = Array(::Catalyst::Current.user_permissions).pluck(:ar_model_name, :action_name).to_set
+          granted = granted_actions(user)
           tools.select { |tool| tool.visible_to?(granted) }
         end
 
@@ -49,6 +48,13 @@ module Catalyst
         end
 
         private
+
+        def granted_actions(user)
+          return Set.new if user.try(:ct_role).blank?
+
+          ::Catalyst::Authorization.load_permissions(user)
+          Array(::Catalyst::Current.user_permissions).pluck(:ar_model_name, :action_name).to_set
+        end
 
         def ensure_unique_tool_names!(tools)
           duplicates = tools.group_by(&:tool_name).select { |_name, group| group.size > 1 }

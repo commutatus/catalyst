@@ -12,7 +12,7 @@ module Catalyst
 
       def call
         user = Catalyst.config.user_lookup.call(identifier)
-        return failure unless user.present? && ::Catalyst::OtpRequest.verify?(user:, otp:)
+        return failure unless user&.can_access_admin_panel? && ::Catalyst::OtpRequest.verify?(user:, otp:)
 
         {success: true, user:, errors: []}
       end

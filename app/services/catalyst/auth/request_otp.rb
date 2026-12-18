@@ -11,7 +11,7 @@ module Catalyst
 
       def call
         user = Catalyst.config.user_lookup.call(identifier)
-        return failure(["User not found."]) if user.blank?
+        return failure(["User not found."]) unless user&.can_access_admin_panel?
 
         otp_request = begin
           ::Catalyst::OtpRequest.generate!(user:, delivery_channel: ::Catalyst::OtpRequest.delivery_channel_for(identifier))
