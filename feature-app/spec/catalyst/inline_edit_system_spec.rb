@@ -95,7 +95,7 @@ RSpec.describe "Inline Editing", type: :system do
     expect(job.reload.title).to eq("Platform Engineer")
   end
 
-  it "saves a dropdown pick immediately and offers undo" do
+  it "saves a dropdown pick immediately" do
     visit "/catalyst/jobs"
 
     within("tr#row-#{job.id}") do
@@ -104,15 +104,8 @@ RSpec.describe "Inline Editing", type: :system do
 
       expect(cell(:status)).to have_css(".inline-edit__value", text: "OPEN")
     end
-    expect(page).to have_css(".inline-edit__toast", text: "Status changed to OPEN")
+    expect(page).to have_css(".toast.toast-success", text: "Status changed to OPEN")
     expect(job.reload.status).to eq("open")
-
-    find(".inline-edit__undo").click
-
-    within("tr#row-#{job.id}") do
-      expect(cell(:status)).to have_css(".inline-edit__value", text: "DRAFT")
-    end
-    expect(job.reload.status).to eq("draft")
   end
 
   it "reverts the value and offers retry when the save fails" do
@@ -134,7 +127,7 @@ RSpec.describe "Inline Editing", type: :system do
     expect(job.reload.status).to eq("draft")
   end
 
-  it "flips a boolean from its menu on the show page and offers undo" do
+  it "flips a boolean from its menu on the show page" do
     demo_form = FactoryBot.create(:demo_form, name: "Toggle Record", age: 30, is_active: true, user:)
     visit "/catalyst/demo_forms/#{demo_form.id}"
 
@@ -143,13 +136,8 @@ RSpec.describe "Inline Editing", type: :system do
     cell(:is_active).find(".inline-edit__switch-item input[type='checkbox']", visible: true).click
 
     expect(cell(:is_active)).to have_css(".inline-edit__value", text: "No")
-    expect(page).to have_css(".inline-edit__toast", text: "Is Active set to No")
+    expect(page).to have_css(".toast.toast-success", text: "Is Active set to No")
     expect(demo_form.reload.is_active).to eq(false)
-
-    find(".inline-edit__undo").click
-
-    expect(cell(:is_active)).to have_css(".inline-edit__value", text: "Yes")
-    expect(demo_form.reload.is_active).to eq(true)
   end
 
   it "edits fields on the show page" do

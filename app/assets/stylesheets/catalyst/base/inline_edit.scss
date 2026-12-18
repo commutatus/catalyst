@@ -260,64 +260,11 @@ tr:has(.inline-edit) > td {
     }
   }
 
-  &__retry,
-  &__undo {
+  &__retry {
     min-height: auto;
     padding: 0;
     font-size: inherit;
-    border: 0;
-  }
-
-  &__retry {
     vertical-align: baseline;
-  }
-
-  &__toast {
-    color: $white;
-    background-color: $ink-regular-clr;
     border: 0;
-  }
-
-  &__toast-body {
-    display: flex;
-    gap: 14px;
-    align-items: center;
-    padding: 10px 12px 10px 16px;
-  }
-
-  &__toast-icon {
-    flex: none;
-    color: $positive-clr;
-  }
-
-  &__toast-message {
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__undo {
-    display: inline-flex;
-    gap: 4px;
-    align-items: center;
-    font-weight: 600;
-    color: $blue-light-clr;
-    text-decoration: none;
-
-    &:hover {
-      color: $white;
-    }
-  }
-
-  &__toast-close {
-    display: inline-flex;
-    padding: 2px;
-    color: $ink-lightest-clr;
-    cursor: pointer;
-    background: none;
-    border: 0;
-
-    &:hover {
-      color: $white;
-    }
   }
 }

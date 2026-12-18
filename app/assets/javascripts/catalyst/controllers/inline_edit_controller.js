@@ -2,7 +2,6 @@ import { Controller } from "@hotwired/stimulus";
 import * as bootstrap from "bootstrap";
 
 const SAVED_FLASH_MS = 1800;
-const TOAST_DELAY_MS = 6000;
 const TOGGLE_MENU_CLOSE_MS = 350;
 
 export default class extends Controller {
@@ -150,9 +149,7 @@ export default class extends Controller {
       this.renderDisplay(data.display);
       this.syncEditors();
       this.setState("saved");
-      if (options.toast && !options.quiet) {
-        this.showUndoToast(options.toast, previous);
-      }
+      if (options.toast) window.toastMessage(options.toast);
     } catch {
       this.restore(previous, previousDisplay);
       this.fail(0, null, value);
@@ -304,78 +301,6 @@ export default class extends Controller {
 
   normalize(value) {
     return typeof value === "boolean" ? value : String(value);
-  }
-
-  showUndoToast(message, previous) {
-    const container = document.querySelector(
-      '[data-behaviour="flash-container"]',
-    );
-    if (!container) return;
-
-    const wrapper = document.createElement("div");
-    wrapper.className = "ct-toast-container";
-    const toast = document.createElement("div");
-    toast.className = "toast inline-edit__toast";
-    toast.setAttribute("role", "status");
-    toast.setAttribute("aria-live", "polite");
-
-    const body = document.createElement("div");
-    body.className = "toast-body inline-edit__toast-body";
-    const icon = document.createElement("i");
-    icon.className = "fa-solid fa-circle-check inline-edit__toast-icon";
-    icon.setAttribute("aria-hidden", "true");
-    const text = document.createElement("span");
-    text.className = "inline-edit__toast-message";
-    text.textContent = message;
-    const undo = document.createElement("button");
-    undo.type = "button";
-    undo.className = "btn btn-link inline-edit__undo";
-    const undoIcon = document.createElement("i");
-    undoIcon.className = "fa-solid fa-rotate-left";
-    undoIcon.setAttribute("aria-hidden", "true");
-    undo.append(undoIcon, "Undo");
-    const close = document.createElement("button");
-    close.type = "button";
-    close.className = "inline-edit__toast-close";
-    close.dataset.bsDismiss = "toast";
-    close.setAttribute("aria-label", "Dismiss");
-    const closeIcon = document.createElement("i");
-    closeIcon.className = "fa-solid fa-xmark";
-    closeIcon.setAttribute("aria-hidden", "true");
-    close.append(closeIcon);
-    body.append(icon, text, undo, close);
-    toast.append(body);
-    wrapper.append(toast);
-    container.replaceChildren(wrapper);
-
-    const instance = bootstrap.Toast.getOrCreateInstance(toast, {
-      autohide: true,
-      delay: TOAST_DELAY_MS,
-    });
-    undo.addEventListener(
-      "click",
-      () => {
-        instance.hide();
-        this.undo(previous);
-      },
-      { once: true },
-    );
-    instance.show();
-  }
-
-  undo(previous) {
-    if (this.typeValue === "toggle") {
-      this.switchTarget.checked = previous;
-      this.persist(previous, {
-        optimistic: () => this.showBoolean(previous),
-        quiet: true,
-      });
-    } else {
-      this.persist(previous, {
-        optimistic: () => this.showOption(this.optionFor(previous)),
-        quiet: true,
-      });
-    }
   }
 
   csrfToken() {
