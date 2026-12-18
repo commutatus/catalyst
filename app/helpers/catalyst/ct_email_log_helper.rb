@@ -44,7 +44,7 @@ module Catalyst
     def ct_email_log_record_display(record, field_name)
       return "-" if record.record_url.blank?
 
-      link_to ct_email_log_record_link_text(record, field_name), record.record_url, target: "_blank", data: {turbo_frame: "_top"}
+      safe_link(ct_email_log_record_link_text(record, field_name), record.record_url)
     end
 
     def format_recipient_date(recipient, field_name)

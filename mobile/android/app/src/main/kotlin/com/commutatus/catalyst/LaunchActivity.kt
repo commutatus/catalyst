@@ -19,7 +19,7 @@ import kotlinx.coroutines.withContext
 class LaunchActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        intent.getStringExtra("baseUrl")?.let { AppConfig.setBaseUrl(this, it) }
+        if (BuildConfig.DEBUG) intent.getStringExtra("baseUrl")?.let { AppConfig.setBaseUrl(this, it) }
         setContentView(R.layout.activity_launch)
         findViewById<View>(R.id.retry).setOnClickListener { load() }
         load()

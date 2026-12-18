@@ -21,7 +21,7 @@ entry = {
   date: Time.now.utc.strftime("%Y-%m-%d"),
   has_breaking_changes: warning.to_s.strip.size.positive?,
   has_migrations: migration_commands.to_s.strip.size.positive?,
-  docs_url: "https://docs.catalyst.commutatus.com/docs/release-notes/#{month}"
+  docs_url: "https://docs.catalyst.betterplatforms.net/docs/release-notes/#{month}"
 }
 
 registry = if File.exist?(registry_path)

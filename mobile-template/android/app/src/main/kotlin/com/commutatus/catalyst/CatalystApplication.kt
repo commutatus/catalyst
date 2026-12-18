@@ -10,6 +10,7 @@ import dev.hotwire.navigation.fragments.HotwireWebBottomSheetFragment
 class CatalystApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        AppConfig.discardSavedBaseUrl(this)
         Hotwire.defaultFragmentDestination = WebFragment::class
         Hotwire.registerFragmentDestinations(WebFragment::class, HotwireWebBottomSheetFragment::class)
         Hotwire.config.applicationUserAgentPrefix = "Catalyst Android;"

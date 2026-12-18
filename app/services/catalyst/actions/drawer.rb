@@ -10,7 +10,7 @@ module Catalyst
         drawer_action = Catalyst::Models::Action.find_by(model, name: action_name) if DRAWER_ACTIONS.include?(action_name)
         return head(:not_found) unless drawer_action
 
-        Catalyst::Authorization.authorize!(model.name, model.ar_model, action_name, missing: :deny)
+        Catalyst::Authorization.authorize!(model.name, model.ar_model, action_name)
         assign_instance_variable(:@action, drawer_action)
         assign_instance_variable(:@current_action, drawer_action)
         drawer = (action_name == "new") ? new_record_drawer(drawer_action) : existing_record_drawer(drawer_action)
@@ -21,7 +21,7 @@ module Catalyst
 
       def existing_record_drawer(drawer_action)
         scoped_model = Catalyst::Authorization.policy_scope(model.name, params[:action_name])
-        assign_instance_variable(:@ar_object, fetch_ar_object(scoped_model, params[:ar_object_id], action_name: params[:action_name]))
+        assign_instance_variable(:@ar_object, fetch_ar_object(scoped_model, params[:ar_object_id]))
         assign_instance_variable(:@alerts, drawer_action.alerts)
         return {partial: "layouts/drawer_show"} if params[:action_name] == "show"
 

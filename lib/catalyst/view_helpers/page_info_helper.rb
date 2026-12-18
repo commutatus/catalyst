@@ -76,10 +76,14 @@ module Catalyst
 
       def index_dashboard_link(dashboard_action, css_class)
         name = I18n.t(dashboard_action.formatted_name, default: dashboard_action.formatted_name)
-        link_to ct_path(dashboard_action.name, @model), class: css_class do
-          concat tag.i(class: dashboard_action.icon_name.presence || DEFAULT_DASHBOARD_ICON)
-          concat name
-        end
+        variant = css_class[/\Abtn-(\w+)/, 1]&.to_sym
+        render Catalyst::UI::Button::Component.new(
+          label: name,
+          href: ct_path(dashboard_action.name, @model),
+          variant: variant,
+          icon: dashboard_action.icon_name.presence || DEFAULT_DASHBOARD_ICON,
+          class: variant ? css_class.delete_prefix("btn-#{variant}").strip.presence : css_class
+        )
       end
 
       def custom_action_items(custom_action, current_action_name)
@@ -95,7 +99,7 @@ module Catalyst
           custom_modal_button(custom_action)
         when :link
           path = custom_action.redirect_to.call(@ar_object)
-          link_to path, class: "btn-secondary ms-3", target: "_blank" do
+          render Catalyst::UI::Button::Component.new(href: path, variant: :secondary, class: "ms-3", target: "_blank") do
             concat(content_tag(:span) do
               tag.i class: custom_action.icon_name, style: custom_action.icon_style
             end)
@@ -137,7 +141,7 @@ module Catalyst
       end
 
       def custom_modal_button(custom_action)
-        link_to "", class: "btn-secondary ms-3", data: {bs_toggle: "dialog", bs_target: "##{custom_action.name.classify}Modal-#{@ar_object.id}"} do
+        render Catalyst::UI::Button::Component.new(href: "", variant: :secondary, class: "ms-3", data: {bs_toggle: "dialog", bs_target: "##{custom_action.name.classify}Modal-#{@ar_object.id}"}) do
           concat(content_tag(:span) do
             if custom_action.icon_style.present?
               tag.i class: custom_action.icon_name, style: custom_action.icon_style
@@ -151,7 +155,7 @@ module Catalyst
 
       def custom_page_button(custom_action)
         path = ct_path(custom_action.name, @model, @ar_object.id, custom_action.url_params)
-        link_to path, class: "btn-secondary ms-3", method: :get, target: "_blank" do
+        render Catalyst::UI::Button::Component.new(href: path, variant: :secondary, class: "ms-3", target: "_blank") do
           concat(content_tag(:span) do
             if custom_action.icon_style.present?
               tag.i class: custom_action.icon_name, style: custom_action.icon_style
@@ -168,8 +172,8 @@ module Catalyst
           concat(content_tag(:span, "", class: "table-info-separator", aria: {hidden: "true"}))
 
           concat(
-            link_to("#", class: "btn-ghost bulk-action-toggle", role: "button", id: "dropdownMenuLink",
-              data: {bs_toggle: "menu"}, aria: {expanded: false}) do
+            render(Catalyst::UI::Button::Component.new(href: "#", variant: :ghost, class: "bulk-action-toggle", id: "dropdownMenuLink",
+              role: "button", data: {bs_toggle: "menu"}, aria: {expanded: false})) do
               concat(tag.i(class: "fa-regular fa-layer-group"))
               concat(content_tag(:span, "Bulk Actions"))
             end

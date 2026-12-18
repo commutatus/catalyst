@@ -231,6 +231,36 @@ form_field :resume, input_type: :single_file_upload,
                      label_link: { url: 'https://example.com/resume-template.docx', text: 'Download Template', icon: 'fa fa-download' }
 ```
 
+## Which params are saved
+
+Create and update save only what the submitted form lets the user fill in. Any other param is ignored, and its name is logged as a warning.
+
+| Saved                                                                          | Ignored                                                                |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Fields declared with `form_field` in the submitted form (`new` or `edit`)      | Columns the form does not declare, even if the other form declares them |
+| Fields of a `nested_form_field`, plus `id`, `_destroy` and, when positionable, `position` | Other columns of the nested model                           |
+| Params listed in `additional_permitted_fields`                                 | Fields hidden by `display_if`, or `disabled`                           |
+| The parent's key, when the form is opened from the parent's tab                | A parent the user can't see, or one without a tab for the model        |
+
+A hidden field is still saved when another value in the same submission reveals it. A form that declares no fields shows every column, so every column is saved.
+
+Inputs that Catalyst doesn't render need to be declared. These include inputs in a section's `partial`, inputs added by JavaScript, fields with a custom `html_attrs: {name: ...}`, and names such as `data[key]`. Declare a partial's inputs in the section's block, or list them in `additional_permitted_fields`:
+
+```ruby
+section "Location", partial: "catalyst/sections/location_input" do
+  form_field :latitude, input_type: :decimal
+  form_field :longitude, input_type: :decimal
+end
+```
+
+```ruby
+catalyst do
+  additional_permitted_fields [:external_reference, {location: []}, {line_items_attributes: [:tax_code]}]
+end
+```
+
+`additional_permitted_fields` applies to everyone who can create or update the record, so don't list columns such as a status or a role there.
+
 ## Related
 
 - [Select options](./select-options.md)

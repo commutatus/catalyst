@@ -141,16 +141,6 @@ Deploy a Rails app that mounts Catalyst to Hatchbox, from local checks to a runn
 2. In the current app, go to **Process** and find the SSH command for the server.
 3. Open Terminal and paste the SSH command.
 
-## References
-
-Video Links:
-
-- [Part 1 Video][part1]
-- [Part 2 Video][part2]
-
-[part1]: https://commutatus-cm-docs.s3.ap-south-1.amazonaws.com/hatchbox-setup-part-1.mp4
-[part2]: https://commutatus-cm-docs.s3.ap-south-1.amazonaws.com/hatchbox-setup-part-2.mp4
-
 ✅ **After this, your app should be live with**:
 
 - **Main App Server** handling requests.

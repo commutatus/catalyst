@@ -26,6 +26,6 @@ nav.ct-native-menu aria-label="Navigation"
   - modal.with_body do
     p.mb-0 Are you sure you want to log out?
   - modal.with_footer do
-    button.btn.btn-secondary type="button" data-bs-dismiss="dialog" Cancel
+    = render Catalyst::UI::Button::Component.new(label: "Cancel", variant: :secondary, data: { bs_dismiss: "dialog" })
     / Not a Turbo form, like the sidebar's: signing out ends on the host app's sign-in page.
-    = button_to "Logout", destroy_user_session_path, method: :delete, class: "btn btn-danger", data: {turbo: false}
+    = button_to "Logout", destroy_user_session_path, method: :delete, class: "btn-danger", data: {turbo: false}

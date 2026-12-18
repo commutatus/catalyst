@@ -71,21 +71,9 @@ Catalyst::Prompt.documentation_only
 
 The `_only` suffix is added to category names to create scope methods.
 
-## Policy scoping
+## Permissions
 
-Restrict which templates a role sees with a policy scope:
-
-```ruby
-class Catalyst::CtPromptPolicy < ApplicationPolicy
-  class RichTextTemplateScope < Scope
-    def resolve
-      scope.all # your access logic here
-    end
-  end
-end
-```
-
-The scope class must be named `Catalyst::{ModelName}PolicyRichTextTemplateScope`.
+A role sees templates in a model's rich text fields only when it has that model's `rich_text_templates` permission. The scope chosen for the permission is applied to `Catalyst::Prompt`, so declare it on `Catalyst::Prompt` and in the model's [`policy_scopes`](../access-control/roles.md).
 
 ## How it works
 
@@ -104,7 +92,7 @@ end
 | Field        | Description                             |
 | ------------ | --------------------------------------- |
 | `name`       | Template name (required, unique).       |
-| `slug`       | URL-friendly identifier, from the name. |
+| `slug`       | URL-friendly identifier, from the name; a typed slug is parameterized too (`My Prompt` becomes `my-prompt`). |
 | `prompt`     | Rich text content (ActionText).         |
 | `created_by` | User who created the template.          |
 | `updated_by` | User who last updated the template.     |
@@ -113,7 +101,7 @@ end
 
 ### Lexxy integration
 
-Rich text fields render a `<lexxy-prompt trigger="/">` element populated by `build_lexxy_prompt`, which fetches templates through the `rich_text_templates` policy scope. The editor calls the `GET rich_text_templates` endpoint to list them.
+Rich text fields render a `<lexxy-prompt trigger="/">` element populated by `build_lexxy_prompt`, which fetches templates through the `rich_text_templates` permission's scope. The editor calls the `GET rich_text_templates` endpoint to list them.
 
 ### Dynamic scope methods
 
@@ -186,7 +174,7 @@ template.category_ids   # => [1, 2]
 
 ### Templates don't appear in the editor
 
-- Check the policy scope returns templates for the current user.
+- Check the user's role has the model's `rich_text_templates` permission, and that its scope returns templates.
 - Check the template has at least one category.
 - Check the Lexxy template platform setting is configured.
 

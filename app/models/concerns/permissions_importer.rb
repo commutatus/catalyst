@@ -225,7 +225,7 @@ class PermissionsImporter
 
     permission = Catalyst::Permission.new(ar_model_name: model_name, action_name:, scope_name:)
     model = Catalyst::Model.find_by(name: permission.ar_model_name)
-    return "#{model_name} is not a model with role permissions" if model.nil? || model.override_policy
+    return "#{model_name} is not a model with role permissions" if model.nil?
     return "#{action_name} is not an action of #{model_name}" if permission.declared_scopes.nil?
 
     "#{scope_name} is not a scope of #{model_name}##{action_name}" unless permission.declared_scope?

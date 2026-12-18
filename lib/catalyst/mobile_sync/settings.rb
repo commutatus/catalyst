@@ -13,7 +13,6 @@ module Catalyst
       DEFAULT_MOUNT_PATH = "/catalyst"
       # The Android emulator reaches the host machine at 10.0.2.2, not localhost.
       DEFAULT_BASE_URLS = {"ios" => "http://localhost:3000", "android" => "http://10.0.2.2:3000"}.freeze
-      DEFAULT_IOS_SIGNING_GIT_URL = "git@github.com:commutatus/better-platforms-ios-certificates.git"
       DEFAULT_IOS_SIGNING_BRANCH = "fastlane-match-ios-signing"
       KNOWN_KEYS = %w[app_name ios android base_url mount_path logo background_color version build_number output_dir github_actions staging].freeze
       STAGING_KEYS = %w[app_name base_url].freeze
@@ -53,7 +52,7 @@ module Catalyst
         @android_application_id = android["application_id"].to_s
         @ios_base_url = base_url(data, ios, "ios")
         @android_base_url = base_url(data, android, "android")
-        @ios_signing_git_url = (ios["signing_git_url"].presence || DEFAULT_IOS_SIGNING_GIT_URL).to_s.strip
+        @ios_signing_git_url = ios["signing_git_url"].to_s.strip
         @ios_signing_branch = (ios["signing_branch"].presence || DEFAULT_IOS_SIGNING_BRANCH).to_s.strip
         @mount_path = (data["mount_path"].presence || default_mount_path.presence || DEFAULT_MOUNT_PATH).to_s
         @logo = data["logo"].presence
@@ -109,7 +108,7 @@ module Catalyst
         {"ios.base_url" => ios_base_url, "android.base_url" => android_base_url}.each do |key, url|
           check(http_url?(url), key, url, "an http(s) URL with no path, such as https://admin.example.com")
         end
-        check(ios_signing_git_url.match?(/\A\S+\z/), "ios.signing_git_url", ios_signing_git_url,
+        check(ios_signing_git_url.empty? || ios_signing_git_url.match?(/\A\S+\z/), "ios.signing_git_url", ios_signing_git_url,
           "the git URL of the repository holding the iOS signing files, such as git@github.com:acme/ios-certificates.git")
         check(ios_signing_branch.match?(GIT_BRANCH), "ios.signing_branch", ios_signing_branch,
           "a git branch name such as fastlane-match-ios-signing")
@@ -128,7 +127,7 @@ module Catalyst
 
       def http_url?(value)
         uri = URI.parse(value)
-        uri.is_a?(URI::HTTP) && uri.host.present? && uri.path.empty? && uri.query.nil?
+        uri.is_a?(URI::HTTP) && uri.host.present? && uri.userinfo.nil? && uri.path.empty? && uri.query.nil? && uri.fragment.nil?
       rescue URI::InvalidURIError
         false
       end

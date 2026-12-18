@@ -179,6 +179,8 @@ end
 
 The `if: :paid?` validation will fire correctly during step-2 validation because `plan_type` was set in step 1 and is present on the object.
 
+> **Note on permitted fields:** a step saves only the fields declared in the form's steps. See [Which params are saved](../fields/form-fields.md#which-params-are-saved).
+
 > **Note on value types:** prior-step values are stored as the raw permitted params (strings/arrays as submitted), exactly like a normal Rails form before save. So a boolean from step 1 will be `"0"` / `"1"` until the record is saved. Use Rails' type casting (`plan_type == 'paid'`) or predicate methods rather than expecting `true`/`false`.
 
 ## Recipes
