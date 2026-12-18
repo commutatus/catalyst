@@ -40,7 +40,7 @@ module Catalyst
         end
       end
 
-      # A form that declares no fields renders every column, and one with dynamic_fields declares them
+      # A form that declares no fields renders every column, and a dynamic one declares them
       # while it renders, so in both cases there is nothing to check a name against.
       def top_level_entry(name)
         return if @entries.empty?

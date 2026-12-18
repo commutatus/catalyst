@@ -85,7 +85,7 @@ module Catalyst
 
         declared = FormFields.names(ct_model, action.name)
         unknown = @params.keys.map(&:to_s) - declared
-        return if unknown.empty?
+        return if unknown.empty? || FormFields.dynamic?(ct_model, action.name)
 
         raise ArgumentError, Dsl.unknown(ct_model, "form field on :#{action.name}", unknown.first, declared)
       end

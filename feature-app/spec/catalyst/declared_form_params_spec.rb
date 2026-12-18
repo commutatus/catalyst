@@ -17,6 +17,11 @@ RSpec.describe "Params a form does not declare", type: :request do
     allow(action).to receive(:steps).and_return([])
   end
 
+  def declare_dynamic_form(model, action_name, &block)
+    action = Catalyst::Models::Action.find_by(ct_model(model), name: action_name.to_s)
+    allow(action).to receive_messages(dynamic: true, form_block: block, steps: [])
+  end
+
   def update(record, attributes, **params)
     patch catalyst_path(record.class, :update, record), params: {record.model_name.param_key => attributes, **params}
     record.reload
@@ -226,10 +231,10 @@ RSpec.describe "Params a form does not declare", type: :request do
       expect(demo_form.description).not_to eq("Hidden")
     end
 
-    it "leave out the fields of a failing dynamic_fields lambda instead of failing the save" do
+    it "leave out the fields of a failing dynamic section instead of failing the save" do
       demo_form = FactoryBot.create(:demo_form, user:)
       action = Catalyst::Models::Action.find_by(ct_model(DemoForm), name: "edit")
-      broken = Catalyst::Models::Section.new("Broken", action, ct_model(DemoForm), nil, nil, nil, nil, ->(*) { raise "boom" })
+      broken = Catalyst::Models::Section.new("Broken", action, ct_model(DemoForm), nil, nil, nil, nil, dynamic: true) { raise "boom" }
       declare_form(DemoForm, :edit) { form_field :name }
       allow(ct_model(DemoForm)).to receive(:available_fields)
         .and_return(ct_model(DemoForm).available_fields.merge(edit: ct_model(DemoForm).available_fields[:edit] + [broken]))
@@ -359,7 +364,7 @@ RSpec.describe "Params a form does not declare", type: :request do
     end
   end
 
-  describe "dynamic_fields sections" do
+  describe "dynamic sections" do
     let(:applicant) { FactoryBot.create(:user, ct_role: catalyst_role(JobApplication => %i[index show new], Job => %i[index])) }
     let(:job) { FactoryBot.create(:job, status: :open) }
     let!(:question) { job.job_questions.create!(question: "Why?", is_required: true) }
@@ -381,6 +386,34 @@ RSpec.describe "Params a form does not declare", type: :request do
       create(JobApplication, {job_id: job.id, job_application_answers_attributes: answers}, associated_class: "job", associated_id: job.id)
 
       expect(JobApplication.last).to have_attributes(job_id: job.id, user_id: applicant.id)
+    end
+  end
+
+  describe "dynamic: forms" do
+    before do
+      declare_dynamic_form(DemoForm, :edit) do |record, _associated_record|
+        section "Details" do
+          form_field :name
+          form_field :description if record.is_featured?
+        end
+      end
+    end
+
+    it "save the fields the form declares for the record" do
+      demo_form = FactoryBot.create(:demo_form, user:, is_featured: true)
+
+      update(demo_form, {name: "Renamed", description: "Shown", is_active: false})
+
+      expect(demo_form).to have_attributes(name: "Renamed", description: "Shown", is_active: true)
+    end
+
+    it "ignore the fields the form leaves out for the record" do
+      demo_form = FactoryBot.create(:demo_form, user:, is_featured: false)
+
+      update(demo_form, {name: "Renamed", description: "Hidden"})
+
+      expect(demo_form.name).to eq("Renamed")
+      expect(demo_form.description).not_to eq("Hidden")
     end
   end
 end

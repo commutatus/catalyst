@@ -506,8 +506,8 @@ end
 (top-level or inside `step` blocks of progressive forms), rows, sections inside
 rows and [`nested_form_section`s](../views/sections.md#nested_form_section), plus each `nested_form_field` as
 `<association>_attributes` (needs `accepts_nested_attributes_for`). Hidden
-fields aren't inputs, and sections with `partial:` or `dynamic_fields` are
-skipped. Select fields with a `helper_method` expose `x-helper-method`, so
+fields aren't inputs, and sections with `partial:` or `dynamic:` are
+skipped (a dynamic `new` form has no static fields at all). Select fields with a `helper_method` expose `x-helper-method`, so
 clients call `fetch_options` to get valid values.
 
 File upload fields (`single_file_upload`, `multi_file_upload`) take an object

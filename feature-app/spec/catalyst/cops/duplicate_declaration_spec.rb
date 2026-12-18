@@ -109,28 +109,26 @@ RSpec.describe RuboCop::Cop::Catalyst::DuplicateDeclaration do
     expect_no_offenses(<<~RUBY)
       catalyst do
         new do
-          section "Job", dynamic_fields: ->(obj, assoc) {
+          section "Job", dynamic: true do |obj, assoc|
             if obj.job.present?
               form_field :job_id, input_type: :hidden
             else
               form_field :job_id, input_type: :single_select
             end
-          } do
           end
         end
       end
     RUBY
   end
 
-  it "flags duplicates inside a dynamic_fields lambda" do
+  it "flags duplicates inside a dynamic section" do
     expect_offense(<<~RUBY)
       catalyst do
         new do
-          section "x", dynamic_fields: ->(record) {
+          section "x", dynamic: true do |record|
             form_field :job_id
             form_field :job_id
                        ^^^^^^^ Catalyst/DuplicateDeclaration: `form_field` `job_id` is already declared in this block.
-          } do
           end
         end
       end
