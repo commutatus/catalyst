@@ -125,6 +125,7 @@ module Catalyst
           copy.rows = []
           copy.nested_table_fields = []
           copy.nested_sections = []
+          copy.dynamic = false
           copy.instance_exec(record, associated_record, &dynamic_block)
         end
       end

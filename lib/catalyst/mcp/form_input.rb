@@ -1,38 +1,15 @@
 module Catalyst
   module Mcp
     class FormInput
-      SKIPPED_INPUT_TYPES = %i[hidden].freeze
-      FILE_INPUT_TYPES = %i[single_file_upload multi_file_upload].freeze
+      FILE_INPUT_TYPES = ::Catalyst::FormDefinition::FILE_INPUT_TYPES
       AUDIT_FOREIGN_KEYS = %w[created_by_id updated_by_id].freeze
       OPTION_SCOPED_INPUT_TYPES = %i[single_select multi_select custom_single_select checkbox_group radio_button
         radio_button_group].freeze
-
-      Entry = Struct.new(:field, :conditions) do
-        def name = field.field_name.to_s
-
-        def input? = SKIPPED_INPUT_TYPES.exclude?(field.input_type.to_sym)
-
-        def hidden? = field.input_type.to_sym == :hidden
-
-        def file? = FILE_INPUT_TYPES.include?(field.input_type.to_sym)
-      end
 
       NestedEntry = Struct.new(:nested_field, :conditions, :reflection, :form) do
         def key = "#{nested_field.field_name}_attributes"
 
         def collection? = reflection.collection?
-      end
-
-      DynamicSection = Struct.new(:section, :conditions) do
-        def sections_for(record, associated_record) = [section.evaluate(record, associated_record)]
-      end
-
-      DynamicForm = Struct.new(:ct_model, :action, :conditions) do
-        def sections_for(record, associated_record)
-          action.form_entities(ct_model, record, associated_record)
-            .flat_map { |entity| entity.is_a?(::Catalyst::Models::Row) ? entity.sections : [entity] }
-            .map { |section| section.evaluate(record, associated_record) }
-        end
       end
 
       BRACKET_FIELD_NAME = /\A([^\[\]]+)((?:\[[^\[\]]*\])+)\z/
@@ -57,11 +34,7 @@ module Catalyst
         private
 
         def for_record_form(ct_model, action_name, editing: false)
-          action = ::Catalyst::Models::Action.find_by(ct_model, name: action_name.to_s)
-          return new(ct_model.ar_model, [DynamicForm.new(ct_model, action, [])], editing:, loose_attributes: loose_attributes_for(ct_model)) if action&.dynamic_form?
-
-          entities = Array(ct_model.available_fields[action_name])
-          entities += action.steps.flat_map(&:entities) if action&.progressive?
+          entities = ::Catalyst::FormDefinition.entities_for(ct_model, action_name)
           new(ct_model.ar_model, entities, editing:, loose_attributes: loose_attributes_for(ct_model))
         end
       end
@@ -81,12 +54,9 @@ module Catalyst
         @editing = editing
         @expose_foreign_keys = expose_foreign_keys
         @loose_attributes = loose_attributes
-        @entries = []
-        @nested_entries = []
-        @dynamic_sections = []
-        Array(entities).each { |entity| collect(entity, []) }
-        @entries.uniq!(&:name)
-        @nested_entries.uniq!(&:key)
+        @definition = ::Catalyst::FormDefinition.new(ar_model, entities)
+        @entries = @definition.entries.uniq(&:name)
+        @nested_entries = build_nested_entries
         @foreign_keys = foreign_key_reflections
       end
 
@@ -100,7 +70,7 @@ module Catalyst
 
       def any_input?
         entries.any? { |entry| entry.input? || entry.hidden? } || nested_entries.any? || loose_attributes.any? ||
-          @dynamic_sections.any?
+          @definition.dynamic_sections.any?
       end
 
       def schema
@@ -197,41 +167,12 @@ module Catalyst
         }
       end
 
-      def collect(entity, conditions)
-        case entity
-        when ::Catalyst::Models::FormField
-          @entries << Entry.new(entity, conditions + [entity.display_if])
-        when ::Catalyst::Models::NestedField
-          collect_nested(entity, conditions)
-        when ::Catalyst::Models::Section
-          return if entity.partial
-
-          section_conditions = conditions + [entity.display_if]
-          if entity.dynamic?
-            @dynamic_sections << DynamicSection.new(entity, section_conditions)
-            return
-          end
-          entity.rows.each { |row| collect(row, section_conditions) }
-          entity.section_fields.each { |item| collect(item[:object], section_conditions) }
-        when ::Catalyst::Models::Row
-          (entity.row_fields + entity.sections).each { |item| collect(item, conditions) }
-        when ::Catalyst::Models::Step
-          entity.entities.each { |item| collect(item, conditions) }
-        when DynamicForm
-          @dynamic_sections << entity
+      def build_nested_entries
+        nested_entries = @definition.nested_entries.filter_map do |entry|
+          form = self.class.new(entry.reflection.klass, entry.entities, editing: @editing, expose_foreign_keys: false)
+          NestedEntry.new(entry.nested_field, entry.conditions, entry.reflection, form) if form.any_input?
         end
-      end
-
-      def collect_nested(nested_field, conditions)
-        reflection = ar_model.reflect_on_association(nested_field.field_name)
-        return if reflection.nil? || reflection.polymorphic?
-        return unless ar_model.method_defined?(:"#{nested_field.field_name}_attributes=")
-
-        form = self.class.new(reflection.klass, nested_field.fields + nested_field.associated_fields,
-          editing: @editing, expose_foreign_keys: false)
-        return unless form.any_input?
-
-        @nested_entries << NestedEntry.new(nested_field, conditions + [nested_field.display_if], reflection, form)
+        nested_entries.uniq(&:key)
       end
 
       def nested_schema(nested)
@@ -312,7 +253,7 @@ module Catalyst
       # writes into; the section is evaluated against the record here so visibility,
       # option validation and file uploads behave like the rendered form.
       def dynamic_attributes(record, args, params)
-        return {} if @dynamic_sections.empty? && loose_attributes.empty?
+        return {} if @definition.dynamic_sections.empty? && loose_attributes.empty?
 
         grouped = resolved_dynamic_entries(record, params).group_by { |entry| bracket_path(entry.name)&.first }
         result = {}
@@ -338,31 +279,7 @@ module Catalyst
       end
 
       def resolved_dynamic_entries(record, params)
-        @dynamic_sections.flat_map do |dynamic|
-          next [] unless visible?(dynamic.conditions, record, params)
-
-          begin
-            sections = dynamic.sections_for(record, associated_record_for(params))
-          rescue => e
-            Rails.logger.error "[mcp] dynamic form fields for #{ar_model} failed: #{e.class}: #{e.message}"
-            next []
-          end
-          sections.flat_map { |section| dynamic_section_entries(section, []) }
-        end
-      end
-
-      def dynamic_section_entries(section, conditions)
-        return [] if section.partial
-
-        conditions += [section.display_if]
-        items = section.rows.flat_map(&:row_fields) + section.section_fields.map { |item| item[:object] }
-        items.flat_map do |item|
-          case item
-          when ::Catalyst::Models::FormField then [Entry.new(item, conditions + [item.display_if])]
-          when ::Catalyst::Models::Section then dynamic_section_entries(item, conditions)
-          else []
-          end
-        end
+        @definition.resolved_definitions(record, associated_record_for(params), params).drop(1).flat_map(&:entries)
       end
 
       def associated_record_for(params)
@@ -525,18 +442,9 @@ module Catalyst
         default
       end
 
-      def visible?(conditions, record, params)
-        conditions.all? do |condition|
-          # Symbol-derived procs (e.g. display_if: lambda(&:active?)) report two parameters
-          # but forward extra args to the method, so they must be called with the record only.
-          takes_params = condition.parameters.length >= 2 && condition.parameters.none? { |type, _| type == :rest }
-          takes_params ? condition.call(record, params) : condition.call(record)
-        end
-      end
+      def visible?(...) = ::Catalyst::FormDefinition.visible?(...)
 
-      def disabled?(field, record)
-        field.disabled.respond_to?(:call) ? field.disabled.call(record) : field.disabled
-      end
+      def disabled?(...) = ::Catalyst::FormDefinition.disabled?(...)
     end
   end
 end

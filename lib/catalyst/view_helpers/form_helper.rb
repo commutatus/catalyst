@@ -429,6 +429,7 @@ module Catalyst
         query_params[:polymorphic_name] = params[:polymorphic_name]
         query_params[:associated_id] = params[:associated_id]
         query_params[:associated_class] = params[:associated_class]
+        query_params[:foreign_key] = params[:foreign_key] if params[:foreign_key].present?
         query_params[:referrer] = params[:referrer] if params[:referrer].present?
         query_params[:ct_bc] = normalize_ct_bc(params[:ct_bc]) if params[:ct_bc].present?
 

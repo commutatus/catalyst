@@ -60,6 +60,8 @@ end
 section "Preview", partial: "/catalyst/blog_post/preview"
 ```
 
+On a form, the partial's inputs are saved only if they are declared. See [Which params are saved](../fields/form-fields.md#which-params-are-saved).
+
 #### Dynamic sections
 
 With `dynamic: true` the section's block runs for each record, when the section renders, instead of once when the model loads. It receives `(record, associated_record)`, where the second argument is the record selected in a nested context. Use it when the field list depends on the record itself, instead of writing many `display_if`s.
