@@ -366,6 +366,21 @@ RSpec.describe Catalyst::Mcp::FormInput do
         expect(attributes["mood"]).to eq("calm")
       end
 
+      it "reads fields from rows and nested sections inside a dynamic section" do
+        section = Catalyst::Models::Section.new("Content", new_action, ct_model, nil, nil, nil, nil, dynamic: true) do |_record, _assoc|
+          row { form_field "data[title]", input_type: :string }
+          nested_form_section("Extra", display_if: ->(item) { item.is_featured? }) do
+            form_field "data[note]", input_type: :string
+          end
+        end
+        form = described_class.new(DemoForm, [section], loose_attributes: {"data" => :object})
+
+        expect(form.attributes_for({"data" => {"title" => "Hi", "note" => "n", "other" => 1}})["data"])
+          .to eq({"title" => "Hi", "other" => 1})
+        expect(form.attributes_for({"data" => {"note" => "n"}}, record: DemoForm.new(is_featured: true))["data"])
+          .to eq({"note" => "n"})
+      end
+
       it "keeps keys with no matching dynamic field for the model to validate" do
         attributes = dynamic_form.attributes_for({"data" => {"unknown" => "x"}})
 

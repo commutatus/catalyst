@@ -347,11 +347,20 @@ module Catalyst
             Rails.logger.error "[mcp] dynamic form fields for #{ar_model} failed: #{e.class}: #{e.message}"
             next []
           end
-          sections.flat_map do |section|
-            section.section_fields.filter_map do |item|
-              field = item[:object]
-              Entry.new(field, [section.display_if, field.display_if]) if field.is_a?(::Catalyst::Models::FormField)
-            end
+          sections.flat_map { |section| dynamic_section_entries(section, []) }
+        end
+      end
+
+      def dynamic_section_entries(section, conditions)
+        return [] if section.partial
+
+        conditions += [section.display_if]
+        items = section.rows.flat_map(&:row_fields) + section.section_fields.map { |item| item[:object] }
+        items.flat_map do |item|
+          case item
+          when ::Catalyst::Models::FormField then [Entry.new(item, conditions + [item.display_if])]
+          when ::Catalyst::Models::Section then dynamic_section_entries(item, conditions)
+          else []
           end
         end
       end
