@@ -7,7 +7,7 @@ An admin gem for Ruby on Rails application. Get your admin panel setup running q
 Add these lines to your application's Gemfile:
 
 ```ruby
-gem "better-platforms-catalyst", source: "https://gems.betterplatforms.dev"
+gem "better-platforms-catalyst"
 ```
 
 And then execute:
@@ -16,7 +16,7 @@ And then execute:
 
 Or install it yourself as:
 
-    $ gem install catalyst --source https://gems.betterplatforms.dev
+    $ gem install better-platforms-catalyst
 
 ## Usage
 
@@ -30,7 +30,7 @@ You can find more detailed documentation [here](https://docs.catalyst.commutatus
 
 ## Demo
 
-For demo check [here](http://cm-admin.labs.commutatus.com)
+For demo check [here](https://demo.betterplatforms.net/users/sign_in)
 For demo repo check [here](https://github.com/commutatus/cm-admin-panel-demo)
 
 ## Development

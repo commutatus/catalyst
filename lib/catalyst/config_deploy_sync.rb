@@ -6,9 +6,10 @@ require "find"
 
 module Catalyst
   # Syncs config folders bundled with the gem (e.g. `.hatchbox`) into the app
-  # root. A single `.deploy-config` marker at app root tracks a SHA256 checksum
-  # of the bundled deploy-config directory so drift is detected when the gem
-  # updates without requiring a manual version bump.
+  # root. Opt-in: an app installs them with `rails g catalyst:hatchbox`, which
+  # writes the `.deploy-config` marker. The marker's SHA256 checksum of the
+  # bundled deploy-config directory detects drift when the gem updates, and
+  # apps without the marker are never checked or warned.
   module ConfigDeploySync
     MARKER_FILE = ".deploy-config"
     SOURCE_DIR = File.expand_path("../../deploy-config", __dir__)
@@ -20,6 +21,10 @@ module Catalyst
 
       def marker_path
         File.join(app_dir, MARKER_FILE)
+      end
+
+      def installed?
+        File.exist?(marker_path)
       end
 
       def synced?
@@ -44,6 +49,7 @@ module Catalyst
 
       def check_config_deploy_sync!
         return unless Rails.env.development?
+        return unless installed?
         return if synced?
 
         puts "\n\e[33m⚠️  Deploy Config is out of date\e[0m"

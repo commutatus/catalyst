@@ -23,4 +23,4 @@ Optional features you can turn on in a Catalyst app. Most need a generator and a
 | [Dashboards](./dashboards.md)                 | Metric cards, charts and tables with `dashboard`.          |
 | [Catalyst AI](./catalyst-ai.md)               | In-app AI assistant.                                          |
 | [MCP server](./mcp-server.md)                 | Exposes your models to AI clients over MCP.                   |
-| [Error reporting](./error-reporting.md)       | Sends Catalyst's errors to Airbrake, Errbit or Sentry.        |
+| [Error reporting](./error-reporting.md)       | Sends Catalyst's errors to Airbrake or Sentry.        |
