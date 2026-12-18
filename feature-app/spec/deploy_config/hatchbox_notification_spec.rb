@@ -33,7 +33,7 @@ RSpec.describe Hatchbox::Notification do
     stub_slack_webhook
     with_env(
       "APP_NAME" => "Test App",
-      "APP_URL" => "errors-staging.betterplatforms.dev",
+      "APP_URL" => "myapp-staging.example.com",
       "HATCHBOX_APP_ID" => "42",
       "LOG_ID" => "abc",
       "SLACK_WEBHOOK_URL" => "https://hooks.slack.com/services/T000/B000/XXXX"
@@ -44,7 +44,7 @@ RSpec.describe Hatchbox::Notification do
     body = JSON.parse(captured_requests.first.body)
     button = body["blocks"].find { |block| block["type"] == "actions" }["elements"]
       .find { |element| element["text"]["text"] == "View Application" }
-    expect(button["url"]).to eq("https://errors-staging.betterplatforms.dev")
+    expect(button["url"]).to eq("https://myapp-staging.example.com")
   end
 
   it "posts the error to Slack when a config value is not valid" do

@@ -15,6 +15,6 @@
       - polymorphic_name = (association && association.inverse_of && association.inverse_of.options[:polymorphic]) ? association.inverse_of.name : ''
       - foreign_key = association&.foreign_key
       - new_path = "#{Catalyst::Engine.mount_path}/#{@associated_model.route_key}/new?associated_id=#{@ar_object.id}&associated_class=#{@ar_object.class.name.underscore}&polymorphic_name=#{polymorphic_name}&foreign_key=#{foreign_key}&referrer=#{request.path}"
-      a.btn-primary href=new_path
+      = render Catalyst::UI::Button::Component.new(href: new_path, variant: :primary) do
         i.fa-regular.fa-plus
         span = catalyst_t('has_one.add_button', default: 'Add')

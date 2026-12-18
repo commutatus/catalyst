@@ -9,26 +9,33 @@ on:
       - 'docs-site/docs/**'
       - 'docs-site/static/**'
 
+permissions:
+  contents: read
+
 jobs:
   linters:
     name: runner / linters
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write # reviewdog comments; read-only on fork PRs, where it writes annotations instead
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Read Ruby version
         id: ruby-version
         run: echo "version=$(awk '$1 == "ruby" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
 
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: ${{ steps.ruby-version.outputs.version }}
           bundler-cache: true
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .tool-versions
           cache: npm
@@ -37,8 +44,10 @@ jobs:
         run: npm ci --prefer-offline --no-audit --no-fund
 
       - name: StandardRB (changed files)
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          changed=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD")
+          changed=$(git diff --name-only --diff-filter=ACMR "origin/$BASE_REF...HEAD")
           set --
           while IFS= read -r file; do
             case "$file" in
@@ -57,8 +66,10 @@ jobs:
           bundle exec standardrb --format progress -- "$@"
 
       - name: Prettier (changed files)
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          changed=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD")
+          changed=$(git diff --name-only --diff-filter=ACMR "origin/$BASE_REF...HEAD")
           set --
           while IFS= read -r file; do
             case "$file" in
@@ -77,7 +88,7 @@ jobs:
           npx prettier --check -- "$@"
 
       - name: eslint
-        uses: reviewdog/action-eslint@v1
+        uses: reviewdog/action-eslint@6dad10dc50476699ad1ddbbb19bf55d36f311a39 # v1.37.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-review
@@ -87,7 +98,7 @@ jobs:
           eslint_flags: "."
 
       - name: stylelint
-        uses: reviewdog/action-stylelint@v1
+        uses: reviewdog/action-stylelint@ad3b833fc478b08f547a2d3cecc5d414a4db1b94 # v1.34.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-review

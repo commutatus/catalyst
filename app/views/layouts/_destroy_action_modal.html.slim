@@ -7,7 +7,7 @@
         .modal-info data-section="ct-bulk-action"
           | #{current_action.page_description}
   - modal.with_footer do
-    = button_to ct_path(:destroy, @model, ar_object, from_action:), method: :delete, class: "btn btn-primary" do
+    = button_to ct_path(:destroy, @model, ar_object, from_action:), method: :delete, class: "btn-primary" do
       - if current_action.icon_name.present?
         i class="fa #{current_action.icon_name}"
       | #{current_action.confirmation_text}

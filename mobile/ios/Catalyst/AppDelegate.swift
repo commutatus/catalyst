@@ -8,6 +8,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         Hotwire.config.applicationUserAgentPrefix = "Catalyst iOS;"
         Hotwire.config.showDoneButtonOnModals = true
         Hotwire.config.backButtonDisplayMode = .minimal
+        Hotwire.registerRouteDecisionHandlers([
+            AppOriginRouteDecisionHandler(),
+            OtherOriginRouteDecisionHandler(),
+            SystemNavigationRouteDecisionHandler()
+        ])
         Hotwire.registerWebViewPolicyDecisionHandlers([
             FormSubmissionPolicyDecisionHandler(),
             ReloadWebViewPolicyDecisionHandler(),
@@ -24,6 +29,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         }
         Hotwire.config.debugLoggingEnabled = true
         #endif
+        AppConfig.excludeWebDataFromBackup()
         return true
     }
 

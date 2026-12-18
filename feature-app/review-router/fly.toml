@@ -1,13 +1,13 @@
-# Routes https://pr-<number>.catalyst.platforms.commutatus.com to the review app cm-admin-pr-<number> over Flycast
+# Routes https://pr-<number>.<REVIEW_APP_DOMAIN> to the review app cm-admin-pr-<number> over Flycast
 # (see Caddyfile and .github/workflows/review-app.yml). Its one wildcard certificate covers every PR, so review apps
 # need no certificate or DNS record of their own and don't count against Let's Encrypt's weekly limit for the domain.
 #
 # One-off setup, from this directory:
 #   fly apps create cm-admin-review-router --org <FLY_ORG>
 #   fly deploy
-#   fly certs add "*.catalyst.platforms.commutatus.com"
-# then add two records in Route 53: the _acme-challenge CNAME that `fly certs setup "*.catalyst.platforms.commutatus.com"`
-# prints, and *.catalyst.platforms.commutatus.com CNAME cm-admin-review-router.fly.dev.
+#   fly certs add "*.<REVIEW_APP_DOMAIN>"
+# then add two records in Route 53: the _acme-challenge CNAME that `fly certs setup "*.<REVIEW_APP_DOMAIN>"`
+# prints, and *.<REVIEW_APP_DOMAIN> CNAME cm-admin-review-router.fly.dev.
 # After a change to the Caddyfile, run `fly deploy` here again.
 app = "cm-admin-review-router"
 primary_region = "iad"

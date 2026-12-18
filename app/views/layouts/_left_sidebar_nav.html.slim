@@ -76,4 +76,4 @@ dialog.dialog#changePassword aria-labelledby="changePasswordLabel"
         label class="field-label is_required required-label" for="confirmNewPassword" Confirm New Password
         = password_field_tag :password_confirmation, nil, class: 'form-control', id: 'confirmNewPassword', placeholder: 'Confirm the Password'
     .dialog-footer
-      = submit_tag "Change Password", class: 'btn-cta auth-btn-cta'
+      = render Catalyst::UI::Button::Component.new(label: 'Change Password', type: :submit, variant: :cta, class: 'auth-btn-cta', name: 'commit', value: 'Change Password')

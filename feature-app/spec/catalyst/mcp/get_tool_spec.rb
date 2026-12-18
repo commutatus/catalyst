@@ -45,8 +45,35 @@ RSpec.describe Catalyst::Mcp::Tools::Models::GetTool do
   end
 
   it "reports a record the user may not view" do
-    allow(Catalyst::Authorization).to receive(:authorize!).and_raise(Pundit::NotAuthorizedError)
+    allow(Catalyst::Authorization).to receive(:authorize!).and_raise(Catalyst::NotAuthorizedError)
 
     expect(call_mcp_tool("demo_form", "get", id: demo_form.id.to_s)["error"]).to eq("Forbidden")
+  end
+end
+
+RSpec.describe Catalyst::Mcp::Tools::Models::GetTool, "permissions" do
+  let!(:leave_request) { FactoryBot.create(:leave_request) }
+  let(:tool) { described_class.build(Catalyst::Model.find_by(name: "LeaveRequest"), LeaveRequest) }
+
+  def get_as(permissions, record)
+    user = record.user
+    user.update_columns(ct_role_id: Catalyst::Testing::Roles.build(LeaveRequest => permissions).id)
+    allow(Current).to receive(:user).and_return(User.find(user.id))
+    JSON.parse(tool.call(id: record.id.to_s).content.first[:text])
+  end
+
+  it "reads a record with the show permission alone" do
+    expect(get_as(%i[show], leave_request)["id"]).to eq(leave_request.id)
+  end
+
+  it "uses the show scope rather than a wider index scope" do
+    other = FactoryBot.create(:leave_request)
+    get_as({index: :all, show: :user_only}, leave_request)
+
+    expect(JSON.parse(tool.call(id: other.id.to_s).content.first[:text])["error"]).to eq("Record not found")
+  end
+
+  it "doesn't return a record to a role with only index" do
+    expect(get_as(%i[index], leave_request)).not_to have_key("id")
   end
 end
