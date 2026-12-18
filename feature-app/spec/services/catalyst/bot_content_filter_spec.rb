@@ -77,7 +77,7 @@ RSpec.describe Catalyst::BotContentFilter do
   end
 
   it "treats hosts the app trusts as its own" do
-    allow(Catalyst.config).to receive(:catalyst_ai_trusted_link_hosts).and_return(["Docs.example.com"])
+    allow(Catalyst.config).to receive(:catalyst_ai_trusted_hosts).and_return(["Docs.example.com"])
 
     html = filter('<img src="https://docs.example.com/a.png"><a href="https://docs.example.com/a">Docs</a>')
 

@@ -78,7 +78,7 @@ module Catalyst
         host_of(Rails.application.credentials[:be_url]),
         host_of(Rails.application.routes.default_url_options[:host]),
         host_of(Rails.application.config.action_mailer.default_url_options&.dig(:host)),
-        *Catalyst.config.catalyst_ai_trusted_link_hosts.map(&:downcase)
+        *Catalyst.config.catalyst_ai_trusted_hosts.map(&:downcase)
       ].compact.to_set
     end
 

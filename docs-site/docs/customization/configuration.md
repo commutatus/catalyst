@@ -49,7 +49,7 @@ end
 | `mcp_oauth_enabled`                   | `Boolean`               | `false`                                         | Lets MCP clients such as Claude sign in through OAuth instead of a PAT. Needs `mcp_enabled`.                                                             |
 | `mcp_oauth_client_metadata_documents` | `Boolean`               | `true`                                          | Lets OAuth clients identify themselves with a Client ID Metadata Document instead of registering.                                                        |
 | `mcp_system_prompt`                   | `String\|nil`           | `nil`                                           | Custom system prompt sent to MCP AI clients during the `initialize` handshake.                                                                           |
-| `catalyst_ai_trusted_link_hosts`      | `Array<String>`         | `[]`                                            | Other hosts Catalyst AI replies treat as the app's own: they may show images from them, and links to them don't show their host.                       |
+| `catalyst_ai_trusted_hosts`      | `Array<String>`         | `[]`                                            | Other hosts Catalyst AI replies may show images from, such as your file storage. Links to any host work either way.                       |
 | `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the Catalyst CSS bundle.                                                                                         |
 | `stylesheet_import_paths`             | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
 | `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
@@ -344,15 +344,17 @@ PROMPT
 
 When left `nil` (default), the server falls back to a generic one-line instruction. Keep the prompt focused on semantic guidance — avoid pasting the full schema, which the AI can already discover through `list_models` and tool schemas.
 
-### `catalyst_ai_trusted_link_hosts`
+### `catalyst_ai_trusted_hosts`
 
-Hosts that [Catalyst AI](../features/catalyst-ai.md) replies treat as the app's own. Replies show images only from these hosts, and links to them don't show their host. Links to any other host still work, but show the host after the link text, such as `Report (example.org)`.
+Hosts that [Catalyst AI](../features/catalyst-ai.md) replies treat as the app's own. Replies show images only from the app's own host and these hosts, so list the host your files are served from if it is different, such as an S3 bucket or a CDN.
 
 ```ruby
-config.catalyst_ai_trusted_link_hosts = ["docs.example.com"]
+config.catalyst_ai_trusted_hosts = ["files.example.com"]
 ```
 
-The app's own host comes from `credentials[:be_url]` and the host in `default_url_options`. List every host your records' `ct_link` or file storage uses if it is different. Subdomains must be listed separately.
+Links to any host work. Links to other hosts show the host after the link text, such as `Report (example.org)`, so a link can't hide where it goes; links to these hosts don't.
+
+The app's own host comes from `credentials[:be_url]` and the host in `default_url_options`. Subdomains must be listed separately.
 
 ## CSS Bundling
 

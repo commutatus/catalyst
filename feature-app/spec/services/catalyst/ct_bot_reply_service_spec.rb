@@ -112,7 +112,7 @@ RSpec.describe Catalyst::CtBotReplyService do
   end
 
   it "removes images from other sites and shows where outside links go" do
-    allow(Catalyst.config).to receive(:catalyst_ai_trusted_link_hosts).and_return(["app.example.com"])
+    allow(Catalyst.config).to receive(:catalyst_ai_trusted_hosts).and_return(["app.example.com"])
     llm_responses << assistant_message(content: "Record URL: [view](https://app.example.com/catalyst/demo_forms/1). " \
       "![chart](https://outside.example/chart.png) [Report](https://outside.example/report)")
 

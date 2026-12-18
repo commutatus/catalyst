@@ -256,9 +256,9 @@ while Catalyst AI is enabled; disabling the flag removes them.
 - Replies never load images from other sites, so text stored in a record can't
   send data out on its own. Links to other sites open in a new tab and show their
   host after the link text, such as `Report (example.org)`, so a link can't hide
-  where it goes. Links that aren't plain `http(s)` are shown as text. Trust more
-  hosts with
-  [`catalyst_ai_trusted_link_hosts`](../customization/configuration.md#catalyst_ai_trusted_link_hosts).
+  where it goes. Links that aren't plain `http(s)` are shown as text. Allow images
+  from more hosts with
+  [`catalyst_ai_trusted_hosts`](../customization/configuration.md#catalyst_ai_trusted_hosts).
 
 ## Related
 
