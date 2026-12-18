@@ -22,7 +22,7 @@ module Catalyst
             raw:,
             record: form_probe_record,
             definition: Catalyst::FormDefinition.new(model.ar_model, form_entities, include_partials: true),
-            params: form_condition_params(form_params),
+            params: form_params,
             additional: model.additional_permitted_fields + parent_keys,
             associated_record: parent_link.record,
             name: "#{model.name} #{form_action_name}"
@@ -36,7 +36,9 @@ module Catalyst
           entities = Catalyst::FormDefinition.entities_for(model, form_action_name)
           return entities if entities.present?
 
-          (model.ar_model.column_names - Catalyst::REJECTABLE_FIELDS).map do |name|
+          names = model.ar_model.column_names - Catalyst::REJECTABLE_FIELDS
+          names += model.ar_model.stored_attributes.values.flatten.map(&:to_s)
+          names.map do |name|
             Catalyst::Models::FormField.new(name.to_sym, nil, ar_model: model.ar_model)
           end
         end
@@ -50,14 +52,6 @@ module Catalyst
           end
           record.assign_attributes(state)
           record
-        end
-
-        # display_if lambdas can read the query string of the page that showed the form, which the submit URL lacks.
-        def form_condition_params(form_params)
-          query = Rack::Utils.parse_nested_query(URI.parse(request.referer.to_s).query)
-          ActionController::Parameters.new(query.merge(form_params.to_unsafe_h))
-        rescue URI::InvalidURIError, Rack::QueryParser::ParameterTypeError, Rack::QueryParser::InvalidParameterError
-          form_params
         end
 
         def get_nested_table_fields(fields)

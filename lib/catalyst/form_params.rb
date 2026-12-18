@@ -34,9 +34,11 @@ module Catalyst
     private
 
     # A field can be shown because of the value submitted for another one, as when the form is rendered again after a
-    # failed save. So the values allowed so far are applied to the record until they reveal no more fields.
+    # failed save. So the values allowed so far are applied to the record until they reveal no more fields. A field
+    # that a later value hides again is dropped at the end.
     def permit_visible_fields
       filters = {}
+      @disabled = {}
       loop do
         @visible_definitions = visible_definitions
         revealed = visible_filters.except(*filters.keys)
@@ -45,25 +47,39 @@ module Catalyst
         filters.merge!(revealed)
         probe(permit_raw(revealed))
       end
-      permit_raw(filters)
+      permit_raw(filters.slice(*visible_filters(check_disabled: false).keys))
     end
 
+    # A failing dynamic_fields lambda leaves its fields out instead of failing the save.
     def visible_definitions
       dynamic = @definition.dynamic_sections.filter_map do |section|
         next unless visible?(section.conditions)
 
         @definition.resolve_dynamic_section(section, @record, @associated_record)
+      rescue => e
+        Rails.logger.error "[catalyst] dynamic_fields for #{@record.class} failed: #{e.class}: #{e.message}"
+        nil
       end
       [@definition, *dynamic]
     end
 
-    def visible_filters
+    def visible_filters(check_disabled: true)
       entries = @visible_definitions.flat_map(&:entries).select do |entry|
-        visible?(entry.conditions) && !FormDefinition.disabled?(entry.field, @record)
+        visible?(entry.conditions) && !(check_disabled && disabled?(entry))
       end
       entries.each_with_object({}) do |entry, filters|
         param_names(entry.name).each { |name| filters[name] = array?(entry, name) ? {name => []} : name }
       end
+    end
+
+    # Decided on the record as it was before the submitted value could change it, so a submission can't enable a field
+    # by also sending the value its disabled lambda reads. A field first revealed later is judged on the record that
+    # revealed it.
+    def disabled?(entry)
+      key = [entry.name, entry.field.object_id]
+      return @disabled[key] if @disabled.key?(key)
+
+      @disabled[key] = FormDefinition.disabled?(entry.field, @record)
     end
 
     def nested_entries
