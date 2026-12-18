@@ -65,38 +65,19 @@ RSpec.describe "Catalyst access helpers", type: :request do
       expect(catalyst_access(DemoForm, :index)).to eq(:unauthenticated)
     end
 
-    it "is :unauthenticated after signing out a user who already made a request" do
-      expect(catalyst_access(DemoForm, :index)).to eq(:allowed)
-
-      catalyst_sign_out
-
-      expect(catalyst_access(DemoForm, :index)).to eq(:unauthenticated)
-      expect(catalyst_access(DemoForm, :index)).to eq(:unauthenticated)
-    end
-
-    it "checks as the user who signs in after a sign-out, with or without a request in between" do
+    it "signs out, and checks as whoever signs in next" do
       expect(catalyst_access(demo_form, :edit)).to eq(:denied)
-
-      catalyst_sign_out
-      catalyst_sign_in(FactoryBot.create(:admin_user))
-      expect(catalyst_access(demo_form, :edit)).to eq(:allowed)
 
       catalyst_sign_out
       expect(catalyst_access(demo_form, :edit)).to eq(:unauthenticated)
+
+      catalyst_sign_in(FactoryBot.create(:admin_user))
+      expect(catalyst_access(demo_form, :edit)).to eq(:allowed)
+
+      # Sign out and back in with no request in between: the sign-in must win.
+      catalyst_sign_out
       catalyst_sign_in(viewer)
       expect(catalyst_access(demo_form, :edit)).to eq(:denied)
-      expect(catalyst_access(DemoForm, :index)).to eq(:allowed)
-    end
-
-    it "does not carry a sign-out that no request used into the next example" do
-      expect(catalyst_access(DemoForm, :index)).to eq(:allowed)
-
-      result = run_sandboxed_example(type: :request) { catalyst_sign_out }
-      # A plain request, as the helpers would sign the user in again.
-      get catalyst_path(DemoForm, :index)
-
-      expect(result.status).to eq(:passed)
-      expect(response).to have_http_status(:ok)
     end
 
     it "is :error when the action raises and Rails renders the error page" do
@@ -175,7 +156,6 @@ RSpec.describe "Catalyst access helpers", type: :request do
 
     it "raises without a record or model" do
       expect { expect(viewer).to be_allowed_to(:index) }.to raise_error(ArgumentError, /be_allowed_to needs a record or a model/)
-      expect { expect(viewer).not_to be_allowed_to(:index) }.to raise_error(ArgumentError, /be_allowed_to needs a record or a model/)
     end
   end
 

@@ -8,18 +8,21 @@ module Catalyst
       # expect(user).to be_allowed_to(:edit, invoice) / be_allowed_to(:index, Invoice)
       matcher :be_allowed_to do |action_name, target|
         match do |user|
-          raise ArgumentError, "be_allowed_to needs a record or a model: be_allowed_to(:#{action_name}, record)" if target.nil?
-
-          @outcome = catalyst_access(target, action_name, as: user)
+          @outcome = access_outcome(user)
           @outcome == :allowed
         end
 
         # A crash doesn't show that the user was kept out, so it fails the negated form too.
         match_when_negated do |user|
+          @outcome = access_outcome(user)
+          @outcome != :allowed && @outcome != :error
+        end
+
+        def access_outcome(user)
+          action_name, target = expected_as_array
           raise ArgumentError, "be_allowed_to needs a record or a model: be_allowed_to(:#{action_name}, record)" if target.nil?
 
-          @outcome = catalyst_access(target, action_name, as: user)
-          @outcome != :allowed && @outcome != :error
+          catalyst_access(target, action_name, as: user)
         end
 
         failure_message do
