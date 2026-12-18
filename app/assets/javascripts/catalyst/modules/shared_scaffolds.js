@@ -157,25 +157,28 @@ delegate("hide.bs.dialog", ".dialog", (_event, dialog) => {
 window.toastMessage = function (message, type = "success") {
   if (!message) return;
 
-  const toastClass = type === "error" ? "toast-danger" : "toast-success";
+  const isError = type === "error";
   const container = document.createElement("div");
-  container.className = "ct-toast-container";
+  container.className =
+    "toast-container ct-toast-container position-fixed bottom-0 end-0 p-5";
   const toast = document.createElement("div");
-  toast.className = `toast ${toastClass}`;
-  toast.setAttribute("role", "alert");
-  toast.setAttribute("aria-live", "assertive");
+  toast.className = `toast theme-${isError ? "danger" : "success"}`;
+  toast.setAttribute("role", isError ? "alert" : "status");
+  toast.setAttribute("aria-live", isError ? "assertive" : "polite");
   toast.setAttribute("aria-atomic", "true");
   toast.dataset.behaviour = "toast";
   toast.dataset.controller = "toast";
   const row = document.createElement("div");
-  row.className = "d-flex";
+  row.className = "d-flex align-items-center";
   const body = document.createElement("div");
-  body.className = "toast-body";
+  body.className = "toast-body d-flex align-items-center gap-2 flex-grow-1";
+  const text = document.createElement("div");
   // Messages come from server responses; set them as text, not markup.
-  body.textContent = message;
+  text.textContent = message;
+  body.append(text);
   const close = document.createElement("button");
   close.type = "button";
-  close.className = "btn-close me-3 m-auto";
+  close.className = "btn-close me-3 flex-shrink-0";
   close.dataset.bsDismiss = "toast";
   close.setAttribute("aria-label", "Close");
   row.append(body, close);

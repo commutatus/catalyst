@@ -3,6 +3,7 @@ module Catalyst
     class FetchConfig
       PURPOSE = :catalyst_fetch_config
       RESULTS_LIMIT = 10
+      TOKEN_EXPIRY = 1.day
 
       attr_reader :model, :scope_name, :dependent_fields, :title_method, :value_method, :override_search
 
@@ -20,7 +21,15 @@ module Catalyst
 
       def self.from_signed(token)
         payload = Rails.application.message_verifier(PURPOSE).verified(token)
-        new(payload.symbolize_keys) if payload.is_a?(Hash)
+        return unless payload.is_a?(Hash)
+
+        payload = payload.symbolize_keys
+        new(payload.except(:user)) if payload.key?(:user) && payload[:user] == user_key
+      end
+
+      def self.user_key
+        user = ::Current.user
+        "#{user.class.name}:#{user.id}" if user
       end
 
       def self.resolve(config, context = nil)
@@ -31,7 +40,7 @@ module Catalyst
       end
 
       def signed_payload
-        Rails.application.message_verifier(PURPOSE).generate(to_h)
+        Rails.application.message_verifier(PURPOSE).generate(to_h.merge(user: self.class.user_key), expires_in: TOKEN_EXPIRY)
       end
 
       def to_h

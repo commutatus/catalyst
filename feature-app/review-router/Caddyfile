@@ -5,7 +5,7 @@
 }
 
 :8080 {
-	@review header_regexp pr Host ^pr-(\d+)\.catalyst\.platforms\.commutatus\.com$
+	@review header_regexp pr Host ^pr-(\d+)\.
 	handle @review {
 		# Flycast wakes a suspended review app on the request, like its public URL does.
 		reverse_proxy cm-admin-pr-{re.pr.1}.flycast:80 {

@@ -27,8 +27,8 @@ module Catalyst
               ensure_foreign_keys_visible!(args)
               record = model.new(form_input.attributes_for(args))
               record.assign_attributes(model.try(:ct_server_attributes) || {})
-              Catalyst::Authorization.authorize!(model.name, record, :create, missing: :deny)
-              scope = Catalyst::Authorization.policy_scope(model.name, :create, missing: :none)
+              Catalyst::Authorization.authorize!(model.name, record, :create)
+              scope = Catalyst::Authorization.policy_scope(model.name, :create)
               raise ActiveRecord::RecordInvalid, record unless Catalyst::Authorization.save_within_scope(record, scope)
 
               RecordSerializer.show(record, ct_model)
@@ -45,9 +45,9 @@ module Catalyst
                 parent_model = ::Catalyst::Model.find_by(name: reflection.klass.name)
                 raise ArgumentError, "#{reflection.klass.name} is not available to MCP tools" if parent_model.nil?
 
-                scope = Catalyst::Authorization.policy_scope(parent_model.name, :index, missing: :none)
+                scope = Catalyst::Authorization.policy_scope(parent_model.name, :index)
                 parent = Catalyst::Authorization.find_record(scope, args[fk])
-                Catalyst::Authorization.authorize!(parent_model.name, parent, :show, missing: :deny)
+                Catalyst::Authorization.authorize!(parent_model.name, parent, :show)
                 args[fk] = parent.id
               end
             end

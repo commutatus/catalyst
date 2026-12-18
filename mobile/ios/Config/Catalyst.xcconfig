@@ -7,7 +7,7 @@ CATALYST_BUNDLE_ID = com.commutatus.catalyst
 CATALYST_VERSION = 1.0.0
 CATALYST_BUILD_NUMBER = 1
 
-// The server the app loads. Overridable at launch with `-CatalystBaseURL <url>`.
+// The server the app loads. Debug builds can override it at launch with `-CatalystBaseURL <url>`.
 CATALYST_BASE_URL = http:/$()/localhost:3000
 
 // Where the host app mounts Catalyst::Engine.

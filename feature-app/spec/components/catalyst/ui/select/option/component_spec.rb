@@ -7,6 +7,18 @@ RSpec.describe Catalyst::UI::Select::Option::Component do
     expect(page).to have_css("button.menu-item[data-bs-value='draft']", text: "Draft")
   end
 
+  it "escapes the label" do
+    render_inline(described_class.new(label: '<img src="x">', value: "1"))
+
+    expect(page).to have_css("button.menu-item", text: '<img src="x">').and have_no_css("img")
+  end
+
+  it "keeps a label built with tag helpers" do
+    render_inline(described_class.new(label: ActionController::Base.helpers.tag.i(class: "fa"), value: "1"))
+
+    expect(page).to have_css("button.menu-item i.fa")
+  end
+
   it "marks the option selected" do
     render_inline(described_class.new(label: "Draft", value: "draft", selected: true))
 

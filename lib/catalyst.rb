@@ -1,3 +1,4 @@
+require "digest"
 require "zeitwerk"
 require "slim"
 require "ar_lazy_preload"
@@ -124,6 +125,8 @@ module Catalyst
   # autoload :ViewHelpers, 'catalyst/view_helpers'
 
   class Error < StandardError; end
+
+  class NotAuthorizedError < Error; end
 
   ERROR_SOURCE = "catalyst"
   ACTION_NOTIFICATION = "action.catalyst"
@@ -397,7 +400,8 @@ module Catalyst
         raise ArgumentError, "thread_identifier must be an ActiveRecord record, String, or Symbol"
       end
 
-      "<#{key}-#{recipient_email}@#{domain}>"
+      recipient_key = Digest::SHA256.hexdigest(recipient_email.strip.downcase)
+      "<#{key}-#{recipient_key}@#{domain}>"
     end
 
     def first_notification_sent?(root_id)

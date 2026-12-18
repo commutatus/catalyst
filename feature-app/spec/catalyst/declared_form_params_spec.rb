@@ -79,6 +79,15 @@ RSpec.describe "Params a form does not declare", type: :request do
       ActionController::Parameters.action_on_unpermitted_parameters = original
     end
 
+    it "save stored attributes on a form that declares no fields, as before" do
+      leave_request = FactoryBot.create(:leave_request, user:)
+      allow(ct_model(LeaveRequest)).to receive(:available_fields).and_return(ct_model(LeaveRequest).available_fields.merge(edit: []))
+
+      update(leave_request, {reason: "Family event", approved_by: user.id.to_s})
+
+      expect(leave_request).to have_attributes(reason: "Family event", approved_by: user.id.to_s)
+    end
+
     it "save on a form that declares no fields, as it shows every column" do
       allow(ct_model(Holiday)).to receive(:available_fields).and_return(ct_model(Holiday).available_fields.merge(new: []))
 
@@ -178,7 +187,7 @@ RSpec.describe "Params a form does not declare", type: :request do
       expect(demo_form.description).not_to eq("Hidden")
     end
 
-    it "read the query string of the page that showed the form" do
+    it "ignore the Referer header" do
       demo_form = FactoryBot.create(:demo_form, user:)
       declare_form(DemoForm, :edit) do
         form_field :description, input_type: :text, display_if: ->(_record, params) { params[:kind] == "long" }
@@ -187,7 +196,48 @@ RSpec.describe "Params a form does not declare", type: :request do
       patch catalyst_path(DemoForm, :update, demo_form), params: {demo_form: {description: "Long text"}},
         headers: {"HTTP_REFERER" => "http://www.example.com/catalyst/demo_forms/#{demo_form.id}/edit?kind=long"}
 
-      expect(demo_form.reload.description).to eq("Long text")
+      expect(demo_form.reload.description).not_to eq("Long text")
+    end
+
+    it "judge disabled on the record before the submitted values" do
+      demo_form = FactoryBot.create(:demo_form, user:, is_featured: true)
+      declare_form(DemoForm, :edit) do
+        form_field :is_featured, input_type: :check_box
+        form_field :name, disabled: lambda(&:is_featured?)
+      end
+
+      update(demo_form, {is_featured: "0", name: "Unlocked"})
+
+      expect(demo_form).to have_attributes(is_featured: false)
+      expect(demo_form.name).not_to eq("Unlocked")
+    end
+
+    it "drop a field that a later value hides again" do
+      demo_form = FactoryBot.create(:demo_form, user:, is_active: false, is_featured: false)
+      declare_form(DemoForm, :edit) do
+        form_field :is_active, input_type: :switch
+        form_field :is_featured, input_type: :check_box, display_if: lambda(&:is_active?)
+        form_field :description, input_type: :text, display_if: ->(record) { record.is_active? && !record.is_featured? }
+      end
+
+      update(demo_form, {is_active: "1", is_featured: "1", description: "Hidden"})
+
+      expect(demo_form).to have_attributes(is_active: true, is_featured: true)
+      expect(demo_form.description).not_to eq("Hidden")
+    end
+
+    it "leave out the fields of a failing dynamic_fields lambda instead of failing the save" do
+      demo_form = FactoryBot.create(:demo_form, user:)
+      action = Catalyst::Models::Action.find_by(ct_model(DemoForm), name: "edit")
+      broken = Catalyst::Models::Section.new("Broken", action, ct_model(DemoForm), nil, nil, nil, nil, ->(*) { raise "boom" })
+      declare_form(DemoForm, :edit) { form_field :name }
+      allow(ct_model(DemoForm)).to receive(:available_fields)
+        .and_return(ct_model(DemoForm).available_fields.merge(edit: ct_model(DemoForm).available_fields[:edit] + [broken]))
+
+      update(demo_form, {name: "Renamed"})
+
+      expect(response).to have_http_status(:found)
+      expect(demo_form.name).to eq("Renamed")
     end
   end
 
