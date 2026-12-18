@@ -114,6 +114,28 @@ RSpec.describe "Chat widget", type: :request do
       expect(response.body).to include('href="https://outside.example/b" target="_blank" rel="noopener noreferrer nofollow"')
     end
 
+    it "shows the app's own images and filters user messages the same way" do
+      FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation,
+        content: %(<p>Chart</p><img src="/rails/active_storage/blobs/1/own.png">))
+      FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation,
+        content: %(<img src="https://outside.example/a.png"><a href="https://outside.example/b">Report</a>))
+
+      get "/catalyst/bot_conversations/#{conversation.id}"
+
+      expect(response.body).to include('src="/rails/active_storage/blobs/1/own.png"', "Report (outside.example)")
+      expect(response.body).not_to include("outside.example/a.png")
+    end
+
+    it "drops markup outside the message allowlist" do
+      FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation,
+        content: %(<p>Hi</p><form action="https://outside.example"><input name="q"></form>))
+
+      get "/catalyst/bot_conversations/#{conversation.id}"
+
+      expect(response.body).to include("<p>Hi</p>")
+      expect(response.body).not_to include('action="https://outside.example"')
+    end
+
     it "renders an open confirmation card with the tool call fields" do
       bot_message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
       FactoryBot.create(:ct_bot_artifact, :confirmation, ct_bot_message: bot_message)
