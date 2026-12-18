@@ -4,7 +4,8 @@ import { initializeComponents } from "catalyst/modules/initialize_components";
 
 const ROW_SELECTOR = '[data-section="draggable"]';
 const BODY_SELECTOR = '[data-section="nested-form-body"]';
-const FOCUSABLE_FIELD = "input:not([type='hidden']), select, textarea";
+const FOCUSABLE_FIELD =
+  "input:not([type='hidden']):not([disabled]), select:not([disabled]), textarea:not([disabled])";
 const ANIMATION_MS = 200;
 
 // Fires ct-nested-forms:initialized|added|removed|cloned for host apps that
