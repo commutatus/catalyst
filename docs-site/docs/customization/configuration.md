@@ -63,6 +63,7 @@ end
 | `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
 | `import_limits`                       | `Hash`                  | See below                                       | Largest file, unzipped size and row count, and the file types, that imports accept. Set a limit to `nil` to turn it off.                               |
 | `cron_jobs`                           | `Catalyst::CronJobs`    | Catalyst's own jobs                             | The rake tasks and job classes that cron jobs may run. See [Cron Jobs](../features/cron-jobs.md#registering-jobs).                                       |
+| `default_phone_country`               | `String`                | `'us'`                                          | ISO country code that phone fields start with. See below.                                                                                                |
 
 ## Layout & Branding
 
@@ -513,6 +514,16 @@ config.cron_jobs.register :retention, "RetentionJob"
 See [Registering jobs](../features/cron-jobs.md#registering-jobs), and [Upgrading existing apps](../features/cron-jobs.md#upgrading-existing-apps) if your app already has cron jobs.
 
 ## Pagination
+
+### `default_phone_country`
+
+The country selected in phone fields, including the one on the sign-in page, until the user picks another. Use a lowercase ISO 3166-1 alpha-2 code:
+
+```ruby
+config.default_phone_country = "in"
+```
+
+A field can override it with `html_attrs: {data: {"initial-country": "gb"}}`. Catalyst doesn't look up the visitor's country from their IP address.
 
 ### `count_threshold`
 
