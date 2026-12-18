@@ -3,6 +3,8 @@ module Catalyst
     class Index < Base
       def call
         authorize_with_policy(ar_object)
+        return head(:not_found) if params[:view_type] == "kanban" && !action.kanban?
+
         records = policy_scope
         records = records.lazy_preload(*action.eager_load_associations) if action.eager_load_associations.present?
         records = apply_scopes(records)

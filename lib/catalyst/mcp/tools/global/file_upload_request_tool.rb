@@ -26,7 +26,7 @@ module Catalyst
             end
 
             def perform(args, _server_context)
-              raise ::Pundit::NotAuthorizedError unless create_or_update_permitted?
+              raise Catalyst::NotAuthorizedError unless create_or_update_permitted?
 
               ::Catalyst::Mcp::Upload.request_upload(**args.slice("filename", "content_type", "byte_size", "checksum").symbolize_keys)
             end

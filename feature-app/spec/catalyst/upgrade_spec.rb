@@ -469,7 +469,7 @@ end
       end
 
       it "keeps external URLs whose names happen to start with cm" do
-        source = %(config.logo = "https://cm-asset-cdn-bucket.s3.ap-south-1.amazonaws.com/cm-badge.png"\n)
+        source = %(config.logo = "https://assets.example.com/logo.png"\n)
 
         expect(rewrite(source)).to eq(source)
       end

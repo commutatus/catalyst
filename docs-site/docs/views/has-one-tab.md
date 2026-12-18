@@ -57,7 +57,7 @@ Pass `relationship_type: :has_one` alongside `layout_type: 'ct_association_show'
 | ------------------------------------ | ----------------------------------------------------------------- |
 | Record exists and user has access    | Profile view with fields, Edit/Delete/custom actions              |
 | Record does not exist                | Empty state with an **Add** button that pre-fills the association |
-| User lacks permission (Pundit scope) | Permission denied message                                         |
+| Record outside the permission scope  | Permission denied message                                         |
 
 The tab badge shows **0** or **1** instead of a record count.
 
@@ -74,7 +74,7 @@ When no associated record exists, the tab renders an **Add** button. Clicking it
 
 ### Permission denied state
 
-If a Pundit policy scope exists for the action and the record does not pass the scope check, the permission denied state is shown instead of the record. No record data is leaked.
+If the record is outside the scope of the role's permission for the action, the permission denied state is shown instead of the record. No record data is leaked.
 
 ### Actions bar
 
@@ -92,7 +92,7 @@ The profile view renders an actions bar above the record fields with:
 | `relationship_type`     | `:has_many` (default)         | `:has_one`                       |
 | Renders                 | Paginated table / card list   | Single record profile view       |
 | No record state         | Empty table                   | Empty state with Add button      |
-| Permission denied state | Standard Pundit scope on list | Dedicated permission denied view |
+| Permission denied state | Permission scope on list      | Dedicated permission denied view |
 | Tab badge               | Record count                  | 0 or 1                           |
 | `show_count`            | Usually `true`                | Usually `false`                  |
 
@@ -140,24 +140,7 @@ end
 
 #### 3. Permissions
 
-Add the action to the Pundit policy and policy scope for the associated model. For example:
-
-```ruby
-# app/policies/catalyst/profile_policy.rb
-class Catalyst::ProfilePolicy < Catalyst::ApplicationPolicy
-  class ProfileScope < Scope
-    def resolve
-      scope.where(user: user)
-    end
-  end
-
-  def show? = true
-  def edit? = true
-  def destroy? = true
-end
-```
-
-After adding the tab, update the permissions for the relevant roles in the **Permissions** tab inside Catalyst.
+After adding the tab, grant the tab's action to the relevant roles in the **Permissions** tab inside Catalyst. To limit which record a role sees, declare a scope with [`policy_scopes`](../access-control/roles.md) and choose it for the permission.
 
 ## Related
 

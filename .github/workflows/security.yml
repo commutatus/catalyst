@@ -8,6 +8,10 @@ on:
       - 'docs-site/docs/**'
       - 'docs-site/static/**'
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   security:
     name: Security

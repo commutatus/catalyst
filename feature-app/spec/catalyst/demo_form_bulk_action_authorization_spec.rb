@@ -40,7 +40,7 @@ RSpec.describe Catalyst::DemoFormController, type: :controller do
     it "denies turbo stream requests too" do
       post :bulk_publish_with_banner, params: request_params, format: :turbo_stream
 
-      expect(response).to redirect_to(access_denied_path)
+      expect(response).to have_http_status(:forbidden)
       expect(draft_form.reload).to be_draft
     end
 

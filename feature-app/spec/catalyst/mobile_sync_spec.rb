@@ -15,7 +15,7 @@ RSpec.describe Catalyst::MobileSync do
   let(:settings) do
     {
       "app_name" => "Acme Ops",
-      "ios" => {"bundle_id" => "com.acme.ops"},
+      "ios" => {"bundle_id" => "com.acme.ops", "signing_git_url" => "git@github.com:acme/ios-certificates.git"},
       "android" => {"application_id" => "com.acme.ops.admin"},
       "base_url" => "https://admin.acme.example",
       "mount_path" => "/admin",
@@ -212,11 +212,11 @@ RSpec.describe Catalyst::MobileSync do
       )
     end
 
-    it "signs iOS builds from the shared signing repository by default" do
+    it "signs iOS builds from the configured signing repository" do
       generator.sync!
 
       expect(generated("fastlane/Fastfile")).to include(
-        'MATCH_GIT_URL = "git@github.com:commutatus/better-platforms-ios-certificates.git"',
+        'MATCH_GIT_URL = "git@github.com:acme/ios-certificates.git"',
         'MATCH_BRANCH = "fastlane-match-ios-signing"'
       )
       expect(app_generated(".github/workflows/catalyst-mobile.yml")).to include("FASTLANE_IOS_MATCH_DEPLOY_KEY: ${{ secrets.FASTLANE_IOS_MATCH_DEPLOY_KEY }}")
@@ -353,6 +353,13 @@ RSpec.describe Catalyst::MobileSync do
       write_settings(settings.merge("android" => {"application_id" => "acme"}))
 
       expect { generator.sync! }.to raise_error(described_class::SettingsError, /`android\.application_id` is "acme"\. It must be a reverse-domain id/)
+    end
+
+    it "has no default iOS signing repository, so the iOS release lane asks for one" do
+      write_settings(settings.merge("ios" => {"bundle_id" => "com.acme.ops"}))
+      generator.sync!
+
+      expect(generated("fastlane/Fastfile")).to include('MATCH_GIT_URL = ""', "Set ios.signing_git_url")
     end
 
     it "rejects a setting it does not know, so a typo is not silently ignored" do
