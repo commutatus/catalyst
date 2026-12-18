@@ -84,7 +84,7 @@ module Catalyst
         configured_url = current_action.redirection_url.presence || action.redirection_url.presence || redirection_url.presence
         redirect_url = configured_url || safe_return_path(request.referrer) || show_path
         allow_other_host = configured_url.present?
-        success_alert = action.success_message.call(ar_object).presence
+        success_alert = alert_hash(action.success_message.call(ar_object), :success_message)
         flash_alerts = [{
           type: :success,
           header: success_alert&.dig(:header),
@@ -105,7 +105,7 @@ module Catalyst
 
       def code_block_failure_formats(response_object)
         error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{ERB::Util.html_escape(error_message)}</li>" }.join
-        error_alert = action.error_message.call(ar_object, response_object.errors).presence
+        error_alert = alert_hash(action.error_message.call(ar_object, response_object.errors), :error_message)
         alert = {
           type: :error,
           header: error_alert&.dig(:header),
@@ -116,7 +116,7 @@ module Catalyst
       end
 
       def code_block_error_formats(err)
-        error_alert = action.error_message.call(ar_object, err).presence
+        error_alert = alert_hash(action.error_message.call(ar_object, err), :error_message)
         alert = {
           type: :error,
           header: error_alert&.dig(:header),
