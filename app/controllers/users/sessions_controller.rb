@@ -6,6 +6,7 @@ module Users
     helper Catalyst::ViewHelpers
 
     include Catalyst::OtpSessions
+    include Catalyst::SendsContentSecurityPolicy
 
     rate_limit to: 60, within: 1.minute
 
