@@ -128,7 +128,7 @@ module Catalyst
 
       def http_url?(value)
         uri = URI.parse(value)
-        uri.is_a?(URI::HTTP) && uri.host.present? && uri.path.empty? && uri.query.nil?
+        uri.is_a?(URI::HTTP) && uri.host.present? && uri.userinfo.nil? && uri.path.empty? && uri.query.nil? && uri.fragment.nil?
       rescue URI::InvalidURIError
         false
       end

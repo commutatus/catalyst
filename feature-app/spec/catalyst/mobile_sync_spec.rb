@@ -96,6 +96,30 @@ RSpec.describe Catalyst::MobileSync do
       end
     end
 
+    it "keeps the Android tabs request from following redirects" do
+      generator.sync!
+
+      expect(generated("android/app/src/main/kotlin/com/commutatus/catalyst/RemoteTabs.kt")).to include("connection.instanceFollowRedirects = false")
+    end
+
+    it "builds iOS release apps that only open their own server" do
+      generator.sync!
+      app_config = generated("ios/Catalyst/AppConfig.swift")
+
+      expect(app_config[/#if DEBUG(.*?)#endif/m, 1]).to include("UserDefaults.standard")
+      expect(app_config.sub(/#if DEBUG.*?#endif/m, "")).not_to include("UserDefaults.standard")
+      expect(generated("ios/Catalyst/AppDelegate.swift")).to include("AppOriginRouteDecisionHandler()", "OtherOriginRouteDecisionHandler()", "AppConfig.excludeWebDataFromBackup()")
+      expect(generated("ios/Catalyst/FormSubmissionPolicyDecisionHandler.swift")).to include("!OriginPolicy.isAppOrigin(url)")
+    end
+
+    it "declares the iOS app's use of UserDefaults in a privacy manifest" do
+      generator.sync!
+      manifest = Nokogiri::XML(generated("ios/Catalyst/PrivacyInfo.xcprivacy"))
+
+      expect(manifest.xpath("//string").map(&:text)).to include("NSPrivacyAccessedAPICategoryUserDefaults", "CA92.1")
+      expect(manifest.at_xpath("//key[.='NSPrivacyTracking']/following-sibling::*[1]").name).to eq("false")
+    end
+
     it "points each platform at its own development server when no base URL is set" do
       write_settings(settings.except("base_url"))
       generator.sync!
@@ -341,6 +365,14 @@ RSpec.describe Catalyst::MobileSync do
       write_settings(settings.merge("staging" => {"base_url" => "https://staging.acme.example/admin"}))
 
       expect { generator.sync! }.to raise_error(described_class::SettingsError, /`staging\.base_url` is "https:\/\/staging\.acme\.example\/admin"\. It must be an http\(s\) URL/)
+    end
+
+    it "rejects a server URL with credentials or a fragment, so neither is built into the apps" do
+      ["https://user:secret@admin.acme.example", "https://admin.acme.example#top"].each do |url|
+        write_settings(settings.merge("base_url" => url))
+
+        expect { generator.sync! }.to raise_error(described_class::SettingsError, /base_url` is #{Regexp.escape(url.inspect)}\. It must be an http\(s\) URL/)
+      end
     end
 
     it "rejects a staging setting it does not know" do

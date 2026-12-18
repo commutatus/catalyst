@@ -1,6 +1,6 @@
 # Written by `rails catalyst:mobile:sync`. Do not edit: it records what the files in this folder were generated from.
-source: ce809d9d77a201489b00db821145dd4824bf7572870ccfdb7814527b4799a959
-output: 3cb1c91355c3db311820967309434df58ef41283aa61f3818c314329f5b49a07
+source: 2195bacd2bb3dba5f6741610cbcb5b37c19e264c6012648ff2459f88b7ce3364
+output: 6393681ca32c8f64212a1a55ef6287915fe1c1bf76f40204c5b1660f7d054982
 files:
 - ".gitignore"
 - Gemfile
@@ -135,6 +135,8 @@ files:
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_wand_magic_sparkles.imageset/fa_solid_wand_magic_sparkles.svg
 - ios/Catalyst/FormSubmissionPolicyDecisionHandler.swift
 - ios/Catalyst/Info.plist
+- ios/Catalyst/OriginPolicy.swift
+- ios/Catalyst/PrivacyInfo.xcprivacy
 - ios/Catalyst/RemoteConfiguration.swift
 - ios/Catalyst/SceneDelegate.swift
 - ios/Catalyst/StatusViewController.swift

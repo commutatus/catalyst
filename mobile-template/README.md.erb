@@ -16,7 +16,7 @@ See the [Mobile App docs](https://docs.catalyst.commutatus.com/features/mobile-a
 | Library | Hotwire Native iOS 1.3.1 (Swift Package Manager) | Hotwire Native Android 1.4.1 (Gradle) |
 | Project | XcodeGen `project.yml`; `Catalyst.xcodeproj` is created by `xcodegen generate` and not committed | Gradle Kotlin DSL |
 | App id | `<%= settings.ios_bundle_id %>` | `<%= settings.android_application_id %>` |
-| Base URL | `<%= settings.ios_base_url %>`, or launch with `-CatalystBaseURL <url>` | `<%= settings.android_base_url %>`, `-PcatalystBaseUrl=<url>` at build time, or launch a debug build with `-e baseUrl <url>` |
+| Base URL | `<%= settings.ios_base_url %>`, or launch a debug build with `-CatalystBaseURL <url>` | `<%= settings.android_base_url %>`, `-PcatalystBaseUrl=<url>` at build time, or launch a debug build with `-e baseUrl <url>` |
 | Generated settings | `Config/Catalyst.xcconfig` | `gradle.properties` |
 | Icon and launch screen | `Catalyst/Assets.xcassets` (`AppIcon`, `LaunchLogo`, `LaunchBackground`) | `res/drawable-nodpi/catalyst_logo.png`, `res/values/colors.xml` |
 | Tab icons | The sidebar's Font Awesome icons, drawn by the sync into `Catalyst/Assets.xcassets/TabIcons/`; otherwise the SF Symbols name, as sent | The sidebar's Font Awesome icons, drawn by the sync into `res/drawable/fa_<style>_<name>.xml`; otherwise Material Symbols names map to bundled `res/drawable/ic_symbol_<name>.xml` vectors (unknown names show `apps`) |

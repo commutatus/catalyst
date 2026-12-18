@@ -34,6 +34,8 @@ object RemoteTabs {
         connection.connectTimeout = 15_000
         connection.readTimeout = 15_000
         connection.useCaches = false
+        // The request carries the session cookie, which a redirect would pass on to wherever it points.
+        connection.instanceFollowRedirects = false
         AppConfig.requestHeaders(context).forEach { (name, value) -> connection.setRequestProperty(name, value) }
         try {
             val status = connection.responseCode
