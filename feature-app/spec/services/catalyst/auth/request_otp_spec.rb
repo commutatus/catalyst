@@ -33,4 +33,15 @@ RSpec.describe Catalyst::Auth::RequestOtp do
     expect(result[:otp_request]).not_to be_persisted
     expect(result[:errors]).to include("You've reached the resend limit. Please wait 30 seconds before trying again.")
   end
+
+  it "treats a user without admin access as unknown and creates no OTP" do
+    user
+    allow_any_instance_of(User).to receive(:can_access_admin_panel?).and_return(false)
+
+    result = nil
+    expect { result = described_class.call(identifier: user.email) }.not_to change(Catalyst::OtpRequest, :count)
+
+    expect(result[:success]).to be false
+    expect(result[:errors]).to eq(["User not found."])
+  end
 end
