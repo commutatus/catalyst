@@ -21,7 +21,7 @@ module Catalyst
 
         show page_title: :job_title do
           tab :profile, "" do
-            show_section "Application Details" do
+            section "Application Details" do
               field :job_title, label: "Job"
               field :user_full_name, label: "Applicant"
               field :created_at, field_type: :datetime, format: "%d %b, %Y %H:%M", label: "Applied At"
