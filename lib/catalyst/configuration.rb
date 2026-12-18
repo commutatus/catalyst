@@ -73,7 +73,6 @@ module Catalyst
       @content_security_policy_mode = mode
     end
 
-    # :auto builds Font Awesome Pro when FONTAWESOME_PACKAGE_TOKEN is set for the build, Free otherwise.
     def font_awesome=(mode)
       unless Catalyst::FontAwesome::MODES.include?(mode)
         raise ArgumentError, "Invalid font_awesome: #{mode.inspect}. Valid options are: #{Catalyst::FontAwesome::MODES.join(", ")}"

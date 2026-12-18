@@ -2,9 +2,7 @@ require "fileutils"
 require "json"
 
 module Catalyst
-  # Builds Catalyst's Font Awesome stylesheet, `catalyst/fontawesome.css`, so the icons are served by the app
-  # instead of a Font Awesome kit. Free is used by default; Pro when the build has `FONTAWESOME_PACKAGE_TOKEN`.
-  # The choice is made when assets are built, so the token only has to be present during `assets:precompile`.
+  # Builds `catalyst/fontawesome.css` during `assets:precompile`: Free, or Pro when the build has `FONTAWESOME_PACKAGE_TOKEN`.
   module FontAwesome
     TOKEN_ENV = "FONTAWESOME_PACKAGE_TOKEN".freeze
     PRO_REGISTRY = "npm.fontawesome.com".freeze
@@ -18,7 +16,6 @@ module Catalyst
 
     module_function
 
-    # :free or :pro, from `config.font_awesome` and whether the build has a Pro token.
     def variant
       case Catalyst.config.font_awesome
       when :free then :free
@@ -35,7 +32,6 @@ module Catalyst
       ENV[TOKEN_ENV].present?
     end
 
-    # The Pro version follows the Free version Catalyst pins in its package.json.
     def version
       JSON.parse(File.read(File.join(Catalyst::Engine.root, "package.json"))).dig("dependencies", FREE_PACKAGE)
     end
@@ -62,7 +58,6 @@ module Catalyst
       end
     end
 
-    # Installs Pro if needed, copies the webfonts next to Catalyst's built CSS and writes the Sass entry file.
     # Runs after Catalyst's own `npm install`, which brings in Free.
     def prepare!(output_dir)
       chosen = variant

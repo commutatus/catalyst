@@ -1,6 +1,4 @@
-// Included only when Catalyst builds Font Awesome Free (no FONTAWESOME_PACKAGE_TOKEN for the build).
-// Pro-only styles (light, thin, duotone, sharp) fall back to Free's solid font, so an icon that also
-// exists in Free still shows instead of rendering blank.
+// Only in Free builds: Pro styles and Catalyst's Pro-only icons fall back to Free ones.
 .fal,
 .fa-light,
 .fat,
@@ -24,8 +22,6 @@
   text-rendering: auto;
 }
 
-// Pro-only icons Catalyst's own pages use, drawn with the closest Free icon.
-// A Pro build defines the real icons and doesn't include this file.
 $catalyst-pro-icon-fallbacks: (
   "arrow-down-arrow-up": $fa-var-arrows-up-down,
   "arrow-down-left-and-arrow-up-right-to-center":
@@ -51,8 +47,7 @@ $catalyst-pro-icon-fallbacks: (
   }
 }
 
-// Free's regular font has only a small set of icons. For the rest, the browser falls back
-// glyph by glyph to the solid font, so `fa-regular fa-chart-kanban` shows instead of a box.
+// Free's regular font has few icons; missing glyphs fall back to the solid font.
 @font-face {
   font-family: "Catalyst Font Awesome Solid Fallback";
   font-style: normal;
