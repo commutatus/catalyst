@@ -82,11 +82,9 @@ module Catalyst
           Catalyst::Models::CustomAction.find_by(model, name: action.parent).parent_path
         end
         show_path = (ct_path(:show, model, response_object.id) if catalyst.respond_to?(:"ct_show_#{model.singular_route_key}_path"))
-        redirect_url = current_action.redirection_url.presence ||
-          action.redirection_url.presence ||
-          redirection_url.presence ||
-          request.referrer ||
-          show_path
+        configured_url = current_action.redirection_url.presence || action.redirection_url.presence || redirection_url.presence
+        redirect_url = configured_url || safe_return_path(request.referrer) || show_path
+        allow_other_host = configured_url.present?
         success_alert = action.success_message.call(ar_object).presence
         flash_alerts = [{
           type: :success,
@@ -95,8 +93,8 @@ module Catalyst
           icon: success_alert&.dig(:icon) || "fa fa-check-circle"
         }]
         {
-          html: {flash_alerts:, redirect_to: "#{redirect_url}#{row_anchor}", allow_other_host: true},
-          turbo_stream: {flash_alerts:, redirect_to: "#{redirect_url}#{row_anchor}", allow_other_host: true, status: :see_other}
+          html: {flash_alerts:, redirect_to: "#{redirect_url}#{row_anchor}", allow_other_host:},
+          turbo_stream: {flash_alerts:, redirect_to: "#{redirect_url}#{row_anchor}", allow_other_host:, status: :see_other}
         }
       end
 
