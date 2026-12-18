@@ -2,7 +2,7 @@
 # `rails catalyst:mobile:sync` generates both apps from this file. After changing anything here,
 # or the logo, run it again and commit the result. Keep secrets out of this file: signing and
 # store credentials belong in CI secrets or your local environment.
-# Docs: https://docs.catalyst.commutatus.com/features/mobile-app
+# Docs: https://docs.catalyst.betterplatforms.net/docs/features/mobile-app
 
 # The name shown under the app's icon.
 app_name: <%= app_name %>
@@ -12,8 +12,8 @@ ios:
   bundle_id: <%= app_id %>
   # The server the iOS app loads. Defaults to `base_url`, then to http://localhost:3000.
   # base_url: http://localhost:3000
-  # The private repository holding the App Store certificate shared by every app, encrypted by Fastlane match.
-  # signing_git_url: git@github.com:commutatus/better-platforms-ios-certificates.git
+  # Required to sign iOS builds: the private repository holding the App Store certificate shared by every app, encrypted by Fastlane match.
+  # signing_git_url: git@github.com:acme/ios-certificates.git
   # Its branch for this app's Apple Developer team: one branch per team, as a certificate only signs its own team's apps.
   # signing_branch: fastlane-match-ios-signing
 

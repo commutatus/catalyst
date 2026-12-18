@@ -57,8 +57,8 @@ div data-controller="ct-page-view" data-storage-key=index_view_state_key data-cu
           .invalid-feedback Name is required
           small.form-text.fg-3 Provide a short, unique name to identify this view easily.
       .dialog-footer
-        button.btn.btn-secondary type="button" data-bs-dismiss="dialog" Close
-        = f.submit "Save", class: "btn btn-primary"
+        = render Catalyst::UI::Button::Component.new(label: "Close", variant: :secondary, data: { bs_dismiss: "dialog" })
+        = render Catalyst::UI::Button::Component.new(label: "Save", type: :submit, variant: :primary)
 
   dialog.dialog id="ctPageViewEditModal" data-ct-page-view-target="editModal" data-action="shown.bs.dialog->ct-page-view#focusEditName"
     = form_with scope: :ct_page_view, url: "#", method: :put,
@@ -73,8 +73,8 @@ div data-controller="ct-page-view" data-storage-key=index_view_state_key data-cu
           .invalid-feedback Name is required
           small.form-text.fg-3 Provide a short, unique name to identify this view easily.
       .dialog-footer
-        button.btn.btn-secondary type="button" data-bs-dismiss="dialog" Close
-        = f.submit "Update", class: "btn btn-primary"
+        = render Catalyst::UI::Button::Component.new(label: "Close", variant: :secondary, data: { bs_dismiss: "dialog" })
+        = render Catalyst::UI::Button::Component.new(label: "Update", type: :submit, variant: :primary)
 
   dialog.dialog id="ctPageViewDestroyModal" data-ct-page-view-target="destroyModal"
     .dialog-header
@@ -86,7 +86,7 @@ div data-controller="ct-page-view" data-storage-key=index_view_state_key data-cu
         span data-ct-page-view-target="destroyName"
         | "?
     .dialog-footer
-      button.btn.btn-secondary type="button" data-bs-dismiss="dialog" Close
+      = render Catalyst::UI::Button::Component.new(label: "Close", variant: :secondary, data: { bs_dismiss: "dialog" })
       = form_with url: "#", method: :delete, data: { ct_page_view_target: "destroyForm", action: "submit->ct-page-view#hideModal" } do |f|
         = hidden_field_tag :current_ct_page_view_id, current_view_id
-        = f.submit "Delete", class: "btn btn-danger"
+        = render Catalyst::UI::Button::Component.new(label: "Delete", type: :submit, variant: :danger)

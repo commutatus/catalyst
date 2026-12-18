@@ -1,5 +1,5 @@
 module Catalyst
-  # Airbrake has no Rails.error integration, so apps still on Errbit/Airbrake
+  # Airbrake has no Rails.error integration, so apps still on Airbrake
   # would otherwise stop receiving Catalyst errors. Only Catalyst's own reports
   # are forwarded: Rails also reports unhandled request and job errors through
   # Rails.error, and Airbrake already captures those itself.

@@ -17,8 +17,8 @@ module Catalyst
             end
 
             def perform(args, _server_context)
-              Catalyst::Authorization.authorize!(model.name, model, :index, missing: :deny)
-              records = Catalyst::Authorization.records_for(model.name, :index, listing: ct_model.find_action("index"), missing: :none)
+              Catalyst::Authorization.authorize!(model.name, model, :index)
+              records = Catalyst::Authorization.records_for(model.name, :index, listing: ct_model.find_action("index"))
               records = Filters.apply(records, ct_model, args["filters"] || {})
               if args["sort_column"]
                 records = safe_order(records, args["sort_column"], args["sort_direction"] || "asc")

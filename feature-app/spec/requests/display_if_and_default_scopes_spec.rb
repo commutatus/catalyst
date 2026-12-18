@@ -225,7 +225,8 @@ RSpec.describe "display_if and default_scopes", type: :request do
     end
 
     it "lets an edit move a record out of them" do
-      allow(Catalyst::Model.find_by(name: "LeaveType")).to receive(:default_scopes).and_return([:active])
+      leave_type_model = Catalyst::Model.find_by(name: "LeaveType")
+      allow(leave_type_model).to receive_messages(default_scopes: [:active], additional_permitted_fields: [:status])
       leave_type = FactoryBot.create(:leave_type, status: :active)
 
       patch "/catalyst/leave_types/#{leave_type.id}", params: {leave_type: {status: "disabled"}}

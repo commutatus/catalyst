@@ -14,15 +14,15 @@ RSpec.describe "Import authorization for a host model" do
 
   [Catalyst::Actions::Import, Catalyst::Actions::ImportForm].each do |service_class|
     it "#{service_class} denies a user without the import permission" do
-      expect { authorize(service_class, {}) }.to raise_error(Pundit::NotAuthorizedError)
+      expect { authorize(service_class, {}) }.to raise_error(Catalyst::NotAuthorizedError)
     end
 
     it "#{service_class} denies a record outside the import permission's scope" do
-      stub_const("Catalyst::DemoFormPolicyImportScope", Class.new(ApplicationPolicy::Scope) { def resolve = scope.none })
+      allow(Catalyst::Authorization).to receive(:policy_scope).with("DemoForm", "import").and_return(DemoForm.none)
       allow(Catalyst::Authorization).to receive(:allowed?).and_return(true)
 
       expect { authorize(service_class, ct_file_import: {associated_model_id: record.id}, associated_model_id: record.id) }
-        .to raise_error(Pundit::NotAuthorizedError, Catalyst::Authorization::OUT_OF_SCOPE_MESSAGE)
+        .to raise_error(Catalyst::NotAuthorizedError, Catalyst::Authorization::OUT_OF_SCOPE_MESSAGE)
     end
   end
 
@@ -35,8 +35,7 @@ RSpec.describe "Import authorization for a host model" do
     end
 
     before do
-      in_scope = DemoForm.where(id: record.id)
-      stub_const("Catalyst::DemoFormPolicyImportScope", Class.new(ApplicationPolicy::Scope) { define_method(:resolve) { in_scope } })
+      allow(Catalyst::Authorization).to receive(:policy_scope).with("DemoForm", "import").and_return(DemoForm.where(id: record.id))
       allow(Catalyst::Authorization).to receive(:allowed?).and_return(true)
       model.available_actions << import_action
     end
@@ -53,13 +52,13 @@ RSpec.describe "Import authorization for a host model" do
     it "denies a request without a record id" do
       [Catalyst::Actions::Import, Catalyst::Actions::ImportForm].each do |service_class|
         expect { authorize(service_class, ct_file_import: {associated_model_id: ""}) }
-          .to raise_error(Pundit::NotAuthorizedError, /needs the record/)
+          .to raise_error(Catalyst::NotAuthorizedError, /needs the record/)
       end
     end
 
     it "checks the record in the URL when the submitted id is blank" do
       expect { import(id: other_record.id, ct_file_import: {associated_model_id: ""}) }
-        .to raise_error(Pundit::NotAuthorizedError, Catalyst::Authorization::OUT_OF_SCOPE_MESSAGE)
+        .to raise_error(Catalyst::NotAuthorizedError, Catalyst::Authorization::OUT_OF_SCOPE_MESSAGE)
     end
 
     it "imports into the record in the URL, not the submitted one" do

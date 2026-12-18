@@ -85,16 +85,44 @@ RSpec.describe "LeaveRequest policy scopes", type: :request do
       expect(other_request.reload.reason).not_to eq("Changed by out-of-scope user")
     end
 
-    it "does not move an in-scope record outside the scope via update" do
-      expect {
-        patch catalyst_path(LeaveRequest, :update, own_request), params: {leave_request: {user_id: other_user.id}}
-      }.not_to change { own_request.reload.user_id }
+    context "when the model lets the form set the user" do
+      before do
+        allow(Catalyst::Model.find_by(name: "LeaveRequest")).to receive(:additional_permitted_fields).and_return([:user_id])
+      end
+
+      it "does not move an in-scope record outside the scope via update" do
+        expect {
+          patch catalyst_path(LeaveRequest, :update, own_request), params: {leave_request: {user_id: other_user.id}}
+        }.not_to change { own_request.reload.user_id }
+      end
+
+      it "does not move an in-scope record out of scope by nulling the scoped attribute" do
+        expect {
+          patch catalyst_path(LeaveRequest, :update, own_request), params: {leave_request: {user_id: nil}}
+        }.not_to change { own_request.reload.user_id }
+      end
+
+      it "does not create a record for another user" do
+        leave_params = FactoryBot.attributes_for(:leave_request).merge(
+          user_id: other_user.id, leave_type_id: leave_type.id,
+          start_date: monday + 5.weeks, end_date: monday + 5.weeks
+        )
+
+        expect {
+          post catalyst_path(LeaveRequest, :create), params: {leave_request: leave_params}
+        }.not_to change(LeaveRequest, :count)
+      end
     end
 
-    it "does not move an in-scope record out of scope by nulling the scoped attribute" do
-      expect {
-        patch catalyst_path(LeaveRequest, :update, own_request), params: {leave_request: {user_id: nil}}
-      }.not_to change { own_request.reload.user_id }
+    it "creates the request for the employee when the form hides the user field" do
+      leave_params = FactoryBot.attributes_for(:leave_request).merge(
+        user_id: other_user.id, leave_type_id: leave_type.id,
+        start_date: monday + 5.weeks, end_date: monday + 5.weeks
+      )
+
+      post catalyst_path(LeaveRequest, :create), params: {leave_request: leave_params}
+
+      expect(LeaveRequest.order(:id).last).to have_attributes(user_id: employee.id, start_date: monday + 5.weeks)
     end
 
     it "does not destroy another user's record" do
@@ -111,17 +139,6 @@ RSpec.describe "LeaveRequest policy scopes", type: :request do
       expect(result).not_to succeed
       expect(response).to have_http_status(:not_found)
       expect(other_request.reload.status).to eq("pending")
-    end
-
-    it "does not create a record for another user" do
-      leave_params = FactoryBot.attributes_for(:leave_request).merge(
-        user_id: other_user.id, leave_type_id: leave_type.id,
-        start_date: monday + 5.weeks, end_date: monday + 5.weeks
-      )
-
-      expect {
-        post catalyst_path(LeaveRequest, :create), params: {leave_request: leave_params}
-      }.not_to change(LeaveRequest, :count)
     end
 
     it "allows the employee to manage their own record" do
@@ -158,16 +175,22 @@ RSpec.describe "LeaveRequest policy scopes", type: :request do
       expect(scoped_request.reload.reason).to eq("Updated while approved")
     end
 
-    it "allows a status change that stays in scope" do
-      patch catalyst_path(LeaveRequest, :update, scoped_request), params: {leave_request: {status: "availed"}}
+    context "when the model lets the form set the status" do
+      before do
+        allow(Catalyst::Model.find_by(name: "LeaveRequest")).to receive(:additional_permitted_fields).and_return([:status])
+      end
 
-      expect(scoped_request.reload.status).to eq("availed")
-    end
+      it "allows a status change that stays in scope" do
+        patch catalyst_path(LeaveRequest, :update, scoped_request), params: {leave_request: {status: "availed"}}
 
-    it "rejects a status change that moves the request out of scope" do
-      expect {
-        patch catalyst_path(LeaveRequest, :update, scoped_request), params: {leave_request: {status: "pending"}}
-      }.not_to change { scoped_request.reload.status }
+        expect(scoped_request.reload.status).to eq("availed")
+      end
+
+      it "rejects a status change that moves the request out of scope" do
+        expect {
+          patch catalyst_path(LeaveRequest, :update, scoped_request), params: {leave_request: {status: "pending"}}
+        }.not_to change { scoped_request.reload.status }
+      end
     end
 
     it "denies creates it cannot verify stay in scope" do

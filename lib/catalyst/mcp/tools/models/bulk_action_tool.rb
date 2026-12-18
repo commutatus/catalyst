@@ -12,7 +12,7 @@ module Catalyst
             def perform(args, _server_context)
               set_audit_context!
               authorize_action!
-              raise ::Pundit::NotAuthorizedError unless action_visible?(nil)
+              raise Catalyst::NotAuthorizedError unless action_visible?(nil)
 
               ids, failures = resolve_ids(args)
               processor = run_processor(ids, args) if ids.any?

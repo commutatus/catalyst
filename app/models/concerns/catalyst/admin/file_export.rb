@@ -25,9 +25,9 @@ module Catalyst
           column :display_name, header: "Model Name", field_type: :enum
           column :associated_model_id, header: "Record ID", field_type: :custom, helper_method: :link_to_associated_model
           column :action_name, header: "Action", field_type: :enum
-          column :url, field_type: :link, link_text: 'Link <i class="fa fa-arrow-up-right-from-square"></i>', header: "Export URL"
+          column :request_path, field_type: :link, link_text: 'Link <i class="fa fa-arrow-up-right-from-square"></i>'.html_safe, header: "Export URL"
           column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
-          column :export_file_url, field_type: :link, link_text: 'Download <i class="fa fa-download"></i>', header: "Exported File"
+          column :export_file_url, field_type: :link, link_text: 'Download <i class="fa fa-download"></i>'.html_safe, header: "Exported File"
           column :created_at, header: "Exported At", field_type: :datetime, format: "%B %d, %Y, %H:%M %p"
           column :exported_by_name, header: "Exported By"
         end
@@ -40,9 +40,9 @@ module Catalyst
               field :table_name, label: "Table Name"
               field :associated_model_id, label: "Record ID", field_type: :custom, helper_method: :link_to_associated_model
               field :action_name, label: "Action", field_type: :enum
-              field :url, field_type: :link, link_text: 'Link <i class="fa fa-arrow-up-right-from-square"></i>', label: "Export URL"
+              field :request_path, field_type: :link, link_text: 'Link <i class="fa fa-arrow-up-right-from-square"></i>'.html_safe, label: "Export URL"
               field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
-              field :export_file_url, field_type: :link, link_text: 'Download <i class="fa fa-download"></i>', label: "Exported File"
+              field :export_file_url, field_type: :link, link_text: 'Download <i class="fa fa-download"></i>'.html_safe, label: "Exported File"
               field :exported_by_name, label: "Exported By"
             end
             section "Log Details" do

@@ -15,7 +15,7 @@ module Catalyst
         return load_commentable if creates_comment?
 
         if action.parent == "index" && action.route_type.to_s != "member"
-          Catalyst::Authorization.authorize!(model.name, model.ar_model, action.name, missing: :deny)
+          Catalyst::Authorization.authorize!(model.name, model.ar_model, action.name)
           return setup_filtered_records(params, fetch_records_for_show_or_associated_action)
         end
 

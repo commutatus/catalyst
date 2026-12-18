@@ -5,9 +5,9 @@ module Catalyst
         modal_action = Catalyst::Models::Action.find_by(model, name: params[:action_name])
         return head(:not_found) unless modal_action
 
-        Catalyst::Authorization.authorize!(model.name, model.ar_model, modal_action.name, missing: :deny)
+        Catalyst::Authorization.authorize!(model.name, model.ar_model, modal_action.name)
         assign_instance_variable(:@current_action, modal_action)
-        assign_instance_variable(:@ar_object, fetch_ar_object(reachable_records(modal_action.name), params[:id], action_name: modal_action.name))
+        assign_instance_variable(:@ar_object, fetch_ar_object(reachable_records(modal_action.name), params[:id]))
         Catalyst::Authorization.ensure_offered!(modal_action, ar_object)
         modal_partial = if modal_action.name == "destroy"
           {partial: "/layouts/destroy_action_modal",

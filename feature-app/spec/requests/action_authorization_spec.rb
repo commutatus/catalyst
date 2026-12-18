@@ -115,14 +115,6 @@ RSpec.describe "Action authorization", type: :request do
         expect(response).to have_http_status(:not_found), "#{path} returned #{response.status}"
       end
     end
-
-    it "returns a 404 for a modal even when the policy has a custom_action_modal? the role lacks" do
-      stub_const("Catalyst::LeaveRequestPolicy", Class.new(Catalyst::LeaveRequestPolicy) { def custom_action_modal? = false })
-
-      get "/catalyst/leave_requests/#{leave_request.id}/custom_action_modal/destroy", headers: turbo_stream
-
-      expect(response).to have_http_status(:not_found)
-    end
   end
 
   describe "the response to a denied request" do

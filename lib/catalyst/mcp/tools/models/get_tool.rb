@@ -15,9 +15,9 @@ module Catalyst
             end
 
             def perform(args, _server_context)
-              records = Catalyst::Authorization.records_for(model.name, :show, missing: :none)
+              records = Catalyst::Authorization.records_for(model.name, :show)
               record = Catalyst::Authorization.find_record(records, args["id"])
-              Catalyst::Authorization.authorize!(model.name, record, :show, missing: :deny)
+              Catalyst::Authorization.authorize!(model.name, record, :show)
               RecordSerializer.show(record, ct_model)
             end
 

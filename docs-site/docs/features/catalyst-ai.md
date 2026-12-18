@@ -14,8 +14,8 @@ Catalyst AI (CT Bot) is an opt-in chat assistant inside the admin panel. It answ
 - **Clarifying questions** — the assistant asks before guessing, on a card the user answers
 - **Confirmed writes** — tools that change data never run until the user confirms
 - **Per-role opt-in** — the `is_catalyst_ai_enabled` flag on `Catalyst::Role`
-- **Cost tracking** — every LLM call recorded with tokens, cost and raw payload
-- **Permission-scoped answers** — the same Pundit scopes as the web UI, for the asking user
+- **Cost tracking** — every LLM call recorded with tokens and cost, with limits per user
+- **Permission-scoped answers** — the same role permissions and scopes as the web UI, for the asking user
 
 ## Quick example
 
@@ -149,7 +149,7 @@ end
    in-process to `Catalyst::Mcp::Server` — so message history, pending tool
    calls and usage are read from the `ct_bot_*`/`ruby_llm_*` tables rather
    than replayed by hand. `Current.user` is set to the conversation owner, so
-   every MCP tool call is scoped by `Catalyst::<Model>PolicyIndexScope` for
+   every MCP tool call is scoped by the role's `index` permission for
    that user. Leftover pending questions (e.g. a confirmation card the user
    never answered) are declined, then `chat.complete` continues the run.
 4. Streamed chunks carry the persisted assistant record (`chunk.message`);
@@ -188,7 +188,8 @@ end
    the run pauses: the calls (name, arguments, id) persist as
    `ruby_llm_tool_calls` rows and are mirrored on a `confirmation`
    `Catalyst::BotArtifact`, rendered as a card listing the fields with **Confirm** /
-   **Cancel** buttons. `decide!` settles them via `settle_tool_calls` — each
+   **Cancel** buttons. When there are several writes, each one needs its own
+   decision. `decide!` settles them via `settle_tool_calls` — each
    stored call is approved or declined on the chat and `chat.run_tools`
    executes or rejects it immediately, so a confirmed create happens on click
    with exactly the arguments the user reviewed. The decision also posts a
@@ -198,8 +199,9 @@ end
    begins — the assistant is told the user changed their mind and can ask
    what to change.
 7. `ruby_llm` records each provider call in `ruby_llm_usages`, linked to the
-   reply message; the service attaches the raw request payload to each usage
-   created since the reply began. Each usage refreshes the message's
+   reply message. The request payload is only saved when
+   [`catalyst_ai_save_request_payloads`](../customization/configuration.md#catalyst_ai_save_request_payloads)
+   is on, without tool results. Each usage refreshes the message's
    `total_cost` (sum of its usages), which in turn refreshes the
    conversation's `total_cost` — visible per message and in the LLM Usages
    index.
@@ -228,6 +230,33 @@ runtime behavior (create them via
 | CT Bot Queue               | `ct-bot-queue`               | Sidekiq queue used for `Catalyst::BotReplyJob` and `Catalyst::BotTranscriptionJob` | `default`                       |
 | CT Bot Transcription Model | `ct-bot-transcription-model` | OpenRouter model ID used to transcribe voice input                                 | `openai/gpt-transcribe`         |
 
+## Limits
+
+Limits apply to each user and are on by default. Daily limits count the last 24 hours.
+
+| Limit                       | Default                                                      | What it limits                                             |
+| --------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
+| `tool_rounds_per_reply`     | `1000`                                                       | Times the model can ask for tools in one reply             |
+| `message_length`            | `20_000`                                                     | Characters in one message or typed answer                  |
+| `attachments_per_message`   | `5`                                                          | Files on one message. Each file can be up to 10 MB         |
+| `attachment_types`          | PNG, JPEG, GIF, WebP, PDF, text, CSV, Markdown, JSON, Word and Excel | Content types a message accepts                    |
+| `messages_per_minute`       | `10`                                                         | Messages a user can send                                   |
+| `messages_per_day`          | `200`                                                        | Messages a user can send, including card answers           |
+| `transcriptions_per_minute` | `10`                                                         | Voice recordings a user can send                           |
+| `transcriptions_per_day`    | `50`                                                         | Voice recordings a user can send                           |
+| `cost_per_chat`             | `10`                                                         | Recorded cost in USD of one chat, over its whole life      |
+| `cost_per_day`              | `100`                                                        | Recorded cost in USD of a user's replies and transcriptions |
+
+Set only the ones you want to change. `nil` turns a limit off:
+
+```ruby
+# config/initializers/catalyst.rb
+config.catalyst_ai_limits = {cost_per_day: 250, messages_per_minute: nil}
+```
+
+Costs are checked before each reply, so one reply can go over a cost limit. A chat over `cost_per_chat` asks the user to
+start a new chat. Models with no known price record no cost, so keep the message limits on too.
+
 ## Admin views
 
 - **Bot Conversations** — index + show (with a Messages tab) for auditing
@@ -246,13 +275,24 @@ while Catalyst AI is enabled; disabling the flag removes them.
 
 - All chat endpoints require a Catalyst-AI-enabled role and scope every
   query to `Current.user` — users can only read their own conversations.
-- Channel subscriptions use signed stream names; a stream for another user's
-  conversation can't be forged.
+- Channel subscriptions use stream names signed for one user, valid for 12 hours.
+  Each subscription checks again that the user still has Catalyst AI. If your
+  cable connection is `identified_by :current_user`, it must also be that user.
+- Roles can limit **LLM Usages** to the user's own with the **User Only** scope.
+  Existing permissions keep full access until you change them.
+- To delete request payloads saved before they became opt-in, run
+  `rails catalyst:ai:purge_request_payloads`.
 - Attachment previews are served inline only for non-SVG images; everything
   else downloads as an attachment.
-- The bot's data access goes through the same Pundit policies and scopes as
+- The bot's data access goes through the same role permissions and scopes as
   the web UI — it cannot see or create records the asking user couldn't. Reads
   run freely; any write needs the user's explicit confirmation first.
+- Replies never load images from other sites, so text stored in a record can't
+  send data out on its own. Links to other sites open in a new tab and show their
+  host after the link text, such as `Report (example.org)`, so a link can't hide
+  where it goes. Links that aren't plain `http(s)` are shown as text. Allow images
+  from more hosts with
+  [`catalyst_ai_trusted_hosts`](../customization/configuration.md#catalyst_ai_trusted_hosts).
 
 ## Related
 

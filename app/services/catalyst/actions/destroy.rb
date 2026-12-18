@@ -3,7 +3,7 @@ module Catalyst
     class Destroy < Base
       def call
         set_audit_context(action_name: "destroy")
-        ar_object = fetch_ar_object(reachable_records, params[:id], action_name: controller.action_name)
+        ar_object = fetch_ar_object(reachable_records, params[:id])
         Catalyst::Authorization.ensure_offered!(action, ar_object)
         redirect_url = destroy_redirect_url
         prepare_resource(ar_object)

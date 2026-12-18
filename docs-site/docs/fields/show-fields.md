@@ -84,6 +84,16 @@ field :download_url, field_type: :link, link_text: :download_link_text
 field :contract, field_type: :attachment       # preview/download of an ActiveStorage file
 ```
 
+The text is escaped. A helper that needs markup should build it with `content_tag` or `safe_join`:
+
+```ruby
+def download_link_text(record, _field_name)
+  safe_join([record.title, " ", content_tag(:i, "", class: "fa fa-download")])
+end
+```
+
+Only `http`, `https`, `mailto`, `tel` and relative URLs become links. Any other value is shown as plain text.
+
 ### Drawer
 
 ```ruby
