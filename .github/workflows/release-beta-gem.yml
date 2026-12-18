@@ -10,11 +10,16 @@ on:
         options:
           - "Beta Release"
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build & release beta gem
     runs-on: ubuntu-latest
     environment: release
+    permissions:
+      contents: write # creates the pre-release tag
 
     steps:
       - name: Check if running on beta branch
@@ -24,7 +29,7 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           token: ${{ secrets.MARVIN_GH_PAT }}
@@ -41,7 +46,7 @@ jobs:
           git pull origin beta
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: 3.4
           bundler-cache: true
@@ -90,7 +95,7 @@ jobs:
           echo "GEM_FILE=$GEM_FILE" >> $GITHUB_ENV
 
       - name: Create pre-release tag
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: v${{ steps.beta_version.outputs.version }}
           name: Beta v${{ steps.beta_version.outputs.version }}

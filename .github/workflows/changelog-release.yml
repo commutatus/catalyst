@@ -13,19 +13,24 @@ on:
         required: true
       MARVIN_GH_PAT:
         required: true
+
+permissions:
+  contents: read
+
 jobs:
   changelog:
     name: Generate Release Notes & Update Docs
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
           token: ${{ secrets.MARVIN_GH_PAT }}
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.4"
 
@@ -36,7 +41,8 @@ jobs:
       - name: Collect context
         env:
           GH_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
-        run: bash .github/scripts/collect_context.sh "${{ github.repository }}" "${{ inputs.version }}"
+          VERSION: ${{ inputs.version }}
+        run: bash .github/scripts/collect_context.sh "$GITHUB_REPOSITORY" "$VERSION"
 
       - name: Generate release notes via OpenRouter
         id: notes
@@ -61,7 +67,7 @@ jobs:
           ' >> $GITHUB_OUTPUT
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ inputs.version }}
           name: Release ${{ inputs.version }}
@@ -72,21 +78,28 @@ jobs:
       - name: Update monthly docs page
         env:
           DOCS_MARKDOWN: ${{ steps.notes.outputs.docs_markdown }}
-        run: bash .github/scripts/update_docs_page.sh "${{ inputs.version }}" "$DOCS_MARKDOWN"
+          VERSION: ${{ inputs.version }}
+        run: bash .github/scripts/update_docs_page.sh "$VERSION" "$DOCS_MARKDOWN"
 
       - name: Update release registry
         env:
           WARNING: ${{ steps.notes.outputs.warning }}
           MIGRATION_COMMANDS: ${{ steps.notes.outputs.migration_commands }}
-        run: ruby .github/lib/update_release_registry.rb "${{ inputs.version }}" "$WARNING" "$MIGRATION_COMMANDS"
+          VERSION: ${{ inputs.version }}
+        run: ruby .github/lib/update_release_registry.rb "$VERSION" "$WARNING" "$MIGRATION_COMMANDS"
 
       - name: Commit and push
+        env:
+          GH_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
+          VERSION: ${{ inputs.version }}
         run: |
+          # Token only for this step, so the installs and builds above can't read it from .git/config
+          gh auth setup-git
           git config --global user.email "marvin-bot@users.noreply.github.com"
           git config --global user.name "marvin-bot"
           git add docs-site/docs/release-notes/ docs-site/static/
           # Docs-only commit; [skip-tests] stops the Tests workflow re-running the full matrix for it
-          git commit -m "docs: update changelog for ${{ inputs.version }} [skip-tests]" || echo "No changes to commit"
+          git commit -m "docs: update changelog for $VERSION [skip-tests]" || echo "No changes to commit"
           # main may have advanced since checkout; rebase and retry the push to avoid non-fast-forward rejections
           for attempt in 1 2 3 4 5; do
             if git pull --rebase origin main; then
