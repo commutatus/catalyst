@@ -44,6 +44,36 @@ RSpec.describe Catalyst::Authorization do
     end
   end
 
+  describe ".find_permission" do
+    it "finds nothing when the role's permissions are missing" do
+      role = instance_double(Catalyst::Role, blank?: false, cache_key_with_version: "role-without-permissions", ct_permissions: nil)
+      described_class.load_permissions(double(ct_role: role))
+
+      expect(described_class.find_permission("DemoForm", :index)).to be_nil
+    end
+  end
+
+  describe ".find_commentable!" do
+    let(:parent_model) { Catalyst::Model.find_by(name: "DemoForm") }
+    let(:child_class) { stub_const("ChildForm", Class.new(DemoForm)) }
+    let(:child_model) { double(name: "ChildForm", ar_model: child_class) }
+
+    it "checks the nearest registered model when several ancestors are registered" do
+      stub_const("GrandchildForm", Class.new(child_class))
+      allow(Catalyst.config).to receive(:catalyst_models).and_return([parent_model, child_model])
+      allow(described_class).to receive(:allowed?).and_return(false)
+
+      expect { described_class.find_commentable!("GrandchildForm", 1) }.to raise_error(Catalyst::NotAuthorizedError)
+      expect(described_class).to have_received(:allowed?).with("ChildForm", child_class, "comments").once
+    end
+
+    it "denies names that are not admin models" do
+      [nil, "", "Kernel", "RUBY_VERSION", "NoSuchClass", "not a class"].each do |type|
+        expect { described_class.find_commentable!(type, 1) }.to raise_error(Catalyst::NotAuthorizedError)
+      end
+    end
+  end
+
   describe ".authorize!" do
     let(:record) { FactoryBot.create(:demo_form) }
 

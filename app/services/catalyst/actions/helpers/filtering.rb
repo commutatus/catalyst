@@ -184,8 +184,11 @@ module Catalyst
         end
 
         def fetch_records_for_show_or_associated_action
-          scope_action = current_action.tab_action? ? :show : controller.action_name
-          Catalyst::Authorization.policy_scope(model.name, scope_action)
+          Catalyst::Authorization.policy_scope(model.name, show_or_associated_action_name)
+        end
+
+        def show_or_associated_action_name
+          current_action.tab_action? ? :show : controller.action_name
         end
 
         def validate_selected_ids(selected_ids, redirect_url)

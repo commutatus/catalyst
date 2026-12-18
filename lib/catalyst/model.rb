@@ -485,8 +485,15 @@ module Catalyst
 
           private
 
+          # Background callers would follow a redirect and read the access-denied page as a success, so they get a 403.
           def user_not_authorized
-            flash[:alert] = "You are not authorized to perform this action."
+            message = "You are not authorized to perform this action."
+            return render(json: {message:}, status: :forbidden) if request.format.json?
+            return render(turbo_stream: turbo_stream.update("ct-flash-container", helpers.toast_message(message, "alert")), status: :forbidden) if request.format.turbo_stream?
+            return render(html: helpers.turbo_frame_tag(turbo_frame_request_id) { message }, status: :forbidden) if turbo_frame_request?
+            return head(:forbidden) if request.xhr? || !request.format.html? || request.format == Mime::ALL
+
+            flash[:alert] = message
             redirect_to "#{Catalyst::Engine.mount_path}/access-denied"
           end
         end
