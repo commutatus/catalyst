@@ -2,7 +2,7 @@
 .pagination-bar
   .pagination-content
     div data-controller="index-preference" data-storage-key=index_view_state_key
-      = render Catalyst::UI::Button::Component.new(variant: :secondary, data: { bs_toggle: "menu", bs_auto_close: "outside", section: "per-page-dropdown" }) do
+      = render Catalyst::UI::Button::Component.new(variant: :secondary, aria: { haspopup: true, expanded: false }, data: { bs_toggle: "menu", bs_auto_close: "outside", section: "per-page-dropdown" }) do
         = records_per_page.to_s + ' / Page'
         i.fa-solid.fa-angle-down
       .menu[aria-labelledby="dropdownMenuLink"]

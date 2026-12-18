@@ -41,7 +41,7 @@
           - next if actions.blank?
 
           .custom-action-dropdown.show-custom-action-dropdown
-            = render Catalyst::UI::Button::Component.new(variant: :secondary, class: "ms-3", id: "#{group_name.underscore}_Dropdown", data: { bs_toggle: "menu" }) do
+            = render Catalyst::UI::Button::Component.new(variant: :secondary, class: "ms-3", id: "#{group_name.underscore}_Dropdown", aria: { expanded: false }, data: { bs_toggle: "menu" }) do
               li.menu-header
                 i class="#{actions.first.group_icon_name} me-3" style="#{actions.first.group_icon_style};"
                 | #{group_name}
@@ -52,7 +52,7 @@
                   = custom_action_items(action, 'index')
     
       .custom-action-dropdown
-        = render Catalyst::UI::Button::Component.new(variant: :primary, id: "mobileActionsDropdown", data: { bs_toggle: "menu" }) do
+        = render Catalyst::UI::Button::Component.new(variant: :primary, id: "mobileActionsDropdown", aria: { expanded: false }, data: { bs_toggle: "menu" }) do
           span
             i.fa.fa-bars.bolder
           i.fa-solid.fa-caret-down aria-hidden="true"
@@ -91,7 +91,7 @@
           - next if actions.blank?
 
           .custom-action-dropdown.show-custom-action-dropdown
-            = render Catalyst::UI::Button::Component.new(variant: :secondary, class: "ms-3", id: "#{group_name.underscore}_Dropdown", data: { bs_toggle: "menu" }) do
+            = render Catalyst::UI::Button::Component.new(variant: :secondary, class: "ms-3", id: "#{group_name.underscore}_Dropdown", aria: { expanded: false }, data: { bs_toggle: "menu" }) do
               li.menu-header
                 i class="#{actions.first.group_icon_name} me-3" style="#{actions.first.group_icon_style};"
                 | #{group_name}
@@ -109,7 +109,7 @@
           = render Catalyst::UI::Button::Component.new(href: '', variant: :danger, class: 'ms-3', icon: 'fa-regular fa-trash-can', label: I18n.t(destroy_action&.formatted_name, default: destroy_action&.formatted_name), data: { bs_toggle: 'dialog', bs_target: "##{@model.constant_name}DestroyModal-#{@ar_object.id.to_s}" })
       
       .custom-action-dropdown
-        = render Catalyst::UI::Button::Component.new(variant: :primary, id: "mobileActionsDropdown", data: { bs_toggle: "menu" }) do
+        = render Catalyst::UI::Button::Component.new(variant: :primary, id: "mobileActionsDropdown", aria: { expanded: false }, data: { bs_toggle: "menu" }) do
           span
             i.fa.fa-bars.bolder
           i.fa-solid.fa-caret-down aria-hidden="true"

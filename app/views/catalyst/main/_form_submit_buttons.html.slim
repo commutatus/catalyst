@@ -23,7 +23,7 @@
           i.fa-solid.fa-check
           | #{submit_button_text}
       - if show_dropdown
-        = render Catalyst::UI::Button::Component.new(variant: :cta, class: 'menu-toggle-split', data: { bs_toggle: 'menu', bs_placement: 'top-start' }) do
+        = render Catalyst::UI::Button::Component.new(variant: :cta, class: 'menu-toggle-split', aria: { expanded: false }, data: { bs_toggle: 'menu', bs_placement: 'top-start' }) do
           i.fa-solid.fa-caret-up aria-hidden='true'
           span.visually-hidden Toggle Dropdown
         ul.menu.table-action-dropdown

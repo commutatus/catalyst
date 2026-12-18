@@ -23,11 +23,12 @@ RSpec.describe "Sign-in submit loading", type: :system do
 
     it "marks the button as loading on submit" do
       expect(page).to have_no_css("#login-submit-btn[aria-busy]", visible: :all)
+      expect(page).to have_no_css("#login-submit-btn .btn-spinner")
 
       submit_form_without_navigating
 
       expect(page).to have_css("#login-submit-btn[aria-busy='true'][aria-disabled='true']")
-      expect(page).to have_css("#login-submit-btn .btn-spinner", visible: :all)
+      expect(page).to have_css("#login-submit-btn .btn-spinner")
     end
 
     it "restores the button when the page is shown again" do
@@ -57,6 +58,7 @@ RSpec.describe "Sign-in submit loading", type: :system do
       submit_form_without_navigating
 
       expect(page).to have_css("button[type='submit'][aria-busy='true'][aria-disabled='true']")
+      expect(page).to have_css("button[type='submit'] .btn-spinner")
     end
   end
 end

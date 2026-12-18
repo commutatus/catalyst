@@ -7,7 +7,7 @@
     - filtered_custom_actions = custom_actions.filter { |act| Catalyst::Authorization.display_action?(@associated_model.name, act, @associated_ar_object) }
     - if filtered_custom_actions.any?
       .btn-group
-        = render Catalyst::UI::Button::Component.new(variant: :secondary, data: { bs_toggle: "menu" }) do
+        = render Catalyst::UI::Button::Component.new(variant: :secondary, aria: { expanded: false }, data: { bs_toggle: "menu" }) do
           i.fa-solid.fa-bolt
           span = catalyst_t('actions', default: 'Actions')
           i.fa-solid.fa-caret-down aria-hidden="true"
