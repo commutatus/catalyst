@@ -324,7 +324,7 @@ RSpec.describe Catalyst::Mcp::FormInput do
 
   describe "dynamic fields" do
     let(:dynamic_builder) do
-      lambda do |_record, _assoc_record|
+      proc do |_record, _assoc_record|
         form_field "data[title]", input_type: :string
         form_field "data[views]", input_type: :integer
         form_field "data[cover]", input_type: :single_file_upload
@@ -334,7 +334,7 @@ RSpec.describe Catalyst::Mcp::FormInput do
       end
     end
     let(:dynamic_section) do
-      Catalyst::Models::Section.new("Content", new_action, ct_model, nil, nil, nil, nil, dynamic_builder)
+      Catalyst::Models::Section.new("Content", new_action, ct_model, nil, nil, nil, nil, dynamic: true, &dynamic_builder)
     end
     let(:dynamic_form) { described_class.new(DemoForm, [dynamic_section], loose_attributes: {"data" => :object}) }
 
@@ -364,6 +364,21 @@ RSpec.describe Catalyst::Mcp::FormInput do
 
         expect(attributes["data"]).to eq({"title" => "Hi", "views" => 3})
         expect(attributes["mood"]).to eq("calm")
+      end
+
+      it "reads fields from rows and nested sections inside a dynamic section" do
+        section = Catalyst::Models::Section.new("Content", new_action, ct_model, nil, nil, nil, nil, dynamic: true) do |_record, _assoc|
+          row { form_field "data[title]", input_type: :string }
+          nested_form_section("Extra", display_if: ->(item) { item.is_featured? }) do
+            form_field "data[note]", input_type: :string
+          end
+        end
+        form = described_class.new(DemoForm, [section], loose_attributes: {"data" => :object})
+
+        expect(form.attributes_for({"data" => {"title" => "Hi", "note" => "n", "other" => 1}})["data"])
+          .to eq({"title" => "Hi", "other" => 1})
+        expect(form.attributes_for({"data" => {"note" => "n"}}, record: DemoForm.new(is_featured: true))["data"])
+          .to eq({"note" => "n"})
       end
 
       it "keeps keys with no matching dynamic field for the model to validate" do

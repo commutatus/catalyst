@@ -63,7 +63,7 @@ module Catalyst
       end
 
       def collect_section_widgets(section, widgets)
-        section = evaluate_dynamic_fields(section, @ar_object) if respond_to?(:evaluate_dynamic_fields, true)
+        section = evaluate_dynamic_section(section, @ar_object) if respond_to?(:evaluate_dynamic_section, true)
         section.widgets&.each { |widget| widgets << widget }
       end
 

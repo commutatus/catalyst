@@ -55,11 +55,11 @@ module Catalyst
           end
 
           row do
-            section "Dynamic widgets", dynamic_fields: lambda { |_scope, _assoc_record|
+            section "Dynamic widgets", dynamic: true do |_scope, _assoc_record|
               metric_card "Dynamic total" do |records|
                 records.count
               end
-            }
+            end
           end
 
           row do

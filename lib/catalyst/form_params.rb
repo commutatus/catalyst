@@ -50,18 +50,7 @@ module Catalyst
       permit_raw(filters.slice(*visible_filters(check_disabled: false).keys))
     end
 
-    # A failing dynamic_fields lambda leaves its fields out instead of failing the save.
-    def visible_definitions
-      dynamic = @definition.dynamic_sections.filter_map do |section|
-        next unless visible?(section.conditions)
-
-        @definition.resolve_dynamic_section(section, @record, @associated_record)
-      rescue => e
-        Rails.logger.error "[catalyst] dynamic_fields for #{@record.class} failed: #{e.class}: #{e.message}"
-        nil
-      end
-      [@definition, *dynamic]
-    end
+    def visible_definitions = @definition.resolved_definitions(@record, @associated_record, @params)
 
     def visible_filters(check_disabled: true)
       entries = @visible_definitions.flat_map(&:entries).select do |entry|
