@@ -9,7 +9,7 @@ build one tab (and one navigator) per `settings.tabs` entry, and hand the `rules
 The server lists tabs for the signed-in user only (up to four sidebar entries, plus a "More" tab that
 opens the full sidebar and a Logout button as a web page), so the apps send the web view's cookies with that request.
 Everything else comes from the web pages, so DSL changes reach the apps without a store release.
-See the [Mobile App docs](https://docs.catalyst.commutatus.com/features/mobile-app) for the settings and the server side.
+See the [Mobile App docs](https://docs.catalyst.betterplatforms.net/docs/features/mobile-app) for the settings and the server side.
 
 | | iOS (`ios/`) | Android (`android/`) |
 | --- | --- | --- |
