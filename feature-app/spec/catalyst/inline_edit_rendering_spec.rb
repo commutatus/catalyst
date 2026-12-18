@@ -121,6 +121,7 @@ RSpec.describe Catalyst::UserController, type: :controller do
     let!(:other_leave_balance) { FactoryBot.create(:employee_leave_balance, user: other_user, total_credited: 37) }
 
     before do
+      FactoryBot.create(:ct_permission, action_name: "show", ar_model_name: "User", scope_name: "all", ct_role:)
       FactoryBot.create(:ct_permission, action_name: "employee_leave_balances", ar_model_name: "User",
         scope_name: "all", ct_role:)
       FactoryBot.create(:ct_permission, action_name: "edit", ar_model_name: "EmployeeLeaveBalance",
