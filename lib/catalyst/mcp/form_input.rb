@@ -25,9 +25,17 @@ module Catalyst
 
       DynamicSection = Struct.new(:section, :conditions)
 
+      PolymorphicParent = Struct.new(:reflection, :model_names) do
+        def id_key = reflection.foreign_key.to_s
+
+        def type_key = reflection.foreign_type.to_s
+
+        def keys = [id_key, type_key]
+      end
+
       BRACKET_FIELD_NAME = /\A([^\[\]]+)((?:\[[^\[\]]*\])+)\z/
 
-      attr_reader :ar_model, :entries, :nested_entries, :foreign_keys, :loose_attributes
+      attr_reader :ar_model, :entries, :nested_entries, :foreign_keys, :polymorphic_parents, :loose_attributes
 
       class << self
         def for_new_action(ct_model)
@@ -76,6 +84,7 @@ module Catalyst
         @entries.uniq!(&:name)
         @nested_entries.uniq!(&:key)
         @foreign_keys = foreign_key_reflections
+        @polymorphic_parents = polymorphic_parent_reflections
       end
 
       def editing? = @editing
@@ -84,7 +93,7 @@ module Catalyst
         with_uploads(args.to_h.deep_stringify_keys)
       end
 
-      def assignable_names = entries.select(&:input?).map(&:name) + foreign_keys.keys
+      def assignable_names = entries.select(&:input?).map(&:name) + foreign_keys.keys + polymorphic_parents.flat_map(&:keys)
 
       def any_input?
         entries.any? { |entry| entry.input? || entry.hidden? } || nested_entries.any? || loose_attributes.any?
@@ -96,6 +105,7 @@ module Catalyst
         loose_attributes.each { |name, kind| properties[name] ||= loose_schema(name, kind) }
         nested_entries.each { |nested| properties[nested.key] = nested_schema(nested) }
         foreign_keys.each { |fk, reflection| properties[fk] = foreign_key_schema(reflection) }
+        polymorphic_parents.each { |parent| properties.merge!(polymorphic_parent_schema(parent)) }
         {type: "object", properties:, required: inputs.select { |entry| entry.field.required_for?(ar_model) }.map(&:name)}
       end
 
@@ -127,7 +137,7 @@ module Catalyst
         end
         validate_option_values!(record, attributes, params)
 
-        attributes.merge!(args.slice(*foreign_keys.keys))
+        attributes.merge!(args.slice(*foreign_keys.keys, *polymorphic_parents.flat_map(&:keys)))
         attributes.merge!(dynamic_attributes(record, args, params))
 
         nested_entries.each do |nested|
@@ -172,6 +182,53 @@ module Catalyst
 
           acc[fk] = reflection
         end
+      end
+
+      # A polymorphic belongs_to names its parent class in a string column, so the
+      # choice is limited to Catalyst models that declare the inverse association
+      # (has_many/has_one ... as: :name); CreateTool resolves and authorizes the
+      # parent against that list before saving.
+      def polymorphic_parent_reflections
+        return [] if editing? || !@expose_foreign_keys
+
+        ar_model.reflect_on_all_associations(:belongs_to).filter_map do |reflection|
+          next unless reflection.polymorphic?
+
+          parent = PolymorphicParent.new(reflection, polymorphic_model_names(reflection))
+          next if parent.model_names.empty?
+          next if (parent.keys & entries.map(&:name)).any?
+          next unless (parent.keys - ar_model.attribute_names).empty?
+
+          parent
+        end
+      end
+
+      def polymorphic_model_names(reflection)
+        ::Catalyst.config.catalyst_models.filter_map do |ct_model|
+          parent_class = ct_model.ar_model
+          inverse = parent_class.reflect_on_all_associations.any? do |association|
+            association.options[:as]&.to_sym == reflection.name && association.klass <= ar_model
+          rescue NameError
+            false
+          end
+          ct_model.name if inverse
+        end.uniq.sort
+      end
+
+      def polymorphic_parent_schema(parent)
+        tools = parent.model_names.map { |name| "#{Catalyst::Model.mcp_name_for(name)}_list" }.join(", ")
+        {
+          parent.type_key => {
+            "type" => %w[string null],
+            "enum" => parent.model_names + [nil],
+            "description" => "Model of the parent record #{parent.reflection.name} belongs to. Send it with #{parent.id_key}."
+          },
+          parent.id_key => {
+            "type" => %w[string integer null],
+            "description" => "ID of the parent record, of the model given in #{parent.type_key}. Find IDs with #{tools}.",
+            "x-model-names" => parent.model_names
+          }
+        }
       end
 
       def foreign_key_schema(reflection)

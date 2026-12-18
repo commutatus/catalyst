@@ -44,11 +44,33 @@ module Catalyst
                 parent_model = ::Catalyst::Model.find_by(name: reflection.klass.name)
                 raise ArgumentError, "#{reflection.klass.name} is not available to MCP tools" if parent_model.nil?
 
-                scope = Catalyst::Authorization.policy_scope(parent_model.name, :index, missing: :none)
-                parent = Catalyst::Authorization.find_record(scope, args[fk])
-                Catalyst::Authorization.authorize!(parent_model.name, parent, :show, missing: :deny)
-                args[fk] = parent.id
+                args[fk] = visible_parent(parent_model, args[fk]).id
               end
+              ensure_polymorphic_parents_visible!(args)
+            end
+
+            def ensure_polymorphic_parents_visible!(args)
+              form_input.polymorphic_parents.each do |parent|
+                id, type = args.values_at(parent.id_key, parent.type_key)
+                next if id.blank? && type.blank?
+                if id.blank? || type.blank?
+                  raise ArgumentError, "#{parent.id_key} and #{parent.type_key} must be given together"
+                end
+                unless parent.model_names.include?(type.to_s)
+                  raise ArgumentError, "#{parent.type_key} must be one of: #{parent.model_names.join(", ")}"
+                end
+
+                record = visible_parent(::Catalyst::Model.find_by(name: type.to_s), id)
+                args[parent.id_key] = record.id
+                args[parent.type_key] = record.class.polymorphic_name
+              end
+            end
+
+            def visible_parent(parent_model, id)
+              scope = Catalyst::Authorization.policy_scope(parent_model.name, :index, missing: :none)
+              parent = Catalyst::Authorization.find_record(scope, id)
+              Catalyst::Authorization.authorize!(parent_model.name, parent, :show, missing: :deny)
+              parent
             end
 
             def tool_description(ct_model)
