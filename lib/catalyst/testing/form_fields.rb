@@ -20,10 +20,18 @@ module Catalyst
       def dynamic?(ct_model, action_name)
         return true if ct_model.find_action(action_name)&.dynamic_form?
 
-        sections = Array(ct_model.available_fields[action_name.to_s]).flat_map do |entity|
-          entity.is_a?(Catalyst::Models::Row) ? entity.sections : [entity]
+        Array(ct_model.available_fields[action_name.to_s]).any? { |entity| dynamic_entity?(entity) }
+      end
+
+      def dynamic_entity?(entity)
+        case entity
+        when Catalyst::Models::Row
+          entity.sections.any? { |section| dynamic_entity?(section) }
+        when Catalyst::Models::Section
+          entity.dynamic? || Array(entity.rows).any? { |row| dynamic_entity?(row) }
+        else
+          false
         end
-        sections.any? { |section| section.try(:dynamic?) }
       end
 
       # The fields a show page or a tab declares with `field`.

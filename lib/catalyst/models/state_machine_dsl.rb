@@ -146,7 +146,7 @@ module Catalyst
           raise ActiveRecord::RecordInvalid, record
         end
 
-        values = transition_form_values(action_name)
+        values = transition_form_values(action_name, record)
         method_name = transition.options[:method]
         method_name ? run_transition_method(record, method_name, values) : record.transition_to!(transition.to, on: column, **values)
         record
@@ -173,15 +173,15 @@ module Catalyst
 
       def takes_keywords?(method) = method.parameters.map(&:first).intersect?(%i[key keyreq keyrest])
 
-      def transition_form_values(action_name)
-        field_names = Array(@available_fields[action_name.to_sym]).flat_map do |section|
-          section.section_fields.filter_map { |entry| entry[:object].try(:field_name) }
-        end
+      def transition_form_values(action_name, record)
+        form_params = params.fetch(ar_model.model_name.param_key, {})
+        definition = Catalyst::FormDefinition.new(ar_model, @available_fields[action_name.to_sym], include_partials: true)
+        field_names = definition.resolved_definitions(record, nil, form_params).flat_map(&:entries).map(&:name).uniq
         return {} if field_names.empty?
 
         # Every declared field is passed, blank or not, so method: methods always get the same keywords and the
         # model's own validations report missing values.
-        submitted = params.fetch(ar_model.model_name.param_key, {}).permit(*field_names)
+        submitted = form_params.permit(*field_names)
         field_names.to_h { |field_name| [field_name.to_sym, submitted[field_name]] }
       end
 
