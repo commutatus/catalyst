@@ -146,9 +146,10 @@ module Catalyst
       def foreign_key_reflections
         return {} if editing? || !@expose_foreign_keys
 
+        server_attributes = ar_model.try(:ct_server_attributes).to_h.stringify_keys
         ar_model.reflect_on_all_associations(:belongs_to).each_with_object({}) do |reflection, acc|
           fk = reflection.foreign_key.to_s
-          next if reflection.polymorphic? || AUDIT_FOREIGN_KEYS.include?(fk) || entries.any? { |entry| entry.name == fk }
+          next if reflection.polymorphic? || AUDIT_FOREIGN_KEYS.include?(fk) || server_attributes.key?(fk) || entries.any? { |entry| entry.name == fk }
           next if nested_entries.any? { |nested| nested.reflection.name == reflection.name }
           next unless ar_model.attribute_names.include?(fk) && ::Catalyst::Model.find_by(name: reflection.klass.name)
 
