@@ -215,9 +215,9 @@ RSpec.describe "LeaveRequest policy scopes", type: :request do
       expect(other_request.reload.reason).to eq("Updated by admin")
     end
 
-    it "runs member custom actions on another user's record" do
-      expect(catalyst_run(other_request, :cancel)).to succeed
-      expect(other_request.reload.status).to eq("cancelled")
+    it "does not cancel another user's request, which display_if reserves for its owner" do
+      expect(catalyst_run(other_request, :cancel)).not_to succeed
+      expect(other_request.reload.status).to eq("pending")
     end
 
     it "destroys another user's record" do

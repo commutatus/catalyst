@@ -594,6 +594,10 @@ The MCP server checks the same [role permissions](../access-control/roles.md) as
 | `<model>_create`    | `create`, with its scope checked on the saved record   |
 | `<model>_update`    | `update`, with its scope checked on the saved record   |
 
+Tools also follow the model's DSL. Records outside `default_scopes` are not found, and list and aggregate apply the
+index action's own `scopes`. Columns, fields and sections hidden by `display_if` are left out of responses, and a hidden
+column can't be aggregated. An update is refused when the edit action's `display_if` rejects the record.
+
 MCP fails closed: if the user's role has no permission for the action, or the user has no
 `ct_role`, `list`, `get` and `aggregate` read no records and `create` and `update`
 are forbidden. When `Catalyst::NotAuthorizedError` is raised, MCP returns a structured

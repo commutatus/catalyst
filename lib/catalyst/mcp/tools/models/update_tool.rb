@@ -25,8 +25,12 @@ module Catalyst
               ::Catalyst::Current.action_name = "update"
 
               Catalyst::Authorization.authorize!(model.name, model, :update)
+
               policy_scope = Catalyst::Authorization.policy_scope(model.name, :update)
-              record = Catalyst::Authorization.find_record(policy_scope, args["id"])
+              records = Catalyst::Authorization.records_for(model.name, :update)
+              record = Catalyst::Authorization.find_record(records, args["id"])
+              edit_action = ct_model.find_action("edit")
+              Catalyst::Authorization.ensure_offered!(edit_action, record) if edit_action
               record.assign_attributes(form_input.attributes_for(args.except("id"), record: model.find(record.id)))
               raise ActiveRecord::RecordInvalid, record unless Catalyst::Authorization.save_within_scope(record, policy_scope)
 

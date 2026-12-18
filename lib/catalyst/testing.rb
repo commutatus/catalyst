@@ -6,6 +6,17 @@ module Catalyst
     SWALLOWED_ERROR_MARKER = "ERR: Contact Support".freeze
 
     class << self
+      # Runs the block as if the action's display_if passed, for checks about permissions and rendering that use a record
+      # built without knowing which state the action needs. update runs under edit's condition.
+      def ignoring_display_if(ct_model, action)
+        actions = [action, (ct_model.find_action("edit") if action.name == "update")].compact
+        conditions = actions.map(&:display_if)
+        actions.each { |entry| entry.display_if = ->(_record) { true } }
+        yield
+      ensure
+        actions.zip(conditions).each { |entry, condition| entry.display_if = condition }
+      end
+
       def models
         # A model's catalyst block only registers once its class has loaded.
         Rails.application.eager_load!

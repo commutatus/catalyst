@@ -8,7 +8,12 @@ module Catalyst
 
         def fetch_record_from_show_scope
           Catalyst::Authorization.authorize!(model.name, model.ar_model, :show)
-          fetch_ar_object(Catalyst::Authorization.policy_scope(model.name, :show), params[:id])
+          fetch_ar_object(reachable_records(:show), params[:id])
+        end
+
+        def reachable_records(action_name = controller.action_name)
+          Catalyst::Authorization.authorize!(model.name, ar_model, action_name)
+          Catalyst::Authorization.records_for(model.name, action_name)
         end
 
         def scoped_records_source(action_name: controller.action_name)
@@ -93,7 +98,7 @@ module Catalyst
           return unless current_action
 
           Catalyst::Authorization.authorize!(model.name, model.ar_model, action_name)
-          scoped_model = fetch_records_for_show_or_associated_action
+          scoped_model = reachable_records(show_or_associated_action_name)
           assign_instance_variable(:@ar_object, fetch_ar_object(scoped_model, action_params[:id]))
           return unless current_action.child_records
 

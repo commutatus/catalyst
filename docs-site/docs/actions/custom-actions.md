@@ -43,7 +43,7 @@ custom_action(name: nil, page_title: nil, page_description: nil, display_name: n
 | `path`                | String  | URL path. Use `:id` for member routes (e.g. `':id/approve'`).                                  |
 | `route_type`          | String  | `member` (operates on a single record) or `collection` (operates on many).                     |
 | `display_type`        | Symbol  | How the action is rendered. See [Display types](#display-types).                               |
-| `display_if`          | Proc    | Lambda receiving the record; return `true` to show the action.                                 |
+| `display_if`          | Proc    | Lambda receiving the record; return `true` to show the action. Also checked when the action runs. |
 | `icon_name`           | String  | Font Awesome icon class, e.g. `'fa-regular fa-circle-check'`.                                  |
 | `icon_style`          | String  | Inline icon style, e.g. `'--fa-primary-color: #ff6b6b;'`.                                      |
 | `modal_configuration` | Hash    | Modal `title`, `description`, and `confirmation_text` for modal display types.                 |

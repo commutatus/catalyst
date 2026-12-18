@@ -116,18 +116,22 @@ module Catalyst
           columns_to_render.each do |column|
             field_name = column.is_a?(Hash) ? column[:field] : column.field_name
             label = column.is_a?(Hash) ? column[:label] : column.header
-            next if column.is_a?(Catalyst::Models::Column) && !column.exportable
+            next if column.is_a?(Catalyst::Models::Column) && !export_column_visible?(column)
 
             concat create_custom_checkbox(field_name, label)
           end
         else
-          klass.available_fields[action_name]&.select(&:exportable)&.each do |column|
+          klass.available_fields[action_name]&.select { |column| export_column_visible?(column) }&.each do |column|
             next if %w[id formatted_id].include?(column.field_name.to_s)
 
             concat create_checkbox(column)
           end
         end
       end
+    end
+
+    def export_column_visible?(column)
+      column.exportable && column.display_if.call(::Current.user)
     end
 
     def id_export_checkboxes(columns)

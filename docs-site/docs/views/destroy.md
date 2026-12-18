@@ -29,7 +29,7 @@ destroy(display_name: "Delete", page_title: nil, page_description: nil, confirma
 | `page_description`  | `String`           | `nil`                         | Modal text.                                                   |
 | `confirmation_text` | `String`           | `"Delete"`                    | Label of the confirm button.                                  |
 | `partial`           | `String`           | `nil`                         | Render this partial instead of the default modal.             |
-| `display_if`        | `Proc`             | `->(_arg) { true }`           | Lambda receiving the record; return `false` to hide Delete.   |
+| `display_if`        | `Proc`             | `->(_arg) { true }`           | Lambda receiving the record; return `false` to hide and refuse Delete. |
 
 Without a `destroy` call the modal uses the title `Delete <Model>` and the text `Are you sure you want to delete this <Model>?`. Calling `destroy` replaces both with the values you pass, so set `page_title` and `page_description` when you use it.
 

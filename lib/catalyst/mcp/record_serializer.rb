@@ -4,10 +4,8 @@ module Catalyst
       class << self
         # Record → hash of the fields declared on the ct_model for `action_name`
         # (:index for list rows, :show for the full record).
-        def fields(record, ct_model, action_name)
-          declared = ToolSchema.action_fields(ct_model, action_name)
-
-          result = Array(declared).each_with_object({}) do |field, acc|
+        def fields(record, ct_model, action_name, visible: visible_fields(ct_model, action_name, record))
+          result = Array(visible).each_with_object({}) do |field, acc|
             key = ToolSchema.field_key(field)
             next if key.blank?
 
@@ -17,6 +15,12 @@ module Catalyst
           # Always include `id` in MCP responses so consumers can reference
           result["id"] = record.id unless result.key?("id")
           result
+        end
+
+        # An index column's display_if receives the user, as in the table; a show field's receives the record.
+        def visible_fields(ct_model, action_name, record = nil)
+          subject = (action_name == :index) ? ::Current.user : record
+          ToolSchema.action_fields(ct_model, action_name) { |entity| entity.display_if.nil? || entity.display_if.call(subject) }
         end
 
         def show(record, ct_model)

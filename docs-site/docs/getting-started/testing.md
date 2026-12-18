@@ -224,7 +224,7 @@ end
 
 Things to know:
 
-- **`catalyst_run` does not check `display_if`.** It submits the request as a crafted request would. Use `offer_action` to assert when an action is shown.
+- **An action hidden by `display_if` is denied.** `catalyst_run` on such a record does not run the action. Use `offer_action` to assert when an action is shown.
 - **Failure messages** are the exception's message, or the returned record's `errors.full_messages`. A bulk action raising `ActiveRecord::RecordInvalid` reports `"Validation failed: ..."`.
 - `offer_action` covers edit, destroy and member custom actions.
 - A param that is not a `form_field` of the action raises an `ArgumentError`, as do params for an action without a form.
@@ -276,6 +276,7 @@ end
 Things to know:
 
 - **An allowed request really runs.** Checking `:destroy` deletes the record, and an allowed custom action runs its block (with no form input). A denied request never reaches the action.
+- `"catalyst access"` and `"catalyst pages render"` ignore the checked action's `display_if`, as your factory's record may be in another state. `catalyst_access` and `be_allowed_to` apply it.
 - **A server error is neither allowed nor denied.** The shared example and `be_allowed_to`, including `not_to be_allowed_to`, fail when the action raises.
 - Built-in endpoints (export, mentions) are not checked.
 - An undeclared action in `allowed:` or `skip:` raises an `ArgumentError`.

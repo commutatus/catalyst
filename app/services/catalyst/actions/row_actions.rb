@@ -19,7 +19,7 @@ module Catalyst
         raise Catalyst::NotAuthorizedError if permitted.empty?
 
         permitted.each do |name|
-          return fetch_ar_object(scoped_records_source(action_name: name), params[:id])
+          return fetch_ar_object(reachable_records(name), params[:id])
         rescue ActiveRecord::RecordNotFound
           next
         end

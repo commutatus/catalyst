@@ -18,7 +18,7 @@ module Catalyst
 
             def perform(args, _server_context)
               Catalyst::Authorization.authorize!(model.name, model, :index)
-              records = Catalyst::Authorization.policy_scope(model.name, :index)
+              records = Catalyst::Authorization.records_for(model.name, :index, listing: ct_model.find_action("index"))
               records = Filters.apply(records, ct_model, args["filters"] || {})
               if args["sort_column"]
                 records = safe_order(records, args["sort_column"], args["sort_direction"] || "asc")
@@ -41,7 +41,8 @@ module Catalyst
               total_count = records.count
               total_pages = (total_count.to_f / per_page).ceil
               page_records = records.limit(per_page).offset((page - 1) * per_page)
-              data = page_records.map { |record| RecordSerializer.fields(record, ct_model, :index) }
+              visible = RecordSerializer.visible_fields(ct_model, :index)
+              data = page_records.map { |record| RecordSerializer.fields(record, ct_model, :index, visible:) }
 
               {
                 data:,

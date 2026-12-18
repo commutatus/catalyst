@@ -40,9 +40,7 @@ module Catalyst
             end
 
             def collection_records(args)
-              (Array(ct_model.default_scopes) + Array(ct_action.scopes)).compact.uniq
-                .reduce(action_scope) { |records, scope| records.send(scope) }
-                .then { |records| Filters.apply(records, ct_model, args["filters"], strict: true) }
+              Filters.apply(action_scope(listing: ct_action), ct_model, args["filters"], strict: true)
             end
 
             def response_for(result, record)

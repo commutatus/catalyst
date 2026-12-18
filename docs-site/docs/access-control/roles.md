@@ -142,6 +142,11 @@ column :note_type, header: 'Note Type', field_type: :enum, display_if: lambda { 
 }
 ```
 
+`display_if` is enforced on the server as well as in the page:
+
+- A hidden column is left out of exports and of MCP list and aggregate results. A show field or section hidden for a record is left out of MCP get. MCP tool schemas still name the field, as they are shared by all users.
+- A custom action, edit or delete is refused for a record its `display_if` rejects, and so is an action whose `display_if` raises.
+
 Avoid role checks like `Current.user&.role?('admin')` or `Current.user.ct_role.name == 'admin'` — they bypass the permission system.
 
 ## How permissions are checked
