@@ -20,7 +20,7 @@ RSpec.describe "Denied action modal", type: :system do
     role.touch
     find("[data-fetch-modal-action-name-value='destroy']").click
 
-    expect(page).to have_css("#ct-flash-container .toast-danger", text: "You are not authorized to perform this action.")
+    expect(page).to have_css("#ct-flash-container .toast.theme-danger", text: "You are not authorized to perform this action.")
     expect(page).to have_current_path("/catalyst/demo_forms", ignore_query: true)
   end
 end

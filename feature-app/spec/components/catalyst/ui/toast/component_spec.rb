@@ -54,6 +54,13 @@ RSpec.describe Catalyst::UI::Toast::Component do
     end
   end
 
+  it "finds the theme for a type or flash key" do
+    expect(described_class.theme_for("alert")).to eq(:danger)
+    expect(described_class.theme_for(:warning)).to eq(:warning)
+    expect(described_class.theme_for("custom")).to be_nil
+    expect(described_class.theme_for(nil)).to be_nil
+  end
+
   it "rejects unknown types" do
     expect { described_class.new(message: "X", type: :purple) }.to raise_error(ArgumentError, /type must be one of/)
   end

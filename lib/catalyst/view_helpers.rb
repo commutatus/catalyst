@@ -163,7 +163,8 @@ module Catalyst
     end
 
     def toast_message(message, toast_type)
-      render Catalyst::UI::Toast::Component.new(message:, type: toast_type)
+      type = Catalyst::UI::Toast::Component.theme_for(toast_type) || :info
+      render Catalyst::UI::Toast::Component.new(message:, type:)
     end
 
     def project_name_with_env

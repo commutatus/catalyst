@@ -5,6 +5,12 @@ module Catalyst
         TYPES = %i[success danger warning info].freeze
         FLASH_TYPES = {notice: :info, success: :success, alert: :danger, error: :danger}.freeze
 
+        def self.theme_for(type)
+          key = type.to_s.to_sym
+          theme = FLASH_TYPES.fetch(key, key)
+          theme if TYPES.include?(theme)
+        end
+
         def initialize(message:, type: :info, icon: nil, behaviour: "toast", autohide: true)
           @message = message
           @icon = icon
