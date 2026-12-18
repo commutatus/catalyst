@@ -1,7 +1,4 @@
 module Catalyst
-  # Helpers for Catalyst::WebhooksController subclasses: call a verify_* method
-  # from authenticate_webhook to reject forged requests with 401, and
-  # authenticated deliveries that were already handled are skipped.
   module WebhookAuthentication
     extend ActiveSupport::Concern
 
@@ -22,8 +19,6 @@ module Catalyst
 
     # timestamp: Unix seconds. Its default is false rather than nil so that a
     # missing timestamp header is rejected instead of skipping the check.
-    # payload: the string the provider signs. Defaults to the raw body, or
-    # "<timestamp>.<raw body>" when a timestamp is given.
     def verify_hmac_signature!(secret:, signature:, timestamp: false, payload: nil, tolerance: SIGNATURE_TOLERANCE,
       algorithm: "sha256", encoding: :hex)
       return reject_webhook("the configured signing secret is blank") if secret.blank?
@@ -45,7 +40,6 @@ module Catalyst
       @verified_webhook_signature
     end
 
-    # Override in subclass to change how long a delivery is remembered.
     def webhook_replay_window
       @verified_webhook_window || REPLAY_WINDOW
     end
