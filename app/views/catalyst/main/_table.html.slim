@@ -1,4 +1,12 @@
 = turbo_frame_tag 'index_records'
+  - if (day = calendar_day)
+    = render Catalyst::UI::Alert::Component.new(type: :info, icon: "fa-regular fa-calendar-day", class: "ct-calendar-day-notice") do
+      .ct-calendar-day-notice__body
+        span
+          | Showing records on
+          strong = " #{day.strftime("%-d %b %Y")}"
+        = render Catalyst::UI::Button::Component.new(label: "Back to calendar", variant: :secondary,
+          icon: "fa-solid fa-arrow-left", href: calendar_day_back_url(day), data: {turbo_frame: "_top"})
   - bulk_actions = actions_filter(@model, @model.ar_model, :bulk_action)
   - has_export = Catalyst::Authorization.allowed?(@model.name, @model.ar_model, :export)
   - show_checkboxes = bulk_actions.present? || has_export
@@ -27,7 +35,7 @@
           th data-field-type='action-cell-th'
       tbody
         - @ar_object.data.each do |ar_object|
-          tr.body-row id="row-#{ar_object.id}" data-ct-entity-id=ar_object.id
+          tr.body-row id="row-#{ar_object.id}" data-ct-record-id=ar_object.id
             - if show_checkboxes
               td.check-box-space
                 input.check.check-sm type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}" title="Select"

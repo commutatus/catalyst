@@ -38,6 +38,22 @@ RSpec.describe Catalyst::BotTranscription, type: :model do
       expect(transcription.errors[:audio]).to include("format is not supported")
     end
 
+    it "limits how many recordings a user can send" do
+      user = FactoryBot.create(:user)
+      allow(Catalyst::BotUsageLimits).to receive(:[]).and_call_original
+      allow(Catalyst::BotUsageLimits).to receive(:[]).with(:transcriptions_per_minute).and_return(1)
+      allow(Catalyst::BotUsageLimits).to receive(:[]).with(:transcriptions_per_day).and_return(2)
+      build_recording = -> { FactoryBot.build(:ct_bot_transcription, user:).tap(&:validate) }
+      FactoryBot.create(:ct_bot_transcription, user:)
+
+      expect(build_recording.call.errors[:base]).to eq([Catalyst::BotUsageLimits::RATE_MESSAGE])
+      expect(FactoryBot.build(:ct_bot_transcription)).to be_valid
+
+      Catalyst::BotTranscription.update_all(created_at: 2.minutes.ago)
+      FactoryBot.create(:ct_bot_transcription, user:)
+      expect(build_recording.call.errors[:base]).to eq([Catalyst::BotUsageLimits::DAILY_MESSAGE])
+    end
+
     it "rejects audio larger than the size limit" do
       transcription = FactoryBot.build(:ct_bot_transcription, user:)
       transcription.audio.attach(io: StringIO.new("x" * (Catalyst::BotTranscription::MAX_AUDIO_SIZE + 1)),

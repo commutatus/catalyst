@@ -8,6 +8,10 @@ on:
       - 'docs-site/docs/**'
       - 'docs-site/static/**'
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   security:
     name: Security
@@ -18,7 +22,6 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         env:
-          BUNDLE_GEMS__BETTERPLATFORMS__DEV: ${{ secrets.CM_GEMS_PASSWORD }}
           BUNDLE_JOBS: 4
 
       - name: brakeman

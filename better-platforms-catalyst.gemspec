@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
   spec.description = "Catalyst provides a streamlined and efficient solution for building customized admin panels within the context of Rails applications. " \
                      "Its robust features empower developers to effortlessly generate and manage administrative interfaces with precision and ease."
   spec.homepage = "https://github.com/commutatus/catalyst"
-  spec.license = "MIT"
+  spec.license = "Apache-2.0"
   spec.required_ruby_version = ">= 3.3.0"
 
   spec.metadata = {
@@ -21,7 +21,8 @@ Gem::Specification.new do |spec|
     "homepage_uri" => spec.homepage,
     "source_code_uri" => "https://github.com/commutatus/catalyst",
     "github_repo" => "ssh://github.com/commutatus/catalyst",
-    "rubygems_mfa_required" => "true"
+    "rubygems_mfa_required" => "true",
+    "default_lint_roller_plugin" => "RuboCop::Cop::Catalyst::Plugin"
   }
   # spec.metadata["changelog_uri"] = "TODO: Put your gem's CHANGELOG.md URL here."
 
@@ -38,7 +39,7 @@ Gem::Specification.new do |spec|
     tracked_files.select do |f|
       f.match?(%r{\A(app|config|deploy-config|lib|mobile-template|vendor)/}) ||
         f.match?(%r{\Adocs-site/docs/.*\.md\z}) ||
-        %w[package.json package-lock.json README.md LICENSE.txt CHANGELOG.md].include?(f)
+        %w[package.json package-lock.json README.md LICENSE NOTICE CHANGELOG.md].include?(f)
     end
   end
   spec.bindir = "exe"
@@ -47,7 +48,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "ar_lazy_preload", ">= 2.1"
   spec.add_dependency "blueprinter"
   spec.add_dependency "caxlsx_rails"
-  spec.add_dependency "cocoon", "~> 1.2.15"
   spec.add_dependency "commonmarker", ">= 2.10"
   spec.add_dependency "csv", ">= 3.3.0"
   spec.add_dependency "csv-importer", ">= 0.8.2"
@@ -59,12 +59,12 @@ Gem::Specification.new do |spec|
   spec.add_dependency "importmap-rails"
   spec.add_dependency "jwt", "~> 2.7"
   spec.add_dependency "lexxy", "~> 1.0"
+  spec.add_dependency "lint_roller", "~> 1.1"
   spec.add_dependency "local_time", "~> 3.0.2"
-  spec.add_dependency "mcp", ">= 0.23.0"
+  spec.add_dependency "mcp", ">= 1.2.0"
   spec.add_dependency "money-rails", ">= 3.0.0"
   spec.add_dependency "ostruct", ">= 0.6.0"
   spec.add_dependency "pagy", "~> 4.11.0"
-  spec.add_dependency "pundit", "~> 2.5.0"
   spec.add_dependency "rails", ">= 8.0.2"
   spec.add_dependency "roo", ">= 2.10.0"
   spec.add_dependency "rswag-ui", "~> 2.17.0"

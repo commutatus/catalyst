@@ -1,6 +1,5 @@
 module Catalyst
   class GlobalSearchController < ApplicationController
-    include Pundit::Authorization
     include Catalyst::ActionRunner
     include Catalyst::ApplicationHelper
     include Catalyst::ViewHelpers

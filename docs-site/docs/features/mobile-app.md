@@ -7,6 +7,12 @@ sidebar_position: 14
 
 # Mobile App (Hotwire Native)
 
+:::warning[Commutatus apps: iOS signing is already set up]
+For apps in the Commutatus Apple Developer account, the signing branch (`fastlane-match-ios-signing`), the distribution certificate and the App Store Connect API key already exist, and their secrets are GitHub organization secrets. Don't create any of them again: only [register the bundle id](../deployment/mobile-store-setup.md#1-register-the-bundle-id) and [create the app in App Store Connect](../deployment/mobile-store-setup.md#2-create-the-app-in-app-store-connect), then run `ios beta`.
+
+The rest of the iOS steps are for apps in another Apple Developer account, and are done once per account.
+:::
+
 Catalyst can back a [Hotwire Native](https://native.hotwired.dev) app for iOS and Android. The app is a thin native shell around your admin panel's web pages, so changes to your `catalyst` DSL reach the app without an App Store or Play Store release. Catalyst provides:
 
 - **A path configuration endpoint** that tells the app which tabs the signed-in user gets and which pages open as native modals (every new, edit, import and `form_page` custom action).
@@ -50,7 +56,7 @@ Edit the settings, run `rails catalyst:mobile:sync` again and commit `config/cat
 | `app_name`               | Your Rails app's name                                             | The name under the app icon, on both platforms.                                                                                                        |
 | `ios.bundle_id`          | `com.example.<app>`                                               | The App Store id. It can't change once the app is published.                                                                                           |
 | `android.application_id` | `com.example.<app>`                                               | The Play Store id. It can't change once the app is published.                                                                                          |
-| `ios.signing_git_url`    | `git@github.com:commutatus/better-platforms-ios-certificates.git` | The private repository holding the shared iOS signing files. See [Signing](#signing).                                                                  |
+| `ios.signing_git_url`    | None (required to sign iOS builds) | The private repository holding the shared iOS signing files, e.g. `git@github.com:acme/ios-certificates.git`. See [Signing](#signing).                                                                  |
 | `ios.signing_branch`     | `fastlane-match-ios-signing`                                      | Its branch for the app's Apple Developer team. One branch per team.                                                                                    |
 | `base_url`               | none                                                              | The server both apps load, e.g. `https://admin.acme.com`.                                                                                              |
 | `ios.base_url`           | `base_url`, else `http://localhost:3000`                          | The server the iOS app loads, when it differs.                                                                                                         |

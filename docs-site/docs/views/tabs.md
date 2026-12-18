@@ -29,7 +29,7 @@ end
 ## Options
 
 ```ruby
-tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil, display_if: nil, show_count: true, view_type: nil, associated_model_name: nil, allow_create_action: -> { true }, eager_load_associations: nil, relationship_type: :has_many, &block)
+tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil, display_if: nil, show_count: true, view_type: nil, associated_model_name: nil, allow_create_action: -> { true }, eager_load_associations: nil, relationship_type: :has_many, group_name: nil, &block)
 ```
 
 | Name                      | Type               | Default       | Description                                                                 |
@@ -47,6 +47,7 @@ tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil,
 | `allow_create_action`     | `Proc`             | `-> { true }` | Whether the Add button is shown in the tab.                                 |
 | `eager_load_associations` | `Array`            | `nil`         | Associations to preload for the listed records.                             |
 | `relationship_type`       | `Symbol`           | `:has_many`   | `:has_many` or `:has_one`. See [Has One Tab](./has-one-tab.md).             |
+| `group_name`              | `String \| Symbol` | `nil`         | Group this tab under a dropdown menu with other tabs sharing the name.    |
 
 :::note
 After adding an association tab, enable its permission for each role in **Roles → Permissions**.
@@ -89,6 +90,34 @@ tab :constant_maps, "constant_maps", display_if: ->(record) { record.is_active? 
   column :name
 end
 ```
+
+### Group tabs under a dropdown
+
+Pass the same `group_name` to related tabs and they collapse into one dropdown item in the tab bar:
+
+```ruby
+show page_title: :name do
+  tab :profile, "" do
+    section "Details" do
+      field :name
+    end
+  end
+
+  tab :booths, "booths", associated_model: "booths", group_name: "Booth Management" do
+    column :name
+  end
+
+  tab :booth_categories, "booth_categories", associated_model: "booth_categories",
+    group_name: "Booth Management" do
+    column :name
+  end
+end
+```
+
+- The group renders at the position of its first declared member, so order groups the same way you order tabs.
+- When a grouped tab is active, its parent menu item is highlighted and the selected tab is marked inside the menu.
+- Each tab's `display_if` still applies individually; a group hides when every tab in it is hidden.
+- The label is looked up in I18n under `group_name`, falling back to the name itself.
 
 ## Related
 

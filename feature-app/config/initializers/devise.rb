@@ -14,7 +14,6 @@ Devise.setup do |config|
   # confirmation, reset password and unlock tokens in the database.
   # Devise will use the `secret_key_base` as its `secret_key`
   # by default. You can change it below and use your own secret key.
-  # config.secret_key = '323914227bdef68f62fca1f9affc854250aba6e0b3e52446d4c3093e62dda0e2f3bf668e5c51a6cbe0da1b1e3eb6eaa8921e4ee1ac1f519d272c72bb5985de24'
 
   # ==> Controller configuration
   # Configure the parent class to the devise controllers.

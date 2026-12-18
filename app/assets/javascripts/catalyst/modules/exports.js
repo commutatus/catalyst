@@ -1,192 +1,210 @@
+import { delegate, queryAll } from "catalyst/utils/dom";
 import { decodeFilterParams } from "catalyst/utils/filter_params";
 
-$(document).on("click", '[data-behaviour="export-select-all"]', function (_e) {
-  if ($(this).is(":checked")) {
-    $('[data-behaviour="export-checkbox"]').prop("checked", true);
-  } else {
-    $('[data-behaviour="export-checkbox"]').prop("checked", false);
-  }
+const EXPORT_CHECKBOX = '[data-behaviour="export-checkbox"]';
+const EXPORT_SELECT_ALL = '[data-behaviour="export-select-all"]';
+
+function setChecked(selector, checked) {
+  queryAll(selector).forEach((checkbox) => {
+    checkbox.checked = checked;
+  });
+}
+
+function setValue(root, selector, value) {
+  const input = root.querySelector(selector);
+  if (input) input.value = value;
+}
+
+delegate("click", EXPORT_SELECT_ALL, (_event, selectAll) => {
+  setChecked(EXPORT_CHECKBOX, selectAll.checked);
 });
 
-$(document).on("click", '[data-behaviour="export-checkbox"]', function (_e) {
-  const container = $(this).closest(".row");
-  if (
-    container.find('[data-behaviour="export-checkbox"]:checked').length ===
-    container.find('[data-behaviour="export-checkbox"]').length
-  ) {
-    $('[data-behaviour="export-select-all"]').prop("checked", true);
-  } else {
-    $('[data-behaviour="export-select-all"]').prop("checked", false);
-  }
+delegate("click", EXPORT_CHECKBOX, (_event, checkbox) => {
+  const container = checkbox.closest(".row") ?? document;
+  const checkboxes = queryAll(EXPORT_CHECKBOX, container);
+  setChecked(
+    EXPORT_SELECT_ALL,
+    checkboxes.every((box) => box.checked),
+  );
 });
 
-$(document).on("click", '[data-behaviour="export-submit"]', function (_e) {
-  const currentFilters = getCurrentFilters();
-  const $modal = $(this).closest('[data-behaviour="export-modal"]');
-  $modal
-    .find('[data-behaviour="export-filters-input"]')
-    .val(JSON.stringify(currentFilters));
-  $modal
-    .find('[data-behaviour="export-url-input"]')
-    .val(window.location.pathname + window.location.search);
+delegate("click", '[data-behaviour="export-submit"]', (_event, button) => {
+  const modal = button.closest('[data-behaviour="export-modal"]');
+  if (!modal) return;
 
-  const selectedIds = $('[data-behaviour="bulk-action-checkbox"]:checked')
-    .map(function () {
-      return $(this).data("ar-object-id");
-    })
-    .get();
-  $modal
-    .find('[data-behaviour="export-selected-ids-input"]')
-    .val(selectedIds.join(","));
+  setValue(
+    modal,
+    '[data-behaviour="export-filters-input"]',
+    JSON.stringify(getCurrentFilters()),
+  );
+  setValue(
+    modal,
+    '[data-behaviour="export-url-input"]',
+    window.location.pathname + window.location.search,
+  );
 
-  const $form = $modal.find('[data-behaviour="export-form-submit"]');
-  buildSortInputs($form);
+  const selectedIds = queryAll(
+    '[data-behaviour="bulk-action-checkbox"]:checked',
+  ).map((checkbox) => checkbox.dataset.arObjectId);
+  setValue(
+    modal,
+    '[data-behaviour="export-selected-ids-input"]',
+    selectedIds.join(","),
+  );
 
-  $form.submit();
+  const calendarDay = new URLSearchParams(window.location.search).get(
+    "calendar_day",
+  );
+  setValue(
+    modal,
+    '[data-behaviour="export-calendar-day-input"]',
+    calendarDay || "",
+  );
+
+  const form = modal.querySelector('[data-behaviour="export-form-submit"]');
+  if (!form) return;
+  buildSortInputs(form);
+  // The form opts out of Turbo; a native submit keeps the full-page POST.
+  form.submit();
 });
-function buildSortInputs($form) {
-  $form.find('input[name^="sort["]').remove();
+
+function appendHiddenInput(form, name, value) {
+  const input = document.createElement("input");
+  input.type = "hidden";
+  input.name = name;
+  input.value = value;
+  form.appendChild(input);
+}
+
+function buildSortInputs(form) {
+  queryAll('input[name^="sort["]', form).forEach((input) => input.remove());
 
   const sortParams = {};
 
-  $(".sort-menu__row").each(function () {
-    const columnSelect = $(this).find('[data-sort-target="column"]');
-    const directionSelect = $(this).find('[data-sort-target="direction"]');
-    if (!columnSelect.length || !directionSelect.length) return;
+  queryAll(".sort-menu__row").forEach((row) => {
+    const columnSelect = row.querySelector('[data-sort-target="column"]');
+    const directionSelect = row.querySelector('[data-sort-target="direction"]');
+    if (!columnSelect || !directionSelect) return;
 
-    const column = columnSelect.val();
-    const dir = directionSelect.val();
+    const column = columnSelect.value;
+    const dir = directionSelect.value;
     if (!column || !dir) return;
 
-    const selectedOption = columnSelect.find(`option[value="${column}"]`);
+    // The column picker may be a combobox rather than a <select>, so look
+    // for a matching <option> instead of reading .options.
+    const selectedOption = columnSelect.nextElementSibling?.querySelector(
+      `.menu-item[data-bs-value="${CSS.escape(column)}"]`,
+    );
     sortParams[column] = {
       dir,
-      type: selectedOption.data("sortDatatype") || "",
+      type: selectedOption?.dataset.sortDatatype || "",
     };
   });
 
   Object.entries(sortParams).forEach(([column, attrs]) => {
-    if (attrs.dir) {
-      $form.append(
-        $("<input>", {
-          type: "hidden",
-          name: `sort[${column}][dir]`,
-          value: attrs.dir,
-        }),
-      );
-    }
-    if (attrs.type) {
-      $form.append(
-        $("<input>", {
-          type: "hidden",
-          name: `sort[${column}][type]`,
-          value: attrs.type,
-        }),
-      );
-    }
+    if (attrs.dir) appendHiddenInput(form, `sort[${column}][dir]`, attrs.dir);
+    if (attrs.type)
+      appendHiddenInput(form, `sort[${column}][type]`, attrs.type);
   });
+}
+
+function filterChips(type) {
+  return queryAll(
+    `[data-filter-target="filterInput"][data-filter-type="${type}"]`,
+  );
+}
+
+function selectedMenuValues(chip) {
+  const menu = chip.nextElementSibling;
+  if (!menu?.matches(".menu")) return [];
+  return queryAll(".menu-item.selected", menu).map((item) =>
+    item.getAttribute("data-bs-value"),
+  );
 }
 
 function getCurrentFilters() {
   const filters = {};
 
-  const searchInput = $('[data-filter-target="searchInput"]');
-  if (searchInput.length && searchInput.val().trim()) {
-    filters.search = searchInput.val().trim();
-  }
+  const search = document
+    .querySelector('[data-filter-target="searchInput"]')
+    ?.value.trim();
+  if (search) filters.search = search;
 
   // Get filters from URL parameters as fallback
-  const urlParams = new URLSearchParams(window.location.search);
-  const urlFilters = urlParams.get("filters");
+  const urlFilters = new URLSearchParams(window.location.search).get("filters");
   if (urlFilters) {
     Object.assign(filters, decodeFilterParams(urlFilters));
   }
 
-  $('[data-filter-target="filterInput"][data-filter-type="multi_select"]').each(
-    function () {
-      const dbColumn = $(this).data("db-column");
-      if (dbColumn) {
-        const selectedValues = $(this)
-          .next(".menu")
-          .find(".menu-item.selected")
-          .map(function () {
-            return $(this).attr("data-bs-value");
-          })
-          .get()
-          .filter((value) => value && value !== "ct_select_all");
-        if (selectedValues.length > 0) {
-          if (!filters.multi_select) filters.multi_select = {};
-          filters.multi_select[dbColumn] = selectedValues;
-        }
-      }
-    },
-  );
-
-  $(
-    '[data-filter-target="filterInput"][data-filter-type="single_select"]',
-  ).each(function () {
-    const $chip = $(this);
-    const dbColumn = $chip.data("db-column");
-    const selectedOption = $chip
-      .next(".menu")
-      .find(".menu-item.selected")
-      .attr("data-bs-value");
-    if (selectedOption) {
-      if (!filters.single_select) filters.single_select = {};
-      filters.single_select[dbColumn] = selectedOption;
+  filterChips("multi_select").forEach((chip) => {
+    const dbColumn = chip.dataset.dbColumn;
+    if (!dbColumn) return;
+    const selectedValues = selectedMenuValues(chip).filter(
+      (value) => value && value !== "ct_select_all",
+    );
+    if (selectedValues.length > 0) {
+      filters.multi_select ??= {};
+      filters.multi_select[dbColumn] = selectedValues;
     }
   });
 
-  $('[data-filter-target="filterInput"][data-filter-type="date"]').each(
-    function () {
-      const $chip = $(this);
-      const dbColumn = $chip.data("db-column");
-      const value = $chip
-        .closest(".position-relative")
-        .find('[data-filter-target="filter"]')
-        .val();
-      if (value) {
-        if (!filters.date) filters.date = {};
-        filters.date[dbColumn] = value;
-      }
-    },
-  );
+  filterChips("single_select").forEach((chip) => {
+    const [selectedOption] = selectedMenuValues(chip);
+    if (selectedOption) {
+      filters.single_select ??= {};
+      filters.single_select[chip.dataset.dbColumn] = selectedOption;
+    }
+  });
 
-  $('[data-filter-target="filterInput"][data-filter-type="range"]').each(
-    function () {
-      const $chip = $(this);
-      const dbColumn = $chip.data("db-column");
-      const value = $chip.find("span:last").text().trim();
-      if (value) {
-        if (!filters.range) filters.range = {};
-        filters.range[dbColumn] = value;
-      }
-    },
-  );
+  filterChips("date").forEach((chip) => {
+    const value = chip
+      .closest(".position-relative")
+      ?.querySelector('[data-filter-target="filter"]')?.value;
+    if (value) {
+      filters.date ??= {};
+      filters.date[chip.dataset.dbColumn] = value;
+    }
+  });
+
+  filterChips("range").forEach((chip) => {
+    const spans = chip.querySelectorAll("span");
+    const value = spans[spans.length - 1]?.textContent.trim();
+    if (value) {
+      filters.range ??= {};
+      filters.range[chip.dataset.dbColumn] = value;
+    }
+  });
 
   return filters;
 }
 
 document.addEventListener("turbo:load", () => {
-  const exportModal = $('[data-behaviour="export-modal"]');
-  if (!exportModal.length) return;
-
-  // Bootstrap 6 events are native only, so jQuery's .on() never sees them.
-  exportModal.each(function () {
-    this.addEventListener("hidden.bs.dialog", resetExportModal);
+  queryAll('[data-behaviour="export-modal"]').forEach((modal) => {
+    modal.addEventListener("hidden.bs.dialog", resetExportModal);
   });
 });
 
+function toggleAll(selector, className, force) {
+  queryAll(selector).forEach((element) => {
+    element.classList.toggle(className, force);
+  });
+}
+
 function resetExportModal() {
-  const exportFormBody = $("[data-behaviour='export-form-container']");
-  const exportProcessing = $("[data-behaviour='export-processing']");
-  const exportTitle = $("[data-behaviour='export-modal-title']");
-  const exportFooter = $("[data-behaviour='export-modal-footer']");
-  const exportContent = $("[data-behaviour='export-modal-content']");
-  exportTitle.html("Export Data");
-  exportProcessing.addClass("hidden");
-  exportFormBody.removeClass("hidden");
-  exportFooter.removeClass("hidden");
-  exportContent.addClass("export-modal-content");
-  exportContent.removeClass("ct-dialog-content");
+  queryAll("[data-behaviour='export-modal-title']").forEach((title) => {
+    title.textContent = "Export Data";
+  });
+  toggleAll("[data-behaviour='export-processing']", "hidden", true);
+  toggleAll("[data-behaviour='export-form-container']", "hidden", false);
+  toggleAll("[data-behaviour='export-modal-footer']", "hidden", false);
+  toggleAll(
+    "[data-behaviour='export-modal-content']",
+    "export-modal-content",
+    true,
+  );
+  toggleAll(
+    "[data-behaviour='export-modal-content']",
+    "ct-dialog-content",
+    false,
+  );
 }

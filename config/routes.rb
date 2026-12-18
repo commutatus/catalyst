@@ -1,4 +1,8 @@
+require "catalyst/sidekiq_web"
+
 Catalyst::Engine.routes.draw do
+  mount Catalyst::SidekiqWeb => "/sidekiq"
+
   controller "static" do
     get "/", action: "index"
     get "/access-denied", action: "error_403"
@@ -18,6 +22,11 @@ Catalyst::Engine.routes.draw do
     post "ct_support_tickets/sync_ticket", to: "api/support_tickets#sync_ticket"
     post "ct_support_tickets/:id/update_ticket", to: "api/support_tickets#update_ticket"
     delete "clear_progressive_form", to: "resource#clear_progressive_form", as: :clear_progressive_form
+  end
+
+  scope :email, as: :email do
+    get "unsubscribe", to: "email_unsubscriptions#new", as: :unsubscribe
+    post "unsubscribe", to: "email_unsubscriptions#create"
   end
 
   controller "global_search" do

@@ -295,6 +295,10 @@
   @extend .mb-7;
 
   gap: 4px;
+
+  > .btn-group {
+    flex-wrap: wrap;
+  }
 }
 
 .field-label {
@@ -365,12 +369,12 @@
 [data-section="destroy-attachment"] {
   background-color: $grey-lightest-clr;
   mix-blend-mode: multiply;
-  padding: 8px 12px;
+  padding: 8px;
   margin-bottom: 5px;
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
+  gap: 8px;
   border-radius: $radius-6;
 
   img {
@@ -385,6 +389,9 @@
   }
 
   .ct-upload-file-info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -394,6 +401,7 @@
       padding: 0;
       line-height: 1.4;
       text-align: left;
+      justify-content: flex-start;
     }
 
     .ct-upload-file-size {
@@ -405,6 +413,7 @@
   .btn-ghost {
     color: $red-regular-clr;
     border: none;
+    flex: 0 0 auto;
   }
 
   &.upload-failed {

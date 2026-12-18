@@ -51,6 +51,7 @@ module Catalyst::Admin::Role
 
         column :name
         column :is_catalyst_ai_enabled, field_type: :boolean, header: "Catalyst AI"
+        column :is_sidekiq_enabled, field_type: :boolean, header: "Background jobs"
         column :created_at, field_type: :date, format: "%d %b, %Y"
         column :updated_at, field_type: :date, format: "%d %b, %Y"
       end
@@ -65,12 +66,13 @@ module Catalyst::Admin::Role
         end
 
         tab :profile, "" do
-          show_section "Role details" do
+          section "Role details" do
             field :name
             field :default_redirect_path
             field :is_catalyst_ai_enabled, field_type: :boolean, label: "Catalyst AI"
+            field :is_sidekiq_enabled, field_type: :boolean, label: "Background jobs"
           end
-          show_section "Log Details" do
+          section "Log Details" do
             field :created_at, field_type: :date, format: "%d %b, %Y"
             field :created_by_full_name, label: "Created By"
             field :updated_at, field_type: :date, format: "%d %b, %Y"
@@ -87,6 +89,8 @@ module Catalyst::Admin::Role
             helper_text: "Enter a correct path to have default redirect path for this role. Usually it will be #{Catalyst::Engine.mount_path}/<model name in plural>. Example: #{Catalyst::Engine.mount_path}/users"
           form_field :is_catalyst_ai_enabled, input_type: :switch, label: "Catalyst AI",
             helper_text: "Enable the Catalyst AI chat widget for users with this role"
+          form_field :is_sidekiq_enabled, input_type: :switch, label: "Background jobs",
+            helper_text: -> { ::Catalyst::Role.sidekiq_helper_text }
           form_field :ct_user_group_ids, input_type: :multi_select, helper_method: :select_options_for_ct_user_groups,
             label: "Applicable User Groups", placeholder: "Select User Groups",
             display_if: ->(_) { ::Catalyst::PlatformSetting.user_groups_enabled? },
@@ -101,6 +105,8 @@ module Catalyst::Admin::Role
             helper_text: "Enter a correct path to have default redirect path for this role. Usually it will be #{Catalyst::Engine.mount_path}/<model name in plural>. Example: #{Catalyst::Engine.mount_path}/users"
           form_field :is_catalyst_ai_enabled, input_type: :switch, label: "Catalyst AI",
             helper_text: "Enable the Catalyst AI chat widget for users with this role"
+          form_field :is_sidekiq_enabled, input_type: :switch, label: "Background jobs",
+            helper_text: -> { ::Catalyst::Role.sidekiq_helper_text }
           form_field :ct_user_group_ids, input_type: :multi_select, helper_method: :select_options_for_ct_user_groups,
             label: "Applicable User Groups", placeholder: "Select User Groups",
             display_if: ->(_) { ::Catalyst::PlatformSetting.user_groups_enabled? },

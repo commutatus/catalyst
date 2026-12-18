@@ -1,13 +1,13 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Records a deploy marker in cm-errors through the Sentry release API, the same calls as
+# Records a deploy marker in a Sentry-compatible error tracker through the Sentry release API, the same calls as
 # `sentry-cli releases new <version>` and `sentry-cli releases deploys <version> new -e <environment>`, for hosts where
 # sentry-cli isn't installed. Plain Ruby with no gems, so any Rails app on Hatchbox can copy it.
 #
 #   SENTRY_AUTH_TOKEN   the project's upload token (required; without it the script skips)
-#   SENTRY_URL          default https://errors.betterplatforms.dev
-#   SENTRY_ORG          default commutatus (accepted and ignored by cm-errors)
+#   SENTRY_URL          the error tracker's base URL (required; without it the script skips)
+#   SENTRY_ORG          the organization slug (required; without it the script skips)
 #   SENTRY_RELEASE      default HATCHBOX_REVISION, then GIT_SHA, then `git rev-parse HEAD`, then the REVISION file
 #
 # It never fails a deploy: every problem is printed as a warning and the exit status is 0.
@@ -24,12 +24,17 @@ module RecordDeploy
     token = ENV.fetch("SENTRY_AUTH_TOKEN", "")
     return warn("record-deploy: SENTRY_AUTH_TOKEN is not set, skipping the deploy marker") if token.empty?
 
+    sentry_url = ENV.fetch("SENTRY_URL", "")
+    return warn("record-deploy: SENTRY_URL is not set, skipping the deploy marker") if sentry_url.empty?
+
+    sentry_org = ENV.fetch("SENTRY_ORG", "")
+    return warn("record-deploy: SENTRY_ORG is not set, skipping the deploy marker") if sentry_org.empty?
+
     version = release
     return warn("record-deploy: could not work out the release, skipping the deploy marker") if version.to_s.empty?
 
     environment = ENV["RAILS_ENV"] || "production"
-    base = "#{ENV.fetch("SENTRY_URL", "https://errors.betterplatforms.dev").chomp("/")}/api/0/organizations/" \
-           "#{ENV.fetch("SENTRY_ORG", "commutatus")}/releases/"
+    base = "#{sentry_url.chomp("/")}/api/0/organizations/#{URI.encode_www_form_component(sentry_org)}/releases/"
 
     post(URI(base), token, version:) &&
       post(URI("#{base}#{URI.encode_www_form_component(version)}/deploys/"), token,

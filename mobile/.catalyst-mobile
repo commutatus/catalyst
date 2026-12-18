@@ -1,6 +1,6 @@
 # Written by `rails catalyst:mobile:sync`. Do not edit: it records what the files in this folder were generated from.
-source: aba5f0286260274b3ede730d18e1fcceb485647430bcd8da7b30e08afb7f68fe
-output: c0df8ec1bd98e07964fd5d2d44210ae81274dde7cb10816bc4f2fe469c77da32
+source: b951e724d8b5dca441efe7caf4998a021551b9aa9e8f5f5b24a7055c4542238b
+output: 2726ae4a78b07015e18ae87a3c3021955144595c72ab91caa8cf09d36db4d8d0
 files:
 - ".gitignore"
 - Gemfile
@@ -20,6 +20,7 @@ files:
 - android/app/src/main/res/drawable/fa_regular_comments.xml
 - android/app/src/main/res/drawable/fa_regular_message.xml
 - android/app/src/main/res/drawable/fa_regular_microphone.xml
+- android/app/src/main/res/drawable/fa_solid_bell_slash.xml
 - android/app/src/main/res/drawable/fa_solid_calendar_day.xml
 - android/app/src/main/res/drawable/fa_solid_calendar_plus.xml
 - android/app/src/main/res/drawable/fa_solid_clock.xml
@@ -62,6 +63,7 @@ files:
 - android/app/src/main/res/values/ids.xml
 - android/app/src/main/res/values/strings.xml
 - android/app/src/main/res/values/themes.xml
+- android/app/src/main/res/xml/data_extraction_rules.xml
 - android/app/src/main/res/xml/network_security_config.xml
 - android/build.gradle.kts
 - android/gradle.properties
@@ -91,6 +93,8 @@ files:
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_message.imageset/fa_regular_message.svg
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_microphone.imageset/Contents.json
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_regular_microphone.imageset/fa_regular_microphone.svg
+- ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_bell_slash.imageset/Contents.json
+- ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_bell_slash.imageset/fa_solid_bell_slash.svg
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_calendar_day.imageset/Contents.json
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_calendar_day.imageset/fa_solid_calendar_day.svg
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_calendar_plus.imageset/Contents.json
@@ -131,6 +135,8 @@ files:
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_wand_magic_sparkles.imageset/fa_solid_wand_magic_sparkles.svg
 - ios/Catalyst/FormSubmissionPolicyDecisionHandler.swift
 - ios/Catalyst/Info.plist
+- ios/Catalyst/OriginPolicy.swift
+- ios/Catalyst/PrivacyInfo.xcprivacy
 - ios/Catalyst/RemoteConfiguration.swift
 - ios/Catalyst/SceneDelegate.swift
 - ios/Catalyst/StatusViewController.swift

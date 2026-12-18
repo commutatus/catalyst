@@ -27,6 +27,7 @@ module Catalyst
         "CtBotConversation" => "Catalyst::BotConversation",
         "CtBotMessage" => "Catalyst::BotMessage",
         "CtBotTranscription" => "Catalyst::BotTranscription",
+        "CtEmailUnsubscription" => "Catalyst::EmailUnsubscription",
         "CtFileExport" => "Catalyst::FileExport",
         "CtFileImport" => "Catalyst::FileImport",
         "CtFormDraft" => "Catalyst::FormDraft",

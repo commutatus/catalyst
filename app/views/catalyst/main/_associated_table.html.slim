@@ -1,5 +1,5 @@
 = turbo_frame_tag 'associated_records'
-  - bulk_actions = actions_filter(@associated_model, @ar_object, :bulk_action, missing: :allow)
+  - bulk_actions = actions_filter(@associated_model, @ar_object, :bulk_action)
   - has_export = Catalyst::Authorization.allowed?(@model.name, @ar_object, "export_#{@action.name}")
   - show_checkboxes = bulk_actions.present? || has_export
   - table_columns = @selected_columns + @hidden_columns
@@ -29,7 +29,7 @@
             th data-field-type='action-cell-th'
       tbody.ct-table__body
         - @associated_ar_object.data.each do |ar_object|
-          tr.body-row id="row-#{ar_object.id}" data-ct-entity-id=ar_object.id
+          tr.body-row id="row-#{ar_object.id}" data-ct-record-id=ar_object.id
             - if show_checkboxes
               td.check-box-space
                 span

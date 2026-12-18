@@ -16,9 +16,8 @@ export function buildE164Number(iti, nationalNumber) {
 }
 
 export function syncTelInputsToE164(form) {
-  const element = form?.jquery ? form[0] : form;
-  if (!element) return;
-  element.querySelectorAll('input[type="tel"]').forEach((input) => {
+  if (!form) return;
+  form.querySelectorAll('input[type="tel"]').forEach((input) => {
     const iti = input.itiInstance;
     if (!iti) return;
     const name = input.name || input.dataset.originalName;
@@ -49,8 +48,7 @@ export function syncTelInputsToE164(form) {
   });
 }
 
-export function validateForm(form) {
-  const element = form?.jquery ? form[0] : form;
+export function validateForm(element) {
   if (!element) return [];
   const errors = [];
 
@@ -251,14 +249,13 @@ export default class extends Controller {
       await customElements.whenDefined("lexxy-editor");
       delete form.dataset.lexxySubmitDeferred;
     }
-    // Trigger jQuery submit handlers first; native form.submit() skips them.
-    if (window.jQuery) {
-      const event = window.jQuery.Event("submit");
-      window.jQuery(form).trigger(event);
-      if (typeof form.submit !== "function" && !event.isDefaultPrevented()) {
-        HTMLFormElement.prototype.submit.call(form);
-      }
-    } else {
+    // Turbo only intercepts real submit events; form.submit() fires none
+    // and would skip the progressive-form data sync in onSubmit.
+    const submitEvent = new Event("submit", {
+      bubbles: true,
+      cancelable: true,
+    });
+    if (form.dispatchEvent(submitEvent)) {
       HTMLFormElement.prototype.submit.call(form);
     }
     window.hasUnsavedChanges = false;

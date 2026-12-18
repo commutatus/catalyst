@@ -3,6 +3,8 @@ module Catalyst
     module FieldDisplayHelper
       include Catalyst::Models::Utils::CopyableHelper
 
+      SAFE_LINK_SCHEMES = %w[http https mailto tel].freeze
+
       def display_copy_button?(field, ar_object)
         return false unless copyable_enabled?(field, ar_object)
 
@@ -50,8 +52,9 @@ module Catalyst
           field_value.strftime(field.format || "%b %-d, %Y").to_s
         when :rich_text
           rich_text = ar_object.send(field.field_name)
+          rich_text = sanitized_rich_text(rich_text)
           rich_text = rich_text_content_with_video_player(rich_text) if for_show_page
-          content_tag(:div, rich_text.to_s.html_safe, class: "lexxy-content")
+          content_tag(:div, rich_text, class: "lexxy-content")
         when :money
           humanized_money(ar_object.send(field.field_name))
         when :money_with_symbol
@@ -63,9 +66,7 @@ module Catalyst
           return unless link.present?
 
           link_text = field.link_text.is_a?(Symbol) ? send(field.link_text, ar_object, field.field_name) : field.link_text
-          content_tag :a, href: link, target: "_blank", data: {turbo_frame: "_top"} do
-            link_text&.html_safe.presence || link
-          end
+          safe_link(link_text, link)
         when :link_to_phone
           phone_number = ar_object.send(field.field_name).to_s
           content_tag(:a, href: "tel:#{phone_number}", class: "phone-link") do
@@ -141,6 +142,14 @@ module Catalyst
         capture_field_error(e, ar_object, field.field_name)
       end
 
+      # Plain text instead of a link when the URL could run a script, such as `javascript:`.
+      def safe_link(text, url)
+        text = text.presence&.to_s || url.to_s
+        return text unless safe_link_url?(url)
+
+        content_tag(:a, text, href: url, target: "_blank", data: {turbo_frame: "_top"})
+      end
+
       def safe_first_column_field_text(ar_object, column)
         if column.field_name.is_a?(Array)
           record = ar_object.send(column.association_name)
@@ -156,6 +165,24 @@ module Catalyst
       end
 
       private
+
+      # Browsers ignore whitespace and control characters in a scheme, so they are removed before checking it.
+      def safe_link_url?(url)
+        scheme = url.to_s.gsub(/[\u0000-\u0020]/, "")[/\A([^\/?#:]*):/, 1]
+        scheme.nil? || SAFE_LINK_SCHEMES.include?(scheme.downcase)
+      end
+
+      # Action Text sanitizes its own content; a plain text column holds whatever was saved.
+      def sanitized_rich_text(value)
+        html = value.to_s
+        return html if html.html_safe?
+
+        # Loading this class is what sets allowed_tags and allowed_attributes.
+        ActionText::Content.name
+        ActionText::ContentHelper.sanitizer.sanitize(html,
+          tags: ActionText::ContentHelper.allowed_tags + %w[thead tfoot caption colgroup col],
+          attributes: ActionText::ContentHelper.allowed_attributes).to_s.html_safe
+      end
 
       def format_datetime_display(ar_object, field, field_value)
         timezone = resolve_field_attribute(ar_object, field, :timezone)

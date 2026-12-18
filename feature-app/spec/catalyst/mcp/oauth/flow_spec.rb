@@ -144,12 +144,14 @@ RSpec.describe "MCP OAuth", type: :request do
       expect(redirect_params["error"]).to eq("invalid_target")
     end
 
-    it "rejects an approval without a valid authenticity token" do
+    it "rejects a cross-site approval request" do
       allow_forgery_protection = ActionController::Base.allow_forgery_protection
       ActionController::Base.allow_forgery_protection = true
       sign_in user
 
-      post "/catalyst/oauth/authorize", params: authorize_params.merge(decision: "approve")
+      # 8.0/8.1 reject the missing token; 8.2's header strategy rejects the cross-site marker.
+      post "/catalyst/oauth/authorize", params: authorize_params.merge(decision: "approve"),
+        headers: {"Sec-Fetch-Site" => "cross-site"}
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(Catalyst::OauthGrant.count).to eq(0)

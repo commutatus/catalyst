@@ -42,12 +42,16 @@ end
 | `enable_email_logging`                | `Boolean`               | `false`                                         | Logs every `Catalyst.send_email` delivery to the `ct_email_logs` table.                                                                                   |
 | `enable_webhook_processing`           | `Boolean`               | `false`                                         | Logs incoming webhooks to `ct_webhook_events` and processes them asynchronously.                                                                         |
 | `email_template_settings`             | `Hash`                  | `{ show_copyright: true, footer_content: nil }` | Default email template options (copyright footer, custom footer content).                                                                                |
+| `email_unsubscribe_base_url`          | `String\|nil`           | `nil`                                           | Base URL for unsubscribe links. Falls back to `credentials[:be_url]`.                                                                                    |
 | `hotwire_native_enabled`              | `Boolean`               | `false`                                         | Mounts the Hotwire Native path-configuration and More-page routes used by the mobile apps.                                                                |
 | `hotwire_native_icons`                | `Hash`                  | `{}`                                            | Maps Font Awesome sidebar icon names to SF Symbols and Material Symbols names, for mobile tabs whose icon has no generated image.                       |
 | `mcp_enabled`                         | `Boolean`               | `false`                                         | Mounts the built-in MCP server endpoint at `<mount_path>/mcp`.                                                                                           |
 | `mcp_oauth_enabled`                   | `Boolean`               | `false`                                         | Lets MCP clients such as Claude sign in through OAuth instead of a PAT. Needs `mcp_enabled`.                                                             |
 | `mcp_oauth_client_metadata_documents` | `Boolean`               | `true`                                          | Lets OAuth clients identify themselves with a Client ID Metadata Document instead of registering.                                                        |
 | `mcp_system_prompt`                   | `String\|nil`           | `nil`                                           | Custom system prompt sent to MCP AI clients during the `initialize` handshake.                                                                           |
+| `catalyst_ai_trusted_hosts`      | `Array<String>`         | `[]`                                            | Other hosts Catalyst AI replies may show images from, such as your file storage. Links to any host work either way.                       |
+| `catalyst_ai_limits`                  | `Hash`                  | See [Limits](../features/catalyst-ai.md#limits) | Per-user usage limits for Catalyst AI. `nil` turns a limit off.                                                                                         |
+| `catalyst_ai_save_request_payloads`   | `Boolean`               | `false`                                         | Saves each Catalyst AI model request, without tool results, on its LLM Usage record.                                                                    |
 | `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the Catalyst CSS bundle.                                                                                         |
 | `stylesheet_import_paths`             | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
 | `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
@@ -341,6 +345,34 @@ PROMPT
 ```
 
 When left `nil` (default), the server falls back to a generic one-line instruction. Keep the prompt focused on semantic guidance — avoid pasting the full schema, which the AI can already discover through `list_models` and tool schemas.
+
+### `catalyst_ai_trusted_hosts`
+
+Hosts that [Catalyst AI](../features/catalyst-ai.md) replies treat as the app's own. Replies show images only from the app's own host and these hosts, so list the host your files are served from if it is different, such as an S3 bucket or a CDN.
+
+```ruby
+config.catalyst_ai_trusted_hosts = ["files.example.com"]
+```
+
+Links to any host work. Links to other hosts show the host after the link text, such as `Report (example.org)`, so a link can't hide where it goes; links to these hosts don't.
+
+The app's own host comes from `credentials[:be_url]` and the host in `default_url_options`. Subdomains must be listed separately.
+
+### `catalyst_ai_limits`
+
+Per-user usage limits for Catalyst AI. Set only the ones you want to change; see [Limits](../features/catalyst-ai.md#limits) for the names and defaults. An unknown name raises an error.
+
+```ruby
+config.catalyst_ai_limits = {cost_per_day: 250, messages_per_minute: nil}
+```
+
+### `catalyst_ai_save_request_payloads`
+
+Saves each request sent to the model on its LLM Usage record, to help with debugging. Tool results are replaced with `[REDACTED]`, but the saved request still contains the user's conversation. Defaults to `false`.
+
+```ruby
+config.catalyst_ai_save_request_payloads = true
+```
 
 ## CSS Bundling
 

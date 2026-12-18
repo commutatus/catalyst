@@ -119,9 +119,11 @@ RSpec.shared_examples "catalyst access" do |model, allowed:, role: nil, skip: []
       outcome = catalyst_access(record, action.name)
 
       if expected_allowed
-        expect(outcome).to eq(:allowed), "expected #{ct_model.name}##{action.name} to be allowed to this role, but it was #{outcome}"
+        expect(outcome).to eq(:allowed), "expected #{ct_model.name}##{action.name} to be allowed to this role, but it was #{catalyst_outcome_label(outcome)}"
       else
-        expect(outcome == :allowed).to be_falsey, "expected #{ct_model.name}##{action.name} to be denied to this role, but it was allowed"
+        # A crash doesn't show that the role was kept out, so it isn't a denial.
+        actual = (outcome == :error) ? catalyst_outcome_label(outcome) : "allowed"
+        expect(%i[allowed error].include?(outcome)).to be_falsey, "expected #{ct_model.name}##{action.name} to be denied to this role, but it was #{actual}"
       end
     end
   end

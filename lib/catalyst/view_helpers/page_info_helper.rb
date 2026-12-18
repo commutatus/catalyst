@@ -260,6 +260,24 @@ module Catalyst
         nav_item_name.instance_of?(Symbol) ? nav_item_name.to_s.titleize : nav_item_name.to_s
       end
 
+      def ct_tab_count_badge(nav_item)
+        return unless nav_item.action_name.present? && nav_item.show_count
+
+        tab_action = Catalyst::Models::Action.find_by(@model, name: nav_item.action_name)
+        association_name = (nav_item.action_name == "comments") ? "comments" : tab_action&.child_records
+        return unless association_name.present? && @ar_object.respond_to?(association_name)
+
+        associated_records = @ar_object.send(association_name)
+        record_count = if nav_item.has_one?
+          associated_records.present? ? 1 : 0
+        else
+          associated_records = Catalyst::Authorization.policy_scope(@model.name, nav_item.action_name, associated_records)
+          tab_action.scopes.each { |scope| associated_records = associated_records.send(scope) }
+          number_with_delimiter(associated_records&.count.to_i)
+        end
+        tag.span(record_count, class: (nav_item.action_name == action_name) ? "active-badge" : "in-active-badge")
+      end
+
       def user_full_name
         return false unless current_user
 

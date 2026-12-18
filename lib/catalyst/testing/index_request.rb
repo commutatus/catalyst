@@ -6,8 +6,9 @@ module Catalyst
     # Turns DSL names and plain Ruby values into the query an index page understands.
     class IndexRequest
       DIRECTIONS = %w[asc desc].freeze
+      VIEW_TYPES = %w[kanban card table].freeze
 
-      def initialize(model, search: nil, filters: {}, advanced: nil, sort: nil, page: nil, per_page: nil, default_filters: true)
+      def initialize(model, search: nil, filters: {}, advanced: nil, sort: nil, page: nil, per_page: nil, default_filters: true, view_type: nil)
         @ct_model = Dsl.model(model)
         @action = Dsl.action(@ct_model, :index)
         @search = search
@@ -17,6 +18,7 @@ module Catalyst
         @page = page
         @per_page = per_page
         @default_filters = default_filters
+        @view_type = normalize_view_type(view_type)
       end
 
       def path = Paths.action(@ct_model, @action)
@@ -28,12 +30,20 @@ module Catalyst
           sort: sort_params.presence,
           page: @page,
           per_page: per_page_param,
+          view_type: @view_type,
           # Without this the engine fills every unset filter with its default_value.
           clear_filters: (@default_filters ? nil : true)
         }.compact
       end
 
       private
+
+      def normalize_view_type(value)
+        return if value.nil?
+        raise ArgumentError, "view_type must be one of #{VIEW_TYPES.map { |type| ":#{type}" }.join(", ")}, got #{value.inspect}" unless VIEW_TYPES.include?(value.to_s)
+
+        value.to_s
+      end
 
       def filter_params
         encoded = @filters.each_with_object({}) do |(name, value), result|

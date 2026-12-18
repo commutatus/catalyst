@@ -1,8 +1,10 @@
+require "digest"
 require "zeitwerk"
 require "slim"
 require "ar_lazy_preload"
 require "view_component"
 require "catalyst/version"
+require "catalyst/dsl_constants"
 require "catalyst/upgrade/legacy_names"
 require "catalyst/upgrade/class_name_backfill"
 require "catalyst/upgrade/compatibility_views"
@@ -80,7 +82,19 @@ ActiveSupport.on_load(:active_record) do
       false
     end
 
+    # Lets any model declare a state machine without including Catalyst::StateMachine first. When another gem
+    # (such as state_machines) also defines `state_machine`, its version is called instead, whichever loaded
+    # first; include the concern in a model to use Catalyst's there.
+    def self.state_machine(...)
+      return super if defined?(super)
+
+      include(Catalyst::StateMachine) unless include?(Catalyst::StateMachine)
+      state_machine(...)
+    end
+
     def self.catalyst(&block)
+      Catalyst::StateMachine::Collector.collect(self, &block)
+
       # skip initialization for db migrate task.
       return if db_task_running? || assets_task_running?
 
@@ -108,6 +122,8 @@ module Catalyst
   # autoload :ViewHelpers, 'catalyst/view_helpers'
 
   class Error < StandardError; end
+
+  class NotAuthorizedError < Error; end
 
   ERROR_SOURCE = "catalyst"
   ACTION_NOTIFICATION = "action.catalyst"
@@ -223,6 +239,10 @@ module Catalyst
     # @param message_id [String, nil] Custom Message-ID header
     # @param in_reply_to [String, nil] In-Reply-To header for threading
     # @param references [String, nil] References header for threading
+    # @param thread_identifier [ActiveRecord::Base, String, Symbol, nil] When set, automatically generates
+    #   threading headers (Message-ID, In-Reply-To, References) so all emails sharing this identifier
+    #   group into one thread per recipient. Accepts a record, a string key, a symbol, or a full
+    #   message ID. Explicit message_id/in_reply_to/references params take precedence.
     # @param full_width [Boolean] Whether to use full-width layout (true) or contained 620px centered layout (false). Default: false
     #
     # @example Basic email
@@ -239,6 +259,22 @@ module Catalyst
     #     bcc: ["admin@example.com", "audit@example.com"],
     #     subject: "Project Update",
     #     body: "Here's the latest update"
+    #   )
+    #
+    # @example Threaded email (per-record grouping)
+    #   Catalyst.send_email(
+    #     to: "user@example.com",
+    #     subject: "Application Instructions",
+    #     thread_identifier: applicant_profile,
+    #     body: "..."
+    #   )
+    #
+    # @example Threaded email (custom grouping key)
+    #   Catalyst.send_email(
+    #     to: "user@example.com",
+    #     subject: "Application Instructions",
+    #     thread_identifier: "lease-application-42",
+    #     body: "..."
     #   )
     #
     # @return [void]
@@ -266,7 +302,9 @@ module Catalyst
       logo_url: nil,
       full_width: false,
       record: nil,
-      notify_on_failure: true
+      thread_identifier: nil,
+      notify_on_failure: true,
+      email_purpose: :transactional
     )
       record_attributes = if record
         {
@@ -288,6 +326,12 @@ module Catalyst
         {triggered_by_type: "system"}
       end
 
+      threading_headers = if thread_identifier && message_id.nil? && in_reply_to.nil? && references.nil?
+        build_threading_headers(thread_identifier, to)
+      else
+        {message_id: message_id, in_reply_to: in_reply_to, references: references}
+      end
+
       Catalyst::SendEmailJob.perform_later(
         to: to,
         cc: cc,
@@ -304,14 +348,15 @@ module Catalyst
         button_link: button_link,
         attachments: attachments,
         button_background_color: button_background_color,
-        message_id: message_id,
-        in_reply_to: in_reply_to,
-        references: references,
+        message_id: threading_headers[:message_id],
+        in_reply_to: threading_headers[:in_reply_to],
+        references: threading_headers[:references],
         delivery_method_options: delivery_method_options,
         email_template_settings: email_template_settings,
         logo_url: logo_url,
         full_width: full_width,
         notify_on_failure: notify_on_failure,
+        email_purpose: email_purpose.presence&.to_s || "transactional",
         **record_attributes,
         **triggered_by_attributes
       )
@@ -319,6 +364,50 @@ module Catalyst
 
     def record_url_for(record)
       record.try(:ct_link) || default_record_url(record)
+    end
+
+    def build_threading_headers(thread_identifier, recipients)
+      recipient = Array(recipients).first.to_s.downcase
+      root_id = normalize_thread_identifier(thread_identifier, recipient)
+
+      if first_notification_sent?(root_id)
+        {in_reply_to: root_id, references: root_id}
+      else
+        {message_id: root_id, references: root_id}
+      end
+    end
+
+    def normalize_thread_identifier(identifier, recipient_email)
+      return identifier if identifier.is_a?(String) && identifier.match?(/<.+@.+>/)
+
+      domain = Catalyst.config.message_id_domain
+      unless domain
+        raise Catalyst::Error, "Catalyst.config.message_id_domain must be set to use thread_identifier. " \
+                               "Set it in your Catalyst initializer, e.g. `config.message_id_domain = 'ct-message-ids.yourdomain.com'`"
+      end
+
+      key = case identifier
+      when ActiveRecord::Base
+        "#{identifier.class.name.underscore}-#{identifier.id}"
+      when String
+        identifier
+      when Symbol
+        identifier.to_s
+      else
+        raise ArgumentError, "thread_identifier must be an ActiveRecord record, String, or Symbol"
+      end
+
+      recipient_key = Digest::SHA256.hexdigest(recipient_email.strip.downcase)
+      "<#{key}-#{recipient_key}@#{domain}>"
+    end
+
+    def first_notification_sent?(root_id)
+      return false unless Catalyst.config.enable_email_logging
+
+      Catalyst::EmailLog
+        .where(references: root_id)
+        .where.not(sent_at: nil)
+        .exists?
     end
 
     def default_record_url(record)

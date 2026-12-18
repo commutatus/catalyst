@@ -348,7 +348,7 @@ module Catalyst
 
         entity_formatted_name = drawer_entity_name(field, model_name)
         drawer_fetch_url = build_drawer_fetch_url(form_obj, field, model_name)
-        tag.div "New #{entity_formatted_name}", class: "drawer-btn", data: {behaviour: "offcanvas", drawer_fetch_url:}
+        link_to "New #{entity_formatted_name}", drawer_fetch_url, class: "drawer-btn", data: {turbo_stream: true}
       end
 
       def set_nested_section_form_fields(resource, form_obj, nested_sections)
@@ -380,8 +380,7 @@ module Catalyst
         end
 
         html_class = ["ct_#{Catalyst::Model.constant_name_for(resource.class.name).downcase}_form", ("ct-progressive-form" if progressive)].compact.join(" ")
-        form_data = {is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation"}
-        form_data[:turbo] = false if @is_drawer_form
+        form_data = {controller: "#{controller_name} form-validation"}
         html_attrs = {class: html_class}
         if progressive
           form_data[:ct_progressive_form] = true

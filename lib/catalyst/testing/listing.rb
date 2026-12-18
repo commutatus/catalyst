@@ -3,14 +3,15 @@ require "catalyst/testing/paths"
 
 module Catalyst
   module Testing
-    # Reads a table of records from the HTML the server sent: the first page only, before any JavaScript runs.
-    # The including class provides #response and #listed_model, the catalyst model of the rows.
+    # Reads a list of records from the HTML the server sent: the first page only, before any JavaScript runs.
+    # Rows are table rows or index cards; the including class provides #response and #listed_model,
+    # the catalyst model of the rows.
     module Listing
-      ROW_SELECTOR = "tr[data-ct-entity-id]".freeze
+      ROW_SELECTOR = "[data-ct-record-id]".freeze
 
       def document = @document ||= Nokogiri::HTML5(response.body)
 
-      def record_ids = rows.map { |row| row["data-ct-entity-id"] }
+      def record_ids = rows.map { |row| row["data-ct-record-id"] }
 
       def listed?(record) = record_ids.include?(record_id(record))
 
@@ -20,7 +21,8 @@ module Catalyst
       end
 
       def column_names
-        document.css("table.index-table thead th[data-ct-field-name]").map { |header| header["data-ct-field-name"] }
+        document.css("table.index-table thead th[data-ct-field-name], .item-card [data-ct-field-name]")
+          .map { |header| header["data-ct-field-name"] }.uniq
       end
 
       def hidden_column_names
@@ -30,13 +32,13 @@ module Catalyst
       def visible_column_names = column_names - hidden_column_names
 
       def cell_text(record, column)
-        row = rows.find { |candidate| candidate["data-ct-entity-id"] == record_id(record) }
-        row&.at_css("td[data-ct-field-name='#{column}']")&.text&.squish
+        row = rows.find { |candidate| candidate["data-ct-record-id"] == record_id(record) }
+        row&.at_css("[data-ct-field-name='#{column}']")&.text&.squish
       end
 
       def summary = "#{response.status} response listing #{record_ids.size} record(s): #{record_ids.join(", ").presence || "none"}"
 
-      def denied? = response.redirect? && response.location.to_s.include?(Paths.access_denied)
+      def denied? = Paths.denied?(response)
 
       def record_id(record) = (record.respond_to?(:id) ? record.id : record).to_s
 

@@ -80,7 +80,7 @@ module Catalyst
             )
           rescue ActiveRecord::RecordNotFound
             error_response("Record not found")
-          rescue ::Pundit::NotAuthorizedError
+          rescue Catalyst::NotAuthorizedError
             error_response("Forbidden")
           rescue ArgumentError => e
             error_response("ArgumentError", e.message)

@@ -4,6 +4,14 @@ module Catalyst
       Catalyst.config.included_models.map { |model| [model.name.titleize, model.name] }
     end
 
+    def ct_email_purpose_options
+      Catalyst::EmailUnsubscription::PURPOSE_LABELS.map { |email_purpose, label| [label, email_purpose] }
+    end
+
+    def ct_email_log_purpose_options
+      ::Catalyst::EmailLog.distinct.pluck(:email_purpose).sort.map { |email_purpose| [email_purpose, email_purpose] }
+    end
+
     def ct_email_log_sender_options
       ::Catalyst::EmailLog.distinct.pluck(:from_email).compact.map { |email| [email, email] }
     end
@@ -36,7 +44,7 @@ module Catalyst
     def ct_email_log_record_display(record, field_name)
       return "-" if record.record_url.blank?
 
-      link_to ct_email_log_record_link_text(record, field_name), record.record_url, target: "_blank", data: {turbo_frame: "_top"}
+      safe_link(ct_email_log_record_link_text(record, field_name), record.record_url)
     end
 
     def format_recipient_date(recipient, field_name)

@@ -108,30 +108,6 @@ a {
   z-index: -1;
 }
 
-.ct-toast-container {
-  @extend .position-fixed, .bottom-0, .end-0, .p-5;
-
-  z-index: 11;
-}
-
-.toast {
-  background-color: $white;
-
-  // Toasts use Catalyst's (Catalyst) semantic colours rather than Bootstrap 6's palette.
-  &.toast-success,
-  &.toast-danger {
-    color: $white;
-  }
-
-  &.toast-success {
-    background-color: $positive-clr;
-  }
-
-  &.toast-danger {
-    background-color: $error-clr;
-  }
-}
-
 input[data-ct-id="ct_serial_no"] {
   @extend .form-control-plaintext;
 
