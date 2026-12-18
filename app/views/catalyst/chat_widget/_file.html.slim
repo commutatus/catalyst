@@ -5,4 +5,4 @@
 div[data-section="destroy-attachment"]
   a[href=file_url target="_blank" rel="noopener"]
     = image_tag(inline_image ? file_url : Catalyst::PREVIEW_NOT_AVAILABLE_IMAGE_PATH, height: 50, width: 50, class: ['rounded', ('ct-file-placeholder' unless inline_image)])
-  a.btn-link[href=file_url target="_blank" rel="noopener" data-chat-widget-target="tooltip" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title=filename] = truncated_name
+  = render Catalyst::UI::Button::Component.new(label: truncated_name, href: file_url, variant: :link, target: '_blank', rel: 'noopener', data: { chat_widget_target: 'tooltip', bs_toggle: 'tooltip', bs_placement: 'top', bs_title: filename })

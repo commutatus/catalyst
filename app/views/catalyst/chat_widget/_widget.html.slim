@@ -8,7 +8,7 @@
     .chat-widget__panel[data-chat-widget-target="panel"]
       = turbo_frame_tag 'chat_widget', src: frame_src, loading: :lazy, class: 'chat-widget__view' do
         = render Catalyst::UI::Loading::Component.new(text: 'Loading chat…', class: 'chat-widget__loading')
-    button.chat-widget__toggle[type="button" data-action="click->chat-widget#toggle" data-chat-widget-target="toggle tooltip" aria-label="Toggle chat" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Ask Catalyst AI a Question!"]
+    = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__toggle', 'aria-label': 'Toggle chat', data: { action: 'click->chat-widget#toggle', chat_widget_target: 'toggle tooltip', bs_toggle: 'tooltip', bs_placement: 'left', bs_title: 'Ask Catalyst AI a Question!' }) do
       span.chat-widget__icon.chat-widget__icon--open
         i.fa-regular.fa-sparkle
       span.chat-widget__icon.chat-widget__icon--close

@@ -4,20 +4,17 @@
   .chat-widget__header
     .chat-widget__header-start
       - if back_path
-        a.chat-widget__back[href=back_path data-chat-widget-target="tooltip" aria-label="Back to chat" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Back"]
-          i.fa-regular.fa-arrow-left
+        = render Catalyst::UI::Button::Component.new(href: back_path, variant: nil, class: 'chat-widget__back', icon: 'fa-regular fa-arrow-left', 'aria-label': 'Back to chat', data: { chat_widget_target: 'tooltip', bs_toggle: 'tooltip', bs_placement: 'bottom', bs_title: 'Back' })
       span.chat-widget__title Chats
     .chat-widget__actions
       - if agent_configured
-        a.chat-widget__action.chat-widget__action--primary[href=catalyst.new_ct_bot_conversation_path data-chat-widget-target="tooltip" aria-label="New chat" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="New chat"]
-          i.fa-regular.fa-plus
-      button.chat-widget__action.chat-widget__action--plain-no-border.chat-widget__action--expand[type="button" data-action="click->chat-widget#toggleExpand" data-chat-widget-target="expand tooltip" aria-label="Toggle expand" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Expand"]
+        = render Catalyst::UI::Button::Component.new(href: catalyst.new_ct_bot_conversation_path, variant: nil, class: 'chat-widget__action chat-widget__action--primary', icon: 'fa-regular fa-plus', 'aria-label': 'New chat', data: { chat_widget_target: 'tooltip', bs_toggle: 'tooltip', bs_placement: 'bottom', bs_title: 'New chat' })
+      = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__action chat-widget__action--plain-no-border chat-widget__action--expand', 'aria-label': 'Toggle expand', data: { action: 'click->chat-widget#toggleExpand', chat_widget_target: 'expand tooltip', bs_toggle: 'tooltip', bs_placement: 'bottom', bs_title: 'Expand' }) do
         span.chat-widget__icon.chat-widget__icon--expand
           i.fa-solid.fa-arrow-up-right-and-arrow-down-left-from-center
         span.chat-widget__icon.chat-widget__icon--collapse
           i.fa-solid.fa-arrow-down-left-and-arrow-up-right-to-center
-      button.chat-widget__action.chat-widget__action--plain-no-border.chat-widget__action--close[type="button" data-action="click->chat-widget#toggle" data-chat-widget-target="tooltip" aria-label="Close chat" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Close"]
-        i.fa-regular.fa-x
+      = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__action chat-widget__action--plain-no-border chat-widget__action--close', icon: 'fa-regular fa-x', 'aria-label': 'Close chat', data: { action: 'click->chat-widget#toggle', chat_widget_target: 'tooltip', bs_toggle: 'tooltip', bs_placement: 'bottom', bs_title: 'Close' })
   .chat-widget__history-list
     - if !agent_configured
       .chat-widget__empty
@@ -33,7 +30,7 @@
         .chat-widget__empty-content
           p.chat-widget__empty-title No conversations yet
           p.chat-widget__empty-description Start a new conversation to get started
-        a.chat-widget__empty-action[href=catalyst.new_ct_bot_conversation_path]
+        = render Catalyst::UI::Button::Component.new(href: catalyst.new_ct_bot_conversation_path, variant: nil, class: 'chat-widget__empty-action') do
           i.fa-regular.fa-plus
           span Start a new conversation
     - else
