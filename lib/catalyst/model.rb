@@ -380,10 +380,15 @@ module Catalyst
     end
 
     # Finds the column/field configured with `inline_edit:` for the given
-    # attribute name across all of the model's views (index, show, tabs).
-    def inline_editable_field(field_name)
-      available_fields.values.flatten.flat_map { |entity| extract_fields(entity) }
-        .find { |f| f.respond_to?(:inline_editable?) && f.inline_editable? && f.field_name.to_s == field_name.to_s }
+    # attribute name, preferring the one declared on `action_name`'s view so
+    # the saved value is re-rendered with the definition that was edited.
+    def inline_editable_field(field_name, action_name = nil)
+      candidates = inline_editable_fields.select { |entry| entry[:name] == field_name.to_s }
+      (candidates.find { |entry| entry[:action] == action_name.to_s } || candidates.first)&.dig(:field)
+    end
+
+    def inline_edit_action_for(field)
+      inline_editable_fields.find { |entry| entry[:field].equal?(field) }&.dig(:action)
     end
 
     # Whether the given attribute appears on this model's edit form. When the
@@ -391,13 +396,9 @@ module Catalyst
     # every field counts as present. When a record is given, the matched form
     # field's `display_if` is evaluated against it.
     def edit_form_field?(field_name, ar_object = nil)
-      # Sections inside `step` blocks live on the edit action's steps rather
-      # than in available_fields[:edit], so progressive forms need both.
-      edit_fields = Array(available_fields[:edit]) + edit_step_entities
-      return true if edit_fields.blank?
+      return true if edit_form_fields_by_name.nil?
 
-      form_field = edit_fields.flat_map { |entity| extract_fields(entity) }
-        .find { |f| f.respond_to?(:field_name) && f.field_name.to_s == field_name.to_s }
+      form_field = edit_form_fields_by_name[field_name.to_s]
       return false if form_field.blank?
       return true if ar_object.nil? || !form_field.respond_to?(:display_if) || form_field.display_if.nil?
 
@@ -552,6 +553,26 @@ module Catalyst
 
     def edit_step_entities
       Catalyst::Models::Action.find_by(self, name: "edit")&.steps&.flat_map(&:entities) || []
+    end
+
+    def inline_editable_fields
+      @inline_editable_fields ||= available_fields.flat_map do |action_name, entities|
+        Array(entities).flat_map { |entity| extract_fields(entity) }
+          .select { |field| field.respond_to?(:inline_editable?) && field.inline_editable? }
+          .map { |field| {action: action_name.to_s, name: field.field_name.to_s, field:} }
+      end
+    end
+
+    # Sections inside `step` blocks live on the edit action's steps rather
+    # than in available_fields[:edit], so progressive forms need both.
+    def edit_form_fields_by_name
+      return @edit_form_fields_by_name if defined?(@edit_form_fields_by_name)
+
+      entities = Array(available_fields[:edit]) + edit_step_entities
+      @edit_form_fields_by_name = if entities.present?
+        entities.flat_map { |entity| extract_fields(entity) }.select { |field| field.respond_to?(:field_name) }
+          .each_with_object({}) { |field, by_name| by_name[field.field_name.to_s] ||= field }
+      end
     end
 
     def extract_fields(entity)

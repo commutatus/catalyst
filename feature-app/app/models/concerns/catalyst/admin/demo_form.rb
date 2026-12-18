@@ -59,6 +59,7 @@ module Catalyst
               field :email
               field :phone
               field :theme_color
+              # Flagged inline_edit but left off the edit form, so specs can check it renders as plain text.
               field :api_token, inline_edit: true
             end
 

@@ -33,6 +33,10 @@ RSpec.describe Catalyst::DemoFormController, type: :controller do
         expect(body["display"]).to include("Updated Name")
       end
 
+      it "returns the stored value" do
+        expect(response.parsed_body["value"]).to eq("Updated Name")
+      end
+
       it "records an audit trail entry for the update" do
         expect(demo_form.versions.last&.event).to eq("update")
       end
@@ -154,6 +158,17 @@ RSpec.describe Catalyst::EmployeeLeaveBalanceController, type: :controller do
 
       expect(response).to have_http_status(:ok)
       expect(leave_balance.reload.total_credited).to eq(15)
+      expect(response.parsed_body["value"]).to eq("15.0")
+    end
+
+    it "rejects an inline_model whose views don't list this model" do
+      patch :update,
+        params: merge_params(id: leave_balance.id, employee_leave_balance: {total_credited: 15},
+          inline_field: "total_credited", inline_model: "Job"),
+        format: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(leave_balance.reload.total_credited).not_to eq(15)
     end
 
     it "rejects a field not flagged on the declaring model" do

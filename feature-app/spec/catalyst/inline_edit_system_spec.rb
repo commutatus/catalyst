@@ -12,6 +12,10 @@ RSpec.describe "Inline Editing", type: :system do
     find("[data-inline-edit-field-value='#{field}']")
   end
 
+  def expect_saved(field)
+    expect(page).to have_css("[data-inline-edit-field-value='#{field}'].is-saved")
+  end
+
   def start_editing(field)
     cell(field).find(".inline-edit__trigger").click
     cell(field).find("input.form-control", visible: true)
@@ -29,6 +33,7 @@ RSpec.describe "Inline Editing", type: :system do
       expect(cell(:title)).to have_css(".inline-edit__value", text: "Staff Platform Engineer")
       expect(cell(:title)).to have_css(".inline-edit__saved")
     end
+    expect_saved(:title)
     expect(job.reload.title).to eq("Staff Platform Engineer")
   end
 
@@ -41,6 +46,7 @@ RSpec.describe "Inline Editing", type: :system do
 
       expect(cell(:title)).to have_css(".inline-edit__value", text: "Backend Engineer")
     end
+    expect_saved(:title)
     expect(job.reload.title).to eq("Backend Engineer")
   end
 
@@ -53,6 +59,7 @@ RSpec.describe "Inline Editing", type: :system do
 
       expect(cell(:title)).to have_css(".inline-edit__value", text: "Data Engineer")
     end
+    expect_saved(:title)
     expect(job.reload.title).to eq("Data Engineer")
   end
 
@@ -95,6 +102,57 @@ RSpec.describe "Inline Editing", type: :system do
     expect(job.reload.title).to eq("Platform Engineer")
   end
 
+  it "closes a rejected draft on click-away without sending it again" do
+    visit "/catalyst/jobs"
+
+    within("tr#row-#{job.id}") do
+      input = start_editing(:title)
+      input.send_keys([:control, "a"], :backspace)
+      input.send_keys(:enter)
+      expect(cell(:title)).to have_css(".inline-edit__hint--error", text: "Title can't be blank")
+
+      find("td[data-column-name='questions_count']").click
+
+      expect(cell(:title)).to have_css(".inline-edit__value", text: "Platform Engineer")
+      expect(cell(:title)).to have_no_css(".inline-edit__error", visible: true)
+    end
+    expect(job.reload.title).to eq("Platform Engineer")
+  end
+
+  it "moves focus to the save button with Tab without saving" do
+    visit "/catalyst/jobs"
+
+    within("tr#row-#{job.id}") do
+      input = start_editing(:title)
+      input.set("Tabbed Title")
+      input.send_keys(:tab)
+
+      expect(page.evaluate_script("document.activeElement.getAttribute('aria-label')")).to eq("Save")
+      expect(cell(:title)).to have_css("input.form-control", visible: true)
+      expect(job.reload.title).to eq("Platform Engineer")
+
+      page.driver.browser.switch_to.active_element.send_keys(:enter)
+      expect(cell(:title)).to have_css(".inline-edit__value", text: "Tabbed Title")
+    end
+    expect_saved(:title)
+    expect(job.reload.title).to eq("Tabbed Title")
+  end
+
+  it "shows a rejected dropdown pick without offering retry" do
+    demo_form = FactoryBot.create(:demo_form, name: "Rejected Record", status: :rejected, user:)
+    visit "/catalyst/demo_forms?view_type=table"
+
+    within("tr#row-#{demo_form.id}") do
+      cell(:status).find(".inline-edit__trigger").click
+      cell(:status).find(".menu [role='option']", text: "PUBLISHED").click
+
+      expect(cell(:status)).to have_css(".inline-edit__error", text: "can publish only from draft status")
+      expect(cell(:status)).to have_no_button("Retry")
+      expect(cell(:status)).to have_css(".inline-edit__value", text: "REJECTED")
+    end
+    expect(demo_form.reload.status).to eq("rejected")
+  end
+
   it "saves a dropdown pick immediately" do
     visit "/catalyst/jobs"
 
@@ -105,6 +163,7 @@ RSpec.describe "Inline Editing", type: :system do
       expect(cell(:status)).to have_css(".inline-edit__value", text: "OPEN")
     end
     expect(page).to have_css(".toast.toast-success", text: "Status changed to OPEN")
+    expect_saved(:status)
     expect(job.reload.status).to eq("open")
   end
 
@@ -137,6 +196,7 @@ RSpec.describe "Inline Editing", type: :system do
 
     expect(cell(:is_active)).to have_css(".inline-edit__value", text: "No")
     expect(page).to have_css(".toast.toast-success", text: "Is Active set to No")
+    expect_saved(:is_active)
     expect(demo_form.reload.is_active).to eq(false)
   end
 
@@ -148,13 +208,27 @@ RSpec.describe "Inline Editing", type: :system do
     input.send_keys(:enter)
 
     expect(cell(:title)).to have_css(".inline-edit__value", text: "Renamed Job")
+    expect_saved(:title)
     expect(job.reload.title).to eq("Renamed Job")
 
     cell(:status).find(".inline-edit__trigger").click
     cell(:status).find(".menu [role='option']", text: "CLOSED").click
 
     expect(cell(:status)).to have_css(".inline-edit__value", text: "CLOSED")
+    expect_saved(:status)
     expect(job.reload.status).to eq("closed")
+  end
+
+  it "wraps long values on the show page but keeps table cells on one line" do
+    long_name = "A very long demo form name that keeps going well past the width of a narrow show page column"
+    demo_form = FactoryBot.create(:demo_form, name: long_name, user:)
+    white_space = ->(selector) { page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json})).whiteSpace") }
+
+    visit "/catalyst/demo_forms/#{demo_form.id}"
+    expect(white_space.call("[data-inline-edit-field-value='name'] .inline-edit__value")).to eq("normal")
+
+    visit "/catalyst/demo_forms?view_type=table"
+    expect(white_space.call("tr#row-#{demo_form.id} [data-inline-edit-field-value='name'] .inline-edit__value")).to eq("nowrap")
   end
 
   it "offers to add a value for an empty field" do

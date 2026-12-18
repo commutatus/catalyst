@@ -17,12 +17,14 @@ export default class extends Controller {
     "switchState",
     "error",
     "errorMessage",
+    "retry",
   ];
 
   static values = {
     url: String,
     field: String,
     model: String,
+    action: String,
     param: String,
     type: String,
     label: String,
@@ -42,6 +44,7 @@ export default class extends Controller {
     if (this.saving) return;
 
     this.clearError();
+    this.rejectedDraft = null;
     this.inputTarget.value = this.savedValue ?? "";
     this.showInvalid(null);
     this.triggerTarget.hidden = true;
@@ -52,10 +55,10 @@ export default class extends Controller {
   }
 
   keydown(event) {
-    if (event.key === "Enter") {
+    if (event.key === "Enter" && event.target === this.inputTarget) {
       event.preventDefault();
       this.commit();
-      this.triggerTarget.focus();
+      if (this.editorTarget.hidden) this.triggerTarget.focus();
     } else if (event.key === "Escape") {
       event.preventDefault();
       this.closeEditor();
@@ -63,18 +66,27 @@ export default class extends Controller {
     }
   }
 
-  save(event) {
+  keepFocus(event) {
     event.preventDefault();
-    this.commit();
   }
 
-  cancel(event) {
-    event.preventDefault();
+  save() {
+    this.commit();
+    if (this.editorTarget.hidden) this.triggerTarget.focus();
+  }
+
+  cancel() {
     this.closeEditor();
     this.triggerTarget.focus();
   }
 
-  commit() {
+  focusout(event) {
+    if (this.editorTarget.contains(event.relatedTarget)) return;
+
+    this.commit({ leaving: true });
+  }
+
+  commit({ leaving = false } = {}) {
     if (this.editorTarget.hidden) return;
 
     const draft = this.inputTarget.value;
@@ -82,14 +94,18 @@ export default class extends Controller {
       this.closeEditor();
       return;
     }
+    if (draft === this.rejectedDraft) {
+      if (leaving) this.closeEditor();
+      return;
+    }
 
     this.closeEditor();
     this.persist(draft, { optimistic: () => this.showText(draft) });
   }
 
-  pick({ params }) {
-    const value = String(params.value);
-    if (value === this.savedValue) return;
+  pick(event) {
+    const { value } = event.currentTarget.dataset;
+    if (this.saving || value === this.savedValue) return;
 
     const option = this.optionFor(value);
     this.persist(value, {
@@ -99,6 +115,11 @@ export default class extends Controller {
   }
 
   toggle() {
+    if (this.saving) {
+      this.switchTarget.checked = this.savedValue;
+      return;
+    }
+
     const checked = this.switchTarget.checked;
     this.persist(checked, {
       optimistic: () => this.showBoolean(checked),
@@ -135,6 +156,7 @@ export default class extends Controller {
           [this.paramValue]: { [this.fieldValue]: value },
           inline_field: this.fieldValue,
           inline_model: this.modelValue,
+          inline_action: this.actionValue,
         }),
       });
       const data = await response.json().catch(() => ({}));
@@ -145,7 +167,8 @@ export default class extends Controller {
         return;
       }
 
-      this.savedValue = this.normalize(value);
+      this.savedValue = this.normalize("value" in data ? data.value : value);
+      this.rejectedDraft = null;
       this.renderDisplay(data.display);
       this.syncEditors();
       this.setState("saved");
@@ -157,17 +180,19 @@ export default class extends Controller {
   }
 
   fail(status, message, attempted) {
-    if (status === 422 && this.typeValue === "input" && message) {
+    const rejected = status === 422 && Boolean(message);
+    if (rejected && this.typeValue === "input") {
       this.setState(null);
-      this.reopenWithError(String(attempted), message);
+      this.rejectedDraft = String(attempted);
+      this.reopenWithError(this.rejectedDraft, message);
       return;
     }
 
     this.setState("error");
-    this.errorMessageTarget.textContent =
-      status === 422 && message
-        ? `${message}. Change reverted.`
-        : "Couldn't save — change reverted.";
+    this.errorMessageTarget.textContent = rejected
+      ? `${message}. Change reverted.`
+      : "Couldn't save — change reverted.";
+    this.retryTarget.hidden = !(status === 0 || status >= 500);
     this.errorTarget.hidden = false;
   }
 
@@ -258,8 +283,7 @@ export default class extends Controller {
       this.switchStateTarget.textContent = on ? "Yes" : "No";
     } else if (this.typeValue === "dropdown") {
       this.element.querySelectorAll('[role="option"]').forEach((option) => {
-        const selected =
-          option.dataset.inlineEditValueParam === this.savedValue;
+        const selected = option.dataset.value === this.savedValue;
         option.classList.toggle("selected", selected);
         option.setAttribute("aria-selected", String(selected));
       });
@@ -284,7 +308,7 @@ export default class extends Controller {
 
   optionFor(value) {
     return [...this.element.querySelectorAll('[role="option"]')].find(
-      (option) => option.dataset.inlineEditValueParam === value,
+      (option) => option.dataset.value === value,
     );
   }
 
@@ -292,15 +316,16 @@ export default class extends Controller {
     if (this.typeValue === "toggle") return this.switchTarget.checked;
     if (this.typeValue === "dropdown") {
       return (
-        this.element.querySelector('[role="option"].selected')?.dataset
-          .inlineEditValueParam ?? null
+        this.element.querySelector('[role="option"].selected')?.dataset.value ??
+        null
       );
     }
     return this.inputTarget.value;
   }
 
   normalize(value) {
-    return typeof value === "boolean" ? value : String(value);
+    if (this.typeValue === "toggle") return Boolean(value);
+    return value == null ? "" : String(value);
   }
 
   csrfToken() {

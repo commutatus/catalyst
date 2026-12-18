@@ -38,12 +38,57 @@ RSpec.describe Catalyst::JobController, type: :controller do
       menu = Nokogiri::HTML5(response.body).at_css("tr#row-#{job.id} [data-inline-edit-field-value='status'] .menu")
 
       expect(menu.css("[role='option']").map { |option| option.text.squish }).to eq(%w[DRAFT OPEN CLOSED])
-      expect(menu.at_css("[role='option'].selected")["data-inline-edit-value-param"]).to eq(job.status)
+      expect(menu.at_css("[role='option'].selected")["data-value"]).to eq(job.status)
       expect(menu.at_css("[role='option'] .badge, [role='option'] [class*='ct-badge']")).to be_present
+    end
+
+    it "keeps a link to the record next to an editable first column" do
+      cell = Nokogiri::HTML5(response.body).at_css("tr#row-#{job.id} td[data-column-name='title']")
+
+      expect(cell.at_css(".inline-edit")).to be_present
+      expect(cell.at_css("a.inline-edit__show-link")["href"]).to eq("/catalyst/jobs/#{job.id}")
+    end
+
+    it "tells the editor which view the field belongs to" do
+      expect(response.body).to include('data-inline-edit-action-value="index"')
     end
 
     it "does not render a confirmation dialog" do
       expect(response.body).not_to include("inline-edit__confirm-modal")
+    end
+  end
+
+  describe "repeated lookups" do
+    let(:job_model) { Catalyst::Model.find_by(name: "Job") }
+
+    before { FactoryBot.create_list(:job, 3) }
+
+    it "walks the model's views once, not for every editable cell" do
+      get :index, params: merge_params
+      expect(job_model).not_to receive(:extract_fields)
+
+      get :index, params: merge_params
+
+      expect(response.body.scan('data-controller="inline-edit"').size).to be >= 8
+    end
+  end
+
+  describe "a dropdown with no options" do
+    let(:title_column) { Catalyst::Model.find_by(name: "Job").inline_editable_field("title", "index") }
+
+    around do |example|
+      original = title_column.inline_edit
+      title_column.inline_edit = {type: :dropdown}
+      example.run
+    ensure
+      title_column.inline_edit = original
+    end
+
+    it "renders the value as plain text" do
+      get :index, params: merge_params
+
+      expect(response.body).not_to include('data-inline-edit-field-value="title"')
+      expect(response.body).to include("Platform Engineer")
     end
   end
 

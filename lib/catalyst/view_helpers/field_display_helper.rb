@@ -80,12 +80,7 @@ module Catalyst
         when :enum
           ar_object.send(field.field_name).to_s.titleize
         when :badge
-          status_value = ar_object.send(field.field_name.to_s).to_s.to_sym
-          badge_class = field.badge_class[status_value].to_s
-          badge_helper_text = field.badge_helper_texts[status_value].to_s
-
-          render Catalyst::UI::Badge::Component.new(label: status_value.to_s.titleize.upcase,
-            badge_class:, helper_text: badge_helper_text)
+          field_badge(field, ar_object.send(field.field_name.to_s))
         when :color_picker
           color = ar_object.send(field.field_name)
           return unless color.present?
@@ -186,6 +181,18 @@ module Catalyst
         value.presence || inline_edit_placeholder(field)
       end
 
+      def field_badge(field, value)
+        status_value = value.to_s.to_sym
+        render Catalyst::UI::Badge::Component.new(label: status_value.to_s.titleize.upcase,
+          badge_class: field.badge_class[status_value].to_s, helper_text: field.badge_helper_texts[status_value].to_s)
+      end
+
+      def inline_edit_show_link(path)
+        link_to(path, class: "inline-edit__show-link", title: "Open", aria: {label: "Open record"}, data: {turbo_frame: "_top"}) do
+          tag.i(class: "fa-solid fa-arrow-up-right-from-square", aria: {hidden: "true"})
+        end
+      end
+
       def inline_edit_placeholder(field)
         tag.span(class: "inline-edit__placeholder") do
           concat(tag.span("—", class: "inline-edit__empty"))
@@ -215,22 +222,31 @@ module Catalyst
 
       def inline_edit_enabled?(ar_object, field)
         return false if field.inline_edit.blank?
+
+        @_inline_edit_enabled ||= {}
+        key = [field.object_id, ar_object.class.name, ar_object.id]
+        return @_inline_edit_enabled[key] if @_inline_edit_enabled.key?(key)
+
+        @_inline_edit_enabled[key] = inline_edit_allowed?(ar_object, field)
+      end
+
+      def inline_edit_allowed?(ar_object, field)
         return false unless ar_object.respond_to?(:"#{field.field_name}=")
 
         # The column/field may be declared on a parent model's tab action while
         # the row renders an associated record — resolve the declaring model
         # for the `inline_edit` flag, and the record's own model for the
         # edit-form and permission checks.
-        declaring_model = @model || Catalyst::Model.find_by(name: ar_object.class.name)
-        record_model = Catalyst::Model.find_by(name: ar_object.class.name)
+        declaring_model, record_model = inline_edit_models(ar_object)
         return false if declaring_model.blank? || record_model.blank?
-        return false if declaring_model.inline_editable_field(field.field_name).blank?
+        return false if declaring_model.inline_edit_action_for(field).blank?
         return false unless record_model.edit_form_field?(field.field_name, ar_object)
-        return false if Catalyst::Models::Action.find_by(record_model, name: "update").blank?
+        return false if record_model.find_action("update").blank?
+        return false if field.inline_edit[:type] == :dropdown && inline_edit_collection(ar_object, field, field.inline_edit).blank?
 
-        edit_action = Catalyst::Models::Action.find_by(record_model, name: "edit")
-        inline_edit_permitted?(record_model, edit_action, ar_object)
-      rescue
+        inline_edit_permitted?(record_model, record_model.find_action("edit"), ar_object)
+      rescue => e
+        Catalyst.report_error(e, model: ar_object.class.name, field: field.field_name, record_id: ar_object.try(:id))
         false
       end
 
@@ -245,9 +261,11 @@ module Catalyst
       end
 
       def inline_edit_models(ar_object)
-        declaring_model = @model || Catalyst::Model.find_by(name: ar_object.class.name)
-        record_model = Catalyst::Model.find_by(name: ar_object.class.name) || declaring_model
-        [declaring_model, record_model]
+        @_inline_edit_models ||= {}
+        @_inline_edit_models[ar_object.class.name] ||= begin
+          record_model = Catalyst::Model.find_by(name: ar_object.class.name)
+          [@model || record_model, record_model]
+        end
       end
 
       def inline_edit_data_attributes(ar_object, field, config)
@@ -256,8 +274,9 @@ module Catalyst
           controller: "inline-edit",
           inline_edit_url_value: ct_path(:update, ar_object, ar_object.id),
           inline_edit_field_value: field.field_name,
-          inline_edit_model_value: declaring_model&.name,
-          inline_edit_param_value: record_model&.name&.underscore || ar_object.class.name.underscore,
+          inline_edit_model_value: declaring_model.name,
+          inline_edit_action_value: declaring_model.inline_edit_action_for(field),
+          inline_edit_param_value: record_model.name.underscore,
           inline_edit_type_value: config[:type],
           inline_edit_label_value: inline_edit_label(field)
         }
@@ -292,12 +311,12 @@ module Catalyst
       end
 
       def inline_edit_input(ar_object, field)
-        content_tag(:span, class: "inline-edit__editor", hidden: true, data: {inline_edit_target: "editor"}) do
+        content_tag(:span, class: "inline-edit__editor", hidden: true,
+          data: {inline_edit_target: "editor", action: "keydown->inline-edit#keydown focusout->inline-edit#focusout"}) do
           concat(tag.input(type: "text", value: ar_object.send(field.field_name).to_s, class: "form-control",
-            autocomplete: "off", aria: {label: inline_edit_label(field)},
-            data: {inline_edit_target: "input", action: "keydown->inline-edit#keydown blur->inline-edit#commit"}))
-          concat(inline_edit_icon_button("fa-solid fa-check", "Save", "btn-solid theme-primary", "mousedown->inline-edit#save"))
-          concat(inline_edit_icon_button("fa-solid fa-xmark", "Cancel", "btn-outline theme-secondary", "mousedown->inline-edit#cancel"))
+            autocomplete: "off", aria: {label: inline_edit_label(field)}, data: {inline_edit_target: "input"}))
+          concat(inline_edit_icon_button("fa-solid fa-check", "Save", "btn-solid theme-primary", "inline-edit#save"))
+          concat(inline_edit_icon_button("fa-solid fa-xmark", "Cancel", "btn-outline theme-secondary", "inline-edit#cancel"))
           concat(tag.span(class: "inline-edit__hint", data: {inline_edit_target: "hint"}) do
             concat(tag.span { safe_join([tag.kbd("Enter"), " save"]) })
             concat(tag.span { safe_join([tag.kbd("Esc"), " cancel"]) })
@@ -308,7 +327,8 @@ module Catalyst
       end
 
       def inline_edit_icon_button(icon, label, variant, action)
-        content_tag(:button, type: "button", class: "btn btn-icon #{variant}", aria: {label:}, data: {action:}) do
+        content_tag(:button, type: "button", class: "btn btn-icon #{variant}", aria: {label:},
+          data: {action: "mousedown->inline-edit#keepFocus click->#{action}"}) do
           tag.i(class: icon, aria: {hidden: "true"})
         end
       end
@@ -319,20 +339,16 @@ module Catalyst
           safe_join(inline_edit_collection(ar_object, field, config).map do |label, value|
             value = value.to_s
             content_tag(:button, type: "button", role: "option", class: ["menu-item", ("selected" if value == current)],
-              aria: {selected: value == current}, data: {action: "inline-edit#pick", inline_edit_value_param: value}) do
-              concat(tag.span(inline_edit_option_display(ar_object, field, label, value), class: "menu-item-content"))
+              aria: {selected: value == current}, data: {action: "inline-edit#pick", value:}) do
+              concat(tag.span(inline_edit_option_display(field, label, value), class: "menu-item-content"))
               concat(tag.i(class: "fa-solid fa-check menu-item-check", aria: {hidden: "true"}))
             end
           end)
         end
       end
 
-      def inline_edit_option_display(ar_object, field, label, value)
-        return label unless field.field_type.to_s == "badge"
-
-        preview = ar_object.dup
-        preview.send(:"#{field.field_name}=", value)
-        ERB::Util.html_escape(show_field_value(preview, field)).presence || label
+      def inline_edit_option_display(field, label, value)
+        (field.field_type.to_s == "badge") ? field_badge(field, value) : label
       end
 
       def inline_edit_toggle_menu(ar_object, field)
@@ -352,7 +368,8 @@ module Catalyst
       def inline_edit_error_line
         content_tag(:span, class: "inline-edit__error", role: "alert", hidden: true, data: {inline_edit_target: "error"}) do
           concat(tag.span(data: {inline_edit_target: "errorMessage"}))
-          concat(content_tag(:button, "Retry", type: "button", class: "btn btn-link inline-edit__retry", data: {action: "inline-edit#retry"}))
+          concat(content_tag(:button, "Retry", type: "button", class: "btn btn-link inline-edit__retry",
+            data: {inline_edit_target: "retry", action: "inline-edit#retry"}))
         end
       end
 

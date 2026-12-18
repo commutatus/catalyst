@@ -37,14 +37,20 @@ module Catalyst
 
       # The `inline_edit` flag lives on the declaring model's views, which can
       # differ from the record's model when the column is declared on a parent
-      # model's tab action — the Stimulus controller sends it as `inline_model`.
+      # model's tab action — the Stimulus controller sends it as `inline_model`,
+      # and `inline_action` names the view so the field's own config is used.
       def inline_edit_field
         return if params[:inline_field].blank?
 
-        @inline_edit_field ||= begin
-          declaring_model = Catalyst::Model.find_by(name: params[:inline_model].to_s) || model
-          declaring_model&.inline_editable_field(params[:inline_field])
-        end
+        @inline_edit_field ||= inline_edit_declaring_model&.inline_editable_field(params[:inline_field], params[:inline_action])
+      end
+
+      def inline_edit_declaring_model
+        requested = params[:inline_model].presence
+        return model if requested.blank? || requested == model.name
+
+        declaring_model = Catalyst::Model.find_by(name: requested)
+        declaring_model if declaring_model&.available_actions&.any? { |action| action.associated_model_name == model.name }
       end
 
       def inline_field_failure(error)
@@ -59,8 +65,18 @@ module Catalyst
       def save_success_json(message:, reload_url:)
         json = super
         field = inline_edit_field
-        json[:display] = inline_edit_display(field) if field
+        if field
+          json[:display] = inline_edit_display(field)
+          json[:value] = inline_edit_stored_value(field)
+        end
         json
+      end
+
+      # The editor's input starts from the attribute's `to_s`, so return the
+      # stored value the same way; booleans stay raw for the toggle.
+      def inline_edit_stored_value(field)
+        value = ar_object.send(field.field_name)
+        [true, false, nil].include?(value) ? value : value.to_s
       end
 
       def inline_edit_display(field)

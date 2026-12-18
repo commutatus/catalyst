@@ -43,11 +43,13 @@
               - if column.display_if.call(Current.user)
                 td class=('d-none' if @hidden_columns.include?(column)) data-column-name=column.field_name data-label=I18n.t(column.header, default: column.header) *ct_field_attributes(column)
                   span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.no_wrap ? '' : 'text-ellipsis'}"
-                    - if index == 0 && is_show_action_available(@model, ar_object) && !inline_edit_enabled?(ar_object, column) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
+                    - show_link = index == 0 && is_show_action_available(@model, ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
+                    - if show_link && !inline_edit_enabled?(ar_object, column)
                       - link_field_text = safe_first_column_field_text(ar_object, column) || ct_path(:show, ar_object, ar_object)
                       = link_to link_field_text, ct_path(:show, ar_object, ar_object), data: { turbo_frame: "_top" }
                     - else
                       = inline_editable_field(ar_object, column)
+                      = inline_edit_show_link(ct_path(:show, ar_object, ar_object)) if show_link
                       - if column.field_type == :drawer
                         = render partial: column.drawer_partial, locals: { ar_object: ar_object }
                     = copy_to_clipboard_button if display_copy_button?(column, ar_object)

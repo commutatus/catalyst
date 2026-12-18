@@ -42,10 +42,10 @@ Hovering an editable value outlines it and shows a pencil (or a chevron for drop
 - `id`, `created_at`, and `updated_at` cannot be edited inline and also raise an `ArgumentError`.
 - The field must appear on the model's `edit` form — a field deliberately left off the edit form (or hidden there by `display_if` for that record) can't be updated inline either. When the model has no `edit`, the edit form falls back to all attributes, so everything counts as present.
 - The record must respond to `field_name=` — the attribute must be writable on the record itself. Columns or fields backed by associations or read-only/delegated methods silently render as plain text.
-- The user must pass the same checks as the record's Edit action: the `edit?` permission, its scope (e.g. "User Only"), and the edit action's `display_if`. Without them, the value renders as plain text with no editor.
+- The user must pass the same checks as the record's Edit action: the `edit` permission, its scope (e.g. "User Only"), and the edit action's `display_if`. Without them, the value renders as plain text with no editor.
 
 :::note
-An invalid `type` or an unsupported `field_type` fails fast at boot. A read-only attribute or missing `update` permission degrades gracefully — the value is shown without an editor.
+An invalid `type` or an unsupported `field_type` fails fast at boot. A read-only attribute, a missing `edit` permission or a dropdown with no options degrades gracefully — the value is shown without an editor.
 :::
 
 ## Interactions
