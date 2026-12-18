@@ -321,8 +321,6 @@ RSpec.describe "MCP OAuth", type: :request do
     end
   end
 
-  # Devise signs out a user without admin panel access before the controller runs, so they get the
-  # sign-in page; a user with no role is still signed in and gets the no access page.
   {
     "has no role" => {
       revoke: ->(user) {
