@@ -2,7 +2,6 @@
 
 source "https://rubygems.org"
 
-gem "airbrake"
 gem "appraisal"
 gem "aws-sdk-s3", ">= 1.104"
 gem "bootsnap", require: false
@@ -49,6 +48,8 @@ group :development do
 end
 
 group :test do
+  # Only for the specs of Catalyst::AirbrakeErrorSubscriber, which host apps on Airbrake use.
+  gem "airbrake"
   gem "capybara"
   gem "parallel_tests"
   gem "selenium-webdriver"

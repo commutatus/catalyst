@@ -9,6 +9,11 @@ on:
       - 'docs-site/docs/**'
       - 'docs-site/static/**'
 
+# github-pr-review needs pull-requests: write. Fork PRs still get a read-only token and no secrets.
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   linters:
     name: runner / linters

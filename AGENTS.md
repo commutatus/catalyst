@@ -264,7 +264,7 @@ it a component rather than a partial. Specs and previews mirror the same paths
   `feature-app/spec/components/` (`render_inline`, or `render_preview` to reuse a preview).
 
 Browse previews with [Lookbook](https://lookbook.build) at `/lookbook` when running the feature app in development
-(`cd feature-app && bin/rails s`). PR review apps serve it too, at `https://pr-<number>.catalyst.platforms.commutatus.com/lookbook`,
+(`cd feature-app && bin/rails s`). PR review apps serve it too, at `https://pr-<number>.<REVIEW_APP_DOMAIN>/lookbook`,
 for signed-in reviewers only.
 
 ## Mobile shells
