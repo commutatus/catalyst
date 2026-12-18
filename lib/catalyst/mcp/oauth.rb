@@ -54,6 +54,9 @@ module Catalyst
       end
 
       def user_can_sign_in?(user)
+        return false if user.try(:ct_role).blank?
+        return false if user.respond_to?(:can_access_admin_panel?) && !user.can_access_admin_panel?
+
         !user.respond_to?(:active_for_authentication?) || user.active_for_authentication?
       end
 

@@ -51,6 +51,7 @@ end
 | `mcp_enabled`                         | `Boolean`               | `false`                                         | Mounts the built-in MCP server endpoint at `<mount_path>/mcp`.                                                                                           |
 | `mcp_oauth_enabled`                   | `Boolean`               | `false`                                         | Lets MCP clients such as Claude sign in through OAuth instead of a PAT. Needs `mcp_enabled`.                                                             |
 | `mcp_oauth_client_metadata_documents` | `Boolean`               | `true`                                          | Lets OAuth clients identify themselves with a Client ID Metadata Document instead of registering.                                                        |
+| `mcp_max_inline_upload_size`          | `Integer`               | `25.megabytes`                                  | Largest file, in bytes, that MCP tools accept as a `url` or `base64` value.                                                                              |
 | `mcp_system_prompt`                   | `String\|nil`           | `nil`                                           | Custom system prompt sent to MCP AI clients during the `initialize` handshake.                                                                           |
 | `catalyst_ai_trusted_hosts`      | `Array<String>`         | `[]`                                            | Other hosts Catalyst AI replies may show images from, such as your file storage. Links to any host work either way.                       |
 | `catalyst_ai_limits`                  | `Hash`                  | See [Limits](../features/catalyst-ai.md#limits) | Per-user usage limits for Catalyst AI. `nil` turns a limit off.                                                                                         |
@@ -58,6 +59,7 @@ end
 | `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the Catalyst CSS bundle.                                                                                         |
 | `stylesheet_import_paths`             | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
 | `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
+| `cron_jobs`                           | `Catalyst::CronJobs`    | Catalyst's own jobs                             | The rake tasks and job classes that cron jobs may run. See [Cron Jobs](../features/cron-jobs.md#registering-jobs).                                       |
 
 ## Layout & Branding
 
@@ -372,6 +374,16 @@ When `true`, the OAuth server advertises Client ID Metadata Document (CIMD) supp
 config.mcp_oauth_client_metadata_documents = false
 ```
 
+### `mcp_max_inline_upload_size`
+
+The largest file, in bytes, that an MCP create, update or action tool accepts as a `url` or `base64` value. Larger files go through the `file_upload_request` tool, which uploads straight to storage.
+
+```ruby
+config.mcp_max_inline_upload_size = 50.megabytes
+```
+
+Base64 files sent to the `/mcp` endpoint are also limited by its 4 MB request size, so they can be about 3 MB at most whatever this is set to.
+
 ### `mcp_system_prompt`
 
 A custom system prompt sent to the AI client during the MCP `initialize` handshake. This is the right place to inject domain-specific knowledge, business semantics, and known limitations the AI should respect.
@@ -445,6 +457,19 @@ config.stylesheet_import_paths = [
 ```
 
 These paths are passed to the Sass compiler as `--load-path=<path>` flags and are combined with the default `layout_css_files` build.
+
+## Cron jobs
+
+### `cron_jobs`
+
+The rake tasks and job classes that admins can schedule. Anything not listed is rejected when a cron job is saved and never runs.
+
+```ruby
+config.cron_jobs.register_rake "reports:daily"
+config.cron_jobs.register :retention, "RetentionJob"
+```
+
+See [Registering jobs](../features/cron-jobs.md#registering-jobs), and [Upgrading existing apps](../features/cron-jobs.md#upgrading-existing-apps) if your app already has cron jobs.
 
 ## Pagination
 

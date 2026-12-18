@@ -10,9 +10,9 @@ module Catalyst
 
       attr_accessor :section_name, :section_fields, :display_if, :current_action, :ct_model, :parent_section,
         :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs,
-        :partial, :widgets, :dynamic_fields
+        :partial, :widgets, :dynamic, :dynamic_block
 
-      def initialize(section_name, current_action, ct_model, display_if, html_attrs, col_size, partial = nil, dynamic_fields = nil, &)
+      def initialize(section_name, current_action, ct_model, display_if, html_attrs, col_size, partial = nil, dynamic: false, &block)
         @section_fields = []
         @rows = []
         @widgets = []
@@ -27,11 +27,27 @@ module Catalyst
         @nested_sections = []
         @parent_section = nil
         @partial = partial || nil
-        @dynamic_fields = dynamic_fields.presence
-        instance_eval(&) if block_given?
+        @dynamic = DynamicOption.validate!(dynamic)
+        if dynamic?
+          @dynamic_block = block
+        elsif block
+          instance_eval(&block)
+        end
       end
 
       def ar_model = @ct_model&.ar_model
+
+      def dynamic? = dynamic.present?
+
+      def evaluate(record, associated_record = nil)
+        return self unless dynamic? && dynamic_block
+
+        if DynamicOption.enabled?(dynamic, record, associated_record)
+          build_copy(record, associated_record)
+        else
+          @static_copy ||= build_copy(nil, nil)
+        end
+      end
 
       def field(field_name, options = {})
         options[:ar_model] = @ct_model&.ar_model unless options.key?(:ar_model)
@@ -96,6 +112,20 @@ module Catalyst
         @nested_sections ||= []
         @nested_sections << nested_section
         @section_fields << {type: :nested_section, object: nested_section}
+      end
+
+      private
+
+      def build_copy(record, associated_record)
+        dup.tap do |copy|
+          copy.section_fields = []
+          copy.widgets = []
+          copy.rows = []
+          copy.nested_table_fields = []
+          copy.nested_sections = []
+          copy.dynamic = false
+          copy.instance_exec(record, associated_record, &dynamic_block)
+        end
       end
     end
   end

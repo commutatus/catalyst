@@ -9,6 +9,10 @@ module Catalyst
         def playground(title: "Delete record", size: :md, scrollable: false)
           render_with_template(locals: {title:, size: size.to_sym, scrollable:})
         end
+
+        def custom_header
+          render_with_template
+        end
       end
     end
   end

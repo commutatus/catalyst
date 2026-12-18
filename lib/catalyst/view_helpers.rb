@@ -36,7 +36,8 @@ module Catalyst
 
     def export_modal(klass, action_name: :index, associated_klass: nil, required_filters: nil, columns: nil, modal_id: nil, table_source_method: nil)
       has_default_email = Rails.configuration.x.project_settings.default_from_email.present?
-      tag.dialog class: "dialog dialog-scrollable form-modal", id: modal_id, data: {behaviour: "export-modal"}, aria: {labelledby: modal_id} do
+      render Catalyst::UI::Modal::Component.new(id: modal_id, scrollable: true, class: "form-modal",
+        data: {behaviour: "export-modal"}, aria: {labelledby: modal_id}) do
         tag.div class: (has_default_email ? "export-modal-content" : "ct-dialog-content").to_s, data: {behaviour: "export-modal-content"} do
           if has_default_email
             modal_content(klass, action_name, associated_klass, required_filters, columns, modal_id, table_source_method)
@@ -99,10 +100,7 @@ module Catalyst
     end
 
     def modal_content_with_error(modal_id = "exportModalLabel")
-      concat(content_tag(:div, class: "dialog-header") do
-        concat tag.h5 "Export Data", class: "dialog-title", id: modal_id, data: {behaviour: "export-modal-title"}
-        concat tag.button type: "button", class: "btn-close", data: {bs_dismiss: "dialog"}, aria: {label: "Close"}
-      end)
+      concat modal_header(modal_id)
       concat(content_tag(:div, class: "dialog-body") do
         p "Your application does not have a default sender, so we can't send out any emails, please contact a developer."
       end)

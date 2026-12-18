@@ -189,7 +189,7 @@ module Catalyst
           reload_url = append_ct_bc_to_redirect_url(ct_path(:edit, model, ar_object)) if params["commit_action"] == "save_and_continue"
           respond(
             html: {redirect_to: redirect_url, allow_other_host: current_action.redirect_to.present?, flash: {success: message}, **created_notice_banner},
-            json: {json: {message:, data: {id: ar_object&.id, name: record_name}, reload_url:}, status: :ok},
+            json: {json: save_success_json(message:, reload_url:), status: :ok},
             **drawer_saved_format(message)
           )
         rescue => e
@@ -198,6 +198,10 @@ module Catalyst
             json: {json: {message: e.message}, status: :unprocessable_entity},
             **drawer_errors_format([e.message])
           )
+        end
+
+        def save_success_json(message:, reload_url:)
+          {message:, data: {id: ar_object&.id, name: record_name}, reload_url:}
         end
 
         def save_failure_formats

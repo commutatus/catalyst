@@ -1,6 +1,6 @@
 ---
 paths:
-  - "app/models/concerns/catalyst/**/*"
+  - "**/app/models/concerns/catalyst/**/*"
 ---
 
 # Catalyst DSL Guidelines

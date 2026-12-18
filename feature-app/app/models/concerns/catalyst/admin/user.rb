@@ -55,11 +55,11 @@ module Catalyst
           end
 
           row do
-            section "Dynamic widgets", dynamic_fields: lambda { |_scope, _assoc_record|
+            section "Dynamic widgets", dynamic: true do |_scope, _assoc_record|
               metric_card "Dynamic total" do |records|
                 records.count
               end
-            }
+            end
           end
 
           row do
@@ -205,7 +205,7 @@ module Catalyst
             layout_type: "ct_association_index", associated_model_name: "EmployeeLeaveBalance" do
             column :leave_type_name, header: "Leave Type"
             column :calendar_year_name, header: "Calendar Year"
-            column :total_credited, header: "Total Credited"
+            column :total_credited, header: "Total Credited", inline_edit: true
             column :used_leaves, header: "Used Leaves"
             column :available_balance, header: "Available Leaves"
           end

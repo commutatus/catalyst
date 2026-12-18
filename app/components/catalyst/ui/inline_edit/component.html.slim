@@ -1,0 +1,36 @@
+= content_tag :span, **root_attributes do
+  = content_tag :button, type: "button", class: "inline-edit__trigger", **trigger_attributes do
+    span.inline-edit__value data-inline-edit-target="value" = @display
+    span.inline-edit__status data-inline-edit-target="status"
+      i class="#{trigger_icon} inline-edit__icon" aria-hidden="true"
+  - if input?
+    span.inline-edit__editor hidden=true data-inline-edit-target="editor" data-action="keydown->inline-edit#keydown focusout->inline-edit#focusout"
+      input.form-control type="text" value=@saved_value autocomplete="off" aria-label=@label data-inline-edit-target="input"
+      button.btn.btn-icon.btn-solid.theme-primary type="button" aria-label="Save" data-action="mousedown->inline-edit#keepFocus click->inline-edit#save"
+        i.fa-solid.fa-check aria-hidden="true"
+      button.btn.btn-icon.btn-outline.theme-secondary type="button" aria-label="Cancel" data-action="mousedown->inline-edit#keepFocus click->inline-edit#cancel"
+        i.fa-solid.fa-xmark aria-hidden="true"
+      span.inline-edit__hint data-inline-edit-target="hint"
+        span
+          kbd Enter
+          |  save
+        span
+          kbd Esc
+          |  cancel
+      span.inline-edit__hint.inline-edit__hint--error role="alert" hidden=true data-inline-edit-target="invalid"
+  - elsif dropdown?
+    .menu.inline-edit__menu role="listbox" aria-label=@label
+      - @options.each do |option|
+        button.menu-item type="button" role="option" class=("selected" if option.selected) aria-selected=option.selected.to_s data-action="inline-edit#pick" data-value=option.value
+          span.menu-item-content = option.label
+          i.fa-solid.fa-check.menu-item-check aria-hidden="true"
+  - else
+    .menu.inline-edit__menu
+      label.menu-item.inline-edit__switch-item
+        span.menu-item-content = @label
+        span.inline-edit__switch-state data-inline-edit-target="switchState" = checked? ? "Yes" : "No"
+        span.switch
+          input type="checkbox" role="switch" switch=true checked=checked? data-inline-edit-target="switch" data-action="change->inline-edit#toggle"
+  span.inline-edit__error role="alert" hidden=true data-inline-edit-target="error"
+    span data-inline-edit-target="errorMessage"
+    button.btn.btn-link.inline-edit__retry type="button" data-inline-edit-target="retry" data-action="inline-edit#retry" Retry

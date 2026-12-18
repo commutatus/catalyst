@@ -20,7 +20,11 @@ module Catalyst
             form_field :rejection_comment, input_type: :text, is_required: true
           end
           transition :draft, from: :submitted, display_name: "Request changes", method: :request_changes do
-            form_field :revision_comment, input_type: :text, is_required: true
+            row do
+              section "", dynamic: true do |_claim, _assoc_record|
+                form_field :revision_comment, input_type: :text, is_required: true
+              end
+            end
           end
           transition :reimbursed, from: :approved, display_name: "Mark reimbursed"
         end

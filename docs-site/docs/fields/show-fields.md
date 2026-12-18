@@ -48,6 +48,7 @@ field(field_name, attributes = {})
 | `col_size`              | `Integer`                  | Column size in grid layout.                                                                                                                                                                                                                                                                                   |
 | `display_as_local_time` | `Boolean`                  | Whether to display datetime fields in the user's local time using the `local_time` helper. When `false`, the datetime is formatted server-side using `strftime`. Default: `true`.                                                                                                                             |
 | `timezone`              | `String`, `Symbol`, `Proc` | Timezone to use when displaying `:datetime` fields. A `String` is used as a timezone name (e.g. `'Asia/Kolkata'`), a `Symbol` calls a helper method from `custom_helper.rb` with `(record, field_name)`, and a `Proc` receives the record and returns the timezone string. Overrides `display_as_local_time`. |
+| `inline_edit`           | `Boolean`, `Hash`          | Edit the value in place on the show page, with the same options and requirements as `column`. See [Inline Edit](./inline-edit.md). |
 
 ## Recipes
 

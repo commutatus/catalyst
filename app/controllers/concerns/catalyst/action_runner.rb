@@ -14,7 +14,12 @@ module Catalyst
       render_result(service.call)
     end
 
+    # Inline edits PATCH through the regular update action even when the
+    # record's edit form is progressive — they are single-field JSON updates,
+    # not wizard submissions.
     def progressive_form_action?
+      return false if params[:inline_field].present?
+
       @current_action&.progressive? && @current_action.name.in?(%w[new edit])
     end
 
