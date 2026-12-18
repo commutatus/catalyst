@@ -23,6 +23,7 @@ class Catalyst::BotTranscription < ApplicationRecord
   validates :audio, presence: true
   validates :request_id, format: {with: REQUEST_ID_FORMAT}
   validate :audio_format_supported, :audio_within_size_limit
+  validate :within_usage_limits, on: :create
 
   scope :only_current_user, -> { where(user: Current.user) }
 
@@ -42,6 +43,11 @@ class Catalyst::BotTranscription < ApplicationRecord
 
   def enqueue_transcription
     Catalyst::BotTranscriptionJob.perform_later(id)
+  end
+
+  def within_usage_limits
+    message = Catalyst::BotUsageLimits.new(user).transcription_error if user
+    errors.add(:base, message) if message
   end
 
   def audio_format_supported

@@ -7,6 +7,7 @@ require_relative "models/nested_field"
 require_relative "models/field"
 require_relative "models/fetch_config"
 require_relative "models/form_field"
+require_relative "models/reusable_blocks"
 require_relative "models/blocks"
 require_relative "models/column"
 require_relative "models/filter"
@@ -14,6 +15,7 @@ require_relative "models/sort"
 require_relative "models/export"
 require_relative "models/section"
 require_relative "models/row"
+require_relative "models/calendar_month"
 require_relative "models/tab"
 require_relative "models/dsl_method"
 require_relative "models/alert"
@@ -22,10 +24,10 @@ require_relative "models/chart"
 require_relative "models/metric_card"
 require_relative "models/table"
 require_relative "models/step"
+require_relative "models/state_machine_dsl"
 
 require "pagy"
 require "axlsx"
-require "pundit"
 require "local_time"
 require "csv_importer"
 require "dry-validation"
@@ -36,15 +38,16 @@ module Catalyst
     include Pagy::Backend
     include Models::Blocks
     include Models::DslMethod
+    include Models::StateMachineDsl
     include Catalyst::Engine.routes.url_helpers
 
-    MCP_ALL_ACTIONS = %i[list get aggregate create update].freeze
+    MCP_ALL_ACTIONS = DslConstants::MCP_ALL_ACTIONS
     MCP_DEFAULT_ACTIONS = %i[list get aggregate].freeze
     CONFIG_OPTION_NOT_SET = Object.new.freeze
 
     attr_accessor :available_actions, :actions_set, :available_fields, :filters,
       :available_tabs, :bulk_actions, :alerts, :sort_columns, :tables
-    attr_writer :additional_permitted_fields, :icon_name, :display_name, :override_policy, :visible_on_sidebar,
+    attr_writer :additional_permitted_fields, :icon_name, :display_name, :visible_on_sidebar,
       :global_search_fields, :mcp_enabled, :description
 
     attr_reader :name, :ar_model, :importer
@@ -61,7 +64,6 @@ module Catalyst
       @current_action = nil
       @available_tabs ||= []
       @available_fields ||= {index: [], show: [], edit: [], new: [], import: []}.with_indifferent_access
-      @override_policy = false
       @filters ||= []
       @policy_scopes ||= [{display_name: "Full Access", scope_name: "all"}]
       @default_scopes ||= []
@@ -72,8 +74,8 @@ module Catalyst
       default_sort_columns
       instance_eval(&) if block_given?
       actions unless @actions_set
+      build_state_machines
       define_controller
-      Catalyst::Authorization.define_policies(@ar_model, @available_actions) unless @override_policy
     end
 
     class << self
@@ -173,7 +175,7 @@ module Catalyst
         layout_type: "ct_association_index", action_type: :tab, display_type: :page,
         model_name: name, associated_model_name: "Catalyst::Comment")
       @available_actions << action
-      @available_tabs << Catalyst::Models::Tab.new(value[:tab_name].presence || "Comments", "comments", nil, true)
+      @available_tabs << Catalyst::Models::Tab.new(value[:tab_name].presence || "Comments", "comments", nil, true, group_name: value[:group_name])
       @comments_tab = value.with_indifferent_access
     end
 
@@ -195,10 +197,9 @@ module Catalyst
       self.additional_permitted_fields = value
     end
 
-    def override_policy(value = CONFIG_OPTION_NOT_SET)
-      return @override_policy if value.equal?(CONFIG_OPTION_NOT_SET)
-
-      self.override_policy = value
+    def override_policy(*)
+      raise Catalyst::Error, "#{name}: override_policy was removed. Access to every model now comes from roles and permissions, " \
+        "so delete override_policy and its policy class, and grant the access through a role."
     end
 
     def global_search_fields(value = CONFIG_OPTION_NOT_SET)
@@ -476,29 +477,11 @@ module Catalyst
 
     # Controller defined for each model
     # If model is User, controller will be UsersController
+    # Model actions are not defined as methods here: ResourceController resolves them on demand per request.
     def define_controller
-      available_actions = @available_actions
-      if available_actions.present?
+      if @available_actions.present?
         klass = Class.new(Catalyst::ResourceController) do
-          include Pundit::Authorization
-
-          rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
-
-          available_actions.each do |action|
-            define_method action.name.to_sym do
-              # controller_name & action_name from ActionController
-              @model = current_model
-              @model.params = params
-              @action = Catalyst::Models::Action.find_by(@model, name: action_name)
-              @model.current_action = @action
-              send(@action.controller_action_name, params)
-              # @ar_object = @model.try(@action.parent || action_name, params)
-            end
-          end
-
-          def pundit_user
-            ::Current.user
-          end
+          rescue_from Catalyst::NotAuthorizedError, with: :user_not_authorized
 
           private
 

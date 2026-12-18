@@ -12,7 +12,7 @@
         - record[:subtitle_fields]&.each do |field|
           span.global-search__result-field
             span.global-search__result-field-name = "#{field[:field_name]}: "
-            span == field[:field_value]
+            span = field[:field_value]
 - if model_suggestions.present?
   .global-search__suggestion-section
     - model_suggestions.each do |suggestion|

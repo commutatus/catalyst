@@ -13,7 +13,9 @@ Setup and test guide for AI coding agents working on Catalyst (formerly cm-admin
 | `mobile/`      | **Generated** from `mobile-template/` for `feature-app/`. Don't edit it by hand.                              |
 
 `feature-app/` runs its specs under an [Appraisal](https://github.com/thoughtbot/appraisal) matrix
-(`feature-app/Appraisals`): `rails-8.0` and `rails-8.1`. CI runs both.
+(`feature-app/Appraisals`): `rails-8.0`, `rails-8.1` and `rails-8.2`. CI runs all three. Until Rails
+8.2 ships on RubyGems, the `rails-8.2` appraisal tracks the `rails/rails` `main` branch, and its CI
+job installs `shared-mime-info` (the marcel conflict with caxlsx pulls in mimemagic).
 
 ## Toolchain
 
@@ -67,7 +69,7 @@ sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
 
 ### 3. Ruby gems
 
-`RAILS_TEST_VERSION` picks the appraisal (`8.0` or `8.1`); CI uses it for every step below.
+`RAILS_TEST_VERSION` picks the appraisal (`8.0`, `8.1` or `8.2`); CI uses it for every step below.
 
 ```bash
 export RAILS_TEST_VERSION=8.1
@@ -80,8 +82,7 @@ BUNDLE_GEMFILE="$PWD/gemfiles/rails_${RAILS_TEST_VERSION}.gemfile" bundle instal
 cd ..
 ```
 
-No private gem credentials are needed: `BUNDLE_GEMS__BETTERPLATFORMS__DEV` in the workflow is not
-used by any Gemfile.
+No private gem credentials are needed: no Gemfile uses the private gem server.
 
 ### 4. JS dependencies (repo root)
 
@@ -151,7 +152,7 @@ bundle exec rspec spec/cm_admin/display_if_spec.rb:42
 
 - `SCREENSHOTS=1` captures a screenshot for every system example. Failing examples always get one.
   They are written to `feature-app/artifacts/screenshots/`.
-- To test the other Rails version, set `RAILS_TEST_VERSION=8.0` and repeat steps 3, 5 and 6.
+- To test another Rails version, set `RAILS_TEST_VERSION` to it and repeat steps 3, 5 and 6.
 
 ## Contribution workflow
 
@@ -171,6 +172,31 @@ npm run format      # Prettier, config in .prettierrc.json (`npm run format:chec
 npx stylelint <changed .scss files>
 ```
 
+The gem ships `Catalyst/*` RuboCop cops for the model DSL (`lib/rubocop/cop/catalyst/`), loaded
+via the `rubocop-catalyst` lint_roller plugin — `standardrb` and `rubocop` both run them (plugin
+entry in `.standard.yml`, `require:` in `.rubocop.yml`). They flag DSL mistakes that crash at boot
+(errors) or silently misbehave (warnings): unknown `field_type`/`input_type`/`badge_class` values,
+missing required args, wrong block context, removed `cm_*` method names, `actions` ordering, etc.
+Shared whitelists live in `lib/catalyst/dsl_constants.rb` and are aliased by the runtime models —
+update that file, not the cops, when the DSL surface changes. Cop specs use `expect_offense` under
+`feature-app/spec/catalyst/cops/`; suppress only with `# rubocop:disable Catalyst/<Cop>` when a
+pattern is intentional.
+
+Consumers can't use the `plugins: [rubocop-catalyst]` shorthand — the gem name
+(`better-platforms-catalyst`) doesn't match the plugin name and RuboCop raises
+`Plugin::LoadError` looking for a `rubocop-catalyst` gem. In a host app, use either:
+
+```yaml
+# .standard.yml
+plugins:
+  - rubocop-catalyst:
+      require_path: rubocop-catalyst
+      plugin_class_name: RuboCop::Cop::Catalyst::Plugin
+
+# .rubocop.yml (plain RuboCop)
+require: rubocop-catalyst
+```
+
 ESLint is a flat-config (`eslint.config.js`, using `defineConfig`/`globalIgnores` from
 `eslint/config`) setup: `eslint:recommended` plus `eqeqeq`, `no-var`, `prefer-const`,
 `no-nested-ternary`, `no-unneeded-ternary`, `prefer-template`, `dot-notation`,
@@ -181,9 +207,9 @@ unused-disable-directive reporting, `eslint-plugin-import` (import ordering, `ca
 `eslint-plugin-no-unsanitized` (DOM XSS on `innerHTML`/`insertAdjacentHTML`),
 `eslint-plugin-compat` (browser APIs checked against `.browserslistrc` —
 important because the engine ships untranspiled ESM via importmap), and a few advisory
-`eslint-plugin-unicorn` modern-DOM rules plus `no-alert`/`max-depth` at `warn`. jQuery imports are banned inside
-`controllers/` (`no-restricted-imports`); the legacy jQuery modules in `modules/` are the
-allowed exception. Runtime globals (`$`, `Turbo`, `Stimulus`, `bootstrap`, `flatpickr`,
+`eslint-plugin-unicorn` modern-DOM rules plus `no-alert`/`max-depth` at `warn`. The engine doesn't use
+jQuery: importing it is banned everywhere (`no-restricted-imports`). Use DOM APIs and the helpers in
+`catalyst/utils/dom.js` and `catalyst/utils/request.js`. Runtime globals (`Turbo`, `Stimulus`, `bootstrap`, `flatpickr`,
 `TomSelect`, …) are declared in `catalystGlobals` — add to that object when a new
 importmap pin or `window.*` global appears. Prettier is enabled with stock defaults
 (`{}`); `eslint-config-prettier` turns off conflicting rules, so never enable formatting

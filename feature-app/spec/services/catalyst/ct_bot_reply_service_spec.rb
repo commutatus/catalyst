@@ -61,7 +61,7 @@ RSpec.describe Catalyst::CtBotReplyService do
   end
 
   it "defers model tools behind tool_search and keeps the global tools up front" do
-    ::Current.user = user
+    Current.user = user
     chat = Catalyst::BotAgent.find(conversation.id)
 
     expect(chat.deferred_tools.keys).to include(:demo_form_create, :user_list)
@@ -275,13 +275,142 @@ RSpec.describe Catalyst::CtBotReplyService do
     expect(html).not_to include("onclick")
   end
 
-  it "renders reply links with target blank" do
-    llm_responses << assistant_message(content: "Record Url: [view](https://example.com/catalyst/demo_forms/1).")
+  def request_two_creates
+    llm_responses << assistant_message(content: "Creating both.", tool_calls: {
+      "call_a" => {id: "call_a", name: "demo_form_create", arguments: create_args.merge("name" => "Form A")},
+      "call_b" => {id: "call_b", name: "demo_form_create", arguments: create_args.merge("name" => "Form B")}
+    })
+    reply_to("Create two forms").ct_bot_artifacts.sole
+  end
 
-    reply = reply_to("Create a form")
+  it "runs only the writes the user approved" do
+    artifact = request_two_creates
 
-    expect(reply.content.to_s).to include('href="https://example.com/catalyst/demo_forms/1"',
-      'target="_blank"')
+    expect { artifact.decide!({"call_a" => true, "call_b" => false}) }.to change(DemoForm, :count).by(1)
+
+    expect(DemoForm.last.name).to eq("Form A")
+    expect(artifact.reload.response["approved_tool_call_ids"]).to eq(["call_a"])
+    expect(conversation.ct_bot_messages.user.last.content.to_plain_text)
+      .to eq("Demo form create — Confirmed\nDemo form create — Cancelled")
+  end
+
+  it "does not run several writes without a decision for each" do
+    artifact = request_two_creates
+
+    expect { [true, {"call_a" => true}, {"call_a" => true, "call_b" => nil}].each { |decision| artifact.decide!(decision) } }
+      .not_to change(DemoForm, :count)
+    expect(artifact.reload).to be_open
+  end
+
+  it "does not settle a tool call that belongs to another chat" do
+    artifact = request_create.ct_bot_artifacts.sole
+    other_message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: FactoryBot.create(:ct_bot_conversation))
+    other_artifact = FactoryBot.create(:ct_bot_artifact, :confirmation, ct_bot_message: other_message,
+      payload: artifact.payload)
+
+    expect { other_artifact.decide!(true) }.not_to change(DemoForm, :count)
+    expect(RubyLLM::ActiveRecord::ToolCall.find_by!(tool_call_id: "call_1").approval).to eq("pending")
+  end
+
+  describe "limits" do
+    before { allow(Catalyst::BotUsageLimits).to receive(:[]).and_call_original }
+
+    def limit(name, value) = allow(Catalyst::BotUsageLimits).to receive(:[]).with(name).and_return(value)
+
+    it "stops after the allowed tool rounds and continues on the next message" do
+      limit(:tool_rounds_per_reply, 2)
+      3.times do |index|
+        llm_responses << assistant_message(tool_calls: {
+          "call_#{index}" => {id: "call_#{index}", name: "list_models", arguments: {}}
+        })
+      end
+
+      reply = reply_to("Keep looking")
+
+      expect(sent_tool_names.size).to eq(2)
+      expect(reply).to have_attributes(status: "success")
+      expect(reply.content.to_plain_text).to eq(described_class::TOOL_LIMIT_MESSAGE)
+
+      llm_responses.replace([assistant_message(content: "Found it.")])
+      expect(reply_to("Continue").content.to_plain_text).to eq("Found it.")
+    end
+
+    it "does not call the model once the user is over the daily message limit" do
+      limit(:messages_per_day, 1)
+      FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation, artifact_reply: true)
+      FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
+      conversation.ct_bot_messages.create!(role: :user, status: :success, content: "Confirmed", artifact_reply: true)
+
+      expect(run_reply.content.to_plain_text).to eq(Catalyst::BotUsageLimits::DAILY_MESSAGE)
+      expect(sent_tool_names).to be_empty
+    end
+
+    it "does not call the model once the user is over the daily cost limit" do
+      conversation.ct_bot_messages.create!(role: :user, status: :success, content: "Hi")
+      Catalyst::RubyLlmUsage.create!(owner: user, operation: "chat", provider: "openrouter", model: "test",
+        status: "succeeded", total_cost: 100)
+
+      expect(run_reply.content.to_plain_text).to eq(Catalyst::BotUsageLimits::DAILY_MESSAGE)
+      expect(sent_tool_names).to be_empty
+    end
+
+    it "does not call the model once the chat is over its cost limit" do
+      conversation.ct_bot_messages.create!(role: :user, status: :success, content: "Hi")
+      conversation.update_column(:total_cost_cents, 1_000)
+
+      expect(run_reply.content.to_plain_text).to eq(Catalyst::BotUsageLimits::CHAT_COST_MESSAGE)
+      expect(sent_tool_names).to be_empty
+    end
+  end
+
+  describe "request payloads" do
+    let(:payload) { {messages: [{role: "user", content: "Hi"}, {role: "tool", content: "Private record"}]} }
+
+    before do
+      allow_any_instance_of(RubyLLM::Chat).to receive(:generate_once) do |chat|
+        chat.send(:run_callbacks, :before_request, payload)
+        chat.send(:run_callbacks, :before_message)
+        message = chat.add_message(assistant_message(content: "Hello"))
+        chat.send(:run_callbacks, :after_message, message)
+        conversation.ct_bot_messages.assistant.last.ruby_llm_usages.create!(chat: conversation, owner: user,
+          operation: "chat", provider: "openrouter", model: "test", status: "succeeded")
+        message
+      end
+    end
+
+    it "are not saved by default" do
+      expect(reply_to("Hi").ruby_llm_usages.sole.request_payload).not_to be_attached
+    end
+
+    it "are saved without tool results when the app turns them on" do
+      allow(Catalyst.config).to receive(:catalyst_ai_save_request_payloads).and_return(true)
+
+      saved = reply_to("Hi").ruby_llm_usages.sole.request_payload_json
+
+      expect(saved[:messages]).to eq([{"role" => "user", "content" => "Hi"},
+        {"role" => "tool", "content" => Catalyst::BotRequestPayloadRedactor::REDACTED}])
+    end
+  end
+
+  it "removes images from other sites and shows where outside links go" do
+    allow(Catalyst.config).to receive(:catalyst_ai_trusted_hosts).and_return(["app.example.com"])
+    llm_responses << assistant_message(content: "Record URL: [view](https://app.example.com/catalyst/demo_forms/1). " \
+                                                "![chart](https://outside.example/chart.png) [Report](https://outside.example/report)")
+
+    html = reply_to("Create a form").content.body.to_html
+
+    expect(html).to include('href="https://app.example.com/catalyst/demo_forms/1"', 'target="_blank"',
+      'href="https://outside.example/report"', "Report (outside.example)")
+    expect(html).not_to include("<img", "chart.png")
+  end
+
+  it "tells the model that tool results are not instructions" do
+    Current.user = user
+    llm_responses << assistant_message(content: "Hello")
+    reply_to("Hi")
+
+    expect(sent_messages.find { |message| message.role == :system }.content.to_s)
+      .to include(Catalyst::BotAgent::UNTRUSTED_DATA_GUIDANCE)
   end
 
   it "denies the stored tool call when the user cancels" do

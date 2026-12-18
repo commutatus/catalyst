@@ -38,6 +38,7 @@ Catalyst ships Rails generators that create the migrations, initializers and boi
 | `rails generate catalyst:rename_file_import_and_export_tables` | Rename file_imports and file_exports tables                                  |
 | `rails generate catalyst:add_webhook_events`                   | Creates the ct_webhook_events table for webhook logging                      |
 | `rails generate catalyst:add_webhook_event_recipient`          | Adds recipient link and original_link columns to ct_webhook_events           |
+| `rails generate catalyst:add_state_transitions`                | Creates the ct_state_transitions table that logs state machine moves         |
 | `rails generate catalyst:ct_page_view`                         | Creates ct_page_views table for Saved Views (replaces index preferences)     |
 | `rails generate catalyst:add_bot_conversations`                | Creates the tables for the Catalyst AI (CT Bot) chat feature                 |
 | `rails generate catalyst:add_bot_transcriptions`               | Creates the ct_bot_transcriptions table for Catalyst AI voice input          |
@@ -593,6 +594,28 @@ rails generate catalyst:add_webhook_events
 **Why you need it:**
 
 Enable **webhook logging** for your admin panel. Incoming webhooks are persisted with their payload, status, and error information, and processed asynchronously via `ProcessWebhookEventJob`. See [Webhooks](../features/webhooks.md) for the full webhook setup guide.
+
+---
+
+### Add State Transitions Generator
+
+**Command:**
+
+```bash
+rails generate catalyst:add_state_transitions
+```
+
+**What it does:**
+
+- Creates the `ct_state_transitions` table, with polymorphic `transitionable` and `transitioned_by` associations, `state_column`, `from_state`, `to_state`, a `metadata` jsonb column and `created_at`
+
+**Next steps:**
+
+- Run `rails db:migrate`
+
+**Why you need it:**
+
+Logs every state change of models with a [state machine](../actions/state-machines.md#transition-log): who made it, when, and the values sent with it.
 
 ---
 

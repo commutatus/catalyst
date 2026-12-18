@@ -71,12 +71,17 @@ module Catalyst
             end
           end
 
-          tab :constant_maps, "constant_maps", display_if: lambda(&:is_active?)
+          tab :constant_maps, "constant_maps", display_if: lambda(&:is_active?), group_name: "Related Records"
 
           tab :sub_forms, "sub_forms", associated_model: :sub_forms, layout_type: "ct_association_index" do
             column :name
             column :position
             column :created_at, field_type: :datetime, format: "%d %b, %Y %H:%M", header: "Created At"
+          end
+
+          tab :constants, "constants", associated_model: "constants", layout_type: "ct_association_index",
+            display_if: lambda(&:is_active?), group_name: "Related Records" do
+            column :name
           end
         end
 

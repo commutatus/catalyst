@@ -9,7 +9,7 @@ module Catalyst
       # @param page_title [String] the title of page
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
-      # @param view_type [Symbol] view type of page +:table+, +:card+ or +:kanban+
+      # @param view_type [Symbol] view type of page +:table+, +:card+, +:kanban+ or +:calendar+
       # @example Index page
       #  index do
       #    page_title 'Post'
@@ -233,6 +233,28 @@ module Catalyst
         @current_action.kanban_attr[:only] = only
       end
 
+      # Add a month calendar view to the index page.
+      def calendar_view(date_field:, end_field: nil, color_by: nil)
+        return unless @current_action
+
+        calendar = @current_action.calendar_attr
+        calendar[:date_field] = date_field.to_sym
+        calendar[:end_field] = end_field.to_sym if end_field.present?
+        calendar[:color_by] = color_by.to_sym if color_by.present?
+        resolve_calendar_badge_class
+      end
+
+      def resolve_calendar_badge_class
+        calendar = @current_action.calendar_attr
+        return if calendar[:badge_class].present? || calendar[:color_by].blank?
+
+        column = Array(@available_fields[@current_action.name.to_sym]).find do |field|
+          field.is_a?(Catalyst::Models::Column) && field.field_name.to_s == calendar[:color_by].to_s
+        end
+        calendar[:badge_class] = column.badge_class.to_h.with_indifferent_access if column&.badge_class.present?
+      end
+      private :resolve_calendar_badge_class
+
       # Set scopes for current action
       # @param scopes [Array] the array of scopes
       def scope_list(scopes = [])
@@ -254,6 +276,7 @@ module Catalyst
       # @param show_count [Boolean] show count of records in tab, default is true
       # @param associated_model_name [String] the name of associated model, if not provided, it will be the child_records class name
       # @param relationship_type [Symbol] the type of relationship, +:has_many+ or +:has_one+
+      # @param group_name [String] or [Symbol] group this tab under a dropdown menu with other tabs sharing the name
       #
       # @example Creating a tab with has_many relationship
       #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'ct_association_index', show_count: true do
@@ -263,13 +286,18 @@ module Catalyst
       # @example Creating a tab with has_one relationship
       #   tab :profile, 'profile', associated_model: 'profile', layout_type: 'ct_association_show',
       #       relationship_type: :has_one, show_count: false
+      #
+      # @example Grouping tabs under one nav item
+      #   tab :booths, 'booths', associated_model: 'booths', group_name: 'Booth Management'
+      #   tab :booth_categories, 'booth_categories', associated_model: 'booth_categories', group_name: 'Booth Management'
       def tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
         display_if: nil, show_count: true, view_type: nil, associated_model_name: nil,
-        allow_create_action: -> { true }, eager_load_associations: nil, relationship_type: :has_many, &block)
+        allow_create_action: -> { true }, eager_load_associations: nil, relationship_type: :has_many,
+        group_name: nil, &block)
         action_name = action_name.to_s.delete(" ").underscore
         if action_name.to_s == ""
           @current_action = Catalyst::Models::Action.find_by(self, name: "show")
-          @available_tabs << Catalyst::Models::Tab.new(tab_name, "", display_if, show_count, relationship_type:)
+          @available_tabs << Catalyst::Models::Tab.new(tab_name, "", display_if, show_count, relationship_type:, group_name:)
         else
           action = Catalyst::Models::Action.new(name: action_name.to_s, verb: :get, path: ":id/#{action_name}",
             layout_type:, layout:, partial:, child_records: associated_model,
@@ -288,7 +316,8 @@ module Catalyst
           @available_actions << action
           @available_actions << nested_new_action
           @available_actions << nested_export_action
-          @available_tabs << Catalyst::Models::Tab.new(tab_name, action_name, display_if, show_count, &block)
+          @available_tabs << Catalyst::Models::Tab.new(tab_name, action_name, display_if, show_count, relationship_type:,
+            group_name:, &block)
         end
         yield if block
       end
@@ -401,6 +430,17 @@ module Catalyst
 
         options[:ar_model] = ar_model unless options.key?(:ar_model)
         @available_fields[@current_action.name.to_sym] << Catalyst::Models::Column.new(field_name, options)
+        set_calendar_attributes(field_name, options)
+      end
+
+      def set_calendar_attributes(field_name, options)
+        return unless @current_action.name == "index"
+
+        calendar = @current_action.calendar_attr
+        calendar[:title] = field_name.to_sym if options[:card_title]
+        return unless calendar[:color_by].to_s == field_name.to_s && calendar[:badge_class].blank?
+
+        calendar[:badge_class] = options[:badge_class].to_h.with_indifferent_access if options[:badge_class].present?
       end
 
       # Get all columns for a model for index layout.

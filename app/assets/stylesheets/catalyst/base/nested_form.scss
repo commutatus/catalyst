@@ -1,7 +1,31 @@
 /* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
 // nested table grid view
+.nested-form-table:not(.grid-table) {
+  [data-section="destroy-attachment"] {
+    flex-wrap: nowrap;
+
+    > a,
+    > img,
+    > .ct-upload-file-icon {
+      flex: 0 0 50px;
+    }
+
+    .ct-upload-file-info .btn-link {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &:has(.ct-upload-progress) {
+      flex-wrap: wrap;
+    }
+  }
+}
+
 .grid-table {
   width: 100% !important;
+  table-layout: fixed;
 
   thead {
     display: none !important;
@@ -15,6 +39,7 @@
 
     .nested-fields {
       position: relative;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -93,8 +118,15 @@
             flex: 0 0 100%;
           }
 
-          a {
-            pointer-events: none;
+          > a {
+            display: block;
+          }
+
+          > .ct-upload-file-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 160px;
           }
 
           img {
@@ -123,10 +155,10 @@
 
   @for $i from 1 through 12 {
     .grid-template-column-#{$i} {
-      grid-template-columns: repeat($i, 1fr);
+      grid-template-columns: repeat($i, minmax(0, 1fr));
 
       @media screen and (width <= 991px) {
-        grid-template-columns: repeat(3, 1fr) !important;
+        grid-template-columns: repeat(min($i, 2), minmax(0, 1fr)) !important;
       }
 
       @media screen and (width <= 575px) {

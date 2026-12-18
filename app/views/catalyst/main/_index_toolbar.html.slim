@@ -19,13 +19,14 @@
           i.fa-regular.fa-plus
           span.action-label #{I18n.t("new", default: "Add")}
 
-    - view_type = index_toolbar_view_type
-    - if %w[card kanban].include?(view_type)
+    - view_types = index_toolbar_view_types
+    - if view_types.any?
       .view-modes-group
         .btn.btn-ghost data-behaviour="table-view" class="#{params[:view_type].blank? ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type].blank? ? 'true' : 'false'}"
           i.fa.fa-table
-        .btn.btn-ghost data-behaviour="#{view_type}-view" class="#{params[:view_type] == view_type ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type] == view_type ? 'true' : 'false'}"
-          i class="#{view_type_to_icon_class[view_type]}"
+        - view_types.each do |view_type|
+          .btn.btn-ghost data-behaviour="#{view_type}-view" class="#{params[:view_type] == view_type ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type] == view_type ? 'true' : 'false'}" title=view_type.titleize
+            i class="#{view_type_to_icon_class[view_type]}"
     button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="dialog"
       i.fa-solid.fa-sliders-simple
     - sort_entity = index_toolbar_sort_entity

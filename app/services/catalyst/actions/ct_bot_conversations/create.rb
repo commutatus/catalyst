@@ -5,6 +5,7 @@ module Catalyst
         TITLE_LENGTH = 200
 
         def call
+          message = nil
           saved = ::Catalyst::BotConversation.transaction do
             ct_bot_conversation.ct_bot_messages.build(role: :assistant, status: :success,
               content: ::Catalyst::BotConversation.greeting)
@@ -15,21 +16,15 @@ module Catalyst
             link_ct_bot_transcriptions(message)
             true
           end
-          respond(html: {redirect_to: redirect_path(saved), status: :see_other})
+          return respond_with_rejected_message(message) unless saved
+
+          respond(html: {redirect_to: catalyst.ct_bot_conversation_path(ct_bot_conversation), status: :see_other})
         end
 
         private
 
         def ct_bot_conversation
           @ct_bot_conversation ||= Catalyst::BotAgent.create(title:, user: ::Current.user)
-        end
-
-        def redirect_path(saved)
-          if saved
-            catalyst.ct_bot_conversation_path(ct_bot_conversation)
-          else
-            catalyst.new_ct_bot_conversation_path
-          end
         end
 
         def title

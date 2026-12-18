@@ -18,6 +18,12 @@ RSpec.describe "catalyst_index", type: :request do
   def decoded_filters = Catalyst::Utils.decode_filter_params(request.query_parameters["filters"])
 
   describe "the request" do
+    it "raises instead of returning an empty page when nobody is signed in" do
+      catalyst_sign_out
+
+      expect { catalyst_index(DemoForm) }.to raise_error(Catalyst::Error, %r{/catalyst/demo_forms redirected to the sign-in page})
+    end
+
     it "encodes each filter by its declared type" do
       catalyst_index(DemoForm, search: "Index", filters: {
         status: "draft", user_id: user, email: "beta", age: 60..80, created_at: Date.yesterday..Date.tomorrow
@@ -249,6 +255,31 @@ RSpec.describe "catalyst_index", type: :request do
       expect(blog_index).to have_column(:slug).hidden
       expect(blog_index).not_to have_column(:slug)
       expect(failure_message { expect(blog_index).to have_column(:slug) }).to start_with("expected the BlogPost list to have column :slug, but it has :")
+    end
+  end
+
+  describe "card and kanban views" do
+    it "reads the card view" do
+      index = catalyst_index(DemoForm, search: "Index", view_type: :card)
+
+      expect(index).to list_records(alpha, beta)
+      expect(index).to have_column(:name).with_value(alpha, "Alpha Index")
+      expect(index).to have_column(:status).with_value(beta, "DRAFT")
+      expect(index).to list_count(2)
+    end
+
+    it "reads the kanban view" do
+      index = catalyst_index(DemoForm, search: "Index", view_type: :kanban)
+
+      expect(index).to list_records(alpha, beta)
+      expect(index).to have_column(:name).with_value(alpha, "Alpha Index")
+      expect(index).to have_column(:status).with_value(beta, "DRAFT")
+    end
+
+    it "raises on a view_type the page does not have" do
+      expect { catalyst_index(DemoForm, view_type: :grid) }.to raise_error(
+        ArgumentError, "view_type must be one of :kanban, :card, :table, got :grid"
+      )
     end
   end
 

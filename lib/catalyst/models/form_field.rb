@@ -1,3 +1,4 @@
+require_relative "../dsl_constants"
 require_relative "utils/helpers"
 require_relative "utils/column_type_mapper"
 require_relative "fetch_config"
@@ -9,16 +10,12 @@ module Catalyst
       include Utils::ColumnTypeMapper
 
       attr_accessor :field_name, :label, :header, :input_type, :collection, :disabled, :helper_method,
-        :placeholder, :display_if, :html_attrs, :col_size, :helper_text,
+        :placeholder, :display_if, :html_attrs, :col_size,
         :image_preview, :can_create_new_entity, :header_html_attrs, :is_required, :default_value,
         :timezone, :label_link
-      attr_writer :fetch_config
+      attr_writer :fetch_config, :helper_text
 
-      VALID_INPUT_TYPES = %i[
-        integer decimal string single_select multi_select date datetime text phone switch custom_single_select
-        checkbox_group single_file_upload multi_file_upload hidden rich_text check_box radio_button custom_string
-        custom_date radio_button_group color_picker email
-      ].freeze
+      VALID_INPUT_TYPES = DslConstants::INPUT_TYPES
 
       def initialize(field_name, input_type, attributes = {})
         @field_name = field_name
@@ -66,6 +63,10 @@ module Catalyst
           !association.options[:optional] && "#{association.name}_id" == field_name.to_s
         end
         is_required || required_association || ar_model._validators[field_name.to_sym].map(&:kind).include?(:presence)
+      end
+
+      def helper_text
+        @helper_text.respond_to?(:call) ? @helper_text.call : @helper_text
       end
 
       def set_default_placeholder

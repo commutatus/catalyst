@@ -1,39 +1,25 @@
 import intlTelInput from "intl-tel-input";
 
-import { addComboboxOption } from "catalyst/controllers/select_controller";
 import { initializeComponents } from "catalyst/modules/initialize_components";
+import { dataValue, delegate, hide, queryAll, show } from "catalyst/utils/dom";
 
-$.ajaxSetup({
-  headers: {
-    "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
-  },
+delegate("keypress", "[data-behaviour='decimal-only']", (event) => {
+  const charCode = event.which || event.keyCode;
+  if (
+    charCode > 31 &&
+    charCode !== 46 &&
+    charCode !== 45 &&
+    (charCode < 48 || charCode > 57)
+  )
+    event.preventDefault();
 });
 
-$(document).on(
-  "keypress keyup blur",
-  "[data-behaviour='decimal-only']",
-  (e) => {
-    const charCode = e.which ? e.which : e.keyCode;
-    if (
-      charCode > 31 &&
-      charCode !== 46 &&
-      charCode !== 45 &&
-      (charCode < 48 || charCode > 57)
-    )
-      return false;
-    return true;
-  },
-);
-
-$(document).on(
-  "keypress keyup blur",
+// focusout, not blur: blur doesn't bubble, so it can't be delegated.
+delegate(
+  "keypress keyup focusout",
   "[data-behaviour='integer-only']",
-  function (event) {
-    $(this).val(
-      $(this)
-        .val()
-        .replace(/[^\d].-+/, ""),
-    );
+  (event, input) => {
+    input.value = input.value.replace(/[^\d].-+/, "");
     if ((event.which < 48 || event.which > 57) && event.which !== 45) {
       event.preventDefault();
     }
@@ -42,177 +28,116 @@ $(document).on(
 
 const INDEX_TABLE_ROW_HOVER_CLASS = "row-hover";
 
-// Enhanced table row action dropdown behavior
-$(document).on("mouseenter", ".body-row", function () {
-  $(this).addClass(INDEX_TABLE_ROW_HOVER_CLASS);
-  $(this).find(".row-action-tool").show();
-});
+function showRowActions(row) {
+  queryAll(".row-action-tool", row).forEach(show);
+}
 
-$(document).on("mouseleave", ".body-row", function () {
-  const $row = $(this);
-  const $dropdown = $row.find(".table-action-dropdown");
-  $row.removeClass(INDEX_TABLE_ROW_HOVER_CLASS);
+function hideRowActions(row) {
+  queryAll(".row-action-tool", row).forEach(hide);
+}
 
-  // Don't hide if dropdown is currently open/active
-  if (!$dropdown.hasClass("show")) {
-    $row.find(".row-action-tool").hide();
-  }
-});
+// mouseenter/mouseleave don't bubble; a capture listener sees them for every
+// element, so only act when the row itself is entered or left.
+document.addEventListener(
+  "mouseenter",
+  (event) => {
+    const row = event.target;
+    if (!(row instanceof Element) || !row.matches(".body-row")) return;
+    row.classList.add(INDEX_TABLE_ROW_HOVER_CLASS);
+    showRowActions(row);
+  },
+  true,
+);
+
+document.addEventListener(
+  "mouseleave",
+  (event) => {
+    const row = event.target;
+    if (!(row instanceof Element) || !row.matches(".body-row")) return;
+    row.classList.remove(INDEX_TABLE_ROW_HOVER_CLASS);
+    // Don't hide if dropdown is currently open/active
+    if (!row.querySelector(".table-action-dropdown.show")) {
+      hideRowActions(row);
+    }
+  },
+  true,
+);
 
 // Optimized scroll management using CSS classes and requestAnimationFrame
 let scrollManageFrame = null;
 
 // Helper function to check if any dropdowns are open and manage scroll
 function manageTableScroll() {
-  // Use requestAnimationFrame for smooth, batched updates
-  if (!scrollManageFrame) {
-    scrollManageFrame = requestAnimationFrame(() => {
-      // Cache the query for table wrappers
-      const $tableWrappers = $(".table-wrapper").has(".row-action-cell");
-
-      $tableWrappers.each(function () {
-        const $tableWrapper = $(this);
-        const hasOpenDropdown =
-          $tableWrapper.find(".table-action-dropdown.show").length > 0;
-        const hasScrollDisabled = $tableWrapper.hasClass("scroll-disabled");
-
-        // Only toggle class if state actually needs to change
-        // Using CSS classes instead of inline styles for better performance
-        if (hasOpenDropdown && !hasScrollDisabled) {
-          $tableWrapper.addClass("scroll-disabled");
-        } else if (!hasOpenDropdown && hasScrollDisabled) {
-          $tableWrapper.removeClass("scroll-disabled");
-        }
+  if (scrollManageFrame) return;
+  scrollManageFrame = requestAnimationFrame(() => {
+    queryAll(".table-wrapper")
+      .filter((wrapper) => wrapper.querySelector(".row-action-cell"))
+      .forEach((wrapper) => {
+        const hasOpenDropdown = Boolean(
+          wrapper.querySelector(".table-action-dropdown.show"),
+        );
+        wrapper.classList.toggle("scroll-disabled", hasOpenDropdown);
       });
-
-      scrollManageFrame = null;
-    });
-  }
+    scrollManageFrame = null;
+  });
 }
 
-// Bootstrap 6 dispatches its events (show.bs.menu, hidden.bs.dialog, ...) as native
-// DOM events only. jQuery would read "show.bs.menu" as a "show" event in the
-// "bs.menu" namespace, so delegate them with addEventListener instead.
-const onBootstrapEvent = (eventName, selector, handler) => {
-  document.addEventListener(eventName, (event) => {
-    const element = event.target.closest?.(selector);
-    if (element) handler.call(element, event);
-  });
-};
+const ROW_ACTION_MENU_TOGGLE = '.row-action-cell [data-bs-toggle="menu"]';
 
 // Show actions when dropdown is opened
-onBootstrapEvent(
-  "show.bs.menu",
-  '.row-action-cell [data-bs-toggle="menu"]',
-  function () {
-    const $row = $(this).closest(".body-row");
-    $row.find(".row-action-tool").show();
-    $(this).closest(".row-action-cell").addClass("dropdown-open");
-  },
-);
+delegate("show.bs.menu", ROW_ACTION_MENU_TOGGLE, (_event, toggle) => {
+  const row = toggle.closest(".body-row");
+  if (row) showRowActions(row);
+  toggle.closest(".row-action-cell")?.classList.add("dropdown-open");
+});
 
-// Handle after dropdown is fully shown
-onBootstrapEvent(
-  "shown.bs.menu",
-  '.row-action-cell [data-bs-toggle="menu"]',
-  () => {
-    // Prevent scrolling when dropdown is open - this fires after show class is added
-    manageTableScroll();
-  },
-);
+// Prevent scrolling when dropdown is open - this fires after show class is added
+delegate("shown.bs.menu", ROW_ACTION_MENU_TOGGLE, () => manageTableScroll());
 
-// Hide actions when dropdown is closed (unless hovering)
-onBootstrapEvent(
-  "hide.bs.menu",
-  '.row-action-cell [data-bs-toggle="menu"]',
-  function () {
-    const $cell = $(this).closest(".row-action-cell");
-    // Remove dropdown-open class immediately
-    $cell.removeClass("dropdown-open");
-  },
-);
+delegate("hide.bs.menu", ROW_ACTION_MENU_TOGGLE, (_event, toggle) => {
+  toggle.closest(".row-action-cell")?.classList.remove("dropdown-open");
+});
 
-// Handle after dropdown is fully hidden
-onBootstrapEvent(
-  "hidden.bs.menu",
-  '.row-action-cell [data-bs-toggle="menu"]',
-  function () {
-    const $row = $(this).closest(".body-row");
+delegate("hidden.bs.menu", ROW_ACTION_MENU_TOGGLE, (_event, toggle) => {
+  const row = toggle.closest(".body-row");
 
-    // Check for other open dropdowns - this fires after dropdown is fully closed
-    // so if another dropdown is opening, it will have the show class by now
-    manageTableScroll();
+  // Check for other open dropdowns - this fires after dropdown is fully closed
+  // so if another dropdown is opening, it will have the show class by now
+  manageTableScroll();
 
-    // Small delay to check if mouse is still hovering
-    setTimeout(() => {
-      if (!$row.hasClass(INDEX_TABLE_ROW_HOVER_CLASS)) {
-        $row.find(".row-action-tool").hide();
-      }
-    }, 100);
-  },
-);
+  // Small delay to check if mouse is still hovering
+  setTimeout(() => {
+    if (row && !row.classList.contains(INDEX_TABLE_ROW_HOVER_CLASS)) {
+      hideRowActions(row);
+    }
+  }, 100);
+});
 
 // Handle click outside to close dropdown and hide actions
-$(document).on("click", (e) => {
-  const $target = $(e.target);
+document.addEventListener("click", (event) => {
+  if (event.target.closest?.(".row-action-cell")) return;
 
-  // If click is outside any row action dropdown
-  if (!$target.closest(".row-action-cell").length) {
-    $(".table-action-dropdown.show").each(function () {
-      const $dropdown = $(this);
-      const $rowActionCell = $dropdown.closest(".row-action-cell");
-      if (!$rowActionCell.length) {
-        return;
-      }
+  queryAll(".table-action-dropdown.show").forEach((dropdown) => {
+    const rowActionCell = dropdown.closest(".row-action-cell");
+    if (!rowActionCell) return;
 
-      const $row = $rowActionCell.closest(".body-row");
+    const toggle = Array.from(dropdown.parentElement.children).find(
+      (sibling) =>
+        sibling !== dropdown && sibling.matches('[data-bs-toggle="menu"]'),
+    );
+    if (toggle) bootstrap.Menu.getInstance(toggle)?.hide();
 
-      // Close the dropdown
-      const dropdownInstance = bootstrap.Menu.getInstance(
-        $dropdown.siblings('[data-bs-toggle="menu"]')[0],
-      );
-      if (dropdownInstance) {
-        dropdownInstance.hide();
-      }
-
-      // Hide actions if not hovering
-      if (!$row.hasClass(INDEX_TABLE_ROW_HOVER_CLASS)) {
-        $row.find(".row-action-tool").hide();
-      }
-    });
-
-    // Check and manage scroll after closing dropdowns
-    manageTableScroll();
-  }
-});
-
-$(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
-  e.preventDefault();
-  const drawerFetchUrl = $(this).attr("data-drawer-fetch-url");
-  const drawerContainer = $("[data-behaviour='ct-drawer-container']");
-
-  if (!drawerFetchUrl || !drawerContainer) return;
-
-  $.ajax({
-    url: drawerFetchUrl,
-    method: "GET",
-    success(response) {
-      drawerContainer.html(response);
-      const drawerForm = new bootstrap.Drawer(
-        drawerContainer.children().first()[0],
-      );
-      drawerForm.show();
-      initializeComponents();
-      intlTelInputInitialization();
-      handleDrawerFormSubmission(drawerForm, drawerFetchUrl);
-    },
-    error(error) {
-      console.error("Error:", error);
-    },
+    // Hide actions if not hovering
+    const row = rowActionCell.closest(".body-row");
+    if (row && !row.classList.contains(INDEX_TABLE_ROW_HOVER_CLASS)) {
+      hideRowActions(row);
+    }
   });
+
+  manageTableScroll();
 });
 
-$(document).on("turbo:load", () => {
+document.addEventListener("turbo:load", () => {
   const hash = window.location.hash;
   if (hash && hash.startsWith("#row-")) {
     const row = document.querySelector(hash);
@@ -222,244 +147,76 @@ $(document).on("turbo:load", () => {
   }
 });
 
-onBootstrapEvent("hide.bs.dialog", ".dialog", function () {
-  const alertContainers = $(this).find(
+delegate("hide.bs.dialog", ".dialog", (_event, dialog) => {
+  queryAll(
     '[data-behaviour="modal-error-container"], [data-behaviour="modal-success-container"]',
-  );
-  if (alertContainers.length) {
-    alertContainers.html("");
-  }
+    dialog,
+  ).forEach((container) => container.replaceChildren());
 });
-
-$(document).on("click", '[data-bs-dismiss="drawer"]', () => {
-  $(document).off("submit", "[data-is-drawer-form='true']");
-});
-
-function handleDrawerFormSubmission(drawerForm, drawerFetchUrl) {
-  $(document).on("submit", "[data-is-drawer-form='true']", function (e) {
-    e.preventDefault();
-    const form = this;
-    const commitAction = $(form).find('input[name="commit_action"]').val();
-    let url = $(form).attr("action");
-    if (url.charAt(url.length - 1) === "/") {
-      url = url.slice(0, -1);
-    }
-    $.ajaxSetup({
-      headers: {
-        "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
-      },
-    });
-    const isMultipart = $(form).attr("enctype") === "multipart/form-data";
-    const ajaxOptions = {
-      url,
-      method: $(form).attr("method"),
-      dataType: "json",
-      data: null,
-      success(response) {
-        $('[data-behavior="flag-alert"]').addClass("hidden");
-        const drawerEl = $("[data-behavior='ct-drawer']");
-        const fromFieldId = drawerEl.attr("data-from-field-id");
-        const fromFieldName = drawerEl.attr("data-from-field-name");
-        window.toastMessage(
-          response?.message || "Form was successfully submitted",
-        );
-        if (fromFieldId) {
-          let fromFields = $(`#${fromFieldId}`);
-          if (!fromFields.length && fromFieldName) {
-            fromFields = $(`[id$="_${fromFieldName}"]`);
-          }
-          fromFields.each(function () {
-            const el = this;
-            if (el.matches(".combobox-toggle")) {
-              addComboboxOption(el, response?.data?.id, response?.data?.name);
-            }
-          });
-        }
-        if (commitAction === "submit_and_add_another") {
-          reloadDrawerForm(drawerEl[0], drawerFetchUrl);
-          return;
-        }
-        drawerForm.hide();
-        $(document).off("submit", "[data-is-drawer-form='true']");
-      },
-      error(error) {
-        window.ctFormValidationController?.resetButtons(form);
-        $('[data-behavior="flag-alert"]').removeClass("hidden");
-        $('[data-behavior="error-list"]').html(error?.responseJSON?.message);
-      },
-    };
-    if (isMultipart) {
-      ajaxOptions.data = new FormData(form);
-      ajaxOptions.contentType = false;
-      ajaxOptions.processData = false;
-      $.ajax(ajaxOptions);
-    } else {
-      ajaxOptions.data = $(form).serialize();
-      $.ajax(ajaxOptions);
-    }
-  });
-}
-
-function reloadDrawerForm(drawerElement, drawerFetchUrl) {
-  if (!drawerElement || !drawerFetchUrl) return;
-
-  $.ajax({
-    url: drawerFetchUrl,
-    method: "GET",
-    success(response) {
-      const replacement = new DOMParser()
-        .parseFromString(response, "text/html")
-        .querySelector("[data-behavior='ct-drawer']");
-      if (!replacement) {
-        window.ctFormValidationController?.resetButtons(
-          drawerElement.querySelector("form"),
-        );
-        return;
-      }
-      drawerElement.replaceChildren(...replacement.childNodes);
-      initializeComponents();
-      intlTelInputInitialization();
-    },
-    error(error) {
-      console.error("Error:", error);
-      window.ctFormValidationController?.resetButtons(
-        drawerElement.querySelector("form"),
-      );
-      window.toastMessage(
-        "Error reloading the form. Please close and reopen the drawer.",
-        "error",
-      );
-    },
-  });
-}
 
 window.toastMessage = function (message, type = "success") {
   if (!message) return;
 
   const toastClass = type === "error" ? "toast-danger" : "toast-success";
-  const toastHtml = ` 
-    <div class="ct-toast-container">
-      <div class="toast ${toastClass}" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
-        <div class="d-flex">
-          <div class="toast-body">${message}</div>
-          <button type="button" class="btn-close me-3 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-      </div>
-    </div>
-  `;
-  $('[data-behaviour="flash-container"]').html(toastHtml);
+  const container = document.createElement("div");
+  container.className = "ct-toast-container";
+  const toast = document.createElement("div");
+  toast.className = `toast ${toastClass}`;
+  toast.setAttribute("role", "alert");
+  toast.setAttribute("aria-live", "assertive");
+  toast.setAttribute("aria-atomic", "true");
+  toast.dataset.behaviour = "toast";
+  toast.dataset.controller = "toast";
+  const row = document.createElement("div");
+  row.className = "d-flex";
+  const body = document.createElement("div");
+  body.className = "toast-body";
+  // Messages come from server responses; set them as text, not markup.
+  body.textContent = message;
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "btn-close me-3 m-auto";
+  close.dataset.bsDismiss = "toast";
+  close.setAttribute("aria-label", "Close");
+  row.append(body, close);
+  toast.append(row);
+  container.append(toast);
 
-  // Automatically show the toast
-  const bsToast = $('[data-behaviour="drawer-toast"]')[0];
-  if (bsToast) {
-    const toast = new bootstrap.Toast(bsToast, {
-      autohide: true,
-      delay: 3000,
-    });
-    toast.show();
-  }
+  document
+    .querySelectorAll('[data-behaviour="flash-container"]')
+    .forEach((flashContainer) =>
+      flashContainer.replaceChildren(container.cloneNode(true)),
+    );
 };
 
-$(document).ready(() => {
-  $(".nested-field-wrapper").each(function () {
-    replaceAccordionTitle($(this));
-  });
-});
+// Rows added or cloned by the ct-nested-forms controller may hold phone inputs.
+document.addEventListener("ct-nested-forms:added", () =>
+  intlTelInputInitialization(),
+);
+document.addEventListener("ct-nested-forms:cloned", () =>
+  intlTelInputInitialization(),
+);
 
-const replaceAccordionTitle = function (element) {
-  let i = 0;
-  const table_name = $(element).data("table-name");
-  const model_name = $(element).data("model-name");
-  $(element)
-    .find(`[data-card-name='${table_name}']`)
-    .each(function () {
-      i++;
-      const accordion_title = `${model_name} ${i}`;
-      const accordion_id = `${table_name}-${i}`;
-      $(this).find(".card-title").text(accordion_title);
-      $(this).find(".card-title").attr("data-bs-target", `#${accordion_id}`);
-      $(this).find(".accordion-collapse").attr("id", accordion_id);
-    });
-  initializeComponents();
-};
-
-$(document).on("turbo:load", () => {
-  $(document).on(
-    "ct-nested-forms:added ct-nested-forms:initialized",
-    ".nested-field-wrapper, .nested-form-table-wrapper",
-    function (e) {
-      e.stopPropagation();
-      replaceAccordionTitle($(this));
-      updateSerialNumbers($(this));
-      intlTelInputInitialization();
-    },
-  );
-
-  $(document).on(
-    "ct-nested-forms:removed",
-    ".nested-field-wrapper, .nested-form-table-wrapper",
-    function (e) {
-      e.stopPropagation();
-      replaceAccordionTitle($(this));
-      updateSerialNumbers($(this));
-    },
-  );
-
-  updateSerialNumbers($(".nested-field-wrapper"));
+document.addEventListener("turbo:load", () => {
   intlTelInputInitialization();
 });
 
-const updateSerialNumbers = (wrapper) => {
-  const visible_elements = $(wrapper).find(".nested-fields:visible");
-  const serialNoInputs = visible_elements.find(
-    'input[data-ct-id="ct_serial_no"]',
-  );
-  serialNoInputs.each((index, input) => {
-    $(input).val(index + 1);
-  });
+const initializeRenderedFields = () => {
+  initializeComponents();
+  intlTelInputInitialization();
 };
 
-$(document).on("submit", "[data-behaviour='change-password']", function (e) {
-  e.preventDefault();
-  const form = $(this);
-  const password = form.find("input[name='password']").val();
-  const password_confirmation = form
-    .find("input[name='password_confirmation']")
-    .val();
-  const current_password = form.find("input[name='current_password']").val();
-  $.ajaxSetup({
-    headers: {
-      "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
-    },
-  });
-  if (!password || !password_confirmation) {
-    $("[data-behaviour='change-password-error']")
-      .removeClass("hidden")
-      .html("Passwords are required");
-    return;
-  }
-  $.ajax({
-    url: "/update_password",
-    method: "POST",
-    data: {
-      current_password,
-      password,
-      password_confirmation,
-    },
-    success(response) {
-      const modal = bootstrap.Dialog.getInstance(form.closest(".dialog")[0]);
-      modal.hide();
-      toastMessage(response?.message, "success");
-      setTimeout(() => {
-        window.location.reload();
-      }, 1000);
-    },
-    error(error) {
-      $("[data-behaviour='change-password-error']")
-        .removeClass("hidden")
-        .html(error?.responseJSON?.message);
-    },
-  });
+// Failed form saves re-render without a visit, so no turbo:load follows;
+// initializeRenderedFields is idempotent.
+document.addEventListener("turbo:render", initializeRenderedFields);
+
+// Streams can add fields too, e.g. a drawer form or "Submit and add another".
+document.addEventListener("turbo:before-stream-render", (event) => {
+  const render = event.detail.render;
+  event.detail.render = async (stream) => {
+    await render(stream);
+    initializeRenderedFields();
+  };
 });
 
 const intlTelInputInitialization = () => {
@@ -469,13 +226,13 @@ const intlTelInputInitialization = () => {
   telInputs.forEach((input) => {
     if (input.itiInstance) return;
 
-    const nationalMode = $(input).data("national-mode") || true;
-    const formatAsYouType = $(input).data("format-as-you-type") || true;
-    const formatOnDisplay = $(input).data("format-on-display") || true;
-    const separateDialCode = $(input).data("separate-dial-code") || false;
-    const initialCountry = $(input).data("initial-country") || "auto";
-    const onlyCountries = $(input).data("only-countries") || [];
-    const excludeCountries = $(input).data("exclude-countries") || [];
+    const nationalMode = dataValue(input, "national-mode") || true;
+    const formatAsYouType = dataValue(input, "format-as-you-type") || true;
+    const formatOnDisplay = dataValue(input, "format-on-display") || true;
+    const separateDialCode = dataValue(input, "separate-dial-code") || false;
+    const initialCountry = dataValue(input, "initial-country") || "auto";
+    const onlyCountries = dataValue(input, "only-countries") || [];
+    const excludeCountries = dataValue(input, "exclude-countries") || [];
     // Store the original value if it exists (from database, includes country code)
     const originalValue = input.value;
 

@@ -1,6 +1,5 @@
 module Catalyst
   class ResourceController < ApplicationController
-    include Pundit::Authorization
     include Catalyst::ActionRunner
     include Catalyst::ApplicationHelper
     include Catalyst::ViewHelpers
@@ -60,6 +59,24 @@ module Catalyst
     def duplicate_ct_page_view = run_action(Catalyst::Actions::PageViews::Duplicate, params)
 
     private
+
+    # Model actions (index, show, custom actions, ...) are looked up on the model when a request needs them,
+    # instead of being defined as a method per action on each model's controller.
+    def method_for_action(action_name)
+      model_action(action_name) ? "run_model_action" : super
+    end
+
+    def run_model_action
+      @model = current_model
+      @model.params = params
+      @action = model_action(action_name)
+      @model.current_action = @action
+      send(@action.controller_action_name, params)
+    end
+
+    def model_action(name)
+      current_model && Catalyst::Models::Action.find_by(current_model, name: name.to_s)
+    end
 
     def current_model
       @current_model ||= Model.find_by_singular_route_key(controller_name)

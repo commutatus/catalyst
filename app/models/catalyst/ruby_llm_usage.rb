@@ -3,6 +3,15 @@ class Catalyst::RubyLlmUsage < RubyLLM::ActiveRecord::Usage
 
   include Catalyst::Admin::RubyLlmUsage
 
+  scope :for_user, lambda { |user|
+    next none if user.nil?
+
+    where(owner: user)
+      .or(where(chat_type: "Catalyst::BotConversation", chat_id: Catalyst::BotConversation.where(user:).select(:id)))
+      .or(where(owner_type: "Catalyst::BotTranscription", owner_id: Catalyst::BotTranscription.where(user:).select(:id)))
+  }
+  scope :only_current_user, -> { for_user(Current.user) }
+
   has_one_attached :request_payload
 
   after_commit :refresh_parent_total_cost, on: %i[create update]

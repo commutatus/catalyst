@@ -9,6 +9,7 @@ name: Review app
 # Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, CATALYST_AI_OPENROUTER_API_KEY and variables FLY_ORG and NEON_PROJECT_ID.
 # Reviewers are the users in feature-app/db/seeds/review.rb; they sign in with an emailed OTP.
 # PRs from forks and from Dependabot get no Actions secrets, so they are skipped.
+# Only PRs opened by members or owners of the GitHub organisation get a review app; outside collaborators don't.
 # When a push changes mobile/, the mobile workflow uploads app builds that open the review app.
 
 on:
@@ -34,7 +35,8 @@ jobs:
       github.event.action != 'closed' &&
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login != 'dependabot[bot]'
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      contains(fromJSON('["MEMBER", "OWNER"]'), github.event.pull_request.author_association)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -42,7 +44,8 @@ jobs:
       pull-requests: read
     outputs:
       open: ${{ steps.state.outputs.open }}
-      mobile_changed: ${{ steps.mobile.outputs.changed }}
+      app_changed: ${{ steps.changes.outputs.app }}
+      mobile_changed: ${{ steps.changes.outputs.mobile }}
     steps:
       - name: Check the PR is still open
         id: state
@@ -54,9 +57,8 @@ jobs:
           echo "PR #$PR_NUMBER is $state"
           echo "open=$([ "$state" = open ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-      # Only the latest push counts on synchronize, so pushes that don't touch mobile/ don't upload new builds.
-      - name: Check for mobile app changes
-        id: mobile
+      - name: Check for app changes
+        id: changes
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -64,15 +66,21 @@ jobs:
           BEFORE_SHA: ${{ github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          pr_files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename')
+          app_files=$(grep -vE '(^|/)spec/|\.mdx?$|^docs/|^docs-site/' <<< "$pr_files" || true)
+          previews=$(grep -E '^feature-app/spec/components/previews/' <<< "$pr_files" || true)
+          if [ -n "$app_files$previews" ]; then app=true; else app=false; echo "The PR only changes specs or docs; skipping the deploy"; fi
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+
           if [ "$EVENT_ACTION" != synchronize ] ||
-            ! files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE_SHA...$HEAD_SHA" --jq '.files[].filename'); then
-            files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename')
+            ! push_files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE_SHA...$HEAD_SHA" --jq '.files[].filename'); then
+            push_files=$pr_files
           fi
-          echo "changed=$(grep -q '^mobile/' <<< "$files" && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "mobile=$(grep -q '^mobile/' <<< "$push_files" && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
   deploy:
     needs: pr-state
-    if: needs.pr-state.outputs.open == 'true'
+    if: needs.pr-state.outputs.open == 'true' && needs.pr-state.outputs.app_changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
