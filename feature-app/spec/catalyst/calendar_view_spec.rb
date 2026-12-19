@@ -8,6 +8,9 @@ RSpec.describe "Calendar view", type: :system do
   let(:month) { Date.current.strftime("%Y-%m") }
   let!(:leave_request) { FactoryBot.create(:leave_request, user:) }
 
+  # A Monday, so the leave days are working days whatever day the suite runs
+  around { |example| travel_to(Date.new(2026, 6, 15)) { example.run } }
+
   before do
     login_as(user)
     leave_request.update!(start_date: Date.current, end_date: Date.current)
