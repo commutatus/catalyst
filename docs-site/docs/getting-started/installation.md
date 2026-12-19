@@ -21,10 +21,12 @@ Add Catalyst to an existing Rails app and mount it at `/admin`.
 ## 1. Add the gem
 
 ```ruby title="Gemfile"
-gem "better-platforms-catalyst"
+source "https://gems.betterplatforms.dev" do
+  gem "better-platforms-catalyst"
+end
 ```
 
-The gem is `better-platforms-catalyst`: an unrelated gem called `catalyst` is published on rubygems.org.
+Keep the `source` block: Catalyst is published on the Better Platforms gem server, and an unrelated gem called `catalyst` is published on rubygems.org.
 
 ```bash
 bundle install
