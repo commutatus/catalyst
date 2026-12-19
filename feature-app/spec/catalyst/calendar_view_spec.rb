@@ -3,6 +3,7 @@ require "rails_helper"
 
 RSpec.describe "Calendar view", type: :system do
   include Warden::Test::Helpers
+  include ActiveSupport::Testing::TimeHelpers
 
   let(:user) { FactoryBot.create(:admin_user) }
   let(:month) { Date.current.strftime("%Y-%m") }
