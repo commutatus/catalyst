@@ -389,8 +389,7 @@ module Catalyst
       end
 
       def allowed_option_values(field, record, params)
-        collection = field.collection if field.collection.is_a?(Array)
-        options = ::Catalyst::FieldOptions.resolve(record, field.field_name, collection:, helper_method: field.helper_method) do |method|
+        options = ::Catalyst::FieldOptions.resolve(record, field.field_name, helper_method: field.helper_method) do |method|
           invoke_helper(method, record, field.field_name, params)
         end
         return if options.nil?
