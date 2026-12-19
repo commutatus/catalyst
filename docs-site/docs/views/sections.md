@@ -75,7 +75,7 @@ edit page_title: "Edit Setting" do
     input_type = setting&.dig(:input_type) || :text
 
     form_field :description, input_type: :text
-    form_field :value, input_type: input_type, collection: setting&.dig(:collection)
+    form_field :value, input_type: input_type, helper_method: :ct_platform_setting_value_options
   end
 end
 ```
