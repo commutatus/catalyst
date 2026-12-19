@@ -15,7 +15,7 @@ module Catalyst
 
           filter %i[name], :search, placeholder: "Search"
           filter :category_id, :multi_select, helper_method: :select_options_for_setting_category,
-                                              active_by_default: true
+            active_by_default: true
 
           sort column: "updated_at", display_name: "Updated At", default: true, default_direction: "desc"
 
@@ -51,8 +51,8 @@ module Catalyst
 
             form_field :description, input_type: :text
             form_field ::Catalyst::PlatformSetting::UPLOAD_FILE_TYPES.include?(input_type) ? :file : :value,
-                       input_type: input_type,
-                       collection: setting&.dig(:collection)
+              input_type: input_type,
+              helper_method: :ct_platform_setting_value_options
           end
         end
       end
