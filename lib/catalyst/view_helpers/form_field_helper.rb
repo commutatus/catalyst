@@ -428,10 +428,8 @@ module Catalyst
         if fetch_config
           fetch_selected_options(object, ct_field, value, fetch_config)
         else
-          Catalyst::FieldOptions.resolve(object, ct_field.field_name, collection: ct_field.collection,
-            helper_method: ct_field.helper_method) do |method|
-            send(method, object,
-              ct_field.field_name)
+          Catalyst::FieldOptions.resolve(object, ct_field.field_name, helper_method: ct_field.helper_method) do |method|
+            send(method, object, ct_field.field_name)
           end || []
         end
       end

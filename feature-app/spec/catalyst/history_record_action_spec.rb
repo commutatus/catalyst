@@ -25,7 +25,7 @@ RSpec.describe Catalyst::Actions::History do
     def build_service(id:)
       controller = Object.new
       controller.instance_variable_set(:@model, double(name: "Catalyst::FileExport", ar_model: Catalyst::FileExport))
-      service = described_class.new(action: double(name: "history"), ar_model: nil, params: {id:}, controller:)
+      service = described_class.new(action: double(name: "history"), ar_model: Catalyst::FileExport, params: {id:}, controller:)
       allow(service).to receive(:prepare_resource) { |ar_object| controller.instance_variable_set(:@ar_object, ar_object) }
       service
     end
