@@ -1,6 +1,12 @@
 name: Generate Changelog & Notify
 
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Released version to generate release notes for, e.g. v11.0.0
+        required: true
+        type: string
   workflow_call:
     inputs:
       version:
@@ -72,8 +78,7 @@ jobs:
           tag_name: ${{ inputs.version }}
           name: Release ${{ inputs.version }}
           body: ${{ steps.notes.outputs.docs_markdown }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
+          token: ${{ secrets.MARVIN_GH_PAT }}
 
       - name: Update monthly docs page
         env:

@@ -57,16 +57,6 @@ The uploaded file is stored as a `Catalyst::FileImport` and processed asynchrono
 
 Opening the import page and uploading a file both need the model's **Import** permission, set on the role's Permissions tab. With `route_type: :member`, the record must also be inside that permission's scope, and a request without a record is denied. Users without it are sent to the access-denied page, and no file import is created.
 
-A model with `override_policy` isn't managed from the Permissions tab, so its own policy must define `import?`. Without it, nobody can import:
-
-```ruby
-class Catalyst::InvoicePolicy < ApplicationPolicy
-  def import?
-    user.finance_manager?
-  end
-end
-```
-
 ### Importing roles and permissions
 
 The **Import** permission on Role lets a user grant any role, including their own, any permission, so give it only to administrators. Each row must name a model, an action and a scope that the role's Permissions tab offers. Other rows are reported as failed, and the valid rows are still imported.
