@@ -118,18 +118,13 @@ module Catalyst
               end
             end
 
-            # Numeric columns behind a field the index or show page declares. A column the pages
-            # never show can't be summed, so the schema offers only these.
+            # Numeric columns behind a field the index or show page declares.
             def declared_numeric_columns(ct_model, model)
               fields = ct_model.available_fields[:index] + ToolSchema.action_fields(ct_model, :show)
               numeric_columns(model) & fields.flat_map { |field| backing_columns(model, field) }
             end
 
-            # The declared columns this user may see over the whole table: an index column whose
-            # display_if passes for the user, or a show field whose conditions hold without a
-            # record. A condition that needs the record (e.g. lambda(&:active?)) can't be checked
-            # for a sum over many records, so it counts as hidden. An index column hidden from the
-            # user stays hidden even if the show page lists it.
+            # Columns this user sees on every record; record-dependent conditions count as hidden.
             def visible_numeric_columns
               index = ct_model.available_fields[:index]
               shown = RecordSerializer.visible_fields(ct_model, :index)

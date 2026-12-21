@@ -9,8 +9,7 @@ RSpec.describe Catalyst::Mcp::Tools::Models::AggregateTool do
     call_mcp_tool("demo_form", "aggregate", **args)
   end
 
-  # The show page lists price only for active records, so a sum over the table needs a page
-  # that shows it for every record.
+  # Price shows only on active records, so list it in the index to make it summable.
   def list_price_in_index
     fields = ct_model.available_fields
     allow(ct_model).to receive(:available_fields)
