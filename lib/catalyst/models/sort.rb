@@ -89,7 +89,7 @@ module Catalyst
           jsonb_column = find_jsonb_column(ct_model, sort.column)
           if jsonb_column.present?
             return records.order(
-              Arel.sql("CAST(#{ct_model.ar_model.table_name}.#{jsonb_column}->>'#{sort.column}' AS #{datatype}) #{direction} NULLS LAST")
+              jsonb_cast_order(ct_model.ar_model.table_name, jsonb_column, sort.column, datatype, direction)
             )
           end
 
@@ -101,7 +101,7 @@ module Catalyst
             associated_jsonb_column = find_jsonb_column(associated_model, association_column)
             if associated_jsonb_column.present?
               return records.order(
-                Arel.sql("CAST(#{reflection.table_name}.#{associated_jsonb_column}->>'#{association_column}' AS #{datatype}) #{direction} NULLS LAST")
+                jsonb_cast_order(reflection.table_name, associated_jsonb_column, association_column, datatype, direction)
               )
             end
 
@@ -126,6 +126,13 @@ module Catalyst
         end
 
         private
+
+        def jsonb_cast_order(table, jsonb_column, key, datatype, direction)
+          json_value = Arel::Nodes::InfixOperation.new("->>", Arel::Table.new(table)[jsonb_column], Arel::Nodes.build_quoted(key.to_s))
+          cast = Arel::Nodes::NamedFunction.new("CAST", [json_value.as(Arel::Nodes::SqlLiteral.new(normalized_datatype(datatype)))])
+          ordering = (normalized_direction(direction) == "desc") ? cast.desc : cast.asc
+          ordering.nulls_last
+        end
 
         def find_jsonb_column(ct_model, column_name)
           return unless ct_model.ar_model.column_for_attribute(column_name).present?

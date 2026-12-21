@@ -3,29 +3,6 @@
     {
       "warning_type": "SQL Injection",
       "warning_code": 0,
-      "fingerprint": "0735d45082b9007b26a237c18d86d6190da8b7c8d1813fdc43e132efcecc4aad",
-      "check_name": "SQL",
-      "message": "Possible SQL injection",
-      "file": "lib/catalyst/models/sort.rb",
-      "line": 92,
-      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
-      "code": "Arel.sql(\"CAST(#{ct_model.ar_model.table_name}.#{find_jsonb_column(ct_model, sort.column)}->>'#{sort.column}' AS #{normalized_datatype((sort.datatype or datatype))}) #{normalized_direction(direction)} NULLS LAST\")",
-      "render_path": null,
-      "location": {
-        "type": "method",
-        "class": "Catalyst::Models::Sort",
-        "method": "s(:self).sort_records"
-      },
-      "user_input": "find_jsonb_column(ct_model, sort.column)",
-      "confidence": "Medium",
-      "cwe_id": [
-        89
-      ],
-      "note": "Column comes from a DSL-defined sort matched against the schema; direction and datatype are allowlisted by normalized_direction/normalized_datatype."
-    },
-    {
-      "warning_type": "SQL Injection",
-      "warning_code": 0,
       "fingerprint": "58fa488c9e98c52bfa5ee1a8e70e19bc053a82fd380c0f280eabb395ef6de0b6",
       "check_name": "SQL",
       "message": "Possible SQL injection",
@@ -67,29 +44,6 @@
         352
       ],
       "note": "Webhooks are authenticated by HMAC signature, so forgery protection is skipped on purpose."
-    },
-    {
-      "warning_type": "SQL Injection",
-      "warning_code": 0,
-      "fingerprint": "732aed9c526335824d55612295d020284d7fe202495a45a13f0da786d5da94eb",
-      "check_name": "SQL",
-      "message": "Possible SQL injection",
-      "file": "lib/catalyst/models/sort.rb",
-      "line": 104,
-      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
-      "code": "Arel.sql(\"CAST(#{find_sortable_association(ct_model, sort.column).table_name}.#{find_jsonb_column(Catalyst::Model.find_by(:name => find_sortable_association(ct_model, sort.column).class_name), sort.column.sub(\"#{find_sortable_association(ct_model, sort.column).name}_\", \"\"))}->>'#{sort.column.sub(\"#{find_sortable_association(ct_model, sort.column).name}_\", \"\")}' AS #{normalized_datatype((sort.datatype or datatype))}) #{normalized_direction(direction)} NULLS LAST\")",
-      "render_path": null,
-      "location": {
-        "type": "method",
-        "class": "Catalyst::Models::Sort",
-        "method": "s(:self).sort_records"
-      },
-      "user_input": "find_jsonb_column(Catalyst::Model.find_by(:name => find_sortable_association(ct_model, sort.column).class_name), sort.column.sub(\"#{find_sortable_association(ct_model, sort.column).name}_\", \"\"))",
-      "confidence": "Medium",
-      "cwe_id": [
-        89
-      ],
-      "note": "Column comes from a DSL-defined sort matched against the schema; direction and datatype are allowlisted by normalized_direction/normalized_datatype."
     },
     {
       "warning_type": "SQL Injection",
