@@ -1,6 +1,12 @@
 module CustomFilterScopes
   extend ActiveSupport::Concern
 
+  class_methods do
+    def ordered_by(node, direction)
+      (direction.to_s.downcase == "desc") ? node.desc : node.asc
+    end
+  end
+
   included do
     scope :custom_search, lambda { |query|
       where("name ILIKE ?", "%#{query}%")
@@ -32,29 +38,26 @@ module CustomFilterScopes
     }
 
     scope :sort_by_age_nulls_first, lambda { |direction|
-      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : "ASC"
-      order(Arel.sql("age #{direction} NULLS FIRST"))
+      order(ordered_by(arel_table[:age], direction).nulls_first)
     }
 
     scope :sort_by_name_case_insensitive, lambda { |direction|
-      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : "ASC"
-      order(Arel.sql("LOWER(name) #{direction} NULLS LAST"))
+      order(ordered_by(arel_table[:name].lower, direction).nulls_last)
     }
 
     scope :sort_by_user_full_name, lambda { |direction|
-      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : "ASC"
-      joins(:user).order(Arel.sql("LOWER(users.first_name) #{direction}, LOWER(users.last_name) #{direction} NULLS LAST"))
+      users = User.arel_table
+      joins(:user).order(ordered_by(users[:first_name].lower, direction), ordered_by(users[:last_name].lower, direction).nulls_last)
     }
 
     scope :sort_by_status_custom, lambda { |direction|
-      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : "ASC"
-      order(Arel.sql("CASE status
-                      WHEN 1 THEN 1  -- published
-                      WHEN 0 THEN 2  -- draft
-                      WHEN 2 THEN 3  -- rejected
-                      WHEN 3 THEN 4  -- archived
-                      ELSE 5
-                     END #{direction} NULLS LAST"))
+      status_rank = Arel::Nodes::Case.new(arel_table[:status])
+        .when(statuses[:published]).then(1)
+        .when(statuses[:draft]).then(2)
+        .when(statuses[:rejected]).then(3)
+        .when(statuses[:archived]).then(4)
+        .else(5)
+      order(ordered_by(status_rank, direction).nulls_last)
     }
   end
 end

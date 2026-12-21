@@ -1,5 +1,7 @@
 module Catalyst::Api
   class ApiController < ::ActionController::Base
+    protect_from_forgery with: :exception
+
     rate_limit to: 300, within: 1.minute
 
     layout "catalyst"

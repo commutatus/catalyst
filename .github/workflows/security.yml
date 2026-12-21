@@ -32,3 +32,8 @@ jobs:
         uses: reviewdog/action-brakeman@0fee43fec04facd0f7fb907e2e70ce622a3b7ddb # v2.21.0
         with:
           reporter: github-pr-review
+
+      - name: brakeman (full scan)
+        run: |
+          gem install brakeman -v 7.1.0 --no-document
+          brakeman --force --no-pager --no-progress --exit-on-warn .
