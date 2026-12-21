@@ -39,7 +39,7 @@ module Catalyst
               field :id
               field :name, inline_edit: true
               field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR, inline_edit: true
-              field :age, field_type: :integer
+              field :age, field_type: :integer, inline_edit: false
               field :price, field_type: :decimal, display_if: lambda(&:is_active?)
               field :budget, field_type: :money
               field :currency_name
