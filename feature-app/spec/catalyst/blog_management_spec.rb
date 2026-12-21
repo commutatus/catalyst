@@ -214,7 +214,7 @@ RSpec.describe "Blog Management", type: :system do
 
       expect(page).to have_content("Publish Post")
       set_datepicker_date("blog_post_published_at", "2026-10-20")
-      click_button "Publish"
+      within("dialog[open]") { click_button "Publish" }
 
       eventually { expect(draft_post.reload).to be_published }
       expect(draft_post.published_at.to_date).to eq(Date.new(2026, 10, 20))
@@ -239,7 +239,7 @@ RSpec.describe "Blog Management", type: :system do
       find(".popup-option", text: "Archive").click
 
       expect(page).to have_content("Archiving this blog post will remove it from public view")
-      click_button "Archive"
+      within("dialog[open]") { click_button "Archive" }
 
       eventually { expect(published_post.reload).to be_archived }
     end

@@ -71,7 +71,7 @@ RSpec.describe Catalyst::DemoFormController, type: :controller do
       end
     end
 
-    context "with a field that is not configured for inline edit" do
+    context "with a field that opts out of inline edit" do
       it "returns unprocessable entity and leaves the record unchanged" do
         patch :update, params: inline_params(field: "age", value: 99), format: :json
         expect(response).to have_http_status(:unprocessable_entity)

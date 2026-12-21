@@ -175,8 +175,8 @@ module Catalyst
           action_name: declaring_model.inline_edit_action_for(field),
           param_key: record_model.name.underscore,
           label: inline_edit_label(field),
-          display: inline_edit_value(ar_object, field, for_show_page:),
           saved_value: inline_edit_saved_value(ar_object, field),
+          display: inline_edit_value(ar_object, field, for_show_page:),
           options: inline_edit_options(ar_object, field)
         )
       rescue => e

@@ -14,7 +14,8 @@ module Catalyst
         #   column :status, inline_edit: { type: :dropdown }
         #   field :status, inline_edit: { type: :dropdown, collection: [["Draft", "draft"], ["Live", "published"]] }
         def normalize_inline_edit
-          return if inline_edit.nil? || inline_edit == false
+          self.inline_edit = inline_editable_by_default? if inline_edit.nil?
+          return if inline_edit == false
 
           if Catalyst::REJECTABLE_FIELDS.include?(field_name.to_s)
             raise ArgumentError, "#{field_name} cannot be edited inline"
@@ -46,6 +47,11 @@ module Catalyst
         end
 
         private
+
+        def inline_editable_by_default?
+          INLINE_EDITABLE_FIELD_TYPES.include?(field_type&.to_sym) &&
+            Catalyst::REJECTABLE_FIELDS.exclude?(field_name.to_s)
+        end
 
         def default_inline_edit_type
           case field_type&.to_sym

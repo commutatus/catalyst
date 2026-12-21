@@ -190,7 +190,7 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
 
           admin_row.hover
 
-          admin_row.find('[data-bs-toggle="menu"]').click
+          admin_row.find(".btn-ghost[data-bs-toggle='menu']").click
 
           find(".popup-option.fg-danger", text: "Delete").click
 
