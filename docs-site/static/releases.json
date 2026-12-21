@@ -749,5 +749,12 @@
     "has_breaking_changes": true,
     "has_migrations": false,
     "docs_url": "https://docs.catalyst.betterplatforms.net/docs/release-notes/2026-12"
+  },
+  {
+    "version": "11.0.2",
+    "date": "2026-12-21",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.catalyst.betterplatforms.net/docs/release-notes/2026-12"
   }
 ]
