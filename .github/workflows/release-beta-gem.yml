@@ -1,4 +1,4 @@
-name: Release Beta Version to CM Gems
+name: Release beta gem to RubyGems
 
 on:
   workflow_dispatch:
@@ -20,6 +20,8 @@ jobs:
     environment: release
     permissions:
       contents: write # creates the pre-release tag
+      # Trusted publishing: RubyGems exchanges this OIDC token for a short-lived push key
+      id-token: write
 
     steps:
       - name: Check if running on beta branch
@@ -105,9 +107,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Push gem to CM Gems
-        env:
-          CM_GEMS_PASSWORD: ${{ secrets.CM_GEMS_PASSWORD }}
-          CM_GEMS_HOST: ${{ vars.CM_GEMS_HOST }}
-        run: |
-          ./upload.sh $CM_GEMS_PASSWORD $CM_GEMS_HOST
+      - name: Configure RubyGems credentials
+        uses: rubygems/configure-rubygems-credentials@v1
+
+      - name: Push gem to RubyGems
+        run: gem push "$GEM_FILE"

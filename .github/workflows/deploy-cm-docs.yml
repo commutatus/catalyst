@@ -3,7 +3,7 @@ name: Deploy CM Docs
 on:
   workflow_run:
     workflows:
-      - Bump Gem to CM Gems
+      - Release gem to RubyGems
     types:
       - completed
   workflow_dispatch:

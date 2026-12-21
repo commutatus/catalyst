@@ -1,17 +1,17 @@
 ---
 title: "Releasing the Gem"
 sidebar_label: 💎 Releasing the Gem
-description: "How Catalyst is published to the private CM Gems registry."
+description: "How Catalyst is published to RubyGems.org."
 sidebar_position: 3
 ---
 
 # Releasing the Gem
 
-Catalyst is published to the private **CM Gems** registry via two manually dispatched GitHub workflows: a stable release from `main` and a beta release from `beta`.
+Catalyst is published to **RubyGems.org** via two manually dispatched GitHub workflows: a stable release from `main` and a beta release from `beta`.
 
 ## Stable Release — `release-cm-gem.yml`
 
-**Workflow name**: Bump Gem to CM Gems
+**Workflow name**: Release gem to RubyGems
 **Trigger**: Manual (`workflow_dispatch`) — must run on the `main` branch
 
 ### Input
@@ -35,7 +35,7 @@ release (needs: build)
   ├─ Checkout + git pull
   ├─ gem build better-platforms-catalyst.gemspec
   ├─ Read version from Catalyst::VERSION → exposed as job output
-  └─ ./upload.sh $CM_GEMS_PASSWORD $CM_GEMS_HOST
+  └─ gem push to RubyGems.org (trusted publishing, OIDC, no API key)
 
 changelog (needs: release)
   └─ Calls changelog-release.yml with version=v<version>
@@ -43,18 +43,24 @@ changelog (needs: release)
      (see [Release Notes & Notifications](./release-changelog.md))
 ```
 
+### Publishing to RubyGems.org
+
+Both release workflows push with [trusted publishing](https://guides.rubygems.org/trusted-publishing/):
+`rubygems/configure-rubygems-credentials` swaps the job's GitHub OIDC token for a short-lived push key, so no
+RubyGems API key is stored in GitHub. Set it up once on RubyGems.org (gem → *Trusted publishers*) for
+`commutatus/catalyst`, environment `release`, with one entry per workflow file: `release-cm-gem.yml` and
+`release-beta-gem.yml`.
+
 ### Secrets & Variables
 
 | Name               | Kind    | Purpose                                      |
 | ------------------ | ------- | -------------------------------------------- |
 | `MARVIN_GH_PAT`    | secret  | Checkout and push version-bump commits       |
-| `CM_GEMS_PASSWORD` | secret (`release` environment) | Credential for uploading to the private gem host; only the release jobs can read it |
-| `CM_GEMS_HOST`     | var     | Hostname of the private gem registry         |
 | `OPENROUTER_API_KEY`, `SLACK_WEBHOOK_URL` | secret | Passed through to the changelog workflow |
 
 ## Beta Release — `release-beta-gem.yml`
 
-**Workflow name**: Release Beta Version to CM Gems
+**Workflow name**: Release beta gem to RubyGems
 **Trigger**: Manual (`workflow_dispatch`) — must run on the `beta` branch
 
 ### How Beta Versioning Works
@@ -62,7 +68,7 @@ changelog (needs: release)
 1. Reads the base version from `Catalyst::VERSION` and strips any existing `.beta` suffix
 2. Counts existing git tags matching `v<base>.beta*` to determine the next beta number
 3. Writes `<base>.beta<N>` into `lib/catalyst/version.rb` (e.g. `7.2.26.beta1`, `7.2.26.beta2`, …)
-4. Commits the version bump to `beta`, builds the gem, and pushes to CM Gems
+4. Commits the version bump to `beta`, builds the gem, and pushes it to RubyGems.org as a prerelease
 5. Creates a GitHub **pre-release** tag `v<base>.beta<N>` via `softprops/action-gh-release`
 
 Beta releases do not trigger the changelog workflow — they are pre-releases for testing only.

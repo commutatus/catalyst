@@ -1,4 +1,4 @@
-name: Bump Gem to CM Gems
+name: Release gem to RubyGems
 
 on:
   workflow_dispatch:
@@ -81,6 +81,10 @@ jobs:
     runs-on: ubuntu-latest
     environment: release
     needs: build
+    permissions:
+      contents: read
+      # Trusted publishing: RubyGems exchanges this OIDC token for a short-lived push key
+      id-token: write
     outputs:
       version: ${{ steps.version.outputs.version }}
 
@@ -114,12 +118,11 @@ jobs:
           VERSION=$(ruby -r './lib/catalyst/version.rb' -e 'puts Catalyst::VERSION')
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
-      - name: Push gem
-        env:
-          CM_GEMS_PASSWORD: ${{ secrets.CM_GEMS_PASSWORD }}
-          CM_GEMS_HOST: ${{ vars.CM_GEMS_HOST }}
-        run: |
-          ./upload.sh $CM_GEMS_PASSWORD $CM_GEMS_HOST
+      - name: Configure RubyGems credentials
+        uses: rubygems/configure-rubygems-credentials@v1
+
+      - name: Push gem to RubyGems
+        run: gem push "$GEM_FILE"
 
   upgrade_guide_check:
     name: Check for existing upgrade guide

@@ -16,15 +16,14 @@ Gem::Specification.new do |spec|
   spec.required_ruby_version = ">= 3.3.0"
 
   spec.metadata = {
-    # Another gem named catalyst is on rubygems.org, so this one must never be pushed there.
-    "allowed_push_host" => "https://gems.betterplatforms.dev",
+    "allowed_push_host" => "https://rubygems.org",
     "homepage_uri" => spec.homepage,
     "source_code_uri" => "https://github.com/commutatus/catalyst",
-    "github_repo" => "ssh://github.com/commutatus/catalyst",
+    "changelog_uri" => "https://github.com/commutatus/catalyst/releases",
+    "bug_tracker_uri" => "https://github.com/commutatus/catalyst/issues",
     "rubygems_mfa_required" => "true",
     "default_lint_roller_plugin" => "RuboCop::Cop::Catalyst::Plugin"
   }
-  # spec.metadata["changelog_uri"] = "TODO: Put your gem's CHANGELOG.md URL here."
 
   # Only ship what the engine needs at runtime. package.json and package-lock.json are
   # used by Catalyst::CssBundler (npm install in the gem root) and deploy-config by ConfigDeploySync.
