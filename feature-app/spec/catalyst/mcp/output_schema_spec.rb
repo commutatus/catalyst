@@ -71,8 +71,8 @@ RSpec.describe "MCP output schemas" do
     end
 
     it "matches the output schema for simple, grouped and empty results" do
-      [{function: "count"}, {function: "sum", column: "price"}, {function: "avg", column: "age"},
-        {function: "count", group_by: "status"}, {function: "sum", column: "price", group_by: "status"},
+      [{function: "count"}, {function: "sum", column: "age"}, {function: "avg", column: "age"},
+        {function: "count", group_by: "status"}, {function: "sum", column: "age", group_by: "status"},
         {function: "max", column: "age", filters: {status: ["archived"]}}].each do |args|
         expect(schema_errors(schema, call_mcp_tool("demo_form", "aggregate", **args))).to be_empty, args.inspect
       end

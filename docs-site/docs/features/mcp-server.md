@@ -473,12 +473,12 @@ Returns the fields declared on `show` (empty when none are declared), plus:
 
 ### `<model>_aggregate`
 
-| Argument   | Type   | Default | Description                                                                         |
-| ---------- | ------ | ------- | ----------------------------------------------------------------------------------- |
-| `function` | string | —       | Required. One of `count`, `sum`, `avg`, `min`, `max`                                |
-| `column`   | string | —       | A numeric column of the model. Required for every function except `count`           |
-| `group_by` | string | —       | Optional. A column declared in the model's `index` (or `id`) to group the result by |
-| `filters`  | object | `{}`    | Filter parameters based on index filters                                            |
+| Argument   | Type   | Default | Description                                                                               |
+| ---------- | ------ | ------- | ----------------------------------------------------------------------------------------- |
+| `function` | string | —       | Required. One of `count`, `sum`, `avg`, `min`, `max`                                      |
+| `column`   | string | —       | A numeric column behind a visible index column or show field. Required except for `count` |
+| `group_by` | string | —       | Optional. A column declared in the model's `index` (or `id`) to group the result by       |
+| `filters`  | object | `{}`    | Filter parameters based on index filters                                                  |
 
 Returns `{ "function": "sum", "column": "age", "result": 90 }`, or
 `{ "function": "sum", "column": "age", "group_by": "status", "results": { "draft": 50, "published": 40 } }`
@@ -595,8 +595,10 @@ The MCP server checks the same [role permissions](../access-control/roles.md) as
 | `<model>_update`    | `update`, with its scope checked on the saved record   |
 
 Tools also follow the model's DSL. Records outside `default_scopes` are not found, and list and aggregate apply the
-index action's own `scopes`. Columns, fields and sections hidden by `display_if` are left out of responses, and a hidden
-column can't be aggregated. An update is refused when the edit action's `display_if` rejects the record.
+index action's own `scopes`. Columns, fields and sections hidden by `display_if` are left out of responses. Aggregate
+only accepts a column behind an index column or show field the user sees on every record: a column no page declares,
+an index column hidden from the user, or a show field whose `display_if` needs the record is refused, and money fields
+count through their `_cents` column. An update is refused when the edit action's `display_if` rejects the record.
 
 MCP fails closed: if the user's role has no permission for the action, or the user has no
 `ct_role`, `list`, `get` and `aggregate` read no records and `create` and `update`
