@@ -1,0 +1,211 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "0735d45082b9007b26a237c18d86d6190da8b7c8d1813fdc43e132efcecc4aad",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "lib/catalyst/models/sort.rb",
+      "line": 92,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"CAST(#{ct_model.ar_model.table_name}.#{find_jsonb_column(ct_model, sort.column)}->>'#{sort.column}' AS #{normalized_datatype((sort.datatype or datatype))}) #{normalized_direction(direction)} NULLS LAST\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Catalyst::Models::Sort",
+        "method": "s(:self).sort_records"
+      },
+      "user_input": "find_jsonb_column(ct_model, sort.column)",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "Column comes from a DSL-defined sort matched against the schema; direction and datatype are allowlisted by normalized_direction/normalized_datatype."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "58fa488c9e98c52bfa5ee1a8e70e19bc053a82fd380c0f280eabb395ef6de0b6",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "lib/catalyst/record_relation.rb",
+      "line": 26,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "connection.select_value(\"EXPLAIN (FORMAT JSON) #{sql}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Catalyst::RecordRelation",
+        "method": "explain_plan_rows"
+      },
+      "user_input": "sql",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "The SQL is the relation's own to_sql, never request input."
+    },
+    {
+      "warning_type": "Cross-Site Request Forgery",
+      "warning_code": 7,
+      "fingerprint": "6191a10a3e676ded4418a767bdc7d20c2d6a41635b4eed7f38f36ea86ad7734a",
+      "check_name": "ForgerySetting",
+      "message": "`protect_from_forgery` should be called in `Catalyst::WebhooksController`",
+      "file": "app/controllers/catalyst/webhooks_controller.rb",
+      "line": 2,
+      "link": "https://brakemanscanner.org/docs/warning_types/cross-site_request_forgery/",
+      "code": null,
+      "render_path": null,
+      "location": {
+        "type": "controller",
+        "controller": "Catalyst::WebhooksController"
+      },
+      "user_input": null,
+      "confidence": "High",
+      "cwe_id": [
+        352
+      ],
+      "note": "Webhooks are authenticated by HMAC signature, so forgery protection is skipped on purpose."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "732aed9c526335824d55612295d020284d7fe202495a45a13f0da786d5da94eb",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "lib/catalyst/models/sort.rb",
+      "line": 104,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"CAST(#{find_sortable_association(ct_model, sort.column).table_name}.#{find_jsonb_column(Catalyst::Model.find_by(:name => find_sortable_association(ct_model, sort.column).class_name), sort.column.sub(\"#{find_sortable_association(ct_model, sort.column).name}_\", \"\"))}->>'#{sort.column.sub(\"#{find_sortable_association(ct_model, sort.column).name}_\", \"\")}' AS #{normalized_datatype((sort.datatype or datatype))}) #{normalized_direction(direction)} NULLS LAST\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Catalyst::Models::Sort",
+        "method": "s(:self).sort_records"
+      },
+      "user_input": "find_jsonb_column(Catalyst::Model.find_by(:name => find_sortable_association(ct_model, sort.column).class_name), sort.column.sub(\"#{find_sortable_association(ct_model, sort.column).name}_\", \"\"))",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "Column comes from a DSL-defined sort matched against the schema; direction and datatype are allowlisted by normalized_direction/normalized_datatype."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "c101a5c9b512c444ab6c42871761274354777b22b3bdc4dec52900bffef6e4d8",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "feature-app/app/models/concerns/custom_filter_scopes.rb",
+      "line": 41,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"LOWER(name) #{(direction.upcase or \"ASC\")} NULLS LAST\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "CustomFilterScopes",
+        "method": null
+      },
+      "user_input": "direction.upcase",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "Direction is checked against %w[asc desc] before interpolation."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "cd52b9a7e44127066ecf1f59db795d89c43068912453e01809c5c0cbec8251fa",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "feature-app/app/models/concerns/custom_filter_scopes.rb",
+      "line": 46,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"LOWER(users.first_name) #{(direction.upcase or \"ASC\")}, LOWER(users.last_name) #{(direction.upcase or \"ASC\")} NULLS LAST\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "CustomFilterScopes",
+        "method": null
+      },
+      "user_input": "direction.upcase",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "Direction is checked against %w[asc desc] before interpolation."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "d408ecd8869a2cfee82924cdcba2057822548c85fb54d474206a87af650cae32",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "feature-app/app/models/concerns/custom_filter_scopes.rb",
+      "line": 57,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"CASE status\\n                      WHEN 1 THEN 1  -- published\\n                      WHEN 0 THEN 2  -- draft\\n                      WHEN 2 THEN 3  -- rejected\\n                      WHEN 3 THEN 4  -- archived\\n                      ELSE 5\\n                     END #{(direction.upcase or \"ASC\")} NULLS LAST\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "CustomFilterScopes",
+        "method": null
+      },
+      "user_input": "direction.upcase",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "Direction is checked against %w[asc desc] before interpolation."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "ea13f015c6f935d7fe2de2298f0eb474b1e0d9fc0a09dd282adca0dec10f5679",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "lib/catalyst/filter_conditions.rb",
+      "line": 69,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "where(\"#{\"#{connection.quote_table_name(table)}.#{connection.quote_column_name(column)}\"} #{RANGE_FILTER_OPERATORS[condition.to_s]} ?\", from_value)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Catalyst::FilterConditions",
+        "method": "ct_range_filter_condition"
+      },
+      "user_input": "RANGE_FILTER_OPERATORS[condition.to_s]",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "Table and column are quoted and the operator comes from the RANGE_FILTER_OPERATORS constant; the value is bound."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "f14c7be5bec211249385a164e87be08b8e2a36619ad1c5b630c17baf737c2fb7",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "feature-app/app/models/concerns/custom_filter_scopes.rb",
+      "line": 36,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"age #{(direction.upcase or \"ASC\")} NULLS FIRST\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "CustomFilterScopes",
+        "method": null
+      },
+      "user_input": "direction.upcase",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "Direction is checked against %w[asc desc] before interpolation."
+    }
+  ],
+  "brakeman_version": "7.1.0"
+}
