@@ -7,7 +7,7 @@
     - filtered_custom_actions = custom_actions.filter { |act| Catalyst::Authorization.display_action?(@associated_model.name, act, @associated_ar_object) }
     - if filtered_custom_actions.any?
       .btn-group
-        button.btn-secondary type="button" data-bs-toggle="menu" aria-expanded="false"
+        = render Catalyst::UI::Button::Component.new(variant: :secondary, aria: { expanded: false }, data: { bs_toggle: "menu" }) do
           i.fa-solid.fa-bolt
           span = catalyst_t('actions', default: 'Actions')
           i.fa-solid.fa-caret-down aria-hidden="true"
@@ -17,12 +17,8 @@
 
     - if edit_action.present? && Catalyst::Authorization.display_action?(@associated_model.name, edit_action.first, @associated_ar_object)
       - edit_path = ct_path(:edit, @associated_model, @associated_ar_object, referrer: request.path)
-      = link_to edit_path, class: 'btn-primary', data: { turbo_frame: "_top" } do
-        i.fa.fa-edit
-        span = catalyst_t('edit', default: 'Edit')
+      = render Catalyst::UI::Button::Component.new(href: edit_path, variant: :primary, icon: 'fa fa-edit', label: catalyst_t('edit', default: 'Edit'), data: { turbo_frame: "_top" })
 
     - if destroy_action.present? && Catalyst::Authorization.display_action?(@associated_model.name, destroy_action.first, @associated_ar_object)
       div data-controller="fetch-modal" data-action="click->fetch-modal#open" data-fetch-modal-model-name-value="#{@associated_model.route_key}" data-fetch-modal-action-name-value="destroy" data-fetch-modal-record-id-value="#{@associated_ar_object.id}"
-        button.btn-danger type="button"
-          i.fa.fa-trash
-          span = I18n.t(destroy_action.first&.formatted_name, default: destroy_action.first&.formatted_name)
+        = render Catalyst::UI::Button::Component.new(variant: :danger, icon: 'fa fa-trash', label: I18n.t(destroy_action.first&.formatted_name, default: destroy_action.first&.formatted_name))

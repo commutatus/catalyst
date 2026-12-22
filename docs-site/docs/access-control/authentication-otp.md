@@ -126,8 +126,22 @@ The `CatalystAuthenticatable` strategy (`lib/devise/strategies/catalyst_authenti
 4. On success:
    - For `:otp` — creates an OTP request (sends the code) and redirects to `sign_in_with_credentials`
    - For `:password` — redirects to `sign_in_with_credentials` (password entry page)
-   - For `:custom` — calls `super(user)` to sign in directly
 5. On failure — returns a generic error message
+
+### Admin access
+
+`can_access_admin_panel?` decides who can use the admin. Catalyst checks it when a user requests a code, when they sign in with a code or password, and on every request after that. When it returns `false`, sign-in is refused, and open sessions and remember-me cookies end on the next request.
+
+- It runs on every signed-in request, so keep it cheap: read a column or a loaded association rather than calling another service.
+- It applies wherever the app uses this Devise model, including pages outside the admin. If some users should sign in to your app but not to the admin, return `true` for them here and limit the admin with [roles](./roles.md).
+- If your model overrides `active_for_authentication?`, combine your condition with `super`. Otherwise this check is skipped for open sessions.
+- With `auth_method = :custom`, Catalyst doesn't load its Devise module, so add the check to your user model:
+
+```ruby
+def active_for_authentication?
+  super && can_access_admin_panel?
+end
+```
 
 ### OTP Model
 
@@ -153,7 +167,7 @@ The auth system supports three methods configured via `Catalyst.config.auth_meth
 | ----------- | ------------------------------------------------------------------------------- |
 | `:otp`      | User enters email or phone → receives OTP → enters OTP to sign in               |
 | `:password` | User enters email or phone → enters password to sign in                         |
-| `:custom`   | Host app provides its own flow — the Devise strategy signs the user in directly |
+| `:custom`   | Host app provides its own flow — the gem's Devise strategy is not registered    |
 
 OTP delivery can go through email, phone (WhatsApp via Gupshup), or both. See [Configuration](../customization/configuration.md) for all config options.
 

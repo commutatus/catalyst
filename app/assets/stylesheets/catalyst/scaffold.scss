@@ -137,15 +137,6 @@
   }
 }
 
-.toast-link {
-  color: $white !important;
-  text-decoration: underline !important;
-
-  &:hover {
-    text-decoration: underline !important;
-  }
-}
-
 // permission denied and empty state styling
 .empty-state-container {
   display: flex;

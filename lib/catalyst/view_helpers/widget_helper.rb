@@ -63,7 +63,7 @@ module Catalyst
       end
 
       def collect_section_widgets(section, widgets)
-        section = evaluate_dynamic_fields(section, @ar_object) if respond_to?(:evaluate_dynamic_fields, true)
+        section = evaluate_dynamic_section(section, @ar_object) if respond_to?(:evaluate_dynamic_section, true)
         section.widgets&.each { |widget| widgets << widget }
       end
 
@@ -109,7 +109,9 @@ module Catalyst
         arguments = [apply_permission_scope(ar_object), scope_filters_to_dashboard(Catalyst::Utils.decode_filter_params(params[:filters]) || {})]
         return source.call(*arguments) if source.is_a?(Proc)
 
-        ar_object.send(source, *accepted_arguments(ar_object, source, arguments))
+        accepted = accepted_arguments(ar_object, source, arguments)
+        # A method that takes no records can only be limited to the permitted ones by calling it on them.
+        (accepted.empty? ? arguments.first : ar_object).send(source, *accepted)
       end
 
       def accepted_arguments(owner, name, arguments)
@@ -149,7 +151,11 @@ module Catalyst
         return {} unless sort_params.respond_to?(:permit)
 
         permitted_sort_keys = Array(table_widget.sort_columns).to_h { |sort| [sort.column, %i[dir type]] }
-        sort_params.permit(permitted_sort_keys).to_h
+        permitted = sort_params.permit(permitted_sort_keys).to_h
+        table_widget.sort_columns.to_a.each do |sort|
+          permitted[sort.column] = sort.normalize_params(permitted[sort.column]) if permitted.key?(sort.column)
+        end
+        permitted
       end
 
       def scope_filters_to_dashboard(all_filters, current_action = @current_action)
@@ -231,15 +237,10 @@ module Catalyst
 
       def apply_permission_scope(ar_object)
         model_class = ar_object.name.constantize
-        dashboard_scope_name = get_dashboard_permission_scope(model_class)
-        ar_object.send(dashboard_scope_name)
-      end
+        permission = find_permission_by(model_class, @current_action) if @current_action.present?
+        return ar_object.none if permission.nil?
 
-      def get_dashboard_permission_scope(model_class)
-        return nil unless defined?(@current_action) && @current_action.present?
-
-        permission = find_permission_by(model_class, @current_action)
-        permission&.scope_name
+        Catalyst::Authorization.apply_permission_scope(ar_object, permission)
       end
     end
   end

@@ -1,5 +1,6 @@
 module Catalyst
   class CtBotConversationsController < ApplicationController
+    include Catalyst::RequiresAuthentication
     include CatalystAgentAccess
     include ActionRunner
 

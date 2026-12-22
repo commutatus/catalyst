@@ -28,7 +28,7 @@ module Catalyst
       token = extract_token
       return unauthorized("Authorization token required") if token.blank?
 
-      if (api_token = ::Catalyst::ApiToken.find_live_pat(token))
+      if (api_token = personal_access_token(token))
         ::Current.user = api_token.user
         ::Current.api_token = api_token
       elsif (oauth_token = oauth_access_token(token))
@@ -36,6 +36,11 @@ module Catalyst
       else
         unauthorized("Invalid or expired token", invalid_token: true)
       end
+    end
+
+    def personal_access_token(token)
+      api_token = ::Catalyst::ApiToken.find_live_pat(token)
+      api_token if api_token && Catalyst::Mcp::Oauth.user_can_sign_in?(api_token.user)
     end
 
     def oauth_access_token(token)
@@ -48,10 +53,7 @@ module Catalyst
     end
 
     def extract_token
-      header_token = request.authorization&.sub(/\ABearer\s+/i, "")
-      return header_token if header_token.present?
-
-      params.dig("auth", "token")
+      request.authorization&.sub(/\ABearer\s+/i, "")
     end
 
     def unauthorized(message, invalid_token: false)

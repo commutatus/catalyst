@@ -30,6 +30,8 @@ end
 | `project_name`                        | `String`                | `''`                                            | Display name shown in the browser title and header.                                                                                                      |
 | `sidebar`                             | `Array`                 | `[]`                                            | Custom sidebar navigation entries. When empty, the sidebar is auto-generated from `included_models`.                                                     |
 | `auth_method`                         | `Symbol`                | `:otp`                                          | Authentication strategy. Valid values: `:otp`, `:password`, `:custom`.                                                                                   |
+| `authenticate_with`                   | `Symbol\|Proc`          | `:authenticate_user!`                           | Controller method or proc that every admin request, export and `/api-docs` must pass.                                                                    |
+| `allow_unauthenticated`               | `Boolean`               | `false`                                         | Serves the admin without signing in. Only for an admin that is meant to be public.                                                                       |
 | `user_class`                          | `String\|Class`         | `'User'`                                        | The host app user model. Used by auth lookup, mentions, support tickets, and history. Accepts a class or the model name as a string.                     |
 | `user_lookup`                         | `Proc`                  | email/phone lookup                              | Lambda that resolves a user from an identifier (email or phone). Override for custom lookup logic.                                                       |
 | `otp_delivery_channel`                | `Symbol`                | `:email`                                        | How OTPs are delivered. Valid values: `:email`, `:phone`, `:phone_or_email`.                                                                             |
@@ -38,7 +40,10 @@ end
 | `display_date_format`                 | `String`                | `'%b %-d, %Y'`                                  | `strftime` format date pickers show values in. See [Date Format](../fields/date-format.md).                                                              |
 | `display_datetime_format`             | `String`                | `'%b %-d, %Y, %-I:%M %p'`                       | `strftime` format date-time pickers show values in. See [Date Format](../fields/date-format.md).                                                         |
 | `global_search_models`                | `Array<Class>`          | `[]`                                            | Models searchable from the global search bar.                                                                                                            |
-| `enable_tracking`                     | `Boolean`               | `false`                                         | Enables Google Tag Manager / tracking snippets in the layout.                                                                                            |
+| `enable_tracking`                     | `Boolean`               | `false`                                         | Loads Google Tag Manager in the layouts. Also needs `gtm_container_id`.                                                                                  |
+| `gtm_container_id`                    | `String\|nil`           | `nil`                                           | Your Google Tag Manager container, e.g. `"GTM-ABC1234"`.                                                                                                 |
+| `content_security_policy_mode`        | `Symbol`                | `:report_only`                                  | `:report_only`, `:enforce` or `:off`. See [Content Security Policy](#content-security-policy).                                                           |
+| `content_security_policy_sources`     | `Hash`                  | `{}`                                            | Sources to add to the Content-Security-Policy.                                                                                                           |
 | `enable_email_logging`                | `Boolean`               | `false`                                         | Logs every `Catalyst.send_email` delivery to the `ct_email_logs` table.                                                                                   |
 | `enable_webhook_processing`           | `Boolean`               | `false`                                         | Logs incoming webhooks to `ct_webhook_events` and processes them asynchronously.                                                                         |
 | `email_template_settings`             | `Hash`                  | `{ show_copyright: true, footer_content: nil }` | Default email template options (copyright footer, custom footer content).                                                                                |
@@ -48,10 +53,19 @@ end
 | `mcp_enabled`                         | `Boolean`               | `false`                                         | Mounts the built-in MCP server endpoint at `<mount_path>/mcp`.                                                                                           |
 | `mcp_oauth_enabled`                   | `Boolean`               | `false`                                         | Lets MCP clients such as Claude sign in through OAuth instead of a PAT. Needs `mcp_enabled`.                                                             |
 | `mcp_oauth_client_metadata_documents` | `Boolean`               | `true`                                          | Lets OAuth clients identify themselves with a Client ID Metadata Document instead of registering.                                                        |
+| `mcp_max_inline_upload_size`          | `Integer`               | `25.megabytes`                                  | Largest file, in bytes, that MCP tools accept as a `url` or `base64` value.                                                                              |
 | `mcp_system_prompt`                   | `String\|nil`           | `nil`                                           | Custom system prompt sent to MCP AI clients during the `initialize` handshake.                                                                           |
+| `catalyst_ai_trusted_hosts`      | `Array<String>`         | `[]`                                            | Other hosts Catalyst AI replies may show images from, such as your file storage. Links to any host work either way.                       |
+| `catalyst_ai_limits`                  | `Hash`                  | See [Limits](../features/catalyst-ai.md#limits) | Per-user usage limits for Catalyst AI. `nil` turns a limit off.                                                                                         |
+| `catalyst_ai_save_request_payloads`   | `Boolean`               | `false`                                         | Saves each Catalyst AI model request, without tool results, on its LLM Usage record.                                                                    |
 | `layout_css_files`                    | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the Catalyst CSS bundle.                                                                                         |
 | `stylesheet_import_paths`             | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
+| `font_awesome`                        | `Symbol`                | `:auto`                                         | `:auto`, `:free` or `:pro`. Which Font Awesome build Catalyst serves. See [Icons](#icons-font-awesome).                                                   |
+| `font_awesome_styles`                 | `Array<Symbol>\|nil`     | `nil`                                           | Font Awesome styles to bundle. `nil` bundles solid, regular and brands (plus light, thin and duotone with Pro).                                          |
 | `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
+| `import_limits`                       | `Hash`                  | See below                                       | Largest file, unzipped size and row count, and the file types, that imports accept. Set a limit to `nil` to turn it off.                               |
+| `cron_jobs`                           | `Catalyst::CronJobs`    | Catalyst's own jobs                             | The rake tasks and job classes that cron jobs may run. See [Cron Jobs](../features/cron-jobs.md#registering-jobs).                                       |
+| `default_phone_country`               | `String`                | `'us'`                                          | ISO country code that phone fields start with. See below.                                                                                                |
 
 ## Layout & Branding
 
@@ -126,11 +140,33 @@ config.auth_method = :password
 
 - `:otp` — identifier-based OTP login. The user enters their email or phone and receives a one-time code.
 - `:password` — identifier + password login.
-- `:custom` — host app provides its own authentication flow. The Devise strategy signs the user in directly via `super(user)`.
+- `:custom` — host app provides its own authentication flow. Catalyst does not register its Devise strategy.
 
 The chosen method also toggles password-related UI (e.g. "forgot password" links are only shown for `:password`).
 
 See [OtpAndAuth](../access-control/authentication-otp.md) for the full setup guide including migration from host-app controllers to the gem.
+
+### `authenticate_with`
+
+Every controller that serves the admin calls this before it handles a request, including when the host app has its own `Catalyst::ApplicationController`. Defaults to `:authenticate_user!`, which Devise defines for a `User` model. Set it when your app signs users in another way:
+
+```ruby
+config.authenticate_with = :authenticate_admin_user!
+# or a proc, run in the controller
+config.authenticate_with = -> { redirect_to main_app.login_path unless Current.user }
+```
+
+If the method doesn't exist, requests raise `Catalyst::AuthenticationNotConfiguredError` instead of serving the page.
+
+The same check protects Swagger UI at `/api-docs` and its OpenAPI file.
+
+### `allow_unauthenticated`
+
+Turns the check above off. Anyone who can reach the app can then open the admin and `/api-docs`, so leave it `false` unless the admin is meant to be public. It has no effect on `before_action`s in your own controllers.
+
+```ruby
+config.allow_unauthenticated = true
+```
 
 ### `user_class`
 
@@ -240,7 +276,7 @@ Both keys can be overridden on individual `Catalyst.send_email` calls via the `e
 
 ### `enable_webhook_processing`
 
-When `true`, every webhook received by a `Catalyst::WebhooksController` subclass is logged to the `ct_webhook_events` table and processed asynchronously. When `false` (default), requests are authenticated and processed but no event record is created.
+When `true`, every webhook received by a `Catalyst::WebhooksController` subclass is logged to the `ct_webhook_events` table and processed asynchronously. When `false` (default), requests are authenticated and processed but no event record is created. In both cases, subclasses must override `authenticate_webhook`; until they do, every request is rejected with `401`.
 
 ```ruby
 config.enable_webhook_processing = true
@@ -250,11 +286,13 @@ See [Webhooks](../features/webhooks.md) for the full pipeline, including dedupli
 
 ## Tracking
 
-### `enable_tracking`
+### `enable_tracking` and `gtm_container_id`
 
-When `true`, Catalyst injects Google Tag Manager snippets into the layout head and body. Use this only in environments where GTM is configured.
+When `enable_tracking` is `true` and `gtm_container_id` is set, Catalyst adds the Google Tag Manager snippets to the layout head and body. Catalyst has no default container: with tracking on and no ID, nothing is loaded and a warning is logged at boot.
 
-The GTM container is shared by every Catalyst app, so traffic across all of them lands in one place. To keep each app's data separable, Catalyst pushes these values to `dataLayer` before the GTM loader runs, so tags firing on the container-loaded event can read them:
+Anyone who can edit the container can run scripts in your admin panel, so use a container your team controls.
+
+Catalyst pushes these values to `dataLayer` before the GTM loader runs, so tags firing on the container-loaded event can read them. They keep data separable when several apps share a container:
 
 | Key           | Value                                                                                                                                         |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -263,6 +301,42 @@ The GTM container is shared by every Catalyst app, so traffic across all of them
 
 ```ruby
 config.enable_tracking = true
+config.gtm_container_id = "GTM-ABC1234"
+```
+
+## Content Security Policy
+
+Catalyst sends a [Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP) with its admin, sign-in, password reset, unsubscribe and access denied pages. It limits where scripts, images and requests can come from, so injected content can do less harm.
+
+If your app sets its own policy with `config.content_security_policy` in Rails, Catalyst keeps yours and doesn't send its own.
+
+### `content_security_policy_mode`
+
+| Value          | What it does                                                                         |
+| -------------- | ------------------------------------------------------------------------------------ |
+| `:report_only` | Default. Blocks nothing. Violations show in the browser console.                     |
+| `:enforce`     | Blocks everything the policy doesn't allow.                                          |
+| `:off`         | Sends no policy.                                                                     |
+
+### `content_security_policy_sources`
+
+Adds sources to Catalyst's defaults. Keys are Rails' directive names and values are one source or a list:
+
+```ruby
+config.content_security_policy_sources = {
+  img_src: ["https://images.example.com"],
+  connect_src: ["https://api.example.com"],
+  report_uri: "/csp-reports"
+}
+```
+
+Catalyst already allows your app, its `asset_host` when that is a string, the default Active Storage service, the hosts of your logo, favicon and login image, and Google Tag Manager when it is on. Add the hosts of any other storage service, outside images, and tags loaded by Google Tag Manager.
+
+Inline scripts in your own views need the nonce, and inline handlers such as `onclick` are not allowed:
+
+```slim
+= javascript_tag nonce: true do
+  | console.log("Hello");
 ```
 
 ## Hotwire Native mobile apps
@@ -322,6 +396,16 @@ When `true`, the OAuth server advertises Client ID Metadata Document (CIMD) supp
 config.mcp_oauth_client_metadata_documents = false
 ```
 
+### `mcp_max_inline_upload_size`
+
+The largest file, in bytes, that an MCP create, update or action tool accepts as a `url` or `base64` value. Larger files go through the `file_upload_request` tool, which uploads straight to storage.
+
+```ruby
+config.mcp_max_inline_upload_size = 50.megabytes
+```
+
+Base64 files sent to the `/mcp` endpoint are also limited by its 4 MB request size, so they can be about 3 MB at most whatever this is set to.
+
 ### `mcp_system_prompt`
 
 A custom system prompt sent to the AI client during the MCP `initialize` handshake. This is the right place to inject domain-specific knowledge, business semantics, and known limitations the AI should respect.
@@ -342,6 +426,73 @@ PROMPT
 ```
 
 When left `nil` (default), the server falls back to a generic one-line instruction. Keep the prompt focused on semantic guidance — avoid pasting the full schema, which the AI can already discover through `list_models` and tool schemas.
+
+### `catalyst_ai_trusted_hosts`
+
+Hosts that [Catalyst AI](../features/catalyst-ai.md) replies treat as the app's own. Replies show images only from the app's own host and these hosts, so list the host your files are served from if it is different, such as an S3 bucket or a CDN.
+
+```ruby
+config.catalyst_ai_trusted_hosts = ["files.example.com"]
+```
+
+Links to any host work. Links to other hosts show the host after the link text, such as `Report (example.org)`, so a link can't hide where it goes; links to these hosts don't.
+
+The app's own host comes from `credentials[:be_url]` and the host in `default_url_options`. Subdomains must be listed separately.
+
+### `catalyst_ai_limits`
+
+Per-user usage limits for Catalyst AI. Set only the ones you want to change; see [Limits](../features/catalyst-ai.md#limits) for the names and defaults. An unknown name raises an error.
+
+```ruby
+config.catalyst_ai_limits = {cost_per_day: 250, messages_per_minute: nil}
+```
+
+### `catalyst_ai_save_request_payloads`
+
+Saves each request sent to the model on its LLM Usage record, to help with debugging. Tool results are replaced with `[REDACTED]`, but the saved request still contains the user's conversation. Defaults to `false`.
+
+```ruby
+config.catalyst_ai_save_request_payloads = true
+```
+
+## Icons (Font Awesome)
+
+Catalyst serves Font Awesome from your app's own assets. `assets:precompile` builds `catalyst/fontawesome.css` and copies the webfonts next to it, so pages load no script from Font Awesome's CDN and don't count against a kit's page views.
+
+By default it builds [Font Awesome Free](https://fontawesome.com/search?ic=free). To use Pro, give the build your [Pro package token](https://docs.fontawesome.com/web/setup/packages) in `FONTAWESOME_PACKAGE_TOKEN`. Catalyst then installs `@fortawesome/fontawesome-pro` (the same version as Free) into `tmp/catalyst_fontawesome` and builds from it. The token is only read during the build: npm reads it from the environment, and it's never written to disk or sent to browsers.
+
+| Build has `FONTAWESOME_PACKAGE_TOKEN` | `font_awesome` | Result                     |
+| ------------------------------------- | -------------- | -------------------------- |
+| No                                    | `:auto`        | Free                       |
+| Yes                                   | `:auto`        | Pro                        |
+| Either                                | `:free`        | Free                       |
+| No                                    | `:pro`         | The build fails            |
+| Yes                                   | `:pro`         | Pro                        |
+
+Set `:pro` when your app uses Pro icons, so a missing token fails the deploy instead of shipping Free.
+
+Because the choice is made when assets are built, the token must be available to `assets:precompile`, for example as a CI secret or a Docker build secret. A runtime-only environment variable doesn't switch anything.
+
+```dockerfile title="Dockerfile"
+RUN --mount=type=secret,id=FONTAWESOME_PACKAGE_TOKEN,env=FONTAWESOME_PACKAGE_TOKEN \
+    SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
+```
+
+### `font_awesome`
+
+```ruby
+config.font_awesome = :pro # or :auto (default), :free
+```
+
+### `font_awesome_styles`
+
+Pro has many styles, and each adds its fonts to your assets. List only the ones your app uses:
+
+```ruby
+config.font_awesome_styles = %i[solid regular light brands]
+```
+
+A Free build ignores Pro-only styles. Classes such as `fa-light` or `fa-duotone` then show Free's solid icon of the same name. The few Pro-only icons Catalyst's own pages use (such as `fa-sidebar` and `fa-grip-dots-vertical`) get a similar Free icon; any other icon only Pro has shows nothing.
 
 ## CSS Bundling
 
@@ -368,7 +519,46 @@ config.stylesheet_import_paths = [
 
 These paths are passed to the Sass compiler as `--load-path=<path>` flags and are combined with the default `layout_css_files` build.
 
+## Imports
+
+### `import_limits`
+
+Limits for files uploaded to an [import page](../actions/importer.md). Limits you leave out keep their default, and `nil` turns one off.
+
+| Limit                   | Default                | Description                                                               |
+| ----------------------- | ---------------------- | ------------------------------------------------------------------------- |
+| `max_file_size`         | `20.megabytes`         | Largest file, checked on upload.                                          |
+| `allowed_extensions`    | `%w[csv tsv xls xlsx]` | Lowercase file extensions, without the dot, checked on upload.            |
+| `max_uncompressed_size` | `200.megabytes`        | Largest total size of an XLSX file once unzipped, checked before parsing. |
+
+```ruby
+config.import_limits = {max_file_size: 50.megabytes, max_uncompressed_size: 500.megabytes}
+```
+
+## Cron jobs
+
+### `cron_jobs`
+
+The rake tasks and job classes that admins can schedule. Anything not listed is rejected when a cron job is saved and never runs.
+
+```ruby
+config.cron_jobs.register_rake "reports:daily"
+config.cron_jobs.register :retention, "RetentionJob"
+```
+
+See [Registering jobs](../features/cron-jobs.md#registering-jobs), and [Upgrading existing apps](../features/cron-jobs.md#upgrading-existing-apps) if your app already has cron jobs.
+
 ## Pagination
+
+### `default_phone_country`
+
+The country selected in phone fields, including the one on the sign-in page, until the user picks another. Use a lowercase ISO 3166-1 alpha-2 code:
+
+```ruby
+config.default_phone_country = "in"
+```
+
+A field can override it with `html_attrs: {data: {"initial-country": "gb"}}`. Catalyst doesn't look up the visitor's country from their IP address.
 
 ### `count_threshold`
 

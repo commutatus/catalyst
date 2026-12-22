@@ -45,11 +45,16 @@ module Catalyst
           {}
         end
 
-        def action_fields(ct_model, action_name)
-          return ct_model.available_fields[action_name] if action_name == :index
+        # Tool schemas are built once for every user, so they list all fields; responses pass a block to keep only the
+        # ones the current user may see.
+        def action_fields(ct_model, action_name, &visible)
+          if action_name == :index
+            fields = ct_model.available_fields[action_name]
+            return visible ? fields.select(&visible) : fields
+          end
 
           ct_model.available_fields[action_name].each_with_object([]) do |entity, acc|
-            collect_fields(entity, acc)
+            collect_fields(entity, acc, &visible)
           end
         end
 
@@ -72,12 +77,11 @@ module Catalyst
             schema["x-helper-method"] = field.helper_method.to_s
             schema["x-model-name"] = ar_model.name
             description << "Call fetch_options with helper_method '#{field.helper_method}' to get valid values"
-          elsif field.collection.is_a?(Array)
-            values = field.collection.map { |option| option.is_a?(Array) ? option.last : option }
+          elsif (enum_values = ar_model.defined_enums[field.field_name.to_s])
             if multi_value
-              schema[:items] = (schema[:items] || {}).merge(enum: values)
+              schema[:items] = (schema[:items] || {}).merge(enum: enum_values.keys)
             else
-              schema["enum"] = values
+              schema["enum"] = enum_values.keys
             end
           end
           schema[:description] = description.join(". ") if description.any?
@@ -92,7 +96,7 @@ module Catalyst
               base64: {type: "string", description: "File contents encoded as base64, with a data: URL prefix allowed. Provide with filename. Use only for small files, since the bytes go through the chat. Attaching replaces existing file(s)"},
               filename: {type: "string", description: "Required with base64. Optional for url"},
               content_type: {type: "string", description: "MIME type such as image/png. Detected from the file when omitted"},
-              url: {type: "string", description: "Public http or https URL to download the file from. Redirects are not followed"}
+              url: {type: "string", description: "Public http or https URL to download the file from, up to #{Upload.inline_limit_label}. Redirects are not followed"}
             }
           }
           (input_type == :multi_file_upload) ? {type: "array", items: file} : file
@@ -173,18 +177,20 @@ module Catalyst
           schema
         end
 
-        def collect_fields(entity, fields)
+        def collect_fields(entity, fields, &visible)
+          return if visible && entity.respond_to?(:display_if) && !visible.call(entity)
+
           case entity
           when Catalyst::Models::Field, Catalyst::Models::Column
             fields << entity
           when Catalyst::Models::Section
             return if entity.parent_section
 
-            entity.section_fields.each { |item| collect_fields(item[:object], fields) }
-            entity.rows.each { |row| collect_fields(row, fields) }
+            entity.section_fields.each { |item| collect_fields(item[:object], fields, &visible) }
+            entity.rows.each { |row| collect_fields(row, fields, &visible) }
           when Catalyst::Models::Row
-            entity.row_fields.each { |field| collect_fields(field, fields) }
-            entity.sections.each { |section| collect_fields(section, fields) }
+            entity.row_fields.each { |field| collect_fields(field, fields, &visible) }
+            entity.sections.each { |section| collect_fields(section, fields, &visible) }
           end
         end
 

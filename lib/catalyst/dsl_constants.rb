@@ -22,6 +22,7 @@ module Catalyst
     FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select, :string].freeze
 
     DEPRECATED_FILTER_OPTIONS = {collection: :helper_method}.freeze
+    DEPRECATED_FORM_FIELD_OPTIONS = {collection: :helper_method}.freeze
 
     DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
     DEPRECATED_DISPLAY_TYPES = Set[:icon_only].freeze
@@ -75,15 +76,15 @@ module Catalyst
         field_name field_type header format prefix suffix exportable round height width ct_css_class link url
         custom_method helper_method managable lockable drawer_partial badge_class display_if association_name
         association_type viewable link_text export_method add_to_filter card_image card_footer card_title no_wrap
-        display_as_local_time field_identifier copyable copy_format timezone precision badge_helper_texts ar_model
+        display_as_local_time field_identifier copyable copy_format timezone precision badge_helper_texts inline_edit ar_model
       ],
       field: %i[
         field_name label label_method header field_type format precision width helper_method preview link_text
         prefix suffix badge_class height display_if association_name association_type col_size header_html_attrs
-        display_as_local_time copyable copy_format timezone badge_helper_texts ar_model
+        display_as_local_time copyable copy_format timezone badge_helper_texts inline_edit ar_model
       ],
       form_field: %i[
-        field_name label header input_type collection disabled helper_method placeholder display_if html_attrs
+        field_name label header input_type disabled helper_method placeholder display_if html_attrs
         col_size helper_text image_preview can_create_new_entity header_html_attrs is_required default_value
         timezone label_link fetch_config ar_model
       ],
@@ -226,7 +227,6 @@ module Catalyst
       policy_scopes: (0..1),
       default_scopes: (0..1),
       additional_permitted_fields: (0..1),
-      override_policy: (0..1),
       global_search_fields: (0..1),
       mcp_enabled: (0..1),
       description: (0..1)
@@ -239,8 +239,8 @@ module Catalyst
       index: %i[display_name page_title page_description partial view_type],
       dashboard: %i[display_name icon_name page_title page_description partial show_on_index],
       show: %i[display_name page_title page_description partial],
-      edit: %i[display_name page_title page_description partial redirect_to display_if],
-      new: %i[display_name page_title page_description partial redirect_to allow_create_action],
+      edit: %i[display_name page_title page_description partial redirect_to display_if dynamic],
+      new: %i[display_name page_title page_description partial redirect_to allow_create_action dynamic],
       destroy: %i[display_name page_title page_description confirmation_text partial display_if],
       title_icon: %i[icon_name url tooltip display_if],
       kanban_view: %i[exclude only],
@@ -250,7 +250,7 @@ module Catalyst
         allow_create_action eager_load_associations relationship_type group_name
       ],
       row: %i[display_if html_attrs],
-      section: %i[display_if col_size html_attrs partial dynamic_fields],
+      section: %i[display_if col_size html_attrs partial dynamic],
       show_section: %i[display_if col_size html_attrs partial],
       nested_form_section: %i[display_if col_size html_attrs partial],
       custom_action: %i[
@@ -451,7 +451,6 @@ module Catalyst
       policy_scopes: Set.new(MODEL_EVAL_CONTEXTS),
       default_scopes: Set.new(MODEL_EVAL_CONTEXTS),
       additional_permitted_fields: Set.new(MODEL_EVAL_CONTEXTS),
-      override_policy: Set.new(MODEL_EVAL_CONTEXTS),
       global_search_fields: Set.new(MODEL_EVAL_CONTEXTS),
       mcp_enabled: Set.new(MODEL_EVAL_CONTEXTS),
       description: Set.new(MODEL_EVAL_CONTEXTS)
@@ -497,7 +496,7 @@ module Catalyst
     NON_ROUTING_METHODS = Set[
       :index, :show, :new, :edit, :destroy, :dashboard, :tab, :custom_action, :bulk_action,
       :importable, :action_group, :actions, :sort, :icon_name, :display_name, :visible_on_sidebar,
-      :comments_tab, :policy_scopes, :default_scopes, :additional_permitted_fields, :override_policy,
+      :comments_tab, :policy_scopes, :default_scopes, :additional_permitted_fields,
       :global_search_fields, :mcp_enabled, :description
     ].freeze
 
@@ -548,7 +547,7 @@ module Catalyst
     DEAD_BLOCK_METHODS = Set[:destroy, :field, :form_field, :column, :filter, :sort, :paginate, :alert_box, :alert,
       :page_title, :page_description, :title_icon, :kanban_view, :calendar_view, :scope_list, :eager_load_associations,
       :all_db_columns, :actions, :mcp_actions, :comments_tab, :icon_name, :display_name, :visible_on_sidebar,
-      :policy_scopes, :default_scopes, :additional_permitted_fields, :override_policy, :global_search_fields,
+      :policy_scopes, :default_scopes, :additional_permitted_fields, :global_search_fields,
       :mcp_enabled, :description].freeze
 
     # Methods whose block is stored and called later at request time — calls

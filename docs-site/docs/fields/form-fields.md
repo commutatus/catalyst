@@ -14,7 +14,7 @@ sidebar_position: 3
 ```ruby
 section "Details" do
   form_field :title, input_type: :string
-  form_field :status, input_type: :single_select, collection: ["draft", "published", "archived"]
+  form_field :status, input_type: :single_select, helper_method: :status_options
   form_field :published_at, input_type: :date
   form_field :body, input_type: :rich_text
 end
@@ -31,9 +31,8 @@ form_field(field_name, input_type = :string, attributes = {})
 | `field_name`            | `Symbol`                   | The name of the field (usually a model attribute).                                                                                                                                                                                                                                                                                                                                                            |
 | `input_type`            | `Symbol`                   | The input type. Can be `:integer`, `:decimal`, `:string`, `:single_select`, `:multi_select`, `:date`, `:datetime`, `:text`, `:phone`, `:switch`, `:custom_single_select`, `:checkbox_group`, `:single_file_upload`, `:multi_file_upload`, `:hidden`, `:rich_text`, `:check_box`, `:radio_button`, `:custom_string`, `:custom_date`, `:radio_button_group`, `:color_picker`, or `:email`. Default: `:string`. |
 | `label`                 | `String`                   | Custom label for the field. Defaults to titleized field name.                                                                                                                                                                                                                                                                                                                                                 |
-| `collection`            | `Array`                    | Collection of options for select fields.                                                                                                                                                                                                                                                                                                                                                                      |
 | `disabled`              | `Proc`                     | Lambda that takes the current object and returns boolean to disable the field. Default: `->(_arg) { false }`.                                                                                                                                                                                                                                                                                                 |
-| `helper_method`         | `Symbol`                   | Custom helper method defined in `custom_helper.rb` to provide collection or custom rendering.                                                                                                                                                                                                                                                                                                                 |
+| `helper_method`         | `Symbol`                   | Custom helper method defined in `custom_helper.rb` to provide select options or custom rendering.                                                                                                                                                                                                                                                                                                             |
 | `placeholder`           | `String`                   | Placeholder text for the input. Defaults to "Enter \{field\}" or "Select \{field\}" based on input type.                                                                                                                                                                                                                                                                                                      |
 | `display_if`            | `Proc`                     | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                                                                                                                                                                    |
 | `html_attrs`            | `Hash`                     | HTML attributes for the input element. Default: `{}`.                                                                                                                                                                                                                                                                                                                                                         |
@@ -69,7 +68,7 @@ form_field :email, input_type: :email
 ### Select fields
 
 ```ruby
-form_field :status, input_type: :single_select, collection: ['draft', 'published', 'archived']
+form_field :status, input_type: :single_select, helper_method: :status_collection
 form_field :category_id, input_type: :single_select, helper_method: :category_collection
 form_field :tag_ids, input_type: :multi_select, helper_method: :tag_collection
 form_field :category_id, input_type: :single_select, helper_method: :category_collection,
@@ -79,8 +78,7 @@ form_field :category_id, input_type: :single_select, helper_method: :category_co
 ### Radio buttons and checkboxes
 
 ```ruby
-form_field :preference, input_type: :radio_button_group,
-  collection: [["Option A", "option_a"], ["Option B", "option_b"]]
+form_field :preference, input_type: :radio_button_group, helper_method: :preference_options
 form_field :role_ids, input_type: :checkbox_group, helper_method: :role_collection
 form_field :terms_accepted, input_type: :check_box
 ```
@@ -230,6 +228,36 @@ form_field :name, input_type: :string, default_value: ->(record) { record.name }
 form_field :resume, input_type: :single_file_upload,
                      label_link: { url: 'https://example.com/resume-template.docx', text: 'Download Template', icon: 'fa fa-download' }
 ```
+
+## Which params are saved
+
+Create and update save only what the submitted form lets the user fill in. Any other param is ignored, and its name is logged as a warning.
+
+| Saved                                                                          | Ignored                                                                |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Fields declared with `form_field` in the submitted form (`new` or `edit`)      | Columns the form does not declare, even if the other form declares them |
+| Fields of a `nested_form_field`, plus `id`, `_destroy` and, when positionable, `position` | Other columns of the nested model                           |
+| Params listed in `additional_permitted_fields`                                 | Fields hidden by `display_if`, or `disabled`                           |
+| The parent's key, when the form is opened from the parent's tab                | A parent the user can't see, or one without a tab for the model        |
+
+A hidden field is still saved when another value in the same submission reveals it. A form that declares no fields shows every column, so every column is saved. For a `dynamic:` form or section, the fields are the ones its block declares for the record being saved.
+
+Inputs that Catalyst doesn't render need to be declared. These include inputs in a section's `partial`, inputs added by JavaScript, fields with a custom `html_attrs: {name: ...}`, and names such as `data[key]`. Declare a partial's inputs in the section's block, or list them in `additional_permitted_fields`:
+
+```ruby
+section "Location", partial: "catalyst/sections/location_input" do
+  form_field :latitude, input_type: :decimal
+  form_field :longitude, input_type: :decimal
+end
+```
+
+```ruby
+catalyst do
+  additional_permitted_fields [:external_reference, {location: []}, {line_items_attributes: [:tax_code]}]
+end
+```
+
+`additional_permitted_fields` applies to everyone who can create or update the record, so don't list columns such as a status or a role there.
 
 ## Related
 

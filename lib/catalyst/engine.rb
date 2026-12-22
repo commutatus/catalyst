@@ -11,6 +11,7 @@ require "ruby_llm"
 require_relative "mcp"
 require_relative "webhook_router"
 require_relative "components_inflector"
+require_relative "cron_namespace"
 
 module Catalyst
   class Engine < Rails::Engine
@@ -52,6 +53,13 @@ module Catalyst
     paths.add "app/contracts", eager_load: true
     paths.add "app/blueprints", eager_load: true
 
+    # `code` is matched exactly so fields such as country_code and postcode stay readable in logs.
+    FILTERED_PARAMETERS = [:otp, :token, :client_secret, :code_verifier, :project_key, /\Acode\z/].freeze
+
+    initializer "catalyst.filter_parameters" do |app|
+      app.config.filter_parameters |= FILTERED_PARAMETERS
+    end
+
     initializer "catalyst.beta_version_check" do
       if Rails.env.production? && Catalyst::VERSION.include?("beta")
         raise "Catalyst: beta version (#{Catalyst::VERSION}) is not allowed in #{Rails.env} environment."
@@ -65,9 +73,18 @@ module Catalyst
     # configured flags, while pending model initialization stays skipped there.
     config.to_prepare do
       Catalyst.apply_deferred_configuration! unless Catalyst::Engine.rake_task_excluded?
+      Catalyst::Model.validate_kanban_columns! unless Catalyst::Engine.excluded_process_running?
       if Catalyst.config.mcp_enabled && !Catalyst::Engine.excluded_process_running?
         Catalyst::Mcp::Server.build_tools!
       end
+    end
+
+    # Host apps usually replace Catalyst::ApplicationController with their own class, so the policy is
+    # added to whichever one is loaded instead of in the engine's file.
+    config.to_prepare do
+      next if Catalyst::Engine.excluded_process_running?
+
+      Catalyst::ApplicationController.include(Catalyst::SendsContentSecurityPolicy)
     end
 
     # Evaluate each model's catalyst block once its file has finished loading,
@@ -111,7 +128,7 @@ module Catalyst
       app.routes.prepend do
         get "/api-docs/v1/swagger.yaml", to: "catalyst/api/api_docs#swagger_v1"
 
-        mount Rswag::Ui::Engine => "/api-docs"
+        mount ->(env) { Catalyst::Api::ApiDocsController.action(:ui).call(env) }, at: "/api-docs", as: :catalyst_api_docs
       end
     end
 
@@ -173,17 +190,18 @@ module Catalyst
 
         config.on(:startup) do
           Rails.logger.info "Loading Sidekiq schedules..."
-          ::Catalyst::CronJob.all.each(&:schedule_job)
+          cron_jobs = ::Catalyst::CronJob.all.to_a
+          Catalyst::CronNamespace.remove_stale_jobs(cron_jobs.map(&:name))
+          cron_jobs.each(&:schedule_job)
           Rails.logger.info "Sidekiq schedules loaded successfully."
         end
 
         config.on(:shutdown) do
           Rails.logger.info "Shutting down Sidekiq..."
-          Sidekiq::Cron::Job.destroy_all!
+          Catalyst::CronNamespace.clear
           Rails.logger.info "Sidekiq shut down successfully."
         end
       end
-      Sidekiq::Cron.configure { |config| config.default_namespace = "ct_cron" }
     end
 
     initializer "catalyst.importmap", before: "importmap" do |app|
@@ -201,11 +219,14 @@ module Catalyst
     initializer "catalyst.assets" do |app|
       app.config.assets.paths << root.join("app/assets/builds")
       app.config.assets.paths << root.join("vendor/javascript")
+      # npm packages, installed by Catalyst::CssBundler before assets compile. The manifest links only the files Catalyst uses.
+      app.config.assets.paths << root.join("node_modules")
       app.config.assets.paths << Lexxy::Engine.root.join("app/assets/stylesheets")
       app.config.assets.precompile += %w[catalyst_manifest lexxy.min.js local-time.es2017-esm.js]
     end
 
     rake_tasks do
+      load Catalyst::Engine.root.join("lib/tasks/catalyst_ai.rake")
       load Catalyst::Engine.root.join("lib/tasks/catalyst_css.rake")
       load Catalyst::Engine.root.join("lib/tasks/catalyst_deploy_config.rake")
       load Catalyst::Engine.root.join("lib/tasks/catalyst_verify.rake")
@@ -226,11 +247,15 @@ module Catalyst
 
     # Check for pending migrations after initialization
     config.after_initialize do
+      Catalyst::CronNamespace.register
       Catalyst::Upgrade::MigrationChecker.check_pending_migrations!
       Catalyst::ConfigDeploySync.check_config_deploy_sync!
       Catalyst::MobileSync.check_mobile_sync!
       Catalyst.disallow_deprecations_in_development
       Catalyst::AirbrakeErrorSubscriber.register_if_airbrake_loaded!
+      if Catalyst.config.enable_tracking && Catalyst.config.gtm_container_id.blank?
+        Rails.logger&.warn("Catalyst: enable_tracking is on but gtm_container_id is not set, so Google Tag Manager is not loaded.")
+      end
     end
   end
 end

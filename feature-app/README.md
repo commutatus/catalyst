@@ -64,7 +64,6 @@ This is a sample description of the project, just mention a line about the clien
 
 - Postmark API Key
 - AWS Access Key & Secret
-- Airbrake Project Key
 - Scout APM key
 
 ---

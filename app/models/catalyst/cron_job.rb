@@ -23,6 +23,7 @@ class Catalyst::CronJob < ApplicationRecord
 
   validates :cron_string, :command, presence: true
   validates :name, presence: true, uniqueness: true
+  validate :command_is_registered, if: -> { command.present? && command_changed? }
 
   accepts_nested_attributes_for :cron_job_logs, allow_destroy: true
   accepts_nested_attributes_for :notifiables, allow_destroy: true
@@ -52,13 +53,13 @@ class Catalyst::CronJob < ApplicationRecord
   end
 
   def disable_job
-    Sidekiq::Cron::Job.find(name)&.disable!
+    Sidekiq::Cron::Job.find(name, Catalyst::CronNamespace::NAME)&.disable!
   end
 
   def execute_job
     return unless status == "active"
 
-    Sidekiq::Cron::Job.find(name)&.enqueue!
+    Sidekiq::Cron::Job.find(name, Catalyst::CronNamespace::NAME)&.enqueue!
   end
 
   def create_job
@@ -68,13 +69,17 @@ class Catalyst::CronJob < ApplicationRecord
       class: "CronJobWorker",
       args: [id],
       queue: "ct_cron",
-      namespace: "ct_cron"
+      namespace: Catalyst::CronNamespace::NAME
     )
   end
 
   def remove_job
-    job = Sidekiq::Cron::Job.find(name)
+    job = Sidekiq::Cron::Job.find(name, Catalyst::CronNamespace::NAME)
     job&.destroy
+  end
+
+  def registered_job
+    Catalyst.config.cron_jobs.find(command)
   end
 
   def last_run_status
@@ -83,5 +88,11 @@ class Catalyst::CronJob < ApplicationRecord
 
   def last_run_output
     last_run_log&.execution_log&.truncate(1000)
+  end
+
+  private
+
+  def command_is_registered
+    errors.add(:command, "is not a registered cron job") unless registered_job
   end
 end

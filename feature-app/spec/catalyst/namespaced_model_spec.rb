@@ -20,7 +20,6 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
       expect(invoice_model).to have_attributes(singular_route_key: "billing_invoice", route_key: "billing_invoices",
         constant_name: "BillingInvoice")
       expect(Catalyst::BillingInvoiceController.superclass).to eq(Catalyst::ResourceController)
-      expect(Catalyst::BillingInvoicePolicy).to be < ApplicationPolicy
       expect(Catalyst::Engine.routes.url_helpers.ct_index_billing_invoice_path).to eq("/catalyst/billing_invoices")
     end
 
@@ -29,7 +28,6 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
 
       expect(ct_role_model).to have_attributes(singular_route_key: "ct_role", route_key: "ct_roles", constant_name: "CtRole")
       expect(Catalyst::Engine.routes.url_helpers.ct_index_ct_role_path).to eq("/catalyst/ct_roles")
-      expect(Catalyst::CtRolePolicy).to be < ApplicationPolicy
     end
   end
 
@@ -209,7 +207,7 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
 
   describe "export" do
     before do
-      grant("Billing::Invoice", "index")
+      grant("Billing::Invoice", "index", "export")
       allow(Rails.application.credentials).to receive(:[]).and_call_original
       allow(Rails.application.credentials).to receive(:[]).with(:be_url).and_return("https://admin.example.com")
       Current.user = user
@@ -259,6 +257,8 @@ RSpec.describe "Namespaced models (Billing::Invoice)", type: :request do
     end
 
     it "lists the model with its folded slug" do
+      role = Catalyst::Testing::Roles.build(Billing::Invoice => %i[index])
+      allow(::Current).to receive(:user).and_return(FactoryBot.create(:user, ct_role: role))
       slugs = JSON.parse(Catalyst::Mcp::Tools::Global::ListModelsTool.call.content.first[:text])["models"].map { |model| model["slug"] }
 
       expect(slugs).to include("billing_invoice")

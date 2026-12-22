@@ -2,10 +2,10 @@ module Catalyst
   module FilterConditions
     EMPTY_FILTER_CONDITIONS = %w[is_empty is_not_empty].freeze
     RANGE_FILTER_OPERATORS = {
-      greater_than: ">",
-      less_than: "<",
-      greater_than_or_equal_to: ">=",
-      less_than_or_equal_to: "<="
+      greater_than: :gt,
+      less_than: :lt,
+      greater_than_or_equal_to: :gteq,
+      less_than_or_equal_to: :lteq
     }.with_indifferent_access.freeze
 
     def ct_dropdown_filter_condition(column:, value: nil, condition: nil, table: table_name)
@@ -66,7 +66,7 @@ module Catalyst
       when "is", "is_not", *EMPTY_FILTER_CONDITIONS
         ct_dropdown_filter_condition(column:, value:, condition:, table:)
       when *RANGE_FILTER_OPERATORS.keys
-        where("#{column_sql} #{RANGE_FILTER_OPERATORS[condition]} ?", from_value)
+        where(Arel::Table.new(table)[column].public_send(RANGE_FILTER_OPERATORS[condition], from_value))
       else
         where(table => {column => from_value..to_value})
       end

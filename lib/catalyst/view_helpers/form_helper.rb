@@ -42,9 +42,17 @@ module Catalyst
           return form_with_mentioned_fields(resource, @current_step.entities, method, @current_action, progressive: true)
         end
 
-        return form_with_all_fields(resource, method) if ct_model.available_fields[action].empty?
+        entities = form_entities_for(ct_model, action, resource)
+        return form_with_all_fields(resource, method) if entities.empty?
 
-        form_with_mentioned_fields(resource, ct_model.available_fields[action], method, @current_action)
+        form_with_mentioned_fields(resource, entities, method, @current_action)
+      end
+
+      def form_entities_for(ct_model, action, resource)
+        form_action = Catalyst::Models::Action.find_by(ct_model, name: action.to_s)
+        return Array(ct_model.available_fields[action]) unless form_action
+
+        form_action.form_entities(ct_model, resource, associated_record_from_params)
       end
 
       def form_with_all_fields(resource, method)
@@ -236,7 +244,7 @@ module Catalyst
       end
 
       def set_form_for_fields(resource, form_obj, section)
-        section = evaluate_dynamic_fields(section, form_obj.object)
+        section = evaluate_dynamic_section(section, form_obj.object)
 
         content_tag(:div, class: "form-container__inner #{"nested_section" if section.parent_section.present?} #{section.html_attrs[:class]}",
                           **section.html_attrs.except(:class)) do
@@ -289,7 +297,7 @@ module Catalyst
               concat input_field_for_column(form_obj, field, is_required:)
               concat tag.small field.helper_text, class: "form-text fg-3" if field.helper_text.present?
               error_message = field_error_messages(resource, field.field_name).first
-              concat(tag.div("#{field.label} #{error_message}".html_safe, class: "invalid-feedback")) if error_message
+              concat(tag.div("#{field.label} #{error_message}", class: "invalid-feedback")) if error_message
             end)
           end
         end
@@ -381,7 +389,8 @@ module Catalyst
         end
         form_for(resource, url: url_with_query_params || url, method:, html: html_attrs,
           data: form_data) do |form_obj|
-          concat form_obj.text_field "referrer", class: "normal-input", hidden: true, value: params[:referrer], name: "referrer" if params[:referrer]
+          referrer = safe_return_path(params[:referrer])
+          concat form_obj.text_field "referrer", class: "normal-input", hidden: true, value: referrer, name: "referrer" if referrer
           if params[:polymorphic_name].present?
             concat form_obj.text_field "#{params[:polymorphic_name]}_type", class: "normal-input", hidden: true,
               value: params[:associated_class].classify
@@ -414,6 +423,7 @@ module Catalyst
 
       def extract_query_params(url)
         query_params = {}
+        referrer = safe_return_path(params[:referrer])
         has_polymorphic_name = params[:polymorphic_name].present?
         has_association = params[:associated_id].present? && params[:associated_class].present?
         return if !has_polymorphic_name && !has_association
@@ -421,7 +431,8 @@ module Catalyst
         query_params[:polymorphic_name] = params[:polymorphic_name]
         query_params[:associated_id] = params[:associated_id]
         query_params[:associated_class] = params[:associated_class]
-        query_params[:referrer] = params[:referrer] if params[:referrer].present?
+        query_params[:foreign_key] = params[:foreign_key] if params[:foreign_key].present?
+        query_params[:referrer] = referrer if referrer
         query_params[:ct_bc] = normalize_ct_bc(params[:ct_bc]) if params[:ct_bc].present?
 
         "#{url}?#{query_params.to_query}" unless query_params.empty?

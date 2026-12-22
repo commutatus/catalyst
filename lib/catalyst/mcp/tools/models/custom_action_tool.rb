@@ -23,7 +23,7 @@ module Catalyst
 
             def perform_on_record(args)
               record = Catalyst::Authorization.find_record(action_scope, args["id"])
-              raise ::Pundit::NotAuthorizedError unless action_visible?(record)
+              raise Catalyst::NotAuthorizedError unless action_visible?(record)
 
               ct_model.current_action = ct_action
               ct_model.params = action_params(args, id: record.id)
@@ -32,7 +32,7 @@ module Catalyst
 
             def perform_on_collection(args)
               records = collection_records(args)
-              raise ::Pundit::NotAuthorizedError unless records.exists? && action_visible?(nil)
+              raise Catalyst::NotAuthorizedError unless records.exists? && action_visible?(nil)
 
               ct_model.current_action = ct_action
               ct_model.params = action_params(args, filters: args["filters"].presence || {})
@@ -40,9 +40,7 @@ module Catalyst
             end
 
             def collection_records(args)
-              (Array(ct_model.default_scopes) + Array(ct_action.scopes)).compact.uniq
-                .reduce(action_scope) { |records, scope| records.send(scope) }
-                .then { |records| Filters.apply(records, ct_model, args["filters"], strict: true) }
+              Filters.apply(action_scope(listing: ct_action), ct_model, args["filters"], strict: true)
             end
 
             def response_for(result, record)

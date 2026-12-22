@@ -7,7 +7,7 @@ sidebar_position: 11
 
 # MCP Server
 
-Catalyst includes a [Model Context Protocol](https://modelcontextprotocol.io) server that exposes MCP-enabled models to AI clients (Claude Desktop, Cursor, Windsurf, Copilot Chat) over JSON-RPC. Clients authenticate with Personal Access Tokens or, when enabled, by signing in through OAuth (the "Connect" flow in Claude). Every tool call goes through the same Pundit scopes as the web UI.
+Catalyst includes a [Model Context Protocol](https://modelcontextprotocol.io) server that exposes MCP-enabled models to AI clients (Claude Desktop, Cursor, Windsurf, Copilot Chat) over JSON-RPC. Clients authenticate with Personal Access Tokens or, when enabled, by signing in through OAuth (the "Connect" flow in Claude). Every tool call goes through the same role permissions and scopes as the web UI.
 
 ## Quick example
 
@@ -97,43 +97,13 @@ already discover through `list_models` and the tool schemas.
 
 ### 4. Wire up Personal Access Tokens (PATs)
 
-The MCP controller's auth check looks up tokens against your host app's `ApiToken`
-model. The model needs a `token_type` enum (with at least a `pat` value) and
-an `expires_at` column.
+PATs are stored in the gem's `Catalyst::ApiToken` model (table `api_tokens`). Only a SHA-256 digest and the
+first 8 characters of each token are kept, so a database leak doesn't expose working tokens. Run
+`rails generate catalyst:hash_api_tokens` and `rails db:migrate` if your table still has a `token` column; see
+[Hash API Tokens](../reference/generators.md#hash-api-tokens-generator).
 
-#### Migration
-
-```ruby
-class AddTokenTypeToApiTokens < ActiveRecord::Migration[8.1]
-  def change
-    add_column :api_tokens, :token_type, :integer, default: 0, null: false
-    add_column :api_tokens, :expires_at, :datetime
-  end
-end
-```
-
-#### Model
-
-```ruby
-class ApiToken < ApplicationRecord
-  belongs_to :user
-
-  enum :token_type, %i[access refresh pat]
-
-  scope :live, -> { where(expires_at: [nil, Time.current..]) }
-
-  validates :token, presence: true
-  validates :token_type, presence: true
-
-  before_validation :generate_token, on: :create
-
-  private
-
-  def generate_token
-    self.token ||= SecureRandom.hex(32)
-  end
-end
-```
+Don't define your own `Catalyst::ApiToken` model: a copy that looks tokens up by the old `token` column stops
+working after that migration.
 
 #### Current attributes
 
@@ -146,28 +116,20 @@ end
 
 > The controller also sets `Catalyst::Current.user_permissions` (cached on
 > `ct_role.cache_key_with_version`) so `Catalyst::PermissionHelper` and
-> `Pundit::<Model>Policy` work exactly as they do for web requests.
+> `Catalyst::Authorization` work exactly as they do for web requests.
 
 ### 5. (Optional) Manage PATs from the Catalyst UI
 
-Register `ApiToken` like any other admin model. A ready-made concern is
-included with Catalyst — just `include` it and add the model to
-`config.included_models`:
-
-```ruby
-# app/models/api_token.rb
-class ApiToken < ApplicationRecord
-  include Catalyst::Admin::ApiToken
-  # ...rest of the model...
-end
-```
+Add the model to `config.included_models`:
 
 ```ruby
 # config/initializers/catalyst.rb
-config.included_models = [..., ApiToken]
+config.included_models = [..., Catalyst::ApiToken]
 ```
 
 Now there's an "API Tokens" sidebar entry where users can create PATs.
+A token always belongs to the user who creates it and acts with that user's permissions. The full token is
+shown once, right after it is created.
 
 ### 6. (Optional) Let clients sign in with OAuth
 
@@ -250,6 +212,10 @@ How it behaves:
   an old one revokes every token from that sign-in.
 - Redirect URIs must be `https`, or `http` on `localhost`/`127.0.0.1`, matched with the port
   ignored so Claude Code's ephemeral callback port works.
+- Only users with a `ct_role`, and for whom `can_access_admin_panel?` is true when your user model
+  defines it, can approve access. The same check runs when a code is exchanged, a token is refreshed
+  and on every MCP request with an OAuth token, so removing a user's role or access stops their
+  connections.
 - Tokens act as the user who approved access, with that user's role permissions. PATs keep working
   alongside OAuth.
 - Tokens are stored as SHA-256 digests in `ct_oauth_tokens`; set `revoked_at` on a row to cut off a
@@ -264,14 +230,14 @@ Policy, allow the client's callback (e.g. `https://claude.ai`), or the redirect 
 
 | Tool                | Description                                                                                                      |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `list_models`       | Returns every MCP-enabled Catalyst model and the actions exposed for each. Useful for discovery.                 |
+| `list_models`       | Returns the MCP-enabled models the user can access and the actions they can run on each. Useful for discovery.   |
 | `fetch_options`     | Fetches options for select filters given a helper method name.                                                   |
 | `current_user`      | Returns `Current.user` (the PAT's owner) serialized with the user model's `show` fields.                         |
-| `<model>_list`      | Paginated, sortable, filterable list of `<model>` records. Honors `Catalyst::<Model>PolicyIndexScope`.           |
-| `<model>_get`       | Full record by ID or friendly ID, including nested-field associations. Honors `Catalyst::<Model>Policy#show?`.   |
-| `<model>_aggregate` | `count`, `sum`, `avg`, `min`, `max`, optionally grouped by a column. Honors `Catalyst::<Model>PolicyIndexScope`. |
-| `<model>_create`    | Opt-in. Creates a `<model>` from its Catalyst form fields. Honors `Catalyst::<Model>Policy#create?`.             |
-| `<model>_update`    | Opt-in. Updates a `<model>` from its Catalyst edit form fields. Honors `Catalyst::<Model>Policy#update?`.        |
+| `<model>_list`      | Paginated, sortable, filterable list of `<model>` records. Honors the role's `index` permission and its scope.   |
+| `<model>_get`       | Full record by ID or friendly ID, including nested-field associations. Honors the role's `show` permission.      |
+| `<model>_aggregate` | `count`, `sum`, `avg`, `min`, `max`, optionally grouped by a column. Honors the role's `index` permission scope.  |
+| `<model>_create`    | Opt-in. Creates a `<model>` from its Catalyst form fields. Honors the role's `create` permission.                |
+| `<model>_update`    | Opt-in. Updates a `<model>` from its Catalyst edit form fields. Honors the role's `update` permission.           |
 
 Tool names are derived from `Model.name.underscore` (e.g. `User` → `user_list`,
 `ApiToken` → `api_token_get`). Names longer than 64 characters are truncated
@@ -303,12 +269,15 @@ the exact JSON shape varies by client; the universal fields are `serverUrl`
 
 ### Generating a PAT
 
-Either through the Catalyst UI (**API Tokens → Add API Token**, set
-`token_type = pat`) or in a console:
+Either through the Catalyst UI (**API Tokens → Add API Token**) or, for another user such as a service account,
+in a console. `token` returns the full token only on the record you just created:
 
 ```ruby
-user.api_tokens.create!(name: 'MCP Client', token_type: :pat, expires_at: 30.days.from_now)
+Catalyst::ApiToken.create!(user:, name: 'MCP Client', token_type: :pat, expires_at: 30.days.from_now).token
 ```
+
+Send the token in the `Authorization: Bearer <token>` header; tokens in the URL or the request body are rejected.
+A PAT also stops working while its owner can't sign in (Devise's `active_for_authentication?` is false).
 
 ### Calling tools manually (debugging)
 
@@ -362,6 +331,8 @@ result hash.
 ## Tool reference
 
 ### `list_models`
+
+Lists only the models the user's role can use through MCP, with the actions it can run on each.
 
 ```json
 { "type": "object", "properties": {} }
@@ -426,7 +397,7 @@ its `show`, plus `id`, `friendly_id` (if supported), `record_url` and `nested_fi
 The Catalyst model is resolved per call by exact match on `Current.user`'s
 class name — no output schema is declared since it can't be known before the
 record exists. The tool is self-scoped — it can only ever return the
-caller's own record, so no policy scope or `authorize!` check is applied.
+caller's own record, so no permission scope or `authorize!` check is applied.
 
 ### `<model>_list`
 
@@ -438,8 +409,8 @@ caller's own record, so no policy scope or `authorize!` check is applied.
 | `sort_direction` | string  | `asc`   | `asc` or `desc`                                           |
 | `filters`        | object  | `{}`    | Filter parameters based on index filters                  |
 
-Records are filtered through `Catalyst::<Model>PolicyIndexScope` — the same
-scope used by the Catalyst index page and exports.
+Records are filtered through the scope of the role's `index` permission — the
+same scope used by the Catalyst index page and exports.
 
 #### Response structure
 
@@ -502,16 +473,16 @@ Returns the fields declared on `show` (empty when none are declared), plus:
 
 ### `<model>_aggregate`
 
-| Argument   | Type   | Default | Description                                                                         |
-| ---------- | ------ | ------- | ----------------------------------------------------------------------------------- |
-| `function` | string | —       | Required. One of `count`, `sum`, `avg`, `min`, `max`                                |
-| `column`   | string | —       | A numeric column of the model. Required for every function except `count`           |
-| `group_by` | string | —       | Optional. A column declared in the model's `index` (or `id`) to group the result by |
-| `filters`  | object | `{}`    | Filter parameters based on index filters                                            |
+| Argument   | Type   | Default | Description                                                                               |
+| ---------- | ------ | ------- | ----------------------------------------------------------------------------------------- |
+| `function` | string | —       | Required. One of `count`, `sum`, `avg`, `min`, `max`                                      |
+| `column`   | string | —       | A numeric column behind a visible index column or show field. Required except for `count` |
+| `group_by` | string | —       | Optional. A column declared in the model's `index` (or `id`) to group the result by       |
+| `filters`  | object | `{}`    | Filter parameters based on index filters                                                  |
 
 Returns `{ "function": "sum", "column": "age", "result": 90 }`, or
 `{ "function": "sum", "column": "age", "group_by": "status", "results": { "draft": 50, "published": 40 } }`
-when grouped. Records are filtered through `Catalyst::<Model>PolicyIndexScope`.
+when grouped. Records are filtered through the scope of the role's `index` permission.
 
 ## Per-model control
 
@@ -535,8 +506,8 @@ end
 (top-level or inside `step` blocks of progressive forms), rows, sections inside
 rows and [`nested_form_section`s](../views/sections.md#nested_form_section), plus each `nested_form_field` as
 `<association>_attributes` (needs `accepts_nested_attributes_for`). Hidden
-fields aren't inputs, and sections with `partial:` or `dynamic_fields` are
-skipped. Select fields with a `helper_method` expose `x-helper-method`, so
+fields aren't inputs, and sections with `partial:` or `dynamic:` are
+skipped (a dynamic `new` form has no static fields at all). Select fields with a `helper_method` expose `x-helper-method`, so
 clients call `fetch_options` to get valid values.
 
 File upload fields (`single_file_upload`, `multi_file_upload`) take an object
@@ -546,13 +517,16 @@ with one of these keys:
   after the bytes are uploaded. The file never passes through the chat.
 - `base64` (plus a required `filename`, optional `content_type`): only for small
   files, since the bytes go through the chat.
-- `url`: a public http(s) URL the server downloads (optional `filename` and
-  `content_type`). Redirects are not followed, and hosts that resolve to
-  loopback, private or link-local addresses are rejected.
+- `url`: a public http(s) URL on port 80 or 443 that the server downloads (optional
+  `filename` and `content_type`). Redirects are not followed, hosts that resolve to
+  private, loopback, link-local or other reserved addresses are rejected, and the
+  download must finish within 60 seconds.
 
 Multi-file fields take an array of these objects. Attaching replaces the existing
-file(s). Uploads are capped at 500 MB and validated by the model's own attachment
-rules.
+file(s). Files sent as `url` or `base64` are capped at 25 MB; change this with
+[`config.mcp_max_inline_upload_size`](../customization/configuration.md#mcp_max_inline_upload_size).
+Files sent through `file_upload_request` can be up to 500 MB. All files are validated
+by the model's own attachment rules.
 
 ### Uploading large files without the chat
 
@@ -573,8 +547,8 @@ false. Form `default_value`s are applied to visible fields that are omitted.
 
 Values for option-scoped inputs (`single_select`, `multi_select`,
 `custom_single_select`, `checkbox_group`, `radio_button`, `radio_button_group`)
-must come from the field's options — the `helper_method`'s return values, the
-`collection` array, or the model's enum. Out-of-scope values fail the call with
+must come from the field's options — the `helper_method`'s return values or
+the model's enum. Out-of-scope values fail the call with
 a `Validation failed` error (same shape as model validation errors), including
 inside `nested_form_field` rows. Fields populated from `fetch_config` can't be
 checked locally and are exempt.
@@ -610,22 +584,26 @@ In `<association>_attributes` rows, `id` selects an existing child to update
 
 ## Permissions
 
-The MCP server respects the same policy classes used by the web UI:
+The MCP server checks the same [role permissions](../access-control/roles.md) as the web UI:
 
-| Action              | Policy hook                                                                               |
-| ------------------- | ----------------------------------------------------------------------------------------- |
-| `<model>_list`      | `Catalyst::<Model>Policy#index?` + `Catalyst::<Model>PolicyIndexScope#resolve`            |
-| `<model>_get`       | `Catalyst::<Model>PolicyIndexScope#resolve` + `Catalyst::<Model>Policy#show?`             |
-| `<model>_aggregate` | `Catalyst::<Model>Policy#index?` + `Catalyst::<Model>PolicyIndexScope#resolve`            |
-| `<model>_create`    | `Catalyst::<Model>PolicyCreateScope` permission scope + `Catalyst::<Model>Policy#create?` |
-| `<model>_update`    | `Catalyst::<Model>PolicyUpdateScope` permission scope + `Catalyst::<Model>Policy#update?` |
+| Action              | Permission checked                                     |
+| ------------------- | ------------------------------------------------------ |
+| `<model>_list`      | `index`, with its scope                                |
+| `<model>_get`       | `index` scope to find the record, then `show`          |
+| `<model>_aggregate` | `index`, with its scope                                |
+| `<model>_create`    | `create`, with its scope checked on the saved record   |
+| `<model>_update`    | `update`, with its scope checked on the saved record   |
 
-MCP fails closed: if a model has no policy scope for the action, or the user has no
+Tools also follow the model's DSL. Records outside `default_scopes` are not found, and list and aggregate apply the
+index action's own `scopes`. Columns, fields and sections hidden by `display_if` are left out of responses. Aggregate
+only accepts a column behind an index column or show field the user sees on every record: a column no page declares,
+an index column hidden from the user, or a show field whose `display_if` needs the record is refused, and money fields
+count through their `_cents` column. An update is refused when the edit action's `display_if` rejects the record.
+
+MCP fails closed: if the user's role has no permission for the action, or the user has no
 `ct_role`, `list`, `get` and `aggregate` read no records and `create` and `update`
-are forbidden; every tool raises `Pundit::NotAuthorizedError` when the model has no
-`Policy` class. When
-`Pundit::NotAuthorizedError` is raised, MCP returns a structured `Forbidden`
-error to the client (not a 500).
+are forbidden. When `Catalyst::NotAuthorizedError` is raised, MCP returns a structured
+`Forbidden` error to the client (not a 500).
 
 ## Error responses
 
@@ -636,7 +614,7 @@ Errors are returned as MCP tool errors with a JSON-encoded body:
 | Missing `Authorization` header      | 401              | `{ "error": "Authorization token required" }`                                                                             |
 | Unknown / expired PAT               | 401              | `{ "error": "Invalid or expired token" }`                                                                                 |
 | `ActiveRecord::RecordNotFound`      | 200 (tool error) | `{ "error": "Record not found", "message": "Record not found" }`                                                          |
-| `Pundit::NotAuthorizedError`        | 200 (tool error) | `{ "error": "Forbidden", "message": "Forbidden" }`                                                                        |
+| `Catalyst::NotAuthorizedError`      | 200 (tool error) | `{ "error": "Forbidden", "message": "Forbidden" }`                                                                        |
 | Invalid arguments (`ArgumentError`) | 200 (tool error) | `{ "error": "ArgumentError", "message": "<validation message>" }`                                                         |
 | `ActiveRecord::RecordInvalid`       | 200 (tool error) | `{ "error": "Validation failed", "message": "Validation failed: <errors>" }`                                              |
 | Other `StandardError`               | 200 (tool error) | `{ "error": "InternalError", "message": "Something went wrong" }`; the exception detail goes to `Rails.logger.error` only |

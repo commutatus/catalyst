@@ -8,6 +8,8 @@ module Catalyst
     # the catalyst model of the rows.
     module Listing
       ROW_SELECTOR = "[data-ct-record-id]".freeze
+      # Inline-edit cells carry hidden editors and closed menus next to the value they show.
+      NOT_SHOWN_SELECTOR = "[hidden], select, textarea, template, .menu, .inline-edit__add".freeze
 
       def document = @document ||= Nokogiri::HTML5(response.body)
 
@@ -33,12 +35,20 @@ module Catalyst
 
       def cell_text(record, column)
         row = rows.find { |candidate| candidate["data-ct-record-id"] == record_id(record) }
-        row&.at_css("[data-ct-field-name='#{column}']")&.text&.squish
+        shown_text(row&.at_css("[data-ct-field-name='#{column}']"))
+      end
+
+      def shown_text(node)
+        return if node.nil?
+
+        node = node.dup
+        node.css(NOT_SHOWN_SELECTOR).each(&:remove)
+        node.text.squish
       end
 
       def summary = "#{response.status} response listing #{record_ids.size} record(s): #{record_ids.join(", ").presence || "none"}"
 
-      def denied? = response.redirect? && response.location.to_s.include?(Paths.access_denied)
+      def denied? = Paths.denied?(response)
 
       def record_id(record) = (record.respond_to?(:id) ? record.id : record).to_s
 

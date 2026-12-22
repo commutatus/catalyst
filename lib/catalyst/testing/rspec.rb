@@ -57,9 +57,11 @@ RSpec.shared_examples "catalyst pages render" do |skip: [], only: nil|
 
         path = page.path(record)
         errors = Catalyst::Testing::Smoke.capture_errors do
-          catalyst_request(:get, path, headers: page.turbo_stream? ? {"Accept" => "text/vnd.turbo-stream.html"} : {})
-          # An index with default filters redirects to itself with the filters in the URL.
-          2.times { follow_redirect! if response.redirect? }
+          Catalyst::Testing.ignoring_display_if(ct_model, page.action) do
+            catalyst_request(:get, path, headers: page.turbo_stream? ? {"Accept" => "text/vnd.turbo-stream.html"} : {})
+            # An index with default filters redirects to itself with the filters in the URL.
+            2.times { follow_redirect! if response.redirect? }
+          end
         end
 
         expect(request.path).not_to end_with("/access-denied"), "#{page.id} was denied to the signed-in user"
@@ -116,12 +118,14 @@ RSpec.shared_examples "catalyst access" do |model, allowed:, role: nil, skip: []
       skip "no record for #{ct_model.name}: add a factory or define catalyst_record_for" if record.nil?
       catalyst_sign_in(role: role ? instance_exec(&role) : catalyst_role(model => allowed))
 
-      outcome = catalyst_access(record, action.name)
+      outcome = Catalyst::Testing.ignoring_display_if(ct_model, action) { catalyst_access(record, action.name) }
 
       if expected_allowed
-        expect(outcome).to eq(:allowed), "expected #{ct_model.name}##{action.name} to be allowed to this role, but it was #{outcome}"
+        expect(outcome).to eq(:allowed), "expected #{ct_model.name}##{action.name} to be allowed to this role, but it was #{catalyst_outcome_label(outcome)}"
       else
-        expect(outcome == :allowed).to be_falsey, "expected #{ct_model.name}##{action.name} to be denied to this role, but it was allowed"
+        # A crash doesn't show that the role was kept out, so it isn't a denial.
+        actual = (outcome == :error) ? catalyst_outcome_label(outcome) : "allowed"
+        expect(%i[allowed error].include?(outcome)).to be_falsey, "expected #{ct_model.name}##{action.name} to be denied to this role, but it was #{actual}"
       end
     end
   end

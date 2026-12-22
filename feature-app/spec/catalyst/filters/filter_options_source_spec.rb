@@ -65,7 +65,8 @@ RSpec.describe "Filter options source" do
   end
 
   it "resolves built-in filter helpers through MCP option lookup" do
-    allow(::Current).to receive(:user).and_return(FactoryBot.build(:user, ct_role: FactoryBot.build(:ct_role)))
+    role = Catalyst::Testing::Roles.build(LeaveRequest => %i[index])
+    allow(::Current).to receive(:user).and_return(FactoryBot.create(:user, ct_role: role))
     result = JSON.parse(
       Catalyst::Mcp::Tools::Global::FetchOptionsTool.call(helper_method: "ct_boolean_filter_options").content.first[:text]
     )

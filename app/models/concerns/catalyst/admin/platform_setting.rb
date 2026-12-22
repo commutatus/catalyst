@@ -45,15 +45,15 @@ module Catalyst
         end
 
         edit page_title: "Edit Setting", page_description: "Enter all details to edit Setting" do
-          section "Setting Details", dynamic_fields: lambda { |record, _|
+          section "Setting Details", dynamic: true do |record, _|
             setting = ::Catalyst::PlatformSetting::DEFAULT_SETTINGS.find { |s| s[:name] == record.name }
             input_type = setting&.dig(:input_type) || :text
 
             form_field :description, input_type: :text
             form_field ::Catalyst::PlatformSetting::UPLOAD_FILE_TYPES.include?(input_type) ? :file : :value,
               input_type: input_type,
-              collection: setting&.dig(:collection)
-          }
+              helper_method: :ct_platform_setting_value_options
+          end
         end
       end
     end

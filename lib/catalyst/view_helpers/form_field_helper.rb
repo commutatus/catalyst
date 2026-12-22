@@ -414,31 +414,23 @@ module Catalyst
             end
           end)
           if ct_field.input_type == :single_file_upload
-            concat(content_tag(:button, "", class: "btn-ghost", type: "button", data: {action: "click->single-file-upload#removeAttachment"}) do
-              concat tag.i(class: "fa-regular fa-xmark")
-            end)
+            concat render(Catalyst::UI::Button::Component.new(variant: :ghost, icon: "fa-regular fa-xmark",
+              data: {action: "click->single-file-upload#removeAttachment"}))
           elsif ct_field.input_type == :multi_file_upload
-            concat(content_tag(:button, "", class: "btn-ghost", type: "button", data: {action: "click->multi-file-upload#removeAttachment"}) do
-              concat tag.i(class: "fa-regular fa-xmark")
-            end)
+            concat render(Catalyst::UI::Button::Component.new(variant: :ghost, icon: "fa-regular fa-xmark",
+              data: {action: "click->multi-file-upload#removeAttachment"}))
           end
         end
       end
 
-      # Refactor: Collection argument can be removed.
-      # helper_method argument will accept a method where value can be passed.
       def select_collection_value(object, ct_field, value = nil)
         fetch_config = fetch_config_for_field(ct_field, object)
         if fetch_config
           fetch_selected_options(object, ct_field, value, fetch_config)
-        elsif ct_field.helper_method
-          send(ct_field.helper_method, object, ct_field.field_name)
-        elsif ct_field.collection
-          ct_field.collection
-        elsif object.class.defined_enums[ct_field.field_name.to_s]
-          object.class.send(ct_field.field_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
         else
-          []
+          Catalyst::FieldOptions.resolve(object, ct_field.field_name, helper_method: ct_field.helper_method) do |method|
+            send(method, object, ct_field.field_name)
+          end || []
         end
       end
 
@@ -446,7 +438,7 @@ module Catalyst
         pairs = fetch_config.selected_option_pairs(value)
         return pairs if pairs
 
-        return ct_field.collection.presence || [] if ct_field.helper_method.blank?
+        return [] if ct_field.helper_method.blank?
 
         send(ct_field.helper_method, object, ct_field.field_name)
       end
@@ -564,23 +556,16 @@ module Catalyst
 
       def build_lexxy_prompt
         templates = Catalyst::Authorization.policy_scope(@model.ar_model.name, :rich_text_templates, ::Catalyst::Prompt)
-        template_items = templates.map { |t| build_lexxy_item(t) }.join
-        <<~HTML.html_safe
-          <lexxy-prompt trigger="/" name="template" insert-editable-text>#{template_items}</lexxy-prompt>
-        HTML
+        tag.lexxy_prompt(safe_join(templates.map { |template| build_lexxy_item(template) }),
+          trigger: "/", name: "template", "insert-editable-text": "")
       rescue
         "".html_safe
       end
 
       def build_lexxy_item(template)
-        label = ERB::Util.html_escape(template.slug)
-        value = template.prompt
-        <<~HTML
-          <lexxy-prompt-item search="#{label}" data-template-id="#{template.id}" data-template-slug="#{template.slug}">
-            <template type="menu">#{label}</template>
-            <template type="editor">#{value}</template>
-          </lexxy-prompt-item>
-        HTML
+        tag.lexxy_prompt_item(search: template.slug, data: {template_id: template.id, template_slug: template.slug}) do
+          tag.template(template.slug, type: "menu") + tag.template(template.prompt.to_s, type: "editor")
+        end
       end
     end
   end

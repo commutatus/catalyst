@@ -29,6 +29,12 @@ module Catalyst
 
       def redirect(url) = Result.new(ar_object:, redirect_url: url)
 
+      def helpers = ActionController::Base.helpers
+
+      def error_list(messages)
+        helpers.content_tag(:ul, helpers.safe_join(messages.map { |message| helpers.content_tag(:li, message) }))
+      end
+
       def head(status) = Result.new(head: status)
 
       def render_page
@@ -68,6 +74,17 @@ module Catalyst
         }
         format[:flash_alerts] = alerts unless modal_form
         format
+      end
+
+      # The success_message and error_message lambdas return an alert Hash {header:, body:, icon:};
+      # a plain String is accepted as the body, so the easy host-app mistake cannot 500 the action.
+      def alert_hash(message, dsl_name)
+        return nil if message.blank?
+        return message if message.is_a?(Hash)
+        return {body: message} if message.is_a?(String)
+
+        raise ArgumentError,
+          "#{action.formatted_name} #{dsl_name} must return a Hash like {header:, body:, icon:} or a String, got #{message.class}"
       end
     end
   end

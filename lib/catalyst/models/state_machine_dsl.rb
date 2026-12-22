@@ -134,19 +134,24 @@ module Catalyst
       def transition_error_message(transition)
         model_label = ar_model.model_name.human
         target = transition.to.to_s.humanize.downcase
-        ->(_record, errors) { {header: "#{model_label} couldn't be moved to #{target}", body: errors.full_messages.to_sentence} }
+        ->(_record, errors) { {header: "#{model_label} couldn't be moved to #{target}", body: ERB::Util.html_escape(errors.full_messages.to_sentence)} }
       end
 
       def perform_state_transition(definition, transition, id, action_name)
         record = Catalyst::Authorization.find_record(Catalyst::Authorization.policy_scope(name, action_name), id)
         column = definition.column
+        display_if = transition.options[:display_if]
+        unless display_if.nil? || display_if.call(record)
+          record.errors.add(column, definition.guard_failure_message(transition.to))
+          raise ActiveRecord::RecordInvalid, record
+        end
         unless record.can_transition_to?(transition.to, on: column)
           record.errors.add(column, definition.transition_error(record, record[column], transition.to) ||
             definition.invalid_transition_message(record[column], transition.to))
           raise ActiveRecord::RecordInvalid, record
         end
 
-        values = transition_form_values(action_name)
+        values = transition_form_values(action_name, record)
         method_name = transition.options[:method]
         method_name ? run_transition_method(record, method_name, values) : record.transition_to!(transition.to, on: column, **values)
         record
@@ -173,15 +178,16 @@ module Catalyst
 
       def takes_keywords?(method) = method.parameters.map(&:first).intersect?(%i[key keyreq keyrest])
 
-      def transition_form_values(action_name)
-        field_names = Array(@available_fields[action_name.to_sym]).flat_map do |section|
-          section.section_fields.filter_map { |entry| entry[:object].try(:field_name) }
-        end
+      def transition_form_values(action_name, record)
+        form_params = params.fetch(ar_model.model_name.param_key, {})
+        definition = Catalyst::FormDefinition.new(ar_model, @available_fields[action_name.to_sym], include_partials: true)
+        field_names = definition.resolved_definitions(record, nil, form_params, visible_only: false)
+          .flat_map(&:entries).map(&:name).uniq
         return {} if field_names.empty?
 
         # Every declared field is passed, blank or not, so method: methods always get the same keywords and the
         # model's own validations report missing values.
-        submitted = params.fetch(ar_model.model_name.param_key, {}).permit(*field_names)
+        submitted = form_params.permit(*field_names)
         field_names.to_h { |field_name| [field_name.to_sym, submitted[field_name]] }
       end
 

@@ -11,7 +11,7 @@ module Catalyst
         :display_type, :action_type, :redirection_url, :icon_name, :icon_style, :scopes, :view_type, :kanban_attr, :calendar_attr,
         :model_name, :redirect_to, :execution_mode, :eager_load_associations, :parent_path, :associated_model_name,
         :alerts, :allow_create_action, :filters, :alert_type, :confirmation_text, :group_name, :relationship_type,
-        :show_on_index, :steps, :title_icon, :show_in, :group_icon_name, :group_icon_style
+        :show_on_index, :steps, :title_icon, :show_in, :group_icon_name, :group_icon_style, :dynamic, :form_block
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = DslConstants::DISPLAY_TYPES
@@ -36,7 +36,7 @@ module Catalyst
 
         validate_arguments
 
-        send(:code_block=, block) if block_given?
+        send(:code_block=, block) if block
       end
 
       def set_default_values
@@ -75,8 +75,20 @@ module Catalyst
         end
       end
 
+      # Whether display_if allows the action for the record. An action whose condition can't be evaluated isn't offered.
+      def offered_for?(record)
+        display_if.call(record) ? true : false
+      rescue => e
+        Catalyst.report_error(e, model: model_name, action: name, record_id: record.try(:id))
+        false
+      end
+
       def calendar?
         calendar_attr[:date_field].present?
+      end
+
+      def kanban?
+        kanban_attr[:column_name].present?
       end
 
       def has_one?
@@ -93,6 +105,18 @@ module Catalyst
 
       def export?
         name == "export"
+      end
+
+      def dynamic_form? = form_block.present?
+
+      def form_entities(ct_model, record = nil, associated_record = nil)
+        return Array(ct_model.available_fields[name.to_sym]) unless dynamic_form?
+
+        if DynamicOption.enabled?(dynamic, record, associated_record)
+          DynamicForm.new(self, ct_model, dynamic: true).evaluate(record, associated_record)
+        else
+          @static_form_entities ||= DynamicForm.new(self, ct_model, dynamic: false).evaluate(nil, nil)
+        end
       end
 
       def progressive?

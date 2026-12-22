@@ -129,6 +129,8 @@ module Catalyst
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
       # @param redirect_to [Proc, nil] A lambda that takes the current object and redirect to path after update
+      # @param dynamic [Boolean, Proc] run the block on each request with +record+ and +associated_record+;
+      #   a proc called with the same two values decides it per record. Every section of a dynamic form is dynamic.
       #
       # @example Editing page with a redirect
       #   edit(display_name: 'Edit Post', page_title: "Edit Post", page_description: 'Enter all details to edit Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
@@ -141,13 +143,13 @@ module Catalyst
       #  @param form_field [String] the name of field
       #  @param input_type [Symbol] the type of field, +:integer+, +:decimal+, +:string+, +:single_select+, +:multi_select+, +:date+, +:datetime+, +:text+, +:switch+, +:custom_single_select+, +:checkbox_group+, +:radio_button+, +:custom_string+, +:custom_date+, +:radio_button_group+
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
-      #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def edit(display_name: "Edit", page_title: nil, page_description: nil, partial: nil, redirect_to: nil, display_if: ->(_arg) { true })
+      def edit(display_name: "Edit", page_title: nil, page_description: nil, partial: nil, redirect_to: nil, display_if: ->(_arg) { true },
+        dynamic: false, &)
         @current_action = Catalyst::Models::Action.find_by(self, name: "edit")
         page_title ||= "Edit #{formatted_name.pluralize}"
         @current_action.set_values(display_name, page_title, page_description, partial, redirect_to, :table, display_if:)
-        yield
+        define_form(dynamic, &)
       end
 
       # Create a form for new action
@@ -158,6 +160,8 @@ module Catalyst
       # @param partial [String] the partial path of page
       # @param redirect_to [Proc, nil] A lambda that takes the current object and redirect to path after create
       # @param allow_create_action [Proc] A lambda that determines if the Add button (create/new action) should be shown
+      # @param dynamic [Boolean, Proc] run the block on each request with +record+ and +associated_record+;
+      #   a proc called with the same two values decides it per record. Every section of a dynamic form is dynamic.
       #
       # @example Creating a new page with a redirect
       #   new(display_name: 'Add Post', page_title: "Add Post", page_description: 'Enter all details to add Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
@@ -170,13 +174,13 @@ module Catalyst
       #  @param form_field [String] the name of field
       #  @param input_type [Symbol] the type of field, +:integer+, +:decimal+, +:string+, +:single_select+, +:multi_select+, +:date+, +:datetime+, +:text+, +:switch+, +:custom_single_select+, +:checkbox_group+, +:radio_button+, +:custom_string+, +:custom_date+, +:radio_button_group+
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
-      #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def new(display_name: "Add", page_title: nil, page_description: nil, partial: nil, redirect_to: nil, allow_create_action: -> { true })
+      def new(display_name: "Add", page_title: nil, page_description: nil, partial: nil, redirect_to: nil, allow_create_action: -> { true },
+        dynamic: false, &)
         @current_action = Catalyst::Models::Action.find_by(self, name: "new")
         @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
         @current_action.allow_create_action = allow_create_action
-        yield
+        define_form(dynamic, &)
       end
 
       # Configure destroy action
@@ -346,14 +350,16 @@ module Catalyst
       # @param display_if [Proc] A lambda that takes the current object and return true or false
       # @param col_size [Integer] the size of column according to grid view
       # @param html_attrs [Hash] A hash that contains html attributes
+      # @param dynamic [Boolean, Proc] run the block per record with +record+ and +associated_record+ to declare the
+      #   section's fields; a proc called with the same two values decides it per record
 
       # @example Creating a section
       #  section('Basic Information', display_if: ->(current_object) { current_object.name == 'John' }, col_size: 6, html_attrs: { class: 'section-class' }) do
       #    field :title, input_type: :string
       #  end
-      def section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &)
+      def section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic: false, &)
         section = Catalyst::Models::Section.new(section_name, @current_action, self, display_if, html_attrs,
-          col_size, partial, dynamic_fields, &)
+          col_size, partial, dynamic:, &)
         if @current_step
           @current_step.entities << section
         else
@@ -395,8 +401,15 @@ module Catalyst
       # @params badge_helper_texts [Hash] the helper text shown as a tooltip icon next to the badge, example: { approved: 'Reviewed by admin', rejected: 'Check rejection reason' }
       # @params display_if [Proc] A lambda that takes the current object and return true or false
       # @params no_wrap [Boolean] whether to wrap the content of the field or not. Default false.
+      # @params inline_edit [Boolean, Hash] inline editing of the column value in place. On by default for
+      #   supported field types; pass +false+ to turn it off. +true+ picks an
+      #   editor based on the field type (+:boolean+ -> toggle switch, +:enum+/+:badge+ -> dropdown, otherwise
+      #   text input). Pass a hash for finer control, e.g. +{ type: :dropdown, collection: [["Draft", "draft"]] }+.
+      #   Requires the +update+ permission; saves through the standard model update flow.
       # @example Creating a column
       #  column('name', field_type: :string)
+      #  column('name', inline_edit: true)
+      #  column('status', field_type: :badge, inline_edit: { type: :dropdown })
       def column(field_name, options = {})
         return unless @current_action.instance_of?(Catalyst::Models::Action)
 
@@ -834,6 +847,7 @@ module Catalyst
           error_message:,
           action_type: :custom,
           parent: name,
+          display_if: @action.display_if,
           display_type: :route,
           show_in: [], model_name: self.name,
           &
@@ -879,6 +893,16 @@ module Catalyst
         yield
       ensure
         @current_action = form_action if form_action
+      end
+
+      def define_form(dynamic, &block)
+        @current_action.dynamic = Catalyst::Models::DynamicOption.validate!(dynamic)
+        if dynamic
+          @current_action.form_block = block
+        else
+          @current_action.form_block = nil
+          block.call
+        end
       end
 
       def default_filter_type(db_column_name, filter_type)

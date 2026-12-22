@@ -1,6 +1,6 @@
 module Catalyst
   class ResourceController < ApplicationController
-    include Pundit::Authorization
+    include Catalyst::RequiresAuthentication
     include Catalyst::ActionRunner
     include Catalyst::ApplicationHelper
     include Catalyst::ViewHelpers

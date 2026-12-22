@@ -12,7 +12,7 @@ RSpec.describe "Show page field markup", type: :request do
 
     name = fields(response.body).find { |field| field["data-ct-field-name"] == "name" }
     expect(name.at_css(".card-info__label").text).to eq("Name")
-    expect(name.at_css(".card-info__description").text.squish).to eq("Casual")
+    expect(name.at_css(".card-info__description .inline-edit__value").text.squish).to eq("Casual")
   end
 
   it "marks each field with its type, string when the field declares none" do

@@ -21,13 +21,15 @@ module Exportable
 
   def generate_excel
     params = self.params.with_indifferent_access
-    klass = params[:class_name].constantize
-    model = Catalyst::Model.find_by(name: params[:class_name])
-    action_name = params[:action_name] || "index"
-    current_action = Catalyst::Models::Action.find_by(model, name: action_name)
+    export_request = Catalyst::ExportRequest.authorize!(params)
+    model = export_request.model
+    action_name = export_request.action_name
+    current_action = export_request.current_action
 
-    records = fetch_export_records(klass, params, model, action_name, current_action)
+    records = fetch_export_records(export_request)
     records = apply_calendar_day_restriction(records, params, current_action)
+    # A dashboard table's source method decides its own records, the same as on the page.
+    records = Catalyst::Authorization.apply_model_scopes(records, model, current_action) if params[:table_source_method].blank?
     if params[:selected_ids].present?
       ids = params[:selected_ids].split(",").map(&:strip).reject(&:blank?)
       records = if records.respond_to?(:where)
@@ -37,12 +39,11 @@ module Exportable
       end
     end
 
-    filter_params = Catalyst::Utils.decode_filter_params(params[:filters]) || {}
-    filter_params = filter_params.slice("search", "advanced") if filter_params["advanced"].present?
     filtered_data = if params[:table_source_method].present?
       records
     else
       filter_definitions = export_filter_definitions(params, current_action)
+      filter_params = permitted_export_filters(model, filter_definitions)
       Catalyst::Models::Filter.filtered_data(filter_params, records, filter_definitions)
     end
     sort_params = params[:sort].to_h
@@ -50,8 +51,8 @@ module Exportable
       sort_model = Catalyst::Model.find_by(name: params[:associated_class_name]) || model
       filtered_data = Catalyst::Models::Sort.apply_sorts(ct_model: sort_model, records: filtered_data, sort_params:)
     end
-    selected_columns = get_selected_columns(class_name: params[:class_name], action_name: params[:action_name],
-      columns: params[:columns], table_source_method: params[:table_source_method],
+    selected_columns = get_selected_columns(class_name: model.name, action_name:,
+      columns: params[:columns], table_source_method: export_request.table_source_method,
       current_action:)
     file_path = "#{Rails.root}/tmp/#{model.constant_name}_data_#{DateTime.now.strftime("%Y-%m-%d_%H-%M-%S")}.xlsx"
     file_path if create_workbook(model, filtered_data, file_path, selected_columns, action_name)
@@ -62,12 +63,12 @@ module Exportable
 
     available_columns = available_columns_for_table(available_columns, table_source_method) if table_source_method.present?
 
-    ar_model = class_name.constantize
+    ar_model = Catalyst::Model.find_by(name: class_name).ar_model
 
     url_column = Catalyst::Models::Column.new(:_record_url, header: "URL", exportable: true, field_type: :string) if columns&.include?("_record_url")
 
     selected = available_columns.filter do |col|
-      columns.include?(col.field_name.to_s) && !%w[id formatted_id].include?(col.field_name.to_s) && col.exportable
+      columns.include?(col.field_name.to_s) && !%w[id formatted_id].include?(col.field_name.to_s) && export_column_visible?(col)
     end
 
     if current_action&.action_type == :dashboard
@@ -81,7 +82,7 @@ module Exportable
   end
 
   def exportable_columns(klass, action_name: :index)
-    klass.available_fields[action_name].select(&:exportable)
+    klass.available_fields[action_name].select { |column| export_column_visible?(column) }
   end
 
   class_methods do
@@ -102,20 +103,8 @@ module Exportable
 
   private
 
-  def find_table_widget(available_columns, table_source_method)
-    available_columns.flat_map do |col|
-      next unless col.is_a?(Catalyst::Models::Row)
-
-      col.sections.flat_map do |section|
-        section.widgets.select do |widget|
-          widget.is_a?(Catalyst::Models::Table) && widget.source_method.to_s == table_source_method.to_s
-        end
-      end
-    end.first
-  end
-
   def available_columns_for_table(available_columns, table_source_method)
-    target_table = find_table_widget(available_columns, table_source_method)
+    target_table = Catalyst::ExportRequest.find_table(available_columns, table_source_method)
     return [] unless target_table
 
     target_table.columns
@@ -129,6 +118,8 @@ module Exportable
 
     formatted_id_column = available_columns.find { |col| col.field_name == :formatted_id }
     id_column = available_columns.find { |col| col.field_name == :id }
+    hidden_ids = [formatted_id_column, id_column].compact.reject { |col| col.display_if.call(::Current.user) }
+    columns = Array(columns) - hidden_ids.map { |col| col.field_name.to_s }
     if has_formatted_id
       if columns.include?("id")
         result << Catalyst::Models::Column.new(:id, header: id_column&.header || "System ID", exportable: true,
@@ -154,16 +145,18 @@ module Exportable
     field_type
   end
 
-  def fetch_export_records(klass, params, model, action_name, current_action)
-    if params[:table_source_method].present?
-      policy_scoped = Catalyst::Authorization.policy_scope(params[:class_name], :index, klass)
-      filter_params = Catalyst::Utils.decode_filter_params(params[:filters]) || {}
-      scoped_filters = scope_filters_to_dashboard(filter_params, current_action)
-      klass.send(params[:table_source_method], policy_scoped, scoped_filters)
-    elsif params[:associated_class_name].present? && params[:parent_id].present?
-      fetch_child_records(klass, params, model, action_name)
+  def fetch_export_records(export_request)
+    klass = export_request.ar_model
+    model_name = export_request.model.name
+    if export_request.table_source_method
+      policy_scoped = Catalyst::Authorization.policy_scope(model_name, :index, klass)
+      filter_params = permitted_export_filters(export_request.model, export_request.current_action.filters)
+      scoped_filters = scope_filters_to_dashboard(filter_params, export_request.current_action)
+      klass.public_send(export_request.table_source_method, policy_scoped, scoped_filters)
+    elsif export_request.nested_export?
+      fetch_child_records(export_request)
     else
-      Catalyst::Authorization.policy_scope(params[:class_name], :index, klass)
+      Catalyst::Authorization.policy_scope(model_name, :index, klass)
     end
   end
 
@@ -180,11 +173,18 @@ module Exportable
       .where(end_field => day.beginning_of_day..)
   end
 
-  def fetch_child_records(klass, params, model, action_name)
-    parent_scoped = Catalyst::Authorization.policy_scope(model.name, :show, klass)
-    parent_record = Catalyst::Authorization.find_record(parent_scoped, params[:parent_id])
-    child_records = parent_record.send(params[:child_records])
-    Catalyst::Authorization.policy_scope(model.name, action_name, child_records)
+  def fetch_child_records(export_request)
+    model_name = export_request.model.name
+    parent_scoped = Catalyst::Authorization.records_for(model_name, :show)
+    parent_record = Catalyst::Authorization.find_record(parent_scoped, params["parent_id"])
+    child_records = parent_record.public_send(export_request.child_association)
+    Catalyst::Authorization.policy_scope(model_name, export_request.action_name, child_records)
+  end
+
+  # Filters are stored encoded in the export's params. Only values for filters the action declares reach the query and
+  # the host's filter scopes, the same as on the index page.
+  def permitted_export_filters(model, filter_definitions)
+    model.permitted_filter_params(Catalyst::Utils.decode_filter_params(params["filters"], raise_if_too_large: true), filter_definitions)
   end
 
   def export_filter_definitions(params, current_action)
@@ -385,6 +385,7 @@ module Exportable
 
     package = Axlsx::Package.new
     workbook = package.workbook
+    workbook.escape_formulas = true
     sheet = add_export_worksheet(workbook, columns)
 
     stream_records(records, include_keys) do |record|

@@ -1,8 +1,8 @@
 - if alert.present? || notice.present?
   #error_explanation.d-flex.flex-column.gap-5[data-turbo-cache="false"]
     - if alert.present?
-      .alert.theme-danger role="alert"
-        p = alert&.html_safe
+      = render Catalyst::UI::Alert::Component.new(type: :danger, icon: false, role: "alert") do
+        p = flash_html(alert)
     - if notice.present?
-      .notice.alert.theme-success role="status"
-        p = notice&.html_safe
+      = render Catalyst::UI::Alert::Component.new(type: :success, icon: false, class: "notice", role: "status") do
+        p = flash_html(notice)

@@ -1,8 +1,8 @@
 module Catalyst
   class ApplicationController < ActionController::Base
     include Authentication
+    include Catalyst::RequiresAuthentication
 
-    before_action :authenticate_user!
     layout "catalyst"
     helper Catalyst::ViewHelpers
   end

@@ -12,7 +12,7 @@ module Catalyst
             def perform(args, _server_context)
               set_audit_context!
               authorize_action!
-              raise ::Pundit::NotAuthorizedError unless action_visible?(nil)
+              raise Catalyst::NotAuthorizedError unless action_visible?(nil)
 
               ids, failures = resolve_ids(args)
               processor = run_processor(ids, args) if ids.any?
@@ -44,11 +44,7 @@ module Catalyst
               [filtered, failures]
             end
 
-            def selection_scope
-              index_action = ::Catalyst::Models::Action.find_by(ct_model, name: "index")
-              scopes = (Array(ct_model.default_scopes) + Array(index_action&.scopes)).compact.uniq
-              scopes.reduce(action_scope) { |records, scope| records.send(scope) }
-            end
+            def selection_scope = action_scope(listing: ct_model.find_action("index"))
 
             def run_processor(ids, args)
               ct_model.current_action = ct_action

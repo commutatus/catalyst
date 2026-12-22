@@ -1,9 +1,10 @@
 PATH
   remote: ../..
   specs:
-    better-platforms-catalyst (9.5.1)
+    better-platforms-catalyst (10.3.5)
       ar_lazy_preload (>= 2.1)
       blueprinter
+      caxlsx (>= 4.0)
       caxlsx_rails
       commonmarker (>= 2.10)
       csv (>= 3.3.0)
@@ -16,12 +17,12 @@ PATH
       importmap-rails
       jwt (~> 2.7)
       lexxy (~> 1.0)
+      lint_roller (~> 1.1)
       local_time (~> 3.0.2)
-      mcp (>= 0.23.0)
+      mcp (>= 1.2.0)
       money-rails (>= 3.0.0)
       ostruct (>= 0.6.0)
       pagy (~> 4.11.0)
-      pundit (~> 2.5.0)
       rails (>= 8.0.2)
       roo (>= 2.10.0)
       rswag-ui (~> 2.17.0)
@@ -105,8 +106,8 @@ GEM
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
       uri (>= 0.13.1)
-    addressable (2.8.7)
-      public_suffix (>= 2.0.2, < 7.0)
+    addressable (2.10.0)
+      public_suffix (>= 2.0.2, < 8.0)
     airbrake (13.0.5)
       airbrake-ruby (~> 6.0)
     airbrake-ruby (6.2.2)
@@ -166,6 +167,8 @@ GEM
       caxlsx (>= 3.0)
     coercible (1.0.0)
       descendants_tracker (~> 0.0.1)
+    commonmarker (2.10.1)
+      rb_sys (~> 0.9)
     commonmarker (2.10.1-aarch64-linux)
     commonmarker (2.10.1-aarch64-linux-musl)
     commonmarker (2.10.1-arm-linux-gnu)
@@ -291,9 +294,7 @@ GEM
     i18n-active_record (1.4.0)
       i18n (>= 0.5.0)
     ice_nine (0.11.2)
-    image_processing (1.13.0)
-      mini_magick (>= 4.9.5, < 5)
-      ruby-vips (>= 2.0.17, < 3)
+    image_processing (2.3.1)
     importmap-rails (2.1.0)
       actionpack (>= 6.0.0)
       activesupport (>= 6.0.0)
@@ -347,9 +348,8 @@ GEM
       net-smtp
     marcel (1.0.4)
     matrix (0.4.2)
-    mcp (1.8.1)
+    mcp (1.14.0)
       json_schemer (>= 2.4)
-    mini_magick (4.13.2)
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
     minitest (6.1.0)
@@ -425,10 +425,8 @@ GEM
       date
       stringio
     public_suffix (6.0.1)
-    puma (6.5.0)
+    puma (8.2.0)
       nio4r (~> 2.0)
-    pundit (2.5.2)
-      activesupport (>= 3.0.0)
     raabro (1.4.0)
     racc (1.8.1)
     rack (3.2.9)
@@ -475,6 +473,9 @@ GEM
       zeitwerk (~> 2.6)
     rainbow (3.1.1)
     rake (13.2.1)
+    rake-compiler-dock (1.12.0)
+    rb_sys (0.9.130)
+      rake-compiler-dock (= 1.12.0)
     rbtree3 (0.7.1)
     rdoc (6.11.0)
       psych (>= 4.0.0)
@@ -536,9 +537,6 @@ GEM
       rubocop (>= 1.75.0, < 2.0)
       rubocop-ast (>= 1.47.1, < 2.0)
     ruby-progressbar (1.13.0)
-    ruby-vips (2.2.2)
-      ffi (~> 1.12)
-      logger
     ruby_llm (2.2.3)
       base64
       faraday (>= 1.10.0, != 2.0.0)
@@ -574,7 +572,7 @@ GEM
       logger
       rack (>= 2.2.4)
       redis-client (>= 0.22.2)
-    sidekiq-cron (2.3.1)
+    sidekiq-cron (2.4.0)
       cronex (>= 0.13.0)
       fugit (~> 1.8, >= 1.11.1)
       globalid (>= 1.0.1)
@@ -666,10 +664,10 @@ DEPENDENCIES
   airbrake
   appraisal
   aws-sdk-s3 (>= 1.104)
+  better-platforms-catalyst!
   bootsnap
   byebug
   capybara
-  better-platforms-catalyst!
   devise
   fabrication (~> 3.0)
   factory_bot_rails
@@ -707,4 +705,4 @@ DEPENDENCIES
   web-console
 
 BUNDLED WITH
-   4.1.0
+  4.1.0

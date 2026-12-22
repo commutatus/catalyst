@@ -16,6 +16,12 @@ RSpec.describe Catalyst::ViewHelpers::FormFieldHelper do
     Catalyst::Models::FormField.new(:user_id, :single_select, attributes)
   end
 
+  it "rejects the removed collection option" do
+    expect {
+      build_field(collection: [["Version A", 1]])
+    }.to raise_error(ArgumentError, /collection option is no longer supported/)
+  end
+
   describe "#fetch_selected_options" do
     it "resolves selected values through the fetch config" do
       user = FactoryBot.create(:admin_user, first_name: "Alice", last_name: "Fetch")
@@ -26,14 +32,13 @@ RSpec.describe Catalyst::ViewHelpers::FormFieldHelper do
       )
     end
 
-    it "falls back to the collection when the fetch value_method is not a column" do
-      field = build_field(collection: [["Version A", 1]],
-        fetch_config: {model: "FetchUser", scope_name: "catalyst_search", value_method: "full_name"})
+    it "returns empty options when the fetch value_method is not a column and no helper is configured" do
+      field = build_field(fetch_config: {model: "FetchUser", scope_name: "catalyst_search", value_method: "full_name"})
 
-      expect(view.send(:fetch_selected_options, nil, field, ["x"], field.fetch_config(nil))).to eq([["Version A", 1]])
+      expect(view.send(:fetch_selected_options, nil, field, ["x"], field.fetch_config(nil))).to eq([])
     end
 
-    it "falls back to the helper method when no collection is configured" do
+    it "falls back to the helper method when the fetch value_method is not a column" do
       field = build_field(helper_method: :user_options,
         fetch_config: {model: "FetchUser", scope_name: "catalyst_search", value_method: "full_name"})
       object = DemoForm.new

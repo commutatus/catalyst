@@ -28,6 +28,13 @@ module Catalyst
         display_if.call(context)
       end
 
+      def normalize_params(params)
+        normalized = params.to_h.slice("dir", "type")
+        normalized["dir"] = self.class.normalized_direction(normalized["dir"]) if normalized.key?("dir")
+        normalized["type"] = self.class.normalized_datatype(datatype || normalized["type"]) if normalized.key?("type")
+        normalized
+      end
+
       class << self
         def default_sort_params(sort_entity:)
           default_sorts = sort_entity.sort_columns.select(&:configured_as_default?)
@@ -82,7 +89,7 @@ module Catalyst
           jsonb_column = find_jsonb_column(ct_model, sort.column)
           if jsonb_column.present?
             return records.order(
-              Arel.sql("CAST(#{ct_model.ar_model.table_name}.#{jsonb_column}->>'#{sort.column}' AS #{datatype}) #{direction} NULLS LAST")
+              jsonb_cast_order(ct_model.ar_model.table_name, jsonb_column, sort.column, datatype, direction)
             )
           end
 
@@ -94,7 +101,7 @@ module Catalyst
             associated_jsonb_column = find_jsonb_column(associated_model, association_column)
             if associated_jsonb_column.present?
               return records.order(
-                Arel.sql("CAST(#{reflection.table_name}.#{associated_jsonb_column}->>'#{association_column}' AS #{datatype}) #{direction} NULLS LAST")
+                jsonb_cast_order(reflection.table_name, associated_jsonb_column, association_column, datatype, direction)
               )
             end
 
@@ -108,8 +115,6 @@ module Catalyst
           records.order("#{ct_model.ar_model.table_name}.#{sort.column} #{direction} NULLS LAST")
         end
 
-        private
-
         def normalized_direction(direction)
           direction = direction.to_s.downcase
           VALID_DIRECTIONS.include?(direction) ? direction : "asc"
@@ -118,6 +123,15 @@ module Catalyst
         def normalized_datatype(datatype)
           datatype = datatype.to_s.upcase
           VALID_DATATYPES.include?(datatype) ? datatype : "STRING"
+        end
+
+        private
+
+        def jsonb_cast_order(table, jsonb_column, key, datatype, direction)
+          json_value = Arel::Nodes::InfixOperation.new("->>", Arel::Table.new(table)[jsonb_column], Arel::Nodes.build_quoted(key.to_s))
+          cast = Arel::Nodes::NamedFunction.new("CAST", [json_value.as(Arel::Nodes::SqlLiteral.new(normalized_datatype(datatype)))])
+          ordering = (normalized_direction(direction) == "desc") ? cast.desc : cast.asc
+          ordering.nulls_last
         end
 
         def find_jsonb_column(ct_model, column_name)

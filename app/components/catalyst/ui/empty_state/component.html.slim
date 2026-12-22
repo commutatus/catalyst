@@ -1,0 +1,9 @@
+= content_tag :div, **container_attributes do
+  .empty-state-icon
+    i class=@icon
+  .empty-state-content
+    h3.empty-state-title = @title
+    - if @description.present?
+      p.empty-state-description = @description
+  - if actions?
+    .empty-state-actions = actions

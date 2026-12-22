@@ -18,8 +18,8 @@ module Catalyst
             end
 
             def perform(args, _server_context)
-              Catalyst::Authorization.authorize!(model.name, model, :index, missing: :deny)
-              records = Catalyst::Authorization.policy_scope(model.name, :index, missing: :none)
+              Catalyst::Authorization.authorize!(model.name, model, :index)
+              records = Catalyst::Authorization.records_for(model.name, :index, listing: ct_model.find_action("index"))
               records = Filters.apply(records, ct_model, args["filters"] || {})
               function, column, group_by = args.values_at("function", "column", "group_by")
               validate_params(function, column, group_by)
@@ -34,7 +34,7 @@ module Catalyst
             private
 
             def input_schema_hash(ct_model, model)
-              numeric_columns = numeric_columns(model)
+              numeric_columns = declared_numeric_columns(ct_model, model)
               properties = {
                 function: {
                   type: "string",
@@ -79,13 +79,19 @@ module Catalyst
               ToolSchema.index_properties(ct_model).keys & model.column_names
             end
 
+            def hidden_columns
+              declared = ct_model.available_fields[:index]
+              (declared - RecordSerializer.visible_fields(ct_model, :index)).map { |field| ToolSchema.field_key(field) }
+            end
+
             def validate_params(function, column, group_by)
+              hidden = hidden_columns
               raise ArgumentError, "Invalid aggregate function: #{function}" unless AGGREGATE_FUNCTIONS.include?(function)
-              raise ArgumentError, "Invalid group_by column: #{group_by}" if group_by.present? && !group_columns(ct_model, model).include?(group_by)
+              raise ArgumentError, "Invalid group_by column: #{group_by}" if group_by.present? && !(group_columns(ct_model, model) - hidden).include?(group_by)
               raise ArgumentError, "Column '#{column}' is required for #{function} function" if column.blank? && function != "count"
-              if column.present? && !numeric_columns(model).include?(column)
-                raise ArgumentError, "Column '#{column}' must be numeric for #{function} function"
-              end
+              return if column.blank?
+              raise ArgumentError, "Column '#{column}' must be numeric for #{function} function" unless numeric_columns(model).include?(column)
+              raise ArgumentError, "Invalid column: #{column}" unless visible_numeric_columns.include?(column)
             end
 
             def aggregate(query, function, column)
@@ -110,6 +116,35 @@ module Catalyst
                 column = model.columns_hash[name]
                 name != "id" && !name.end_with?("_id") && NUMERIC_TYPES.include?(column.type.to_s) && !column.array
               end
+            end
+
+            # Numeric columns behind a field the index or show page declares.
+            def declared_numeric_columns(ct_model, model)
+              fields = ct_model.available_fields[:index] + ToolSchema.action_fields(ct_model, :show)
+              numeric_columns(model) & fields.flat_map { |field| backing_columns(model, field) }
+            end
+
+            # Columns this user sees on every record; record-dependent conditions count as hidden.
+            def visible_numeric_columns
+              index = ct_model.available_fields[:index]
+              shown = RecordSerializer.visible_fields(ct_model, :index)
+              fields = shown + ToolSchema.action_fields(ct_model, :show) { |entity| shown_without_record?(entity) }
+              hidden = (index - shown).flat_map { |field| backing_columns(model, field) }
+              numeric_columns(model) & fields.flat_map { |field| backing_columns(model, field) } - hidden
+            end
+
+            def shown_without_record?(entity)
+              (entity.display_if.nil? || entity.display_if.call(nil)) ? true : false
+            rescue
+              false
+            end
+
+            # The database column a field reads: itself, or `<name>_cents` for a money-rails field.
+            def backing_columns(model, field)
+              return [] if field.respond_to?(:field_type) && field.field_type.to_s == "association"
+
+              name = field.field_name.to_s
+              [name, model.try(:monetized_attributes)&.[](name)].compact
             end
 
             def tool_description(ct_model)

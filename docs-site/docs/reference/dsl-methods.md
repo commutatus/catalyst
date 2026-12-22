@@ -21,9 +21,8 @@ Model-level settings, declared once per model. See [Views](../views/index.md) an
 | `visible_on_sidebar`          | Hides the model from the sidebar while keeping its pages reachable.                                          |
 | `comments_tab`                | Adds a comments tab to the show page. See [Comments & Mentions](../features/comments-mentions.md).           |
 | `policy_scopes`               | Narrows the records a role can see. See [Roles & Permissions](../access-control/roles.md).                   |
-| `default_scopes`              | Model scopes applied to every action.                                                                        |
-| `override_policy`             | Uses a custom Pundit policy. See [Roles & Permissions](../access-control/roles.md).                          |
-| `additional_permitted_fields` | Extra params permitted on create/update beyond the declared `form_field`s.                                   |
+| `default_scopes`              | Model scopes applied to every action, exports and MCP tools. A record outside them is not found.             |
+| `additional_permitted_fields` | Extra params saved on create/update beyond the form's fields. See [Which params are saved](../fields/form-fields.md#which-params-are-saved). |
 | `global_search_fields`        | Columns searched by global search. See [Global search](../filters-search/global-search.md).                  |
 | `mcp_actions`                 | Exposes list/get/aggregate (and opt-in create/update) over MCP. See [MCP server](../features/mcp-server.md). |
 | `importable`                  | Enables CSV import. See [Importers](../actions/importer.md).                                                 |
@@ -71,7 +70,7 @@ Used inside `index`. See [Index page](../views/index-page.md).
 | `filter`                  | A filter (search, select, range, date). See [Filters](../filters-search/filters.md). |
 | `sort`                    | A sortable column. See [Sorting](../filters-search/sorting.md).                      |
 | `scope_list`              | Model scopes applied to this listing only.                                           |
-| `kanban_view`             | Renders the listing as a kanban board grouped by a column.                           |
+| `kanban_view`             | Renders the listing as a kanban board grouped by an enum column.                     |
 | `eager_load_associations` | Associations to preload to avoid N+1 queries.                                        |
 
 ## Fields

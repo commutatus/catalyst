@@ -3,6 +3,9 @@ import { Controller } from "@hotwired/stimulus";
 import { initializeComponents } from "catalyst/modules/initialize_components";
 
 const ROW_SELECTOR = '[data-section="draggable"]';
+const BODY_SELECTOR = '[data-section="nested-form-body"]';
+const FOCUSABLE_FIELD =
+  "input:not([type='hidden']):not([disabled]), select:not([disabled]), textarea:not([disabled])";
 const ANIMATION_MS = 200;
 
 // Fires ct-nested-forms:initialized|added|removed|cloned for host apps that
@@ -83,7 +86,7 @@ export default class extends Controller {
     initializeComponents();
     this.refresh();
 
-    wrapper.querySelector("input, select, textarea")?.focus();
+    wrapper.querySelector(FOCUSABLE_FIELD)?.focus();
 
     this.dispatch("added", { detail: { wrapper } });
   }
@@ -106,6 +109,7 @@ export default class extends Controller {
     if (markForDestroy) {
       destroyField.value = "1";
       destroyField.setAttribute("value", "1");
+      if (destroyField.type === "checkbox") destroyField.checked = true;
       destroyField.disabled = false;
     } else {
       // The row stays in the form until its fade-out ends; a submit in that
@@ -193,7 +197,7 @@ export default class extends Controller {
     initializeComponents();
     this.refresh();
 
-    clone.querySelector("input, select, textarea")?.focus();
+    clone.querySelector(FOCUSABLE_FIELD)?.focus();
 
     this.dispatch("cloned", { detail: { original: wrapper, clone } });
   }
@@ -220,6 +224,7 @@ export default class extends Controller {
 
   // Numbers only the rows that will be saved, in on-screen order.
   refresh() {
+    this.initializeSortable();
     this.activeRows().forEach((row, index) => {
       const number = index + 1;
 
@@ -236,6 +241,9 @@ export default class extends Controller {
   initializeSortable() {
     const body = this.bodyElement;
     if (!body || typeof Sortable === "undefined" || Sortable.get(body)) return;
+
+    // The body was swapped out: the old instance points at a detached node.
+    this.sortable?.destroy();
 
     this.sortable = Sortable.create(body, {
       draggable: ROW_SELECTOR,
@@ -279,7 +287,20 @@ export default class extends Controller {
       const node = this.element.querySelector(this.insertionNodeValue);
       if (node) return node;
     }
-    return this.hasContainerTarget ? this.containerTarget : null;
+    return (
+      this.ownBody ?? (this.hasContainerTarget ? this.containerTarget : null)
+    );
+  }
+
+  // A nested form inside a card has its own body; skip those.
+  get ownBody() {
+    return (
+      Array.from(this.element.querySelectorAll(BODY_SELECTOR)).find(
+        (body) =>
+          body.closest(`[data-controller~="${this.identifier}"]`) ===
+          this.element,
+      ) ?? null
+    );
   }
 
   // Direct children only: rows of nested forms inside a card belong to those
@@ -296,7 +317,13 @@ export default class extends Controller {
   // visibility: rows inside a collapsed accordion or an inactive form step
   // are hidden too, but they are still saved.
   activeRows() {
-    return this.rows.filter((row) => this.destroyFieldFor(row)?.value !== "1");
+    return this.rows.filter((row) => !this.markedForDestroy(row));
+  }
+
+  markedForDestroy(row) {
+    const destroyField = this.destroyFieldFor(row);
+    if (destroyField?.type === "checkbox") return destroyField.checked;
+    return destroyField?.value === "1";
   }
 
   destroyFieldFor(row) {

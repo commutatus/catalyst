@@ -145,7 +145,10 @@ RSpec.describe Catalyst::Mcp::Tools::Models::CreateTool do
 
     it "downloads url files and attaches them" do
       allow(Catalyst::Mcp::Upload).to receive(:public_address).and_return("93.184.216.34")
-      allow(Catalyst::Mcp::Upload).to receive(:download).and_return(["remote-bytes", "image/png"])
+      allow(Catalyst::Mcp::Upload).to receive(:download) { |_uri, _address, tempfile|
+        tempfile.write("remote-bytes")
+        "image/png"
+      }
 
       _, data = call_tool("name" => "MCP Form", "age" => 30, "user_id" => user.id,
         "image" => {"url" => "https://files.example.com/photos/logo.png"})

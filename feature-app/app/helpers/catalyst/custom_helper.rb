@@ -91,7 +91,7 @@ module Catalyst
         foreign_key: "job_id",
         referrer: "#{mount_path}/jobs/#{record.id}/job_applications"
       }.to_query
-      link_to "Apply", apply_url, class: "btn-secondary", data: {turbo_frame: "_top"}
+      render Catalyst::UI::Button::Component.new(label: "Apply", href: apply_url, variant: :secondary, data: {turbo_frame: "_top"})
     end
 
     def select_options_for_preference(_ = nil, _ = nil)
@@ -100,6 +100,18 @@ module Catalyst
         ["Option 2", "option_2"],
         ["Option 3", "option_3"]
       ]
+    end
+
+    def select_options_for_credit_value(_ = nil, _ = nil)
+      [["Full Day (1.0)", 1.0], ["Half Day (0.5)", 0.5]]
+    end
+
+    def select_options_for_tag_ids(_ = nil, _ = nil)
+      [["Tag A", 1], ["Tag B", 2]]
+    end
+
+    def select_options_for_data_status(_ = nil, _ = nil)
+      [["Draft", "draft"], ["Live", "live"]]
     end
   end
 end

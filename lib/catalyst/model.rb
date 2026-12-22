@@ -8,6 +8,7 @@ require_relative "models/field"
 require_relative "models/fetch_config"
 require_relative "models/form_field"
 require_relative "models/reusable_blocks"
+require_relative "models/dynamic_option"
 require_relative "models/blocks"
 require_relative "models/column"
 require_relative "models/filter"
@@ -15,6 +16,7 @@ require_relative "models/sort"
 require_relative "models/export"
 require_relative "models/section"
 require_relative "models/row"
+require_relative "models/dynamic_form"
 require_relative "models/calendar_month"
 require_relative "models/tab"
 require_relative "models/dsl_method"
@@ -28,7 +30,6 @@ require_relative "models/state_machine_dsl"
 
 require "pagy"
 require "axlsx"
-require "pundit"
 require "local_time"
 require "csv_importer"
 require "dry-validation"
@@ -48,7 +49,7 @@ module Catalyst
 
     attr_accessor :available_actions, :actions_set, :available_fields, :filters,
       :available_tabs, :bulk_actions, :alerts, :sort_columns, :tables
-    attr_writer :additional_permitted_fields, :icon_name, :display_name, :override_policy, :visible_on_sidebar,
+    attr_writer :additional_permitted_fields, :icon_name, :display_name, :visible_on_sidebar,
       :global_search_fields, :mcp_enabled, :description
 
     attr_reader :name, :ar_model, :importer
@@ -65,7 +66,6 @@ module Catalyst
       @current_action = nil
       @available_tabs ||= []
       @available_fields ||= {index: [], show: [], edit: [], new: [], import: []}.with_indifferent_access
-      @override_policy = false
       @filters ||= []
       @policy_scopes ||= [{display_name: "Full Access", scope_name: "all"}]
       @default_scopes ||= []
@@ -78,7 +78,6 @@ module Catalyst
       actions unless @actions_set
       build_state_machines
       define_controller
-      Catalyst::Authorization.define_policies(@ar_model, @available_actions) unless @override_policy
     end
 
     def custom_actions_for(placement)
@@ -96,6 +95,14 @@ module Catalyst
 
       def find_by_singular_route_key(singular_route_key)
         Catalyst.config.catalyst_models.find { |model| model.singular_route_key == singular_route_key.to_s }
+      end
+
+      # Runs once the host's models are loaded (see engine.rb), not in kanban_view: a model can be initialized
+      # while its class body is still loading, before its enum is declared.
+      def validate_kanban_columns!
+        Catalyst.config.catalyst_models.each do |model|
+          model.available_actions.select(&:kanban?).each { |action| model.kanban_enum_column(action) }
+        end
       end
 
       def delete_entity(entity_name)
@@ -196,6 +203,15 @@ module Catalyst
       @policy_scopes = ([{display_name: "Full Access", scope_name: "all"}] + value).uniq
     end
 
+    def permission_scope_options(action)
+      if action.name == "rich_text_templates"
+        return Constant.ct_prompt_category.map { |category| ["#{category.name} Only", "#{category.name.downcase}_only"] } + [%w[All all]]
+      end
+
+      scopes = action.tab_action? ? Catalyst::Model.find_by(name: action.associated_model_name)&.policy_scopes : policy_scopes
+      scopes.to_a.map { |scope| [scope[:display_name], scope[:scope_name]] }.uniq
+    end
+
     def default_scopes(value = CONFIG_OPTION_NOT_SET)
       return @default_scopes if value.equal?(CONFIG_OPTION_NOT_SET)
 
@@ -208,10 +224,9 @@ module Catalyst
       self.additional_permitted_fields = value
     end
 
-    def override_policy(value = CONFIG_OPTION_NOT_SET)
-      return @override_policy if value.equal?(CONFIG_OPTION_NOT_SET)
-
-      self.override_policy = value
+    def override_policy(*)
+      raise Catalyst::Error, "#{name}: override_policy was removed. Access to every model now comes from roles and permissions, " \
+        "so delete override_policy and its policy class, and grant the access through a role."
     end
 
     def global_search_fields(value = CONFIG_OPTION_NOT_SET)
@@ -255,6 +270,14 @@ module Catalyst
 
     def find_action(name)
       available_actions.find { |action| action.name == name.to_s }
+    end
+
+    # Only the enum the DSL configured is grouped on: a column name from the request would reach the SQL.
+    def kanban_enum_column(action)
+      column = action.kanban_attr[:column_name].to_s
+      return column if ar_model.defined_enums.key?(column)
+
+      raise ArgumentError, "kanban_view column #{column.inspect} must be an enum on #{name}"
     end
 
     # Filters belong to an action; the search filter spans several columns, so it is found by its type.
@@ -375,6 +398,32 @@ module Catalyst
       @display_name.presence || singular_route_key.titleize
     end
 
+    # Finds the column/field configured with `inline_edit:` for the given
+    # attribute name, preferring the one declared on `action_name`'s view so
+    # the saved value is re-rendered with the definition that was edited.
+    def inline_editable_field(field_name, action_name = nil)
+      candidates = inline_editable_fields.select { |entry| entry[:name] == field_name.to_s }
+      (candidates.find { |entry| entry[:action] == action_name.to_s } || candidates.first)&.dig(:field)
+    end
+
+    def inline_edit_action_for(field)
+      inline_editable_fields.find { |entry| entry[:field].equal?(field) }&.dig(:action)
+    end
+
+    # Whether the given attribute appears on this model's edit form. When the
+    # model has no `edit`, the edit form falls back to all attributes, so
+    # every field counts as present. When a record is given, the `display_if`
+    # of the field and of every section around it is evaluated against it.
+    def edit_form_field?(field_name, ar_object = nil)
+      return true if edit_form_entries.nil?
+
+      entry = edit_form_entries[field_name.to_s]
+      return false if entry.blank?
+      return true if ar_object.nil?
+
+      Catalyst::FormDefinition.visible?(entry.conditions, ar_object, ActionController::Parameters.new)
+    end
+
     def model_name
       @display_name.present? ? @display_name : @name
     end
@@ -387,6 +436,12 @@ module Catalyst
       return permitted_params if params[:clear_filters].present?
 
       apply_default_filters(permitted_params, action:)
+    end
+
+    # Keeps only the filter values the given filter definitions declare. Used for filters that arrive encoded in
+    # stored parameters (exports) rather than in a request.
+    def permitted_filter_params(raw_filters, filter_list)
+      extract_permitted_filter_params(raw_filters, Array(filter_list).compact)
     end
 
     def default_filters(action: nil, filter_list: action&.filters)
@@ -493,18 +548,19 @@ module Catalyst
     def define_controller
       if @available_actions.present?
         klass = Class.new(Catalyst::ResourceController) do
-          include Pundit::Authorization
-
-          rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
-
-          def pundit_user
-            ::Current.user
-          end
+          rescue_from Catalyst::NotAuthorizedError, with: :user_not_authorized
 
           private
 
+          # Background callers would follow a redirect and read the access-denied page as a success, so they get a 403.
           def user_not_authorized
-            flash[:alert] = "You are not authorized to perform this action."
+            message = "You are not authorized to perform this action."
+            return render(json: {message:}, status: :forbidden) if request.format.json?
+            return render(turbo_stream: turbo_stream.update("ct-flash-container", helpers.toast_message(message, "alert")), status: :forbidden) if request.format.turbo_stream?
+            return render(html: helpers.turbo_frame_tag(turbo_frame_request_id) { message }, status: :forbidden) if turbo_frame_request?
+            return head(:forbidden) if request.xhr? || !request.format.html? || request.format == Mime::ALL
+
+            flash[:alert] = message
             redirect_to "#{Catalyst::Engine.mount_path}/access-denied"
           end
         end
@@ -513,6 +569,38 @@ module Catalyst
     end
 
     private
+
+    def inline_editable_fields
+      @inline_editable_fields ||= available_fields.flat_map do |action_name, entities|
+        Array(entities).flat_map { |entity| extract_fields(entity) }
+          .select { |field| field.respond_to?(:inline_editable?) && field.inline_editable? }
+          .map { |field| {action: action_name.to_s, name: field.field_name.to_s, field:} }
+      end
+    end
+
+    def edit_form_entries
+      return @edit_form_entries if defined?(@edit_form_entries)
+
+      entities = Catalyst::FormDefinition.entities_for(self, :edit)
+      @edit_form_entries = if entities.present?
+        Catalyst::FormDefinition.new(ar_model, entities, include_partials: true).entries
+          .each_with_object({}) { |entry, by_name| by_name[entry.name] ||= entry }
+      end
+    end
+
+    def extract_fields(entity)
+      case entity
+      when Catalyst::Models::Section
+        fields = entity.section_fields.filter_map { |item| item[:object] if item[:type] == :field }
+        fields + entity.rows.flat_map { |row| extract_fields(row) } +
+          entity.nested_sections.flat_map { |section| extract_fields(section) }
+      when Catalyst::Models::Row
+        entity.sections.flat_map { |section| extract_fields(section) } +
+          entity.row_fields.flat_map { |field| extract_fields(field) }
+      else
+        [entity]
+      end
+    end
 
     def replace_constant(namespace, name, value)
       namespace.send(:remove_const, name) if namespace.const_defined?(name, false)

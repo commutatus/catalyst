@@ -1,3 +1,4 @@
+require "digest"
 require "zeitwerk"
 require "slim"
 require "ar_lazy_preload"
@@ -10,13 +11,19 @@ require "catalyst/upgrade/compatibility_views"
 require "catalyst/engine"
 require "catalyst/authorization"
 require "catalyst/model"
+require "catalyst/form_definition"
+require "catalyst/field_options"
+require "catalyst/form_params"
+require "catalyst/parent_link"
 require "catalyst/route_helper"
 require "catalyst/view_helpers"
 require "catalyst/utils"
+require "catalyst/cron_jobs"
 require "catalyst/configuration"
 require "catalyst/airbrake_error_subscriber"
 require "catalyst/upgrade/migration_checker"
 require "catalyst/upgrade/migration_installer"
+require "catalyst/upgrade/cron_job_report"
 require "catalyst/config_deploy_sync"
 require "catalyst/mobile_sync"
 require "catalyst/platform_settings"
@@ -121,6 +128,9 @@ module Catalyst
   # autoload :ViewHelpers, 'catalyst/view_helpers'
 
   class Error < StandardError; end
+
+  class AuthenticationNotConfiguredError < Error; end
+  class NotAuthorizedError < Error; end
 
   ERROR_SOURCE = "catalyst"
   ACTION_NOTIFICATION = "action.catalyst"
@@ -394,7 +404,8 @@ module Catalyst
         raise ArgumentError, "thread_identifier must be an ActiveRecord record, String, or Symbol"
       end
 
-      "<#{key}-#{recipient_email}@#{domain}>"
+      recipient_key = Digest::SHA256.hexdigest(recipient_email.strip.downcase)
+      "<#{key}-#{recipient_key}@#{domain}>"
     end
 
     def first_notification_sent?(root_id)

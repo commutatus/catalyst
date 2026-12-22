@@ -5,25 +5,31 @@ module Catalyst
         assign_instance_variable(:@current_action, action)
         set_audit_context(action_type: action.action_type.to_s, action_name: action.name)
         assign_instance_variable(:@ar_object, load_records)
+        Catalyst::Authorization.ensure_offered!(action, ar_object) unless pending_redirect
         render_page { custom_action_formats }
       end
 
       private
 
       def load_records
-        records = fetch_records_for_show_or_associated_action
-        if action.route_type.to_s == "collection"
+        return load_commentable if creates_comment?
+
+        if action.parent == "index" && action.route_type.to_s != "member"
           Catalyst::Authorization.authorize!(model.name, model.ar_model, action.name)
-          filter_action = action.filters.present? ? action : Catalyst::Models::Action.find_by(model, name: "index") || action
-          records = apply_scopes(records, filter_action)
-          filter_params = model.filter_params(params, action: filter_action)
-          return Catalyst::Models::Filter.filtered_data(filter_params, records, filter_action.filters)
+          return setup_filtered_records(params, fetch_records_for_show_or_associated_action)
         end
-        return setup_filtered_records(params, records) if action.parent == "index" && action.route_type.to_s != "member"
 
         load_and_authorize_resource
         ar_object
       end
+
+      # The action's block receives @response_object, so it comments on the record that was authorised here.
+      def load_commentable
+        commentable = Catalyst::Authorization.find_commentable!(*params.require(:ct_comment).values_at(:commentable_type, :commentable_id))
+        assign_instance_variable(:@response_object, commentable)
+      end
+
+      def creates_comment? = model.name == "Catalyst::Comment" && action.name == "comments_create"
 
       def custom_action_formats
         return {} unless %i[custom tab].include?(action.action_type)
@@ -80,12 +86,10 @@ module Catalyst
           Catalyst::Models::CustomAction.find_by(model, name: action.parent).parent_path
         end
         show_path = (ct_path(:show, model, response_object.id) if catalyst.respond_to?(:"ct_show_#{model.singular_route_key}_path"))
-        redirect_url = current_action.redirection_url.presence ||
-          action.redirection_url.presence ||
-          redirection_url.presence ||
-          request.referrer ||
-          show_path
-        success_alert = action.success_message.call(ar_object).presence
+        configured_url = current_action.redirection_url.presence || action.redirection_url.presence || redirection_url.presence
+        redirect_url = configured_url || safe_return_path(request.referrer) || show_path
+        allow_other_host = configured_url.present?
+        success_alert = alert_hash(action.success_message.call(ar_object), :success_message)
         flash_alerts = [{
           type: :success,
           header: success_alert&.dig(:header),
@@ -93,8 +97,8 @@ module Catalyst
           icon: success_alert&.dig(:icon) || "fa fa-check-circle"
         }]
         {
-          html: {flash_alerts:, redirect_to: "#{redirect_url}#{row_anchor}", allow_other_host: true},
-          turbo_stream: {flash_alerts:, redirect_to: "#{redirect_url}#{row_anchor}", allow_other_host: true, status: :see_other}
+          html: {flash_alerts:, redirect_to: "#{redirect_url}#{row_anchor}", allow_other_host:},
+          turbo_stream: {flash_alerts:, redirect_to: "#{redirect_url}#{row_anchor}", allow_other_host:, status: :see_other}
         }
       end
 
@@ -105,23 +109,22 @@ module Catalyst
       end
 
       def code_block_failure_formats(response_object)
-        error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{ERB::Util.html_escape(error_message)}</li>" }.join
-        error_alert = action.error_message.call(ar_object, response_object.errors).presence
+        error_alert = alert_hash(action.error_message.call(ar_object, response_object.errors), :error_message)
         alert = {
           type: :error,
           header: error_alert&.dig(:header),
-          message: error_alert&.dig(:body) || "<ul>#{error_messages}</ul>",
+          message: error_alert&.dig(:body) || error_list(response_object.errors.full_messages),
           icon: error_alert&.dig(:icon) || "fa-solid fa-circle-xmark"
         }
         code_block_error_response(alert)
       end
 
       def code_block_error_formats(err)
-        error_alert = action.error_message.call(ar_object, err).presence
+        error_alert = alert_hash(action.error_message.call(ar_object, err), :error_message)
         alert = {
           type: :error,
           header: error_alert&.dig(:header),
-          message: "<ul><li>#{error_alert&.dig(:body) || ERB::Util.html_escape(err.message)}</li></ul>",
+          message: error_list([error_alert&.dig(:body) || err.message]),
           icon: error_alert&.dig(:icon) || "fa-solid fa-circle-xmark"
         }
         code_block_error_response(alert)

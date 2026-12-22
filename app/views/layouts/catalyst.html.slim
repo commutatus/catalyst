@@ -5,6 +5,7 @@ html data-bs-theme="light" data-hotwire-native=hotwire_native_app?
     title
       = title_name_with_env
     meta[name="viewport" content="width=device-width,initial-scale=1"]
+    meta[name="catalyst-default-phone-country" content=Catalyst.config.default_phone_country]
     = csrf_meta_tags
     = csp_meta_tag
 
@@ -15,15 +16,15 @@ html data-bs-theme="light" data-hotwire-native=hotwire_native_app?
     = stylesheet_link_tag 'catalyst/custom', media: 'all', 'data-turbo-track': 'reload'
     = stylesheet_link_tag 'lexxy'
 
-    script src="https://kit.fontawesome.com/9c93dde7a7.js" data-mutate-approach="sync"
-    script
+    = stylesheet_link_tag 'catalyst/fontawesome', media: 'all', 'data-turbo-track': 'reload'
+    script nonce=content_security_policy_nonce
       | window.catalystConfig = {
       |   displayDateFormat: "#{j Catalyst.config.display_date_format}",
       |   displayDateTimeFormat: "#{j Catalyst.config.display_datetime_format}",
       |   mountPath: "#{j Catalyst::Engine.mount_path}",
       |   defaultRedirectPath: "#{j Current.user&.ct_role&.default_redirect_path || ''}"
       | };
-    script src="https://raw.githack.com/SortableJS/Sortable/master/Sortable.js"
+    = javascript_include_tag 'Sortable.min', nonce: true
 
     - if Rails.configuration.x.project_settings.favicon_url.present?
       link rel="icon" sizes="32x32" href=Rails.configuration.x.project_settings.favicon_url

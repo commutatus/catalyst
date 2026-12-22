@@ -32,4 +32,4 @@
             label Confirm Password
             = password_field_tag :password_confirmation, nil, class: 'form-control', placeholder: 'Confirm the Password'
         .form-actions
-          = submit_tag "Set Password", class: 'btn-cta auth-btn-cta'
+          = render Catalyst::UI::Button::Component.new(label: 'Set Password', type: :submit, variant: :cta, class: 'auth-btn-cta', name: 'commit', value: 'Set Password')

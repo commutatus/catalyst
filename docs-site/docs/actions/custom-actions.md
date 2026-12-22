@@ -45,7 +45,7 @@ custom_action(name: nil, page_title: nil, page_description: nil, display_name: n
 | `show_in`             | Array   | UI locations: `:index_row`, `:show_header`, or `:index_header`. Use `[]` for no UI.               |
 | `route_type`          | String  | Legacy alias for `on`; conflicting values raise an error.                                     |
 | `display_type`        | Symbol  | How the action is rendered. See [Display types](#display-types).                               |
-| `display_if`          | Proc    | Lambda receiving the record; return `true` to show the action.                                 |
+| `display_if`          | Proc    | Lambda receiving the record; return `true` to show the action. Also checked when the action runs. |
 | `icon_name`           | String  | Font Awesome icon class, e.g. `'fa-regular fa-circle-check'`.                                  |
 | `icon_style`          | String  | Inline icon style, e.g. `'--fa-primary-color: #ff6b6b;'`.                                      |
 | `modal_configuration` | Hash    | Modal `title`, `description`, and `confirmation_text` for modal display types.                 |
@@ -54,8 +54,8 @@ custom_action(name: nil, page_title: nil, page_description: nil, display_name: n
 | `group_name`          | String  | Groups actions together in the dropdown (see [Group Action](./group-actions.md)).              |
 | `show_on_index`       | Boolean | Legacy index-row visibility option. Prefer explicit `show_in` locations.                       |
 | `redirect_to`         | Proc    | Lambda returning a URL to redirect to (used by `:link`).                                       |
-| `success_message`     | Proc    | Lambda receiving the record; returns an alert Hash `{ header:, body:, icon: }`.                |
-| `error_message`       | Proc    | Lambda receiving the record and its errors; returns an alert Hash `{ header:, body:, icon: }`. |
+| `success_message`     | Proc    | Lambda receiving the record; returns an alert Hash `{ header:, body:, icon: }`. A plain String is accepted as the `body`. |
+| `error_message`       | Proc    | Lambda receiving the record and its errors; returns an alert Hash `{ header:, body:, icon: }`. A plain String is accepted as the `body`. |
 | `alert_type`          | Symbol  | Success alert style: `:flash` (default) or `:banner`.                                          |
 | `layout_type`         | String  | `ct_association_index` or `ct_association_show` for pages that list associated records.        |
 | `layout`              | String  | Layout used by `:page` actions. Defaults to `catalyst`.                                        |
@@ -230,7 +230,7 @@ end
 
 ### Custom success and error messages
 
-`success_message` and `error_message` are lambdas that return an alert Hash with `:header`, `:body`, and `:icon` keys. `success_message` receives the record; `error_message` receives the record and its `errors`. Any key you omit falls back to a sensible default.
+`success_message` and `error_message` are lambdas that return an alert Hash with `:header`, `:body`, and `:icon` keys — a plain String is accepted as the `:body`. `success_message` receives the record; `error_message` receives the record and its `errors`. Any key you omit falls back to a sensible default.
 
 ```ruby
 custom_action name: 'approve', display_name: 'Approve', on: :member, verb: 'patch',
@@ -246,6 +246,15 @@ custom_action name: 'approve', display_name: 'Approve', on: :member, verb: 'patc
   demo_form.approved!
   demo_form
 end
+```
+
+Plain strings in `:header` and `:body` are escaped, so record data is safe to interpolate. To add a link or other markup, build it with Rails tag helpers such as `link_to`, `content_tag` and `safe_join`. Messages keep only basic tags (links, lists, icons and text formatting) and their `class`, `href`, `target`, `rel` and `aria-hidden` attributes.
+
+```ruby
+success_message: lambda { |demo_form|
+  helpers = ActionController::Base.helpers
+  { body: helpers.safe_join([demo_form.name, " was approved. ", helpers.link_to("View report", "/reports")]) }
+}
 ```
 
 ### Observing action outcomes

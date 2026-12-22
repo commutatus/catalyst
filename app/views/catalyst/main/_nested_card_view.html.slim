@@ -8,7 +8,7 @@
 
 - if form.object._reflections.with_indifferent_access[association.to_s]&.macro == :has_many
   .links.mt-5
-    button.d-inline-block.btn.btn-primary.mt-3 type="button" data-action="click->ct-nested-forms#add"
+    = render Catalyst::UI::Button::Component.new(variant: :primary, class: "d-inline-block mt-3", data: { action: "click->ct-nested-forms#add" }) do
       = nested_table_field.submit_text
 
 template data-ct-nested-forms-target="template"

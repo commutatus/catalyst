@@ -34,20 +34,20 @@ div data-controller="ct-page-view" data-storage-key=index_view_state_key data-cu
       i.fa-solid.fa-bookmark
       | Save View
 
-  dialog.dialog id="ctPageViewSaveModal" data-ct-page-view-target="saveModal" data-action="shown.bs.dialog->ct-page-view#captureCurrentView"
-    = form_with model: Catalyst::PageView.new,
-                url: catalyst.send("create_ct_page_view_#{model.singular_route_key}_path"),
-                method: :post,
-                html: { novalidate: true },
-                data: { action: "submit->ct-page-view#validateSave" } do |f|
-      .dialog-header
+  = form_with model: Catalyst::PageView.new,
+              url: catalyst.send("create_ct_page_view_#{model.singular_route_key}_path"),
+              method: :post,
+              html: { novalidate: true },
+              data: { action: "submit->ct-page-view#validateSave" } do |f|
+    = render Catalyst::UI::Modal::Component.new(id: "ctPageViewSaveModal", data: { ct_page_view_target: "saveModal", action: "shown.bs.dialog->ct-page-view#captureCurrentView" }) do |modal|
+      - modal.with_header do
         .w-100
           .d-flex.justify-content-between.align-items-center
             h5.dialog-title New Saved View
             button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"
           = render Catalyst::UI::Alert::Component.new(header: nil, type: :info, icon: "fa fa-info-circle", class: "mt-5",
             body: "Save your current view configuration to return to this setup later quickly. This includes Search, Filters, Sort, Columns, and Page Count.")
-      .dialog-body
+      - modal.with_body do
         = f.hidden_field :ar_model_name, value: ar_model_name
         = f.hidden_field :associated_ar_model_name, value: associated_ar_model_name
         - ct_page_view_state_fields.each do |attribute, options|
@@ -56,37 +56,31 @@ div data-controller="ct-page-view" data-storage-key=index_view_state_key data-cu
           = f.text_field :name, class: "form-control", placeholder: "Name saved view", required: true, data: { ct_page_view_target: "nameInput", action: "input->ct-page-view#clearNameError" }
           .invalid-feedback Name is required
           small.form-text.fg-3 Provide a short, unique name to identify this view easily.
-      .dialog-footer
-        button.btn.btn-secondary type="button" data-bs-dismiss="dialog" Close
-        = f.submit "Save", class: "btn btn-primary"
+      - modal.with_footer do
+        = render Catalyst::UI::Button::Component.new(label: "Close", variant: :secondary, data: { bs_dismiss: "dialog" })
+        = render Catalyst::UI::Button::Component.new(label: "Save", type: :submit, variant: :primary)
 
-  dialog.dialog id="ctPageViewEditModal" data-ct-page-view-target="editModal" data-action="shown.bs.dialog->ct-page-view#focusEditName"
-    = form_with scope: :ct_page_view, url: "#", method: :put,
-                html: { novalidate: true },
-                data: { ct_page_view_target: "editForm", action: "submit->ct-page-view#validateEdit" } do |f|
-      .dialog-header
-        h5.dialog-title Update Saved View
-        button.btn-close type="button" data-bs-dismiss="dialog" aria-label="Close"
-      .dialog-body
+  = form_with scope: :ct_page_view, url: "#", method: :put,
+              html: { novalidate: true },
+              data: { ct_page_view_target: "editForm", action: "submit->ct-page-view#validateEdit" } do |f|
+    = render Catalyst::UI::Modal::Component.new(id: "ctPageViewEditModal", title: "Update Saved View", data: { ct_page_view_target: "editModal", action: "shown.bs.dialog->ct-page-view#focusEditName" }) do |modal|
+      - modal.with_body do
         .mb-5
           = f.text_field :name, class: "form-control", placeholder: "Name saved view", required: true, data: { ct_page_view_target: "editNameInput", action: "input->ct-page-view#clearEditNameError" }
           .invalid-feedback Name is required
           small.form-text.fg-3 Provide a short, unique name to identify this view easily.
-      .dialog-footer
-        button.btn.btn-secondary type="button" data-bs-dismiss="dialog" Close
-        = f.submit "Update", class: "btn btn-primary"
+      - modal.with_footer do
+        = render Catalyst::UI::Button::Component.new(label: "Close", variant: :secondary, data: { bs_dismiss: "dialog" })
+        = render Catalyst::UI::Button::Component.new(label: "Update", type: :submit, variant: :primary)
 
-  dialog.dialog id="ctPageViewDestroyModal" data-ct-page-view-target="destroyModal"
-    .dialog-header
-      h5.dialog-title Delete Saved View
-      button.btn-close type="button" data-bs-dismiss="dialog" aria-label="Close"
-    .dialog-body
+  = render Catalyst::UI::Modal::Component.new(id: "ctPageViewDestroyModal", title: "Delete Saved View", data: { ct_page_view_target: "destroyModal" }) do |modal|
+    - modal.with_body do
       p
         | Are you sure you want to delete "
         span data-ct-page-view-target="destroyName"
         | "?
-    .dialog-footer
-      button.btn.btn-secondary type="button" data-bs-dismiss="dialog" Close
+    - modal.with_footer do
+      = render Catalyst::UI::Button::Component.new(label: "Close", variant: :secondary, data: { bs_dismiss: "dialog" })
       = form_with url: "#", method: :delete, data: { ct_page_view_target: "destroyForm", action: "submit->ct-page-view#hideModal" } do |f|
         = hidden_field_tag :current_ct_page_view_id, current_view_id
-        = f.submit "Delete", class: "btn btn-danger"
+        = render Catalyst::UI::Button::Component.new(label: "Delete", type: :submit, variant: :danger)

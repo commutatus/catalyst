@@ -44,11 +44,7 @@
             i.fa-solid.fa-arrow-right-from-bracket
             | Logout
 
-dialog.dialog#changePassword aria-labelledby="changePasswordLabel"
-  .dialog-header
-    h5#changePasswordLabel.dialog-title
-      | Change Password
-    button.btn-close aria-label="Close" data-bs-dismiss="dialog" type="button"
+= render Catalyst::UI::Modal::Component.new(id: "changePassword", title: "Change Password") do
   div.p-5
     = render Catalyst::UI::Alert::Component.new(header: "Password Requirements", type: :info, icon: "fa fa-circle-info", class: "custom-auth-alert", role: "note") do
       p To keep your account secure, your password must meet the following minimum requirements:
@@ -76,4 +72,4 @@ dialog.dialog#changePassword aria-labelledby="changePasswordLabel"
         label class="field-label is_required required-label" for="confirmNewPassword" Confirm New Password
         = password_field_tag :password_confirmation, nil, class: 'form-control', id: 'confirmNewPassword', placeholder: 'Confirm the Password'
     .dialog-footer
-      = submit_tag "Change Password", class: 'btn-cta auth-btn-cta'
+      = render Catalyst::UI::Button::Component.new(label: 'Change Password', type: :submit, variant: :cta, class: 'auth-btn-cta', name: 'commit', value: 'Change Password')

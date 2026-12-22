@@ -321,6 +321,67 @@ RSpec.describe "MCP OAuth", type: :request do
     end
   end
 
+  {
+    "has no role" => {
+      revoke: ->(user) {
+        user.update_column(:ct_role_id, nil)
+        user.reload
+      },
+      blocked: -> {
+        expect(response).to have_http_status(:forbidden)
+        expect(response.body).to include("Access not allowed")
+      }
+    },
+    "has no admin panel access" => {
+      revoke: ->(_user) { allow_any_instance_of(User).to receive(:can_access_admin_panel?).and_return(false) },
+      blocked: -> { expect(response).to redirect_to("/users/sign_in") }
+    }
+  }.each do |reason, behaviour|
+    context "when the user #{reason}" do
+      define_method(:revoke_access) { instance_exec(user, &behaviour[:revoke]) }
+      define_method(:expect_blocked) { instance_exec(&behaviour[:blocked]) }
+
+      it "is turned away instead of seeing the consent screen" do
+        revoke_access
+        sign_in user
+        get "/catalyst/oauth/authorize", params: authorize_params
+
+        expect_blocked
+        expect(response.body).not_to include("Allow access?")
+      end
+
+      it "does not issue a grant" do
+        revoke_access
+        sign_in user
+        post "/catalyst/oauth/authorize", params: authorize_params.merge(decision: "approve")
+
+        expect_blocked
+        expect(Catalyst::OauthGrant.count).to eq(0)
+      end
+
+      it "refuses to exchange an authorization code" do
+        code = authorize_and_get_code
+        revoke_access
+        exchange_code(code)
+
+        expect(response.parsed_body["error"]).to eq("invalid_grant")
+      end
+
+      it "stops tokens issued earlier from working or refreshing" do
+        exchange_code(authorize_and_get_code)
+        tokens = response.parsed_body
+        revoke_access
+
+        mcp_request(tokens["access_token"])
+        expect(response).to have_http_status(:unauthorized)
+
+        post "/catalyst/oauth/token",
+          params: {grant_type: "refresh_token", refresh_token: tokens["refresh_token"], client_id: client.client_id}
+        expect(response.parsed_body["error"]).to eq("invalid_grant")
+      end
+    end
+  end
+
   it "deletes the user's grants and tokens when the user is destroyed" do
     exchange_code(authorize_and_get_code)
 

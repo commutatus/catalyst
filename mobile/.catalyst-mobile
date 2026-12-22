@@ -1,6 +1,6 @@
 # Written by `rails catalyst:mobile:sync`. Do not edit: it records what the files in this folder were generated from.
-source: 6801af2a311ec2b9b8564994ff1242705f39f3e1b0b4ff1419c54c05e1fb7dc2
-output: e7339f507db16aa2bae70e356f1ad95aa90818e27d22033f0f3944827b46c9cb
+source: 986d1a013ac8254361795f9755c232d158c63f7009c909e24d328460c4b7ac58
+output: 82a5dcdc67942cfed1baf65d76a054466a5dc92cad840e42dd6aaf50a11ebb80
 files:
 - ".gitignore"
 - Gemfile
@@ -63,6 +63,7 @@ files:
 - android/app/src/main/res/values/ids.xml
 - android/app/src/main/res/values/strings.xml
 - android/app/src/main/res/values/themes.xml
+- android/app/src/main/res/xml/data_extraction_rules.xml
 - android/app/src/main/res/xml/network_security_config.xml
 - android/build.gradle.kts
 - android/gradle.properties
@@ -134,6 +135,8 @@ files:
 - ios/Catalyst/Assets.xcassets/TabIcons/fa_solid_wand_magic_sparkles.imageset/fa_solid_wand_magic_sparkles.svg
 - ios/Catalyst/FormSubmissionPolicyDecisionHandler.swift
 - ios/Catalyst/Info.plist
+- ios/Catalyst/OriginPolicy.swift
+- ios/Catalyst/PrivacyInfo.xcprivacy
 - ios/Catalyst/RemoteConfiguration.swift
 - ios/Catalyst/SceneDelegate.swift
 - ios/Catalyst/StatusViewController.swift

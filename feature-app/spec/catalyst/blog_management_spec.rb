@@ -38,7 +38,7 @@ RSpec.describe "Blog Management", type: :system do
   end
 
   describe "blog category drawer" do
-    it "shows a loader and disables submit while the drawer form is submitting" do
+    it "marks the submit button busy while the drawer form is submitting" do
       visit "/catalyst/blog_posts/new"
 
       find(".drawer-btn", text: "New Blog Category").click
@@ -53,12 +53,12 @@ RSpec.describe "Blog Management", type: :system do
         document.addEventListener("turbo:before-fetch-response", () => {
           const drawer = document.querySelector("dialog.drawer");
           const submit = drawer.querySelector('[data-behaviour="form_submit"]');
-          const spinner = drawer.querySelector('[data-behaviour="form_submit_spinner"]');
+          const loadingLabel = submit.querySelector(".btn-loading-label");
           window.drawerSubmitState = {
-            submitDisabled: submit.disabled,
-            submitHidden: submit.classList.contains("visually-hidden"),
-            spinnerVisible: !spinner.classList.contains("visually-hidden"),
-            spinnerText: spinner.textContent.trim()
+            busy: submit.getAttribute("aria-busy"),
+            ariaDisabled: submit.getAttribute("aria-disabled"),
+            spinnerVisible: getComputedStyle(submit.querySelector(".btn-spinner")).display !== "none",
+            loadingText: loadingLabel.checkVisibility() ? loadingLabel.textContent.trim() : null
           };
         }, { once: true });
       JS
@@ -69,10 +69,10 @@ RSpec.describe "Blog Management", type: :system do
 
       eventually do
         expect(page.evaluate_script("window.drawerSubmitState")).to include(
-          "submitDisabled" => true,
-          "submitHidden" => true,
+          "busy" => "true",
+          "ariaDisabled" => "true",
           "spinnerVisible" => true,
-          "spinnerText" => "Submitting..."
+          "loadingText" => "Submitting..."
         )
       end
       expect(BlogCategory.exists?(name: "Loading Category")).to be(true)
@@ -214,7 +214,7 @@ RSpec.describe "Blog Management", type: :system do
 
       expect(page).to have_content("Publish Post")
       set_datepicker_date("blog_post_published_at", "2026-10-20")
-      click_button "Publish"
+      within("dialog[open]") { click_button "Publish" }
 
       eventually { expect(draft_post.reload).to be_published }
       expect(draft_post.published_at.to_date).to eq(Date.new(2026, 10, 20))
@@ -239,7 +239,7 @@ RSpec.describe "Blog Management", type: :system do
       find(".popup-option", text: "Archive").click
 
       expect(page).to have_content("Archiving this blog post will remove it from public view")
-      click_button "Archive"
+      within("dialog[open]") { click_button "Archive" }
 
       eventually { expect(published_post.reload).to be_archived }
     end

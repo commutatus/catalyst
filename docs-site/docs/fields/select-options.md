@@ -1,19 +1,19 @@
 ---
 title: Select Options
 sidebar_label: 🔽 Select Options
-description: Fill single and multi select fields from a list, an enum, a helper, or a model scope queried as the user types.
+description: Fill single and multi select fields from an enum, a helper, or a model scope queried as the user types.
 sidebar_position: 4
 ---
 
 # Select Options
 
-`:single_select` and `:multi_select` form fields get their options in one of four ways: a static `collection`, the model's enum, a `helper_method`, or `fetch_config` — a model scope queried as the user types, for lists too large to render up front.
+`:single_select` and `:multi_select` form fields get their options in one of three ways: the model's enum, a `helper_method`, or `fetch_config` — a model scope queried as the user types, for lists too large to render up front.
 
 ## Quick example
 
 ```ruby
 section "Mode Of Transport" do
-  form_field :status, input_type: :single_select, collection: [["Vehicle", "vehicle"], ["Bike", "bike"]]
+  form_field :status, input_type: :single_select, helper_method: :status_options
   form_field :transport_type_id, input_type: :single_select, helper_method: :transport_type_options
   form_field :route_id, input_type: :single_select,
              fetch_config: { model: "Route", scope_name: "catalyst_search" }
@@ -21,6 +21,10 @@ end
 ```
 
 ```ruby title="app/helpers/catalyst/custom_helper.rb"
+def status_options(_record, _field_name)
+  [["Vehicle", "vehicle"], ["Bike", "bike"]]
+end
+
 def transport_type_options(_record, _field_name)
   Constant.where(type: "transport_type").map { |item| [item.full_name, item.id] }
 end
@@ -33,9 +37,32 @@ The first match wins:
 | Source        | Option                 | Format                                                                                                 |
 | ------------- | ---------------------- | ------------------------------------------------------------------------------------------------------ |
 | Remote scope  | `fetch_config: {...}`  | Options fetched remotely as the user types. See [Remote options](#remote-options).                     |
-| Helper method | `helper_method: :name` | Method in `Catalyst::CustomHelper` called with `(record, field_name)`; returns `[[label, value], ...]`. |
-| Static list   | `collection: [...]`    | `[[label, value], ...]` or `[value, ...]`.                                                             |
+| Helper method | `helper_method: :name` | Method in `Catalyst::CustomHelper` or `Catalyst::FilterOptionsHelper` called with `(record, field_name)`; returns `[[label, value], ...]`. |
 | Enum          | none                   | Used automatically when the field is an enum: `[[key.titleize, key], ...]`.                            |
+
+Labels are escaped. For markup in a label, return HTML built with `content_tag` or `safe_join`.
+
+:::note
+The `collection` option was removed. Passing it raises an `ArgumentError`. Return the options from a helper method instead — helpers are called at render time with the record, so static lists keep working and per-record options stay possible.
+:::
+
+## Helper methods
+
+A `helper_method` you write must be a public method of `Catalyst::CustomHelper` (in `app/helpers/catalyst/custom_helper.rb`), or of a named module it includes. Catalyst's own `Catalyst::FilterOptionsHelper` methods work too.
+
+When a select's options depend on another field, the browser asks `GET /requests/options` to call the helper again, passing `(parent_field, parent_value)`. The MCP `fetch_options` tool calls helpers the same way. Both only call a helper when:
+
+- it meets the rule above,
+- it is declared as `helper_method:` on a field or filter of some model (a name set only through `html_attrs` doesn't count), and
+- the user's `ct_role` has at least one permission on a model that declares it.
+
+Any other name — a method on `ApplicationHelper`, a private controller method, a Ruby or Rails built-in, or a helper only used by models the user can't open — returns an empty list and logs `Helper method not allowed`.
+
+Option helpers that Catalyst defines in its other modules, such as `available_locales` or `select_options_for_ct_user_groups`, fill a select when the page renders but can't be called this way. To use one for a dependent select or through `fetch_options`, define your own method in `Catalyst::CustomHelper` that returns the same options.
+
+:::warning Upgrading
+Earlier versions also called methods found elsewhere on the view or controller, and any public helper whether or not a field declared it. Move any such options helper into `Catalyst::CustomHelper`, and declare it with `helper_method:` on the field or filter that uses it.
+:::
 
 ## Remote options
 
@@ -104,7 +131,7 @@ Typed text reaches the records in two places:
 
 Set `override_search: true` to skip step 2 — the scope alone decides what matches. See [Own the search in the scope](#own-the-search-in-the-scope).
 
-Labels for already-selected values are looked up with `value_method` when it names a database column (`Model.where(value_method => ids)`); when it doesn't, `collection` or `helper_method` supplies them.
+Labels for already-selected values are looked up with `value_method` when it names a database column (`Model.where(value_method => ids)`); when it doesn't, `helper_method` supplies them.
 
 ## Recipes
 
@@ -200,11 +227,11 @@ form_field :country_id, input_type: :single_select,
 def name_with_flag = "#{flag_emoji} #{name}"
 ```
 
-Keep `value_method` on a database column (like the default `:id`) — selected values are re-fetched with `Model.where(value_method => ids)` to render their labels. With a non-column method, existing selections can't resolve their label; add `collection` or `helper_method` as the fallback.
+Keep `value_method` on a database column (like the default `:id`) — selected values are re-fetched with `Model.where(value_method => ids)` to render their labels. With a non-column method, existing selections can't resolve their label; add `helper_method` as the fallback.
 
 ### Different options per record
 
-Pass a lambda instead of a hash — it receives the form's record and returns the config (or `nil` to fall back to `helper_method`/`collection`):
+Pass a lambda instead of a hash — it receives the form's record and returns the config (or `nil` to fall back to `helper_method`):
 
 ```ruby
 form_field :category_id, input_type: :single_select,

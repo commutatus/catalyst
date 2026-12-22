@@ -71,6 +71,25 @@ RSpec.describe RuboCop::Cop::Catalyst::OptionKeys do
     RUBY
   end
 
+  it "flags the removed collection option on filter and form_field" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        index do
+          filter :status, :single_select, collection: %w[a b]
+                                          ^^^^^^^^^^ Catalyst/OptionKeys: `collection:` is no longer supported on `filter` — use `helper_method:` instead.
+        end
+        new do
+          step "One" do
+            section "S" do
+              form_field :status, input_type: :single_select, collection: %w[a b]
+                                                              ^^^^^^^^^^ Catalyst/OptionKeys: `collection:` is no longer supported on `form_field` — use `helper_method:` instead.
+            end
+          end
+        end
+      end
+    RUBY
+  end
+
   it "does not flag valid option keys or splat-hidden hashes" do
     expect_no_offenses(<<~RUBY)
       catalyst do
@@ -101,6 +120,40 @@ RSpec.describe RuboCop::Cop::Catalyst::OptionKeys do
         end
         custom_action name: :x, colr: :red do
                                 ^^^^ Catalyst/OptionKeys: Unknown option `colr` for `custom_action` — raises ArgumentError at boot.
+        end
+      end
+    RUBY
+  end
+
+  it "accepts dynamic: on new, edit and section" do
+    expect_no_offenses(<<~RUBY)
+      catalyst do
+        new dynamic: true do |record, assoc|
+          section "x" do
+            form_field :name
+          end
+        end
+        edit dynamic: ->(record, assoc) { record.persisted? } do |record, assoc|
+          section "x" do
+            form_field :name
+          end
+        end
+        show do
+          section "Job", dynamic: true do |record, assoc|
+            field :name
+          end
+        end
+      end
+    RUBY
+  end
+
+  it "flags the removed dynamic_fields: option on section" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        show do
+          section "Job", dynamic_fields: ->(record, assoc) { field :name } do
+                         ^^^^^^^^^^^^^^ Catalyst/OptionKeys: Unknown option `dynamic_fields` for `section` — raises ArgumentError at boot.
+          end
         end
       end
     RUBY

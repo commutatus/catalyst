@@ -38,16 +38,16 @@ bulk_action(name: nil, display_name: nil, display_if: ->(_) { true }, redirectio
 | `execution_mode`      | `Symbol` | `:individual`       | `:individual` calls the block once per selected id; `:bulk` calls it once with the array of ids. |
 | `display_type`        | `Symbol` | `nil`               | `:button`, `:modal`, `:form_modal` or `:page`.                                                   |
 | `modal_configuration` | `Hash`   | `{}`                | `title`, `description` and `confirmation_text` of the modal.                                     |
-| `display_if`          | `Proc`   | `->(_) { true }`    | Lambda returning whether to show the action.                                                     |
-| `verb`                | `Symbol` | `nil`               | Accepted for compatibility; bulk endpoints always use `POST`.                                    |
+| `display_if`          | `Proc`   | `->(_) { true }`    | Lambda returning whether to show and run the action. No record is selected yet when it is checked, so don't rely on its argument. When the action runs, the argument is `nil`. |
+| `verb`                | `Symbol` | `nil`               | HTTP verb: `:get`, `:post`, `:put`, `:patch` or `:delete`. `:form_modal` always posts.           |
 | `icon_name`           | `String` | `nil`               | Font Awesome icon class.                                                                         |
 | `icon_style`          | `String` | `nil`               | Inline icon style.                                                                               |
 | `group_name`          | `String` | `nil`               | Selection-toolbar group heading; also set by `action_group`.                                     |
 | `redirection_url`     | `String` | referrer            | Where to go afterwards.                                                                          |
 | `route_type`          | `String` | `nil`               | `member` or `collection`.                                                                        |
 | `partial`             | `String` | `nil`               | Partial rendered by the action.                                                                  |
-| `success_message`     | `Proc`   | `->(_arg) { nil }`  | Receives the successful records; returns `{ header:, body:, icon: }`.                            |
-| `error_message`       | `Proc`   | `->(_arg) { nil }`  | Receives the failed records; returns `{ header:, body:, icon: }`.                                |
+| `success_message`     | `Proc`   | `->(_arg) { nil }`  | Receives the successful records; returns `{ header:, body:, icon: }`. A plain String is accepted as the `body`. |
+| `error_message`       | `Proc`   | `->(_arg) { nil }`  | Receives the failed records; returns `{ header:, body:, icon: }`. A plain String is accepted as the `body`.     |
 | `alert_type`          | `Symbol` | `:banner`           | Success alert style: `:banner` or `:flash`.                                                      |
 
 `execution_mode` decides what the block receives: `:individual` calls it once per selected `id`; `:bulk` calls it once with the array of `ids`.
@@ -151,6 +151,8 @@ bulk_action name: "approve", execution_mode: :individual,
   post.approved!
 end
 ```
+
+Plain strings are escaped in both messages. See [custom actions](./custom-actions.md#custom-success-and-error-messages) to add a link or other markup.
 
 ## Related
 

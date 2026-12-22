@@ -71,8 +71,8 @@ RSpec.describe "MCP output schemas" do
     end
 
     it "matches the output schema for simple, grouped and empty results" do
-      [{function: "count"}, {function: "sum", column: "price"}, {function: "avg", column: "age"},
-        {function: "count", group_by: "status"}, {function: "sum", column: "price", group_by: "status"},
+      [{function: "count"}, {function: "sum", column: "age"}, {function: "avg", column: "age"},
+        {function: "count", group_by: "status"}, {function: "sum", column: "age", group_by: "status"},
         {function: "max", column: "age", filters: {status: ["archived"]}}].each do |args|
         expect(schema_errors(schema, call_mcp_tool("demo_form", "aggregate", **args))).to be_empty, args.inspect
       end
@@ -85,13 +85,17 @@ RSpec.describe "MCP output schemas" do
     end
 
     it "matches the list_models output schema" do
+      role = Catalyst::Testing::Roles.build(DemoForm => %i[index])
+      allow(::Current).to receive(:user).and_return(FactoryBot.create(:user, ct_role: role))
       schema, response = global_output(Catalyst::Mcp::Tools::Global::ListModelsTool)
 
+      expect(response["models"]).not_to be_empty
       expect(schema_errors(schema, response)).to be_empty
     end
 
     it "matches the fetch_options output schema" do
-      allow(::Current).to receive(:user).and_return(FactoryBot.build(:user, ct_role: FactoryBot.build(:ct_role)))
+      role = Catalyst::Testing::Roles.build(DemoForm => %i[index])
+      allow(::Current).to receive(:user).and_return(FactoryBot.create(:user, ct_role: role))
       schema, response = global_output(Catalyst::Mcp::Tools::Global::FetchOptionsTool, helper_method: "select_options_for_demo_form_status")
 
       expect(response["options"]).not_to be_empty

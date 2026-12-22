@@ -93,6 +93,25 @@ RSpec.describe "ExpenseClaim state machine actions", type: :request do
       expect(claim.reload).to have_attributes(status: "rejected", rejection_comment: "No receipt")
     end
 
+    it "passes the fields of a dynamic section that display_if hides, as it does for static fields" do
+      section = Catalyst::Model.find_by(name: "ExpenseClaim").available_fields[:status_to_draft].first.rows.first.sections.first
+      original = section.display_if
+      section.display_if = ->(_record) { false }
+      claim.transition_to!(:submitted)
+
+      expect(catalyst_run(claim, :status_to_draft, params: {revision_comment: "Add the receipt"})).to succeed
+      expect(claim.reload).to have_attributes(status: "draft", revision_comment: "Add the receipt")
+    ensure
+      section.display_if = original
+    end
+
+    it "passes form values declared in a dynamic section" do
+      claim.transition_to!(:submitted)
+
+      expect(catalyst_run(claim, :status_to_draft, params: {revision_comment: "Add the receipt"})).to succeed
+      expect(claim.reload).to have_attributes(status: "draft", revision_comment: "Add the receipt")
+    end
+
     it "refuses a method that takes form values positionally when the action is built" do
       ct_model = Catalyst::Model.find_by(name: "ExpenseClaim")
       transition = ExpenseClaim.state_machines[:status].admin_actions.find { |action| action.to == :rejected }
@@ -127,12 +146,12 @@ RSpec.describe "ExpenseClaim state machine actions", type: :request do
       errors = instance_double(ActiveModel::Errors, full_messages: ["Rejection comment can't be blank"])
 
       expect(action.error_message.call(claim, errors)).to eq(
-        header: "Expense claim couldn't be moved to rejected", body: "Rejection comment can't be blank"
+        header: "Expense claim couldn't be moved to rejected", body: "Rejection comment can&#39;t be blank"
       )
     end
 
-    it "fails when the record can't make the move" do
-      expect(catalyst_run(claim, :status_to_reimbursed)).to fail_with("Status can't change from draft to reimbursed")
+    it "is denied when the record can't make the move" do
+      expect(catalyst_run(claim, :status_to_reimbursed).outcome).to eq("it was denied to the signed-in user")
       expect(claim.reload).to be_draft
     end
   end

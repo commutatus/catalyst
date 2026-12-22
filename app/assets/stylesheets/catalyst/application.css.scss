@@ -2,7 +2,14 @@
 @use "bootstrap/scss/bootstrap" with (
   $blue: #0d6efd
 );
-@import "https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css";
+@use "intl-tel-input/build/css/intlTelInput";
+
+:root {
+  --iti-path-flags-1x: url("intl-tel-input/build/img/flags.webp");
+  --iti-path-flags-2x: url("intl-tel-input/build/img/flags@2x.webp");
+  --iti-path-globe-1x: url("intl-tel-input/build/img/globe.webp");
+  --iti-path-globe-2x: url("intl-tel-input/build/img/globe@2x.webp");
+}
 
 // Bootstrap 6 puts its own styles in cascade layers and its utilities no longer use
 // !important, so Catalyst styles live in Bootstrap's `custom` layer: they still override
@@ -30,6 +37,7 @@
   @import "./base/common";
   @import "./base/cardView";
   @import "./base/kanban";
+  @import "./base/inline_edit";
   @import "./components/index";
   @import "vanilla-calendar-pro/styles/time";
   @import "./base/datepicker";

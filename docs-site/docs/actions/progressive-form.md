@@ -120,7 +120,7 @@ new page_title: 'Add Subscription' do
   step 'Plan' do
     section 'Plan' do
       form_field :plan_type, input_type: :single_select,
-                             collection: [['Free', 'free'], ['Paid', 'paid'], ['Trial', 'trial']]
+                             helper_method: :plan_type_options
     end
   end
 
@@ -136,7 +136,7 @@ new page_title: 'Add Subscription' do
 end
 ```
 
-### Dynamic `collection` / `helper_method`
+### Dynamic `helper_method`
 
 Populate a step-2 dropdown based on a step-1 selection. `helper_method` receives the form object, so it can branch on prior values:
 
@@ -151,7 +151,7 @@ end
 ```ruby
 step 'Address' do
   section 'Address' do
-    form_field :country, input_type: :single_select, collection: Country.all.map { |c| [c.name, c.code] }
+    form_field :country, input_type: :single_select, helper_method: :country_options
   end
 end
 
@@ -178,6 +178,8 @@ end
 ```
 
 The `if: :paid?` validation will fire correctly during step-2 validation because `plan_type` was set in step 1 and is present on the object.
+
+> **Note on permitted fields:** a step saves only the fields declared in the form's steps. See [Which params are saved](../fields/form-fields.md#which-params-are-saved).
 
 > **Note on value types:** prior-step values are stored as the raw permitted params (strings/arrays as submitted), exactly like a normal Rails form before save. So a boolean from step 1 will be `"0"` / `"1"` until the record is saved. Use Rails' type casting (`plan_type == 'paid'`) or predicate methods rather than expecting `true`/`false`.
 
@@ -224,7 +226,7 @@ new page_title: 'Add Event' do
       end
       section 'Recurrence', col_size: 6 do
         form_field :recurring, input_type: :switch
-        form_field :frequency, input_type: :single_select, collection: [['Daily', 'daily'], ['Weekly', 'weekly']]
+        form_field :frequency, input_type: :single_select, helper_method: :frequency_options
       end
     end
   end
@@ -295,7 +297,7 @@ new page_title: 'Add Account' do
   step 'Type' do
     section 'Account type' do
       form_field :account_type, input_type: :radio_button_group,
-                                collection: [['Personal', 'personal'], ['Business', 'business']]
+                                helper_method: :account_type_options
     end
   end
 

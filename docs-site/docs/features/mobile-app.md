@@ -56,7 +56,7 @@ Edit the settings, run `rails catalyst:mobile:sync` again and commit `config/cat
 | `app_name`               | Your Rails app's name                                             | The name under the app icon, on both platforms.                                                                                                        |
 | `ios.bundle_id`          | `com.example.<app>`                                               | The App Store id. It can't change once the app is published.                                                                                           |
 | `android.application_id` | `com.example.<app>`                                               | The Play Store id. It can't change once the app is published.                                                                                          |
-| `ios.signing_git_url`    | `git@github.com:commutatus/better-platforms-ios-certificates.git` | The private repository holding the shared iOS signing files. See [Signing](#signing).                                                                  |
+| `ios.signing_git_url`    | None (required to sign iOS builds) | The private repository holding the shared iOS signing files, e.g. `git@github.com:acme/ios-certificates.git`. See [Signing](#signing).                                                                  |
 | `ios.signing_branch`     | `fastlane-match-ios-signing`                                      | Its branch for the app's Apple Developer team. One branch per team.                                                                                    |
 | `base_url`               | none                                                              | The server both apps load, e.g. `https://admin.acme.com`.                                                                                              |
 | `ios.base_url`           | `base_url`, else `http://localhost:3000`                          | The server the iOS app loads, when it differs.                                                                                                         |
@@ -274,7 +274,7 @@ Each tab opens the entry's page (a model's index page, by default). Choosing whi
 
 ## Tab icons
 
-Tabs show the same Font Awesome icons as the web sidebar. `rails catalyst:mobile:sync` draws an image for every icon the sidebar can show (each model's `icon_name` and every `icon_name` in `config.sidebar`), from [Font Awesome Free](https://fontawesome.com/search?ic=free) 6.7.2, the version the web pages load:
+Tabs show the same Font Awesome icons as the web sidebar. `rails catalyst:mobile:sync` draws an image for every icon the sidebar can show (each model's `icon_name` and every `icon_name` in `config.sidebar`), from [Font Awesome Free](https://fontawesome.com/search?ic=free) 6.7.2, the version Catalyst's web pages are built with:
 
 - **iOS**: a template SVG in `Assets.xcassets/TabIcons/`, tinted like a system symbol.
 - **Android**: a vector drawable in `res/drawable/`.
