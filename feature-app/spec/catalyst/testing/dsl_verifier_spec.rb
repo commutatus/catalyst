@@ -36,6 +36,18 @@ RSpec.describe Catalyst::Testing::DslVerifier do
     expect(issues).to be_empty
   end
 
+  it "reports columns that share a field name" do
+    issues = issues_for do
+      actions only: %i[index]
+      index do
+        column :created_at, header: "Author Since", field_type: :association, association_name: :user, association_type: :belongs_to
+        column :created_at, header: "Category Since", field_type: :association, association_name: :blog_category, association_type: :belongs_to
+      end
+    end
+
+    expect(issues).to contain_exactly(a_string_including("Author Since, Category Since share this field name"))
+  end
+
   it "reports a column whose attribute was removed or renamed" do
     issues = issues_for do
       actions only: %i[index]

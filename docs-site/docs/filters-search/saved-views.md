@@ -85,6 +85,18 @@ When a user opens an index page with **no** `filters`, `current_ct_page_view_id`
 
 A view applies itself through query params: `current_ct_page_view_id`, `filters`, `sort`, and `view_type`. **Copy Link** copies these params. Because views belong to their owner, other users only get the filters, sort, and view type from the link, not your saved columns.
 
+### Column names
+
+A view stores columns by field name, so each column on a page needs its own. For two associations of the same class, give each column its own method, such as an alias:
+
+```ruby
+# app/models/location.rb
+alias_method :from_location_name, :display_name
+alias_method :to_location_name, :display_name
+```
+
+The `valid catalyst model definitions` spec and `bin/rails catalyst:verify` report columns that share a name.
+
 ## Routes
 
 These routes are added automatically for every Catalyst model, with no setup needed:

@@ -34,6 +34,7 @@ module Catalyst
         @ct_model.available_actions.each { |action| verify_action(action) }
         @ct_model.available_fields.each do |action_name, entities|
           verify_entities(action_name.to_s, entities, class_for_action(action_name.to_s))
+          verify_unique_columns(action_name.to_s, entities)
         end
         Array(@ct_model.filters).each { |filter| verify_filter("filter", filter) }
         @ct_model.sort_columns.each { |sort| verify_sort(sort) }
@@ -101,6 +102,18 @@ module Catalyst
           verify_form_field("#{location} :#{entity.field_name}", action_name, entity, klass)
         when Catalyst::Models::Column, Catalyst::Models::Field
           verify_display_field("#{location} #{entity.field_name.inspect}", entity, klass)
+        end
+      end
+
+      # Manage Columns and saved views identify a column by its field name.
+      def verify_unique_columns(action_name, entities)
+        columns = Array(entities).grep(Catalyst::Models::Column)
+        columns.group_by { |column| column.field_name.to_s }.each_value do |same_name|
+          next if same_name.one?
+
+          add("#{action_name} column #{same_name.first.field_name.inspect}",
+            "#{same_name.map(&:header).join(", ")} share this field name, so saved views and Manage Columns cannot tell them apart; " \
+            "give each its own name, such as a method alias")
         end
       end
 
