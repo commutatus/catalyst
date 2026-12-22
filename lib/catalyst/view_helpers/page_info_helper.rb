@@ -88,7 +88,7 @@ module Catalyst
 
       def custom_action_items(custom_action, current_action_name, model_name = nil)
         model_name ||= @associated_model&.name.presence || @model.name
-        return unless CmAdmin::Authorization.display_action?(model_name, custom_action, @ar_object)
+        return unless Catalyst::Authorization.display_action?(model_name, custom_action, @ar_object)
 
         case custom_action.display_type
         when :icon_only

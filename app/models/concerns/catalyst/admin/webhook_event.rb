@@ -40,7 +40,7 @@ module Catalyst
 
         show page_title: :display_name do
           tab :profile, "" do
-            show_section "General Information" do
+            section "General Information" do
               field :id
               field :uuid, label: "UUID", copyable: true
               field :display_service, label: "Service"
@@ -52,11 +52,11 @@ module Catalyst
               field :processed_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
             end
 
-            show_section "Error Information", display_if: ->(record) { record.failed? } do
+            section "Error Information", display_if: ->(record) { record.failed? } do
               field :error_message
             end
 
-            show_section "Payload" do
+            section "Payload" do
               field :payload, field_type: :custom, helper_method: :format_webhook_payload
             end
           end

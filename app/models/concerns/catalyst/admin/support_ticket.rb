@@ -104,7 +104,7 @@ module Catalyst
 
         show page_title: :name do
           if bridge_platform
-            custom_action name: "assignee_update", display_name: "Assignee", verb: "post", route_type: "member",
+            custom_action name: "assignee_update", display_name: "Assignee", verb: "post", route_type: "member", # rubocop:disable Catalyst/BlockContext
               icon_name: "fa-regular fa-user", display_type: :form_modal, path: ":id/assignee_update",
               modal_configuration: {title: "Select Assignees", confirmation_text: "Submit"} do
               form do
@@ -123,7 +123,7 @@ module Catalyst
             end
           end
           tab :profile, "" do
-            show_section "Support Ticket Details" do
+            section "Support Ticket Details" do
               field :id
               if bridge_platform
                 field :project, field_type: :custom, helper_method: :link_to_project
@@ -136,7 +136,7 @@ module Catalyst
               field :description
             end
 
-            show_section "Metadata" do
+            section "Metadata" do
               field :catalyst_version
               field :browser_name
               field :browser_version
@@ -148,7 +148,7 @@ module Catalyst
               end
             end
 
-            show_section "Log Details" do
+            section "Log Details" do
               field :created_by_email, label: "Created By Email" if bridge_platform
               field :created_by_name, label: "Created By"
               field :created_at, field_type: :date, format: "%d %b, %Y"
