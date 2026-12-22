@@ -41,14 +41,15 @@ RSpec.describe "Table loading state", type: :system do
     expect(page.evaluate_script("window.loadingStates")).to eq(%w[loading loaded idle])
   end
 
-  it "switches to skeleton rows when the request is slow" do
+  it "keeps the current rows visible while a slow request loads" do
     record_requests(delay: 2500)
     search_box = find(search_input_selector)
     search_box.set("Alpha Loading")
     search_box.send_keys(:return)
 
     expect(page).to have_css("[data-table-loading='loading'] .table-loading-status", text: "Loading demo forms…")
-    expect(page).to have_css("[data-table-loading='skeleton']")
+    expect(page).to have_css("tbody tr", text: "Beta Loading")
+    expect(page.evaluate_script("getComputedStyle(document.querySelector('.index-table tbody')).opacity")).to eq("1")
     expect(page).to have_no_css("tbody tr", text: "Beta Loading")
     expect(page).to have_css("tbody tr", text: "Alpha Loading")
   end

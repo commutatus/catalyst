@@ -4,7 +4,6 @@ const RECORD_FRAMES =
   "turbo-frame#index_records, turbo-frame#associated_records";
 // Fast responses would otherwise make the loading state flicker.
 const MIN_VISIBLE_MS = 600;
-const SKELETON_AFTER_MS = 1200;
 const LOADED_EFFECT_MS = 1600;
 
 export default class extends Controller {
@@ -23,10 +22,6 @@ export default class extends Controller {
     this.requestId += 1;
     this.startedAt = performance.now();
     this.showState("loading");
-    this.timer = setTimeout(
-      () => this.showState("skeleton"),
-      SKELETON_AFTER_MS,
-    );
   }
 
   hold(event) {
@@ -61,6 +56,6 @@ export default class extends Controller {
   }
 
   get loading() {
-    return ["loading", "skeleton"].includes(this.element.dataset.tableLoading);
+    return this.element.dataset.tableLoading === "loading";
   }
 }
