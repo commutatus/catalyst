@@ -14,6 +14,13 @@ module Catalyst
       def load_records
         return load_commentable if creates_comment?
 
+        if action.route_type.to_s == "collection"
+          Catalyst::Authorization.authorize!(model.name, model.ar_model, action.name)
+          filter_action = action.filters.present? ? action : Catalyst::Models::Action.find_by(model, name: "index") || action
+          records = apply_scopes(fetch_records_for_show_or_associated_action, filter_action)
+          filter_params = model.filter_params(params, action: filter_action)
+          return Catalyst::Models::Filter.filtered_data(filter_params, records, filter_action.filters)
+        end
         if action.parent == "index" && action.route_type.to_s != "member"
           Catalyst::Authorization.authorize!(model.name, model.ar_model, action.name)
           return setup_filtered_records(params, fetch_records_for_show_or_associated_action)

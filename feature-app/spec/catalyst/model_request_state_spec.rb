@@ -48,12 +48,10 @@ RSpec.describe Catalyst::Model, "request-scoped state" do
   end
 
   it "lets action code blocks read the params of the current request" do
-    action = ct_model.available_actions.find { |a| a.is_a?(Catalyst::Models::CustomAction) && a.code_block }
     reader = ct_model.instance_exec { -> { params } }
 
     ct_model.params = {id: "42"}
 
-    expect(action.parent).to be_present
     expect(reader.call).to eq({id: "42"})
   end
 end

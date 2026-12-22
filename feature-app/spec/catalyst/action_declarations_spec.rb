@@ -114,6 +114,7 @@ RSpec.describe "Action declarations" do
       helper = Object.new.extend(Catalyst::ViewHelpers::FormHelper)
       helper.instance_variable_set(:@model, model)
       helper.instance_variable_set(:@current_action, action(model, "change"))
+      helper.define_singleton_method(:associated_record_from_params) { nil }
       allow(helper).to receive(:form_with_mentioned_fields).and_return(:rendered)
       resource = (scope == :member) ? model.ar_model.new : model.ar_model.all
 

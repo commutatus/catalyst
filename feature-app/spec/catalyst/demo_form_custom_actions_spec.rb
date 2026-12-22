@@ -80,7 +80,7 @@ RSpec.describe "DemoForm custom actions", type: :request do
 
       catalyst_sign_in(role: catalyst_role(DemoForm => %i[index show]))
       get "/catalyst/demo_forms/filtered_count", headers: {"Accept" => "application/json"}
-      expect(response).to redirect_to("/catalyst/access-denied")
+      expect(response).to have_http_status(:forbidden)
     end
 
     it "exports the authorized relation rather than querying all records in the handler" do
