@@ -1,0 +1,144 @@
+@keyframes table-loading-bar {
+  from {
+    background-position-x: -48%;
+  }
+
+  to {
+    background-position-x: 148%;
+  }
+}
+
+@keyframes table-loading-glow {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes table-loaded-row {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes table-loaded-count {
+  0%,
+  30% {
+    color: $ink-regular-clr;
+    background-color: $blue-light-clr;
+  }
+}
+
+.table-loading-status {
+  display: none;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: $t4-text;
+  line-height: 22px;
+  color: $ink-secondary-clr;
+
+  .spinner-border {
+    color: $primary;
+  }
+}
+
+[data-table-loading="loading"],
+[data-table-loading="skeleton"] {
+  .table-loading-status {
+    display: flex;
+  }
+
+  .table-total-count,
+  .table-selected-count,
+  .bulk-action-bar {
+    display: none;
+  }
+
+  .index-table {
+    thead::after {
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 5;
+      height: 4px;
+      content: "";
+      background: $gray-200 linear-gradient($primary, $primary) no-repeat;
+      background-size: 32% 100%;
+      animation: table-loading-bar 1.1s ease-in-out infinite;
+    }
+
+    tbody {
+      pointer-events: none;
+    }
+  }
+}
+
+[data-table-loading="loading"] .index-table tbody {
+  opacity: 0.4;
+  transition: opacity 0.15s ease;
+}
+
+[data-table-loading="skeleton"] .index-table tbody td {
+  color: transparent;
+
+  &:not(:first-child, .row-action-cell) {
+    position: relative;
+  }
+
+  // Hidden rather than removed, so the columns keep their widths.
+  > * {
+    visibility: hidden;
+  }
+
+  &:not(.row-action-cell)::before {
+    position: absolute;
+    top: calc(50% - 7px);
+    left: 8px;
+    width: 72%;
+    height: 14px;
+    content: "";
+    background-color: $gray-200;
+    border-radius: $radius-4;
+    animation: table-loading-glow 1.6s ease-in-out infinite;
+  }
+
+  &:nth-child(3n)::before {
+    width: 48%;
+  }
+
+  &.check-box-space::before {
+    width: 14px;
+  }
+}
+
+[data-table-loading="loaded"] {
+  .table-total-count {
+    border-radius: $radius-4;
+    animation: table-loaded-count 1.6s ease-out;
+  }
+
+  .index-table tbody tr {
+    animation: table-loaded-row 0.32s ease-out backwards;
+
+    @for $row from 2 through 10 {
+      &:nth-child(#{$row}) {
+        animation-delay: #{($row - 1) * 16}ms;
+      }
+    }
+
+    &:nth-child(n + 11) {
+      animation-delay: 160ms;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-table-loading] {
+    .index-table thead::after,
+    .index-table tbody tr,
+    .index-table tbody td::before,
+    .table-total-count {
+      animation: none;
+    }
+  }
+}
