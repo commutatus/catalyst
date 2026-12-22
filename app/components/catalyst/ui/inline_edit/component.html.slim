@@ -3,9 +3,12 @@
     span.inline-edit__value data-inline-edit-target="value" = @display
     span.inline-edit__status data-inline-edit-target="status"
       i class="#{trigger_icon} inline-edit__icon" aria-hidden="true"
-  - if input?
+  - if text_editor?
     span.inline-edit__editor hidden=true data-inline-edit-target="editor" data-action="keydown->inline-edit#keydown focusout->inline-edit#focusout"
-      input.form-control type="text" value=@saved_value autocomplete="off" aria-label=@label data-inline-edit-target="input"
+      - if textarea?
+        textarea.form-control rows="3" aria-label=@label data-inline-edit-target="input" data-action="input->inline-edit#resizeInput" = "\n#{@saved_value}"
+      - else
+        input.form-control type=@input_type step=@step value=@saved_value autocomplete="off" aria-label=@label data-inline-edit-target="input"
       button.btn.btn-icon.btn-solid.theme-primary type="button" aria-label="Save" data-action="mousedown->inline-edit#keepFocus click->inline-edit#save"
         i.fa-solid.fa-check aria-hidden="true"
       button.btn.btn-icon.btn-outline.theme-secondary type="button" aria-label="Cancel" data-action="mousedown->inline-edit#keepFocus click->inline-edit#cancel"
@@ -14,6 +17,10 @@
         span
           kbd Enter
           |  save
+        - if textarea?
+          span
+            kbd Shift+Enter
+            |  new line
         span
           kbd Esc
           |  cancel

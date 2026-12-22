@@ -155,6 +155,39 @@ tr:has(.inline-edit) > td {
     }
   }
 
+  &--textarea &__value {
+    white-space: pre-line;
+  }
+
+  td &--textarea &__value {
+    white-space: nowrap;
+  }
+
+  &--textarea &__trigger {
+    align-items: flex-start;
+  }
+
+  &--textarea &__status {
+    margin-top: 4px;
+  }
+
+  &--textarea &__editor {
+    align-items: flex-start;
+    width: 540px;
+    max-width: 100%;
+
+    td & {
+      width: 320px;
+    }
+
+    .form-control {
+      height: auto;
+      max-height: 280px;
+      padding-block: 4px;
+      resize: vertical;
+    }
+  }
+
   &.is-editing {
     z-index: 1;
   }

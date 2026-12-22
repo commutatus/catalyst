@@ -154,7 +154,9 @@ delegate("hide.bs.dialog", ".dialog", (_event, dialog) => {
   ).forEach((container) => container.replaceChildren());
 });
 
-window.toastMessage = function (message, type = "success") {
+const ACTION_TOAST_DELAY_MS = 6000;
+
+window.toastMessage = function (message, type = "success", action = null) {
   if (!message) return;
 
   const isError = type === "error";
@@ -181,15 +183,30 @@ window.toastMessage = function (message, type = "success") {
   close.className = "btn-close me-3 flex-shrink-0";
   close.dataset.bsDismiss = "toast";
   close.setAttribute("aria-label", "Close");
-  row.append(body, close);
+  row.append(body);
+  if (action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-link toast-action";
+    button.dataset.behaviour = "toast-action";
+    button.dataset.bsDismiss = "toast";
+    button.textContent = action.label;
+    row.append(button);
+    toast.dataset.bsDelay = ACTION_TOAST_DELAY_MS;
+  }
+  row.append(close);
   toast.append(row);
   container.append(toast);
 
   document
     .querySelectorAll('[data-behaviour="flash-container"]')
-    .forEach((flashContainer) =>
-      flashContainer.replaceChildren(container.cloneNode(true)),
-    );
+    .forEach((flashContainer) => {
+      const copy = container.cloneNode(true);
+      copy
+        .querySelector('[data-behaviour="toast-action"]')
+        ?.addEventListener("click", action.onClick, { once: true });
+      flashContainer.replaceChildren(copy);
+    });
 };
 
 // Rows added or cloned by the ct-nested-forms controller may hold phone inputs.

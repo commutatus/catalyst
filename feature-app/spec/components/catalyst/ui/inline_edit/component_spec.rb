@@ -25,6 +25,19 @@ RSpec.describe Catalyst::UI::InlineEdit::Component do
     expect(page).to have_css("button[aria-label='Cancel']", visible: :all)
   end
 
+  it "keeps line breaks in the textarea editor" do
+    render_inline(described_class.new(**base_args, type: :textarea, saved_value: "First\nSecond"))
+
+    expect(page.find("textarea.form-control", visible: :all).value).to eq("First\nSecond")
+    expect(page).to have_css(".inline-edit__hint kbd", text: "Shift+Enter", visible: :all)
+  end
+
+  it "renders a number input when asked" do
+    render_inline(described_class.new(**base_args, type: :input, input_type: :number, step: 1, saved_value: "35"))
+
+    expect(page).to have_css("input[type='number'][step='1'][value='35']", visible: :all)
+  end
+
   it "lists dropdown options with the current one selected" do
     render_inline(described_class.new(**base_args, type: :dropdown, saved_value: "open",
       options: [{value: "draft", label: "Draft", selected: false}, {value: "open", label: "Open", selected: true}]))
@@ -49,6 +62,6 @@ RSpec.describe Catalyst::UI::InlineEdit::Component do
   end
 
   it "rejects unknown editor types" do
-    expect { described_class.new(**base_args, type: :textarea) }.to raise_error(ArgumentError, /type must be one of/)
+    expect { described_class.new(**base_args, type: :slider) }.to raise_error(ArgumentError, /type must be one of/)
   end
 end
