@@ -14,3 +14,41 @@ updates:
           - "*"
     commit-message:
       prefix: ci
+
+  - package-ecosystem: bundler
+    directories:
+      - /
+      - /feature-app
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      ruby:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /docs-site
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: chore
+      include: scope
