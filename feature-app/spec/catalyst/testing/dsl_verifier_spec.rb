@@ -48,6 +48,18 @@ RSpec.describe Catalyst::Testing::DslVerifier do
     expect(issues).to contain_exactly(a_string_including("Author Since, Category Since share this field name"))
   end
 
+  it "accepts columns that share a field name when they are ignored" do
+    issues = issues_for(ignore: [/index column :title: .* share this field name/]) do
+      actions only: %i[index]
+      index do
+        column :title, header: "Admin Title", display_if: ->(user) { user.super_admin? }
+        column :title, header: "Title", display_if: ->(user) { !user.super_admin? }
+      end
+    end
+
+    expect(issues).to be_empty
+  end
+
   it "reports a column whose attribute was removed or renamed" do
     issues = issues_for do
       actions only: %i[index]

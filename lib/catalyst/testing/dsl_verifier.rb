@@ -113,7 +113,7 @@ module Catalyst
 
           add("#{action_name} column #{same_name.first.field_name.inspect}",
             "#{same_name.map(&:header).join(", ")} share this field name, so saved views and Manage Columns cannot tell them apart; " \
-            "give each its own name, such as a method alias")
+            "give each its own name, such as a method alias, or pass `ignore:` if their display_if never shows them together")
         end
       end
 

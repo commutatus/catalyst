@@ -95,7 +95,7 @@ alias_method :from_location_name, :display_name
 alias_method :to_location_name, :display_name
 ```
 
-The `valid catalyst model definitions` spec and `bin/rails catalyst:verify` report columns that share a name.
+The `valid catalyst model definitions` spec and `bin/rails catalyst:verify` report columns that share a name. If their `display_if` never shows both to the same user, [accept the reported problem](../getting-started/testing.md) with `ignore:`.
 
 ## Routes
 
