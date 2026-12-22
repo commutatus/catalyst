@@ -25,6 +25,7 @@ Catalyst is published to **RubyGems.org** via two manually dispatched GitHub wor
 ```
 build (main branch only)
   ├─ Checkout with MARVIN_GH_PAT
+  ├─ Check release protection           → stops here if approvals aren't enforced
   ├─ Set up Ruby 3.4 + bundler cache
   ├─ gem install gem-release
   ├─ gem bump --version <bump_type>     → updates lib/catalyst/version.rb
@@ -50,6 +51,17 @@ Both release workflows push with [trusted publishing](https://guides.rubygems.or
 RubyGems API key is stored in GitHub. Set it up once on RubyGems.org (gem → *Trusted publishers*) for
 `commutatus/catalyst`, environment `release`, with one entry per workflow file: `release-cm-gem.yml` and
 `release-beta-gem.yml`.
+
+### Release protection
+
+Before anything is bumped or published, both workflows run `.github/scripts/check_release_protection.sh`, which stops the
+release unless GitHub enforces all of these:
+
+- The `release` environment requires a reviewer, with **Prevent self-review** on.
+- The branch being released (`main` or `beta`) requires a pull request with at least one approval.
+
+Set them under **Settings → Environments → release** and **Settings → Rules → Rulesets**. The check only catches settings
+that were turned off or never set: someone who can push to the branch could remove it, so the settings are the protection.
 
 ### Secrets & Variables
 
