@@ -152,7 +152,7 @@ See [Custom filter method](./custom-filter-method.md) for the scope signature.
 Index and associated tables show that a filter, search, sort or page change is loading:
 
 1. Filter changes within 300 ms of each other are sent as one request.
-2. The record count becomes "Loading …" and a progress bar runs along the top of the table. The current rows stay visible. This shows for at least 600 ms.
+2. The record count becomes "Loading …" and a progress bar runs along the top of the table. The current rows stay visible and their links work, but inline editing and selection wait for the new rows. This shows for at least 600 ms.
 3. The new rows fade in and the count is briefly highlighted.
 
 The `table-loading` Stimulus controller sets `data-table-loading` (`loading` or `loaded`) on `.ct-index-page__table-container`, so you can restyle each step from CSS.

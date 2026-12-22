@@ -2,6 +2,8 @@ import { Controller } from "@hotwired/stimulus";
 
 const RECORD_FRAMES =
   "turbo-frame#index_records, turbo-frame#associated_records";
+const EDIT_CONTROLS =
+  '.index-table [data-controller~="inline-edit"], .index-table .check-box-space';
 // Fast responses would otherwise make the loading state flicker.
 const MIN_VISIBLE_MS = 600;
 const LOADED_EFFECT_MS = 1600;
@@ -53,6 +55,11 @@ export default class extends Controller {
     clearTimeout(this.timer);
     if (state) this.element.dataset.tableLoading = state;
     else delete this.element.dataset.tableLoading;
+
+    // Replacing the rows would save a half-typed edit and drop new selections.
+    this.element.querySelectorAll(EDIT_CONTROLS).forEach((control) => {
+      control.inert = this.loading;
+    });
   }
 
   get loading() {

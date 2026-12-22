@@ -54,6 +54,26 @@ RSpec.describe "Table loading state", type: :system do
     expect(page).to have_css("tbody tr", text: "Alpha Loading")
   end
 
+  it "blocks editing and selecting rows until the new rows arrive" do
+    editable = ".index-table tbody [data-inline-edit-target='trigger']"
+    checkbox = ".index-table tbody [data-behaviour='bulk-action-checkbox']"
+    focusable = ->(selector) do
+      page.evaluate_script("(() => { const el = document.querySelector(arguments[0]); el.focus(); return el === document.activeElement; }).apply(null, arguments)", selector)
+    end
+    expect([editable, checkbox].map(&focusable)).to eq([true, true])
+
+    record_requests(delay: 2500)
+    search_box = find(search_input_selector)
+    search_box.set("Alpha Loading")
+    search_box.send_keys(:return)
+
+    expect(page).to have_css("[data-table-loading='loading']")
+    expect([editable, checkbox].map(&focusable)).to eq([false, false])
+    expect(page).to have_no_css("tbody tr", text: "Beta Loading")
+    expect(page).to have_no_css("[data-table-loading]")
+    expect([editable, checkbox].map(&focusable)).to eq([true, true])
+  end
+
   it "makes one request for filter changes in quick succession" do
     record_requests
     page.execute_script(<<~JS)
