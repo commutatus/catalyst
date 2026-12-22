@@ -19,6 +19,9 @@ jobs:
   build:
     name: Build gem
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # reads the release environment's protection rules
 
     steps:
       # Set up
@@ -33,6 +36,12 @@ jobs:
         with:
           fetch-depth: 0
           token: ${{ secrets.MARVIN_GH_PAT }}
+
+      # Before the version bump, so a refused release leaves nothing behind
+      - name: Check release protection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/check_release_protection.sh main
 
       - name: set git config
         env:
