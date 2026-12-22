@@ -37,6 +37,18 @@ RSpec.describe "Inline Editing", type: :system do
     expect(job.reload.title).to eq("Staff Platform Engineer")
   end
 
+  it "keeps the open icon on the same line as the editable value" do
+    visit "/catalyst/jobs"
+
+    within("tr#row-#{job.id}") do
+      value = cell(:title).find(".inline-edit__value").native.rect
+      icon = find(".inline-edit__show-link").native.rect
+
+      expect(icon.x).to be >= value.x + value.width
+      expect(icon.y + (icon.height / 2.0)).to be_within(6).of(value.y + (value.height / 2.0))
+    end
+  end
+
   it "saves a string column with the check button" do
     visit "/catalyst/jobs"
 
