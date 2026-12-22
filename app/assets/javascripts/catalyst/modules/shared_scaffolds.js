@@ -154,6 +154,7 @@ delegate("hide.bs.dialog", ".dialog", (_event, dialog) => {
   ).forEach((container) => container.replaceChildren());
 });
 
+// Longer than a plain toast, so there is time to click the action.
 const ACTION_TOAST_DELAY_MS = 6000;
 
 window.toastMessage = function (message, type = "success", action = null) {
@@ -201,6 +202,7 @@ window.toastMessage = function (message, type = "success", action = null) {
   document
     .querySelectorAll('[data-behaviour="flash-container"]')
     .forEach((flashContainer) => {
+      // cloneNode drops event listeners, so the action is attached to each copy.
       const copy = container.cloneNode(true);
       copy
         .querySelector('[data-behaviour="toast-action"]')

@@ -87,10 +87,12 @@ export default class extends Controller {
   resizeInput() {
     const input = this.inputTarget;
     input.style.height = "auto";
+    // scrollHeight leaves out the borders, so add them or the text would scroll.
     const borders = input.offsetHeight - input.clientHeight;
     input.style.height = `${input.scrollHeight + borders}px`;
   }
 
+  // Safari doesn't focus clicked buttons, so focusout would save before Cancel could run.
   keepFocus(event) {
     event.preventDefault();
   }
@@ -127,6 +129,7 @@ export default class extends Controller {
       this.closeEditor();
       return;
     }
+    // The server already refused this draft, so don't send it again.
     if (draft === this.rejectedDraft) {
       if (leaving) this.closeEditor();
       return;
@@ -261,6 +264,7 @@ export default class extends Controller {
     this.errorMessageTarget.textContent = rejected
       ? `${message}. Change reverted.`
       : "Couldn't save — change reverted.";
+    // Retry only helps when the request never arrived or the server failed.
     this.retryTarget.hidden = !(status === 0 || status >= 500);
     this.errorTarget.hidden = false;
   }

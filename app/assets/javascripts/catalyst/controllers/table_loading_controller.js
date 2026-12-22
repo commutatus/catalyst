@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus";
 
 const RECORD_FRAMES =
   "turbo-frame#index_records, turbo-frame#associated_records";
+// Fast responses would otherwise make the loading state flicker.
 const MIN_VISIBLE_MS = 600;
 const SKELETON_AFTER_MS = 1200;
 const LOADED_EFFECT_MS = 1600;

@@ -159,6 +159,7 @@ tr:has(.inline-edit) > td {
     white-space: pre-line;
   }
 
+  // Line breaks would make table rows uneven, so they only show on show pages.
   td &--textarea &__value {
     white-space: nowrap;
   }

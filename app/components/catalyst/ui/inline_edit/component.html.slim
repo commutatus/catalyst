@@ -6,6 +6,7 @@
   - if text_editor?
     span.inline-edit__editor hidden=true data-inline-edit-target="editor" data-action="keydown->inline-edit#keydown focusout->inline-edit#focusout"
       - if textarea?
+        / Browsers drop a textarea's first line break, so an extra one protects the value's own.
         textarea.form-control rows="3" aria-label=@label data-inline-edit-target="input" data-action="input->inline-edit#resizeInput" = "\n#{@saved_value}"
       - else
         input.form-control type=@input_type step=@step value=@saved_value autocomplete="off" aria-label=@label data-inline-edit-target="input"

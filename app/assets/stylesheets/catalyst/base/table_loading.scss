@@ -85,6 +85,7 @@
     position: relative;
   }
 
+  // Hidden rather than removed, so the columns keep their widths.
   > * {
     visibility: hidden;
   }
