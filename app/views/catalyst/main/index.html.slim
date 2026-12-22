@@ -5,7 +5,7 @@
     = render 'catalyst/main/top_navbar'
   = render 'catalyst/main/index_toolbar'
 
-  .ct-index-page__table-container.index-page data-controller="table-loading" data-action="turbo:before-fetch-request->table-loading#start turbo:before-frame-render->table-loading#hold turbo:frame-render->table-loading#finish turbo:frame-missing->table-loading#reset turbo:fetch-request-error->table-loading#reset turbo:before-cache@document->table-loading#reset"
+  .ct-index-page__table-container.index-page
     = turbo_frame_tag 'index_records'
       - if @action.partial
         == render @action.partial
