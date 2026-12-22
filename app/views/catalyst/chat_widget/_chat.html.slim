@@ -1,0 +1,70 @@
+- form_url = conversation ? catalyst.ct_bot_conversation_ct_bot_messages_path(conversation) : catalyst.ct_bot_conversations_path
+- history_path = catalyst.ct_bot_conversations_path(conversation_id: conversation&.id)
+- stream = Catalyst::CtBotChannel.signed_stream(conversation) if conversation
+- current_page = pagy&.page || 1
+- next_page_path = catalyst.ct_bot_conversation_path(conversation, page: pagy.next) if pagy&.next
+- title = conversation&.title || 'New Chat'
+- waiting = current_page == 1 && messages.none?(&:pending?) && (messages.last&.user? || conversation&.running?)
+- read_url = catalyst.mark_read_ct_bot_conversation_path(conversation) if conversation
+- composer_actions = 'submit->chat-widget#send dragover->multi-file-upload#dragover dragenter->multi-file-upload#dragenter ' \
+                     'dragleave->multi-file-upload#dragleave drop->multi-file-upload#drop submit->chat-voice-input#guardSubmit'
+- composer_data = { controller: 'multi-file-upload chat-voice-input', action: composer_actions, voice_state: 'idle',
+                    chat_voice_input_url_value: catalyst.ct_bot_transcriptions_path(ct_bot_conversation_id: conversation&.id),
+                    chat_voice_input_stream_value: Catalyst::CtBotTranscriptionChannel.signed_stream(Current.user) }
+
+= turbo_frame_tag 'chat_widget', class: 'chat-widget__view' do
+  .chat-widget__header
+    span.chat-widget__title[data-chat-widget-target="tooltip" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title=title] = title
+    .chat-widget__actions
+      = render Catalyst::UI::Button::Component.new(href: history_path, variant: nil, class: 'chat-widget__action chat-widget__action--secondary', icon: 'fa-light fa-messages', 'aria-label': 'Chat history', data: { chat_widget_target: 'tooltip', bs_toggle: 'tooltip', bs_placement: 'bottom', bs_title: 'Chat history' })
+      = render Catalyst::UI::Button::Component.new(href: catalyst.new_ct_bot_conversation_path, variant: nil, class: 'chat-widget__action chat-widget__action--primary', icon: 'fa-regular fa-plus', 'aria-label': 'New chat', data: { chat_widget_target: 'tooltip', bs_toggle: 'tooltip', bs_placement: 'bottom', bs_title: 'New chat' })
+      = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__action chat-widget__action--plain-no-border chat-widget__action--expand', 'aria-label': 'Toggle expand', data: { action: 'click->chat-widget#toggleExpand', chat_widget_target: 'expand tooltip', bs_toggle: 'tooltip', bs_placement: 'bottom', bs_title: 'Expand' }) do
+        span.chat-widget__icon.chat-widget__icon--expand
+          i.fa-solid.fa-arrow-up-right-and-arrow-down-left-from-center
+        span.chat-widget__icon.chat-widget__icon--collapse
+          i.fa-solid.fa-arrow-down-left-and-arrow-up-right-to-center
+      = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__action chat-widget__action--plain-no-border chat-widget__action--close', icon: 'fa-regular fa-x', 'aria-label': 'Close chat', data: { action: 'click->chat-widget#toggle', chat_widget_target: 'tooltip', bs_toggle: 'tooltip', bs_placement: 'bottom', bs_title: 'Close' })
+  .chat-widget__body[data-chat-widget-target="messages" data-stream=stream data-read-url=read_url]
+    - unless conversation
+      = render 'catalyst/chat_widget/message', role: 'assistant', text: Catalyst::BotConversation.greeting
+    = turbo_frame_tag "chat_widget_messages_page_#{current_page}", class: 'chat-widget__page' do
+      - if next_page_path.present?
+        = turbo_frame_tag "chat_widget_messages_page_#{pagy.next}", src: next_page_path, loading: :lazy, class: 'chat-widget__page' do
+          = render Catalyst::UI::Loading::Component.new
+      - messages.each do |message|
+        = render 'catalyst/chat_widget/ct_bot_message', message:
+      - if waiting
+        = render 'catalyst/chat_widget/message', id: 'chat_widget_waiting', role: 'assistant', text: nil, pending: true
+  = form_with url: form_url, scope: :ct_bot_message, multipart: true, class: 'chat-widget__composer', data: composer_data do |form|
+    .chat-widget__files[data-section="image-preview" data-multi-file-upload-target="preview"]
+    - if local_assigns[:error].present?
+      p.chat-widget__question-error[role="alert"] = error
+    lexxy-editor.chat-widget__input[name="ct_bot_message[content]" value=local_assigns[:draft] rows="2" placeholder="Ask anything..." attachments="false" data-chat-widget-target="input" data-chat-voice-input-target="input" data-action="keydown->chat-widget#onInputKeydown:capture"]
+    = form.file_field :attachments, multiple: true, include_hidden: false, accept: Catalyst::BotUsageLimits[:attachment_types]&.join(','), class: 'hidden',
+                      direct_upload: main_app.respond_to?(:rails_direct_uploads_url),
+                      data: { action: 'change->multi-file-upload#inputChanged', 'multi-file-upload-target': 'input', 'chat-widget-target': 'files', 'max-file-size': Catalyst::BotMessage::MAX_FILE_SIZE }
+    .chat-widget__composer-footer
+      .chat-widget__composer-actions
+        label.chat-widget__attach.me-3[for=form.field_id(:attachments) data-chat-widget-target="tooltip" aria-label="Attach file" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Attach file" data-multi-file-upload-target="label"]
+          i.fa-regular.fa-paperclip
+        = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__mic', icon: 'fa-regular fa-microphone', 'aria-label': 'Record voice message', data: { chat_widget_target: 'tooltip', bs_toggle: 'tooltip', bs_placement: 'top', bs_title: 'Record voice message', action: 'chat-voice-input#start' })
+      .chat-widget__composer-actions
+        = render Catalyst::UI::Button::Component.new(variant: nil, type: :submit, class: 'chat-widget__send', icon: 'fa-regular fa-arrow-right', 'aria-label': 'Send message', data: { chat_widget_target: 'submit tooltip', bs_toggle: 'tooltip', bs_placement: 'top', bs_title: 'Send message (⏎)' })
+    .chat-widget__voice.chat-widget__voice--recording
+      canvas.chat-widget__waveform[aria-hidden="true" data-chat-voice-input-target="waveform"]
+      span.chat-widget__voice-timer[data-chat-voice-input-target="timer"] 0:00
+      = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__action chat-widget__action--secondary', icon: 'fa-regular fa-x', 'aria-label': 'Cancel recording', title: 'Cancel', data: { action: 'chat-voice-input#cancel' })
+      = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__action chat-widget__action--primary', icon: 'fa-regular fa-check', 'aria-label': 'Stop and transcribe', title: 'Done', data: { action: 'chat-voice-input#confirm' })
+    .chat-widget__voice.chat-widget__voice--transcribing[role="status"]
+      i.fa-solid.fa-spinner.fa-spin
+      span Transcribing...
+    .chat-widget__voice.chat-widget__voice--failed[role="alert"]
+      .chat-widget__voice-error
+        i.fa-solid.fa-circle-info.chat-widget__voice-error-icon
+        span.chat-widget__voice-error-text[data-chat-voice-input-target="error"]
+      .chat-widget__voice-footer
+        label.chat-widget__attach[for=form.field_id(:attachments) data-chat-widget-target="tooltip" aria-label="Attach file" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Attach file"]
+          i.fa-regular.fa-paperclip
+        .chat-widget__composer-actions
+          = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__action chat-widget__action--secondary', icon: 'fa-regular fa-x', 'aria-label': 'Cancel', title: 'Cancel', data: { action: 'chat-voice-input#cancel' })
+          = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__action chat-widget__action--primary', icon: 'fa-solid fa-rotate-right', 'aria-label': 'Retry transcription', title: 'Retry', data: { action: 'chat-voice-input#retry' })

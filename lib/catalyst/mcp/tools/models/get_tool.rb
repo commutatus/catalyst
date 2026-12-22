@@ -1,0 +1,45 @@
+module Catalyst
+  module Mcp
+    module Tools
+      module Models
+        class GetTool < Base
+          action_suffix "get"
+
+          class << self
+            def permission_action = "show"
+
+            def configure(tool)
+              tool.description tool_description(tool.ct_model)
+              tool.input_schema input_schema_hash
+              tool.output_schema ToolSchema.show_output_schema(tool.ct_model)
+            end
+
+            def perform(args, _server_context)
+              records = Catalyst::Authorization.records_for(model.name, :show)
+              record = Catalyst::Authorization.find_record(records, args["id"])
+              Catalyst::Authorization.authorize!(model.name, record, :show)
+              RecordSerializer.show(record, ct_model)
+            end
+
+            private
+
+            def input_schema_hash
+              {
+                type: "object",
+                properties: {
+                  id: {type: "string", description: 'Record ID or friendly ID (e.g., "123" or "CT-123")'}
+                },
+                required: ["id"]
+              }
+            end
+
+            def tool_description(ct_model)
+              "Get a single #{ct_model.name} by a unique identifier like it's ID. " \
+                "#{ct_model.name} is defined as #{ct_model.description}"
+            end
+          end
+        end
+      end
+    end
+  end
+end

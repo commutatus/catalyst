@@ -2,22 +2,22 @@
 slug: /
 title: Introduction
 sidebar_label: 👋 Introduction
-description: cm-admin (Catalyst) is a Rails engine that builds a full admin panel from a Ruby DSL in your models.
+description: Catalyst (formerly CM Admin) is a Rails engine that builds a full admin panel from a Ruby DSL in your models.
 sidebar_position: 1
 ---
 
 # Introduction
 
-cm-admin (internally **Catalyst**) is a Ruby on Rails engine that turns a DSL declared in your models into a complete admin panel: listings, detail pages, forms, filters, actions, roles and more.
+Catalyst (formerly **CM Admin**) is a Ruby on Rails engine that turns a DSL declared in your models into a complete admin panel: listings, detail pages, forms, filters, actions, roles and more.
 
-```ruby title="app/models/concerns/cm_admin/blog_post.rb"
-cm_admin do
+```ruby title="app/models/concerns/catalyst/admin/blog_post.rb"
+catalyst do
   actions only: %i[index show new create edit update destroy]
 
-  cm_index do
+  index do
     filter %i[title], :search, placeholder: "Search"
     column :title
-    column :status, field_type: :badge, badge_class: { draft: "cm-badge-yellow", published: "cm-badge-green" }
+    column :status, field_type: :badge, badge_class: { draft: "ct-badge-yellow", published: "ct-badge-green" }
   end
 end
 ```
@@ -44,10 +44,10 @@ Working on the gem itself? See [Contributing](../contributing/local-setup.md).
 
 ## Demo
 
-- Live demo: [cm-admin.labs.commutatus.com](http://cm-admin.labs.commutatus.com)
+- Live demo: [demo.betterplatforms.net](https://demo.betterplatforms.net/users/sign_in)
 - Demo app source: [commutatus/cm-admin-panel-demo](https://github.com/commutatus/cm-admin-panel-demo)
 
 ## Next steps
 
-1. [Install cm-admin](./installation.md)
+1. [Install Catalyst](./installation.md)
 2. [Build your first admin page](./quickstart.md)

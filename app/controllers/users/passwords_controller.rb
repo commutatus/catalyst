@@ -2,8 +2,10 @@
 
 module Users
   class PasswordsController < Devise::PasswordsController
-    layout "cm_session"
-    helper CmAdmin::ViewHelpers
+    layout "ct_session"
+    helper Catalyst::ViewHelpers
+
+    include Catalyst::SendsContentSecurityPolicy
 
     rate_limit to: 60, within: 1.minute
 
@@ -15,7 +17,7 @@ module Users
     end
 
     def update
-      result = CmAdmin::Auth::ResetPassword.call(
+      result = Catalyst::Auth::ResetPassword.call(
         user: @resource,
         password: params[:password],
         password_confirmation: params[:password_confirmation]
@@ -25,7 +27,7 @@ module Users
         flash[:notice] = "Password updated successfully. Log in to access your account."
         redirect_to "/users/sign_in"
       else
-        flash[:alert] = result[:errors].join("<br>")
+        flash[:alert] = helpers.safe_join(result[:errors], helpers.tag.br)
         redirect_to edit_user_password_path(reset_password_token: params[:reset_password_token])
       end
     end
@@ -35,7 +37,7 @@ module Users
     def validate_reset_password_token
       sign_out(current_user) if current_user.present?
 
-      result = CmAdmin::Auth::ValidatePasswordResetToken.call(token: params[:reset_password_token], resource_class:)
+      result = Catalyst::Auth::ValidatePasswordResetToken.call(token: params[:reset_password_token], resource_class:)
       if result[:success]
         @resource = result[:user]
       else

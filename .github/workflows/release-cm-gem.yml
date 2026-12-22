@@ -1,4 +1,4 @@
-name: Bump Gem to CM Gems
+name: Release gem to RubyGems
 
 on:
   workflow_dispatch:
@@ -12,10 +12,16 @@ on:
           - minor
           - major
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build gem
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # reads the release environment's protection rules
 
     steps:
       # Set up
@@ -26,10 +32,16 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           token: ${{ secrets.MARVIN_GH_PAT }}
+
+      # Before the version bump, so a refused release leaves nothing behind
+      - name: Check release protection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/check_release_protection.sh main
 
       - name: set git config
         env:
@@ -39,7 +51,7 @@ jobs:
           git config --global user.name "marvin-bot"
           git config -l
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: 3.4
           bundler-cache: true
@@ -55,7 +67,7 @@ jobs:
 
       # --no-commit so the version bump and the refreshed Gemfile.lock land in a single commit
       - name: Bump the gem
-        run: gem bump --version ${{ github.event.inputs.bump_type }} --no-commit
+        run: gem bump --version ${{ github.event.inputs.bump_type }} --no-commit --file lib/catalyst/version.rb
 
       - name: Remove lock on bundle
         run: bundle config set frozen false
@@ -65,9 +77,9 @@ jobs:
 
       - name: Commit version bump
         run: |
-          VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
-          git add lib/cm_admin/version.rb Gemfile.lock
-          git commit -m "Bump cm_admin to $VERSION"
+          VERSION=$(ruby -r './lib/catalyst/version.rb' -e 'puts Catalyst::VERSION')
+          git add lib/catalyst/version.rb Gemfile.lock
+          git commit -m "Bump catalyst to $VERSION"
 
       - name: Push the new version
         run: |
@@ -76,12 +88,17 @@ jobs:
   release:
     name: Release gem
     runs-on: ubuntu-latest
+    environment: release
     needs: build
+    permissions:
+      contents: read
+      # Trusted publishing: RubyGems exchanges this OIDC token for a short-lived push key
+      id-token: write
     outputs:
       version: ${{ steps.version.outputs.version }}
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           token: ${{ secrets.MARVIN_GH_PAT }}
@@ -90,7 +107,7 @@ jobs:
         run: git pull
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: 3.4
           bundler-cache: true
@@ -100,22 +117,50 @@ jobs:
 
       - name: Build gem
         run: |
-          gem build cm_admin.gemspec
+          gem build better-platforms-catalyst.gemspec
           GEM_FILE=$(ls *.gem | tail -n 1)
           echo "GEM_FILE=$GEM_FILE" >> $GITHUB_ENV
 
       - name: Get version from gem
         id: version
         run: |
-          VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
+          VERSION=$(ruby -r './lib/catalyst/version.rb' -e 'puts Catalyst::VERSION')
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
-      - name: Push gem
+      - name: Configure RubyGems credentials
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+        with:
+          # Only needed for the first push through a pending trusted publisher; unset afterwards
+          owner: ${{ vars.RUBYGEMS_OWNER_ID }}
+
+      - name: Push gem to RubyGems
+        run: gem push "$GEM_FILE"
+
+  upgrade_guide_check:
+    name: Check for existing upgrade guide
+    needs: release
+    runs-on: ubuntu-latest
+    outputs:
+      exists: ${{ steps.check.outputs.exists }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          token: ${{ secrets.MARVIN_GH_PAT }}
+
+      - name: Check main for a manual guide
+        id: check
         env:
-          CM_GEMS_PASSWORD: ${{ vars.CM_GEMS_PASSWORD }}
-          CM_GEMS_HOST: ${{ vars.CM_GEMS_HOST }}
+          RELEASE_VERSION: ${{ needs.release.outputs.version }}
         run: |
-          ./upload.sh $CM_GEMS_PASSWORD $CM_GEMS_HOST
+          VERSION="v${RELEASE_VERSION#v}"
+          if [ -f "docs-site/docs/upgrading/${VERSION}.md" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "docs-site/docs/upgrading/${VERSION}.md already exists on main; migration guide generation will be skipped"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
 
   changelog:
     name: Generate Changelog & Notify
@@ -131,8 +176,8 @@ jobs:
   migration_guide:
     name: Generate Migration Guide
     # After the changelog so the release tag and releases.json entry exist; still runs if only the changelog failed
-    needs: [release, changelog]
-    if: ${{ !cancelled() && needs.release.result == 'success' }}
+    needs: [release, changelog, upgrade_guide_check]
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.upgrade_guide_check.result == 'success' && needs.upgrade_guide_check.outputs.exists != 'true' }}
     uses: ./.github/workflows/migration-guide-release.yml
     with:
       version: v${{ needs.release.outputs.version }}

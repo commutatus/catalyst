@@ -1,0 +1,48 @@
+.toggle-btns-section
+  .btn-group.toggle-btn-group role="group" aria-label="Nested Form Toggle"
+    - if nested_table_field.default_view_type == :table
+      = render Catalyst::UI::Button::Component.new(variant: :ghost, class: "active", data: { view: "table", toggle: "nested-form-view", action: "click->ct-nested-forms#toggleView" }) do
+        i.fa-regular.fa-table
+      = render Catalyst::UI::Button::Component.new(variant: :ghost, data: { view: "grid", toggle: "nested-form-view", action: "click->ct-nested-forms#toggleView" }) do
+        i.fa-regular.fa-grid
+    - else
+      = render Catalyst::UI::Button::Component.new(variant: :ghost, class: "active", data: { view: "grid", toggle: "nested-form-view", action: "click->ct-nested-forms#toggleView" }) do
+        i.fa-regular.fa-grid
+      = render Catalyst::UI::Button::Component.new(variant: :ghost, data: { view: "table", toggle: "nested-form-view", action: "click->ct-nested-forms#toggleView" }) do
+        i.fa-regular.fa-table
+
+.nested-form-table-wrapper
+  table.nested-form-table class=("grid-table" if nested_table_field.default_view_type == :grid)
+    thead
+      tr
+        - colspan_count = 1
+        - colspan_count += 1 if nested_table_field.is_positionable.call(form.object)
+        - colspan_count += 1 if nested_table_field.is_deletable.call(form.object)
+        - colspan_count += 1 if nested_table_field.is_clonable.call(form.object)
+        
+        - nested_table_field.fields.each_with_index do |field, index|
+          - if index.zero?
+            th data-field-type="#{field.input_type}" data-action-title-pad="#{colspan_count}" colspan="#{colspan_count}" *field.header_html_attrs
+              = nested_table_field.label.to_s.presence || field.label.to_s.presence || field.field_name.to_s.titleize
+          - else
+            th data-field-type="#{field.input_type}" *field.header_html_attrs
+              = I18n.t(field.label.to_s, default: field.label.to_s)
+    
+    tbody class="grid-template-column-#{nested_table_field.grid_column_count} insert-ct-nested-position-#{uniq_no}" data-section="nested-form-body"
+      - if show_existing
+        - nested_objects = form.object.send(table_name)
+        - nested_objects.each do |nested_object|
+          - if nested_object.persisted?
+            = form.fields_for table_name, nested_object, child_index: nested_object.id do |record|
+              = render partial: '/catalyst/main/nested_form_fields', locals: { f: record, assoc_name: association, nested_table_field: nested_table_field, table_name: table_name, view_type: :table_with_grid }
+
+- if form.object._reflections.with_indifferent_access[association.to_s]&.macro == :has_many && nested_table_field.is_creatable.call(form.object)
+  .nested-table-footer
+    = render Catalyst::UI::Button::Component.new(variant: :primary, data: { action: "click->ct-nested-forms#add" }) do
+      = nested_table_field.submit_text
+
+template data-ct-nested-forms-target="template"
+  = form.fields_for table_name, (reflection&.klass || association.to_s.classify.constantize).new, child_index: "NEW_RECORD" do |record|
+    = render partial: '/catalyst/main/nested_form_fields', locals: { f: record, assoc_name: association, nested_table_field: nested_table_field, table_name: table_name, view_type: :table_with_grid }
+
+div data-ct-nested-forms-target="container"

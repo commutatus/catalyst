@@ -1,0 +1,61 @@
+// Loading stand-in for non-button contexts (Catalyst::UI::Loading::Component).
+.ct-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  color: $ink-lighter-clr;
+}
+
+// Submit buttons carry their own loading state: the submit-loading,
+// form-validation and custom-form-submit controllers flip aria-busy and
+// aria-disabled on the button itself, and these rules swap in the spinner
+// without the button leaving the layout.
+
+// Hidden by default everywhere, so a component button rendered outside the
+// scoped contexts below never leaks the spinner or the loading label.
+.btn-spinner,
+.btn-loading-label {
+  display: none;
+}
+
+// The Button component wraps block content in .btn-label, which takes the
+// icon and text out of the button's own flex context — without this, the
+// icon sits flush against the label instead of the button's own gap.
+// An empty label (icon-only buttons) would otherwise pick up the button's
+// flex gap and nudge the icon off centre, so hide it.
+.btn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+
+.btn-label:empty {
+  display: none;
+}
+
+.catalyst,
+.dialog {
+  button[aria-disabled="true"] {
+    pointer-events: none;
+  }
+
+  button[aria-busy="true"] {
+    cursor: wait;
+
+    .btn-spinner {
+      display: inline-block;
+    }
+
+    &:has(.btn-loading-label) {
+      .btn-label {
+        display: none;
+      }
+
+      .btn-loading-label {
+        display: inline;
+      }
+    }
+  }
+}

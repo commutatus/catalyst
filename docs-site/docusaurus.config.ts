@@ -6,23 +6,30 @@ import path from "node:path";
 import { caseOnlyRedirects, redirects } from "./redirects";
 
 const caseSensitiveFs = !fs.existsSync(
-  path.join(__dirname, "DOCUSAURUS.CONFIG.TS")
+  path.join(__dirname, "DOCUSAURUS.CONFIG.TS"),
 );
 
+const trackingId = (name: string, pattern: RegExp): string | undefined => {
+  const id = process.env[name]?.trim();
+  return id && pattern.test(id) ? id : undefined;
+};
+const gtmContainerId = trackingId("DOCS_GTM_CONTAINER_ID", /^GTM-[A-Z0-9]+$/);
+const clarityProjectId = trackingId("DOCS_CLARITY_PROJECT_ID", /^[a-z0-9]+$/i);
+
 const config: Config = {
-  title: "CM Admin Docs",
-  tagline: "Documentation for CM Admin",
+  title: "Catalyst Docs",
+  tagline: "Documentation for Catalyst",
   favicon: "img/favicon.ico",
 
   future: {
-    v4: true
+    v4: true,
   },
 
-  url: "https://docs.cm-admin.commutatus.com",
+  url: "https://docs.catalyst.betterplatforms.net",
   baseUrl: "/",
 
   organizationName: "commutatus",
-  projectName: "cm-admin",
+  projectName: "Catalyst",
   deploymentBranch: "main",
   trailingSlash: false,
 
@@ -30,7 +37,7 @@ const config: Config = {
 
   i18n: {
     defaultLocale: "en",
-    locales: ["en"]
+    locales: ["en"],
   },
 
   presets: [
@@ -47,17 +54,30 @@ const config: Config = {
             if (args.item.dirName !== ".") return items;
             return items.filter(
               (item) =>
-                !(item.type === "category" && item.customProps?.ownSidebar)
+                !(item.type === "category" && item.customProps?.ownSidebar),
             );
-          }
+          },
         },
         blog: false,
         theme: {
-          customCss: "./src/css/custom.css"
-        }
-      } satisfies Preset.Options
-    ]
+          customCss: "./src/css/custom.css",
+        },
+        ...(gtmContainerId && {
+          googleTagManager: { containerId: gtmContainerId },
+        }),
+      } satisfies Preset.Options,
+    ],
   ],
+
+  headTags: clarityProjectId
+    ? [
+        {
+          tagName: "script",
+          attributes: {},
+          innerHTML: `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${clarityProjectId}");`,
+        },
+      ]
+    : [],
 
   plugins: [
     [
@@ -65,8 +85,8 @@ const config: Config = {
       {
         redirects: caseSensitiveFs
           ? [...redirects, ...caseOnlyRedirects]
-          : redirects
-      }
+          : redirects,
+      },
     ],
     [
       require.resolve("docusaurus-plugin-search-local"),
@@ -75,62 +95,62 @@ const config: Config = {
         indexBlog: false,
         indexPages: false,
         docsRouteBasePath: "/docs",
-        hashed: true
-      }
+        hashed: true,
+      },
     ],
     [
       "docusaurus-plugin-llms",
       {
-        title: "CM Admin (Catalyst)",
+        title: "Catalyst",
         description:
-          "Ruby on Rails admin panel gem. These docs also ship inside the gem: run `bundle show cm-admin` and read `docs-site/docs/` for docs matching the installed version.",
-        generateMarkdownFiles: true
-      }
-    ]
+          "Ruby on Rails admin panel gem. These docs also ship inside the gem: run `bundle show Catalyst` and read `docs-site/docs/` for docs matching the installed version.",
+        generateMarkdownFiles: true,
+      },
+    ],
   ],
 
   themeConfig: {
     colorMode: {
-      respectPrefersColorScheme: true
+      respectPrefersColorScheme: true,
     },
     navbar: {
-      title: "CM Admin",
+      title: "Catalyst",
       logo: {
-        alt: "Commutatus Logo",
-        src: "img/logo.png"
+        alt: "BetterPlatforms",
+        src: "img/better-platforms-mark.svg",
       },
       items: [
         {
           type: "docSidebar",
           sidebarId: "docsSidebar",
           position: "left",
-          label: "Docs"
+          label: "Docs",
         },
         {
           type: "docSidebar",
           sidebarId: "releaseNotesSidebar",
           position: "left",
-          label: "Release Notes"
+          label: "Release Notes",
         },
         {
           type: "docSidebar",
           sidebarId: "contributingSidebar",
           position: "left",
-          label: "Contributing"
+          label: "Contributing",
         },
         {
-          href: "https://github.com/commutatus/cm-admin",
+          href: "https://github.com/commutatus/catalyst",
           label: "GitHub",
-          position: "right"
-        }
-      ]
+          position: "right",
+        },
+      ],
     },
     prism: {
       theme: prismThemes.github,
       darkTheme: prismThemes.dracula,
-      additionalLanguages: ["ruby", "scss"]
-    }
-  } satisfies Preset.ThemeConfig
+      additionalLanguages: ["ruby", "scss"],
+    },
+  } satisfies Preset.ThemeConfig,
 };
 
 export default config;

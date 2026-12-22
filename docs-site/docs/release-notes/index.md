@@ -9,6 +9,8 @@ Monthly release notes for Catalyst gem. Each page covers releases within that mo
 
 ## Recent Months
 
+- [December 2026](./2026-12.md)
+
 - [November 2026](./2026-11.md)
 
 - [October 2026](./2026-10.md)

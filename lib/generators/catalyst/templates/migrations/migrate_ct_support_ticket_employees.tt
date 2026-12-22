@@ -1,0 +1,9 @@
+class CreateCtSupportTicketEmployees < ActiveRecord::Migration[<%= Rails::VERSION::STRING.to_f %>]
+  def change
+    create_table :ct_support_ticket_employees do |t|
+      t.references :ct_support_ticket, null: false, foreign_key: true
+      t.integer :employee_id, null: false
+      t.timestamps
+    end
+  end
+end

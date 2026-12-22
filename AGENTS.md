@@ -1,17 +1,21 @@
 # AGENTS.md
 
-Setup and test guide for AI coding agents working on cm-admin.
+Setup and test guide for AI coding agents working on Catalyst (formerly cm-admin).
 
 ## Repository layout
 
 | Path           | What it is                                                                                                    |
 | -------------- | ------------------------------------------------------------------------------------------------------------- |
-| `/` (root)     | The `cm-admin` Rails engine / gem (`cm_admin.gemspec`, Ruby >= 3.3). Code lives in `app/`, `lib/`, `config/`. |
-| `feature-app/` | A Rails app that mounts the engine via `gem "cm-admin", path: "../"`. **All real specs run here.**            |
+| `/` (root)     | The `catalyst` Rails engine / gem (`better-platforms-catalyst.gemspec`, Ruby >= 3.3). Code lives in `app/`, `lib/`, `config/`. |
+| `feature-app/` | A Rails app that mounts the engine via `gem "better-platforms-catalyst", path: "../"`. **All real specs run here.**            |
 | `docs-site/`   | Docusaurus 3 documentation site.                                                                              |
+| `mobile-template/` | Templates for the iOS and Android shells (Hotwire Native), packaged with the gem. See [Mobile shells](#mobile-shells). |
+| `mobile/`      | **Generated** from `mobile-template/` for `feature-app/`. Don't edit it by hand.                              |
 
 `feature-app/` runs its specs under an [Appraisal](https://github.com/thoughtbot/appraisal) matrix
-(`feature-app/Appraisals`): `rails-8.0` and `rails-8.1`. CI runs both.
+(`feature-app/Appraisals`): `rails-8.0`, `rails-8.1` and `rails-8.2`. CI runs all three. Until Rails
+8.2 ships on RubyGems, the `rails-8.2` appraisal tracks the `rails/rails` `main` branch, and its CI
+job installs `shared-mime-info` (the marcel conflict with caxlsx pulls in mimemagic).
 
 ## Toolchain
 
@@ -49,7 +53,7 @@ sudo apt-get update && sudo apt-get install -y build-essential libpq-dev libyaml
 Either a container (same as the CI service):
 
 ```bash
-docker run -d --name cm-admin-pg -p 5432:5432 \
+docker run -d --name catalyst-pg -p 5432:5432 \
   -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres postgres:17
 ```
 
@@ -65,7 +69,7 @@ sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
 
 ### 3. Ruby gems
 
-`RAILS_TEST_VERSION` picks the appraisal (`8.0` or `8.1`); CI uses it for every step below.
+`RAILS_TEST_VERSION` picks the appraisal (`8.0`, `8.1` or `8.2`); CI uses it for every step below.
 
 ```bash
 export RAILS_TEST_VERSION=8.1
@@ -78,8 +82,7 @@ BUNDLE_GEMFILE="$PWD/gemfiles/rails_${RAILS_TEST_VERSION}.gemfile" bundle instal
 cd ..
 ```
 
-No private gem credentials are needed: `BUNDLE_CM___GEMS__COMMUTATUS__COM` in the workflow is not
-used by any Gemfile.
+No private gem credentials are needed: no Gemfile uses the private gem server.
 
 ### 4. JS dependencies (repo root)
 
@@ -149,7 +152,7 @@ bundle exec rspec spec/cm_admin/display_if_spec.rb:42
 
 - `SCREENSHOTS=1` captures a screenshot for every system example. Failing examples always get one.
   They are written to `feature-app/artifacts/screenshots/`.
-- To test the other Rails version, set `RAILS_TEST_VERSION=8.0` and repeat steps 3, 5 and 6.
+- To test another Rails version, set `RAILS_TEST_VERSION` to it and repeat steps 3, 5 and 6.
 
 ## Contribution workflow
 
@@ -169,23 +172,48 @@ npm run format      # Prettier, config in .prettierrc.json (`npm run format:chec
 npx stylelint <changed .scss files>
 ```
 
+The gem ships `Catalyst/*` RuboCop cops for the model DSL (`lib/rubocop/cop/catalyst/`), loaded
+via the `rubocop-catalyst` lint_roller plugin — `standardrb` and `rubocop` both run them (plugin
+entry in `.standard.yml`, `require:` in `.rubocop.yml`). They flag DSL mistakes that crash at boot
+(errors) or silently misbehave (warnings): unknown `field_type`/`input_type`/`badge_class` values,
+missing required args, wrong block context, removed `cm_*` method names, `actions` ordering, etc.
+Shared whitelists live in `lib/catalyst/dsl_constants.rb` and are aliased by the runtime models —
+update that file, not the cops, when the DSL surface changes. Cop specs use `expect_offense` under
+`feature-app/spec/catalyst/cops/`; suppress only with `# rubocop:disable Catalyst/<Cop>` when a
+pattern is intentional.
+
+Consumers can't use the `plugins: [rubocop-catalyst]` shorthand — the gem name
+(`better-platforms-catalyst`) doesn't match the plugin name and RuboCop raises
+`Plugin::LoadError` looking for a `rubocop-catalyst` gem. In a host app, use either:
+
+```yaml
+# .standard.yml
+plugins:
+  - rubocop-catalyst:
+      require_path: rubocop-catalyst
+      plugin_class_name: RuboCop::Cop::Catalyst::Plugin
+
+# .rubocop.yml (plain RuboCop)
+require: rubocop-catalyst
+```
+
 ESLint is a flat-config (`eslint.config.js`, using `defineConfig`/`globalIgnores` from
 `eslint/config`) setup: `eslint:recommended` plus `eqeqeq`, `no-var`, `prefer-const`,
 `no-nested-ternary`, `no-unneeded-ternary`, `prefer-template`, `dot-notation`,
 `prefer-rest-params`, `prefer-arrow-callback`, `object-shorthand`, `radix`,
 `no-else-return`, `no-lonely-if`, `operator-assignment`, `logical-assignment-operators`,
 `no-console` (warn/error allowed), `default-case`, `no-empty` (empty catch allowed),
-unused-disable-directive reporting, `eslint-plugin-import` (import ordering, `cm_admin/*` counts as internal),
+unused-disable-directive reporting, `eslint-plugin-import` (import ordering, `catalyst/*` counts as internal),
 `eslint-plugin-no-unsanitized` (DOM XSS on `innerHTML`/`insertAdjacentHTML`),
 `eslint-plugin-compat` (browser APIs checked against `.browserslistrc` —
 important because the engine ships untranspiled ESM via importmap), and a few advisory
-`eslint-plugin-unicorn` modern-DOM rules plus `no-alert`/`max-depth` at `warn`. jQuery imports are banned inside
-`controllers/` (`no-restricted-imports`); the legacy jQuery modules in `modules/` are the
-allowed exception. Runtime globals (`$`, `Turbo`, `Stimulus`, `bootstrap`, `flatpickr`,
-`TomSelect`, …) are declared in `cmAdminGlobals` — add to that object when a new
+`eslint-plugin-unicorn` modern-DOM rules plus `no-alert`/`max-depth` at `warn`. The engine doesn't use
+jQuery: importing it is banned everywhere (`no-restricted-imports`). Use DOM APIs and the helpers in
+`catalyst/utils/dom.js` and `catalyst/utils/request.js`. Runtime globals (`Turbo`, `Stimulus`, `bootstrap`, `flatpickr`,
+`TomSelect`, …) are declared in `catalystGlobals` — add to that object when a new
 importmap pin or `window.*` global appears. Prettier is enabled with stock defaults
 (`{}`); `eslint-config-prettier` turns off conflicting rules, so never enable formatting
-rules in ESLint. Vendored code (`vendor/`, `app/assets/stylesheets/cm_admin/dependency/`,
+rules in ESLint. Vendored code (`vendor/`, `app/assets/stylesheets/catalyst/dependency/`,
 `*.min.*`, build outputs) is excluded via the ignore lists in `eslint.config.js`,
 `.prettierignore` and `.stylelintignore`.
 
@@ -207,28 +235,28 @@ Code, `.claude/hooks/format.sh` runs StandardRB or Prettier on each file as it i
 
 ## View components
 
-New UI is built with [ViewComponent](https://viewcomponent.org) under `app/components/cm_admin/`. Each component
+New UI is built with [ViewComponent](https://viewcomponent.org) under `app/components/catalyst/`. Each component
 gets its own folder holding `component.rb` and its Slim template, `component.html.slim`, so the class is
-`CmAdmin::UI::<Name>::Component`:
+`Catalyst::UI::<Name>::Component`:
 
 ```
-app/components/cm_admin/ui/
+app/components/catalyst/ui/
 ├── button/
-│   ├── component.rb             # CmAdmin::UI::Button::Component
+│   ├── component.rb             # Catalyst::UI::Button::Component
 │   └── component.html.slim
 └── modal/
-    ├── component.rb             # CmAdmin::UI::Modal::Component
+    ├── component.rb             # Catalyst::UI::Modal::Component
     └── component.html.slim
 ```
 
 This is a layout ViewComponent supports natively; don't add custom template lookup to support other ones.
 Put a component's other files (a Stimulus controller or styles) in its folder too, and share markup by making
 it a component rather than a partial. Specs and previews mirror the same paths
-(`spec/components/cm_admin/ui/button/component_spec.rb`, `spec/components/previews/cm_admin/ui/button/component_preview.rb`).
+(`spec/components/catalyst/ui/button/component_spec.rb`, `spec/components/previews/catalyst/ui/button/component_preview.rb`).
 
-- `CmAdmin::ApplicationComponent` is the base class. Use `validate_inclusion!` for enum-like options so a typo
+- `Catalyst::ApplicationComponent` is the base class. Use `validate_inclusion!` for enum-like options so a typo
   raises instead of rendering the wrong markup.
-- `CmAdmin::UI::*` holds Bootstrap-backed primitives (button, modal, alert, badge, info tooltip).
+- `Catalyst::UI::*` holds Bootstrap-backed primitives (button, modal, alert, badge, info tooltip).
 - Components only get data through their constructor: don't read `@model`, `params` or `Current` inside them.
 - When moving a helper or partial to a component, keep the old helper method or partial as a thin wrapper that
   renders the component, as host apps may call or override it.
@@ -236,8 +264,21 @@ it a component rather than a partial. Specs and previews mirror the same paths
   `feature-app/spec/components/` (`render_inline`, or `render_preview` to reuse a preview).
 
 Browse previews with [Lookbook](https://lookbook.build) at `/lookbook` when running the feature app in development
-(`cd feature-app && bin/rails s`). PR review apps serve it too, at `https://pr-<number>.catalyst.platforms.commutatus.com/lookbook`,
+(`cd feature-app && bin/rails s`). PR review apps serve it too, at `https://pr-<number>.<REVIEW_APP_DOMAIN>/lookbook`,
 for signed-in reviewers only.
+
+## Mobile shells
+
+Host apps generate their iOS and Android apps with `rails catalyst:mobile:sync` (`lib/catalyst/mobile_sync.rb`),
+from `mobile-template/` and their `config/catalyst_mobile.yml`. This repository's `mobile/` is that output for
+`feature-app/` (`feature-app/config/catalyst_mobile.yml`, with `output_dir: ../mobile`).
+
+- Change a shell in `mobile-template/`, never in `mobile/`. Files ending in `.erb` are rendered with the
+  settings; everything else is copied as it is.
+- Then regenerate and commit both folders: `cd feature-app && RAILS_ENV=test bundle exec rails catalyst:mobile:sync`
+  (`RAILS_ENV=test` only because cloud sessions have no development database).
+- `spec/catalyst/mobile_sync_spec.rb` fails when `mobile/` doesn't match the templates, so CI catches a missed sync.
+- `mobile/ios/Catalyst.xcodeproj` is not committed: `xcodegen generate` creates it from `project.yml`.
 
 ## Docs site
 
@@ -266,15 +307,15 @@ maintainers; its own navbar sidebar). Conventions:
   `config/database.yml.ci`; never commit it.
 - **Parallel test databases** are named `feature_test_app_test<TEST_ENV_NUMBER>`
   (`feature_test_app_test`, `feature_test_app_test2`, …). After a schema change, rerun step 5.
-- **`assets:precompile` runs `npm install` in the engine root** via `CmAdminCssBundler`
-  (`lib/cm_admin_css_bundler.rb`), then builds the CSS with Sass into `feature-app/app/assets/builds/`.
+- **`assets:precompile` runs `npm install` in the engine root** via `Catalyst::CssBundler`
+  (`lib/catalyst/css_bundler.rb`), then builds the CSS with Sass into `feature-app/app/assets/builds/`.
   It needs Node and network access; `devDependencies` are skipped outside development (`--omit=dev`)
   so lint tooling never bloats asset builds. After changing engine SCSS, rerun step 6.
 - **System specs need Chrome.** Capybara uses headless Chrome through Selenium
   (`feature-app/spec/support/capybara.rb`). If no Chrome is installed, Selenium Manager downloads
   Chrome and chromedriver into `~/.cache/selenium` on the first run (needs network access).
 - **No `RAILS_MASTER_KEY` is needed** for the test environment.
-- **Setup changes tracked files.** `bundle install` can bump the `cm-admin` version in
+- **Setup changes tracked files.** `bundle install` can bump the `catalyst` version in
   `feature-app/Gemfile.lock` and `feature-app/gemfiles/*.lock`. Revert or leave these out of your
   commits unless the change is intended:
   `git checkout -- feature-app/Gemfile.lock feature-app/gemfiles`.

@@ -1,0 +1,4 @@
+.has-one-permission-denied
+  = render Catalyst::UI::EmptyState::Component.new(icon: "fa-regular fa-lock",
+    title: catalyst_t('has_one.permission_denied_title', default: 'Permission Denied'),
+    description: catalyst_t('has_one.permission_denied_description', default: 'You do not have permission to view this record.'))

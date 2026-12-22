@@ -9,7 +9,7 @@ sidebar_position: 1
 
 `custom_action` adds your own action to a model: a button, a confirmation modal, a form, a page, a link or a JSON endpoint. Its block runs your Ruby code against a record or the collection. Typical use cases:
 
-- **State transitions** — approve, archive, publish, or soft-delete a record.
+- **State transitions** — approve, archive, publish, or soft-delete a record. For a full workflow, declare a [state machine](./state-machines.md) and the actions are built for you.
 - **Quick edits** — update a subset of fields through a modal or dedicated page.
 - **Exports / bulk fetches** — trigger a collection-level operation.
 - **External links** — send the user to another URL related to the record.
@@ -17,7 +17,7 @@ sidebar_position: 1
 ## Quick example
 
 ```ruby
-cm_show page_title: :title do
+show page_title: :title do
   custom_action name: "approve", display_name: "Approve", route_type: "member", verb: "patch",
                 path: ":id/approve", display_type: :modal, display_if: lambda(&:draft?),
                 icon_name: "fa-regular fa-circle-check",
@@ -43,7 +43,7 @@ custom_action(name: nil, page_title: nil, page_description: nil, display_name: n
 | `path`                | String  | URL path. Use `:id` for member routes (e.g. `':id/approve'`).                                  |
 | `route_type`          | String  | `member` (operates on a single record) or `collection` (operates on many).                     |
 | `display_type`        | Symbol  | How the action is rendered. See [Display types](#display-types).                               |
-| `display_if`          | Proc    | Lambda receiving the record; return `true` to show the action.                                 |
+| `display_if`          | Proc    | Lambda receiving the record; return `true` to show the action. Also checked when the action runs. |
 | `icon_name`           | String  | Font Awesome icon class, e.g. `'fa-regular fa-circle-check'`.                                  |
 | `icon_style`          | String  | Inline icon style, e.g. `'--fa-primary-color: #ff6b6b;'`.                                      |
 | `modal_configuration` | Hash    | Modal `title`, `description`, and `confirmation_text` for modal display types.                 |
@@ -52,11 +52,11 @@ custom_action(name: nil, page_title: nil, page_description: nil, display_name: n
 | `group_name`          | String  | Groups actions together in the dropdown (see [Group Action](./group-actions.md)).              |
 | `show_on_index`       | Boolean | Whether the action appears in the index row dropdown. Defaults to `true`.                      |
 | `redirect_to`         | Proc    | Lambda returning a URL to redirect to (used by `:link`).                                       |
-| `success_message`     | Proc    | Lambda receiving the record; returns an alert Hash `{ header:, body:, icon: }`.                |
-| `error_message`       | Proc    | Lambda receiving the record and its errors; returns an alert Hash `{ header:, body:, icon: }`. |
+| `success_message`     | Proc    | Lambda receiving the record; returns an alert Hash `{ header:, body:, icon: }`. A plain String is accepted as the `body`. |
+| `error_message`       | Proc    | Lambda receiving the record and its errors; returns an alert Hash `{ header:, body:, icon: }`. A plain String is accepted as the `body`. |
 | `alert_type`          | Symbol  | Success alert style: `:flash` (default) or `:banner`.                                          |
-| `layout_type`         | String  | `cm_association_index` or `cm_association_show` for pages that list associated records.        |
-| `layout`              | String  | Layout used by `:page` actions. Defaults to `cm_admin`.                                        |
+| `layout_type`         | String  | `ct_association_index` or `ct_association_show` for pages that list associated records.        |
+| `layout`              | String  | Layout used by `:page` actions. Defaults to `catalyst`.                                        |
 | `partial`             | String  | Partial rendered by `:page` actions.                                                           |
 | `url_params`          | Hash    | Extra URL parameters added to the action link.                                                 |
 
@@ -73,7 +73,7 @@ end
 
 The block can read `params` and must return the affected record (or collection). The return value is used to render the response and to evaluate `success_message` / `error_message`. Returning a Hash or an Array renders it as JSON — that is how `display_type: :route` endpoints work.
 
-Declare the action inside `cm_index` for collection actions and inside `cm_show` for member actions. After adding one, enable its permission for each role in **Roles → Permissions**.
+Declare the action inside `index` for collection actions and inside `show` for member actions. After adding one, enable its permission for each role in **Roles → Permissions**.
 
 ## Display types
 
@@ -86,7 +86,7 @@ The `display_type` option controls how the action is presented:
 - **`:form_page`** — A full-page form. Requires a `form` block and an `on_submit` block.
 - **`:link`** — Renders a link to an external/related URL via `redirect_to`.
 - **`:icon_only`** — Renders only the icon with no label.
-- **`:route`** — No UI: exposes the block as an endpoint, for example to serve [select options](../fields/select-options.md).
+- **`:route`** — No UI: exposes the block as an endpoint; a Hash or Array return is rendered as JSON.
 
 ## Recipes
 
@@ -131,7 +131,7 @@ custom_action name: 'assign_user', display_name: 'Assign User', verb: 'post', ro
               path: ':id/assign_user',
               modal_configuration: { title: 'Select User', confirmation_text: 'Assign' } do
   form do
-    cm_section '' do
+    section '' do
       alert_box body: 'This will assign a new user to the demo form.', type: :info
       form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user, label: 'User'
     end
@@ -157,7 +157,7 @@ custom_action name: 'quick_edit', display_name: 'Quick Edit',
               icon_name: 'fa-regular fa-pen-to-square', path: ':id/quick_edit',
               display_type: :form_page do
   form do
-    cm_section '' do
+    section '' do
       form_field :name, input_type: :string, label: 'Form Name'
       form_field :status, input_type: :single_select,
                          helper_method: :select_options_for_demo_form_status, label: 'Status'
@@ -202,7 +202,7 @@ end
 
 ### Custom success and error messages
 
-`success_message` and `error_message` are lambdas that return an alert Hash with `:header`, `:body`, and `:icon` keys. `success_message` receives the record; `error_message` receives the record and its `errors`. Any key you omit falls back to a sensible default.
+`success_message` and `error_message` are lambdas that return an alert Hash with `:header`, `:body`, and `:icon` keys — a plain String is accepted as the `:body`. `success_message` receives the record; `error_message` receives the record and its `errors`. Any key you omit falls back to a sensible default.
 
 ```ruby
 custom_action name: 'approve', display_name: 'Approve', route_type: 'member', verb: 'patch',
@@ -219,6 +219,34 @@ custom_action name: 'approve', display_name: 'Approve', route_type: 'member', ve
   demo_form
 end
 ```
+
+Plain strings in `:header` and `:body` are escaped, so record data is safe to interpolate. To add a link or other markup, build it with Rails tag helpers such as `link_to`, `content_tag` and `safe_join`. Messages keep only basic tags (links, lists, icons and text formatting) and their `class`, `href`, `target`, `rel` and `aria-hidden` attributes.
+
+```ruby
+success_message: lambda { |demo_form|
+  helpers = ActionController::Base.helpers
+  { body: helpers.safe_join([demo_form.name, " was approved. ", helpers.link_to("View report", "/reports")]) }
+}
+```
+
+### Observing action outcomes
+
+Each time a custom or bulk action's block runs, Catalyst publishes an `action.catalyst` event through `ActiveSupport::Notifications`. Subscribe to it to log or measure actions; the [spec helpers](../getting-started/testing.md) use it to tell whether an action succeeded.
+
+```ruby
+ActiveSupport::Notifications.subscribe("action.catalyst") do |*, payload|
+  Rails.logger.info("#{payload[:model]}##{payload[:action]} failed for #{payload[:failed_ids]}") if payload[:failed_ids].any?
+end
+```
+
+| Key             | Example                                          | Notes                                                     |
+| --------------- | ------------------------------------------------ | --------------------------------------------------------- |
+| `model`         | `"Invoice"`                                      |                                                           |
+| `action`        | `"approve"`                                      | A `:form_page` action reports its `<name>_update` action. |
+| `action_type`   | `"custom"` or `"bulk_action"`                    |                                                           |
+| `succeeded_ids` | `[12]`                                           | Empty for a collection action.                            |
+| `failed_ids`    | `[13]`                                           |                                                           |
+| `errors`        | `[{ids: [13], message: "Total can't be blank"}]` | One entry per message, with the records it applies to.    |
 
 ## Related
 

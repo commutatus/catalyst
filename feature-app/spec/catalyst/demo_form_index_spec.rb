@@ -1,0 +1,92 @@
+# spec/system/demo_form_index_spec.rb
+require "rails_helper"
+
+RSpec.describe "DemoForm Index Pages", type: :system do
+  include Warden::Test::Helpers
+
+  let(:user) { FactoryBot.create(:admin_user) }
+  let!(:demo_forms) { FactoryBot.create_list(:demo_form, 5, user: user) }
+  let!(:published_form) { FactoryBot.create(:demo_form, name: "Published Form", status: :published, user: user) }
+  let!(:draft_form) { FactoryBot.create(:demo_form, name: "Draft Form", status: :draft, user: user) }
+
+  before do
+    login_as(user)
+  end
+
+  describe "Basic Index Page Display" do
+    it "displays the index page with correct title" do
+      visit "/catalyst/demo_forms"
+
+      expect(page).to have_content("Demo Form")
+    end
+
+    it "displays status tags with correct styling" do
+      visit "/catalyst/demo_forms"
+
+      expect(page).to have_css(".ct-badge-green", text: "PUBLISHED")
+      expect(page).to have_css(".ct-badge-yellow", text: "DRAFT")
+    end
+  end
+
+  describe "Index Page Pagination" do
+    before do
+      FactoryBot.create_list(:demo_form, 20, user: user)
+    end
+
+    it "displays pagination controls when records exceed page size" do
+      visit "/catalyst/demo_forms"
+
+      expect(page).to have_css(".pagination-bar")
+    end
+
+    it "navigates between pages correctly" do
+      visit "/catalyst/demo_forms"
+
+      if page.has_link?("2")
+        click_link "2"
+        expect(page).to have_current_path(/page=2/)
+      end
+    end
+  end
+
+  describe "Index Page View Types" do
+    it "displays default table view" do
+      visit "/catalyst/demo_forms"
+
+      expect(page).to have_css("table.index-table")
+      expect(page).to have_css("thead")
+      expect(page).to have_css("tbody")
+    end
+  end
+
+  describe "Index Page Actions" do
+    it "displays Add button for creating records" do
+      visit "/catalyst/demo_forms"
+
+      expect(page).to have_link("Add", href: "/catalyst/demo_forms/new")
+    end
+
+    it "provides links to show individual records" do
+      visit "/catalyst/demo_forms"
+
+      expect(page).to have_link(href: "/catalyst/demo_forms/#{demo_forms.first.id}")
+    end
+
+    it "navigates to new form when Add button is clicked" do
+      visit "/catalyst/demo_forms"
+
+      click_link "Add"
+
+      expect(page).to have_css("#new_demo_form", wait: 10)
+      expect(page).to have_current_path("/catalyst/demo_forms/new")
+    end
+
+    it "navigates to show page when record link is clicked" do
+      visit "/catalyst/demo_forms"
+
+      click_link href: "/catalyst/demo_forms/#{demo_forms.first.id}"
+
+      expect(page).to have_current_path("/catalyst/demo_forms/#{demo_forms.first.id}")
+    end
+  end
+end

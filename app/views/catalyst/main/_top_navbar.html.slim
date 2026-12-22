@@ -1,0 +1,137 @@
+.entity-header
+  .entity-header__info
+    - if catalyst.method_defined?("ct_index_#{@model.singular_route_key}_path") && %w[show history].include?(@current_action.name) || @current_action.layout_type.present?
+      .breadcrumb
+        - ct_breadcrumb(@model, params, @ar_object).each do |link|
+          = link_to link[:text], link[:path], class: 'fg-reset'
+    h4
+      = action_title
+      = title_icon
+    - if @current_action.page_description.present?
+      .entity-header__description data-controller="page-description"
+        .entity-header__description-text.is-clamped.lexxy-content data-page-description-target="text"
+          == page_description_content
+        span.entity-header__description-toggle.d-none data-page-description-target="toggle"
+          span.entity-header__description-ellipsis data-page-description-target="ellipsis"
+            | …
+          = link_to 'View more', '#', data: { page_description_target: 'label', action: 'click->page-description#toggle' }
+  .entity-header__actions
+    - if @current_action.name == 'index'
+      .custom-action-list
+        - index_dashboard_actions.each do |dashboard_action|
+          = index_dashboard_link(dashboard_action, 'btn-secondary ms-3')
+
+        - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :collection}
+        - if import_action && Catalyst::Authorization.allowed?(@model.name, @model.ar_model, 'import') && import_action.display_if.call(@ar_object)
+          = render Catalyst::UI::Button::Component.new(label: 'Import', href: ct_path(:import, @model), variant: :primary, class: 'ms-3')
+
+        - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
+        - if new_action && Catalyst::Authorization.allowed?(@model.name, @model.ar_model, 'new') && new_action.allow_create_action.call
+          = render Catalyst::UI::Button::Component.new(href: ct_path(:new, @model), variant: :primary, class: 'ms-3', icon: 'fa-regular fa-plus', label: I18n.t(new_action.display_name, default: new_action.display_name))
+
+        - available_index_actions = @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection}
+        - non_group_index_actions = available_index_actions.select{ |act| act.group_name.blank? && !act.import? }
+        - grouped_index_actions = available_index_actions.select{ |act| act.group_name.present? && Catalyst::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name)
+
+        - non_group_index_actions.each do |action|
+          - next if action.name == 'import'
+
+          = custom_action_items(action, 'index')
+        - grouped_index_actions.each do |group_name, actions|
+          - next if actions.blank?
+
+          .custom-action-dropdown.show-custom-action-dropdown
+            = render Catalyst::UI::Button::Component.new(variant: :secondary, class: "ms-3", id: "#{group_name.underscore}_Dropdown", aria: { expanded: false }, data: { bs_toggle: "menu" }) do
+              li.menu-header
+                i class="#{actions.first.group_icon_name} me-3" style="#{actions.first.group_icon_style};"
+                | #{group_name}
+              i.fa-solid.fa-caret-down aria-hidden="true"
+            ul.menu(aria-labelledby="#{group_name.underscore}_Dropdown")
+              - actions.each do |action|
+                li
+                  = custom_action_items(action, 'index')
+    
+      .custom-action-dropdown
+        = render Catalyst::UI::Button::Component.new(variant: :primary, id: "mobileActionsDropdown", aria: { expanded: false }, data: { bs_toggle: "menu" }) do
+          span
+            i.fa.fa-bars.bolder
+          i.fa-solid.fa-caret-down aria-hidden="true"
+        ul.menu(aria-labelledby="mobileActionsDropdown")
+          - index_dashboard_actions.each do |dashboard_action|
+            li
+              = index_dashboard_link(dashboard_action, 'menu-item')
+          - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :collection}
+          - if import_action && Catalyst::Authorization.allowed?(@model.name, @model.ar_model, 'import') && import_action.display_if.call(@ar_object)
+            li
+              = link_to 'Import', ct_path(:import, @model), class: 'menu-item'
+          - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
+          - if new_action && Catalyst::Authorization.allowed?(@model.name, @model.ar_model, 'new') && new_action.allow_create_action.call
+            li
+              = link_to  ct_path(:new, @model), class: 'menu-item' do
+                i.fa-regular.fa-plus
+                | #{I18n.t(new_action.display_name, default: new_action.display_name)}
+          - mobile_index_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :collection && !act.import? }
+          - mobile_index_actions.each do |custom_action|
+            - action_item = custom_action_items(custom_action, 'index')
+            - if action_item.present?
+              li
+                = action_item
+    
+    - elsif @current_action.name == 'show' || @current_action.tab_action? || @current_action.name == 'history' || (@current_action.parent == 'show' && @current_action.display_type != :form_page)
+      .custom-action-list
+        - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :member}
+        - if import_action && Catalyst::Authorization.allowed?(@model.name, @ar_object, 'import') && import_action.display_if.call(@ar_object)
+          = render Catalyst::UI::Button::Component.new(label: 'Import', href: ct_path(:import_form, @model, associated_model_id: @ar_object.id), variant: :primary, class: 'ms-3')
+        - available_member_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :member }
+        - non_group_member_actions = available_member_actions.select{ |act| act.group_name.blank? && !act.import? }
+        - grouped_member_actions = available_member_actions.select{ |act| act.group_name.present? && Catalyst::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name)
+        - non_group_member_actions.each do |action|
+          = custom_action_items(action, 'show', @model.name)
+        - grouped_member_actions.each do |group_name, actions|
+          - next if actions.blank?
+
+          .custom-action-dropdown.show-custom-action-dropdown
+            = render Catalyst::UI::Button::Component.new(variant: :secondary, class: "ms-3", id: "#{group_name.underscore}_Dropdown", aria: { expanded: false }, data: { bs_toggle: "menu" }) do
+              li.menu-header
+                i class="#{actions.first.group_icon_name} me-3" style="#{actions.first.group_icon_style};"
+                | #{group_name}
+              i.fa-solid.fa-caret-down aria-hidden="true"
+            ul.menu(aria-labelledby="#{group_name.underscore}_Dropdown")
+              - actions.each do |action|
+                li
+                  = custom_action_items(action, 'show', @model.name)
+
+        - edit_action = @model.available_actions.find{|act| act.action_type.eql?(:default) && act.name.eql?('edit')}
+        - destroy_action = available_actions(@model, @ar_object, 'destroy')&.first
+        - if edit_action && Catalyst::Authorization.display_action?(@model.name, edit_action, @ar_object)
+          = render Catalyst::UI::Button::Component.new(href: ct_path(:edit, @model, @ar_object), variant: :primary, class: 'ms-3', icon: 'fa fa-edit', label: I18n.t(edit_action.display_name, default: edit_action.display_name))
+        - if destroy_action && Catalyst::Authorization.display_action?(@model.name, destroy_action, @ar_object)
+          = render Catalyst::UI::Button::Component.new(href: '', variant: :danger, class: 'ms-3', icon: 'fa-regular fa-trash-can', label: I18n.t(destroy_action&.formatted_name, default: destroy_action&.formatted_name), data: { bs_toggle: 'dialog', bs_target: "##{@model.constant_name}DestroyModal-#{@ar_object.id.to_s}" })
+      
+      .custom-action-dropdown
+        = render Catalyst::UI::Button::Component.new(variant: :primary, id: "mobileActionsDropdown", aria: { expanded: false }, data: { bs_toggle: "menu" }) do
+          span
+            i.fa.fa-bars.bolder
+          i.fa-solid.fa-caret-down aria-hidden="true"
+        ul.menu(aria-labelledby="mobileActionsDropdown")
+          - edit_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('edit')}
+          - if edit_action.present? && Catalyst::Authorization.display_action?(@model.name, edit_action, @ar_object)
+            li
+              = link_to ct_path(:edit, @model, @ar_object), class: 'menu-item fg-primary' do
+                i.fa.fa-edit.me-3
+                | #{I18n.t(edit_action.display_name, default: edit_action.display_name)}
+          - destroy_action = available_actions(@model, @ar_object, 'destroy')&.first
+          - if destroy_action.present? && Catalyst::Authorization.display_action?(@model.name, destroy_action, @ar_object)
+            li
+              = link_to '', data: { bs_toggle: 'dialog', bs_target: "##{@model.constant_name}DestroyModal-#{@ar_object.id.to_s}" }, class: 'menu-item fg-danger' do
+                i.fa-regular.fa-trash-can.me-3
+                | #{I18n.t(destroy_action&.formatted_name, default: destroy_action&.formatted_name)}
+          - available_member_actions = @model.available_actions.filter{ |act| act.route_type&.to_sym == :member && Catalyst::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name)
+          - available_member_actions.each do |group_name, actions|
+            - if group_name.present?
+              li.menu-header 
+                i class="#{actions.first.group_icon_name} me-3" style="#{actions.first.group_icon_style};"
+                | #{group_name}
+            - actions.each do |action|
+              li
+                = custom_action_items(action, 'show', @model.name)

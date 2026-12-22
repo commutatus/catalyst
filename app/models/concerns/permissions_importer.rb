@@ -13,6 +13,8 @@ class PermissionsImporter
     @import_status = nil
     @roles_created_count = 0
     @permissions_created_count = 0
+    @permissions_updated_count = 0
+    @permissions_unchanged_count = 0
   end
 
   def run!
@@ -25,6 +27,7 @@ class PermissionsImporter
       tempfile.write(@file_content)
       tempfile.rewind
 
+      Catalyst::ImportLimits.check_uncompressed_size!(tempfile.path) if extension == :xlsx
       spreadsheet = Roo::Spreadsheet.open(tempfile.path, extension:)
       sheet = spreadsheet.sheet(0)
 
@@ -50,7 +53,16 @@ class PermissionsImporter
         row_data = row_data.transform_values { |value| (value == "N/A") ? nil : value&.to_s&.strip }
 
         begin
-          role = CmRole.find_or_initialize_by(name: row_data["role_name"]&.strip)
+          if (error = permission_error(row_data))
+            @invalid_rows << InvalidRow.new(
+              line_number: index + 2,
+              identifier: permission_identifier(row_data),
+              errors: {permission: [error]}
+            )
+            next
+          end
+
+          role = Catalyst::Role.find_or_initialize_by(name: row_data["role_name"]&.strip)
 
           if role.new_record?
             role.default_redirect_path = row_data["default_redirect_path"]&.strip
@@ -70,7 +82,7 @@ class PermissionsImporter
           if row_data["ar_model_name"]&.strip.present? && row_data["action_name"]&.strip.present?
             scope_name = row_data["scope_name"]&.strip
             # Skip rows with "No Access" scope — means the permission should not be granted
-            next if scope_name.blank? || scope_name == CmAdmin::NO_ACCESS
+            next if scope_name.blank? || scope_name == Catalyst::NO_ACCESS
 
             role_permissions_map[role.name] ||= []
             role_permissions_map[role.name] << {
@@ -78,11 +90,11 @@ class PermissionsImporter
               action_name: row_data["action_name"]&.strip,
               scope_name: scope_name,
               line_number: index + 2,
-              identifier: "#{row_data["role_name"]} - #{row_data["ar_model_name"]}##{row_data["action_name"]}"
+              identifier: permission_identifier(row_data)
             }
           end
         rescue => e
-          CmAdmin.report_error(e, line_number: index + 2, identifier: row_data["role_name"] || "")
+          Catalyst.report_error(e, line_number: index + 2, identifier: row_data["role_name"] || "")
           @invalid_rows << InvalidRow.new(
             line_number: index + 2,
             identifier: row_data["role_name"] || "",
@@ -106,31 +118,35 @@ class PermissionsImporter
           end
 
           role_permissions_map.each do |role_name, permission_data_list|
-            role = CmRole.find_by!(name: role_name)
+            role = Catalyst::Role.find_by!(name: role_name)
 
             permission_data_list.each do |permission_data|
-              existing_permission = CmPermission.find_by(
-                cm_role_id: role.id,
+              existing_permission = Catalyst::Permission.find_by(
+                ct_role_id: role.id,
                 ar_model_name: permission_data[:ar_model_name],
                 action_name: permission_data[:action_name],
                 scope_name: permission_data[:scope_name]
               )
 
-              next if existing_permission
+              if existing_permission
+                @permissions_unchanged_count += 1
+                next
+              end
 
-              conflicting_permission = CmPermission.find_by(
-                cm_role_id: role.id,
+              conflicting_permission = Catalyst::Permission.find_by(
+                ct_role_id: role.id,
                 ar_model_name: permission_data[:ar_model_name],
                 action_name: permission_data[:action_name]
               )
 
               if conflicting_permission
                 conflicting_permission.update!(scope_name: permission_data[:scope_name])
+                @permissions_updated_count += 1
                 next
               end
 
-              permission = CmPermission.new(
-                cm_role_id: role.id,
+              permission = Catalyst::Permission.new(
+                ct_role_id: role.id,
                 ar_model_name: permission_data[:ar_model_name],
                 action_name: permission_data[:action_name],
                 scope_name: permission_data[:scope_name]
@@ -161,15 +177,18 @@ class PermissionsImporter
 
         @import_status = if @invalid_rows.empty?
           :success
-        elsif @roles_created_count.positive? || @permissions_created_count.positive?
+        elsif [@roles_created_count, @permissions_created_count, @permissions_updated_count, @permissions_unchanged_count].any?(&:positive?)
           :partial_success
         else
           :failed
         end
 
       else
-        @import_status = :success
+        @import_status = @invalid_rows.empty? ? :success : :failed
       end
+    rescue Catalyst::ImportLimits::ExceededError => e
+      @invalid_rows << InvalidRow.new(line_number: 1, identifier: "limit_exceeded", errors: e.message)
+      @import_status = :failed
     rescue => e
       Sentry.capture_exception(e) if defined?(Sentry)
       @import_status = :failed
@@ -192,5 +211,23 @@ class PermissionsImporter
       failed_rows: @invalid_rows.size,
       status: import_status
     }
+  end
+
+  private
+
+  def permission_identifier(row_data)
+    "#{row_data["role_name"]} - #{row_data["ar_model_name"]}##{row_data["action_name"]}"
+  end
+
+  def permission_error(row_data)
+    model_name, action_name, scope_name = row_data.values_at("ar_model_name", "action_name", "scope_name").map(&:presence)
+    return if model_name.nil? || action_name.nil? || scope_name.nil? || scope_name == Catalyst::NO_ACCESS
+
+    permission = Catalyst::Permission.new(ar_model_name: model_name, action_name:, scope_name:)
+    model = Catalyst::Model.find_by(name: permission.ar_model_name)
+    return "#{model_name} is not a model with role permissions" if model.nil?
+    return "#{action_name} is not an action of #{model_name}" if permission.declared_scopes.nil?
+
+    "#{scope_name} is not a scope of #{model_name}##{action_name}" unless permission.declared_scope?
   end
 end

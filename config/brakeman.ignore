@@ -1,0 +1,50 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "58fa488c9e98c52bfa5ee1a8e70e19bc053a82fd380c0f280eabb395ef6de0b6",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "lib/catalyst/record_relation.rb",
+      "line": 26,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "connection.select_value(\"EXPLAIN (FORMAT JSON) #{sql}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Catalyst::RecordRelation",
+        "method": "explain_plan_rows"
+      },
+      "user_input": "sql",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "The SQL is the relation's own to_sql, never request input."
+    },
+    {
+      "warning_type": "Cross-Site Request Forgery",
+      "warning_code": 7,
+      "fingerprint": "6191a10a3e676ded4418a767bdc7d20c2d6a41635b4eed7f38f36ea86ad7734a",
+      "check_name": "ForgerySetting",
+      "message": "`protect_from_forgery` should be called in `Catalyst::WebhooksController`",
+      "file": "app/controllers/catalyst/webhooks_controller.rb",
+      "line": 2,
+      "link": "https://brakemanscanner.org/docs/warning_types/cross-site_request_forgery/",
+      "code": null,
+      "render_path": null,
+      "location": {
+        "type": "controller",
+        "controller": "Catalyst::WebhooksController"
+      },
+      "user_input": null,
+      "confidence": "High",
+      "cwe_id": [
+        352
+      ],
+      "note": "Webhooks are authenticated by HMAC signature, so forgery protection is skipped on purpose."
+    }
+  ],
+  "brakeman_version": "7.1.0"
+}

@@ -102,11 +102,11 @@ filter :company_size, :range, filter_with: :by_company_size
 
 ### Condition helpers
 
-These helpers are available on every ActiveRecord model through `CmAdmin::FilterConditions`. `table:` defaults to the model's own table.
+These helpers are available on every ActiveRecord model through `Catalyst::FilterConditions`. `table:` defaults to the model's own table.
 
 | Helper                                                              | Handles                                                                                                                                                         |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ct_dropdown_filter_condition(column:, value:, condition:, table:)` | `is`, `is_not`, `is_empty`, `is_not_empty`. `cm_empty` maps to `NULL`                                                                                           |
+| `ct_dropdown_filter_condition(column:, value:, condition:, table:)` | `is`, `is_not`, `is_empty`, `is_not_empty`. `ct_empty` maps to `NULL`                                                                                           |
 | `ct_range_filter_condition(column:, value:, condition:, table:)`    | `between`, `not_between`, `greater_than`, `less_than`, `greater_than_or_equal_to`, `less_than_or_equal_to`, `is`, `is_not`, `is_empty`, `is_not_empty`          |
 | `ct_string_filter_condition(column:, value:, condition:, table:)`   | `is`, `is_not`, `contains`, `does_not_contain`, `is_empty`, `is_not_empty`. Case-insensitive, literal matches (wildcards escaped); `is_empty` also matches `''` |
 

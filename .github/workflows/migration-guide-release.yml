@@ -19,19 +19,51 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: read
+
 jobs:
+  existing_guide:
+    name: Check for existing upgrade guide
+    runs-on: ubuntu-latest
+    outputs:
+      exists: ${{ steps.check.outputs.exists }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          token: ${{ secrets.MARVIN_GH_PAT }}
+
+      - name: Check main for a manual guide
+        id: check
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          VERSION="v${INPUT_VERSION#v}"
+          if [ -f "docs-site/docs/upgrading/${VERSION}.md" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "docs-site/docs/upgrading/${VERSION}.md already exists on main; migration guide generation will be skipped"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
   migration_guide:
     name: Generate Migration Guide & Update Upgrade Guide
+    needs: existing_guide
+    if: ${{ needs.existing_guide.outputs.exists != 'true' }}
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
           token: ${{ secrets.MARVIN_GH_PAT }}
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.4"
 
@@ -80,7 +112,7 @@ jobs:
       # The guide is AI-written and pushed straight to main; a broken MDX page or link would fail every later docs deploy
       - name: Set up Node.js
         if: steps.update.outputs.changed == 'true'
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "25"
 
@@ -92,7 +124,11 @@ jobs:
           npm run build
 
       - name: Commit and push
+        env:
+          GH_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
         run: |
+          # Token only for this step, so the installs and builds above can't read it from .git/config
+          gh auth setup-git
           git config --global user.email "marvin-bot@users.noreply.github.com"
           git config --global user.name "marvin-bot"
           git add docs-site/docs/upgrading/ docs-site/static/releases.json

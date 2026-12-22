@@ -1,0 +1,27 @@
+- default_columns = @available_fields.select(&:viewable).map(&:field_name).to_json
+- default_hidden_columns = @available_fields.reject(&:viewable).map(&:field_name).to_json
+= render Catalyst::UI::Modal::Component.new(id: "columnActionModal", title: "Manage Columns", scrollable: true, class: "form-modal manage-column-modal", title_attrs: {class: "fw-medium", data: {section: "ct-index-preference-manage-title"}}, data: {controller: "index-preference", storage_key: index_view_state_key, default_columns: default_columns, default_hidden_columns: default_hidden_columns, has_current_view: @current_ct_page_view.present?.to_s, default_per_page: Catalyst::PageView::VIEW_STATE_DEFAULTS[:records_per_page]}) do
+  .manage-columns-view data-section="ct-index-preference-manage-view"
+    .dialog-body
+      .manage-columns-content data-section="ct-index-preference-items-wrapper"
+        .search-input-wrapper
+          .input-group.input-group-sm
+            span.input-group-text
+              i.fa.fa-search
+            input.form-control.search-column#manage-column-search type="text" placeholder="Search columns" name="search_column"
+        .visible-columns-wrapper.columns-list-wrapper
+          .list-heading Shown
+          .visible-columns-list
+            - @selected_columns.each_with_index do |column, index|
+              - next unless column.display_if.call(Current.user)
+              = render 'catalyst/main/manage_columns_item', column: column, index: index, visible: true
+        .hidden-columns-wrapper.columns-list-wrapper class=('hidden' if @hidden_columns.empty?)
+          .list-heading Hidden
+          .hidden-columns-list
+            - @hidden_columns.each_with_index do |column, index|
+              - next unless column.display_if.call(Current.user)
+              = render 'catalyst/main/manage_columns_item', column: column, index: index, visible: false
+    .dialog-footer
+      .me-auto.hidden
+        = render Catalyst::UI::Button::Component.new(label: "Reset to default", variant: :secondary, data: { behaviour: "reset-index-preference" })
+      = render Catalyst::UI::Button::Component.new(label: "Apply", variant: :cta, data: { behaviour: "apply-index-preference" })

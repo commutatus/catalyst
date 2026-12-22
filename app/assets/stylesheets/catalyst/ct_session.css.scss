@@ -1,0 +1,26 @@
+// Bootstrap 6 is loaded from the npm package (see package.json) and compiled with Dart Sass.
+@use "bootstrap/scss/bootstrap" with (
+  $blue: #0d6efd
+);
+@use "intl-tel-input/build/css/intlTelInput";
+
+:root {
+  --iti-path-flags-1x: url("intl-tel-input/build/img/flags.webp");
+  --iti-path-flags-2x: url("intl-tel-input/build/img/flags@2x.webp");
+  --iti-path-globe-1x: url("intl-tel-input/build/img/globe.webp");
+  --iti-path-globe-2x: url("intl-tel-input/build/img/globe@2x.webp");
+}
+
+// Bootstrap 6 puts its own styles in cascade layers and its utilities no longer use
+// !important, so Catalyst styles live in Bootstrap's `custom` layer: they still override
+// components, while utility classes (e.g. `.d-none`) keep winning over them.
+@layer custom {
+  // stylelint-disable no-invalid-position-at-import-rule
+  @import "./bootstrap_overrides";
+  @import "./helpers/index";
+  @import "./base/scaffold";
+  @import "./base/auth";
+  @import "./base/common";
+  @import "./components/index";
+  @import "./scaffold";
+}

@@ -1,0 +1,10 @@
+= hidden_field_tag :view_type, (params[:view_type] || @current_action.view_type)
+.drawer-container#ct-drawer-container data-behaviour="ct-drawer-container"
+.ct-index-page.associated-index
+  = render 'catalyst/main/index_toolbar'
+  .ct-index-page__table-container
+    - if params[:view_type] == 'card' || @current_action.view_type == :card
+      == render partial: "catalyst/main/associated_card"
+    - else
+      == render partial: 'catalyst/main/associated_table'
+= render 'catalyst/main/manage_columns_modal'

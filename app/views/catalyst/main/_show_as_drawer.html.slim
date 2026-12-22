@@ -1,0 +1,11 @@
+.kanban-drawer
+  .ct-drawer.show-as-drawer.hidden
+    .ct-drawer__actions
+        = render Catalyst::UI::Button::Component.new(variant: :ghost, class: "mb-3", data: { behaviour: "show-drawer-close" }) do
+          span
+            i.fa.fa-xmark
+        = render Catalyst::UI::Button::Component.new(variant: :ghost, data: { behaviour: "show-drawer-redirect" }) do
+          span
+            i.fa.fa-up-right-and-down-left-from-center
+    .ct-drawer__container
+      

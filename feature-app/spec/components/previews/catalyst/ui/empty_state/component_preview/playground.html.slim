@@ -1,0 +1,3 @@
+= render Catalyst::UI::EmptyState::Component.new(title:, description:, icon:) do |state|
+  - state.with_actions do
+    = render Catalyst::UI::Button::Component.new(label: "Add", icon: "fa-regular fa-plus")

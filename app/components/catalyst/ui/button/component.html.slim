@@ -1,0 +1,10 @@
+= content_tag tag_name, **tag_attributes do
+  - if @icon
+    i class=@icon aria-hidden="true"
+  - if tag_name == :button
+    span.btn-spinner.spinner-border.spinner-sm aria-hidden="true"
+    span.btn-label = text
+    - if @loading_text
+      span.btn-loading-label = @loading_text
+  - else
+    = text

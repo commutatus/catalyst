@@ -1,21 +1,21 @@
 ---
 title: Email
 sidebar_label: 📧 Email
-description: Send emails with CmAdmin.send_email, with templates, attachments and delivery logging.
+description: Send emails with Catalyst.send_email, with templates, attachments and delivery logging.
 sidebar_position: 5
 ---
 
 # Email
 
-`CmAdmin.send_email` sends an email using a partial or HTML body, with optional CC/BCC, a link button and attachments. Deliveries can be logged to `cm_email_logs`.
+`Catalyst.send_email` sends an email using a partial or HTML body, with optional CC/BCC, a link button and attachments. Deliveries can be logged to `ct_email_logs`.
 
 ## Quick example
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   to: ["anbu@commutatus.com"],
   subject: "[DMSv2] New Prospect Created!",
-  partial_file_path: "/cm_admin/mailers/prospect_admin_notification",
+  partial_file_path: "/catalyst/mailers/prospect_admin_notification",
   partial_locals: { user: User.last }
 )
 ```
@@ -24,16 +24,16 @@ CmAdmin.send_email(
 
 Email logging is disabled by default. To enable it:
 
-```ruby title="config/initializers/cm_admin.rb"
-CmAdmin.config.enable_email_logging = true
+```ruby title="config/initializers/catalyst.rb"
+Catalyst.config.enable_email_logging = true
 ```
 
 ```bash
-rails g cm_admin:add_email_logs
+rails g catalyst:add_email_logs
 rails db:migrate
 ```
 
-Every email sent through `CmAdmin.send_email` is then logged in `cm_email_logs` with delivery status, failure reasons and recipient tracking.
+Every email sent through `Catalyst.send_email` is then logged in `ct_email_logs` with delivery status, failure reasons and recipient tracking.
 
 ## Options
 
@@ -54,16 +54,17 @@ Every email sent through `CmAdmin.send_email` is then logged in `cm_email_logs` 
 | `attachments`       | No       | —               | Array of attachment hashes. See [Notes](#notes).                                                                                 |
 | `record`            | No       | —               | Record to link the email log to. Sets `module_name`, `record_type`, `record_id` and `record_url`.                                |
 | `notify_on_failure` | No       | `true`          | Send an admin notification email when delivery fails. Set to `false` for failure-notification emails themselves, to avoid loops. |
+| `email_purpose`     | No       | `:transactional` | Purpose of the email: `:transactional` or `:marketing`. Stored on the email log and sent to Postmark as the message tag. `:marketing` emails add an unsubscribe link. See [Unsubscribe links](#unsubscribe-links). |
 
 ## Recipes
 
 ### Email with a partial template
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
-  partial_file_path: '/cm_admin/mailers/prospect_admin_notification',
+  partial_file_path: '/catalyst/mailers/prospect_admin_notification',
   partial_locals: { user: User.last }
 )
 ```
@@ -71,7 +72,7 @@ CmAdmin.send_email(
 ### CC, BCC and reply-to
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   to: 'user@example.com',
   cc: 'manager@example.com',
   bcc: ['admin@example.com', 'audit@example.com'],
@@ -84,11 +85,11 @@ CmAdmin.send_email(
 ### Custom from address
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   from: 'info@commutatus.com',
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
-  partial_file_path: '/cm_admin/mailers/prospect_admin_notification',
+  partial_file_path: '/catalyst/mailers/prospect_admin_notification',
   partial_locals: { user: User.last }
 )
 ```
@@ -96,10 +97,10 @@ CmAdmin.send_email(
 ### Link button
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   to: ['info@commutatus.com'],
   subject: "New User Created!",
-  partial_file_path: '/cm_admin/mailers/user_admin_notification',
+  partial_file_path: '/catalyst/mailers/user_admin_notification',
   partial_locals: { user: User.last },
   button_text: 'View user',
   button_link: 'http://domain.com/user/1'
@@ -109,7 +110,7 @@ CmAdmin.send_email(
 ### Plain HTML body
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
   body: '<p>Simple HTML content to be added here.</p>'
@@ -119,7 +120,7 @@ CmAdmin.send_email(
 ### Blank template
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
   template: :blank,
@@ -130,7 +131,7 @@ CmAdmin.send_email(
 ### Attachments
 
 ```ruby
-CmAdmin.send_email(
+Catalyst.send_email(
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
   body: '<p>Simple HTML content to be added here.</p>',
@@ -140,6 +141,45 @@ CmAdmin.send_email(
   ]
 )
 ```
+
+### Unsubscribe links
+
+Emails sent with `email_purpose: :marketing` get an **Unsubscribe** link next to the footer text. It opens a page in the Catalyst sign-in card style where the recipient confirms. After that, Catalyst skips the address for every marketing email: the email log for a skipped send has the status **Skipped** and the recipient status **unsubscribed**. Transactional emails are not affected.
+
+```ruby
+Catalyst.send_email(
+  to: User.where(marketing_opt_in: true).pluck(:email),
+  subject: "What's new this month",
+  partial_file_path: "/mailers/monthly_update",
+  email_purpose: :marketing
+)
+```
+
+Set-up:
+
+```bash
+rails g catalyst:add_email_unsubscriptions
+rails db:migrate
+```
+
+The generator adds the `email_purpose` column to `ct_email_logs`. It is required: `Catalyst::EmailLog` declares `email_purpose` as an enum (`transactional`, `marketing`, default `transactional`) and every logged email writes it, so email delivery fails until the migration has run.
+
+```ruby title="config/initializers/catalyst.rb"
+Catalyst.configure do |config|
+  # Where the unsubscribe page is served. Defaults to credentials[:be_url].
+  config.email_unsubscribe_base_url = "https://admin.example.com"
+  # Optional: list unsubscriptions in the admin, with a Resubscribe action
+  config.included_models += [Catalyst::EmailUnsubscription]
+end
+```
+
+How it works:
+
+- The link carries a signed token for one recipient and purpose. It does not expire, so links in old emails keep working, and no sign-in is needed.
+- Because the link is for one recipient, a marketing email is **sent as a separate message to each address** in `to`, `cc` and `bcc`, each with its own email log.
+- Unsubscribes are stored per address and purpose in `ct_email_unsubscriptions`, so unsubscribing from `marketing` does not stop `transactional` emails.
+- Recipients cannot resubscribe themselves. An admin can, from the unsubscription's page in the admin.
+- To change the footer wording, override `app/views/catalyst/mailer/_unsubscribe_footer.html.slim` in the host app. It receives `unsubscribe_url` and `label`.
 
 ## Notes
 

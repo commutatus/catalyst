@@ -1,0 +1,42 @@
+- next_page_path = catalyst.ct_bot_conversations_path(page: pagy.next) if pagy.next
+- agent_configured = Catalyst::BotAgent.configured?
+= turbo_frame_tag 'chat_widget', class: 'chat-widget__view' do
+  .chat-widget__header
+    .chat-widget__header-start
+      - if back_path
+        = render Catalyst::UI::Button::Component.new(href: back_path, variant: nil, class: 'chat-widget__back', icon: 'fa-regular fa-arrow-left', 'aria-label': 'Back to chat', data: { chat_widget_target: 'tooltip', bs_toggle: 'tooltip', bs_placement: 'bottom', bs_title: 'Back' })
+      span.chat-widget__title Chats
+    .chat-widget__actions
+      - if agent_configured
+        = render Catalyst::UI::Button::Component.new(href: catalyst.new_ct_bot_conversation_path, variant: nil, class: 'chat-widget__action chat-widget__action--primary', icon: 'fa-regular fa-plus', 'aria-label': 'New chat', data: { chat_widget_target: 'tooltip', bs_toggle: 'tooltip', bs_placement: 'bottom', bs_title: 'New chat' })
+      = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__action chat-widget__action--plain-no-border chat-widget__action--expand', 'aria-label': 'Toggle expand', data: { action: 'click->chat-widget#toggleExpand', chat_widget_target: 'expand tooltip', bs_toggle: 'tooltip', bs_placement: 'bottom', bs_title: 'Expand' }) do
+        span.chat-widget__icon.chat-widget__icon--expand
+          i.fa-solid.fa-arrow-up-right-and-arrow-down-left-from-center
+        span.chat-widget__icon.chat-widget__icon--collapse
+          i.fa-solid.fa-arrow-down-left-and-arrow-up-right-to-center
+      = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__action chat-widget__action--plain-no-border chat-widget__action--close', icon: 'fa-regular fa-x', 'aria-label': 'Close chat', data: { action: 'click->chat-widget#toggle', chat_widget_target: 'tooltip', bs_toggle: 'tooltip', bs_placement: 'bottom', bs_title: 'Close' })
+  .chat-widget__history-list
+    - if !agent_configured
+      .chat-widget__empty
+        .chat-widget__empty-icon
+          i.fa-regular.fa-sparkle
+        .chat-widget__empty-content
+          p.chat-widget__empty-title Catalyst AI not configured
+          p.chat-widget__empty-description Please contact the developer to set it up.
+    - elsif pagy.count.zero?
+      .chat-widget__empty
+        .chat-widget__empty-icon
+          i.fa-regular.fa-messages
+        .chat-widget__empty-content
+          p.chat-widget__empty-title No conversations yet
+          p.chat-widget__empty-description Start a new conversation to get started
+        = render Catalyst::UI::Button::Component.new(href: catalyst.new_ct_bot_conversation_path, variant: nil, class: 'chat-widget__empty-action') do
+          i.fa-regular.fa-plus
+          span Start a new conversation
+    - else
+      = turbo_frame_tag "chat_widget_history_page_#{pagy.page}", class: 'chat-widget__page' do
+        - conversations.each do |conversation|
+          = render 'catalyst/chat_widget/history_item', conversation:
+        - if next_page_path
+          = turbo_frame_tag "chat_widget_history_page_#{pagy.next}", src: next_page_path, loading: :lazy, class: 'chat-widget__page' do
+            = render Catalyst::UI::Loading::Component.new

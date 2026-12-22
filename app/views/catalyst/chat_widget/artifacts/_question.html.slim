@@ -1,0 +1,18 @@
+- if artifact.open?
+  - form_url = catalyst.answer_ct_bot_conversation_ct_bot_artifact_path(artifact.ct_bot_message.ct_bot_conversation_id, artifact)
+  - questions = artifact.questions
+  - stepped = questions.many?
+  = form_with url: form_url, class: 'chat-widget__question', data: {controller: 'chat-question', action: 'change->chat-question#refresh input->chat-question#refresh submit->chat-question#submit'} do
+    - if stepped
+      .chat-widget__question-progress
+        - questions.each_index do |index|
+          = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__question-dot', 'aria-label': "Question #{index + 1}", data: { chat_question_target: 'dot', action: 'chat-question#goTo', index: index })
+        span.chat-widget__question-counter[data-chat-question-target="counter"] = "1 of #{questions.size}"
+    - questions.each_with_index do |question, index|
+      = render 'catalyst/chat_widget/artifacts/question_step', question:, index:, stepped:
+    p.chat-widget__question-error[data-chat-question-target="error" hidden] Pick an option or type an answer to continue.
+    .chat-widget__question-actions
+      - if stepped
+        = render Catalyst::UI::Button::Component.new(label: 'Back', variant: nil, class: 'chat-widget__option-cancel chat-widget__question-back', hidden: true, data: { chat_question_target: 'back', action: 'chat-question#back' })
+        = render Catalyst::UI::Button::Component.new(label: 'Next', variant: nil, class: 'chat-widget__option-submit', data: { chat_question_target: 'next', action: 'chat-question#next' })
+      = render Catalyst::UI::Button::Component.new(label: (stepped ? 'Submit answers' : 'Continue'), variant: nil, type: :submit, class: 'chat-widget__option-submit', hidden: stepped, data: { chat_question_target: 'submit' })

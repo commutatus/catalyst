@@ -9,9 +9,7 @@ import globals from "globals";
 
 // Globals provided by importmap-pinned or vendored dependencies, or set on
 // `window` by host apps / Slim templates at runtime.
-const cmAdminGlobals = {
-  $: "readonly",
-  jQuery: "readonly",
+const catalystGlobals = {
   bootstrap: "readonly",
   echarts: "readonly",
   flatpickr: "readonly",
@@ -32,7 +30,7 @@ export default defineConfig([
   globalIgnores([
     "node_modules/",
     "vendor/",
-    "app/assets/stylesheets/cm_admin/dependency/",
+    "app/assets/stylesheets/catalyst/dependency/",
     "docs-site/",
     "tmp/",
     "coverage/",
@@ -51,7 +49,7 @@ export default defineConfig([
       globals: {
         ...globals.browser,
         ...globals.es2024,
-        ...cmAdminGlobals,
+        ...catalystGlobals,
       },
     },
     linterOptions: {
@@ -65,7 +63,7 @@ export default defineConfig([
       unicorn,
     },
     settings: {
-      "import/internal-regex": "^cm_admin/",
+      "import/internal-regex": "^catalyst/",
     },
     rules: {
       "no-unused-vars": [
@@ -115,8 +113,7 @@ export default defineConfig([
           alphabetize: { order: "asc", caseInsensitive: true },
         },
       ],
-      // Advisory nudges toward modern DOM APIs; kept at warn so the legacy
-      // jQuery modules don't fail CI while they're being phased out.
+      // Advisory nudges toward modern DOM APIs.
       "unicorn/prefer-add-event-listener": "warn",
       "unicorn/prefer-dom-node-text-content": "warn",
       "unicorn/prefer-modern-dom-apis": "warn",
@@ -124,7 +121,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["app/assets/javascripts/cm_admin/controllers/**/*.js"],
+    files: ["app/assets/javascripts/catalyst/**/*.js"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -133,7 +130,7 @@ export default defineConfig([
             {
               name: "jquery",
               message:
-                "jQuery is legacy-only (modules/). Stimulus controllers use DOM APIs.",
+                "Catalyst doesn't ship jQuery. Use DOM APIs (see catalyst/utils/dom.js).",
             },
           ],
         },

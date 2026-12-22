@@ -1,0 +1,86 @@
+.ct-combobox {
+  position: relative;
+  min-width: 0;
+
+  .combobox-toggle > .combobox-value {
+    display: block;
+  }
+
+  .ct-combobox-pills {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    &:empty {
+      display: none;
+    }
+
+    &:not(:empty) + .combobox-value {
+      display: none;
+    }
+  }
+
+  .menu:has(> .combobox-options) {
+    --bs-menu-max-height: 240px;
+    --bs-menu-overflow-y: auto;
+  }
+
+  // .combobox-options and the nested next-page frames are turbo-frame
+  // elements (inline by default); give them a box like the div they replace.
+  .combobox-options,
+  .combobox-options turbo-frame {
+    display: block;
+  }
+
+  .menu-item {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .menu > .ct-combobox-pills {
+    flex: none;
+    align-content: flex-start;
+    width: 0;
+    min-width: 100%;
+    max-height: 120px;
+    padding: 8px 12px;
+    overflow-y: auto;
+    border-bottom: 1px solid $dropdown-border-clr;
+  }
+
+  .combobox-clear {
+    display: none;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    color: $red-regular-clr;
+    cursor: pointer;
+  }
+
+  &:has(.menu-item.selected:not([data-bs-value=""])) .combobox-clear {
+    display: inline-flex;
+  }
+
+  .combobox-toggle:disabled .combobox-clear,
+  .combobox-toggle.disabled .combobox-clear {
+    display: none;
+  }
+
+  .filter-chip.combobox-toggle {
+    display: inline-block;
+    width: max-content;
+    padding-inline-end: 16px;
+    font-family: inherit;
+    color: inherit;
+    text-align: start;
+  }
+}
+
+// The "(Select All)" item is never .selected itself; .all-selected mirrors the
+// checked state when every real option is selected.
+.menu-item.all-selected .menu-item-check {
+  visibility: visible;
+}

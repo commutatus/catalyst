@@ -1,6 +1,6 @@
 ---
 paths:
-  - "app/jobs/**/*"
+  - "**/app/jobs/**/*"
 ---
 
 # Job Guidelines

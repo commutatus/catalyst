@@ -1,0 +1,44 @@
+.form-submit-button-container
+  = form_obj.hidden_field :commit_action, value: 'submit', id: 'commit_action_field', name: 'commit_action'
+  - if is_drawer_form
+    / Drawer submissions get a Turbo Stream response and carry the combobox to add the new record to.
+    = hidden_field_tag 'ct_drawer[from_field_id]', params[:from_field_id] || params.dig(:ct_drawer, :from_field_id), id: nil
+    = hidden_field_tag 'ct_drawer[field_name]', params[:field_name] || params.dig(:ct_drawer, :field_name), id: nil
+
+  - if progressive
+    = form_obj.hidden_field :step, value: current_step_index, name: 'step'
+    - if current_step_index.positive?
+      = render Catalyst::UI::Button::Component.new(variant: :secondary, type: :submit, name: 'wizard_action_back', value: 'Back') do
+        span.btn-content.icon-leading
+          i.fa-solid.fa-chevron-left
+          | Back
+    = render Catalyst::UI::Button::Component.new(variant: :cta, type: :submit, name: 'wizard_action_next', value: button_label) do
+      span.btn-content.icon-trailing
+        = button_label
+        i class=(is_last_progressive_step ? 'fa-solid fa-check' : 'fa-solid fa-chevron-right')
+  - else
+    .btn-group
+      = render Catalyst::UI::Button::Component.new(variant: :cta, type: :submit, loading_text: 'Submitting...', data: { behaviour: 'form_submit', form_class: form_class, commit_action: 'submit' }) do
+        span.btn-content.icon-leading
+          i.fa-solid.fa-check
+          | #{submit_button_text}
+      - if show_dropdown
+        = render Catalyst::UI::Button::Component.new(variant: :cta, class: 'menu-toggle-split', aria: { expanded: false }, data: { bs_toggle: 'menu', bs_placement: 'top-start' }) do
+          i.fa-solid.fa-caret-up aria-hidden='true'
+          span.visually-hidden Toggle Dropdown
+        ul.menu.table-action-dropdown
+          - if form_obj.object.persisted?
+            li
+              = render Catalyst::UI::Button::Component.new(variant: :transparent, type: :button, class: 'popup-option', data: { behaviour: 'form_submit', form_class: form_class, commit_action: 'save_and_continue' }) do
+                i.fa-solid.fa-arrow-right
+                | Submit and continue
+          - if form_obj.object.new_record?
+            li
+              = render Catalyst::UI::Button::Component.new(variant: :transparent, type: :button, class: 'popup-option', data: { behaviour: 'form_submit', form_class: form_class, commit_action: 'submit_and_add_another' }) do
+                i.fa-solid.fa-plus
+                | Submit and add another
+
+  - unless is_drawer_form
+    - discard_data = { behaviour: 'discard_form', controller: 'discard-form', action: 'click->discard-form#discard' }
+    - discard_data['discard-form-form-id-value'] = form_id if form_id
+    = render Catalyst::UI::Button::Component.new(label: 'Discard', variant: :secondary, class: 'discard-form', data: discard_data)

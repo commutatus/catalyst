@@ -1,0 +1,202 @@
+// Inside a Hotwire Native app the native navigation bar shows the page title and back button,
+// and the native tab bar (with its "More" page) replaces the sidebar, so the web versions of both are hidden.
+// The web layout never scrolls the document, only containers inside it. In the app the document
+// has to scroll, or anything below the first screen of a page without such a container is out of reach.
+html[data-hotwire-native] {
+  overflow: auto;
+}
+
+[data-hotwire-native] .catalyst {
+  .ct-sidebar,
+  .entity-header__info h4,
+  .entity-header .breadcrumb {
+    display: none;
+  }
+
+  // The web layout scrolls index records and show pages inside full-height containers. In the app
+  // the page itself scrolls, so pull-to-refresh and the native navigation bar follow it and the
+  // end of the page isn't left under the tab bar.
+  .panel-area {
+    width: 100%;
+    height: auto;
+    margin-left: 0;
+    overflow: visible;
+  }
+
+  .ct-page-container,
+  .ct-index-page,
+  .ct-index-page turbo-frame,
+  .show-page,
+  .show-page__inner {
+    height: auto;
+    overflow: visible;
+  }
+
+  .ct-index-page__table-container,
+  .ct-index-page .sticky-container .ct-filters-v2 {
+    padding-inline: 16px;
+  }
+
+  // The header's padding comes from Bootstrap's `.p-7` utility, whose layer outranks this one.
+  .entity-header {
+    padding: 8px 16px !important;
+  }
+
+  .ct-index-page .table-info-section {
+    position: static;
+    margin: 0 0 8px;
+  }
+
+  // Index tables become a list of cards: one card per record, one labelled line per column.
+  .table-wrapper {
+    min-width: 0;
+    max-width: none;
+    border: none;
+    overflow: visible;
+
+    .index-table {
+      // A table grows to fit its longest unwrapped cell, which pushes the cards past the screen edge.
+      display: block;
+      width: 100%;
+      min-width: 0;
+
+      thead {
+        display: none;
+      }
+
+      tbody {
+        display: block;
+        background-color: transparent;
+
+        tr {
+          position: relative;
+          display: block;
+          margin-bottom: 12px;
+          padding: 12px 48px 12px 16px;
+          background-color: $white;
+          border: 1px solid $grey-light-clr;
+          border-radius: $radius-8;
+        }
+
+        // The web table pins its first columns (`position: sticky`, and the second one too when the model
+        // has bulk actions). Left pinned inside a card, WebKit sends taps on the record link to other cells.
+        td,
+        td:nth-child(1),
+        td:nth-child(2) {
+          position: static;
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 12px;
+          min-width: 0;
+          max-width: none;
+          padding: 4px 0;
+          border: none;
+          background-color: transparent;
+          box-shadow: none;
+
+          &::before {
+            content: attr(data-label);
+            flex-shrink: 0;
+            color: $ink-lighter-clr;
+            font-size: $t5-text;
+          }
+
+          &::after {
+            content: none;
+          }
+
+          &.d-none {
+            display: none;
+          }
+        }
+
+        td:has(a):not(.row-action-cell) a {
+          padding: 0;
+        }
+
+        .cell-content-wrapper {
+          min-width: 0;
+          text-align: end;
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+
+        td.check-box-space {
+          display: none;
+        }
+
+        td.row-action-cell {
+          position: absolute;
+          top: 8px;
+          right: 8px;
+          padding: 0;
+
+          &::before {
+            content: none;
+          }
+        }
+      }
+    }
+  }
+}
+
+// The page behind the app's "More" tab: the sidebar's entries as a full-screen list.
+.ct-native-menu {
+  padding: 8px 16px 24px;
+
+  &__group,
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding-block: 8px;
+    border-bottom: 1px solid $grey-light-clr;
+  }
+
+  &__group {
+    margin-top: 8px;
+    color: $ink-lighter-clr;
+    font-size: $t5-text;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  &__link {
+    color: inherit;
+    font-size: $t3-text;
+    text-decoration: none;
+
+    &--nested {
+      padding-left: 28px;
+    }
+  }
+
+  &__sign-out {
+    width: 100%;
+    margin-top: 24px;
+    padding-inline: 0;
+    border-width: 0 0 1px;
+    background: none;
+    text-align: start;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    width: 16px;
+    color: $ink-lighter-clr;
+    text-align: center;
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__arrow {
+    color: $ink-lightest-clr;
+    font-size: $t5-text;
+  }
+}

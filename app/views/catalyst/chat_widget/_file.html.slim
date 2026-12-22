@@ -1,0 +1,8 @@
+- inline_image = file.image? && file.content_type != 'image/svg+xml'
+- file_url = main_app.rails_blob_path(file, disposition: inline_image ? :inline : :attachment)
+- filename = file.filename.to_s
+- truncated_name = filename.length > 15 ? "#{filename[0..4]}...#{filename[-7..]}" : filename
+div[data-section="destroy-attachment"]
+  a[href=file_url target="_blank" rel="noopener"]
+    = image_tag(inline_image ? file_url : Catalyst::PREVIEW_NOT_AVAILABLE_IMAGE_PATH, height: 50, width: 50, class: ['rounded', ('ct-file-placeholder' unless inline_image)])
+  = render Catalyst::UI::Button::Component.new(label: truncated_name, href: file_url, variant: :link, target: '_blank', rel: 'noopener', data: { chat_widget_target: 'tooltip', bs_toggle: 'tooltip', bs_placement: 'top', bs_title: filename })

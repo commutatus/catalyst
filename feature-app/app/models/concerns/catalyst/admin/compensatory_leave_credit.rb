@@ -1,0 +1,84 @@
+module Catalyst
+  module Admin::CompensatoryLeaveCredit
+    extend ActiveSupport::Concern
+
+    STATUS_TAG_CLASS = {
+      pending: "ct-badge-yellow", approved: "ct-badge-green",
+      rejected: "ct-badge-red", lapsed: "ct-badge-gray"
+    }.freeze
+
+    included do
+      catalyst do
+        actions only: []
+        icon_name "fa-solid fa-calendar-plus"
+        policy_scopes [
+          {scope_name: "all_records", display_name: "All Records"},
+          {scope_name: "user_only", display_name: "User Only"}
+        ]
+
+        index do
+          page_title "Compensatory Leave Credits"
+          filter [:reason], :search, placeholder: "Search"
+          filter :user_id, :multi_select, helper_method: :select_options_for_user,
+            display_name: "User", active_by_default: true
+          filter :status, :multi_select, active_by_default: true
+          column :user_full_name, header: "User"
+          column :earned_on, field_type: :date, format: "%d %b, %Y"
+          column :credit_value
+          column :status, field_type: :badge, badge_class: STATUS_TAG_CLASS
+          column :expires_on, field_type: :date, format: "%d %b, %Y"
+          column :created_at, field_type: :date, format: "%d %b, %Y"
+        end
+
+        show page_title: :user_full_name do
+          use_block Catalyst::Admin::Blocks::Approval::ACTIONS
+
+          tab :profile, "" do
+            section "Compensatory Leave Credit Details" do
+              field :user_full_name, label: "User"
+              field :earned_on, field_type: :date, format: "%d %b, %Y"
+              field :credit_value
+              field :status, field_type: :badge, badge_class: STATUS_TAG_CLASS
+              field :expires_on, field_type: :date, format: "%d %b, %Y"
+              field :reason
+            end
+            use_block Catalyst::Admin::Blocks::StatusChangeLog::SECTION
+            section "Log Details" do
+              field :created_at, field_type: :date, format: "%d %b, %Y"
+              field :updated_at, field_type: :date, format: "%d %b, %Y", label: "Updated At"
+            end
+          end
+        end
+
+        new page_title: "Add Compensatory Leave Credit",
+          page_description: "Record compensatory leave earned by working on a holiday or weekend" do
+          section "Details" do
+            form_field :user_id, input_type: :single_select,
+              helper_method: :select_options_for_user,
+              display_if: ->(_) { ::Current.user&.permission_with_scope?(model_name: "CompensatoryLeaveCredit", action_name: "new", scope_name: "all") },
+              label: "User", placeholder: "Select User"
+            form_field :earned_on, input_type: :date
+            form_field :credit_value, input_type: :single_select,
+              helper_method: :select_options_for_credit_value
+            form_field :reason, input_type: :text
+          end
+        end
+
+        edit page_title: "Edit Compensatory Leave Credit" do
+          section "Details" do
+            form_field :user_id, input_type: :single_select,
+              helper_method: :select_options_for_user,
+              display_if: ->(_) { ::Current.user&.permission_with_scope?(model_name: "CompensatoryLeaveCredit", action_name: "edit", scope_name: "all") },
+              label: "User", placeholder: "Select User"
+            form_field :earned_on, input_type: :date
+            form_field :credit_value, input_type: :single_select,
+              helper_method: :select_options_for_credit_value
+            form_field :expires_on, input_type: :date,
+              display_if: ->(_) { ::Current.user&.permission_with_scope?(model_name: "CompensatoryLeaveCredit", action_name: "edit", scope_name: "all") }
+            form_field :reason, input_type: :text
+          end
+        end
+      end
+    end
+  end
+end

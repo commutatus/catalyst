@@ -1,4 +1,4 @@
-- if CmAdmin.config.enable_tracking
+- if Catalyst.config.gtm_enabled?
   / Google Tag Manager (noscript)
   noscript
-    iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N6898ZX9" height="0" width="0" style="display:none;visibility:hidden"
+    iframe src="https://www.googletagmanager.com/ns.html?id=#{Catalyst.config.gtm_container_id}" height="0" width="0" style="display:none;visibility:hidden"

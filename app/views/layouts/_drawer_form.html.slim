@@ -1,20 +1,2 @@
-dialog.drawer.drawer-end.cm-drawer id="cm-drawer" aria-labelledby="cm-drawer-title" data-behavior="cm-drawer" data-from-field-id="#{params[:from_field_id]}" data-from-field-name="#{params[:field_name]}"
-  .drawer-btn-group
-    button.drawer-nav-btn type="button" data-bs-dismiss="drawer" aria-label="Close"
-      i.fa-solid.fa-x
-  .drawer-header
-    h4#cm-drawer-title = drawer_title
-  .drawer-body
-    .form-page
-      .form-page__body
-        .alert.theme-danger.flag-alert.mb-7.hidden role="alert" data-behavior="flag-alert"
-          .alert-banner-icon.flex-shrink-0 aria-hidden="true"
-            i.fa.fa-exclamation-triangle
-          .alert-banner-content
-            p.alert-heading.alert-banner-header.fw-semibold.mb-1
-              | Error: unable to save #{@ar_object.class.name.downcase}
-            ul.alert-banner-text data-behavior="error-list"
-              - @ar_object.errors.full_messages.each do |error_message|
-                li = error_message
-        - if @model.present?
-          = generate_form(@ar_object, @model, is_drawer_form: true)
+= render Catalyst::UI::Drawer::Component.new(id: "ct-drawer", title: drawer_title, body_attrs: {id: "ct-drawer-body"}, data: {behavior: "ct-drawer", controller: "drawer"}) do
+  = render "layouts/drawer_form_body"

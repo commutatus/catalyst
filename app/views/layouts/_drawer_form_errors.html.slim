@@ -1,0 +1,5 @@
+#ct-drawer-errors
+  = render Catalyst::UI::Alert::Component.new(type: :danger, icon: "fa fa-exclamation-triangle", header: h("Error: unable to save #{@ar_object.class.name.downcase}"), class: class_names("flag-alert mb-7", hidden: messages.blank?), role: "alert", data: {behavior: "flag-alert"}) do
+    ul data-behavior="error-list"
+      - messages.each do |message|
+        li = message

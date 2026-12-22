@@ -1,0 +1,13 @@
+= content_tag :dialog, **dialog_attributes do
+  - if render_header?
+    .dialog-header
+      - if header?
+        = header
+      - else
+        h5(*title_attributes) = @title
+        button.btn-close type="button" data-bs-dismiss="dialog" aria-label="Close"
+  - if body?
+    .dialog-body = body
+  = content
+  - if footer?
+    .dialog-footer = footer

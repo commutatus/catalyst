@@ -12,9 +12,9 @@ sidebar_position: 1
 ## Quick example
 
 ```ruby
-cm_index do
+index do
   column :title
-  column :status, field_type: :badge, badge_class: { draft: "cm-badge-yellow", published: "cm-badge-green" }
+  column :status, field_type: :badge, badge_class: { draft: "ct-badge-yellow", published: "ct-badge-green" }
   column :author_name, header: "Author"
   column :created_at, field_type: :date, format: "%d %b, %Y"
 end
@@ -38,10 +38,10 @@ column(field_name, options = {})
 | `round`                 | `Integer`                  | Number of decimal places to round numeric values to.                                                                                                                                                                                                                                                          |
 | `height`                | `Integer`                  | The height of the field for image fields.                                                                                                                                                                                                                                                                     |
 | `width`                 | `Integer`                  | The width of the field for image fields.                                                                                                                                                                                                                                                                      |
-| `cm_css_class`          | `String`                   | CSS class to apply to the column.                                                                                                                                                                                                                                                                             |
+| `ct_css_class`          | `String`                   | CSS class to apply to the column.                                                                                                                                                                                                                                                                             |
 | `link`                  | `Boolean`                  | Whether to render the field as a link.                                                                                                                                                                                                                                                                        |
 | `url`                   | `String`                   | Custom URL for the link field.                                                                                                                                                                                                                                                                                |
-| `link_text`             | `String`                   | Custom text to display for the link.                                                                                                                                                                                                                                                                          |
+| `link_text`             | `String`                   | Custom text to display for the link. HTML in a plain string is escaped: use `.html_safe` or tag helpers for icons.                                                                                                                                                                                                                                                                          |
 | `custom_method`         | `Symbol`                   | Custom method to call on the record for the field value.                                                                                                                                                                                                                                                      |
 | `helper_method`         | `Symbol`                   | The helper method for the field. Should be defined in `custom_helper.rb` and will take two arguments: `record` and `field_name`.                                                                                                                                                                              |
 | `export_method`         | `Symbol`                   | The export method for the field. Should be defined in the model and will take no arguments.                                                                                                                                                                                                                   |
@@ -49,9 +49,9 @@ column(field_name, options = {})
 | `lockable`              | `Boolean`                  | Whether the column is lockable (always visible). Default is `false`.                                                                                                                                                                                                                                          |
 | `viewable`              | `Boolean`                  | Whether the column is visible when the table first loads. When `false`, the column is hidden by default but still listed under Hidden in the Manage Columns panel, so users can enable it; the choice persists with their column preferences. Default is `true`.                                                                 |
 | `drawer_partial`        | `String`                   | Partial path for drawer field type.                                                                                                                                                                                                                                                                           |
-| `badge_class`           | `Hash`                     | Badge classes for the field. Values must be `cm-badge-*` classes (see [Status Tags](../fields/status-badges.md)). Example: `{ approved: 'cm-badge-green', draft: 'cm-badge-yellow', rejected: 'cm-badge-red' }`.                                                                                                                                                               |
+| `badge_class`           | `Hash`                     | Badge classes for the field. Values must be `ct-badge-*` classes (see [Status Tags](../fields/status-badges.md)). Example: `{ approved: 'ct-badge-green', draft: 'ct-badge-yellow', rejected: 'ct-badge-red' }`.                                                                                                                                                               |
 | `badge_helper_texts`    | `Hash`                     | Helper texts for badge fields, shown as a tooltip icon next to the badge. Example: `{ approved: 'Reviewed by admin', rejected: 'Check rejection reason' }`. Default: `{}`.                                                                                                                                    |
-| `display_if`            | `Proc`                     | A lambda that takes the current object and returns true or false.                                                                                                                                                                                                                                             |
+| `display_if`            | `Proc`                     | A lambda that takes the current user and returns true or false. A hidden column is also left out of exports and MCP responses.                                                                                                                                                                                |
 | `association_name`      | `Symbol`                   | Name of the association for `field_type: :association`.                                                                                                                                                                                                                                                       |
 | `association_type`      | `Symbol`                   | Type of the association (`:belongs_to`, `:has_one`, `:has_many`).                                                                                                                                                                                                                                             |
 | `add_to_filter`         | `Boolean`                  | Whether to add this column to filters. Default is `true`.                                                                                                                                                                                                                                                     |
@@ -61,13 +61,14 @@ column(field_name, options = {})
 | `no_wrap`               | `Boolean`                  | Whether to wrap the content of the field or not. Default is `false`.                                                                                                                                                                                                                                          |
 | `display_as_local_time` | `Boolean`                  | Whether to display datetime fields in the user's local time using the `local_time` helper. When `false`, the datetime is formatted server-side using `strftime`. Default: `true`.                                                                                                                             |
 | `timezone`              | `String`, `Symbol`, `Proc` | Timezone to use when displaying `:datetime` fields. A `String` is used as a timezone name (e.g. `'Asia/Kolkata'`), a `Symbol` calls a helper method from `custom_helper.rb` with `(record, field_name)`, and a `Proc` receives the record and returns the timezone string. Overrides `display_as_local_time`. |
+| `inline_edit`           | `Boolean`, `Hash`          | Edit the value in place. On by default for supported field types; `false` turns it off. `true` picks an editor from `field_type` (`:boolean` → toggle switch, `:enum`/`:badge` → dropdown, otherwise text input); a hash (`{ type:, collection:, helper_method: }`) gives finer control. The attribute must be writable, appear on the model's `edit` form, and the user needs the `edit` permission. See [Inline Edit](./inline-edit.md). |
 
 ## Recipes
 
 ### Badges and enums
 
 ```ruby
-column :status, field_type: :badge, badge_class: { draft: "cm-badge-blue", published: "cm-badge-green" },
+column :status, field_type: :badge, badge_class: { draft: "ct-badge-blue", published: "ct-badge-green" },
   badge_helper_texts: { draft: "Not visible yet", published: "Live on the site" }
 column :duration_type, field_type: :enum        # titleizes the stored enum value
 ```
@@ -122,7 +123,7 @@ column :applicant, custom_method: :user_full_name
 column :amount, field_type: :custom, helper_method: :format_currency
 ```
 
-```ruby title="app/helpers/cm_admin/custom_helper.rb"
+```ruby title="app/helpers/catalyst/custom_helper.rb"
 def format_currency(record, field_name)
   number_to_currency(record.send(field_name))
 end
@@ -147,7 +148,7 @@ column :computed_total, add_to_filter: false                # skip the auto-gene
 
 ```ruby
 column :long_title, no_wrap: true
-column :status, cm_css_class: "status-cell"
+column :status, ct_css_class: "status-cell"
 ```
 
 ### Card and kanban views

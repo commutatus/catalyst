@@ -7,14 +7,14 @@ sidebar_position: 3
 
 # Form Fields
 
-`form_field` adds an input inside a [`cm_section`](../views/sections.md#cm_section) of a [new](../views/new-page.md) or [edit](../views/edit-page.md) form.
+`form_field` adds an input inside a [`section`](../views/sections.md#section) of a [new](../views/new-page.md) or [edit](../views/edit-page.md) form.
 
 ## Quick example
 
 ```ruby
-cm_section "Details" do
+section "Details" do
   form_field :title, input_type: :string
-  form_field :status, input_type: :single_select, collection: ["draft", "published", "archived"]
+  form_field :status, input_type: :single_select, helper_method: :status_options
   form_field :published_at, input_type: :date
   form_field :body, input_type: :rich_text
 end
@@ -29,22 +29,21 @@ form_field(field_name, input_type = :string, attributes = {})
 | Name                    | Type                       | Description                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ----------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `field_name`            | `Symbol`                   | The name of the field (usually a model attribute).                                                                                                                                                                                                                                                                                                                                                            |
-| `input_type`            | `Symbol`                   | The input type. Can be `:integer`, `:decimal`, `:string`, `:single_select`, `:multi_select`, `:date`, `:date_time`, `:text`, `:phone`, `:switch`, `:custom_single_select`, `:checkbox_group`, `:single_file_upload`, `:multi_file_upload`, `:hidden`, `:rich_text`, `:check_box`, `:radio_button`, `:custom_string`, `:custom_date`, `:radio_button_group`, `:color_picker`, or `:email`. Default: `:string`. |
+| `input_type`            | `Symbol`                   | The input type. Can be `:integer`, `:decimal`, `:string`, `:single_select`, `:multi_select`, `:date`, `:datetime`, `:text`, `:phone`, `:switch`, `:custom_single_select`, `:checkbox_group`, `:single_file_upload`, `:multi_file_upload`, `:hidden`, `:rich_text`, `:check_box`, `:radio_button`, `:custom_string`, `:custom_date`, `:radio_button_group`, `:color_picker`, or `:email`. Default: `:string`. |
 | `label`                 | `String`                   | Custom label for the field. Defaults to titleized field name.                                                                                                                                                                                                                                                                                                                                                 |
-| `collection`            | `Array`                    | Collection of options for select fields.                                                                                                                                                                                                                                                                                                                                                                      |
 | `disabled`              | `Proc`                     | Lambda that takes the current object and returns boolean to disable the field. Default: `->(_arg) { false }`.                                                                                                                                                                                                                                                                                                 |
-| `helper_method`         | `Symbol`                   | Custom helper method defined in `custom_helper.rb` to provide collection or custom rendering.                                                                                                                                                                                                                                                                                                                 |
+| `helper_method`         | `Symbol`                   | Custom helper method defined in `custom_helper.rb` to provide select options or custom rendering.                                                                                                                                                                                                                                                                                                             |
 | `placeholder`           | `String`                   | Placeholder text for the input. Defaults to "Enter \{field\}" or "Select \{field\}" based on input type.                                                                                                                                                                                                                                                                                                      |
 | `display_if`            | `Proc`                     | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                                                                                                                                                                    |
 | `html_attrs`            | `Hash`                     | HTML attributes for the input element. Default: `{}`.                                                                                                                                                                                                                                                                                                                                                         |
 | `col_size`              | `Integer`                  | Column size in grid layout.                                                                                                                                                                                                                                                                                                                                                                                   |
-| `options_url`           | `String`                   | URL for fetching options asynchronously (for custom select fields).                                                                                                                                                                                                                                                                                                                                           |
-| `helper_text`           | `String`                   | Helper text displayed below the input field.                                                                                                                                                                                                                                                                                                                                                                  |
+| `fetch_config`          | `Hash`, `Proc`             | Fetch `:single_select`/`:multi_select` options remotely from a model scope as the user types. See [Remote options](./select-options.md#remote-options).                                                                                                                                                                                                                                                       |
+| `helper_text`           | `String` or `Proc`         | Helper text displayed below the input field. A proc is called on each render.                                                                                                                                                                                                                                                                                                                                 |
 | `image_preview`         | `Boolean`                  | Show image preview for file upload fields. Default: `false`.                                                                                                                                                                                                                                                                                                                                                  |
 | `can_create_new_entity` | `Boolean`                  | Allow creating a new entity from select fields via a drawer form. Default: `false`.                                                                                                                                                                                                                                                                                                                           |
 | `is_required`           | `Boolean`                  | Mark field as required. If omitted, the field is automatically marked required when the model has a `presence` validator for it, or when the field is a non-optional `belongs_to` foreign key. Default: `false` when no automatic condition is met.                                                                                                                                                           |
 | `default_value`         | `Proc`, `String`, `Symbol` | Default value for the field, can be a string, symbol or a proc. proc takes an argument and returns a value. symbol will be called as a method from `custom_helper.rb`.                                                                                                                                                                                                                                        |
-| `timezone`              | `String`, `Symbol`, `Proc` | Timezone to use when displaying and submitting `:date_time` fields. A `String` is used as a timezone name (e.g. `'Asia/Kolkata'`), a `Symbol` calls a helper method from `custom_helper.rb` with `(record, field_name)`, and a `Proc` receives the record and returns the timezone string.                                                                                                                    |
+| `timezone`              | `String`, `Symbol`, `Proc` | Timezone to use when displaying and submitting `:datetime` fields. A `String` is used as a timezone name (e.g. `'Asia/Kolkata'`), a `Symbol` calls a helper method from `custom_helper.rb` with `(record, field_name)`, and a `Proc` receives the record and returns the timezone string.                                                                                                                    |
 | `label_link`            | `Hash`                     | Renders a link next to the field label. Accepts `:url` (required), `:text` (default: `'Download'`), `:icon` (CSS icon class), and `:html_attrs` (extra HTML attributes for the link). The link opens in a new tab by default and downloads the file at `:url`.                                                                                                                                                |
 
 ### Required fields
@@ -69,7 +68,7 @@ form_field :email, input_type: :email
 ### Select fields
 
 ```ruby
-form_field :status, input_type: :single_select, collection: ['draft', 'published', 'archived']
+form_field :status, input_type: :single_select, helper_method: :status_collection
 form_field :category_id, input_type: :single_select, helper_method: :category_collection
 form_field :tag_ids, input_type: :multi_select, helper_method: :tag_collection
 form_field :category_id, input_type: :single_select, helper_method: :category_collection,
@@ -79,8 +78,7 @@ form_field :category_id, input_type: :single_select, helper_method: :category_co
 ### Radio buttons and checkboxes
 
 ```ruby
-form_field :preference, input_type: :radio_button_group,
-  collection: [["Option A", "option_a"], ["Option B", "option_b"]]
+form_field :preference, input_type: :radio_button_group, helper_method: :preference_options
 form_field :role_ids, input_type: :checkbox_group, helper_method: :role_collection
 form_field :terms_accepted, input_type: :check_box
 ```
@@ -96,10 +94,10 @@ form_field :job_id, input_type: :hidden     # submitted but never rendered
 
 ```ruby
 form_field :published_at, input_type: :date
-form_field :event_time, input_type: :date_time
-form_field :event_time, input_type: :date_time, timezone: 'Asia/Kolkata'
-form_field :event_time, input_type: :date_time, timezone: ->(record) { record.user.timezone }
-form_field :event_time, input_type: :date_time, timezone: :record_timezone  # calls record_timezone(record, field_name) in custom_helper.rb
+form_field :event_time, input_type: :datetime
+form_field :event_time, input_type: :datetime, timezone: 'Asia/Kolkata'
+form_field :event_time, input_type: :datetime, timezone: ->(record) { record.user.timezone }
+form_field :event_time, input_type: :datetime, timezone: :record_timezone  # calls record_timezone(record, field_name) in custom_helper.rb
 ```
 
 ### File upload fields
@@ -108,6 +106,47 @@ form_field :event_time, input_type: :date_time, timezone: :record_timezone  # ca
 form_field :avatar, input_type: :single_file_upload, image_preview: true
 form_field :documents, input_type: :multi_file_upload
 ```
+
+#### S3 CORS for direct uploads
+
+When the host app has Active Storage's direct-upload route (`rails_direct_uploads_url`, added by Active Storage by default), file upload fields upload from the browser straight to the storage bucket instead of through the app. The bucket must allow the app's domain through a CORS rule. Without it the browser blocks the request: the file may still reach the bucket, but the field reports **Failed** or a validation error and the record is not saved.
+
+Add the rule once per bucket, for every environment (staging, production, …):
+
+1. Open the [S3 console](https://console.aws.amazon.com/s3/) and choose the bucket the app stores files in (the `bucket:` of the S3 service in `config/storage.yml`).
+2. Open the **Permissions** tab and scroll to **Cross-origin resource sharing (CORS)**.
+3. Click **Edit**, paste the configuration below, replace the example origins with the domains the admin panel is served from, and click **Save changes**.
+
+```json
+[
+  {
+    "AllowedOrigins": [
+      "https://admin.example.com",
+      "https://staging-admin.example.com"
+    ],
+    "AllowedMethods": ["GET", "HEAD", "PUT", "POST"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+| Key              | What to set                                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AllowedOrigins` | Every origin that renders the form: scheme and host, plus port if it isn't the default, with no trailing slash. Add `http://localhost:3000` only for a bucket used in development. |
+| `AllowedMethods` | `PUT` is the upload itself; `GET` and `HEAD` let previews and downloads load in the browser. Keep `POST` for S3-compatible services that use it.               |
+| `AllowedHeaders` | `*`, because the upload sends `Content-Type`, `Content-MD5` and `Content-Disposition` headers that are signed into the URL.                                |
+| `ExposeHeaders`  | `ETag`, so the browser can read the upload response.                                                                                                          |
+| `MaxAgeSeconds`  | How long browsers cache the preflight check. Any value works; `3600` is one hour.                                                                             |
+
+If the bucket already has CORS rules, add this object to the existing array instead of replacing it. To apply the same rule from the command line, save the array as `{"CORSRules": [...]}` in `cors.json` and run:
+
+```sh
+aws s3api put-bucket-cors --bucket <bucket-name> --cors-configuration file://cors.json
+```
+
+`put-bucket-cors` replaces every existing rule on the bucket, so include any rules you want to keep. S3-compatible services such as Tigris and Cloudflare R2 accept the same configuration.
 
 ### Field with conditional display
 
@@ -131,18 +170,19 @@ Pair `disabled` with `helper_text` to explain why the field is locked.
 `col_size` puts fields side by side in the 12-column grid:
 
 ```ruby
-cm_section "Duration" do
+section "Duration" do
   form_field :start_date, input_type: :date, col_size: 6
   form_field :end_date, input_type: :date, col_size: 6
 end
 ```
 
-### Async select options
+### Remote options
 
-`options_url` fetches the options of a select over AJAX instead of rendering them in the page — see [Select options](./select-options.md):
+`fetch_config` queries a model scope for options instead of rendering them in the page — see [Select options](./select-options.md#remote-options):
 
 ```ruby
-form_field :city_id, input_type: :single_select, options_url: "/cm_admin/cities/fetch_options"
+form_field :city_id, input_type: :single_select,
+                     fetch_config: { model: "City", scope_name: "catalyst_search" }
 ```
 
 ### Date constraints via HTML attributes
@@ -189,8 +229,38 @@ form_field :resume, input_type: :single_file_upload,
                      label_link: { url: 'https://example.com/resume-template.docx', text: 'Download Template', icon: 'fa fa-download' }
 ```
 
+## Which params are saved
+
+Create and update save only what the submitted form lets the user fill in. Any other param is ignored, and its name is logged as a warning.
+
+| Saved                                                                          | Ignored                                                                |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Fields declared with `form_field` in the submitted form (`new` or `edit`)      | Columns the form does not declare, even if the other form declares them |
+| Fields of a `nested_form_field`, plus `id`, `_destroy` and, when positionable, `position` | Other columns of the nested model                           |
+| Params listed in `additional_permitted_fields`                                 | Fields hidden by `display_if`, or `disabled`                           |
+| The parent's key, when the form is opened from the parent's tab                | A parent the user can't see, or one without a tab for the model        |
+
+A hidden field is still saved when another value in the same submission reveals it. A form that declares no fields shows every column, so every column is saved. For a `dynamic:` form or section, the fields are the ones its block declares for the record being saved.
+
+Inputs that Catalyst doesn't render need to be declared. These include inputs in a section's `partial`, inputs added by JavaScript, fields with a custom `html_attrs: {name: ...}`, and names such as `data[key]`. Declare a partial's inputs in the section's block, or list them in `additional_permitted_fields`:
+
+```ruby
+section "Location", partial: "catalyst/sections/location_input" do
+  form_field :latitude, input_type: :decimal
+  form_field :longitude, input_type: :decimal
+end
+```
+
+```ruby
+catalyst do
+  additional_permitted_fields [:external_reference, {location: []}, {line_items_attributes: [:tax_code]}]
+end
+```
+
+`additional_permitted_fields` applies to everyone who can create or update the record, so don't list columns such as a status or a role there.
+
 ## Related
 
-- [Selects: cmSelect](./cm-select.md) and [Select options](./select-options.md)
+- [Select options](./select-options.md)
 - [Show/hide fields conditionally](./conditional-fields.md)
 - [Nested form fields](../views/nested-form-fields.md)

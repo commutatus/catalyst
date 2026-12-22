@@ -1,0 +1,21 @@
+= hidden_field_tag :view_type, (params[:view_type] || @current_action.view_type)
+.drawer-container#ct-drawer-container data-behaviour="ct-drawer-container"
+.ct-index-page.ct-page-container
+  .sticky-container
+    = render 'catalyst/main/top_navbar'
+  = render 'catalyst/main/index_toolbar'
+
+  .ct-index-page__table-container.index-page
+    = turbo_frame_tag 'index_records'
+      - if @action.partial
+        == render @action.partial
+      - elsif params[:view_type] == 'kanban'
+        == render 'catalyst/main/kanban'
+      - elsif params[:view_type] == 'calendar' && @current_action.calendar?
+        == render 'catalyst/main/calendar'
+      - elsif params[:view_type] == 'card'
+        == render "catalyst/main/card"
+      - else
+        == render 'catalyst/main/table'
+
+  = render 'catalyst/main/manage_columns_modal'

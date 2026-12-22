@@ -1,0 +1,17 @@
+/ Bootstrap 6 alert markup: the icon and the content are the alert's flex items, spaced by --alert-gap.
+/ The alert-banner-* classes are kept as hooks for host apps and specs; Bootstrap provides the styling.
+- banner = capture do
+  - if @icon
+    .alert-banner-icon.flex-shrink-0 aria-hidden="true"
+      i class=@icon
+  .alert-banner-content
+    - if @header.present?
+      p.alert-heading.alert-banner-header.fw-semibold class=(body_html.present? ? "mb-1" : "mb-0")
+        == @header
+    - if body_html.present?
+      .alert-banner-text = body_html
+
+- if @wrapper
+  = content_tag :div, banner, **wrapper_attributes
+- else
+  = banner

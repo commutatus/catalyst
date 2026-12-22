@@ -3,7 +3,7 @@ class Constant < ApplicationRecord
 
   validates :name, presence: true
 
-  include CmAdmin::Constant
+  include Catalyst::Admin::Constant
 
   enum :constant_type, CONSTANT_TYPES
 

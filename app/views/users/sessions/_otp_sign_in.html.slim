@@ -13,8 +13,8 @@
       = text_field_tag :otp, nil, class: 'otp-input', maxlength: 6, required: true,
         autocomplete: 'one-time-code', aria: { label: 'One-time password' }
   .form-actions
-    = submit_tag used_for == 'sign_in' ? 'Login' : 'Submit', class: 'btn-cta auth-btn-cta', data: { submit_loading_target: 'submit' }
-    = render CmAdmin::UI::Loading::Component.new(class: 'btn-loading auth-btn-cta visually-hidden', data: { submit_loading_target: 'loading' })
+    - submit_label = used_for == 'sign_in' ? 'Login' : 'Submit'
+    = render Catalyst::UI::Button::Component.new(label: submit_label, type: :submit, variant: :cta, class: 'auth-btn-cta', name: 'commit', value: submit_label, data: { submit_loading_target: 'submit' })
   .resend-otp-container
     = link_to resend_path, class: 'resend-otp-btn', id: 'resendOtpBtn', data: { turbo: false, otp_input_target: 'resendLink', action: 'click->otp-input#guardResend' } do
       i.fa-solid.fa-rotate-right

@@ -1,3 +1,6 @@
+require:
+  - ./lib/rubocop-catalyst
+
 inherit_from:
   - https://raw.githubusercontent.com/commutatus/cm-linters/main/rubocop.yml
 
@@ -7,4 +10,9 @@ inherit_mode:
 
 AllCops:
   Exclude:
-    - "lib/generators/cm_admin/templates/**/*"
+    - "lib/generators/catalyst/templates/**/*"
+
+Naming/FileName:
+  Exclude:
+    - "rubocop-catalyst.rb"
+    - "lib/rubocop-catalyst.rb"

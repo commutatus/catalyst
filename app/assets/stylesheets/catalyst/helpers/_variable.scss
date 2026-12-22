@@ -1,0 +1,137 @@
+/* ==== Color Variables ==== */
+
+/* Brand Color */
+$brand-color: #6554e0;
+$brand-hover-color: #e6e4fa;
+$sidebar-bg-color: #252525;
+$sidebar-item-hover-color: #ffffff1a;
+$nested-section-color: #f2f3f5;
+
+/* Semantic Color */
+$informative-clr: #2f80ed;
+$error-clr: #f83636;
+$warning-clr: #ffc845;
+$positive-clr: #30c39e;
+$disabled-clr: #9ca7ae;
+
+/* Blue Colors */
+$blue-regular-clr: #2f80ed;
+$blue-light-clr: #cde1fb;
+$blue-lightest-clr: #eef5fe;
+
+/* Red Colors */
+$red-regular-clr: #f83636;
+$red-light-clr: #fdcfcf;
+$red-lightest-clr: #feefef;
+
+/* Yellow Colors */
+$yellow-regular-clr: #ffc845;
+$yellow-light-clr: #ffefc7;
+$yellow-lightest-clr: #fff8e9;
+
+/* Green Colors */
+$green-regular-clr: #30c39e;
+$green-light-clr: #c1ede2;
+$green-lightest-clr: #eefaf7;
+
+/* Grey Colors */
+$grey-regular-clr: #c7ced5;
+$grey-light-clr: #d9dee3;
+$grey-lighter-clr: #f3f4f6;
+$grey-lightest-clr: #f8f9fa;
+$grey-dark-clr: #828282;
+$subtle-border-clr: #94979b;
+$card-grey-lighter-clr: #f3f4f6;
+$dropdown-border-clr: #e0e0e0;
+$btn-group-border-clr: #dee2e6;
+$calendar-border-clr: oklch(68% 0.016 245deg);
+$calendar-weekday-bg-clr: #f1f2f3;
+
+/* Ink Colors */
+$ink-regular-clr: #212529;
+$ink-light-clr: #3b4352;
+$ink-lighter-clr: #6b7586;
+$ink-lightest-clr: #9ca7ae;
+$ink-secondary-clr: #6c757d;
+$floating-label-color: rgb(33 37 41 / 65%);
+
+/* Text Colors */
+$primary-text-clr: #212529;
+$subdued-text-clr: #d9dee3;
+
+/* Common Colors */
+$white: #fff;
+$black: #000;
+
+/* Bootstrap 5 colors still used by Catalyst styles. Bootstrap 6's Sass variables are
+   private to its module, so the values Catalyst relied on are kept here. */
+$primary: #0d6efd;
+$gray-100: #f8f9fa;
+$gray-200: #e9ecef;
+$gray-300: #dee2e6;
+$gray-500: #adb5bd;
+$gray-600: #6c757d;
+$gray-700: #495057;
+$text-muted: rgb(33 37 41 / 75%);
+$input-placeholder-color: rgb(33 37 41 / 75%);
+$input-border-color: #dee2e6;
+$input-disabled-bg: #e9ecef;
+$input-disabled-border-color: null;
+$form-file-button-hover-bg: #e9ecef;
+$red: #dc3545;
+$blue: #0d6efd;
+$nested-form-section-color: #21252980;
+$zindex-fixed: 1030;
+
+/* scrollbar color */
+$scrollbar-track-clr: #f1f1f1;
+$scrollbar-thumb-clr: #c1c1c1;
+$scrollbar-thumb-hover-clr: #a8a8a8;
+
+// Gradient Colors
+$gradient-one: linear-gradient(
+  270deg,
+  $grey-lighter-clr 81.75%,
+  rgb(243 244 246 / 0%) 100%
+);
+$cta-hover-gradient:
+  linear-gradient(0deg, rgb(0 0 0 / 24%), rgb(0 0 0 / 24%)), $brand-color;
+
+/* fixed column shadow after */
+$fixed-column-shadow-after: inset 12px 0 8px -8px rgb(5 5 5 / 6%);
+
+/* Typography */
+$primary-font: "Open Sans", sans-serif;
+$font-size: (
+  24: 24px,
+  20: 20px,
+  18: 18px,
+  16: 16px,
+  14: 14px,
+  12: 12px,
+);
+$t1-text: 20px;
+$t2-text: 18px;
+$t3-text: 16px;
+$t4-text: 14px;
+$t5-text: 13px;
+$t6-text: 12px;
+
+/* font weights */
+$font-weight: (
+  "regular": 400,
+  "medium": 500,
+  "bold": 600,
+  "bolder": 900,
+);
+
+/* Border-radius */
+$radius-0: 0;
+$radius-1: 1px;
+$radius-2: 2px;
+$radius-3: 3px;
+$radius-4: 4px;
+$radius-5: 5px;
+$radius-6: 6px;
+$radius-8: 8px;
+$circle: 50%;

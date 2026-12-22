@@ -1,29 +1,25 @@
-pin "cm_admin/application"
-pin "cm_admin/custom"
-pin "jquery", to: "https://ga.jspm.io/npm:jquery@3.6.0/dist/jquery.js", preload: true
+pin "catalyst/application"
+pin "catalyst/custom"
 # Bootstrap 6 ships ESM only; the bundle includes its Floating UI and Vanilla Calendar Pro peer dependencies.
-pin "bootstrap", to: "bootstrap.bundle.min.js", preload: true # 6.0.0-alpha.1
-pin "flatpickr", to: "https://ga.jspm.io/npm:flatpickr@4.6.13/dist/esm/index.js"
-pin "flatpickr-year-select-plugin", to: "https://ga.jspm.io/npm:flatpickr-year-select-plugin@1.3.1/dist/flatpickr-year-select-plugin.mjs"
-pin "date-fns", to: "https://ga.jspm.io/npm:date-fns@3.6.0/index.mjs"
-pin "moment", to: "https://ga.jspm.io/npm:moment@2.29.4/moment.js"
+pin "bootstrap", to: "bootstrap.bundle.min.js", preload: true # 6.0.0-alpha.2
+pin "vanilla-calendar-pro", to: "vanilla-calendar-pro.js" # 3.4.0
 pin "lexxy", to: "lexxy.min.js" # 1.0.0, from the lexxy gem
-pin "@rails/actiontext", to: "https://ga.jspm.io/npm:@rails/actiontext@8.1.100/app/assets/javascripts/actiontext.esm.js"
-pin "@rails/actioncable", to: "https://ga.jspm.io/npm:@rails/actioncable@8.1.100/app/assets/javascripts/actioncable.esm.js"
-pin "@rails/activestorage", to: "https://ga.jspm.io/npm:@rails/activestorage@8.1.100/app/assets/javascripts/activestorage.esm.js"
-pin "daterangepicker", to: "https://ga.jspm.io/npm:daterangepicker@3.1.0/daterangepicker.js"
+pin "@rails/actiontext", to: "@rails--actiontext.js" # 8.1.100
+pin "@rails/actioncable", to: "@rails--actioncable.js" # 8.1.100
+pin "@rails/activestorage", to: "@rails--activestorage.js" # 8.1.100
 pin "local-time", to: "local-time.es2017-esm.js" # from the local_time gem
-pin "pako", to: "https://ga.jspm.io/npm:pako@2.1.0/dist/pako.esm.mjs"
+pin "pako", to: "pako.js" # 2.1.0
 pin "@hotwired/stimulus", to: "stimulus.min.js"
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"
 pin "intl-tel-input", to: "intlTelInput.js"
 pin "intl-tel-input-utils", to: "intlTelInput_25_3_1_utils.js"
-pin "@hotwired/turbo", to: "https://ga.jspm.io/npm:@hotwired/turbo@8.0.4/dist/turbo.es2017-esm.js"
-pin "@hotwired/turbo-rails", to: "https://ga.jspm.io/npm:@hotwired/turbo-rails@8.0.4/app/javascript/turbo/index.js"
+pin "@hotwired/turbo", to: "@hotwired--turbo.js" # 8.0.4
+pin "@hotwired/turbo-rails", to: "@hotwired--turbo-rails.js" # 8.0.4
 pin "echarts", to: "echarts.min.js", preload: false # 6.0.0, loaded on demand by the chart controller
-pin "turndown", to: "https://ga.jspm.io/npm:turndown@7.2.5/lib/turndown.browser.es.js"
-pin "@joplin/turndown-plugin-gfm", to: "https://ga.jspm.io/npm:@joplin/turndown-plugin-gfm@1.0.71/lib/turndown-plugin-gfm.cjs.js"
+pin "motion/mini", to: "motion-mini.min.js" # motion 15.0.2, wrapped by catalyst/utils/motion
+pin "turndown", to: "turndown.js" # 7.2.5
+pin "@joplin/turndown-plugin-gfm", to: "@joplin--turndown-plugin-gfm.js" # 1.0.71
 
-pin_all_from CmAdmin::Engine.root.join("app/assets/javascripts/cm_admin/modules"), under: "cm_admin/modules"
-pin_all_from CmAdmin::Engine.root.join("app/assets/javascripts/cm_admin/controllers"), under: "cm_admin/controllers"
-pin_all_from CmAdmin::Engine.root.join("app/assets/javascripts/cm_admin/utils"), under: "cm_admin/utils"
+pin_all_from Catalyst::Engine.root.join("app/assets/javascripts/catalyst/modules"), under: "catalyst/modules"
+pin_all_from Catalyst::Engine.root.join("app/assets/javascripts/catalyst/controllers"), under: "catalyst/controllers"
+pin_all_from Catalyst::Engine.root.join("app/assets/javascripts/catalyst/utils"), under: "catalyst/utils"

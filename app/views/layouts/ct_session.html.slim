@@ -1,0 +1,18 @@
+doctype html
+html data-bs-theme="light"
+  head
+    = render 'layouts/shared/gtm_head'
+    title = Rails.configuration.x.project_settings.name
+    meta[name="viewport" content="width=device-width,initial-scale=1"]
+    meta[name="catalyst-default-phone-country" content=Catalyst.config.default_phone_country]
+    = csrf_meta_tags
+    = csp_meta_tag
+    = stylesheet_link_tag "catalyst/ct_session", "data-turbo-track": "reload"
+    = javascript_importmap_tags
+    = javascript_import_module_tag "catalyst/application"
+    = stylesheet_link_tag 'catalyst/fontawesome', media: 'all', 'data-turbo-track': 'reload'
+    - if Rails.configuration.x.project_settings.favicon_url.present?
+      link rel="icon" sizes="32x32" href=Rails.configuration.x.project_settings.favicon_url
+  body
+    = render 'layouts/shared/gtm_body'
+    = yield

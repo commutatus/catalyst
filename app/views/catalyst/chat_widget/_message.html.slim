@@ -1,0 +1,23 @@
+- message_id = local_assigns[:id]
+- message_class = "chat-widget__message--#{role}"
+- files = Array(local_assigns[:files])
+- copyable = text.present? && !local_assigns[:pending]
+.chat-widget__message[id=message_id class=message_class data-unread=local_assigns[:unread] data-pending=local_assigns[:pending] data-controller=("copy" if copyable)]
+  - if files.any?
+    .chat-widget__files[data-section="image-preview"]
+      - files.each do |file|
+        = render 'catalyst/chat_widget/file', file:
+  - if text.present? || files.none?
+    .chat-widget__bubble.lexxy-content[data-copy-target=("source" if copyable)]
+      - if text.present?
+        = text
+      - else
+        i.fa-solid.fa-spinner.fa-spin
+  - Array(local_assigns[:artifacts]).each do |artifact|
+    = render artifact.to_partial_path, artifact:
+  - if copyable || local_assigns[:meta].present?
+    .chat-widget__footer
+      - if copyable
+        = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__copy', icon: 'fa-regular fa-copy', 'aria-label': 'Copy', data: { action: 'click->copy#copy', chat_widget_target: 'tooltip', bs_toggle: 'tooltip', bs_placement: 'top', bs_title: 'Copy' })
+      - if local_assigns[:meta].present?
+        span.chat-widget__meta = meta

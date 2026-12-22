@@ -3,7 +3,7 @@
   "position": 11,
   "link": {
     "type": "generated-index",
-    "description": "Complete API reference for the cm-admin DSL.",
+    "description": "Complete API reference for the Catalyst DSL.",
     "slug": "/reference"
   }
 }

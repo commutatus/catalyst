@@ -3,12 +3,10 @@
 class CronJobWorker
   include Sidekiq::Worker
 
-  require "open3"
-
-  sidekiq_options queue: :cm_cron, retry: false
+  sidekiq_options queue: :ct_cron, retry: false
 
   def perform(cron_job_id)
-    cron_job = CmCronJob.find(cron_job_id)
+    cron_job = Catalyst::CronJob.find(cron_job_id)
 
     cron_job_log = cron_job.cron_job_logs.create!(
       status: :processing,
@@ -16,7 +14,7 @@ class CronJobWorker
     )
 
     begin
-      output = execute_command(cron_job.command)
+      output = run_job(Catalyst.config.cron_jobs.find!(cron_job.command))
 
       cron_job_log.update!(
         status: :success,
@@ -57,29 +55,17 @@ class CronJobWorker
     base_url = Rails.application.credentials[:be_url]
     return nil unless base_url.present?
 
-    "#{base_url}/cm_admin/cm_cron_job_logs/#{cron_job_log.id}"
+    "#{base_url}#{Catalyst::Engine.mount_path}/ct_cron_job_logs/#{cron_job_log.id}"
   end
 
-  def execute_command(command)
+  def run_job(job)
     logs = []
 
-    Open3.popen3(command) do |_stdin, stdout, stderr, wait_thr|
-      stdout.each_line do |line|
-        timestamped_line = "[#{Time.current.strftime("%Y-%m-%d %H:%M:%S")}] #{line.strip}"
-        logs << timestamped_line
-        Sidekiq.logger.info timestamped_line
-        $stdout.puts timestamped_line
-      end
-
-      stderr.each_line do |line|
-        timestamped_line = "[#{Time.current.strftime("%Y-%m-%d %H:%M:%S")}] ERROR: #{line.strip}"
-        logs << timestamped_line
-        Sidekiq.logger.error timestamped_line
-        $stdout.puts timestamped_line
-      end
-
-      exit_status = wait_thr.value
-      raise "Command failed with exit status #{exit_status.exitstatus}" unless exit_status.success?
+    job.run do |line|
+      timestamped_line = "[#{Time.current.strftime("%Y-%m-%d %H:%M:%S")}] #{line}"
+      logs << timestamped_line
+      Sidekiq.logger.info timestamped_line
+      $stdout.puts timestamped_line
     end
 
     logs.join("\n")

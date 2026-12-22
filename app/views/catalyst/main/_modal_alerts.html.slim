@@ -1,0 +1,2 @@
+- Array(alerts).each do |alert|
+  = render Catalyst::UI::Alert::Component.new(header: html_escape(alert[:header]), body: html_escape(alert[:message]), type: (alert[:type].to_sym == :error ? :danger : alert[:type]), icon: alert[:icon])

@@ -1,25 +1,25 @@
 ---
 title: Importer
 sidebar_label: 📥 Importer
-description: Import CSV and Excel files into a model with importable and CmAdmin::BaseImporter.
+description: Import CSV and Excel files into a model with importable and Catalyst::BaseImporter.
 sidebar_position: 5
 doc_type: feature
 ---
 
 # Importer
 
-`importable` adds an import page to a model. Uploaded CSV, TSV, XLS or XLSX files are processed in the background by an importer class, usually a `CmAdmin::BaseImporter` subclass.
+`importable` adds an import page to a model. Uploaded CSV, TSV, XLS or XLSX files are processed in the background by an importer class, usually a `Catalyst::BaseImporter` subclass.
 
 ## Quick example
 
 ```ruby
-cm_admin do
+catalyst do
   importable class_name: "UserImporter", importer_type: :default_importer, sample_file_path: "/user_import.csv"
 end
 ```
 
 ```ruby title="app/importers/user_importer.rb"
-class UserImporter < CmAdmin::BaseImporter
+class UserImporter < Catalyst::BaseImporter
   def self.required_headers = %w[email name]
 
   private
@@ -32,26 +32,40 @@ end
 
 ## Options
 
-Add `importable` inside the model's `cm_admin` configuration:
+Add `importable` inside the model's `catalyst` configuration:
 
 ```ruby
-cm_admin do
+catalyst do
   importable class_name: 'UserImporter',
              importer_type: :default_importer,
              sample_file_path: '/user_import.csv'
 end
 ```
 
-| Option               | Required | Description                                                                                                     |
-| -------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
-| `class_name`         | Yes      | Importer class initialized by CM Admin.                                                                         |
-| `importer_type`      | Yes      | Use `:default_importer` for a `CmAdmin::BaseImporter` subclass or `:custom_importer` for a standalone importer. |
-| `sample_file_path`   | No       | Public path to a sample file shown on the import page.                                                          |
-| `route_type`         | No       | `:collection` by default; use `:member` to import against one record.                                           |
-| `display_if`         | No       | Lambda controlling whether the import action is visible.                                                        |
-| `page_configuration` | No       | Import page settings such as `title`, `description`, and `submit_button_text`.                                  |
+| Option               | Required | Description                                                                                                      |
+| -------------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
+| `class_name`         | Yes      | Importer class initialized by Catalyst.                                                                          |
+| `importer_type`      | Yes      | Use `:default_importer` for a `Catalyst::BaseImporter` subclass or `:custom_importer` for a standalone importer. |
+| `sample_file_path`   | No       | Public path to a sample file shown on the import page.                                                           |
+| `route_type`         | No       | `:collection` by default; use `:member` to import against one record.                                            |
+| `display_if`         | No       | Lambda controlling whether the import action is visible.                                                         |
+| `page_configuration` | No       | Import page settings such as `title`, `description`, and `submit_button_text`.                                   |
 
-The uploaded file is stored as a `CtFileImport` and processed asynchronously by `FileImportProcessorJob`. The importer class must be autoloadable and accept `file_import:` in its initializer.
+The uploaded file is stored as a `Catalyst::FileImport` and processed asynchronously by `FileImportProcessorJob`. The importer class must be autoloadable and accept `file_import:` in its initializer.
+
+## Permissions
+
+Opening the import page and uploading a file both need the model's **Import** permission, set on the role's Permissions tab. With `route_type: :member`, the record must also be inside that permission's scope, and a request without a record is denied. Users without it are sent to the access-denied page, and no file import is created.
+
+### Importing roles and permissions
+
+The **Import** permission on Role lets a user grant any role, including their own, any permission, so give it only to administrators. Each row must name a model, an action and a scope that the role's Permissions tab offers. Other rows are reported as failed, and the valid rows are still imported.
+
+## Limits
+
+Files over 20 MB, and file types other than CSV, TSV, XLS and XLSX, are rejected on upload. An XLSX file over 200 MB once unzipped fails before it is parsed. Change these with [`import_limits`](../customization/configuration.md#import_limits).
+
+Custom importers only get the file size and file type checks. They must limit the unzipped size themselves.
 
 ## Writing an importer
 
@@ -60,7 +74,7 @@ The base importer provides file download, CSV/TSV/XLS/XLSX parsing, header valid
 Create an importer and implement `process_row`:
 
 ```ruby
-class UserImporter < CmAdmin::BaseImporter
+class UserImporter < Catalyst::BaseImporter
   def self.required_headers
     %w[email name]
   end
@@ -88,7 +102,7 @@ Without transactions, the importer continues after a failed row. Successful rows
 Transactions are disabled by default. Opt in by overriding `use_transaction?`:
 
 ```ruby
-class UserImporter < CmAdmin::BaseImporter
+class UserImporter < Catalyst::BaseImporter
   def self.required_headers
     %w[email name]
   end
@@ -117,10 +131,10 @@ Use a transaction only when the import must be atomic. Keep it disabled for part
 
 ### Keep a fully custom importer
 
-Use `:custom_importer` to retain the previous standalone approach. CM Admin does not require inheritance and does not control parsing or transactions:
+Use `:custom_importer` to retain the previous standalone approach. Catalyst does not require inheritance and does not control parsing or transactions:
 
 ```ruby
-cm_admin do
+catalyst do
   importable class_name: 'UserImporter', importer_type: :custom_importer, sample_file_path: '/user_import.csv'
 end
 ```
@@ -158,10 +172,10 @@ end
 
 The processor expects:
 
-- **`initialize(file_import:)`** — Receives the persisted `CtFileImport` containing the uploaded `import_file` attachment.
+- **`initialize(file_import:)`** — Receives the persisted `Catalyst::FileImport` containing the uploaded `import_file` attachment.
 - **`run!`** — Performs the import.
 - **`invalid_rows`** — Returns objects exposing `line_number`, `identifier`, and `errors`.
-- **`import_status`** — Optional. Return `:success`, `:partial_success`, or `:failed`. Without it, CM Admin returns `:success` when `invalid_rows` is empty and `:failed` otherwise.
+- **`import_status`** — Optional. Return `:success`, `:partial_success`, or `:failed`. Without it, Catalyst returns `:success` when `invalid_rows` is empty and `:failed` otherwise.
 
 A custom importer is responsible for file parsing, header validation, error handling, cleanup, transactions, and status semantics. Use it when the base importer's row-oriented workflow does not fit the import.
 

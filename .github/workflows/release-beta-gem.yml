@@ -1,4 +1,4 @@
-name: Release Beta Version to CM Gems
+name: Release beta gem to RubyGems
 
 on:
   workflow_dispatch:
@@ -10,10 +10,19 @@ on:
         options:
           - "Beta Release"
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build & release beta gem
     runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write # creates the pre-release tag
+      actions: read # reads the release environment's protection rules
+      # Trusted publishing: RubyGems exchanges this OIDC token for a short-lived push key
+      id-token: write
 
     steps:
       - name: Check if running on beta branch
@@ -23,10 +32,16 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           token: ${{ secrets.MARVIN_GH_PAT }}
+
+      # Before the version bump, so a refused release leaves nothing behind
+      - name: Check release protection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/check_release_protection.sh beta
 
       - name: Set git config
         run: |
@@ -40,7 +55,7 @@ jobs:
           git pull origin beta
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: 3.4
           bundler-cache: true
@@ -48,7 +63,7 @@ jobs:
       - name: Compute beta version
         id: beta_version
         run: |
-          BASE_VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
+          BASE_VERSION=$(ruby -r './lib/catalyst/version.rb' -e 'puts Catalyst::VERSION')
 
           CLEAN_VERSION=$(echo "$BASE_VERSION" | sed 's/\.beta.*//')
 
@@ -62,13 +77,13 @@ jobs:
 
       - name: Update version.rb with beta version
         run: |
-          cat > lib/cm_admin/version.rb <<EOF
-          module CmAdmin
+          cat > lib/catalyst/version.rb <<EOF
+          module Catalyst
             VERSION = '${{ steps.beta_version.outputs.version }}'
           end
           EOF
           # Remove leading spaces introduced by heredoc indentation
-          sed -i 's/^          //' lib/cm_admin/version.rb
+          sed -i 's/^          //' lib/catalyst/version.rb
 
       - name: Remove lock on bundle
         run: bundle config set frozen false
@@ -78,18 +93,18 @@ jobs:
 
       - name: Commit beta version
         run: |
-          git add lib/cm_admin/version.rb Gemfile.lock
+          git add lib/catalyst/version.rb Gemfile.lock
           git commit -m "Bump to beta version ${{ steps.beta_version.outputs.version }}"
           git push origin beta
 
       - name: Build gem
         run: |
-          gem build cm_admin.gemspec
+          gem build better-platforms-catalyst.gemspec
           GEM_FILE=$(ls *.gem | tail -n 1)
           echo "GEM_FILE=$GEM_FILE" >> $GITHUB_ENV
 
       - name: Create pre-release tag
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: v${{ steps.beta_version.outputs.version }}
           name: Beta v${{ steps.beta_version.outputs.version }}
@@ -99,9 +114,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Push gem to CM Gems
-        env:
-          CM_GEMS_PASSWORD: ${{ vars.CM_GEMS_PASSWORD }}
-          CM_GEMS_HOST: ${{ vars.CM_GEMS_HOST }}
-        run: |
-          ./upload.sh $CM_GEMS_PASSWORD $CM_GEMS_HOST
+      - name: Configure RubyGems credentials
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+
+      - name: Push gem to RubyGems
+        run: gem push "$GEM_FILE"

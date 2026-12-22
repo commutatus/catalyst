@@ -1,0 +1,44 @@
+- ar_collection.each do |ar_object|
+  .item-card.kanban-item data-ct-record-id=ar_object.id
+    .card-menu
+      .row-action-cell
+        == render partial: 'catalyst/main/actions_dropdown', locals: { ct_model: @model, ar_object: ar_object, is_kanban_view: true }
+
+    - image_column = nil
+    - body_columns = []
+    - footer_columns = []
+    - @selected_columns.each do |column|
+      - if column.display_if.call(Current.user)
+        - if column.card_image
+          - image_column = column
+        - elsif column.card_footer
+          - footer_columns << column
+        - else
+          - body_columns << column
+
+    - title_column = body_columns.find(&:card_title) || body_columns.first
+    - subtitle_columns = body_columns - [title_column]
+
+    - if image_column
+      = show_field_value(ar_object, image_column)
+    .card-body.kanban-card
+      - if title_column
+        - if is_show_action_available(@model, ar_object) && [:link, :custom, :attachment, :drawer, :image].exclude?(title_column.field_type)
+          h6.card-title *ct_field_attributes(title_column)
+            - link_field_text = ar_object.send(title_column.field_name).presence || ct_path(:show, ar_object, ar_object)
+            = link_to link_field_text, ct_path(:show, ar_object, ar_object, view_type: 'kanban'), data: { turbo_frame: "_top" }
+        - else
+          h6.card-title *ct_field_attributes(title_column)
+            = show_field_value(ar_object, title_column)
+      - subtitle_columns.each do |column|
+        .card-subtitle *ct_field_attributes(column)
+          = show_field_value(ar_object, column)
+    - if footer_columns.present?
+      .card-footer
+        - footer_columns.each do |column|
+          .card-footer-text *ct_field_attributes(column)
+            = show_field_value(ar_object, column)
+
+  - custom_action_with_modals = @model.available_actions.select{ |act| act if act.display_type == :modal && act.action_type == :custom }
+  - custom_action_with_modals.each do |custom_action|
+    = render partial: '/layouts/custom_action_modal', locals: { custom_action: custom_action, ar_object: ar_object }

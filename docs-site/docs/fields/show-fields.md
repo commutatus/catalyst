@@ -7,15 +7,15 @@ sidebar_position: 2
 
 # Show Fields
 
-`field` displays one value inside a [`cm_section`](../views/sections.md#cm_section) of a [show page](../views/show-page.md).
+`field` displays one value inside a [`section`](../views/sections.md#section) of a [show page](../views/show-page.md).
 
 ## Quick example
 
 ```ruby
-cm_section "Details" do
+section "Details" do
   field :title
   field :created_at, field_type: :date, format: "%d %b, %Y"
-  field :status, field_type: :badge, badge_class: { approved: "cm-badge-green", draft: "cm-badge-yellow", rejected: "cm-badge-red" }
+  field :status, field_type: :badge, badge_class: { approved: "ct-badge-green", draft: "ct-badge-yellow", rejected: "ct-badge-red" }
 end
 ```
 
@@ -37,10 +37,10 @@ field(field_name, attributes = {})
 | `height`                | `Integer`                  | Height for image fields. Default: `50` for images.                                                                                                                                                                                                                                                            |
 | `helper_method`         | `Symbol`                   | Custom helper method defined in `custom_helper.rb`. Receives `record` and `field_name` as arguments.                                                                                                                                                                                                          |
 | `preview`               | `Boolean`                  | Enable preview for the field.                                                                                                                                                                                                                                                                                 |
-| `link_text`             | `String`, `Symbol`         | Text for link, if Symbol is used, it will be method called from `custom_helper.rb`.                                                                                                                                                                                                                           |
+| `link_text`             | `String`, `Symbol`         | Text for link, if Symbol is used, it will be method called from `custom_helper.rb`. HTML in a plain string is escaped: use `.html_safe` or tag helpers for icons.                                                                                                                                                                                                                           |
 | `prefix`                | `String`                   | Prefix to prepend to the field value.                                                                                                                                                                                                                                                                         |
 | `suffix`                | `String`                   | Suffix to append to the field value.                                                                                                                                                                                                                                                                          |
-| `badge_class`           | `Hash`                     | Badge classes for `:badge` fields. Values must be `cm-badge-*` classes. Example: `{ approved: 'cm-badge-green', draft: 'cm-badge-yellow' }`. Default: `{}`.                                                                                                                                                                                                              |
+| `badge_class`           | `Hash`                     | Badge classes for `:badge` fields. Values must be `ct-badge-*` classes. Example: `{ approved: 'ct-badge-green', draft: 'ct-badge-yellow' }`. Default: `{}`.                                                                                                                                                                                                              |
 | `badge_helper_texts`    | `Hash`                     | Helper texts for badge fields, shown as a tooltip icon next to the badge. Example: `{ approved: 'Reviewed by admin', rejected: 'Check rejection reason' }`. Default: `{}`.                                                                                                                                    |
 | `display_if`            | `Proc`                     | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                                                                    |
 | `association_name`      | `Symbol`                   | Name of the association for association fields.                                                                                                                                                                                                                                                               |
@@ -48,6 +48,7 @@ field(field_name, attributes = {})
 | `col_size`              | `Integer`                  | Column size in grid layout.                                                                                                                                                                                                                                                                                   |
 | `display_as_local_time` | `Boolean`                  | Whether to display datetime fields in the user's local time using the `local_time` helper. When `false`, the datetime is formatted server-side using `strftime`. Default: `true`.                                                                                                                             |
 | `timezone`              | `String`, `Symbol`, `Proc` | Timezone to use when displaying `:datetime` fields. A `String` is used as a timezone name (e.g. `'Asia/Kolkata'`), a `Symbol` calls a helper method from `custom_helper.rb` with `(record, field_name)`, and a `Proc` receives the record and returns the timezone string. Overrides `display_as_local_time`. |
+| `inline_edit`           | `Boolean`, `Hash`          | Edit the value in place on the show page (on by default for supported field types; `false` turns it off), with the same options and requirements as `column`. See [Inline Edit](./inline-edit.md). |
 
 ## Recipes
 
@@ -60,7 +61,7 @@ field :avatar, field_type: :image, height: 80, width: 80
 ### Badge, enum and boolean values
 
 ```ruby
-field :status, field_type: :badge, badge_class: { approved: "cm-badge-green", draft: "cm-badge-yellow" },
+field :status, field_type: :badge, badge_class: { approved: "ct-badge-green", draft: "ct-badge-yellow" },
   badge_helper_texts: { rejected: "Check the rejection reason" }
 field :duration_type, field_type: :enum        # titleizes the stored enum value
 field :is_featured, field_type: :boolean
@@ -83,6 +84,16 @@ field :website_url, field_type: :link, link_text: "Visit site"
 field :download_url, field_type: :link, link_text: :download_link_text
 field :contract, field_type: :attachment       # preview/download of an ActiveStorage file
 ```
+
+The text is escaped. A helper that needs markup should build it with `content_tag` or `safe_join`:
+
+```ruby
+def download_link_text(record, _field_name)
+  safe_join([record.title, " ", content_tag(:i, "", class: "fa fa-download")])
+end
+```
+
+Only `http`, `https`, `mailto`, `tel` and relative URLs become links. Any other value is shown as plain text.
 
 ### Drawer
 
@@ -126,7 +137,7 @@ field :price, prefix: '$', suffix: 'USD'
 field :preview, field_type: :custom, helper_method: :blog_post_preview_link, label: "Preview"
 ```
 
-```ruby title="app/helpers/cm_admin/custom_helper.rb"
+```ruby title="app/helpers/catalyst/custom_helper.rb"
 def blog_post_preview_link(record, _field_name)
   link_to "Preview", "/blog/#{record.slug}", target: "_blank", data: { turbo_frame: "_top" }
 end

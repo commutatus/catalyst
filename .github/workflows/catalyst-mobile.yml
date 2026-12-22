@@ -1,0 +1,151 @@
+name: Mobile deployment
+
+# Unlike the host app workflow in mobile-template/, review apps are this repo's only servers, so it has no push trigger.
+
+on:
+  workflow_call:
+    inputs:
+      base_url:
+        type: string
+        required: true
+      changelog:
+        type: string
+        required: true
+    secrets:
+      APP_STORE_CONNECT_KEY_ID:
+        required: false
+      APP_STORE_CONNECT_ISSUER_ID:
+        required: false
+      APP_STORE_CONNECT_PRIVATE_KEY:
+        required: false
+      FASTLANE_IOS_MATCH_PASSWORD:
+        required: false
+      FASTLANE_IOS_MATCH_DEPLOY_KEY:
+        required: false
+      PLAY_STORE_SERVICE_ACCOUNT_JSON:
+        required: false
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "beta: upload a new test build. promote: send the latest test build to production"
+        type: choice
+        default: beta
+        options:
+          - beta
+          - promote
+      platform:
+        description: Platform to deploy
+        type: choice
+        default: both
+        options:
+          - both
+          - ios
+          - android
+      changelog:
+        description: What changed in this build (optional)
+        type: string
+        required: false
+      version:
+        description: App version, such as 1.2.0 (optional, defaults to config/catalyst_mobile.yml)
+        type: string
+        required: false
+      base_url:
+        description: Server URL the app opens (optional, defaults to config/catalyst_mobile.yml)
+        type: string
+        required: false
+      android_release_status:
+        description: Use draft for an app's first Android release, until it has been rolled out to internal testing once
+        type: choice
+        default: completed
+        options:
+          - completed
+          - draft
+
+permissions:
+  contents: read
+
+env:
+  LANE: ${{ inputs.action || 'beta' }}
+  MOBILE_ENV: production
+  APP_VERSION: ${{ inputs.version }}
+  APP_BASE_URL: ${{ inputs.base_url }}
+  CHANGELOG: ${{ inputs.changelog || 'Improvements and bug fixes.' }}
+
+jobs:
+  ios:
+    if: ${{ inputs.platform != 'android' }}
+    # Shared by every run: the next build number is read from TestFlight, so concurrent uploads would collide.
+    concurrency:
+      group: catalyst-mobile-ios
+      cancel-in-progress: false
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: "mobile"
+
+      - run: brew install xcodegen
+
+      - name: Deploy iOS
+        working-directory: "mobile"
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          FASTLANE_IOS_MATCH_PASSWORD: ${{ secrets.FASTLANE_IOS_MATCH_PASSWORD }}
+          FASTLANE_IOS_MATCH_DEPLOY_KEY: ${{ secrets.FASTLANE_IOS_MATCH_DEPLOY_KEY }}
+        run: bundle exec fastlane ios "$LANE"
+
+  android:
+    if: ${{ inputs.platform != 'ios' }}
+    # Shared by every run: the next version code is read from Google Play, so concurrent uploads would collide.
+    concurrency:
+      group: catalyst-mobile-android
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: "mobile"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Deploy Android
+        working-directory: "mobile"
+        env:
+          PLAY_STORE_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PLAY_RELEASE_STATUS: ${{ inputs.android_release_status }}
+        run: |
+          if [ "$LANE" = "beta" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/upload.keystore
+          fi
+          bundle exec fastlane android "$LANE"

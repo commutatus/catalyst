@@ -1,0 +1,7 @@
+= content_tag :dialog, **drawer_attributes do
+  .drawer-btn-group
+    button.drawer-nav-btn type="button" data-bs-dismiss="drawer" aria-label="Close"
+      i.fa-solid.fa-x
+  .drawer-header
+    h4 id=title_id = @title
+  div(*body_attributes) = content

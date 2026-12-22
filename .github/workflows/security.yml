@@ -8,20 +8,32 @@ on:
       - 'docs-site/docs/**'
       - 'docs-site/static/**'
 
+permissions:
+  contents: read
+
 jobs:
   security:
     name: Security
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write # reviewdog comments; read-only on fork PRs, where it writes annotations instead
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         env:
-          BUNDLE_CM___GEMS__COMMUTATUS__COM: ${{ secrets.CM_GEMS_PASSWORD }}
           BUNDLE_JOBS: 4
 
       - name: brakeman
-        uses: reviewdog/action-brakeman@v2
+        uses: reviewdog/action-brakeman@0fee43fec04facd0f7fb907e2e70ce622a3b7ddb # v2.21.0
         with:
           reporter: github-pr-review
+
+      - name: brakeman (full scan)
+        run: |
+          gem install brakeman -v 7.1.0 --no-document
+          brakeman --force --no-pager --no-progress --exit-on-warn .
