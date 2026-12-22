@@ -135,6 +135,7 @@ PATH
       local_time (~> 3.0.2)
       mcp (>= 1.2.0)
       money-rails (>= 3.0.0)
+      nokogiri (>= 1.19.5)
       ostruct (>= 0.6.0)
       pagy (~> 4.11.0)
       rails (>= 8.0.2)
