@@ -82,4 +82,41 @@ RSpec.describe "Table loading state", type: :system do
     expect(page.evaluate_script("window.frameRequests")).to eq(0)
     expect(page).to have_css("tbody tr", text: "Alpha Loading")
   end
+
+  context "when a filter changes while a page link is loading" do
+    before do
+      FactoryBot.create_list(:demo_form, 20, name: "Gamma Loading", user:)
+      visit "/catalyst/demo_forms?view_type=table"
+      wait_for_stimulus_controller(".ct-index-page__table-container", "table-loading")
+    end
+
+    def filter_during_page_link(turbo_event)
+      page.execute_script(<<~JS, turbo_event)
+        const turboEvent = arguments[0];
+        import("catalyst/controllers/filter_controller").then(({ getFilteredData }) => {
+          window.addEventListener(turboEvent, () => getFilteredData("search", "Beta Loading"), { capture: true, once: true });
+          document.querySelector("#index_records .pagination-actions a[href*='page=2']").click();
+        });
+      JS
+    end
+
+    def expect_filtered_table
+      expect(page).to have_css(".table-total-count", text: "1 demo form found")
+      expect(page).to have_css("tbody tr", text: "Beta Loading")
+      expect(page).to have_no_css("[data-table-loading]")
+      expect(page.current_url).to include("filters=", "page=1")
+    end
+
+    it "keeps the filter when the page link then updates the URL" do
+      filter_during_page_link("turbo:frame-render")
+
+      expect_filtered_table
+    end
+
+    it "keeps the filter in the URL when the page loads late" do
+      filter_during_page_link("turbo:before-fetch-response")
+
+      expect_filtered_table
+    end
+  end
 end

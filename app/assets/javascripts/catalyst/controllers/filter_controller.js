@@ -192,8 +192,24 @@ export function getFilteredData(
 
 let pendingVisit = null;
 
+function cancelPendingVisit() {
+  clearTimeout(pendingVisit);
+  pendingVisit = null;
+}
+
 // A page visit, such as Clear all or a saved view, replaces the filters this request was for.
-document.addEventListener("turbo:visit", () => clearTimeout(pendingVisit));
+document.addEventListener("turbo:visit", () => {
+  // Page links in a table also fire this, only to update the URL.
+  if (Turbo.navigator.currentVisit?.willRender === false) return;
+
+  cancelPendingVisit();
+});
+
+// A late table response would put its own URL back, dropping the filters that are waiting.
+document.addEventListener("turbo:before-fetch-response", (event) => {
+  if (pendingVisit && event.target.id === filterFrameName())
+    event.preventDefault();
+});
 
 export function visitWithFilterParams(params) {
   const query = serializeParams(params);
@@ -201,8 +217,9 @@ export function visitWithFilterParams(params) {
   markViewChanged();
   // Later filter changes build on the URL, so it updates now while the request waits for the last change.
   window.history.pushState({}, "", filterUrl);
-  clearTimeout(pendingVisit);
+  cancelPendingVisit();
   pendingVisit = setTimeout(() => {
+    pendingVisit = null;
     Turbo.visit(filterUrl, { frame: filterFrameName() });
   }, FILTER_DEBOUNCE_MS);
 }
