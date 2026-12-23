@@ -3,12 +3,13 @@ require "resolv"
 class Catalyst::SendEmailJob < ApplicationJob
   retry_on StandardError, attempts: 0
 
+  # Keyed by class name because the postmark-rails gem is optional.
   POSTMARK_ERRORS = {
-    Postmark::InactiveRecipientError =>
+    "Postmark::InactiveRecipientError" =>
       "Recipient email address is inactive or has bounced. The recipient needs to be reactivated in Postmark or use a different email address.",
-    Postmark::ApiInputError =>
+    "Postmark::ApiInputError" =>
       "Invalid email message. Please check that the email has a valid subject and body content.",
-    Postmark::Error =>
+    "Postmark::Error" =>
       ->(e) { "Postmark API error: #{e.message}. Please check your Postmark configuration and try again." }
   }.freeze
 
@@ -103,8 +104,9 @@ class Catalyst::SendEmailJob < ApplicationJob
       unsubscribe_label: unsubscribable ? Catalyst::EmailUnsubscription.purpose_label(email_purpose) : nil
     ).deliver_now
 
-    postmark_message_id = delivered_mail.postmark_response&.dig("MessageID")
-    inactive_emails = extract_inactive_recipients(delivered_mail.postmark_response)
+    postmark_response = delivered_mail.try(:postmark_response)
+    postmark_message_id = postmark_response&.dig("MessageID")
+    inactive_emails = extract_inactive_recipients(postmark_response)
     has_invalid_domain_recipients = (to_invalid + cc_invalid + bcc_invalid).any?
     email_job&.update!(
       status: has_invalid_domain_recipients ? :failed : :processing,
@@ -123,15 +125,9 @@ class Catalyst::SendEmailJob < ApplicationJob
     rescue => e
       Catalyst.report_error(e)
     end
-  rescue Postmark::Error => e
-    if email_job
-      handle_postmark_error(email_job, e, to_recipients, cc_recipients, bcc_recipients)
-    else
-      Catalyst.report_error(e)
-    end
   rescue => e
     if email_job
-      handle_email_failure(email_job, e.message, e.class.name, e, to_recipients, cc_recipients, bcc_recipients)
+      handle_email_failure(email_job, failure_message_for(e), e.class.name, e, to_recipients, cc_recipients, bcc_recipients)
     else
       Catalyst.report_error(e)
     end
@@ -178,12 +174,11 @@ class Catalyst::SendEmailJob < ApplicationJob
     )
   end
 
-  def handle_postmark_error(email_job, error, to_recipients, cc_recipients, bcc_recipients)
-    error_class = error.class
-    handler = error_class.ancestors.lazy.filter_map { |klass| POSTMARK_ERRORS[klass] }.first
-    failure_message = handler.is_a?(Proc) ? handler.call(error) : handler
+  def failure_message_for(error)
+    handler = error.class.ancestors.lazy.filter_map { |klass| POSTMARK_ERRORS[klass.name] }.first
+    return error.message if handler.nil?
 
-    handle_email_failure(email_job, failure_message, error_class.name, error, to_recipients, cc_recipients, bcc_recipients)
+    handler.is_a?(Proc) ? handler.call(error) : handler
   end
 
   def handle_email_failure(email_job, message, error_code, error, to_recipients, cc_recipients, bcc_recipients)
