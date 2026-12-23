@@ -23,7 +23,7 @@ PATH
       money-rails (>= 3.0.0)
       nokogiri (>= 1.19.5)
       ostruct (>= 0.6.0)
-      pagy (~> 4.11.0)
+      pagy (>= 4.11, < 43.9)
       rails (>= 8.0.2)
       roo (>= 2.10.0)
       rswag-ui (~> 2.17.0)
@@ -304,7 +304,10 @@ GEM
       racc (~> 1.4)
     orm_adapter (0.5.0)
     ostruct (0.6.3)
-    pagy (4.11.0)
+    pagy (43.8.9)
+      json
+      uri
+      yaml
     parallel (2.3.0)
     parser (3.3.14.0)
       ast (~> 2.4.1)
@@ -476,6 +479,7 @@ GEM
       base64
       websocket-extensions (>= 0.2.0)
     websocket-extensions (0.3.0)
+    yaml (0.4.0)
     zeitwerk (2.8.3)
 
 PLATFORMS
@@ -488,7 +492,7 @@ PLATFORMS
 DEPENDENCIES
   better-platforms-catalyst!
   lefthook
-  pagy (~> 4.11.0)
+  pagy (~> 43.8.9)
   rake (~> 13.0)
   slim
   standard
