@@ -70,16 +70,11 @@ Remove `null: false` from the generated `add_ct_role_to_user` migration, otherwi
 rails db:migrate
 ```
 
-Assign the role to your user in `rails console`. If you don't have a user yet, start the server and sign up at `/users/sign_up` first:
-
-```ruby
-user = User.find_by!(email: "you@example.com")
-user.update!(ct_role: Catalyst::Role.find_by(name: "Admin"))
-```
-
 See [Roles & Permissions](../access-control/roles.md).
 
 ## 5. Copy any remaining migrations
+
+Do this before you start the server or open a console: the app can't boot until Catalyst's tables exist.
 
 ```bash
 rails catalyst:install_migrations
@@ -95,6 +90,15 @@ rails catalyst:scss:build
 ```
 
 This compiles Catalyst's CSS into `app/assets/builds`. In production, `assets:precompile` does it for you. See [CSS bundler](../customization/css-bundler.md).
+
+## 7. Give yourself the Admin role
+
+If you don't have a user yet, start the server and sign up at `/users/sign_up` first. Then assign the role in `rails console`:
+
+```ruby
+user = User.find_by!(email: "you@example.com")
+user.update!(ct_role: Catalyst::Role.find_by(name: "Admin"))
+```
 
 ## Verify
 
