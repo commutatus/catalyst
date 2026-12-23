@@ -44,19 +44,37 @@ RSpec.describe "action.catalyst notifications", type: :request do
                              failed_ids: [blog_post.id], errors: [{ids: [blog_post.id], message: "Title can't be blank"}]}])
     end
 
-    it "reports a collection action that returns a relation as done, and goes back to the list" do
-      get catalyst_path(DemoForm, :export_all)
+    describe "a collection action" do
+      let(:export_all) { Catalyst::Model.find_by(name: "DemoForm").find_action(:export_all) }
 
-      expect(events.sole).to include(model: "DemoForm", action: "export_all", failed_ids: [], errors: [])
-      expect(response).to redirect_to(catalyst_path(DemoForm, :index))
-    end
+      it "succeeds when it returns a collection, and goes back to the page it came from" do
+        get catalyst_path(DemoForm, :export_all), headers: {"Referer" => "/catalyst/demo_forms?page=2"}
 
-    it "reports a failing collection action without record ids" do
-      allow(Catalyst::Model.find_by(name: "DemoForm").find_action("export_all")).to receive(:code_block).and_return(->(_) {})
-      get catalyst_path(DemoForm, :export_all)
+        expect(events).to eq([{model: "DemoForm", action: "export_all", action_type: "custom", succeeded_ids: [], failed_ids: [], errors: []}])
+        expect(response).to redirect_to("/catalyst/demo_forms?page=2")
+        expect(flash[:success]).to include("Export All was successful")
+      end
 
-      expect(events.sole).to include(model: "DemoForm", action: "export_all", succeeded_ids: [], failed_ids: [])
-      expect(events.sole[:errors]).to contain_exactly({ids: [], message: a_string_including("undefined method 'errors'"), exception: a_kind_of(NoMethodError)})
+      it "goes to the index when it came from nowhere" do
+        get catalyst_path(DemoForm, :export_all)
+
+        expect(response).to redirect_to("/catalyst/demo_forms")
+      end
+
+      it "follows its own redirect_to" do
+        allow(export_all).to receive(:redirect_to).and_return(->(_records) { "archive" })
+        get catalyst_path(DemoForm, :export_all)
+
+        expect(response).to redirect_to("/catalyst/demo_forms/archive")
+      end
+
+      it "reports a failure without record ids" do
+        allow(export_all).to receive(:code_block).and_return(->(_records) { raise "export failed" })
+        get catalyst_path(DemoForm, :export_all)
+
+        expect(events.sole).to include(succeeded_ids: [], failed_ids: [],
+          errors: [{ids: [], message: "export failed", exception: an_instance_of(RuntimeError)}])
+      end
     end
 
     it "does not report pages, tabs or denied requests" do

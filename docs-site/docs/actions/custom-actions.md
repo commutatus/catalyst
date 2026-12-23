@@ -186,6 +186,8 @@ custom_action name: 'export_all', display_name: 'Export All', route_type: 'colle
 end
 ```
 
+Returning a relation such as `::DemoForm.all` counts as success: the user sees the success message and goes back to the page they came from. It downloads nothing by itself, so do the work, such as starting an export job, inside the block. If something fails, raise an error and its message is shown.
+
 ### Styled action
 
 Customize the icon appearance with `icon_style`.

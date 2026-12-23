@@ -51,8 +51,7 @@ module Catalyst
         if response_object.is_a?(Hash) || response_object.is_a?(Array)
           return {json: {json: response_object}}.tap { notify_action(succeeded_ids: record_ids(ar_object)) }
         end
-        # A relation has no errors of its own, so returning one means that the action worked.
-        if response_object.is_a?(ActiveRecord::Relation) || response_object.errors.empty?
+        if collection?(response_object) || response_object.errors.empty?
           return code_block_success_formats(response_object).tap { notify_action(succeeded_ids: record_ids(response_object)) }
         end
 
@@ -68,6 +67,9 @@ module Catalyst
         code_block_error_formats(e).tap { notify_failure([e.message], exception: e) }
       end
 
+      # A collection has no errors of its own, so returning one means the block succeeded.
+      def collection?(response_object) = response_object.is_a?(ActiveRecord::Relation)
+
       def notify_failure(messages, **details)
         failed_ids = record_ids(ar_object)
         notify_action(failed_ids:, errors: messages.map { |message| {ids: failed_ids, message:, **details} })
@@ -82,13 +84,9 @@ module Catalyst
         elsif action.parent.present?
           Catalyst::Models::CustomAction.find_by(model, name: action.parent).parent_path
         end
-        fallback_path = if response_object.is_a?(ActiveRecord::Relation)
-          ct_path(:index, model, nil)
-        elsif catalyst.respond_to?(:"ct_show_#{model.singular_route_key}_path")
-          ct_path(:show, model, response_object.id)
-        end
+        page_path = result_page_path(response_object)
         configured_url = current_action.redirection_url.presence || action.redirection_url.presence || redirection_url.presence
-        redirect_url = configured_url || safe_return_path(request.referrer) || fallback_path
+        redirect_url = configured_url || safe_return_path(request.referrer) || page_path
         allow_other_host = configured_url.present?
         success_alert = alert_hash(action.success_message.call(ar_object), :success_message)
         flash_alerts = [{
@@ -101,6 +99,13 @@ module Catalyst
           html: {flash_alerts:, redirect_to: "#{redirect_url}#{row_anchor}", allow_other_host:},
           turbo_stream: {flash_alerts:, redirect_to: "#{redirect_url}#{row_anchor}", allow_other_host:, status: :see_other}
         }
+      end
+
+      def result_page_path(response_object)
+        page = collection?(response_object) ? :index : :show
+        return unless catalyst.respond_to?(:"ct_#{page}_#{model.singular_route_key}_path")
+
+        ct_path(page, model, *(response_object.id if page == :show))
       end
 
       def code_block_form_page_failure_formats(response_object)
@@ -143,7 +148,7 @@ module Catalyst
         Catalyst::Engine.mount_path +
           "/#{model.route_key}/" +
           redirect_to&.gsub(":id", response_object.try(:id).to_s)
-            &.gsub(":parent_id", ar_object&.id.to_s)
+            &.gsub(":parent_id", ar_object.try(:id).to_s)
       end
 
       def row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ""
