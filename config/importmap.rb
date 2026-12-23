@@ -18,6 +18,7 @@ pin "@hotwired/turbo-rails", to: "@hotwired--turbo-rails.js" # 8.0.4
 pin "echarts", to: "echarts.min.js", preload: false # 6.0.0, loaded on demand by the chart controller
 pin "motion/mini", to: "motion-mini.min.js" # motion 15.0.2, wrapped by catalyst/utils/motion
 pin "turndown", to: "turndown.js" # 7.2.5
+pin "pagy", to: "pagy.js" # 43.8.14, from the pagy gem
 pin "@joplin/turndown-plugin-gfm", to: "@joplin--turndown-plugin-gfm.js" # 1.0.71
 
 pin_all_from Catalyst::Engine.root.join("app/assets/javascripts/catalyst/modules"), under: "catalyst/modules"

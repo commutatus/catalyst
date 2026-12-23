@@ -119,6 +119,25 @@ module Catalyst
           records.order("#{ct_model.ar_model.table_name}.#{sort.column} #{direction} NULLS LAST")
         end
 
+        def keyset_order(ct_model:, sort_params:, ar_object: nil)
+          visible_sorts = ct_model.sort_columns.select { |sort| sort.visible?(ar_object) }
+          sorts = applicable_sorts(visible_sorts, sort_params)
+          sorts = applicable_sorts(visible_sorts, default_sort_params(sort_entity: ct_model)) if sorts.empty?
+          return if sorts.empty?
+
+          primary_key = ct_model.ar_model.primary_key
+          return unless primary_key.is_a?(String)
+
+          order = {}
+          sorts.each do |sort, params|
+            return nil unless keyset_column?(ct_model, sort)
+
+            order[sort.column.to_sym] ||= normalized_direction(params["dir"] || params[:dir]).to_sym
+          end
+          order[primary_key.to_sym] ||= order.values.last
+          order
+        end
+
         def normalized_direction(direction)
           direction = direction.to_s.downcase
           VALID_DIRECTIONS.include?(direction) ? direction : "asc"
@@ -130,6 +149,13 @@ module Catalyst
         end
 
         private
+
+        def keyset_column?(ct_model, sort)
+          ar_model = ct_model.ar_model
+          column = ar_model.columns_hash[sort.column]
+          sort.sort_with.blank? && column.present? && !ar_model.defined_enums.key?(sort.column) && (!column.null || sort.column == ar_model.primary_key) &&
+            find_jsonb_column(ct_model, sort.column).blank? && find_sortable_association(ct_model, sort.column).blank?
+        end
 
         def jsonb_cast_order(table, jsonb_column, key, datatype, direction)
           json_value = Arel::Nodes::InfixOperation.new("->>", Arel::Table.new(table)[jsonb_column], Arel::Nodes.build_quoted(key.to_s))

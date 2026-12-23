@@ -2,6 +2,10 @@ module Catalyst
   module Actions
     module Helpers
       module Filtering
+        KEYNAV_TIME_PRECISION = lambda do |attributes|
+          attributes.each { |name, value| attributes[name] = value.utc.strftime("%F %T.%6N UTC") if value.respond_to?(:utc) }
+        end
+
         def apply_scopes(records, scoped_action = current_action)
           Catalyst::Authorization.apply_model_scopes(records, model, scoped_action)
         end
@@ -15,7 +19,7 @@ module Catalyst
           records
         end
 
-        def filter_by(params, records, parent_record: nil, filter_params: {}, _sort_params: {}, filter_definition_list: nil)
+        def filter_by(params, records, parent_record: nil, filter_params: {}, _sort_params: {}, filter_definition_list: nil, keynav: false)
           filtered_result = OpenStruct.new
           ct_model = associated_model || model
           context_object = ar_object || ct_model.ar_model.new
@@ -23,17 +27,35 @@ module Catalyst
           if records.nil?
             records = Catalyst::Authorization.policy_scope(model.name, current_action.name)
           end
+          keynav &&= Catalyst.config.keynav_pagination && records.order_values.empty?
           records = Catalyst::Models::Sort.apply_sorts(ct_model:, records:, sort_params:, ar_object: context_object)
           filter_definition_list ||= filter_definitions
           final_data = Catalyst::Models::Filter.filtered_data(filter_params, records, filter_definition_list)
           estimated_count = estimated_pagination_count(final_data)
-          pagy_vars = estimated_count ? {count: estimated_count, estimated_count: true} : {}
-          pagy, records = pagy(:offset, final_data, limit: controller.instance_variable_get(:@records_per_page), **pagy_vars)
+          limit = controller.instance_variable_get(:@records_per_page)
+          keyset = Catalyst::Models::Sort.keyset_order(ct_model:, sort_params:, ar_object: context_object) if keynav && keyset_compatible?(final_data)
+          pagy, records = if keyset
+            keynav_paginate(final_data, keyset, limit:, estimated_count:)
+          else
+            pagy_vars = estimated_count ? {count: estimated_count, estimated_count: true} : {}
+            pagy(:offset, final_data, limit:, **pagy_vars)
+          end
           filtered_result.data = records
           filtered_result.pagy = pagy
           filtered_result.parent_record = parent_record
           filtered_result.associated_model = associated_model.name if associated_model
           filtered_result
+        end
+
+        def keyset_compatible?(records)
+          records.group_values.empty? && records.joins_values.empty? && records.left_outer_joins_values.empty? &&
+            records.select_values.empty? && !records.distinct_value
+        end
+
+        def keynav_paginate(records, keyset, limit:, estimated_count:)
+          pagy, page_records = pagy(:keynav_js, records.reorder(keyset), keyset:, limit:, pre_serialize: KEYNAV_TIME_PRECISION, estimated_count: estimated_count.present?)
+          pagy.extend(Catalyst::KeynavTotals).total_count = estimated_count || records.reorder(nil).count
+          [pagy, page_records]
         end
 
         def estimated_pagination_count(records)

@@ -17,7 +17,7 @@ module Catalyst
     attr_accessor :layout, :included_models, :enable_tracking, :enable_email_logging, :enable_webhook_processing, :project_name, :sidebar,
       :email_template_settings, :display_date_format, :display_datetime_format,
       :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_oauth_enabled, :mcp_oauth_client_metadata_documents, :mcp_system_prompt, :layout_css_files,
-      :stylesheet_import_paths, :user_lookup, :count_threshold, :hotwire_native_enabled, :hotwire_native_icons,
+      :stylesheet_import_paths, :user_lookup, :count_threshold, :keynav_pagination, :hotwire_native_enabled, :hotwire_native_icons,
       :email_unsubscribe_base_url, :message_id_domain, :default_phone_country, :catalyst_ai_trusted_hosts,
       :catalyst_ai_save_request_payloads, :content_security_policy_sources, :authenticate_with, :allow_unauthenticated,
       :font_awesome_styles
@@ -59,6 +59,7 @@ module Catalyst
       @otp_delivery_provider = nil
       @otp_delivery_channel = :email
       @count_threshold = 50_000
+      @keynav_pagination = false
       @import_limits = DEFAULT_IMPORT_LIMITS
       @email_unsubscribe_base_url = nil
       @hotwire_native_enabled = false
