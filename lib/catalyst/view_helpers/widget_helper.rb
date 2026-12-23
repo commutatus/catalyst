@@ -1,7 +1,7 @@
 module Catalyst
   module ViewHelpers
     module WidgetHelper
-      include Pagy::Backend
+      include Pagy::Method
 
       def render_chart(ar_object, source, title, description, chart_type, chart_attrs)
         content_tag(:div, class: "ct-chart") do
@@ -209,22 +209,22 @@ module Catalyst
         elsif table_records.is_a?(ActiveRecord::Relation) && table_records.group_values.present?
           paginate_grouped_records(table_records, table_widget)
         else
-          pagy(table_records, items: table_widget.per_page)
+          pagy(:offset, table_records, limit: table_widget.per_page)
         end
       end
 
       def paginate_array_records(table_records, table_widget)
         page = validate_page_number(table_records.size, table_widget.per_page)
-        pagy = Pagy.new(count: table_records.size, page:, items: table_widget.per_page, overflow: :empty_page)
-        paginated_records = table_records[pagy.offset, pagy.items] || []
+        pagy = Pagy::Offset.new(count: table_records.size, page:, limit: table_widget.per_page)
+        paginated_records = table_records[pagy.offset, pagy.limit] || []
         [pagy, paginated_records]
       end
 
       def paginate_grouped_records(table_records, table_widget)
         all_records = table_records.to_a
         page = (params[:page] || 1).to_i
-        pagy = Pagy.new(count: all_records.size, page:, items: table_widget.per_page)
-        paginated_records = all_records[pagy.offset, pagy.items] || []
+        pagy = Pagy::Offset.new(count: all_records.size, page:, limit: table_widget.per_page)
+        paginated_records = all_records[pagy.offset, pagy.limit] || []
         [pagy, paginated_records]
       end
 

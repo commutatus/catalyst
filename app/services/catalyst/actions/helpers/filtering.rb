@@ -28,7 +28,7 @@ module Catalyst
           final_data = Catalyst::Models::Filter.filtered_data(filter_params, records, filter_definition_list)
           estimated_count = estimated_pagination_count(final_data)
           pagy_vars = estimated_count ? {count: estimated_count, estimated_count: true} : {}
-          pagy, records = pagy(final_data, pagy_vars)
+          pagy, records = pagy(:offset, final_data, limit: controller.instance_variable_get(:@records_per_page), **pagy_vars)
           filtered_result.data = records
           filtered_result.pagy = pagy
           filtered_result.parent_record = parent_record
@@ -82,7 +82,7 @@ module Catalyst
             filtered_result.data[column] = ""
             next if page.to_i > (total_count.to_i / per_page.to_f).ceil
 
-            _, records = pagy(final_data.where(group_column => column), items: per_page, page:)
+            _, records = pagy(:offset, final_data.where(group_column => column), limit: per_page, page:)
             filtered_result.data[column] = if is_turbo_stream
               records
             else

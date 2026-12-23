@@ -1,7 +1,7 @@
 PATH
   remote: ../..
   specs:
-    better-platforms-catalyst (10.3.5)
+    better-platforms-catalyst (11.0.2)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx (>= 4.0)
@@ -23,7 +23,7 @@ PATH
       money-rails (>= 3.0.0)
       nokogiri (>= 1.19.5)
       ostruct (>= 0.6.0)
-      pagy (~> 4.11.0)
+      pagy (~> 43.8)
       rails (>= 8.0.2)
       roo (>= 2.10.0)
       rswag-ui (~> 2.17.0)
@@ -412,7 +412,10 @@ GEM
       racc (~> 1.4)
     orm_adapter (0.5.0)
     ostruct (0.6.3)
-    pagy (4.11.0)
+    pagy (43.8.14)
+      json
+      uri
+      yaml
     paper_trail (17.0.0)
       activerecord (>= 7.1)
       request_store (~> 1.4)
@@ -673,6 +676,7 @@ GEM
     websocket-extensions (0.1.5)
     xpath (3.2.0)
       nokogiri (~> 1.8)
+    yaml (0.4.0)
     yard (0.9.45)
     zeitwerk (2.7.5)
 

@@ -37,7 +37,6 @@ require "blueprinter"
 
 module Catalyst
   class Model
-    include Pagy::Backend
     include Models::Blocks
     include Models::DslMethod
     include Models::StateMachineDsl

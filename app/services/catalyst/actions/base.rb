@@ -1,7 +1,7 @@
 module Catalyst
   module Actions
     class Base
-      include Pagy::Backend
+      include Pagy::Method
       include Catalyst::RouteHelper
       include Catalyst::BreadcrumbChainHelper
       include Helpers::ControllerContext

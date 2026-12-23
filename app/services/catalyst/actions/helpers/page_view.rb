@@ -6,7 +6,6 @@ module Catalyst
           assign_instance_variable(:@current_ct_page_view, Catalyst::PageView.find_by(id: params[:current_ct_page_view_id], owner: ::Current.user))
 
           assign_instance_variable(:@records_per_page, requested_per_page || current_ct_page_view&.records_per_page || ::DEFAULT_PER_PAGE)
-          Pagy::VARS[:items] = controller.instance_variable_get(:@records_per_page)
 
           available_fields = model.available_fields[ctrl_action&.name] || []
           assign_instance_variable(:@available_fields, available_fields)

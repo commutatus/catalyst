@@ -61,8 +61,8 @@ module Catalyst
 
         count = records.count
         count = count.size unless count.is_a?(Integer)
-        pagy = Pagy.new(count:, page:, items: RESULTS_LIMIT, overflow: :empty_page)
-        [pagy, records.offset(pagy.offset).limit(pagy.items)]
+        pagy = Pagy::Offset.new(count:, page:, limit: RESULTS_LIMIT)
+        [pagy, records.offset(pagy.offset).limit(pagy.limit)]
       end
 
       def option_pairs(records)
