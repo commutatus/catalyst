@@ -319,6 +319,6 @@ maintainers; its own navbar sidebar). Conventions:
   `feature-app/Gemfile.lock` and `feature-app/gemfiles/*.lock`. Revert or leave these out of your
   commits unless the change is intended:
   `git checkout -- feature-app/Gemfile.lock feature-app/gemfiles`.
-- The root `spec/` only holds the specs of `lib/catalyst/testing`. They still run from `feature-app/`, with `bundle exec rspec ../spec`. Write every other spec under `feature-app/spec/`.
+- The root `spec/` only holds the specs of `lib/catalyst/testing` and of the `action.catalyst` event it relies on. They still run from `feature-app/`, with `bundle exec rspec ../spec`. Write every other spec under `feature-app/spec/`.
 - See [AI rules and skills](#ai-rules-and-skills) for coding conventions (commit messages, comments, StandardRB,
   Prettier, DSL usage).
