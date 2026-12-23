@@ -83,6 +83,8 @@ RSpec.describe "Installing Catalyst on a new app" do
     end
 
     it "grants the Admin role the models that are still pending in a generator" do
+      # A new app has no Admin role, but the seeds create one with permissions for every model.
+      Catalyst::Role.where(name: "Admin").update_all(name: "Seeded Admin")
       model = Catalyst::Model.find_by(name: "Catalyst::FileImport")
       entity = Catalyst::FileImport
       allow(Catalyst.config).to receive(:catalyst_models).and_return([])
