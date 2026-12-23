@@ -25,8 +25,6 @@ gem "better-platforms-catalyst"
 gem "paper_trail"
 ```
 
-Use the full gem name: `catalyst` on rubygems.org is an unrelated gem.
-
 ```bash
 bundle install
 ```
