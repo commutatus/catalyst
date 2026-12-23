@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-gem "pagy", "~> 4.11.0"
+gem "pagy", "~> 43.8"
 gem "rake", "~> 13.0"
 gem "slim"
 

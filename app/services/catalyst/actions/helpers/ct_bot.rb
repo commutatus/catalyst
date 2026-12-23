@@ -19,7 +19,7 @@ module Catalyst
 
           messages = conversation.ct_bot_messages.visible.with_rich_text_content.with_attached_attachments
             .includes(:ct_bot_artifacts).reorder(created_at: :desc, id: :desc)
-          pagy, messages = pagy(messages, items: PER_PAGE)
+          pagy, messages = pagy(:offset, messages, limit: PER_PAGE)
           {conversation:, messages: messages.reverse, pagy:}
         end
 

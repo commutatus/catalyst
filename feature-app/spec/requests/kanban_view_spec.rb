@@ -75,9 +75,9 @@ RSpec.describe "Kanban view", type: :request do
 
   it "caps per_page" do
     FactoryBot.create_list(:demo_form, 3, status: :draft)
-    allow_any_instance_of(Catalyst::Actions::Index).to receive(:pagy).and_wrap_original do |original, collection, **vars|
-      expect(vars[:items]).to be <= Catalyst::Actions::Helpers::Filtering::KANBAN_MAX_PER_PAGE
-      original.call(collection, **vars)
+    allow_any_instance_of(Catalyst::Actions::Index).to receive(:pagy).and_wrap_original do |original, paginator, collection, **vars|
+      expect(vars[:limit]).to be <= Catalyst::Actions::Helpers::Filtering::KANBAN_MAX_PER_PAGE
+      original.call(paginator, collection, **vars)
     end
 
     get "/catalyst/demo_forms", params: {view_type: "kanban", per_page: 1_000_000}
@@ -148,7 +148,7 @@ RSpec.describe "Kanban view", type: :request do
       let(:form_class) { build_form_class { enum :status, {draft: 0, published: 1}, prefix: true } }
 
       it "passes the boot check and loads each column's records" do
-        controller = Struct.new(:params).new(ActionController::Parameters.new)
+        controller = Struct.new(:params, :request).new(ActionController::Parameters.new, ActionDispatch::TestRequest.create)
         controller.instance_variable_set(:@model, ct_model)
         controller.instance_variable_set(:@current_action, ct_model.find_action(:index))
         service = Catalyst::Actions::Index.new(

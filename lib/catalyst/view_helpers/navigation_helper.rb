@@ -4,8 +4,6 @@ require "digest"
 module Catalyst
   module ViewHelpers
     module NavigationHelper
-      include Pagy::Frontend
-
       def navigation_links(navigation_type)
         if Catalyst.config.sidebar.present?
           custom_navigation_links(navigation_type, Catalyst.config.sidebar)

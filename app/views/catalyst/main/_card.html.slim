@@ -1,5 +1,5 @@
 = turbo_frame_tag 'index_records'
-  p.table-total-count.mb-7 = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name, estimated: @ar_object.pagy.vars[:estimated_count])}"
+  p.table-total-count.mb-7 = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name, estimated: @ar_object.pagy.options[:estimated_count])}"
 
   - bulk_actions = actions_filter(@model, @model.ar_model, :bulk_action)
   - if bulk_actions.present?
