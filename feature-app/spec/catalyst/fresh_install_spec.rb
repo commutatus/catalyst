@@ -2,6 +2,7 @@ require "rails_helper"
 require "open3"
 require "tmpdir"
 require "catalyst/css_bundler"
+require "generators/catalyst/install_generator"
 require "generators/catalyst/install_role_generator"
 
 RSpec.describe "Installing Catalyst on a new app" do
@@ -51,6 +52,68 @@ RSpec.describe "Installing Catalyst on a new app" do
 
       expect(connection.column_exists?(:ct_platform_settings, :category_id)).to be(true)
       expect(connection.foreign_keys(:ct_platform_settings)).to be_empty
+    end
+  end
+
+  describe Catalyst::Generators::InstallGenerator do
+    subject(:generator) { described_class.new([], {}, destination_root: migrate_dir) }
+
+    it "keeps its own i18n initializer when the i18n-active_record generator runs" do
+      allow(generator).to receive_messages(generate: nil, rake: nil, route: nil)
+      allow(generator).to receive(:generate).with("i18n:active_record:install", any_args) do |name, *args|
+        Rails::Generators.invoke(name, [*args, "--quiet"], destination_root: migrate_dir)
+      end
+
+      expect { generator.copy_initializer }.to output.to_stdout
+
+      expect(File.read(File.join(migrate_dir, "config/initializers/i18n_active_record.rb")))
+        .to eq(File.read(File.join(described_class.source_root, "i18n_active_record.rb")))
+      expect(Dir.children(File.join(migrate_dir, "db/migrate"))).to include(a_string_ending_with("_create_translations.rb"))
+    end
+  end
+
+  describe "i18n initializer template" do
+    let(:initializer) { File.join(Catalyst::Generators::InstallGenerator.source_root, "i18n_active_record.rb") }
+
+    # Runs in its own process because the initializer replaces I18n.backend and patches the Simple backend.
+    def boot_with(database_config, script)
+      setup = <<~RUBY
+        require "active_record"
+        ActiveRecord::Base.establish_connection(JSON.parse(ENV.fetch("DATABASE_CONFIG")))
+        load ENV.fetch("INITIALIZER")
+      RUBY
+      config = ActiveRecord::Base.connection_db_config.configuration_hash.merge(database_config)
+      env = {"DATABASE_CONFIG" => config.to_json, "INITIALIZER" => initializer}
+      Open3.capture2e(env, RbConfig.ruby, "-rbundler/setup", "-rjson", "-e", setup + script, chdir: Rails.root.to_s)
+    end
+
+    it "boots without database translations when the database or the table is missing" do
+      [{database: "catalyst_missing_database"}, {schema_search_path: "catalyst_missing_schema"}].each do |database_config|
+        output, status = boot_with(database_config, "puts I18n.backend.class, I18n.t(:missing, default: 'fallback')")
+
+        expect(status).to be_success, output
+        expect(output).to end_with("I18n::Backend::Simple\nfallback\n")
+      end
+    end
+
+    it "returns database translations once the table exists" do
+      output, status = boot_with({}, <<~RUBY)
+        Translation.transaction do
+          Translation.create!(locale: "en", key: "fresh_install.greeting", value: "Hello from the database")
+          puts I18n.t("fresh_install.greeting")
+          raise ActiveRecord::Rollback
+        end
+      RUBY
+
+      expect(status).to be_success, output
+      expect(output).to end_with("Hello from the database\n")
+    end
+
+    it "still raises other database errors" do
+      output, status = boot_with({host: "localhost", port: 1}, "")
+
+      expect(status).not_to be_success
+      expect(output).to include("ActiveRecord::ConnectionNotEstablished")
     end
   end
 
