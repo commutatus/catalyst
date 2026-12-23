@@ -132,31 +132,14 @@ It always runs in the test environment and **empties the test database**. It ref
 
 ### GitHub Actions
 
-Catalyst's repository has a shared workflow that sets up Ruby, Node and PostgreSQL, builds the assets and runs `catalyst:test`. Your app only needs this file:
+In your app's own workflow, such as `.github/workflows/test.yml`, replace the step that runs `rspec` with this one:
 
 ```yaml
-# .github/workflows/test.yml
-name: Tests
-
-on: [push]
-
-jobs:
-  test:
-    uses: commutatus/catalyst/.github/workflows/host-app-tests.yml@main
-    secrets:
-      gems-password: ${{ secrets.BUNDLE_GEMS__BETTERPLATFORMS__DEV }}
+- name: Check the seed, the admin and the app's specs
+  run: RAILS_ENV=test bundle exec rails catalyst:test
 ```
 
-It sets `DATABASE_URL`, so the app needs no `database.yml` for CI. Pass these under `with:` when you need them:
-
-| Input              | Default         | Use it for                                                                  |
-| ------------------ | --------------- | --------------------------------------------------------------------------- |
-| `packages`         | none            | Extra Ubuntu packages, such as `libvips42t64`                               |
-| `setup`            | none            | Shell commands to run after the gems are installed                          |
-| `postgres-version` | `17`            | Matching your production database                                           |
-| `runner`           | `ubuntu-latest` | Another GitHub runner                                                       |
-
-The optional secrets are `gems-password`, `rails-master-key` (for encrypted test credentials) and `fontawesome-token`.
+Keep the steps before it. It needs the same things as `rspec`: a PostgreSQL service, the gems, the schema and the built assets. The environment variables of the old step, such as `DATABASE_URL`, must reach this one too.
 
 Once the workflow passes, make it a required check in the repository's branch rules, so a failing pull request cannot be merged.
 
