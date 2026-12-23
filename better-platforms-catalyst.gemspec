@@ -57,7 +57,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "groupdate", ">= 5.1.0"
   spec.add_dependency "i18n-active_record", "~> 1.4.0"
   spec.add_dependency "importmap-rails"
-  spec.add_dependency "jwt", "~> 2.7"
+  spec.add_dependency "jwt", ">= 2.7", "< 4.0"
   spec.add_dependency "lexxy", "~> 1.0"
   spec.add_dependency "lint_roller", "~> 1.1"
   spec.add_dependency "local_time", "~> 3.0.2"
