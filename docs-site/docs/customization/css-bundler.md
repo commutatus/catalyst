@@ -23,6 +23,7 @@ Catalyst compiles its Sass/SCSS stylesheets — and any host-app stylesheets you
 // app/assets/stylesheets/application.scss
 ```
 
+- Optional: skip it if your app doesn't use Sass, and only Catalyst's own stylesheets are built.
 - It must be a `.scss` file — this is the entry point, pull in other stylesheets with `@import`.
 - Remove any Sprockets directives (`*= require_tree .`, `*= require_self`) from it and from `catalyst/app/assets/stylesheets/catalyst/custom.css`.
 

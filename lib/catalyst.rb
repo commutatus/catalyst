@@ -150,6 +150,10 @@ module Catalyst
     deprecator.disallowed_warnings = :all
   end
 
+  def self.default_per_page
+    defined?(::DEFAULT_PER_PAGE) ? ::DEFAULT_PER_PAGE : 20
+  end
+
   class << self
     # Configuration blocks called while the app is still booting are deferred
     # until the engine's to_prepare hook, so the host initializer can reference

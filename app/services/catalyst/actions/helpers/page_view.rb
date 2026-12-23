@@ -5,7 +5,7 @@ module Catalyst
         def set_current_ct_page_view
           assign_instance_variable(:@current_ct_page_view, Catalyst::PageView.find_by(id: params[:current_ct_page_view_id], owner: ::Current.user))
 
-          assign_instance_variable(:@records_per_page, requested_per_page || current_ct_page_view&.records_per_page || ::DEFAULT_PER_PAGE)
+          assign_instance_variable(:@records_per_page, requested_per_page || current_ct_page_view&.records_per_page || Catalyst.default_per_page)
           Pagy::VARS[:items] = controller.instance_variable_get(:@records_per_page)
 
           available_fields = model.available_fields[ctrl_action&.name] || []
@@ -95,7 +95,7 @@ module Catalyst
             sort_params: parse_json_param(permitted[:sort_params]),
             visible_columns: visible_columns,
             hidden_columns: hidden_columns - visible_columns,
-            records_per_page: permitted[:records_per_page].to_i.positive? ? permitted[:records_per_page].to_i : ::DEFAULT_PER_PAGE,
+            records_per_page: permitted[:records_per_page].to_i.positive? ? permitted[:records_per_page].to_i : Catalyst.default_per_page,
             view_type: permitted[:view_type].to_s.delete_suffix("_view").presence_in(Catalyst::PageView.view_types.keys) || "table"
           }
         end

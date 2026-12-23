@@ -60,7 +60,7 @@ See [Generators](../reference/generators.md#ct-page-view-generator).
 
 ### 2. Requirements
 
-- `DEFAULT_PER_PAGE` must be defined (it is generated in `config/initializers/constants.rb`). `PER_PAGE_OPTIONS` is optional and defaults to `[10, 20, 50, 100]`.
+- `DEFAULT_PER_PAGE` and `PER_PAGE_OPTIONS` are optional constants (set them in `config/initializers/constants.rb`) and default to `20` and `[10, 20, 50, 100]`.
 - `Current.user` must be set for admin requests.
 - PaperTrail must be set up. `Catalyst::PageView` uses `has_paper_trail`.
 

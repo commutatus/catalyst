@@ -31,9 +31,11 @@ module Catalyst::CssBundler
     mappings = [
       "#{engine_root}/app/assets/stylesheets/catalyst/application.css.scss:#{output_dir}/catalyst/application.css",
       "#{engine_root}/app/assets/stylesheets/catalyst/ct_session.css.scss:#{output_dir}/catalyst/ct_session.css",
-      "#{Rails.root}/app/assets/stylesheets/application.scss:#{output_dir}/application.css",
       "#{Catalyst::FontAwesome.entry_path}:#{output_dir}/catalyst/fontawesome.css"
     ]
+
+    host_stylesheet = Rails.root.join("app/assets/stylesheets/application.scss")
+    mappings << "#{host_stylesheet}:#{output_dir}/application.css" if host_stylesheet.exist?
 
     Catalyst.config.layout_css_files.each do |css_file|
       input_path = "#{Rails.root}/app/assets/stylesheets/#{css_file}"

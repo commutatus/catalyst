@@ -121,6 +121,10 @@ RSpec.describe Catalyst::Upgrade::MigrationChecker do
       expect(order.index("migrate_ct_support_tickets")).to be < order.index("migrate_ct_support_ticket_employees")
     end
 
+    it "puts templates after the templates creating the tables they insert into" do
+      expect(described_class.install_order(%w[form_draft migrate_ct_cron_jobs])).to eq(%w[migrate_ct_cron_jobs form_draft])
+    end
+
     it "keeps the given order for templates without dependencies between them" do
       expect(described_class.install_order(%w[create_otp_requests create_ct_user_groups does_not_exist]))
         .to eq(%w[create_otp_requests create_ct_user_groups does_not_exist])

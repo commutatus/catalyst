@@ -18,7 +18,7 @@
 
           .div data-section="ct-bulk-action"
             = custom_action.modal_configuration[:description]
-            = simple_form_for(current_model.ar_model.new, url: url, method: custom_action.verb, html: { id: modal_form_id }) do |f|
+            = form_for(current_model.ar_model.new, url: url, method: custom_action.verb, html: { id: modal_form_id, class: 'simple_form' }) do |f|
       - else
         - if custom_action.display_type == :form_modal
           - current_model.current_action = Catalyst::Models::CustomAction.find_by(current_model, { name: custom_action.name })

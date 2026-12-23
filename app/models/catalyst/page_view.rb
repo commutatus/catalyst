@@ -12,7 +12,7 @@ class Catalyst::PageView < ApplicationRecord
     sort_params: {},
     visible_columns: [],
     hidden_columns: [],
-    records_per_page: ::DEFAULT_PER_PAGE,
+    records_per_page: Catalyst.default_per_page,
     view_type: "table"
   }.freeze
 

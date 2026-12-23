@@ -2,6 +2,8 @@ class CreateOtpRequests < ActiveRecord::Migration[<%= Rails::VERSION::STRING.to_
   def change
     return if ActiveRecord::Base.connection.table_exists?(:otp_requests)
 
+    enable_extension "citext" unless extension_enabled?("citext")
+
     create_table :otp_requests do |t|
       t.string :otp
       t.citext :email
