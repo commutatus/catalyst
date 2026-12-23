@@ -35,6 +35,8 @@ rails db:migrate
 
 Every email sent through `Catalyst.send_email` is then logged in `ct_email_logs` with delivery status, failure reasons and recipient tracking.
 
+Emails go out through your app's Action Mailer delivery method. The `postmark-rails` gem is optional: with Postmark, the log also stores its message ID and explains its errors.
+
 ## Options
 
 | Option              | Required | Default         | Description                                                                                                                      |
