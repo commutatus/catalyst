@@ -1,5 +1,6 @@
 require "rails_helper"
 require "open3"
+require "tempfile"
 
 RSpec.describe "Granting the Admin role access from the seeds" do
   describe "Catalyst::Role.grant_admin_access!" do
@@ -70,6 +71,14 @@ RSpec.describe "Granting the Admin role access from the seeds" do
     let(:env_number) { "#{ENV["TEST_ENV_NUMBER"]}_seeds" }
     let(:database) { "#{Rails.configuration.x.project_settings.slug}_test#{env_number}" }
 
+    # db/schema.rb names the newest Rails version, which older ones in the appraisal matrix refuse to load.
+    let(:schema_file) do
+      Tempfile.create(["schema", ".rb"]).tap do |file|
+        file.write(Rails.root.join("db/schema.rb").read.sub(/Schema\[[\d.]+\]/, "Schema[#{ActiveRecord::Migration.current_version}]"))
+        file.close
+      end
+    end
+
     before do
       with_connection("postgres") do |connection|
         connection.exec("DROP DATABASE IF EXISTS #{database}")
@@ -77,7 +86,10 @@ RSpec.describe "Granting the Admin role access from the seeds" do
       end
     end
 
-    after { with_connection("postgres") { |connection| connection.exec("DROP DATABASE IF EXISTS #{database}") } }
+    after do
+      File.delete(schema_file.path)
+      with_connection("postgres") { |connection| connection.exec("DROP DATABASE IF EXISTS #{database}") }
+    end
 
     # CREATE DATABASE can't run in the example's transaction.
     def with_connection(dbname)
@@ -89,7 +101,8 @@ RSpec.describe "Granting the Admin role access from the seeds" do
     end
 
     def run_task(task)
-      output, status = Open3.capture2e({"TEST_ENV_NUMBER" => env_number, "RAILS_ENV" => "test"}, "bin/rails", task, chdir: Rails.root.to_s)
+      env = {"TEST_ENV_NUMBER" => env_number, "RAILS_ENV" => "test", "SCHEMA" => schema_file.path}
+      output, status = Open3.capture2e(env, "bin/rails", task, chdir: Rails.root.to_s)
       expect(status).to be_success, output
     end
 
