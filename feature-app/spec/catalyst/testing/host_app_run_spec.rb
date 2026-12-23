@@ -6,6 +6,7 @@ RSpec.describe Catalyst::Testing::HostAppRun do
   let(:commands) { [] }
   let(:failing) { nil }
   let(:test_database) { "shop_test" }
+  let(:gems) { %w[rspec-rails fabrication] }
   let(:configurations) do
     ActiveRecord::DatabaseConfigurations.new(
       "development" => {"adapter" => "postgresql", "database" => "shop_development"},
@@ -32,7 +33,7 @@ RSpec.describe Catalyst::Testing::HostAppRun do
     @root.join(path).write(content)
   end
 
-  def run = described_class.new(root: @root, output:, configurations:, runner:).run
+  def run = described_class.new(root: @root, output:, configurations:, runner:, gems:).run
 
   it "seeds an empty database, empties it again and runs the built-in checks before the app's specs" do
     prepare = ["db:create", "db:test:prepare"]
@@ -77,10 +78,27 @@ RSpec.describe Catalyst::Testing::HostAppRun do
     end
   end
 
-  it "asks for a rails_helper when there is none" do
+  it "brings its own rails_helper when the app has none" do
     @root.join("spec/rails_helper.rb").delete
 
-    expect(run).to eq(["Setup"])
-    expect(output.string).to include("generate rspec:install")
+    expect(run).to be_empty
+    expect(commands.last).to eq(["-I", described_class::FALLBACK_HELPER, described_class::BUILT_IN_SPEC, "spec"])
+  end
+
+  it "runs in an app without a spec folder" do
+    @root.join("spec").rmtree
+    run
+
+    expect(commands.last).to eq(["-I", described_class::FALLBACK_HELPER, described_class::BUILT_IN_SPEC])
+  end
+
+  context "when the test gems are missing" do
+    let(:gems) { %w[rails] }
+
+    it "names them and stops" do
+      expect(run).to eq(["Setup"])
+      expect(commands).to be_empty
+      expect(output.string).to include("Add rspec-rails, and factory_bot_rails or factory_bot or fabrication to the test group")
+    end
   end
 end

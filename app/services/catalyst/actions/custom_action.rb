@@ -51,7 +51,8 @@ module Catalyst
         if response_object.is_a?(Hash) || response_object.is_a?(Array)
           return {json: {json: response_object}}.tap { notify_action(succeeded_ids: record_ids(ar_object)) }
         end
-        if response_object.errors.empty?
+        # A relation has no errors of its own, so returning one means that the action worked.
+        if response_object.is_a?(ActiveRecord::Relation) || response_object.errors.empty?
           return code_block_success_formats(response_object).tap { notify_action(succeeded_ids: record_ids(response_object)) }
         end
 
@@ -81,9 +82,13 @@ module Catalyst
         elsif action.parent.present?
           Catalyst::Models::CustomAction.find_by(model, name: action.parent).parent_path
         end
-        show_path = (ct_path(:show, model, response_object.id) if catalyst.respond_to?(:"ct_show_#{model.singular_route_key}_path"))
+        fallback_path = if response_object.is_a?(ActiveRecord::Relation)
+          ct_path(:index, model, nil)
+        elsif catalyst.respond_to?(:"ct_show_#{model.singular_route_key}_path")
+          ct_path(:show, model, response_object.id)
+        end
         configured_url = current_action.redirection_url.presence || action.redirection_url.presence || redirection_url.presence
-        redirect_url = configured_url || safe_return_path(request.referrer) || show_path
+        redirect_url = configured_url || safe_return_path(request.referrer) || fallback_path
         allow_other_host = configured_url.present?
         success_alert = alert_hash(action.success_message.call(ar_object), :success_message)
         flash_alerts = [{
@@ -137,7 +142,7 @@ module Catalyst
         redirect_to = action.redirect_to.call(ar_object)
         Catalyst::Engine.mount_path +
           "/#{model.route_key}/" +
-          redirect_to&.gsub(":id", response_object&.id.to_s)
+          redirect_to&.gsub(":id", response_object.try(:id).to_s)
             &.gsub(":parent_id", ar_object&.id.to_s)
       end
 

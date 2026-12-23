@@ -19,7 +19,14 @@ RSpec.describe Catalyst::Testing::FactorySetup do
   it "drafts only the factories that are missing" do
     expect(run).to be_empty
     expect(@root.glob("**/*.rb").map { |path| path.relative_path_from(@root).to_s }).to eq(["spec/factories/leave_types.rb"])
-    expect(output.string).to include("created  spec/factories/leave_types.rb", "2 of 2 models can be built")
+    expect(output.string).to include("created  spec/factories/leave_types.rb", "3 of 3 models can be built")
+  end
+
+  it "drafts the user the checks sign in with, even without a catalyst block" do
+    allow(records).to receive(:existing_name).with(User).and_return(nil, :user)
+    run
+
+    expect(@root.join("spec/factories/users.rb")).to exist
   end
 
   it "never overwrites a file" do
@@ -38,7 +45,7 @@ RSpec.describe Catalyst::Testing::FactorySetup do
     allow(records).to receive(:create).with(:holiday).and_raise(ArgumentError, "Date is taken")
 
     expect(run).to eq("Holiday" => "ArgumentError: Date is taken")
-    expect(output.string).to include("1 of 2 models can be built", "Holiday: ArgumentError: Date is taken")
+    expect(output.string).to include("2 of 3 models can be built", "Holiday: ArgumentError: Date is taken")
   end
 
   it "only: covers just the named models, with or without a catalyst block" do

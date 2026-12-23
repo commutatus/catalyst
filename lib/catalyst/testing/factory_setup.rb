@@ -4,7 +4,7 @@ require "catalyst/testing/factory_draft"
 module Catalyst
   module Testing
     # Drafts the missing factories of the host app's models, then builds one record of each model and lists the failures.
-    # Covers the models with a catalyst block, or every model with all:, or the ones named in only:.
+    # Covers the user model and the models with a catalyst block, or every model with all:, or the ones named in only:.
     class FactorySetup
       def initialize(all: false, only: [], except: [], root: Rails.root, style: Records.style, output: $stdout)
         raise ArgumentError, "Add factory_bot_rails or fabrication to the test group of your Gemfile first" if style.nil?
@@ -33,7 +33,7 @@ module Catalyst
       def selected_models
         return find_models(@only) if @only.any?
 
-        @all ? app_models : Catalyst::Testing.host_models.map(&:ar_model)
+        @all ? app_models : Catalyst::Testing.host_models.map(&:ar_model) | [Catalyst.config.user_class]
       end
 
       def app_models

@@ -3,12 +3,15 @@ module Catalyst
     # Loads the seed into an empty test database, empties it again, then runs Catalyst's checks and the app's own specs.
     class HostAppRun
       BUILT_IN_SPEC = File.expand_path("host_app_spec.rb", __dir__)
+      FALLBACK_HELPER = File.expand_path("fallback", __dir__)
+      TEST_GEMS = [%w[rspec-rails], %w[factory_bot_rails factory_bot fabrication]].freeze
       OWN_CHECKS = /["'](?:a catalyst host app|catalyst pages render)["']/
 
-      def initialize(root: Rails.root, output: $stdout, configurations: self.class.configurations, runner: nil)
+      def initialize(root: Rails.root, output: $stdout, configurations: self.class.configurations, runner: nil, gems: Gem.loaded_specs.keys)
         @root = Pathname(root)
         @output = output
         @configurations = configurations
+        @gems = gems
         @runner = runner || ->(command) { system({"RAILS_ENV" => "test"}, *command, chdir: @root.to_s) }
       end
 
@@ -34,7 +37,8 @@ module Catalyst
       private
 
       def setup_problem
-        return "spec/rails_helper.rb is missing: run bin/rails generate rspec:install" unless @root.join("spec/rails_helper.rb").exist?
+        missing = TEST_GEMS.select { |choices| (choices & @gems).empty? }.map { |choices| choices.join(" or ") }
+        return "Add #{missing.join(", and ")} to the test group of your Gemfile first" if missing.any?
 
         shared = databases("test") & (@configurations.configurations.map(&:env_name).uniq - ["test"]).flat_map { |env| databases(env) }
         "The test environment uses the #{shared.first.last} database of another environment, and this command empties it" if shared.any?
@@ -55,7 +59,12 @@ module Catalyst
       def rails(*tasks) = [RbConfig.ruby, @root.join("bin/rails").to_s, *tasks]
 
       # The built-in spec goes first, because the Catalyst helpers only reach the specs loaded after them.
-      def rspec = [RbConfig.ruby, Gem.bin_path("rspec-core", "rspec"), *(BUILT_IN_SPEC unless own_checks), "spec"]
+      def rspec
+        [RbConfig.ruby, Gem.bin_path("rspec-core", "rspec"), *fallback_helper, *(BUILT_IN_SPEC unless own_checks), *("spec" if @root.join("spec").exist?)]
+      end
+
+      # Puts a rails_helper on RSpec's load path when the app has none.
+      def fallback_helper = @root.join("spec/rails_helper.rb").exist? ? [] : ["-I", FALLBACK_HELPER]
 
       def specs_title
         own_checks ? "Running the app's specs, with the Catalyst checks in #{own_checks}" : "Running the Catalyst checks and the app's specs"

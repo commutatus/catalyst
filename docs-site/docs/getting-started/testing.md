@@ -1,39 +1,51 @@
 ---
 title: Testing Your App
 sidebar_label: 🧪 Testing Your App
-description: Check every Catalyst model definition, admin page, filter and remote select from one spec.
+description: Check every Catalyst model definition, admin page, filter, remote select and action with one command.
 sidebar_position: 4
 ---
 
 # Testing Your App
 
-One spec checks every `catalyst` block in your app, opens every admin page, runs every index filter and searches every remote select. New models, pages and filters are covered without touching it. Catalyst's own suite already tests the engine, so you only test your model definitions and the code your app owns.
+One command checks every `catalyst` block in your app, opens every admin page, runs every index filter, searches every remote select and presses every action. New models, pages and filters are covered without touching anything. Catalyst's own suite already tests the engine, so you only test your model definitions and the code your app owns.
+
+The checks live in Catalyst. Your app only holds its factories.
 
 ## 1. Set up
 
-Add one line to `spec/rails_helper.rb`, after `require "rspec/rails"`:
+Add the test gems to your `Gemfile`:
+
+```ruby
+# Gemfile
+group :development, :test do
+  gem "rspec-rails"
+  gem "factory_bot_rails" # or "fabrication"
+end
+```
+
+Draft the factories, then run the checks:
+
+```bash
+bin/rails catalyst:factories
+bin/rails catalyst:test
+```
+
+You need no `rails_helper.rb`, spec file or generator. If your app has a `spec/rails_helper.rb`, the command uses it.
+
+### Your own specs
+
+To use the Catalyst helpers and matchers in specs you write, add one line to `spec/rails_helper.rb`, after `require "rspec/rails"`:
 
 ```ruby
 # spec/rails_helper.rb
 require "catalyst/testing/rspec"
 ```
 
-That is the whole setup. Every request spec now has the Catalyst helpers and matchers: a spec under `spec/requests/` (when you use `infer_spec_type_from_file_location!`) or one tagged `type: :request`.
+Every request spec then has them: a spec under `spec/requests/` (when you use `infer_spec_type_from_file_location!`) or one tagged `type: :request`. Put the line in `rails_helper.rb`, not in a spec file. The helpers only reach specs that are loaded after it, and Catalyst warns if it is loaded too late.
 
-Put the line in `rails_helper.rb`, not in a spec file. The helpers only reach specs that are loaded after it, and Catalyst warns if it is loaded too late.
+## 2. What it checks
 
-## 2. Add the spec
-
-```ruby
-# spec/requests/catalyst_spec.rb
-require "rails_helper"
-
-RSpec.describe "Catalyst", type: :request do
-  it_behaves_like "a catalyst host app"
-end
-```
-
-It runs these checks for every model your app declares. Models that ship with Catalyst are left out. You can also use each one on its own:
+It runs these checks for every model your app declares. Models that ship with Catalyst are left out. You can also use each one on its own in a spec:
 
 - **`valid catalyst model definitions`** checks that every attribute, association, helper, partial and scope a `catalyst` block names exists, and calls each `filter_with` scope to check its arguments.
 - **`catalyst pages render`** signs in a full-access user and opens every page a model declares (see the table below). It also fails on fields that show **ERR: Contact Support**, which still return 200.
@@ -48,8 +60,6 @@ It runs these checks for every model your app declares. Models that ship with Ca
 | `custom_action` with `display_type: :modal`/`:form_modal` | The modal content, without submitting it  | `Invoice#approve`                    |
 | `dashboard`                                               | The dashboard and each widget             | `Invoice#dashboard/revenue_1a2b3c4d` |
 | `importable`                                              | The import form                           | `Invoice#import`                     |
-
-It needs `rspec-rails`, a `user` factory, and either `factory_bot_rails` or `fabrication`.
 
 ## 3. Add a factory per model
 
@@ -73,7 +83,7 @@ Fix these 1:
 
 What is left are your app's own rules, so fix those by hand. It never changes a file that exists, so you can run it again after adding a model. It also reports existing factories that are broken. It runs in the test environment, rolls back the records it builds, and exits with an error while any model fails.
 
-It covers the models with a `catalyst` block and the models they require. To choose others:
+It covers the user model, the models with a `catalyst` block and the models they require. To choose others:
 
 | Option                   | What it covers                                                              |
 | ------------------------ | --------------------------------------------------------------------------- |
@@ -107,7 +117,16 @@ passed  Specs
 
 It exits with an error if any step fails. The specs run even when the seed fails, so you see every problem at once.
 
-You don't need the spec from step 2 for this: without one, the command runs `a catalyst host app` itself. Add the spec when you need options such as `skip:`, and the command uses yours instead.
+To change what is checked, add a spec with [options](#options) such as `skip:`. The command then uses yours instead of its own:
+
+```ruby
+# spec/requests/catalyst_spec.rb
+require "rails_helper"
+
+RSpec.describe "Catalyst", type: :request do
+  it_behaves_like "a catalyst host app", skip: ["Invoice#pay"]
+end
+```
 
 It always runs in the test environment and **empties the test database**. It refuses to start if the test environment uses the same database as another environment. Build your assets first, as you would for `rspec`.
 
