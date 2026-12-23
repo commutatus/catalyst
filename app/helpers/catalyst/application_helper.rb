@@ -244,42 +244,20 @@ module Catalyst
     end
 
     def email_safe_html(content)
-      html = content.body.to_s
-      html = html.gsub(/<img\b(?=[^>]*\bstyle=)/i) { |m| m.sub(/\bstyle="/, 'style="max-width:100%;height:auto;display:block;') }
-      html = html.gsub(/<img\b(?![^>]*\bstyle=)/i, '<img style="max-width:100%;height:auto;display:block;"')
-      html.html_safe
+      ActionText::Fragment.wrap(content.body.to_s).update do |source|
+        source.css("img").each { |img| img["style"] = "max-width:100%;height:auto;display:block;#{img["style"]}" }
+      end.to_html.html_safe
     end
 
     def comment_content_with_downloads(content)
       return content if content.blank?
 
-      transform_rich_text_attachments(content) do |blob, attachment_tag, attachment_content|
-        next render_video_player(blob) if blob.video?
-
-        filename_match = attachment_tag.match(/filename="([^"]+)"/)
-        filesize_match = attachment_tag.match(/filesize="(\d+)"/)
-
-        filename = filename_match ? filename_match[1] : blob.filename
-        filesize = filesize_match ? filesize_match[1].to_i : blob.byte_size
-
-        download_url = blob.url(disposition: :attachment)
-
-        attachment_content.gsub(%r{<figcaption[^>]*>.*?</figcaption>}m) do |_figcaption_tag|
-          content_tag(:figcaption, class: "attachment__caption") do
-            content_tag(:div, class: "attachment__info") do
-              concat(
-                link_to(download_url, class: "attachment__name", title: "Download #{filename}") do
-                  filename
-                end
-              )
-              concat(
-                link_to(download_url, class: "attachment__download", title: "Download #{filename}") do
-                  content_tag(:i, "", class: "fa-solid fa-download")
-                end
-              )
-              concat(content_tag(:span, number_to_human_size(filesize), class: "attachment__size"))
-            end
-          end
+      transform_rich_text_attachments(content) do |blob, attachment|
+        if blob.video?
+          attachment.inner_html = render_video_player(blob)
+        else
+          caption = attachment_download_caption(blob, attachment)
+          attachment.css("figcaption").each { |figcaption| figcaption.replace(caption) }
         end
       end
     end
@@ -287,8 +265,8 @@ module Catalyst
     def rich_text_content_with_video_player(content)
       return content if content.blank?
 
-      transform_rich_text_attachments(content) do |blob, _attachment_tag, attachment_content|
-        blob.video? ? render_video_player(blob) : attachment_content
+      transform_rich_text_attachments(content) do |blob, attachment|
+        attachment.inner_html = render_video_player(blob) if blob.video?
       end
     end
 
@@ -298,17 +276,32 @@ module Catalyst
 
     private
 
+    def attachment_download_caption(blob, attachment)
+      filename = attachment["filename"].presence || blob.filename.to_s
+      filesize = Integer(attachment["filesize"], exception: false) || blob.byte_size
+      download_url = blob.url(disposition: :attachment)
+
+      content_tag(:figcaption, class: "attachment__caption") do
+        content_tag(:div, class: "attachment__info") do
+          concat(link_to(filename, download_url, class: "attachment__name", title: "Download #{filename}"))
+          concat(
+            link_to(download_url, class: "attachment__download", title: "Download #{filename}") do
+              content_tag(:i, "", class: "fa-solid fa-download")
+            end
+          )
+          concat(content_tag(:span, number_to_human_size(filesize), class: "attachment__size"))
+        end
+      end
+    end
+
+    # Edits the parsed HTML: attribute values can contain an unescaped ">", so matching tags with a regex isn't safe.
     def transform_rich_text_attachments(content)
-      content.to_s.gsub(%r{<action-text-attachment([^>]*)>(.*?)</action-text-attachment>}m) do |attachment_tag|
-        attachment_attrs = ::Regexp.last_match(1)
-        attachment_content = ::Regexp.last_match(2)
-
-        sgid = attachment_tag[/sgid="([^"]+)"/, 1]
-        blob = sgid && extract_blob_from_sgid(sgid)
-        next attachment_tag unless blob
-
-        "<action-text-attachment#{attachment_attrs}>#{yield(blob, attachment_tag, attachment_content)}</action-text-attachment>"
-      end.html_safe
+      ActionText::Fragment.wrap(content.to_s).update do |source|
+        source.css("action-text-attachment[sgid]").each do |attachment|
+          blob = extract_blob_from_sgid(attachment["sgid"])
+          yield(blob, attachment) if blob
+        end
+      end.to_html.html_safe
     end
 
     def extract_blob_from_sgid(sgid)

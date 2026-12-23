@@ -24,6 +24,34 @@ RSpec.describe Catalyst::ApplicationHelper, type: :helper do
     Nokogiri::HTML.fragment(html.to_s)
   end
 
+  def attachment_html_with_caption(blob, caption)
+    parse(attachment_html(blob)).tap do |fragment|
+      fragment.at_css("action-text-attachment")["caption"] = caption
+    end.to_html
+  end
+
+  shared_examples "rich text with markup in attachment captions" do
+    let(:caption) { '><figcaption></figcaption><img class="from-caption" src="x"><img class="from-caption" src="y">' }
+
+    # The default since Rails 7.1; feature-app still loads older defaults.
+    around do |example|
+      original = ActionText::ContentHelper.sanitizer
+      ActionText::ContentHelper.sanitizer = Rails::HTML5::SafeListSanitizer.new
+      example.run
+    ensure
+      ActionText::ContentHelper.sanitizer = original
+    end
+
+    before do
+      demo_form.update!(content: attachment_html_with_caption(video_blob, caption) + attachment_html_with_caption(pdf_blob, caption))
+    end
+
+    it "keeps the caption as text" do
+      expect(rendered.css(".from-caption")).to be_empty
+      expect(rendered.css("action-text-attachment").pluck("caption")).to eq([caption, caption])
+    end
+  end
+
   shared_examples "a rich text video player" do
     it "renders the video inline with playback speed options and a download link" do
       player = rendered.at_css(".ct-video-player[data-controller='video-player']")
@@ -49,6 +77,7 @@ RSpec.describe Catalyst::ApplicationHelper, type: :helper do
     subject(:rendered) { parse(helper.comment_content_with_downloads(demo_form.content)) }
 
     it_behaves_like "a rich text video player"
+    it_behaves_like "rich text with markup in attachment captions"
 
     it "keeps the download caption for non-video attachments" do
       pdf_attachment = rendered.at_css("action-text-attachment[content-type='application/pdf']")
@@ -63,6 +92,7 @@ RSpec.describe Catalyst::ApplicationHelper, type: :helper do
     subject(:rendered) { parse(helper.rich_text_content_with_video_player(demo_form.content)) }
 
     it_behaves_like "a rich text video player"
+    it_behaves_like "rich text with markup in attachment captions"
 
     it "leaves non-video attachments unchanged" do
       original = parse(demo_form.content.to_s).at_css("action-text-attachment[content-type='application/pdf']")
@@ -73,6 +103,21 @@ RSpec.describe Catalyst::ApplicationHelper, type: :helper do
 
     it "returns blank content as is" do
       expect(helper.rich_text_content_with_video_player(nil)).to be_nil
+    end
+  end
+
+  describe "#email_safe_html" do
+    subject(:rendered) { parse(helper.email_safe_html(demo_form.content)) }
+
+    it_behaves_like "rich text with markup in attachment captions"
+
+    it "limits images to the width of the email and keeps their own styles" do
+      demo_form.update!(content: '<img src="a.png"><img src="b.png" style="width: 50px;">')
+
+      expect(rendered.css("img").pluck("style")).to match([
+        "max-width:100%;height:auto;display:block;",
+        a_string_matching(/\Amax-width:100%;height:auto;display:block;\s*width:\s*50px;?\z/)
+      ])
     end
   end
 end
