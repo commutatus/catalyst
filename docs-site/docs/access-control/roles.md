@@ -73,6 +73,26 @@ end
 4. Add `Catalyst::Role` to `config.included_models` in `config/initializers/catalyst.rb`.
 5. Set `ct_role_id` on a user and log in as that user.
 
+## Keep the Admin role up to date
+
+A model you register later has no permissions yet, so even an Admin is denied access to it. `catalyst:install_role` adds this line to `db/seeds.rb`; add it yourself if your app was set up before that:
+
+```ruby title="db/seeds.rb"
+Catalyst::Role.grant_admin_access!
+```
+
+Run the seeds after registering a model in `config.included_models` or adding an action to one:
+
+```bash
+bin/rails db:seed
+```
+
+`grant_admin_access!` creates the **Admin** role if it doesn't exist and gives it every permission it is missing on the registered models, with **Full Access**. It never changes the scope of an existing permission, so it is safe to run repeatedly. `db:prepare` and `db:setup` run it too when they seed a new database.
+
+:::warning
+Running the seeds restores any permission someone removed from Admin. To limit what a user can do, give them another role, or narrow the permission's scope instead of removing it.
+:::
+
 ## Permission scopes
 
 Every permission gets a `Full Access` scope by default. Declare extra scopes on the model:

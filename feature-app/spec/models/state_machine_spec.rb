@@ -88,6 +88,7 @@ RSpec.describe Catalyst::StateMachine do
 
     it "registers them in tasks that skip the catalyst block" do
       allow(ApplicationRecord).to receive(:db_task_running?).and_return(true)
+      allow(Catalyst).to receive(:defer_model_initialization)
       model = Class.new(ApplicationRecord) do
         self.table_name = "expense_claims"
         def self.name = "ExpenseClaim"
@@ -100,6 +101,7 @@ RSpec.describe Catalyst::StateMachine do
 
     it "registers them after lines that use literal lambdas" do
       allow(ApplicationRecord).to receive(:db_task_running?).and_return(true)
+      allow(Catalyst).to receive(:defer_model_initialization)
       model = Class.new(ApplicationRecord) do
         self.table_name = "expense_claims"
         def self.name = "ExpenseClaim"
@@ -117,6 +119,7 @@ RSpec.describe Catalyst::StateMachine do
 
     it "raises a broken state_machine line in tasks that skip the catalyst block" do
       allow(ApplicationRecord).to receive(:db_task_running?).and_return(true)
+      allow(Catalyst).to receive(:defer_model_initialization)
 
       expect {
         Class.new(ApplicationRecord) do
@@ -130,6 +133,7 @@ RSpec.describe Catalyst::StateMachine do
 
     it "still ignores other lines of the catalyst block that fail without the DSL" do
       allow(ApplicationRecord).to receive(:db_task_running?).and_return(true)
+      allow(Catalyst).to receive(:defer_model_initialization)
       model = Class.new(ApplicationRecord) do
         self.table_name = "expense_claims"
         def self.name = "ExpenseClaim"

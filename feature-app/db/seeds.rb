@@ -6,19 +6,7 @@
 #   movies = Movie.create([{ name: "Star Wars" }, { name: "Lord of the Rings" }])
 #   Character.create(name: "Luke", movie: movies.first)
 
-ct_role = Catalyst::Role.find_or_create_by!(name: "Admin")
-models = Catalyst.config.included_models.map(&:to_s)
-models.each do |model|
-  ct_model = Catalyst::Model.find_by(name: model)
-  next if ct_model.blank?
-
-  available_actions = ct_model.available_actions.map(&:name)
-  available_actions.each do |action|
-    permission = ct_role.ct_permissions.find_or_initialize_by(action_name: action, ar_model_name: model)
-    permission.scope_name = "all"
-    permission.save! if permission.new_record? || permission.changed?
-  end
-end
+ct_role = Catalyst::Role.grant_admin_access!
 
 employee_role = Catalyst::Role.find_or_create_by!(name: "Employee") do |role|
   role.default_redirect_path = "/catalyst/leave_requests"

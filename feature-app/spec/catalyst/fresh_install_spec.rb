@@ -178,6 +178,28 @@ RSpec.describe "Installing Catalyst on a new app" do
       expect(role.ct_permissions.pluck(:ar_model_name).uniq).to eq(["Catalyst::FileImport"])
       expect(role.ct_permissions.pluck(:action_name)).to include("index")
     end
+
+    describe "adding the Admin access to the seeds" do
+      let(:seeds_file) { File.join(migrate_dir, "db/seeds.rb") }
+
+      before { allow(generator).to receive(:say_status) }
+
+      it "creates the seed file when it is missing" do
+        generator.add_admin_access_to_seeds
+
+        expect(File.read(seeds_file)).to include("\nCatalyst::Role.grant_admin_access!\n")
+      end
+
+      it "adds the call once and keeps the existing seeds" do
+        FileUtils.mkdir_p(File.dirname(seeds_file))
+        File.write(seeds_file, "User.first_or_create!")
+
+        2.times { generator.add_admin_access_to_seeds }
+
+        expect(File.read(seeds_file)).to start_with("User.first_or_create!\n")
+        expect(File.read(seeds_file).scan("grant_admin_access!").size).to eq(1)
+      end
+    end
   end
 
   describe "Catalyst.default_per_page" do

@@ -7,7 +7,7 @@ sidebar_position: 3
 
 # Quickstart
 
-Build an admin page for an existing model after [installing Catalyst](./installation.md). It takes three steps: write a concern, include it in the model and register the model.
+Build an admin page for an existing model after [installing Catalyst](./installation.md). It takes four steps: write a concern, include it in the model, register the model and give the Admin role access to it.
 
 ```ruby title="app/models/concerns/catalyst/admin/blog_category.rb"
 module Catalyst
@@ -80,7 +80,21 @@ Catalyst.configure do |config|
 end
 ```
 
-Restart the server and open `http://localhost:3000/admin` — the model appears in the sidebar with index, show and form pages working out of the box.
+## 4. Give the Admin role access
+
+Every page needs a [permission](../access-control/roles.md), so a new model is closed to everyone until a role is granted access to it. Run the seeds:
+
+```bash
+bin/rails db:seed
+```
+
+`catalyst:install_role` added `Catalyst::Role.grant_admin_access!` to `db/seeds.rb`, which gives the **Admin** role every permission it is missing. If your app was set up before that, add the line yourself. Grant other roles access from the **Roles** page.
+
+:::note
+Running the seeds also restores any permission someone removed from Admin.
+:::
+
+Restart the server and open `http://localhost:3000/admin` as an Admin — the model appears in the sidebar with its index, show and form pages.
 
 ## A complete example
 
