@@ -199,7 +199,15 @@ module Catalyst
       return if Catalyst::Engine.excluded_process_running?
 
       block = pending_models.delete(entity)
-      initialize_model(entity, &block) if block
+      return if block.nil? || engine_table_missing?(entity)
+
+      initialize_model(entity, &block)
+    end
+
+    # Apps get the tables of optional engine features only when they install them. Host models still raise,
+    # so a forgotten migration isn't hidden.
+    def engine_table_missing?(entity)
+      entity.is_a?(Class) && entity.name.to_s.start_with?("Catalyst::") && !entity.table_exists?
     end
 
     def initialize_pending_models

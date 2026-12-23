@@ -99,6 +99,39 @@ RSpec.describe "Installing Catalyst on a new app" do
     end
   end
 
+  describe "models whose table doesn't exist yet" do
+    def register(class_name)
+      model = stub_const(class_name, Class.new(ApplicationRecord) { self.table_name = "tables_not_installed" })
+      Catalyst.defer_model_initialization(model) do
+        actions only: %i[index]
+        index { column :name }
+      end
+      Catalyst.initialize_pending_model(model)
+    end
+
+    after do
+      Catalyst::Model.delete_entity("Catalyst::NotInstalledFeature")
+      connection.schema_cache.clear_data_source_cache!("tables_not_installed")
+    end
+
+    it "skips the engine's models, so the app boots before their feature is installed" do
+      expect { register("Catalyst::NotInstalledFeature") }.not_to raise_error
+
+      expect(Catalyst::Model.find_by(name: "Catalyst::NotInstalledFeature")).to be_nil
+    end
+
+    it "registers the engine's models once the table exists" do
+      connection.create_table(:tables_not_installed) { |t| t.string :name }
+      register("Catalyst::NotInstalledFeature")
+
+      expect(Catalyst::Model.find_by(name: "Catalyst::NotInstalledFeature")).to be_present
+    end
+
+    it "still raises for the host app's models" do
+      expect { connection.transaction(requires_new: true) { register("NotMigratedModel") } }.to raise_error(ActiveRecord::StatementInvalid)
+    end
+  end
+
   describe "Catalyst.default_per_page" do
     it "uses the app's DEFAULT_PER_PAGE when it is defined" do
       stub_const("DEFAULT_PER_PAGE", 35)
