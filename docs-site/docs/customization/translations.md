@@ -78,6 +78,28 @@ Open `/cm_admin/translations` and create a translation with:
 Success messages are not translated yet.
 :::
 
+## Troubleshooting
+
+### `db:create`, `db:prepare` or `db:setup` fails with `ActiveRecord::NoDatabaseError`
+
+Apps installed with Catalyst 11.0.3 or older have an initializer that queries the database while the app boots, so these commands fail when the database doesn't exist yet. Upgrading the gem doesn't change the file. Edit it by hand:
+
+```ruby title="config/initializers/i18n_active_record.rb"
+# Before
+if Translation.table_exists?
+
+# After
+translations_table_exists = begin
+  Translation.table_exists?
+rescue ActiveRecord::NoDatabaseError
+  false
+end
+
+if translations_table_exists
+```
+
+Keep the rest of the file as it is. An initializer without `Translation.table_exists?`, such as the one in [step 3](#3-chain-the-database-backend-in-front-of-the-default-one), doesn't need this change.
+
 ## Related
 
 - [Configuration](./configuration.md)
