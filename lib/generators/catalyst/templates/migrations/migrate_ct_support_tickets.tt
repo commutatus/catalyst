@@ -1,5 +1,7 @@
 class CreateCtSupportTickets < ActiveRecord::Migration[<%= Rails::VERSION::STRING.to_f %>]
   def change
+    enable_extension "citext" unless extension_enabled?("citext")
+
     create_table :ct_support_tickets do |t|
       t.string :name
       t.text :description

@@ -59,7 +59,7 @@ rails catalyst:install_migrations
 
 This detects the same pending migrations the development boot warning lists ("The following Catalyst migrations may not be applied") and generates them into `db/migrate` — it does not run `db:migrate`, so you can review the files and apply them yourself. Migrations the app already has a file for are not reported as pending, templates superseded by a later migration (like `create_ct_index_preferences`, whose table `ct_page_view` drops) are left out, and templates that need generator-specific input are skipped with a hint to run their generator instead.
 
-The generated files are versioned so that a migration always runs after the migrations creating the tables its foreign keys point at (for example `create_ct_cron_jobs` before `create_ct_cron_job_logs`). Migrations that add columns to a Catalyst table are only reported once that table exists, so on a fresh app run the task again after `rails db:migrate`.
+The generated files are versioned so that a migration always runs after the migrations creating the tables it references or inserts into (for example `create_ct_cron_jobs` before `create_ct_cron_job_logs`). Migrations that add columns to a Catalyst table are only reported once that table exists, so on a fresh app run the task again after `rails db:migrate`.
 
 ---
 
@@ -99,6 +99,7 @@ rails generate catalyst:install_role
 
 **What it does:**
 
+- Installs PaperTrail's `versions` table if it doesn't exist
 - Creates migration for Catalyst::Role (roles table)
 - Creates migration for Catalyst::Permission (permissions table)
 - Creates a default "Admin" role

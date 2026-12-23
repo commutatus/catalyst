@@ -1,5 +1,7 @@
 class CreateCtPrompts < ActiveRecord::Migration[<%= ActiveRecord::VERSION::MAJOR %>.<%= ActiveRecord::VERSION::MINOR %>]
   def change
+    enable_extension "citext" unless extension_enabled?("citext")
+
     create_table :ct_prompts do |t|
       t.string :name, null: false
       t.citext :slug, null: false

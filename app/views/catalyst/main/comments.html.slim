@@ -20,12 +20,12 @@
               i.fa-regular.fa-trash-can
 
   .comment-input-card
-    = simple_form_for(Catalyst::Comment.new(commentable: @ar_object), url: "#{Catalyst::Engine.mount_path}/ct_comments/create", method: :post, html: { data: { controller: "comment" } }) do |f|
+    = form_for(Catalyst::Comment.new(commentable: @ar_object), url: "#{Catalyst::Engine.mount_path}/ct_comments/create", method: :post, html: { class: "simple_form", data: { controller: "comment" } }) do |f|
       .input-wrapper
         - comment_model = Catalyst::Model.route_key_for(@model.comments_tab&.dig(:mentions_model))
         - src_url = "#{Catalyst::Engine.mount_path}/#{comment_model}/mentions"
         = f.rich_text_area :content, class: 'field-control', label: false, placeholder: 'Write a comment...' do 
           lexxy-prompt trigger="@" name="mention" src="#{src_url}" remote-filtering='' supports-space-in-searches=''
-        = f.input :commentable_type, input_html: { value: @ar_object.class.name }, as: :hidden
-        = f.input :commentable_id, input_html: { value: @ar_object.id }, as: :hidden
+        = f.hidden_field :commentable_type, value: @ar_object.class.name
+        = f.hidden_field :commentable_id, value: @ar_object.id
       = render Catalyst::UI::Button::Component.new(label: 'Add Comment', type: :submit, variant: :cta, class: 'mt-5', data: { comment_target: "submit", action: "click->comment#resetChanges" })
