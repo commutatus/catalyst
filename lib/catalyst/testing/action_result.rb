@@ -24,6 +24,9 @@ module Catalyst
 
       def errors = Array(event&.fetch(:errors))
 
+      # The exceptions the action raised, which Catalyst shows to the user as an error alert.
+      def exceptions = errors.filter_map { |error| error[:exception] }
+
       def error_messages = errors.map { |error| error[:message].to_s }
 
       def error_messages_for(record)

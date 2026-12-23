@@ -64,12 +64,12 @@ module Catalyst
         notify_failure(response_object.errors.full_messages)
         formats
       rescue => e
-        code_block_error_formats(e).tap { notify_failure([e.message]) }
+        code_block_error_formats(e).tap { notify_failure([e.message], exception: e) }
       end
 
-      def notify_failure(messages)
+      def notify_failure(messages, **details)
         failed_ids = record_ids(ar_object)
-        notify_action(failed_ids:, errors: messages.map { |message| {ids: failed_ids, message:} })
+        notify_action(failed_ids:, errors: messages.map { |message| {ids: failed_ids, message:, **details} })
       end
 
       # Collection actions work on a relation or a filtered result, which has no id of its own.

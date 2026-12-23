@@ -21,6 +21,7 @@ module Catalyst
           @error_message = nil
           @formatted_error_message = nil
         rescue => e
+          exception = e
           @error_message = e.message
           message =
             case e
@@ -35,7 +36,7 @@ module Catalyst
         end
         if @error_message
           @invalid_records << OpenStruct.new({row_identifier: ar_object.send(column_name), formatted_error_message: @formatted_error_message,
-                                               error_message: @error_message, failed_id: ar_object.id})
+                                               error_message: @error_message, failed_id: ar_object.id, exception:})
         end
         @success_records << OpenStruct.new({row_identifier: ar_object.send(column_name)}) unless @error_message
       end
@@ -49,12 +50,13 @@ module Catalyst
         @current_action.code_block.call(@params[:selected_ids].split(","))
         @error_message = nil
       rescue => e
+        exception = e
         @formatted_error_message = ERB::Util.html_escape(e.message)
         @error_message = e.message
       end
       if @error_message
         @invalid_records << OpenStruct.new({row_identifier: ar_object.map(&column_name), formatted_error_message: @formatted_error_message,
-                                             error_message: @error_message, failed_id: @params[:selected_ids].split(",")})
+                                             error_message: @error_message, failed_id: @params[:selected_ids].split(","), exception:})
       end
       self
     end

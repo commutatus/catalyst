@@ -9,6 +9,9 @@ module Catalyst
 
         alias_method :member?, :needs_record?
 
+        # An empty table renders no columns, so an index without a record would pass without testing anything.
+        def lists_records? = kind == :action && action.name == "index"
+
         def id = [action_id, widget_id].compact.join("/")
 
         def action_id = "#{ct_model.name}##{action.name}"

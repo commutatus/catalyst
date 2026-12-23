@@ -246,7 +246,7 @@ end
 | `action_type`   | `"custom"` or `"bulk_action"`                    |                                                           |
 | `succeeded_ids` | `[12]`                                           | Empty for a collection action.                            |
 | `failed_ids`    | `[13]`                                           |                                                           |
-| `errors`        | `[{ids: [13], message: "Total can't be blank"}]` | One entry per message, with the records it applies to.    |
+| `errors`        | `[{ids: [13], message: "Total can't be blank"}]` | One entry per message, with the records it applies to. Has an `exception` too when the block raised one. |
 
 ## Related
 

@@ -2,6 +2,9 @@ require "catalyst/testing"
 require "catalyst/testing/helpers"
 require "catalyst/testing/request_helpers"
 require "catalyst/testing/smoke"
+require "catalyst/testing/option_search"
+require "catalyst/testing/action_press"
+require "catalyst/testing/outside_calls"
 
 Catalyst::Testing::RequestHelpers.warn_if_required_late(RSpec.world.example_groups)
 
@@ -9,8 +12,8 @@ RSpec.configure do |config|
   config.include Catalyst::Testing::RequestHelpers, type: :request
 end
 
-RSpec.shared_examples "valid catalyst model definitions" do |ignore: [], probe: true|
-  Catalyst::Testing.models.each do |ct_model|
+RSpec.shared_examples "valid catalyst model definitions" do |ignore: [], probe: true, models: Catalyst::Testing.models|
+  models.each do |ct_model|
     it "#{ct_model.name} only references things that exist" do
       issues = Catalyst::Testing.verify(ct_model, ignore:, probe:)
 
@@ -26,10 +29,16 @@ RSpec.shared_context "catalyst records" do
   after { Warden.test_reset! }
 
   unless method_defined?(:catalyst_record_for)
-    define_method(:catalyst_record_for) do |ct_model|
-      factory = ct_model.singular_route_key.to_sym
-      FactoryBot.create(factory) if FactoryBot.factories.registered?(factory)
-    end
+    define_method(:catalyst_record_for) { |ct_model| Catalyst::Testing::Records.create(ct_model.singular_route_key.to_sym) }
+  end
+
+  def catalyst_record!(ct_model)
+    record = catalyst_record_for(ct_model)
+    return record if record
+
+    message = "no record for #{ct_model.name}: add a :#{ct_model.singular_route_key} factory or fabricator, " \
+      "define catalyst_record_for, or leave it out with skip:"
+    Catalyst::Testing.engine_model?(ct_model) ? skip(message) : RSpec::Expectations.fail_with(message)
   end
 end
 
@@ -51,9 +60,8 @@ RSpec.shared_examples "catalyst pages render" do |skip: [], only: nil|
       next if page.matches?(skip) || (only && !page.matches?(only))
 
       it "renders #{page.id}" do
-        # Index pages get a record too: an empty table renders no columns, so nothing would be exercised.
-        record = catalyst_record_for(ct_model)
-        skip "no record for #{ct_model.name}: add a factory or define catalyst_record_for" if page.needs_record? && record.nil?
+        required = page.needs_record? || (page.lists_records? && !Catalyst::Testing.engine_model?(ct_model))
+        record = required ? catalyst_record!(ct_model) : catalyst_record_for(ct_model)
 
         path = page.path(record)
         errors = Catalyst::Testing::Smoke.capture_errors do
@@ -86,7 +94,7 @@ RSpec.shared_examples "catalyst filters" do |model|
 
     it "filters #{ct_model.name} by #{name}" do
       # A record makes the filter run against a table that renders rows when the sample happens to match.
-      catalyst_record_for(ct_model)
+      Catalyst::Testing.engine_model?(ct_model) ? catalyst_record_for(ct_model) : catalyst_record!(ct_model)
 
       errors = Catalyst::Testing::Smoke.capture_errors { catalyst_index(model, default_filters: false, **options) }
 
@@ -96,6 +104,96 @@ RSpec.shared_examples "catalyst filters" do |model|
       expect(response.body).not_to include(Catalyst::Testing::SWALLOWED_ERROR_MARKER)
     end
   end
+end
+
+RSpec.shared_examples "catalyst option search" do |skip: [], models: Catalyst::Testing.host_models|
+  include_context "catalyst full access"
+
+  models.each do |ct_model|
+    Catalyst::Testing::OptionSearch.selects_for(ct_model).each do |select|
+      next if select.matches?(skip)
+
+      it "finds the options of #{select.id} by their label" do
+        record = catalyst_record!(ct_model)
+        user = @catalyst_signed_in_user
+
+        problem = Current.set(user:) do
+          Catalyst::Testing::OptionSearch.new(select, record, user:) do |klass|
+            option_model = Catalyst::Model.find_by(name: klass.name)
+            option_model ? catalyst_record_for(option_model) : Catalyst::Testing::Records.create_for(klass)
+          end.problem
+        end
+
+        expect(problem).to be_nil, "#{select.id} #{problem}"
+      end
+    end
+  end
+end
+
+# Presses every custom and bulk action once. An action may refuse the record; it may not crash.
+RSpec.shared_examples "catalyst actions run" do |skip: [], models: Catalyst::Testing.host_models|
+  include_context "catalyst full access"
+
+  around do |example|
+    adapter = ActiveJob::Base.queue_adapter
+    ActiveJob::Base.queue_adapter = :test
+    example.run
+  ensure
+    ActiveJob::Base.queue_adapter = adapter
+  end
+
+  models.each do |ct_model|
+    Catalyst::Testing::ActionPress.actions_for(ct_model).each do |press|
+      next if press.matches?(skip)
+
+      it "runs #{press.id}" do
+        record = Catalyst::Testing::ActionPress.offered_record(press, catalyst_record!(ct_model), user: @catalyst_signed_in_user)
+        skip "not offered for any record the factory builds: test it in a spec of its own" if record.nil?
+
+        result = nil
+        failed_queries = []
+        hosts = Catalyst::Testing::OutsideCalls.block do
+          failed_queries = Catalyst::Testing::ActionPress.failed_queries do
+            result = if press.bulk?
+              catalyst_press(ct_model, press.action.name, records: [record])
+            else
+              catalyst_press(press.member? ? record : ct_model, press.action.name)
+            end
+          end
+        rescue Catalyst::Testing::Helpers::UnfilledForm => error
+          skip "#{error.message}: test it in a spec of its own"
+        end
+        skip "calls #{hosts.join(", ")}: test it in a spec of its own, with that service stubbed" if hosts.any?
+        skip "not offered to the signed-in user: test it in a spec of its own" if result.denied?
+
+        crashes = result.exceptions.select { |error| Catalyst::Testing::ActionPress.crash?(error) }
+        crashes = failed_queries.first(1) if crashes.empty? && !result.ran?
+        expect(crashes).to be_empty, crashes.map { |error| "#{press.id} crashed with #{error.class}: #{error.message}\n#{Rails.backtrace_cleaner.clean(error.backtrace.to_a).first(3).join("\n")}" }.join("\n")
+        expect(result).to be_ran, "#{press.id}: #{result.outcome}"
+      end
+    end
+  end
+end
+
+# Every check that needs no input from the app, for every model the app declares. skip: takes the names the page
+# checks take, or the id of a select; ignore: and probe: go to the definition check.
+RSpec.shared_examples "a catalyst host app" do |skip: [], ignore: [], probe: true|
+  skipped = Array(skip)
+  models = Catalyst::Testing.host_models
+
+  it_behaves_like("valid catalyst model definitions", ignore:, probe:, models:)
+  it_behaves_like("catalyst pages render", skip: [*skipped, Catalyst::Testing::ENGINE_MODEL])
+
+  models.each do |ct_model|
+    index = ct_model.find_action("index")
+    next if index.nil? || Catalyst::Testing::Dsl.filters(index).empty?
+    next if skipped.any? { |pattern| pattern === ct_model.name || pattern === "#{ct_model.name}#index" }
+
+    it_behaves_like "catalyst filters", ct_model
+  end
+
+  it_behaves_like("catalyst option search", skip: skipped, models:)
+  it_behaves_like("catalyst actions run", skip: skipped, models:)
 end
 
 # allowed: lists the actions the role may use (:new covers create, :edit covers update); every other
@@ -114,8 +212,7 @@ RSpec.shared_examples "catalyst access" do |model, allowed:, role: nil, skip: []
     expected_allowed = allowed_names.include?(action.name)
 
     it "#{expected_allowed ? "allows" : "denies"} #{ct_model.name}##{action.name}" do
-      record = catalyst_record_for(ct_model)
-      skip "no record for #{ct_model.name}: add a factory or define catalyst_record_for" if record.nil?
+      record = catalyst_record!(ct_model)
       catalyst_sign_in(role: role ? instance_exec(&role) : catalyst_role(model => allowed))
 
       outcome = Catalyst::Testing.ignoring_display_if(ct_model, action) { catalyst_access(record, action.name) }
