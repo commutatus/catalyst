@@ -17,6 +17,12 @@ RSpec.describe Catalyst::Models::Sort, ".keyset_order" do
     expect(keyset_order({"status" => {"dir" => "asc"}})).to be_nil
   end
 
+  it "has no keyset for an enum column" do
+    ct_model.sort_columns.find { _1.column == "status" }.then { |sort| allow(sort).to receive(:sort_with).and_return(nil) }
+
+    expect(keyset_order({"status" => {"dir" => "asc"}})).to be_nil
+  end
+
   it "has no keyset for a model without a single-column primary key" do
     allow(ct_model.ar_model).to receive(:primary_key).and_return(nil, %w[a b])
 

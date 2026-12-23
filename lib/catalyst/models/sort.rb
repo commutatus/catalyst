@@ -149,7 +149,7 @@ module Catalyst
         def keyset_column?(ct_model, sort)
           ar_model = ct_model.ar_model
           column = ar_model.columns_hash[sort.column]
-          sort.sort_with.blank? && column.present? && (!column.null || sort.column == ar_model.primary_key) &&
+          sort.sort_with.blank? && column.present? && !ar_model.defined_enums.key?(sort.column) && (!column.null || sort.column == ar_model.primary_key) &&
             find_jsonb_column(ct_model, sort.column).blank? && find_sortable_association(ct_model, sort.column).blank?
         end
 

@@ -3,7 +3,7 @@ module Catalyst
     module Helpers
       module Filtering
         KEYNAV_TIME_PRECISION = lambda do |attributes|
-          attributes.each { |name, value| attributes[name] = value.utc.strftime("%F %T.%6N") if value.respond_to?(:utc) }
+          attributes.each { |name, value| attributes[name] = value.utc.strftime("%F %T.%6N UTC") if value.respond_to?(:utc) }
         end
 
         def apply_scopes(records, scoped_action = current_action)

@@ -70,5 +70,22 @@ RSpec.describe "Pagination nav", type: :request do
       expect(page_ids).not_to be_empty
       expect(page_ids & first_page_ids).to be_empty
     end
+
+    %w[Asia/Kolkata America/New_York].each do |zone|
+      it "pages without skipping or repeating rows when Time.zone is #{zone}" do
+        allow(Time).to receive(:zone).and_return(ActiveSupport::TimeZone[zone])
+        ids = []
+        update = nil
+        4.times do |index|
+          get "/catalyst/demo_forms", params: {per_page: 10}.merge(index.zero? ? {} : {page: page_param(index + 1, update)})
+          cookies["pagy"] = "browser"
+          ids << page_ids
+          update = JSON.parse(Pagy::B64.decode(nav["data-pagy"]))[1]
+        end
+
+        expect(ids.flatten.size).to eq(40)
+        expect(ids.flatten.uniq.size).to eq(40)
+      end
+    end
   end
 end
