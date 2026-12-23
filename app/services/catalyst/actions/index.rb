@@ -36,7 +36,7 @@ module Catalyst
           calendar_filter_by(params, records, applied_filter_params)
         else
           records = records_on_dates(records, calendar_day..calendar_day) if calendar_day
-          filter_by(params, records, filter_params: applied_filter_params)
+          filter_by(params, records, filter_params: applied_filter_params, keynav: true)
         end
       end
 

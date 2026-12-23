@@ -3,9 +3,10 @@
 - link_data = { turbo_frame: turbo_frame, turbo_action: turbo_action }.compact
 - link = ->(page, text, **attrs) { link_to(text, page.is_a?(Integer) ? pagy.page_url(page) : page, data: link_data, **attrs) }
 - previous_icon = '<i class="fas fa-chevron-left"></i>'.html_safe
+- pagy_data = Pagy::B64.encode(JSON.dump([:k, pagy.update])) if pagy.respond_to?(:update)
 - next_icon = '<i class="fas fa-chevron-right"></i>'.html_safe
 
-nav.pagination-actions role="navigation" aria-label="pager"
+nav.pagination-actions role="navigation" aria-label="pager" data-pagy=pagy_data
 
   - if pagy.previous
     span ==> link.call(pagy.previous, previous_icon, aria: { label: 'previous' }, class: 'btn-ghost', rel: 'prev')

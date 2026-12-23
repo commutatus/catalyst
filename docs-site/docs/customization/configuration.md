@@ -63,6 +63,7 @@ end
 | `font_awesome`                        | `Symbol`                | `:auto`                                         | `:auto`, `:free` or `:pro`. Which Font Awesome build Catalyst serves. See [Icons](#icons-font-awesome).                                                   |
 | `font_awesome_styles`                 | `Array<Symbol>\|nil`     | `nil`                                           | Font Awesome styles to bundle. `nil` bundles solid, regular and brands (plus light, thin and duotone with Pro).                                          |
 | `count_threshold`                     | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.         |
+| `keynav_pagination`                   | `Boolean`               | `false`                                         | Paginate index tables with keyset (Keynav) pagination instead of `OFFSET` when the sort allows it. See [`keynav_pagination`](#keynav_pagination). |
 | `import_limits`                       | `Hash`                  | See below                                       | Largest file, unzipped size and row count, and the file types, that imports accept. Set a limit to `nil` to turn it off.                               |
 | `cron_jobs`                           | `Catalyst::CronJobs`    | Catalyst's own jobs                             | The rake tasks and job classes that cron jobs may run. See [Cron Jobs](../features/cron-jobs.md#registering-jobs).                                       |
 | `default_phone_country`               | `String`                | `'us'`                                          | ISO country code that phone fields start with. See below.                                                                                                |
@@ -568,6 +569,16 @@ Minimum row estimate required before index pages substitute an `EXPLAIN`-based p
 config.count_threshold = 100_000
 # or disable estimation entirely
 config.count_threshold = nil
+```
+
+### `keynav_pagination`
+
+Paginates the main index table with [pagy's Keynav](https://ddnexus.github.io/pagy/toolbox/paginators/keynav_js/) instead of `OFFSET`, so deep pages stay as fast as the first. The page links, the "Showing X to Y out of N" text and the markup stay the same; the page links only reach the pages you have already visited plus the next one, because a keyset has no way to jump to an arbitrary page. The total still comes from `count_threshold`.
+
+Keynav is used only when the active sort is on plain `NOT NULL` columns of the model (the primary key is added as a tiebreaker) and the records have no joins, grouping or `select`. Any other index, such as one sorted with `sort_with`, a nullable column or an association column, keeps `OFFSET` pagination. It needs the bundled `pagy` script, which Catalyst pins and starts on its own. Defaults to `false`.
+
+```ruby
+config.keynav_pagination = true
 ```
 
 ### `fast_count`
