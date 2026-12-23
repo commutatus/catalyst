@@ -215,17 +215,13 @@ module Catalyst
 
       def paginate_array_records(table_records, table_widget)
         page = validate_page_number(table_records.size, table_widget.per_page)
-        pagy = Pagy::Offset.new(count: table_records.size, page:, limit: table_widget.per_page)
-        paginated_records = table_records[pagy.offset, pagy.limit] || []
-        [pagy, paginated_records]
+        pagy(:offset, table_records, limit: table_widget.per_page, page:)
       end
 
       def paginate_grouped_records(table_records, table_widget)
         all_records = table_records.to_a
         page = (params[:page] || 1).to_i
-        pagy = Pagy::Offset.new(count: all_records.size, page:, limit: table_widget.per_page)
-        paginated_records = all_records[pagy.offset, pagy.limit] || []
-        [pagy, paginated_records]
+        pagy(:offset, all_records, limit: table_widget.per_page, page:)
       end
 
       def validate_page_number(total_count, per_page)
