@@ -103,7 +103,11 @@ rails generate catalyst:install_role
 - Creates migration for Catalyst::Role (roles table)
 - Creates migration for Catalyst::Permission (permissions table)
 - Creates a default "Admin" role
-- Automatically assigns all available permissions to the Admin role for all configured models
+- Gives the Admin role every permission on the models in `config.included_models`
+- Adds `Catalyst::Role.grant_admin_access!` to `db/seeds.rb`, creating the file if it doesn't exist
+
+**After adding a model:**
+Run `bin/rails db:seed` to give the Admin role access to it. This only adds missing permissions and keeps the scope of existing ones, but it also restores any permission someone removed from Admin. See [Keep the Admin role up to date](../access-control/roles.md#keep-the-admin-role-up-to-date).
 
 **Why you need it:**
 Enable **role-based access control (RBAC)** in your admin panel. This allows you to define different user roles with specific permissions.

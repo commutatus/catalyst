@@ -5,6 +5,8 @@ class Catalyst::Role < ApplicationRecord
   include Trackable
 
   CATALYST_AI_MODELS = %w[Catalyst::BotConversation Catalyst::BotMessage].freeze
+  # Not offered on the role page: create and update are saved along with new and edit.
+  UNGRANTABLE_ACTIONS = %w[custom_action_modal custom_action create update].freeze
 
   has_many :ct_permissions, dependent: :destroy, class_name: "Catalyst::Permission", foreign_key: :ct_role_id
   has_many :users, dependent: :nullify, class_name: Catalyst.config.user_class.to_s, foreign_key: :ct_role_id
@@ -17,6 +19,31 @@ class Catalyst::Role < ApplicationRecord
   after_save :remove_catalyst_ai_permissions, if: :catalyst_ai_just_disabled?
 
   has_paper_trail
+
+  # Only adds missing permissions and never changes an existing scope, so it is safe to run on every db:seed.
+  def self.grant_admin_access!
+    Catalyst.register_models!
+
+    transaction do
+      find_or_create_by!(name: "Admin").tap do |role|
+        Catalyst.config.included_models.each do |model|
+          ct_model = Catalyst::Model.find_by(name: model.to_s)
+          role.grant_missing_permissions(ct_model) if ct_model
+        end
+      end
+    end
+  end
+
+  def grant_missing_permissions(ct_model)
+    granted = ct_permissions.where(ar_model_name: ct_model.name).pluck(:action_name, :scope_name).to_h
+    missing = ct_model.available_actions.map(&:name).uniq - UNGRANTABLE_ACTIONS - granted.keys
+
+    missing.each do |action_name|
+      # Saving new or edit copies its scope to create or update, which may already have a narrower one.
+      scope_name = granted.fetch(Catalyst::Permission::COMPANION_ACTIONS[action_name], "all")
+      ct_permissions.create!(ar_model_name: ct_model.name, action_name:, scope_name:)
+    end
+  end
 
   def update_permissions(permission_params)
     saved = {}
