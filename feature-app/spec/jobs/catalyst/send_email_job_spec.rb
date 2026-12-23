@@ -16,12 +16,18 @@ RSpec.describe "Catalyst::SendEmailJob" do
     allow(Catalyst::Mailer).to receive(:catalyst_email).and_raise(error)
   end
 
-  it "explains Postmark errors, using the parent's message for error classes without their own" do
-    fail_delivery_with(Postmark::InvalidEmailRequestError.new(300, "", {}))
-    deliver
+  {
+    Postmark::InactiveRecipientError.new(406, "", {}) => "Recipient email address is inactive or has bounced.",
+    Postmark::InvalidEmailRequestError.new(300, "", {}) => "Invalid email message.",
+    Postmark::TimeoutError.new("timed out") => "Postmark API error: timed out.",
+    StandardError.new("smtp down") => "smtp down"
+  }.each do |error, message|
+    it "logs #{error.class} with a readable reason" do
+      fail_delivery_with(error)
+      deliver
 
-    expect(email_log).to have_attributes(status: "failed", error_code: "Postmark::InvalidEmailRequestError",
-      failure_reason: a_string_starting_with("Invalid email message."))
+      expect(email_log).to have_attributes(status: "failed", error_code: error.class.name, failure_reason: a_string_starting_with(message))
+    end
   end
 
   context "in an app without the postmark-rails gem" do

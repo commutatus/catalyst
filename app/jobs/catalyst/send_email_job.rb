@@ -3,16 +3,6 @@ require "resolv"
 class Catalyst::SendEmailJob < ApplicationJob
   retry_on StandardError, attempts: 0
 
-  # Keyed by class name because the postmark-rails gem is optional.
-  POSTMARK_ERRORS = {
-    "Postmark::InactiveRecipientError" =>
-      "Recipient email address is inactive or has bounced. The recipient needs to be reactivated in Postmark or use a different email address.",
-    "Postmark::ApiInputError" =>
-      "Invalid email message. Please check that the email has a valid subject and body content.",
-    "Postmark::Error" =>
-      ->(e) { "Postmark API error: #{e.message}. Please check your Postmark configuration and try again." }
-  }.freeze
-
   queue_as :default
 
   def perform(**options)
@@ -175,10 +165,18 @@ class Catalyst::SendEmailJob < ApplicationJob
   end
 
   def failure_message_for(error)
-    handler = error.class.ancestors.lazy.filter_map { |klass| POSTMARK_ERRORS[klass.name] }.first
-    return error.message if handler.nil?
+    return error.message unless defined?(::Postmark)
 
-    handler.is_a?(Proc) ? handler.call(error) : handler
+    case error
+    when ::Postmark::InactiveRecipientError
+      "Recipient email address is inactive or has bounced. The recipient needs to be reactivated in Postmark or use a different email address."
+    when ::Postmark::ApiInputError
+      "Invalid email message. Please check that the email has a valid subject and body content."
+    when ::Postmark::Error
+      "Postmark API error: #{error.message}. Please check your Postmark configuration and try again."
+    else
+      error.message
+    end
   end
 
   def handle_email_failure(email_job, message, error_code, error, to_recipients, cc_recipients, bcc_recipients)
