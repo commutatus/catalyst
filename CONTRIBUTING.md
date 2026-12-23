@@ -19,7 +19,7 @@ By taking part, you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 - Make sure the description explains the problem and the fix, and links the issue if there is one.
 
-- Add or update specs under `feature-app/spec/`. Every spec runs in `feature-app/`, a Rails app that mounts the engine.
+- Add or update specs under `feature-app/spec/`, or `spec/testing/` for `lib/catalyst/testing`. Every spec runs in `feature-app/`, a Rails app that mounts the engine.
 
 #### **Do you intend to add a new feature or change an existing one?**
 

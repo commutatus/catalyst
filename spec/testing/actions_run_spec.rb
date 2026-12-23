@@ -1,5 +1,5 @@
 require "rails_helper"
-require_relative "../../support/sandboxed_example_groups"
+require_relative "../support/sandboxed_example_groups"
 
 RSpec.describe "catalyst actions run", type: :request do
   include SandboxedExampleGroups

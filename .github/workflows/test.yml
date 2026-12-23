@@ -114,7 +114,7 @@ jobs:
         env:
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
           SCREENSHOTS: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
-        run: bundle exec appraisal rails-${{ matrix.rails-version }} parallel_rspec spec
+        run: bundle exec appraisal rails-${{ matrix.rails-version }} parallel_rspec spec ../spec
 
       - name: Upload screenshots
         if: always() && (github.ref == 'refs/heads/main' || failure())
