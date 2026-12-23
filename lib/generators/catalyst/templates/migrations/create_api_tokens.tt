@@ -1,0 +1,16 @@
+class CreateApiTokens < ActiveRecord::Migration[<%= Rails::VERSION::STRING.to_f %>]
+  def change
+    return if table_exists?(:api_tokens)
+
+    create_table :api_tokens do |t|
+      t.references :user, null: false, foreign_key: true
+      t.string :name
+      t.integer :token_type, null: false, default: 0
+      t.string :token_digest, index: {unique: true}
+      t.string :token_prefix
+      t.datetime :expires_at
+
+      t.timestamps
+    end
+  end
+end

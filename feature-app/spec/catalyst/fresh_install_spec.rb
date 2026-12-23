@@ -45,6 +45,24 @@ RSpec.describe "Installing Catalyst on a new app" do
       expect(connection.foreign_keys(:ct_platform_settings).map(&:to_table)).to eq(["constants"])
     end
 
+    it "creates api_tokens as the model expects, with nothing left to upgrade" do
+      # An empty folder, so only the database decides what is pending.
+      offered_migrations = -> { Catalyst::Upgrade::MigrationChecker.pending_migrations(migrate_dir: File.join(migrate_dir, "none"), strict: true) }
+      table_structure = lambda do
+        columns = connection.columns(:api_tokens).map { |column| [column.name, column.sql_type, column.null, column.default] }
+        indexes = connection.indexes(:api_tokens).map { |index| [index.name, index.columns, index.unique] }
+        [columns.sort, indexes.sort, connection.foreign_keys(:api_tokens).map(&:to_table)]
+      end
+      expected_structure = table_structure.call
+      connection.drop_table :api_tokens
+      expect(offered_migrations.call).to include("create_api_tokens")
+
+      run_template("create_api_tokens")
+
+      expect(table_structure.call).to eq(expected_structure)
+      expect(offered_migrations.call.grep(/api_token/)).to be_empty
+    end
+
     it "creates platform settings when the app has no constants table" do
       connection.drop_table :ct_platform_settings
       connection.drop_table :constants, force: :cascade
