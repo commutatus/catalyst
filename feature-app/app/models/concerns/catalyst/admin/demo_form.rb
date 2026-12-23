@@ -79,6 +79,12 @@ module Catalyst
 
           tab :constants, "constants", associated_model: "constants", layout_type: "ct_association_index",
             display_if: lambda(&:is_active?), group_name: "Related Records" do
+            column :id
+            column :name
+          end
+
+          tab :sub_forms, "sub_forms", associated_model: "sub_forms", layout_type: "ct_association_index", group_name: "Related Records" do
+            column :id
             column :name
           end
         end

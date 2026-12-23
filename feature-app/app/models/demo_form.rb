@@ -20,7 +20,7 @@ class DemoForm < ApplicationRecord
   has_many :constants, through: :constant_maps
   accepts_nested_attributes_for :constant_maps, allow_destroy: true
 
-  has_many :sub_forms, -> { order(position: :asc) }, dependent: :destroy
+  has_many :sub_forms, dependent: :destroy
   accepts_nested_attributes_for :sub_forms, allow_destroy: true
 
   validates :name, :age, presence: true
