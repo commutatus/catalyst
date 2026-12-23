@@ -9,7 +9,6 @@ module Catalyst
 
         alias_method :member?, :needs_record?
 
-        # An empty table renders no columns, so an index without a record would pass without testing anything.
         def lists_records? = kind == :action && action.name == "index"
 
         def id = [action_id, widget_id].compact.join("/")
@@ -27,9 +26,7 @@ module Catalyst
           end
         end
 
-        def matches?(patterns)
-          Array(patterns).any? { |pattern| [id, action_id, ct_model.name].any? { |name| pattern === name } }
-        end
+        def matches?(patterns) = Testing.listed?(patterns, id, action_id, ct_model.name)
       end
 
       class WidgetIds

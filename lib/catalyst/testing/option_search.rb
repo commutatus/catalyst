@@ -14,9 +14,7 @@ module Catalyst
 
         def id = "#{action_id} #{filter? ? "filter" : "form_field"} :#{[nested_in, name].compact.join(".")}"
 
-        def matches?(patterns)
-          Array(patterns).any? { |pattern| [id, action_id, ct_model.name].any? { |value| pattern === value } }
-        end
+        def matches?(patterns) = Testing.listed?(patterns, id, action_id, ct_model.name)
 
         def raw_config = field.instance_variable_get(:@fetch_config)
       end
@@ -66,10 +64,11 @@ module Catalyst
       private
 
       def first_option
-        listed("").first || begin
-          @build_option&.call(@config.model.constantize)
-          listed("").first
-        end
+        option = listed("").first
+        return option if option || @build_option.nil?
+
+        @build_option.call(@config.model.constantize)
+        listed("").first
       end
 
       def listed(search) = @config.fetch_results(search:, params: dependent_params).last

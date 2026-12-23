@@ -62,9 +62,7 @@ module Catalyst
       # Opens the index as the signed-in user, or as the user given in as:, and returns what it lists.
       def catalyst_index(model, as: nil, **options)
         catalyst_sign_in(as) if as
-        index = IndexRequest.new(model, **options)
-        catalyst_request(:get, index.path, params: index.params)
-        follow_filter_redirects!(index.path)
+        catalyst_visit_index(IndexRequest.new(model, **options))
         IndexPage.new(Dsl.model(model), response)
       end
 
@@ -179,6 +177,11 @@ module Catalyst
 
       private
 
+      def catalyst_visit_index(index)
+        catalyst_request(:get, index.path, params: index.params)
+        follow_filter_redirects!(index.path)
+      end
+
       # An index or tab with default filters redirects to itself with the filters in the URL. A redirect to
       # the sign-in page means the session was lost, which an empty page would hide, so it raises.
       def follow_filter_redirects!(requested_path)
@@ -189,15 +192,16 @@ module Catalyst
       end
 
       # The index page holds the forms of bulk and collection actions; a member action has a modal of its own.
-      def catalyst_filled_form(action_request, records)
+      def catalyst_visit_form(action_request, records)
         if records || (action_request.record.nil? && !action_request.form_page?)
-          index = IndexRequest.new(action_request.ct_model, default_filters: false)
-          catalyst_request(:get, index.path, params: index.params)
-          follow_filter_redirects!(index.path)
+          catalyst_visit_index(IndexRequest.new(action_request.ct_model, default_filters: false))
         else
           catalyst_open(action_request.record || action_request.ct_model, action_request.action.name)
         end
+      end
 
+      def catalyst_filled_form(action_request, records)
+        catalyst_visit_form(action_request, records)
         form = ActionForm.new(response.body, action_request.path) do |url, params|
           catalyst_request(:get, url, params:)
           response.successful? ? response.parsed_body : []
@@ -209,12 +213,21 @@ module Catalyst
       end
 
       def catalyst_submit(action_request, params: action_request.params)
-        events = []
-        subscriber = ActiveSupport::Notifications.subscribe(Catalyst::ACTION_NOTIFICATION) { |*, payload| events << payload }
-        catalyst_request(action_request.verb, action_request.path, params:, headers: action_request.headers)
-        ActionResult.new(action_request.ct_model, action_request.action, events.last, response)
-      ensure
-        ActiveSupport::Notifications.unsubscribe(subscriber)
+        queries = []
+        events = catalyst_payloads(Catalyst::ACTION_NOTIFICATION) do
+          queries = catalyst_payloads("sql.active_record") do
+            catalyst_request(action_request.verb, action_request.path, params:, headers: action_request.headers)
+          end
+        end
+        failed_queries = queries.filter_map { |query| query[:exception_object] }
+        ActionResult.new(action_request.ct_model, action_request.action, events.last, response, failed_queries:)
+      end
+
+      # What Rails announced under this name while the block ran.
+      def catalyst_payloads(name, &)
+        payloads = []
+        ActiveSupport::Notifications.subscribed(->(*, payload) { payloads << payload }, name, &)
+        payloads
       end
     end
   end

@@ -32,6 +32,11 @@ module Catalyst
 
       def engine_model?(ct_model) = ENGINE_MODEL.match?(ct_model.name)
 
+      # Whether a list such as skip: covers something that goes by these names. An entry is a name or a Regexp.
+      def listed?(patterns, *names)
+        Array(patterns).any? { |pattern| names.any? { |name| pattern === name } }
+      end
+
       def verify(ct_model, **)
         DslVerifier.new(ct_model, **).issues
       end

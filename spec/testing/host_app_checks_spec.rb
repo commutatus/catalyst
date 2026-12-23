@@ -28,12 +28,10 @@ RSpec.describe "a catalyst host app", type: :request do
 
   describe "a model with no record" do
     def results(example_name, *, **)
-      group = sandboxed_group(type: :request) do
+      sandboxed_results(type: :request) do
         define_method(:catalyst_record_for) { |_ct_model| }
         it_behaves_like(example_name, *, **)
       end
-      group.run(RSpec::Core::NullReporter)
-      group.descendant_filtered_examples.to_h { |example| [example.description, example.execution_result] }
     end
 
     it "fails the pages that show or list records, and names the missing factory" do

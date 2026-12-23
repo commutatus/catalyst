@@ -40,6 +40,12 @@ RSpec.shared_context "catalyst records" do
       "define catalyst_record_for, or leave it out with skip:"
     Catalyst::Testing.engine_model?(ct_model) ? skip(message) : RSpec::Expectations.fail_with(message)
   end
+
+  # An empty table renders no columns, so listing nothing would pass without testing anything. A host app has no
+  # factories for the engine's own models, and their empty lists still have to open.
+  def catalyst_listed_record!(ct_model)
+    Catalyst::Testing.engine_model?(ct_model) ? catalyst_record_for(ct_model) : catalyst_record!(ct_model)
+  end
 end
 
 RSpec.shared_context "catalyst full access" do
@@ -50,6 +56,14 @@ RSpec.shared_context "catalyst full access" do
   end
 
   before { catalyst_sign_in(catalyst_user) }
+
+  # Catalyst can hide an error in a page that still loads, so the errors it reported count too.
+  def expect_catalyst_page(description, errors)
+    expect(request.path).not_to end_with("/access-denied"), "#{description} was denied to the signed-in user"
+    expect(response).to have_http_status(:ok), "#{description} returned #{response.status}"
+    expect(errors).to be_empty, errors.map { |error| "#{error.class}: #{error.message}" }.join("\n")
+    expect(response.body).not_to include(Catalyst::Testing::SWALLOWED_ERROR_MARKER)
+  end
 end
 
 RSpec.shared_examples "catalyst pages render" do |skip: [], only: nil|
@@ -60,22 +74,21 @@ RSpec.shared_examples "catalyst pages render" do |skip: [], only: nil|
       next if page.matches?(skip) || (only && !page.matches?(only))
 
       it "renders #{page.id}" do
-        required = page.needs_record? || (page.lists_records? && !Catalyst::Testing.engine_model?(ct_model))
-        record = required ? catalyst_record!(ct_model) : catalyst_record_for(ct_model)
-
+        record =
+          if page.needs_record? then catalyst_record!(ct_model)
+          elsif page.lists_records? then catalyst_listed_record!(ct_model)
+          else catalyst_record_for(ct_model)
+          end
         path = page.path(record)
         errors = Catalyst::Testing::Smoke.capture_errors do
           Catalyst::Testing.ignoring_display_if(ct_model, page.action) do
-            catalyst_request(:get, path, headers: page.turbo_stream? ? {"Accept" => "text/vnd.turbo-stream.html"} : {})
+            catalyst_request(:get, path, headers: page.turbo_stream? ? Catalyst::Testing::Helpers::TURBO_STREAM_HEADERS : {})
             # An index with default filters redirects to itself with the filters in the URL.
             2.times { follow_redirect! if response.redirect? }
           end
         end
 
-        expect(request.path).not_to end_with("/access-denied"), "#{page.id} was denied to the signed-in user"
-        expect(response).to have_http_status(:ok), "GET #{path} returned #{response.status}"
-        expect(errors).to be_empty, errors.map { |error| "#{error.class}: #{error.message}" }.join("\n")
-        expect(response.body).not_to include(Catalyst::Testing::SWALLOWED_ERROR_MARKER)
+        expect_catalyst_page("#{page.id} (GET #{path})", errors)
       end
     end
   end
@@ -93,15 +106,10 @@ RSpec.shared_examples "catalyst filters" do |model|
     name = (filter.filter_type == :search) ? "search" : filter.db_column_name
 
     it "filters #{ct_model.name} by #{name}" do
-      # A record makes the filter run against a table that renders rows when the sample happens to match.
-      Catalyst::Testing.engine_model?(ct_model) ? catalyst_record_for(ct_model) : catalyst_record!(ct_model)
-
+      catalyst_listed_record!(ct_model)
       errors = Catalyst::Testing::Smoke.capture_errors { catalyst_index(model, default_filters: false, **options) }
 
-      expect(request.path).not_to end_with("/access-denied"), "#{ct_model.name}#index was denied to the signed-in user"
-      expect(response).to have_http_status(:ok), "filtering #{ct_model.name} by #{name} returned #{response.status}"
-      expect(errors).to be_empty, errors.map { |error| "#{error.class}: #{error.message}" }.join("\n")
-      expect(response.body).not_to include(Catalyst::Testing::SWALLOWED_ERROR_MARKER)
+      expect_catalyst_page("filtering #{ct_model.name} by #{name}", errors)
     end
   end
 end
@@ -143,35 +151,36 @@ RSpec.shared_examples "catalyst actions run" do |skip: [], models: Catalyst::Tes
   end
 
   models.each do |ct_model|
-    Catalyst::Testing::ActionPress.actions_for(ct_model).each do |press|
+    Catalyst::Testing::ActionPress.all_for(ct_model).each do |press|
       next if press.matches?(skip)
 
       it "runs #{press.id}" do
-        record = Catalyst::Testing::ActionPress.offered_record(press, catalyst_record!(ct_model), user: @catalyst_signed_in_user)
-        skip "not offered for any record the factory builds: test it in a spec of its own" if record.nil?
+        record = press.offered_record(catalyst_record!(ct_model), user: @catalyst_signed_in_user)
+        skip_to_own_spec("not offered for any record the factory builds") if record.nil?
 
         result = nil
-        failed_queries = []
-        hosts = Catalyst::Testing::OutsideCalls.block do
-          failed_queries = Catalyst::Testing::ActionPress.failed_queries do
-            result = if press.bulk?
-              catalyst_press(ct_model, press.action.name, records: [record])
-            else
-              catalyst_press(press.member? ? record : ct_model, press.action.name)
-            end
-          end
-        rescue Catalyst::Testing::Helpers::UnfilledForm => error
-          skip "#{error.message}: test it in a spec of its own"
-        end
-        skip "calls #{hosts.join(", ")}: test it in a spec of its own, with that service stubbed" if hosts.any?
-        skip "not offered to the signed-in user: test it in a spec of its own" if result.denied?
+        hosts = Catalyst::Testing::OutsideCalls.block { result = press_catalyst_action(press, record) }
+        skip_to_own_spec("calls #{hosts.join(", ")}", advice: ", with that service stubbed") if hosts.any?
+        skip_to_own_spec("not offered to the signed-in user") if result.denied?
 
-        crashes = result.exceptions.select { |error| Catalyst::Testing::ActionPress.crash?(error) }
-        crashes = failed_queries.first(1) if crashes.empty? && !result.ran?
-        expect(crashes).to be_empty, crashes.map { |error| "#{press.id} crashed with #{error.class}: #{error.message}\n#{Rails.backtrace_cleaner.clean(error.backtrace.to_a).first(3).join("\n")}" }.join("\n")
+        expect(result.crashes).to be_empty, result.crashes.map { |error| "#{press.id} #{crash_report(error)}" }.join("\n")
         expect(result).to be_ran, "#{press.id}: #{result.outcome}"
+      rescue Catalyst::Testing::Helpers::UnfilledForm => error
+        skip_to_own_spec(error.message)
       end
     end
+  end
+
+  def press_catalyst_action(press, record)
+    return catalyst_press(press.ct_model, press.action.name, records: [record]) if press.bulk?
+
+    catalyst_press(press.member? ? record : press.ct_model, press.action.name)
+  end
+
+  def skip_to_own_spec(reason, advice: "") = skip("#{reason}: test it in a spec of its own#{advice}")
+
+  def crash_report(error)
+    ["crashed with #{error.class}: #{error.message}", *Rails.backtrace_cleaner.clean(error.backtrace.to_a).first(3)].join("\n")
   end
 end
 
@@ -187,7 +196,7 @@ RSpec.shared_examples "a catalyst host app" do |skip: [], ignore: [], probe: tru
   models.each do |ct_model|
     index = ct_model.find_action("index")
     next if index.nil? || Catalyst::Testing::Dsl.filters(index).empty?
-    next if skipped.any? { |pattern| pattern === ct_model.name || pattern === "#{ct_model.name}#index" }
+    next if Catalyst::Testing.listed?(skipped, ct_model.name, "#{ct_model.name}#index")
 
     it_behaves_like "catalyst filters", ct_model
   end
