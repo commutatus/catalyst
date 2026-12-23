@@ -45,6 +45,38 @@ RSpec.describe "Installing Catalyst on a new app" do
       expect(connection.foreign_keys(:ct_platform_settings).map(&:to_table)).to eq(["constants"])
     end
 
+    context "with the api_tokens table" do
+      # An empty folder, so only the database decides what is pending.
+      def offered_migrations
+        Catalyst::Upgrade::MigrationChecker.pending_migrations(migrate_dir: File.join(migrate_dir, "none"), strict: true)
+      end
+
+      def table_structure
+        columns = connection.columns(:api_tokens).map { |column| [column.name, column.sql_type, column.null, column.default] }
+        indexes = connection.indexes(:api_tokens).map { |index| [index.name, index.columns, index.unique] }
+        [columns.sort, indexes.sort, connection.foreign_keys(:api_tokens).map(&:to_table)]
+      end
+
+      it "offers a migration that creates it as the model expects, with nothing left to upgrade" do
+        expected_structure = table_structure
+        connection.drop_table :api_tokens
+        expect(offered_migrations).to include("create_api_tokens")
+
+        run_template("create_api_tokens")
+
+        expect(table_structure).to eq(expected_structure)
+        expect(offered_migrations.grep(/api_token/)).to be_empty
+      end
+
+      it "leaves an existing table and its tokens alone" do
+        token = Catalyst::ApiToken.create!(user: FactoryBot.create(:user), name: "Existing", token_type: :pat)
+        expect(offered_migrations).not_to include("create_api_tokens")
+
+        expect { run_template("create_api_tokens") }.not_to change { table_structure }
+        expect(Catalyst::ApiToken.find(token.id).name).to eq("Existing")
+      end
+    end
+
     it "creates platform settings when the app has no constants table" do
       connection.drop_table :ct_platform_settings
       connection.drop_table :constants, force: :cascade

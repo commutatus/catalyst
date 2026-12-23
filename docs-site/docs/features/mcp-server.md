@@ -97,7 +97,8 @@ already discover through `list_models` and the tool schemas.
 
 ### 4. Wire up Personal Access Tokens (PATs)
 
-PATs are stored in the gem's `Catalyst::ApiToken` model (table `api_tokens`). Only a SHA-256 digest and the
+PATs are stored in the gem's `Catalyst::ApiToken` model (table `api_tokens`). If your app doesn't have the table,
+`rails catalyst:install_migrations` and `rails db:migrate` create it. Only a SHA-256 digest and the
 first 8 characters of each token are kept, so a database leak doesn't expose working tokens. Run
 `rails generate catalyst:hash_api_tokens` and `rails db:migrate` if your table still has a `token` column; see
 [Hash API Tokens](../reference/generators.md#hash-api-tokens-generator).
