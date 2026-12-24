@@ -43,12 +43,14 @@ RSpec.describe "action.catalyst notifications", type: :request do
                              failed_ids: [blog_post.id], errors: [{ids: [blog_post.id], message: "Title can't be blank"}]}])
     end
 
-    # export_all returns a relation, which has no #errors, so the engine rescues a NoMethodError.
     it "reports a failing collection action without record ids" do
+      action = Catalyst::Model.find_by(name: "DemoForm").find_action(:export_all)
+      allow(action).to receive(:code_block).and_return(->(_records) { raise "export failed" })
+
       get catalyst_path(DemoForm, :export_all)
 
       expect(events.sole).to include(model: "DemoForm", action: "export_all", succeeded_ids: [], failed_ids: [])
-      expect(events.sole[:errors]).to contain_exactly({ids: [], message: a_string_including("undefined method 'errors'")})
+      expect(events.sole[:errors]).to contain_exactly({ids: [], message: "export failed"})
     end
 
     it "does not report pages, tabs or denied requests" do

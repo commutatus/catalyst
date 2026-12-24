@@ -11,6 +11,16 @@ RSpec.describe "DemoForm bulk actions", type: :request do
     post catalyst_path(DemoForm, action), params: {selected_ids: records.map(&:id).join(","), **params}, headers:
   end
 
+  describe "bulk_publish_with_banner" do
+    it "publishes only selected records" do
+      unselected = FactoryBot.create(:demo_form, :draft, user:)
+
+      expect(catalyst_run_bulk(DemoForm, :bulk_publish_with_banner, [draft_form])).to succeed
+      expect(draft_form.reload).to be_published
+      expect(unselected.reload).to be_draft
+    end
+  end
+
   describe "bulk_approve" do
     context "when all records succeed" do
       it "publishes them" do

@@ -3,11 +3,8 @@ module Catalyst
     module ActionDropdownHelper
       def available_actions(ct_model, ar_object, action_type)
         if action_type.eql?("custom_actions")
-          ct_model.available_actions.select do |act|
-            act.route_type&.to_sym.eql?(:member) &&
-              act.show_on_index &&
-              %i[link button modal form_modal].include?(act.display_type) &&
-              Catalyst::Authorization.allowed?(ar_object.class.name, ar_object, act.name)
+          ct_model.custom_actions_for(:index_row).select do |act|
+            Catalyst::Authorization.allowed?(ar_object.class.name, ar_object, act.name)
           end
         elsif Catalyst::Authorization.allowed?(ar_object.class.name, ar_object, action_type)
           ct_model.available_actions.select do |act|

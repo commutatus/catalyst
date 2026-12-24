@@ -11,7 +11,7 @@ module Catalyst
         :display_type, :action_type, :redirection_url, :icon_name, :icon_style, :scopes, :view_type, :kanban_attr, :calendar_attr,
         :model_name, :redirect_to, :execution_mode, :eager_load_associations, :parent_path, :associated_model_name,
         :alerts, :allow_create_action, :filters, :alert_type, :confirmation_text, :group_name, :relationship_type,
-        :show_on_index, :steps, :title_icon, :dynamic, :form_block
+        :show_on_index, :steps, :title_icon, :show_in, :group_icon_name, :group_icon_style, :dynamic, :form_block
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = DslConstants::DISPLAY_TYPES
@@ -36,7 +36,7 @@ module Catalyst
 
         validate_arguments
 
-        send(:code_block=, block) if block_given?
+        send(:code_block=, block) if block
       end
 
       def set_default_values
@@ -60,6 +60,19 @@ module Catalyst
         self.relationship_type = :has_many
         self.show_on_index = false
         self.steps = []
+      end
+
+      def shown_in?(placement)
+        return false if action_type.to_s == "bulk_action" || display_type.to_s == "route"
+        return show_in.include?(placement.to_sym) unless show_in.nil?
+
+        case placement.to_sym
+        when :index_header then route_type.to_s == "collection"
+        when :show_header then route_type.to_s == "member"
+        when :index_row
+          route_type.to_s == "member" && show_on_index && %i[link button modal form_modal].include?(display_type)
+        else false
+        end
       end
 
       # Whether display_if allows the action for the record. An action whose condition can't be evaluated isn't offered.

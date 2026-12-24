@@ -75,7 +75,9 @@ module Catalyst
           section "Details" do
             form_field :user_id, input_type: :single_select,
               helper_method: :select_options_for_user,
-              display_if: ->(_) { ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "new", scope_name: "all") },
+              display_if: lambda { |_|
+                ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "new", scope_name: "all")
+              },
               label: "Leave Applicant", placeholder: "Select leave applicant"
             form_field :leave_type_id, input_type: :single_select, helper_method: :select_options_for_active_leave_type
             form_field :duration_type, input_type: :single_select,
@@ -95,23 +97,35 @@ module Catalyst
           section "Details" do
             form_field :user_id, input_type: :single_select,
               helper_method: :select_options_for_user,
-              display_if: ->(_) { ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all") },
+              display_if: lambda { |_|
+                ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all")
+              },
               label: "Leave Applicant", placeholder: "Select leave applicant"
             form_field :leave_type_id, input_type: :single_select,
               helper_method: :select_options_for_active_leave_type,
-              display_if: ->(_) { ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all") }
+              display_if: lambda { |_|
+                ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all")
+              }
             form_field :duration_type, input_type: :single_select,
-              display_if: ->(_) { ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all") },
+              display_if: lambda { |_|
+                ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all")
+              },
               html_attrs: {"data-action": "change->fields#show",
                            "data-ct-visible-id": "end_date day_session",
                            "data-ct-toggle-values": '{ "end_date": "multiple_days", "day_session": "half_day" }'}
             form_field :start_date, input_type: :date,
-              display_if: ->(_) { ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all") }
+              display_if: lambda { |_|
+                ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all")
+              }
             form_field :end_date, input_type: :date,
-              display_if: ->(_) { ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all") },
+              display_if: lambda { |_|
+                ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all")
+              },
               html_attrs: {"data-fields-target": "ctVisible", "data-ct-required": "true"}
             form_field :day_session, input_type: :single_select,
-              display_if: ->(_) { ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all") },
+              display_if: lambda { |_|
+                ::Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "edit", scope_name: "all")
+              },
               html_attrs: {"data-fields-target": "ctVisible", "data-ct-required": "true"}
             form_field :reason, input_type: :text
           end

@@ -14,6 +14,13 @@ module Catalyst
       def load_records
         return load_commentable if creates_comment?
 
+        if action.route_type.to_s == "collection"
+          Catalyst::Authorization.authorize!(model.name, model.ar_model, action.name)
+          filter_action = action.filters.present? ? action : Catalyst::Models::Action.find_by(model, name: "index") || action
+          records = apply_scopes(fetch_records_for_show_or_associated_action, filter_action)
+          filter_params = model.filter_params(params, action: filter_action)
+          return Catalyst::Models::Filter.filtered_data(filter_params, records, filter_action.filters)
+        end
         if action.parent == "index" && action.route_type.to_s != "member"
           Catalyst::Authorization.authorize!(model.name, model.ar_model, action.name)
           return setup_filtered_records(params, fetch_records_for_show_or_associated_action)
@@ -39,7 +46,8 @@ module Catalyst
         elsif action.display_type == :page
           {html: {render: action.partial, layout: action.layout || "catalyst"}}
         elsif action.display_type == :form_page
-          action.parent_path = (action.parent == "index") ? ct_path(:index, action.model_name, nil) : ct_path(action.parent, action.model_name, ar_object.id)
+          parent = action.parent || ((action.route_type.to_s == "collection") ? "index" : "show")
+          action.parent_path = (parent == "index") ? ct_path(:index, action.model_name, nil) : ct_path(parent, action.model_name, ar_object.id)
           {html: {render: "/catalyst/main/new"}}
         else
           code_block_formats
@@ -47,9 +55,12 @@ module Catalyst
       end
 
       def code_block_formats
-        response_object = action.code_block.call(controller.instance_variable_get(:@response_object))
-        if response_object.is_a?(Hash) || response_object.is_a?(Array)
-          return {json: {json: response_object}}.tap { notify_action(succeeded_ids: record_ids(ar_object)) }
+        argument = (action.route_type.to_s == "collection") ? ar_object : controller.instance_variable_get(:@response_object)
+        response_object = action.code_block.call(argument)
+        if response_object.is_a?(Hash) || response_object.is_a?(Array) || response_object.is_a?(ActiveRecord::Relation)
+          formats = {json: {json: response_object}}
+          formats[:html] = {json: response_object, content_type: "application/json"} if action.route_type.to_s == "collection"
+          return formats.tap { notify_action(succeeded_ids: record_ids(ar_object)) }
         end
         if response_object.errors.empty?
           return code_block_success_formats(response_object).tap { notify_action(succeeded_ids: record_ids(response_object)) }

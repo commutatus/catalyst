@@ -1,7 +1,7 @@
 PATH
   remote: ..
   specs:
-    better-platforms-catalyst (10.3.5)
+    better-platforms-catalyst (11.0.2)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx (>= 4.0)
@@ -476,6 +476,8 @@ GEM
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
       tsort
+    readline (0.0.4)
+      reline
     redcarpet (3.6.1)
     redis (5.4.1)
       redis-client (>= 0.22.0)
@@ -689,6 +691,7 @@ DEPENDENCIES
   puma
   rails
   rails-controller-testing
+  readline
   redis
   rspec-rails
   sassc-rails

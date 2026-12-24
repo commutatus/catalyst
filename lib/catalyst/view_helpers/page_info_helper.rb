@@ -190,19 +190,27 @@ module Catalyst
       def bulk_action_dropdown_items(bulk_items, current_action_name)
         model_name = @associated_model&.name.presence || @model.name
 
-        bulk_items.each do |bulk_action|
-          next unless bulk_action.name.present?
-
-          next unless Catalyst::Authorization.allowed?(model_name, model_name.constantize, bulk_action.name)
-          next unless bulk_action.display_if.call(@ar_object)
-
-          case bulk_action.display_type
-          when :button
-            bulk_action_button(bulk_action)
-          when :modal, :form_modal
-            bulk_action_modal(bulk_action)
-          when :page
-            bulk_action_page(bulk_action)
+        visible_items = bulk_items.select do |action|
+          action.name.present? &&
+            Catalyst::Authorization.allowed?(model_name, model_name.constantize, action.name) &&
+            action.display_if.call(@ar_object)
+        end
+        visible_items.group_by(&:group_name).each do |group_name, actions|
+          if group_name.present?
+            concat(content_tag(:li, class: "menu-header") do
+              concat(tag.i(class: "#{actions.first.group_icon_name} me-3", style: actions.first.group_icon_style))
+              concat(group_name)
+            end)
+          end
+          actions.each do |bulk_action|
+            case bulk_action.display_type
+            when :button
+              bulk_action_button(bulk_action)
+            when :modal, :form_modal
+              bulk_action_modal(bulk_action)
+            when :page
+              bulk_action_page(bulk_action)
+            end
           end
         end
       end

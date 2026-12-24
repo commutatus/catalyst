@@ -2,7 +2,7 @@
   .actions-section
     - edit_action = available_actions(@associated_model, @associated_ar_object, 'edit')
     - destroy_action = available_actions(@associated_model, @associated_ar_object, 'destroy')
-    - custom_actions = available_actions(@associated_model, @associated_ar_object, 'custom_actions')
+    - custom_actions = @associated_model.custom_actions_for(:show_header)
 
     - filtered_custom_actions = custom_actions.filter { |act| Catalyst::Authorization.display_action?(@associated_model.name, act, @associated_ar_object) }
     - if filtered_custom_actions.any?

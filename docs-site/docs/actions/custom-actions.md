@@ -17,9 +17,9 @@ sidebar_position: 1
 ## Quick example
 
 ```ruby
-show page_title: :title do
-  custom_action name: "approve", display_name: "Approve", route_type: "member", verb: "patch",
-                path: ":id/approve", display_type: :modal, display_if: lambda(&:draft?),
+catalyst do
+  custom_action name: "approve", display_name: "Approve", on: :member, verb: :patch,
+                show_in: %i[index_row show_header], display_type: :modal, display_if: lambda(&:draft?),
                 icon_name: "fa-regular fa-circle-check",
                 modal_configuration: { title: "Approve Post", description: "Are you sure?", confirmation_text: "Approve" } do
     post = ::Post.find(params[:id])
@@ -32,7 +32,7 @@ end
 ## Options
 
 ```ruby
-custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil, layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil, modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil, icon_name: "fa fa-th-large", icon_style: nil, group_name: nil, success_message: ->(_) {}, error_message: ->(_, _) {}, alert_type: :flash, show_on_index: true, &block)
+custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil, layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil, modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil, icon_name: "fa fa-th-large", icon_style: nil, group_name: nil, success_message: ->(_) {}, error_message: ->(_, _) {}, alert_type: :flash, show_on_index: true, on: nil, show_in: Catalyst::Model::CONFIG_OPTION_NOT_SET, &block)
 ```
 
 | Option                | Type    | Description                                                                                    |
@@ -41,7 +41,9 @@ custom_action(name: nil, page_title: nil, page_description: nil, display_name: n
 | `display_name`        | String  | Human-friendly label shown on the button/link. Falls back to `name.titleize`.                  |
 | `verb`                | String  | HTTP verb: `get`, `post`, `put`, `patch`, or `delete`.                                         |
 | `path`                | String  | URL path. Use `:id` for member routes (e.g. `':id/approve'`).                                  |
-| `route_type`          | String  | `member` (operates on a single record) or `collection` (operates on many).                     |
+| `on`                  | Symbol  | Explicit execution scope: `:member` for one record or `:collection` for an authorized, filtered relation. |
+| `show_in`             | Array   | UI locations: `:index_row`, `:show_header`, or `:index_header`. Use `[]` for no UI.               |
+| `route_type`          | String  | Legacy alias for `on`; conflicting values raise an error.                                     |
 | `display_type`        | Symbol  | How the action is rendered. See [Display types](#display-types).                               |
 | `display_if`          | Proc    | Lambda receiving the record; return `true` to show the action. Also checked when the action runs. |
 | `icon_name`           | String  | Font Awesome icon class, e.g. `'fa-regular fa-circle-check'`.                                  |
@@ -50,7 +52,7 @@ custom_action(name: nil, page_title: nil, page_description: nil, display_name: n
 | `page_title`          | String  | Title shown for `:page` / `:form_page` display types.                                          |
 | `page_description`    | String  | Description shown for `:page` / `:form_page` display types.                                    |
 | `group_name`          | String  | Groups actions together in the dropdown (see [Group Action](./group-actions.md)).              |
-| `show_on_index`       | Boolean | Whether the action appears in the index row dropdown. Defaults to `true`.                      |
+| `show_on_index`       | Boolean | Legacy index-row visibility option. Prefer explicit `show_in` locations.                       |
 | `redirect_to`         | Proc    | Lambda returning a URL to redirect to (used by `:link`).                                       |
 | `success_message`     | Proc    | Lambda receiving the record; returns an alert Hash `{ header:, body:, icon: }`. A plain String is accepted as the `body`. |
 | `error_message`       | Proc    | Lambda receiving the record and its errors; returns an alert Hash `{ header:, body:, icon: }`. A plain String is accepted as the `body`. |
@@ -63,7 +65,7 @@ custom_action(name: nil, page_title: nil, page_description: nil, display_name: n
 ## How it works
 
 ```ruby
-custom_action name: 'action_name', route_type: 'member', verb: 'patch',
+custom_action name: 'action_name', on: :member, verb: 'patch',
               path: ':id/action_name', display_type: :button do
   record = ::YourModel.find(params[:id])
   # perform the operation
@@ -73,7 +75,33 @@ end
 
 The block can read `params` and must return the affected record (or collection). The return value is used to render the response and to evaluate `success_message` / `error_message`. Returning a Hash or an Array renders it as JSON — that is how `display_type: :route` endpoints work.
 
-Declare the action inside `index` for collection actions and inside `show` for member actions. After adding one, enable its permission for each role in **Roles → Permissions**.
+Declare custom actions directly inside `catalyst`, outside page blocks. `on:` determines execution scope, not the page containing the button. Declarations can appear before or after `index` and `show`. After adding an action, enable its permission for each role in **Roles → Permissions**.
+
+### Scope, placement, and routes
+
+| Scope | Default UI locations | Default path |
+| --- | --- | --- |
+| `on: :member` | `[:index_row, :show_header]` | `:id/<action_name>` |
+| `on: :collection` | `[:index_header]` | `<action_name>` |
+
+`display_type: :route` defaults to `show_in: []`. An explicit `show_in` must be an array of locations compatible with the scope. A row action operates on that row's record; it is not a bulk action. Use `bulk_action` for selected rows.
+
+`path:` is optional. A custom member path must contain a `:id` segment; a collection path must not. Names must be unique across custom, bulk, and generated submit actions on the same model.
+
+Collection handlers receive the permission-scoped relation, with index filters applied and without index pagination:
+
+```ruby
+custom_action name: "filtered_count", on: :collection, verb: :get,
+              show_in: [], display_type: :route do |records|
+  {count: records.count}
+end
+```
+
+Hashes, arrays, and returned Active Record relations are rendered as JSON. Collection buttons can return these values to browser requests too. Do not replace `records` with an unscoped `Model.all`, which would discard permission and filter restrictions.
+
+### Existing declarations
+
+Nested `custom_action` declarations, `route_type:`, explicit paths, and `show_on_index:` remain supported. To migrate, move the declaration outside the page block, replace `route_type:` with `on:`, and express placement with `show_in:`. The `form` and `on_submit` blocks remain unchanged.
 
 ## Display types
 
@@ -95,7 +123,7 @@ The `display_type` option controls how the action is presented:
 Runs immediately when clicked. Here `display_if` hides the action unless the record is a draft.
 
 ```ruby
-custom_action name: 'activate', display_name: 'Activate', route_type: 'member', verb: 'post',
+custom_action name: 'activate', display_name: 'Activate', on: :member, verb: 'post',
               icon_name: 'fa-regular fa-power-off', path: ':id/activate',
               display_type: :button, display_if: ->(df) { !df.is_active? } do
   demo_form = ::DemoForm.find(params[:id])
@@ -109,7 +137,7 @@ end
 Prompts the user to confirm before running the block.
 
 ```ruby
-custom_action name: 'approve', display_name: 'Approve', route_type: 'member', verb: 'patch',
+custom_action name: 'approve', display_name: 'Approve', on: :member, verb: 'patch',
               icon_name: 'fa-regular fa-circle-check', path: ':id/approve',
               display_type: :modal, display_if: lambda(&:draft?),
               modal_configuration: { title: 'Approve Demo Form',
@@ -126,7 +154,7 @@ end
 Collects input through a form rendered in a modal. Requires both a `form` block (defining the fields) and an `on_submit` block (handling the update).
 
 ```ruby
-custom_action name: 'assign_user', display_name: 'Assign User', verb: 'post', route_type: 'member',
+custom_action name: 'assign_user', display_name: 'Assign User', verb: 'post', on: :member,
               icon_name: 'fa-regular fa-user', display_type: :form_modal,
               path: ':id/assign_user',
               modal_configuration: { title: 'Select User', confirmation_text: 'Assign' } do
@@ -153,7 +181,7 @@ Renders a dedicated page containing the form instead of a modal. Declare the fie
 ```ruby
 custom_action name: 'quick_edit', display_name: 'Quick Edit',
               page_title: 'Quick Edit Form', page_description: 'Update the demo form details',
-              route_type: 'member', verb: 'post',
+              on: :member, verb: 'post',
               icon_name: 'fa-regular fa-pen-to-square', path: ':id/quick_edit',
               display_type: :form_page do
   form do
@@ -176,13 +204,13 @@ end
 
 ### Collection action
 
-Use `route_type: 'collection'` for actions that operate on the whole collection rather than a single record. These paths do not include `:id`.
+Use `on: :collection` for actions that operate on the whole collection rather than a single record. These paths do not include `:id`.
 
 ```ruby
-custom_action name: 'export_all', display_name: 'Export All', route_type: 'collection', verb: 'get',
+custom_action name: 'export_all', display_name: 'Export All', on: :collection, verb: 'get',
               icon_name: 'fa-regular fa-download', path: 'export_all',
-              display_type: :button do
-  ::DemoForm.all
+              display_type: :button do |records|
+  records
 end
 ```
 
@@ -191,7 +219,7 @@ end
 Customize the icon appearance with `icon_style`.
 
 ```ruby
-custom_action name: 'styled_action', display_name: 'Styled Action', route_type: 'member', verb: 'post',
+custom_action name: 'styled_action', display_name: 'Styled Action', on: :member, verb: 'post',
               icon_name: 'fa-regular fa-palette',
               icon_style: '--fa-primary-color: #ff6b6b; --fa-secondary-color: #4ecdc4;',
               path: ':id/styled_action', display_type: :button do
@@ -205,7 +233,7 @@ end
 `success_message` and `error_message` are lambdas that return an alert Hash with `:header`, `:body`, and `:icon` keys — a plain String is accepted as the `:body`. `success_message` receives the record; `error_message` receives the record and its `errors`. Any key you omit falls back to a sensible default.
 
 ```ruby
-custom_action name: 'approve', display_name: 'Approve', route_type: 'member', verb: 'patch',
+custom_action name: 'approve', display_name: 'Approve', on: :member, verb: 'patch',
               icon_name: 'fa-regular fa-circle-check', path: ':id/approve',
               display_type: :button,
               success_message: lambda { |demo_form|

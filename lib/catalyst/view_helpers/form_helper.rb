@@ -12,22 +12,22 @@ module Catalyst
       attr_accessor :is_drawer_form
 
       def generate_form(resource, ct_model, is_drawer_form: false, submit_button_text: "Submit")
-        @has_post_custom_action = Catalyst::Models::CustomAction.find_by(@model, name: "#{@current_action.name}_update")&.verb&.to_sym == :post
-        unless @has_post_custom_action
-          @has_get_custom_action = Catalyst::Models::CustomAction.find_by(@model,
-            name: @current_action.parent.to_s)&.verb&.to_sym == :get
+        custom_form = if @current_action.display_type == :form_page
+          @current_action
+        else
+          Catalyst::Models::CustomAction.find_by(@model, name: @current_action.parent.to_s)
         end
-        if @current_action.name == "import"
+        if custom_form&.display_type == :form_page
+          action = custom_form.name.to_sym
+          @current_action = ct_model.current_action = custom_form
+          method = Catalyst::Models::CustomAction.find_by(@model, name: "#{custom_form.name}_update").verb
+          resource = ct_model.ar_model.new if custom_form.route_type.to_s == "collection"
+        elsif @current_action.name == "import"
           action = :import
           method = :post
         elsif resource.new_record?
           action = :new
           method = :post
-        elsif @has_get_custom_action || @has_post_custom_action
-          action = @has_post_custom_action ? @current_action.name.to_sym : @current_action.parent.to_sym
-          @current_action = ct_model.current_action = Catalyst::Models::CustomAction.find_by(@model, name: action.to_s)
-          method = :post
-          resource = ct_model.ar_model.new if @current_action.route_type == "collection"
         else
           action = :edit
           method = :patch

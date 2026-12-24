@@ -256,11 +256,11 @@ module Catalyst
       custom_action: %i[
         name page_title page_description display_name verb layout layout_type partial path display_type
         redirect_to modal_configuration url_params display_if route_type icon_name icon_style group_name
-        success_message error_message alert_type show_on_index
+        success_message error_message alert_type show_on_index on show_in
       ],
       bulk_action: %i[
         name display_name display_if redirection_url icon_name verb display_type modal_configuration
-        route_type partial icon_style execution_mode success_message error_message alert_type
+        route_type partial icon_style execution_mode success_message error_message alert_type group_name
       ],
       sort: %i[column display_name default default_direction datatype sort_with display_if],
       alert_box: %i[header body type icon_name partial partial_locals display_if html_attrs],
@@ -365,6 +365,7 @@ module Catalyst
     ACTION_VALUE_ENUMS = {
       display_type: {values: DISPLAY_TYPES, severity: :error},
       route_type: {values: ROUTE_TYPES, severity: :error},
+      on: {values: ROUTE_TYPES, severity: :error},
       verb: {values: HTTP_VERBS, severity: :error},
       alert_type: {values: ALERT_TYPES, severity: :warning},
       execution_mode: {values: EXECUTION_MODES, severity: :warning}
@@ -398,10 +399,10 @@ module Catalyst
       importable: Set.new(MODEL_EVAL_CONTEXTS),
       step: Set[:new, :edit],
       action_group: Set.new(MODEL_EVAL_CONTEXTS),
-      custom_action: Set[:index, :show, :action_group, :tab, :new, :edit],
-      # `bulk_action` never reads `@current_action`/`@current_group` — a
-      # top-level call registers fine (it just lands outside the group).
-      bulk_action: Set[:_top, :index, :show, :tab],
+      custom_action: Set[:_top, :index, :show, :action_group, :tab, :new, :edit],
+      # Bulk declarations do not require a page context; group metadata
+      # is applied independently of selected-record execution.
+      bulk_action: Set[:_top, :index, :show, :tab, :action_group],
       # `actions`/`mcp_actions` are plain model methods — legal wherever the
       # block still evaluates on the model; inside an entity block they are a
       # NoMethodError, which the error path reports.
@@ -455,19 +456,19 @@ module Catalyst
       description: Set.new(MODEL_EVAL_CONTEXTS)
     }.freeze
 
-    # `custom_action` reads `@current_action` (`parent: @current_action.name`),
-    # which action blocks leave set after they finish — so it is legal under
-    # `catalyst do` or inside an `action_group` only *after* a preceding
-    # action block. With none preceding, `nil.name` crashes at boot.
-    TOP_NEEDS_PRIOR_ACTION = Set[:custom_action].freeze
+    # Scoped custom actions register independently of the current page action.
+    # Nested declarations can retain a parent without requiring a page owner.
+    # Both forms can be grouped without requiring a preceding page block.
+    # Context-sensitive field methods are validated separately below.
+    TOP_NEEDS_PRIOR_ACTION = Set.new.freeze
 
-    # Methods that leave `@current_action` set — `importable`/`form` restore
-    # the previous value so they don't qualify; `action_group` sets
-    # `@current_group` instead. `custom_action` counts because it crashes on a
-    # nil slot itself, so a surviving call proves the slot was set. A
-    # `bulk_action` only qualifies when its `display_type` repoints the slot
-    # (`:form_modal`) — the cop gates on FORM_DISPLAY_TYPES for that.
-    PRIOR_ACTION_METHODS = %i[index show new edit destroy dashboard tab custom_action bulk_action].freeze
+    # Page declarations leave `@current_action` set, so subsequent field
+    # setters can attach to that page even outside its block.
+    # Import, form, and custom/bulk registrations restore their caller's
+    # action instead of establishing a persistent context.
+    # Grouping changes only group metadata and does not establish a page.
+    # This list identifies calls that can supply that persistent context.
+    PRIOR_ACTION_METHODS = %i[index show new edit destroy dashboard tab].freeze
 
     # Block methods that establish a DSL eval context — BlockContext resolves a
     # call's parent against this list, skipping dead blocks (`sort`, `filter`)
@@ -479,10 +480,10 @@ module Catalyst
     ].freeze
 
     # Methods silently ignored (not crashing) when used outside their allowed
-    # contexts — the cop reports a warning instead of an error. `bulk_action`
-    # registers on the action list wherever it is called, so outside its
-    # documented parents only the *placement* is ignored (e.g. inside an
-    # `action_group` the group name never lands on it).
+    # model contexts — the cop reports a warning instead of an error.
+    # Layout setters can be ignored when no action owns their fields.
+    # Bulk declarations are context-independent on the model, but entity
+    # blocks evaluate on objects without action registration methods.
     CONTEXT_WARNINGS = Set[
       :column, :filter, :all_db_columns, :kanban_view, :calendar_view, :page_title, :page_description,
       :title_icon, :scope_list, :eager_load_associations, :bulk_action

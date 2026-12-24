@@ -89,9 +89,9 @@ Used inside a page block or the `catalyst` block. See [Actions](../actions/custo
 
 | Method          | What it does                                                                              |
 | --------------- | ----------------------------------------------------------------------------------------- |
-| `custom_action` | A button, modal, form or page action. See [Custom actions](../actions/custom-actions.md). |
-| `bulk_action`   | An action run on selected records. See [Bulk actions](../actions/bulk-actions.md).        |
-| `action_group`  | Groups actions under one dropdown. See [Group actions](../actions/group-actions.md).      |
+| `custom_action` | Declare at model level with `on: :member` or `:collection` and optional `show_in:` locations. See [Custom actions](../actions/custom-actions.md). |
+| `bulk_action`   | Declare at model level to operate on authorized selected records. See [Bulk actions](../actions/bulk-actions.md). |
+| `action_group`  | Group model-level custom and bulk declarations without changing their execution scope. See [Group actions](../actions/group-actions.md). |
 
 `state_machine` declares a state machine inside the `catalyst` block (or in the model) with a block of `transition` lines. Its transitions become admin actions, bulk actions and a filter on their own. See [State machines](../actions/state-machines.md).
 

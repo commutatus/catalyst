@@ -12,7 +12,7 @@ sidebar_position: 2
 ## Quick example
 
 ```ruby
-index do
+catalyst do
   bulk_action name: "approve", display_name: "Approve", icon_name: "fa-regular fa-circle-check",
               display_type: :modal, execution_mode: :individual,
               modal_configuration: { title: "Approve Posts", description: "Approve the selected posts?", confirmation_text: "Approve" } do |id|
@@ -21,10 +21,14 @@ index do
 end
 ```
 
+Declare bulk actions directly inside `catalyst`, outside `index` and `show`. They always operate on the authorized selected rows, not the entire collection, so they do not need an `on:` option. Existing nested declarations remain supported.
+
+Bulk actions can share a top-level `action_group` with custom actions. Grouped custom actions appear at their configured `show_in` locations; grouped bulk actions appear under group headings in the selection toolbar. Only permitted, visible bulk actions contribute a heading. Use `group_name:` to group declarations without a block.
+
 ## Options
 
 ```ruby
-bulk_action(name: nil, display_name: nil, display_if: ->(_) { true }, redirection_url: nil, icon_name: nil, verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil, icon_style: nil, execution_mode: :individual, success_message: ->(_arg) { nil }, error_message: ->(_arg) { nil }, alert_type: :banner, &block)
+bulk_action(name: nil, display_name: nil, display_if: ->(_) { true }, redirection_url: nil, icon_name: nil, verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil, icon_style: nil, execution_mode: :individual, success_message: ->(_arg) { nil }, error_message: ->(_arg) { nil }, alert_type: :banner, group_name: nil, &block)
 ```
 
 | Name                  | Type     | Default             | Description                                                                                      |
@@ -38,6 +42,7 @@ bulk_action(name: nil, display_name: nil, display_if: ->(_) { true }, redirectio
 | `verb`                | `Symbol` | `nil`               | HTTP verb: `:get`, `:post`, `:put`, `:patch` or `:delete`. `:form_modal` always posts.           |
 | `icon_name`           | `String` | `nil`               | Font Awesome icon class.                                                                         |
 | `icon_style`          | `String` | `nil`               | Inline icon style.                                                                               |
+| `group_name`          | `String` | `nil`               | Selection-toolbar group heading; also set by `action_group`.                                     |
 | `redirection_url`     | `String` | referrer            | Where to go afterwards.                                                                          |
 | `route_type`          | `String` | `nil`               | `member` or `collection`.                                                                        |
 | `partial`             | `String` | `nil`               | Partial rendered by the action.                                                                  |
