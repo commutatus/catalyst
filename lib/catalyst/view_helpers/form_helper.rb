@@ -128,7 +128,7 @@ module Catalyst
           owner: ::Current.user,
           ar_model_name: @model.name,
           ar_action_name: @current_action.name,
-          record_id: (params[:id].presence || "new").to_s
+          record_id: (@ar_object&.id || "new").to_s
         ).order(:created_at).last
       end
 
