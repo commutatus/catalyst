@@ -19,7 +19,6 @@ Catalyst::Engine.routes.draw do
 
   scope :ct_api, as: :ct_api do
     post "ct_support_tickets/:id/sync_comment", to: "api/support_tickets#sync_comment"
-    post "ct_support_tickets/sync_ticket", to: "api/support_tickets#sync_ticket"
     post "ct_support_tickets/:id/update_ticket", to: "api/support_tickets#update_ticket"
     delete "clear_progressive_form", to: "resource#clear_progressive_form", as: :clear_progressive_form
   end
