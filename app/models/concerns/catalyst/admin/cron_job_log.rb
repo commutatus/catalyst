@@ -32,13 +32,13 @@ module Catalyst
 
         show page_title: :cron_job_name do
           tab :profile, "" do
-            show_section "Log Details" do
+            section "Log Details" do
               field :cron_job_name, label: "Cron Job"
               field :started_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
               field :completed_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
               field :status, field_type: :badge, label: "Status", badge_class: STATUS_TAG_COLOR
             end
-            show_section "Job Run Results" do
+            section "Job Run Results" do
               field :format_log_output, label: "Logs", field_type: :rich_text
             end
           end

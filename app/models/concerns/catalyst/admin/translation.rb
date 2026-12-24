@@ -19,7 +19,7 @@ module Catalyst::Admin::Translation
 
       show page_title: :id do
         tab :profile, "" do
-          show_section "Import details" do
+          section "Import details" do
             field :id, label: "Import ID"
             field :locale
             field :key

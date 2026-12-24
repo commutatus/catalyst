@@ -86,8 +86,8 @@ module Catalyst
         )
       end
 
-      def custom_action_items(custom_action, current_action_name)
-        model_name = @associated_model&.name.presence || @model.name
+      def custom_action_items(custom_action, current_action_name, model_name = nil)
+        model_name ||= @associated_model&.name.presence || @model.name
         return unless Catalyst::Authorization.display_action?(model_name, custom_action, @ar_object)
 
         case custom_action.display_type
