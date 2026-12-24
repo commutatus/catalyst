@@ -145,7 +145,7 @@ module Catalyst
       end
 
       def ensure_within_scope!(record, scope)
-        return unless scope.is_a?(ActiveRecord::Relation) && !scope.where_clause.empty?
+        return unless scope.is_a?(ActiveRecord::Relation)
 
         raise NotAuthorizedError, OUT_OF_SCOPE_MESSAGE unless scope.exists?(record.id)
       end

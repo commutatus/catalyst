@@ -170,7 +170,7 @@ RSpec.describe Catalyst::Authorization do
       }.not_to change(DemoForm, :count)
     end
 
-    it "saves without a check when the scope has no conditions" do
+    it "saves any record when the scope has no conditions" do
       record = FactoryBot.build(:demo_form, is_active: false)
 
       expect(described_class.save_within_scope(record, DemoForm.all)).to be true
