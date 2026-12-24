@@ -25,7 +25,7 @@ Hovering an editable value outlines it and shows a pencil (or a chevron for drop
 
 | Option                  | Type     | Description                                                                                              |
 | ----------------------- | -------- | -------------------------------------------------------------------------------------------------------- |
-| `type`                  | `Symbol` | Editor to render: `:input`, `:toggle`, or `:dropdown`. When omitted, it is picked from `field_type` (see below). |
+| `type`                  | `Symbol` | Editor to render: `:input`, `:textarea`, `:toggle`, or `:dropdown`. When omitted, it is picked from `field_type` (see below). |
 | `collection` / `options` | `Array`  | `[label, value]` pairs for a `:dropdown` editor.                                                          |
 | `helper_method`         | `Symbol` | Method in `custom_helper.rb` returning `[label, value]` pairs for a `:dropdown` editor. Receives `record` and `field_name`. |
 
@@ -35,7 +35,8 @@ Hovering an editable value outlines it and shows a pencil (or a chevron for drop
 | ----------------------------------------- | -------------------------------------------------------------------------------- |
 | `:boolean`                                | `:toggle`                                                                        |
 | `:enum`, `:badge`                         | `:dropdown` — options fall back to the model's enum keys when none are provided   |
-| `:string`, `:text`, `:integer`, `:decimal` | `:input`                                                                         |
+| `:text`                                   | `:textarea`                                                                      |
+| `:string`, `:integer`, `:decimal`         | `:input` — a number input for `:integer` and `:decimal`                           |
 
 ## Supported fields
 
@@ -51,10 +52,11 @@ An invalid `type` or an unsupported `field_type` fails fast at boot. A read-only
 
 ## Interactions
 
-- **Input** — click the value to edit it in place. `Enter`, the ✓ button or clicking away saves; `Esc` or ✕ cancels. A validation error keeps the editor open with the message underneath.
+- **Input** — click the value to edit it in place. `Enter`, the ✓ button or clicking away saves; `Esc` or ✕ cancels. A validation error keeps the editor open with the message underneath. Number fields reject anything that is not a number before saving.
+- **Textarea** — works like the input for multi-line text: `Enter` saves and `Shift+Enter` adds a line.
 - **Dropdown** — click the value and pick an option; it saves immediately. Badge fields list their options as badges.
 - **Toggle** — the value shows as Yes / No; click it to open a menu with a switch. Flipping the switch saves immediately.
-- Dropdown and toggle saves also show a success toast.
+- Dropdown and toggle saves also show a success toast with an **Undo** button, for 6 seconds.
 - While saving, a spinner shows in the value; a saved value flashes green with a ✓. A failed save reverts the value, outlines it in red and offers **Retry**.
 - Empty values show `—`, and `+ Add <field>` on hover.
 - When the first column of a table is editable, a small open icon next to it still links to the record.

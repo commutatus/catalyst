@@ -179,6 +179,77 @@ RSpec.describe "Inline Editing", type: :system do
     expect(job.reload.status).to eq("open")
   end
 
+  it "undoes a dropdown pick from the toast" do
+    visit "/catalyst/jobs"
+
+    within("tr#row-#{job.id}") do
+      cell(:status).find(".inline-edit__trigger").click
+      cell(:status).find(".menu [role='option']", text: "OPEN").click
+    end
+    find(".toast-action", text: "Undo").click
+
+    within("tr#row-#{job.id}") { expect(cell(:status)).to have_css(".inline-edit__value", text: "DRAFT") }
+    expect_saved(:status)
+    expect(page).to have_no_css(".toast.show")
+    expect(job.reload.status).to eq("draft")
+  end
+
+  it "undoes a pick after the table has reloaded" do
+    visit "/catalyst/jobs"
+
+    within("tr#row-#{job.id}") do
+      cell(:status).find(".inline-edit__trigger").click
+      cell(:status).find(".menu [role='option']", text: "OPEN").click
+    end
+    expect(page).to have_css(".toast-action")
+    page.execute_script(<<~JS)
+      const frame = document.querySelector("turbo-frame#index_records");
+      frame.dataset.stale = "true";
+      frame.addEventListener("turbo:frame-render", () => delete frame.dataset.stale, { once: true });
+      frame.src = window.location.href;
+    JS
+    expect(page).to have_no_css("turbo-frame#index_records[data-stale]")
+    find(".toast-action").click
+
+    within("tr#row-#{job.id}") { expect(cell(:status)).to have_css(".inline-edit__value", text: "DRAFT") }
+    expect_saved(:status)
+    expect(job.reload.status).to eq("draft")
+  end
+
+  it "keeps line breaks when a text field is opened and left unchanged" do
+    demo_form = FactoryBot.create(:demo_form, description: "First\r\nSecond", user:)
+    visit "/catalyst/demo_forms/#{demo_form.id}"
+
+    cell(:description).find(".inline-edit__trigger").click
+    cell(:description).find("textarea").send_keys(:tab, :tab, :tab)
+
+    expect(cell(:description)).to have_no_css("textarea", visible: true)
+    expect(cell(:description)).to have_no_css(".inline-edit__saved")
+    expect(demo_form.reload.description).to eq("First\r\nSecond")
+  end
+
+  it "adds a line to a text field with Shift+Enter and saves with Enter" do
+    demo_form = FactoryBot.create(:demo_form, description: "First", user:)
+    visit "/catalyst/demo_forms/#{demo_form.id}"
+
+    cell(:description).find(".inline-edit__trigger").click
+    cell(:description).find("textarea").send_keys(%i[shift enter], "Second", :enter)
+
+    expect_saved(:description)
+    expect(demo_form.reload.description).to eq("First\nSecond")
+  end
+
+  it "blocks saving a number field that does not hold a number" do
+    demo_form = FactoryBot.create(:demo_form, price: 10, is_active: true, user:)
+    visit "/catalyst/demo_forms/#{demo_form.id}"
+
+    cell(:price).find(".inline-edit__trigger").click
+    cell(:price).find("input").send_keys("12e", :enter)
+
+    expect(cell(:price)).to have_css(".inline-edit__hint--error", text: "Enter a number")
+    expect(demo_form.reload.price).to eq(10)
+  end
+
   it "reverts the value and offers retry when the save fails" do
     visit "/catalyst/jobs"
     page.execute_script(<<~JS)
