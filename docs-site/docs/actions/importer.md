@@ -99,7 +99,7 @@ Without transactions, the importer continues after a failed row. Successful rows
 
 ### Run the whole import in a transaction
 
-Transactions are disabled by default. Opt in by overriding `use_transaction?`:
+Transactions are disabled by default. Opt in by overriding `use_transaction?`. A failed row then rolls back every row, and the final status is `:failed`:
 
 ```ruby
 class UserImporter < Catalyst::BaseImporter

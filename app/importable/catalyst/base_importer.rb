@@ -34,7 +34,7 @@ module Catalyst
 
     def run!
       if self.class.use_transaction?
-        ActiveRecord::Base.transaction { run_import }
+        run_import_in_transaction
       else
         run_import
       end
@@ -81,6 +81,16 @@ module Catalyst
           raise ActiveRecord::Rollback
         end
       end
+    end
+
+    def run_import_in_transaction
+      committed = false
+      ActiveRecord::Base.transaction do
+        run_import
+        committed = true
+      end
+    ensure
+      @success_count = 0 unless committed
     end
 
     def report_error(line_number, identifier, errors)
