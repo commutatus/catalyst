@@ -11,12 +11,14 @@ module Catalyst::Api
       end
 
       def call
-        return failure("Invalid params", :bad_request) if platform_status.blank?
+        return failure("Invalid params", :bad_request) unless ::Catalyst::SupportTicket.platform_statuses.key?(platform_status)
 
         ticket = ::Catalyst::SupportTicket.find_by(id:)
         return failure("Not found", :not_found) if ticket.blank?
 
-        ticket.update(platform_status:, skip_bridge_sync: true)
+        updated = ticket.update(platform_status:, skip_bridge_sync: true)
+        return failure(ticket.errors.full_messages.join(", "), :unprocessable_entity) unless updated
+
         {success: true, record: ticket, error: nil, http_status: :ok}
       end
 
