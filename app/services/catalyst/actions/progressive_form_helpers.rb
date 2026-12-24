@@ -132,9 +132,9 @@ module Catalyst
 
       # An edit page opened with a slug or formatted id submits to the record's primary key.
       def progressive_record_id
-        return "new" if params[:id].blank?
+        return "new" if current_action.name == "new" || params[:id].blank?
 
-        @progressive_record_id ||= fetch_ar_object(model.ar_model, params[:id]).id.to_s
+        @progressive_record_id ||= ar_object&.id&.to_s || fetch_ar_object(model.ar_model, params[:id]).id.to_s
       end
 
       def progressive_save_failure_formats
