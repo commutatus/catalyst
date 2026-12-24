@@ -7,6 +7,13 @@ module SandboxedExampleGroups
     group
   end
 
+  # The result of every example in the group, by its description.
+  def sandboxed_results(**metadata, &)
+    group = sandboxed_group(**metadata, &)
+    group.run(RSpec::Core::NullReporter)
+    group.descendant_filtered_examples.to_h { |example| [example.description, example.execution_result] }
+  end
+
   def run_sandboxed_example(**metadata, &block)
     group = sandboxed_group(**metadata) { it("runs", &block) }
     group.run(RSpec::Core::NullReporter)

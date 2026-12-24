@@ -7,7 +7,7 @@ Setup and test guide for AI coding agents working on Catalyst (formerly cm-admin
 | Path           | What it is                                                                                                    |
 | -------------- | ------------------------------------------------------------------------------------------------------------- |
 | `/` (root)     | The `catalyst` Rails engine / gem (`better-platforms-catalyst.gemspec`, Ruby >= 3.3). Code lives in `app/`, `lib/`, `config/`. |
-| `feature-app/` | A Rails app that mounts the engine via `gem "better-platforms-catalyst", path: "../"`. **All real specs run here.**            |
+| `feature-app/` | A Rails app that mounts the engine via `gem "better-platforms-catalyst", path: "../"`. **All specs run here.**            |
 | `docs-site/`   | Docusaurus 3 documentation site.                                                                              |
 | `mobile-template/` | Templates for the iOS and Android shells (Hotwire Native), packaged with the gem. See [Mobile shells](#mobile-shells). |
 | `mobile/`      | **Generated** from `mobile-template/` for `feature-app/`. Don't edit it by hand.                              |
@@ -143,7 +143,7 @@ From `feature-app/`, with `RAILS_TEST_VERSION` and `BUNDLE_PATH` still exported:
 
 ```bash
 # Full suite, exactly like CI (parallel, one process per CPU core)
-bundle exec appraisal rails-${RAILS_TEST_VERSION} parallel_rspec spec
+bundle exec appraisal rails-${RAILS_TEST_VERSION} parallel_rspec spec ../spec
 
 # A single file or example, while iterating (uses feature-app/Gemfile.lock)
 bundle exec rspec spec/models/blog_management_spec.rb
@@ -156,7 +156,7 @@ bundle exec rspec spec/cm_admin/display_if_spec.rb:42
 
 ## Contribution workflow
 
-1. Make the change; add or update specs under `feature-app/spec/`.
+1. Make the change; add or update specs under `feature-app/spec/`, or `spec/testing/` for `lib/catalyst/testing`.
 2. Run the affected specs from `feature-app/` (see [Running tests](#running-tests)).
 3. Lint changed files (see [Lint](#lint)).
 4. Commit (Conventional Commits, see `commit-message.md` in [AI rules](#ai-rules-and-skills)) and push the branch.
@@ -319,6 +319,6 @@ maintainers; its own navbar sidebar). Conventions:
   `feature-app/Gemfile.lock` and `feature-app/gemfiles/*.lock`. Revert or leave these out of your
   commits unless the change is intended:
   `git checkout -- feature-app/Gemfile.lock feature-app/gemfiles`.
-- There is no root `spec/` directory; write specs under `feature-app/spec/`.
+- The root `spec/` only holds the specs of `lib/catalyst/testing` and of the `action.catalyst` event it relies on. They still run from `feature-app/`, with `bundle exec rspec ../spec`. Write every other spec under `feature-app/spec/`.
 - See [AI rules and skills](#ai-rules-and-skills) for coding conventions (commit messages, comments, StandardRB,
   Prettier, DSL usage).

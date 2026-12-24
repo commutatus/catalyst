@@ -65,7 +65,7 @@ module Catalyst
       end
 
       def notify_bulk_action(failed_records)
-        errors = failed_records.map { |record| {ids: Array(record.failed_id).map(&:to_i), message: record.error_message} }
+        errors = failed_records.map { |record| {ids: Array(record.failed_id).map(&:to_i), message: record.error_message, exception: record.exception} }
         failed_ids = errors.flat_map { |error| error[:ids] }
         selected_ids = params[:selected_ids].to_s.split(",").map(&:to_i)
         notify_action(succeeded_ids: selected_ids - failed_ids, failed_ids:, errors:)

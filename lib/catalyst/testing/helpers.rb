@@ -6,6 +6,7 @@ require "catalyst/testing/index_page"
 require "catalyst/testing/action_request"
 require "catalyst/testing/action_result"
 require "catalyst/testing/action_modal"
+require "catalyst/testing/action_form"
 require "catalyst/testing/offered_actions"
 require "catalyst/testing/access_probe"
 require "catalyst/testing/form_request"
@@ -18,6 +19,8 @@ module Catalyst
     # Plain methods with no RSpec dependency, so the same module can back other test frameworks.
     module Helpers
       include Warden::Test::Helpers
+
+      UnfilledForm = Class.new(Catalyst::Error)
 
       TURBO_STREAM_HEADERS = {"Accept" => "text/vnd.turbo-stream.html"}.freeze
 
@@ -59,9 +62,7 @@ module Catalyst
       # Opens the index as the signed-in user, or as the user given in as:, and returns what it lists.
       def catalyst_index(model, as: nil, **options)
         catalyst_sign_in(as) if as
-        index = IndexRequest.new(model, **options)
-        catalyst_request(:get, index.path, params: index.params)
-        follow_filter_redirects!(index.path)
+        catalyst_visit_index(IndexRequest.new(model, **options))
         IndexPage.new(Dsl.model(model), response)
       end
 
@@ -72,6 +73,15 @@ module Catalyst
 
       def catalyst_run_bulk(model, action_name, records, params: {})
         catalyst_submit(ActionRequest.bulk(model, action_name, records, params:))
+      end
+
+      # Submits an action the way a user would, with its form filled in from what the page offers. Pass records: for a
+      # bulk action. Raises when a required field has nothing to fill it with.
+      def catalyst_press(target, action_name, records: nil)
+        action_request = records ? ActionRequest.bulk(target, action_name, records) : ActionRequest.custom(target, action_name)
+        params = action_request.params
+        params = params.merge(catalyst_filled_form(action_request, records)) if action_request.form?
+        catalyst_submit(action_request, params:)
       end
 
       # Opens an action's modal, or its form page, without submitting it.
@@ -167,6 +177,11 @@ module Catalyst
 
       private
 
+      def catalyst_visit_index(index)
+        catalyst_request(:get, index.path, params: index.params)
+        follow_filter_redirects!(index.path)
+      end
+
       # An index or tab with default filters redirects to itself with the filters in the URL. A redirect to
       # the sign-in page means the session was lost, which an empty page would hide, so it raises.
       def follow_filter_redirects!(requested_path)
@@ -176,13 +191,43 @@ module Catalyst
         raise Catalyst::Error, "#{requested_path} redirected to the sign-in page: nobody is signed in. Call catalyst_sign_in first, or pass as:"
       end
 
-      def catalyst_submit(action_request)
-        events = []
-        subscriber = ActiveSupport::Notifications.subscribe(Catalyst::ACTION_NOTIFICATION) { |*, payload| events << payload }
-        catalyst_request(action_request.verb, action_request.path, params: action_request.params, headers: action_request.headers)
-        ActionResult.new(action_request.ct_model, action_request.action, events.last, response)
-      ensure
-        ActiveSupport::Notifications.unsubscribe(subscriber)
+      # The index page holds the forms of bulk and collection actions; a member action has a modal of its own.
+      def catalyst_visit_form(action_request, records)
+        if records || (action_request.record.nil? && !action_request.form_page?)
+          catalyst_visit_index(IndexRequest.new(action_request.ct_model, default_filters: false))
+        else
+          catalyst_open(action_request.record || action_request.ct_model, action_request.action.name)
+        end
+      end
+
+      def catalyst_filled_form(action_request, records)
+        catalyst_visit_form(action_request, records)
+        form = ActionForm.new(response.body, action_request.path) do |url, params|
+          catalyst_request(:get, url, params:)
+          response.successful? ? response.parsed_body : []
+        end
+        raise UnfilledForm, "its form was not found on the page" unless form.found?
+        raise UnfilledForm, "nothing to fill in for #{form.unfilled.join(", ")}" if form.unfilled.any?
+
+        form.params
+      end
+
+      def catalyst_submit(action_request, params: action_request.params)
+        queries = []
+        events = catalyst_payloads(Catalyst::ACTION_NOTIFICATION) do
+          queries = catalyst_payloads("sql.active_record") do
+            catalyst_request(action_request.verb, action_request.path, params:, headers: action_request.headers)
+          end
+        end
+        failed_queries = queries.filter_map { |query| query[:exception_object] }
+        ActionResult.new(action_request.ct_model, action_request.action, events.last, response, failed_queries:)
+      end
+
+      # What Rails announced under this name while the block ran.
+      def catalyst_payloads(name, &)
+        payloads = []
+        ActiveSupport::Notifications.subscribed(->(*, payload) { payloads << payload }, name, &)
+        payloads
       end
     end
   end

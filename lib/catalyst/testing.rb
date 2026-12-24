@@ -1,9 +1,12 @@
 require "catalyst/testing/dsl_verifier"
+require "catalyst/testing/records"
 require "catalyst/testing/roles"
 
 module Catalyst
   module Testing
     SWALLOWED_ERROR_MARKER = "ERR: Contact Support".freeze
+
+    ENGINE_MODEL = /\ACatalyst::/
 
     class << self
       # Runs the block as if the action's display_if passed, for checks about permissions and rendering that use a record
@@ -24,6 +27,16 @@ module Catalyst
         Catalyst.config.catalyst_models.sort_by(&:name)
       end
 
+      # Catalyst's own suite tests the models the engine ships, and host apps have no factories for them.
+      def host_models = models.reject { |ct_model| engine_model?(ct_model) }
+
+      def engine_model?(ct_model) = ENGINE_MODEL.match?(ct_model.name)
+
+      # Whether a list such as skip: covers something that goes by these names. An entry is a name or a Regexp.
+      def listed?(patterns, *names)
+        Array(patterns).any? { |pattern| names.any? { |name| pattern === name } }
+      end
+
       def verify(ct_model, **)
         DslVerifier.new(ct_model, **).issues
       end
@@ -34,21 +47,19 @@ module Catalyst
 
       def create_role(name: nil)
         name ||= "Test role #{SecureRandom.hex(4)}"
-        return FactoryBot.create(:ct_role, name:) if factory?(:ct_role)
-
-        ::Catalyst::Role.create!(name:)
+        Records.create(:ct_role, name:) || ::Catalyst::Role.create!(name:)
       end
 
       def full_access_role = grant_full_access(create_role)
 
-      # The user model belongs to the host app, so only its factory knows how to build a valid one.
+      # The user model belongs to the host app, so only its factory or fabricator knows how to build a valid one.
       def create_user(**attributes)
         factory = Catalyst.config.user_class.model_name.singular.to_sym
-        unless factory?(factory)
-          raise ArgumentError, "No :#{factory} factory to build a user with: define one, or pass a user to catalyst_sign_in"
+        unless Records.defined_for?(factory)
+          raise ArgumentError, "No :#{factory} factory or fabricator to build a user with: define one, or pass a user to catalyst_sign_in"
         end
 
-        FactoryBot.create(factory, **attributes)
+        Records.create(factory, **attributes)
       end
 
       def warden_scope(user)
@@ -60,10 +71,6 @@ module Catalyst
 
         path = URI(response.location).path
         Devise.mappings.values.any? { |mapping| path == "#{mapping.fullpath}/#{mapping.path_names[:sign_in]}" }
-      end
-
-      def factory?(name)
-        defined?(FactoryBot) && FactoryBot.factories.registered?(name)
       end
 
       def grant_full_access(ct_role)
