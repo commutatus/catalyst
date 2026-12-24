@@ -92,7 +92,8 @@ module Catalyst
 
     def filtered_history_changes(version)
       filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters + [/\Aencrypted_password\z/])
-      version.changeset.to_h do |key, (old_value, new_value)|
+      changes = version.changeset.reject { |_key, values| values.all?(&:blank?) }
+      changes.to_h do |key, (old_value, new_value)|
         [key, [filter.filter_param(key, old_value), filter.filter_param(key, new_value)]]
       end
     end
