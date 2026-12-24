@@ -100,7 +100,7 @@ RSpec.describe "Escaping in flash, toast and alert messages", type: :request do
   end
 
   it "escapes the message of an exception raised while saving" do
-    allow(Catalyst::Authorization).to receive(:save_within_scope).and_raise(markup)
+    allow(Catalyst::Authorization).to receive(:save_within_scope).and_raise(Catalyst::NotAuthorizedError, markup)
     blog_post = FactoryBot.create(:blog_post)
     patch catalyst_path(BlogPost, :update, blog_post), params: {blog_post: {title: "New"}}, headers: {"Referer" => index_path}
     follow_redirect!
