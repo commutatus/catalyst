@@ -23,11 +23,12 @@ module Catalyst::Admin::Role
           display_name: "Export Permissions",
           display_type: :modal,
           success_message: lambda { |_|
+            file_export = Catalyst::FileExport.where(exported_by: Current.user, action_name: "permissions_export").order(:id).last
             {
               body: ActionController::Base.helpers.safe_join([
                 "Your Export Permission request is being processed. ",
                 ActionController::Base.helpers.link_to("View the File Export record for more details.",
-                  "#{Catalyst::Engine.mount_path}/ct_file_exports/#{Catalyst::FileExport.last.id}")
+                  "#{Catalyst::Engine.mount_path}/ct_file_exports/#{file_export.id}")
               ])
             }
           },
