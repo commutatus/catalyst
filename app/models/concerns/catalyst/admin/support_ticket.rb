@@ -72,7 +72,7 @@ module Catalyst
               end
               custom_action name: "resolved", route_type: "member", verb: "post", path: ":id/resolved",
                 display_type: :button, icon_name: "fa-regular fa-circle-check",
-                display_if: ->(obj) { obj.bridge_status != "resolved" } do
+                display_if: ->(obj) { obj.bridge_status != "resolved_ticket" } do
                 ticket = ::Catalyst::SupportTicket.find(params[:id])
                 ticket.move_to_resolved
                 ticket
