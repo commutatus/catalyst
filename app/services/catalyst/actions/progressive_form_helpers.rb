@@ -112,9 +112,10 @@ module Catalyst
           json: {json: {message:, data: {id: ar_object&.id, name: record_name}, reload_url:}, status: :ok}
         )
       rescue => e
+        message = save_error_message(e)
         respond(
-          html: {redirect_to: request.referrer || ct_path(:index, model), alert: e.message},
-          json: {json: {message: e.message}, status: :unprocessable_entity}
+          html: {redirect_to: request.referrer || ct_path(:index, model), alert: message},
+          json: {json: {message:}, status: :unprocessable_entity}
         )
       end
 

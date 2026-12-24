@@ -198,11 +198,21 @@ module Catalyst
             **drawer_saved_format(message)
           )
         rescue => e
+          message = save_error_message(e)
           respond(
-            html: {redirect_to: request.referrer || ct_path(:index, model), alert: e.message},
-            json: {json: {message: e.message}, status: :unprocessable_entity},
-            **drawer_errors_format([e.message])
+            html: {redirect_to: request.referrer || ct_path(:index, model), alert: message},
+            json: {json: {message:}, status: :unprocessable_entity},
+            **drawer_errors_format([message])
           )
+        end
+
+        def save_error_message(error)
+          return error.message if error.is_a?(Catalyst::NotAuthorizedError) || error.is_a?(ActiveRecord::RecordInvalid)
+
+          # Logged as well because Rails.error does nothing when the host app has no error subscriber.
+          Rails.logger.error("[catalyst] Saving #{model.name} failed: #{error.class}: #{error.message}")
+          Catalyst.report_error(error, model: model.name, action: current_action&.name, record_id: ar_object&.id)
+          "Something went wrong while saving. Please try again."
         end
 
         def save_success_json(message:, reload_url:)
