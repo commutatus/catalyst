@@ -20,7 +20,7 @@ module Catalyst
             if reflection.polymorphic?
               return unless parent_model_from_referer
 
-              parent_record = parent_model_from_referer.find_by(id: parent_id)
+              parent_record = find_drawer_parent(parent_model_from_referer, parent_id)
               return unless parent_record
 
               foreign_type = reflection.foreign_type || "#{reflection.name}_type"
@@ -32,7 +32,7 @@ module Catalyst
               end
             else
               parent_model = reflection.klass
-              parent_record = parent_model.find_by(id: parent_id)
+              parent_record = find_drawer_parent(parent_model, parent_id)
               return unless parent_record
 
               if ar_object.respond_to?(:"#{reflection.name}=")
@@ -44,6 +44,10 @@ module Catalyst
           rescue NameError, ActiveRecord::RecordNotFound => e
             Rails.logger.error("Failed to set parent association from drawer: #{field_id} - #{e.message}")
           end
+        end
+
+        def find_drawer_parent(parent_model, parent_id)
+          Catalyst::Authorization.records_for(parent_model.name, :show).find_by(id: parent_id)
         end
 
         def extract_parent_id_from_referer
