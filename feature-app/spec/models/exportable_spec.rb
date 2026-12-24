@@ -129,6 +129,126 @@ RSpec.describe Exportable do
     end
   end
 
+  describe "permission scopes" do
+    let(:role) { FactoryBot.create(:ct_role) }
+    let(:user) { FactoryBot.create(:user, ct_role: role) }
+    let(:other_user) { FactoryBot.create(:user) }
+
+    def grant(model_name, scopes)
+      scopes.each do |action_name, scope_name|
+        FactoryBot.create(:ct_permission, ct_role: role, ar_model_name: model_name, action_name:, scope_name:)
+      end
+      Current.user = user.tap(&:reload)
+      Catalyst::Authorization.load_permissions
+    end
+
+    def exported_records(params)
+      exported = nil
+      file_export = Catalyst::FileExport.new(params:)
+      allow(file_export).to receive(:create_workbook) do |_model, records|
+        exported = records.to_a
+        nil
+      end
+      file_export.generate_excel
+      exported
+    end
+
+    after do
+      Current.reset
+      Catalyst::Current.reset
+    end
+
+    context "with an index export" do
+      let(:params) { {class_name: "LeaveRequest", action_name: "index", columns: %w[id]} }
+      let!(:own_approved) { FactoryBot.create(:leave_request, user:, status: :approved) }
+      let!(:own_pending) { FactoryBot.create(:leave_request, user:, start_date: own_approved.start_date.next_week) }
+      let!(:other_approved) { FactoryBot.create(:leave_request, user: other_user, status: :approved) }
+
+      it "exports every record when both scopes are all" do
+        grant("LeaveRequest", index: "all", export: "all")
+
+        expect(exported_records(params)).to include(own_approved, own_pending, other_approved)
+      end
+
+      it "applies the export scope when it is narrower than the index scope" do
+        grant("LeaveRequest", index: "all", export: "user_only")
+
+        expect(exported_records(params)).to contain_exactly(own_approved, own_pending)
+      end
+
+      it "still applies the index scope when the export scope is all" do
+        grant("LeaveRequest", index: "user_only", export: "all")
+
+        expect(exported_records(params)).to contain_exactly(own_approved, own_pending)
+      end
+
+      it "exports only the records in both scopes when they differ" do
+        grant("LeaveRequest", index: "user_only", export: "approved_or_availed")
+
+        expect(exported_records(params)).to contain_exactly(own_approved)
+      end
+
+      it "leaves out selected records outside the export scope" do
+        grant("LeaveRequest", index: "all", export: "user_only")
+        selected_ids = [own_approved.id, other_approved.id].join(",")
+
+        expect(exported_records(params.merge(selected_ids:))).to contain_exactly(own_approved)
+      end
+    end
+
+    context "with a dashboard table export" do
+      let(:params) do
+        {class_name: "User", action_name: "dashboard_user", table_source_method: "recent_activity", columns: %w[email]}
+      end
+      let(:admin_role) { Catalyst::Role.find_or_create_by!(name: "Admin") }
+      let!(:admin) { FactoryBot.create(:user, ct_role: admin_role) }
+
+      it "exports every record when both scopes are all" do
+        grant("User", index: "all", dashboard_user: "all", export: "all")
+
+        expect(exported_records(params)).to include(admin, user)
+      end
+
+      it "passes only the records in the export scope to the source method" do
+        grant("User", index: "all", dashboard_user: "all", export: "admin_role")
+
+        records = exported_records(params)
+        expect(records).to include(admin)
+        expect(records).not_to include(user)
+        expect(records.map(&:ct_role_name).uniq).to eq(["Admin"])
+      end
+    end
+
+    context "with a tab export" do
+      let!(:own_balance) { FactoryBot.create(:employee_leave_balance, user:) }
+      let!(:other_balance) { FactoryBot.create(:employee_leave_balance, user: other_user) }
+
+      def tab_params(parent)
+        {class_name: "User", action_name: "employee_leave_balances", associated_class_name: "EmployeeLeaveBalance",
+         child_records: "employee_leave_balances", parent_id: parent.id, columns: %w[id]}
+      end
+
+      it "exports the tab's records when both scopes are all" do
+        grant("User", show: "all", employee_leave_balances: "all", export_employee_leave_balances: "all")
+
+        expect(exported_records(tab_params(other_user))).to contain_exactly(other_balance)
+      end
+
+      it "applies the scope of the tab's export permission" do
+        grant("User", show: "all", employee_leave_balances: "all", export_employee_leave_balances: "user_only")
+
+        expect(exported_records(tab_params(user))).to contain_exactly(own_balance)
+        expect(exported_records(tab_params(other_user))).to be_empty
+      end
+
+      it "still applies the tab's scope when the export scope is all" do
+        grant("User", show: "all", employee_leave_balances: "user_only", export_employee_leave_balances: "all")
+
+        expect(exported_records(tab_params(other_user))).to be_empty
+      end
+    end
+  end
+
   describe "#get_selected_columns" do
     let(:user_model) { Catalyst::Model.find_by(name: "User") }
     let(:dashboard) { Catalyst::Models::Action.find_by(user_model, name: "dashboard_user") }

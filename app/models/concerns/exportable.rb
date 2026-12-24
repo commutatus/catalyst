@@ -147,17 +147,21 @@ module Exportable
 
   def fetch_export_records(export_request)
     klass = export_request.ar_model
-    model_name = export_request.model.name
     if export_request.table_source_method
-      policy_scoped = Catalyst::Authorization.policy_scope(model_name, :index, klass)
       filter_params = permitted_export_filters(export_request.model, export_request.current_action.filters)
       scoped_filters = scope_filters_to_dashboard(filter_params, export_request.current_action)
-      klass.public_send(export_request.table_source_method, policy_scoped, scoped_filters)
+      klass.public_send(export_request.table_source_method, exportable_records(export_request), scoped_filters)
     elsif export_request.nested_export?
       fetch_child_records(export_request)
     else
-      Catalyst::Authorization.policy_scope(model_name, :index, klass)
+      exportable_records(export_request)
     end
+  end
+
+  def exportable_records(export_request)
+    model_name = export_request.model.name
+    index_records = Catalyst::Authorization.policy_scope(model_name, :index, export_request.ar_model)
+    Catalyst::Authorization.policy_scope(model_name, :export, index_records)
   end
 
   def apply_calendar_day_restriction(records, params, current_action)
@@ -178,7 +182,8 @@ module Exportable
     parent_scoped = Catalyst::Authorization.records_for(model_name, :show)
     parent_record = Catalyst::Authorization.find_record(parent_scoped, params["parent_id"])
     child_records = parent_record.public_send(export_request.child_association)
-    Catalyst::Authorization.policy_scope(model_name, export_request.action_name, child_records)
+    tab_records = Catalyst::Authorization.policy_scope(model_name, export_request.action_name, child_records)
+    Catalyst::Authorization.policy_scope(model_name, "export_#{export_request.action_name}", tab_records)
   end
 
   # Filters are stored encoded in the export's params. Only values for filters the action declares reach the query and
