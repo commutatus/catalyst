@@ -84,10 +84,9 @@ module Catalyst
     end
 
     def run_import_in_transaction
-      committed = false
-      ActiveRecord::Base.transaction do
+      committed = ActiveRecord::Base.transaction do
         run_import
-        committed = true
+        true
       end
     ensure
       @success_count = 0 unless committed
