@@ -15,22 +15,26 @@ RSpec.describe "Catalyst table rename" do
     ActiveRecord::Base.descendants.each(&:reset_column_information)
   end
 
-  # Async jobs and server threads left over from earlier specs can still hold locks on these tables,
-  # and the renames then deadlock against them.
-  def wait_for_other_sessions
-    busy_sessions = <<~SQL
-      SELECT count(*) FROM pg_stat_activity
-      WHERE datname = current_database() AND pid <> pg_backend_pid() AND state NOT IN ('idle', 'disabled')
-    SQL
+  # Async jobs and server threads left over from earlier specs can still use these tables, and the renames
+  # then deadlock against them. NOWAIT never deadlocks, and holding every lock keeps other sessions out.
+  def lock_tables
+    tables = connection.tables.map { |table| connection.quote_table_name(table) }.join(", ")
     deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 10
-    sleep 0.1 while connection.select_value(busy_sessions).positive? && Process.clock_gettime(Process::CLOCK_MONOTONIC) < deadline
+    begin
+      connection.transaction(requires_new: true) { connection.execute("LOCK TABLE #{tables} IN ACCESS EXCLUSIVE MODE NOWAIT") }
+    rescue ActiveRecord::LockWaitTimeout
+      raise if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
+      sleep 0.1
+      retry
+    end
   end
 
   # The test database is already renamed: running the migration down and up again inside a transaction
   # exercises it on a database with the old names, then rolls everything back.
   around do |example|
-    wait_for_other_sessions
     ActiveRecord::Base.transaction(requires_new: true) do
+      lock_tables
       example.run
       raise ActiveRecord::Rollback
     end

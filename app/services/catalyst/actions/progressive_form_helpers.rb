@@ -12,20 +12,20 @@ module Catalyst
 
         @progressive_draft ||= begin
           draft = if params[:form_id].present?
-            Catalyst::FormDraft.find_or_initialize_by(owner: ::Current.user, form_id: params[:form_id])
+            requested_progressive_draft
           else
             Catalyst::FormDraft.where(
               owner: ::Current.user,
               ar_model_name: model.name,
               ar_action_name: current_action.name,
-              record_id: (params[:id].presence || "new").to_s
+              record_id: progressive_record_id
             ).order(:created_at).last ||
               Catalyst::FormDraft.new(owner: ::Current.user, form_id: SecureRandom.uuid)
           end
           if draft.new_record?
             draft.ar_model_name = model.name
             draft.ar_action_name = current_action.name
-            draft.record_id = (params[:id].presence || "new").to_s
+            draft.record_id = progressive_record_id
           end
           draft
         end
@@ -89,7 +89,7 @@ module Catalyst
           form_id: SecureRandom.uuid,
           ar_model_name: model.name,
           ar_action_name: current_action.name,
-          record_id: (params[:id].presence || "new").to_s,
+          record_id: progressive_record_id,
           data: {},
           step_index: 0
         )
@@ -120,6 +120,23 @@ module Catalyst
       end
 
       private
+
+      def requested_progressive_draft
+        draft = Catalyst::FormDraft.find_or_initialize_by(owner: ::Current.user, form_id: params[:form_id])
+        return draft if draft.new_record?
+
+        same_form = draft.ar_model_name == model.name && draft.ar_action_name == current_action.name
+        return draft if same_form && draft.record_id == progressive_record_id
+
+        fresh_progressive_draft
+      end
+
+      # An edit page opened with a slug or formatted id submits to the record's primary key.
+      def progressive_record_id
+        return "new" if current_action.name == "new" || params[:id].blank?
+
+        @progressive_record_id ||= ar_object&.id&.to_s || fetch_ar_object(model.ar_model, params[:id]).id.to_s
+      end
 
       def progressive_save_failure_formats
         flash.now[:alert] = "Please correct the errors before continuing"
@@ -153,7 +170,7 @@ module Catalyst
           form_id: SecureRandom.uuid,
           ar_model_name: model.name,
           ar_action_name: current_action.name,
-          record_id: (params[:id].presence || "new").to_s
+          record_id: progressive_record_id
         )
       end
 
