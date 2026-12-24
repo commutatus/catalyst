@@ -90,8 +90,18 @@ module Catalyst
       end
     end
 
+    def filtered_history_changes(version)
+      filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters + [/\Aencrypted_password\z/])
+      changes = version.changeset.reject { |_key, values| values.all?(&:blank?) }
+      changes.to_h do |key, (old_value, new_value)|
+        [key, [filter.filter_param(key, old_value), filter.filter_param(key, new_value)]]
+      end
+    end
+
     def format_history_values(ar_object, key, value)
-      if value.is_a?(ActiveSupport::TimeWithZone)
+      if value == ActiveSupport::ParameterFilter::FILTERED
+        value
+      elsif value.is_a?(ActiveSupport::TimeWithZone)
         local_time(value, "%B %d, %Y, %I:%M %p %Z")
       elsif boolean_or_enum?(ar_object, key, value)
         value.to_s.titleize

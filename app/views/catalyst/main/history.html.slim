@@ -40,8 +40,7 @@
                         th
                           | Updated Value
                     tbody
-                      - version.changeset.each do |key, value|
-                        - next if value[0].blank? && value[1].blank?
+                      - filtered_history_changes(version).each do |key, value|
                         tr
                           td
                             strong = key.titleize
