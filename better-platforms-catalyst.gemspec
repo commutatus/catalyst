@@ -64,7 +64,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "money-rails", ">= 3.0.0"
   spec.add_dependency "nokogiri", ">= 1.19.5"
   spec.add_dependency "ostruct", ">= 0.6.0"
-  spec.add_dependency "pagy", "~> 4.11.0"
+  spec.add_dependency "pagy", ">= 4.11", "< 43.9"
   spec.add_dependency "rails", ">= 8.0.2"
   spec.add_dependency "roo", ">= 2.10.0"
   spec.add_dependency "ruby_llm", ">= 2.2.3"
