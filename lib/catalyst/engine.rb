@@ -7,7 +7,6 @@ require "sidekiq"
 require "sidekiq-cron"
 require "lexxy"
 require "money-rails"
-require "rswag/ui"
 require "ruby_llm"
 require_relative "mcp"
 require_relative "webhook_router"
@@ -123,20 +122,6 @@ module Catalyst
         model: "devise/models/catalyst_authenticatable",
         route: :session
       })
-    end
-
-    initializer "catalyst.api_docs_routes" do |app|
-      app.routes.prepend do
-        get "/api-docs/v1/swagger.yaml", to: "catalyst/api/api_docs#swagger_v1"
-
-        mount ->(env) { Catalyst::Api::ApiDocsController.action(:ui).call(env) }, at: "/api-docs", as: :catalyst_api_docs
-      end
-    end
-
-    initializer "catalyst.rswag_ui" do
-      Rswag::Ui.configure do |c|
-        c.openapi_endpoint "/api-docs/v1/swagger.yaml", "API V1 Docs"
-      end
     end
 
     initializer "catalyst.components_inflector", before: :set_autoload_paths do

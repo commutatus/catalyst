@@ -125,9 +125,6 @@ module Catalyst
         content = content.gsub(%r{(["'])(/?)(?:cm|ct)_api/(?:cm|ct)_support_tickets(?=#[a-z_])}) do
           "#{$1}#{$2}catalyst/api/support_tickets"
         end
-        content = content.gsub(%r{(["'])(/?)(?:cm|ct)_api/api_docs(?=#[a-z_])}) do
-          "#{$1}#{$2}catalyst/api/api_docs"
-        end
         content = content.gsub(%r{(["'])catalyst/api/(?:cm|ct)_support_tickets(?=#[a-z_])}, '\1catalyst/api/support_tickets')
         content.gsub(%r{(["'])api/(?:cm|ct)_support_tickets(?=#[a-z_])}, '\1api/support_tickets')
       end

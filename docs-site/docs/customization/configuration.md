@@ -30,7 +30,7 @@ end
 | `project_name`                        | `String`                | `''`                                            | Display name shown in the browser title and header.                                                                                                      |
 | `sidebar`                             | `Array`                 | `[]`                                            | Custom sidebar navigation entries. When empty, the sidebar is auto-generated from `included_models`.                                                     |
 | `auth_method`                         | `Symbol`                | `:otp`                                          | Authentication strategy. Valid values: `:otp`, `:password`, `:custom`.                                                                                   |
-| `authenticate_with`                   | `Symbol\|Proc`          | `:authenticate_user!`                           | Controller method or proc that every admin request, export and `/api-docs` must pass.                                                                    |
+| `authenticate_with`                   | `Symbol\|Proc`          | `:authenticate_user!`                           | Controller method or proc that every admin request and export must pass.                                                                    |
 | `allow_unauthenticated`               | `Boolean`               | `false`                                         | Serves the admin without signing in. Only for an admin that is meant to be public.                                                                       |
 | `user_class`                          | `String\|Class`         | `'User'`                                        | The host app user model. Used by auth lookup, mentions, support tickets, and history. Accepts a class or the model name as a string.                     |
 | `user_lookup`                         | `Proc`                  | email/phone lookup                              | Lambda that resolves a user from an identifier (email or phone). Override for custom lookup logic.                                                       |
@@ -158,11 +158,9 @@ config.authenticate_with = -> { redirect_to main_app.login_path unless Current.u
 
 If the method doesn't exist, requests raise `Catalyst::AuthenticationNotConfiguredError` instead of serving the page.
 
-The same check protects Swagger UI at `/api-docs` and its OpenAPI file.
-
 ### `allow_unauthenticated`
 
-Turns the check above off. Anyone who can reach the app can then open the admin and `/api-docs`, so leave it `false` unless the admin is meant to be public. It has no effect on `before_action`s in your own controllers.
+Turns the check above off. Anyone who can reach the app can then open the admin, so leave it `false` unless the admin is meant to be public. It has no effect on `before_action`s in your own controllers.
 
 ```ruby
 config.allow_unauthenticated = true

@@ -143,7 +143,6 @@ RSpec.describe "catalyst:upgrade codemod" do
           post "cm_support_tickets/:id/update_ticket", to: "/cm_api/cm_support_tickets#update_ticket"
           post "ct_support_tickets/:id/update_ticket", to: "api/ct_support_tickets#update_ticket"
           post "ct_support_tickets/:id/update_ticket", to: "catalyst/api/ct_support_tickets#update_ticket"
-          get "/api-docs/v1/swagger.yaml", to: "cm_api/api_docs#swagger_v1"
           url = "/cm_api/cm_support_tickets/\#{ticket_id}/sync_comment"
         RUBY
 
@@ -151,7 +150,6 @@ RSpec.describe "catalyst:upgrade codemod" do
           post "ct_support_tickets/:id/update_ticket", to: "/catalyst/api/support_tickets#update_ticket"
           post "ct_support_tickets/:id/update_ticket", to: "api/support_tickets#update_ticket"
           post "ct_support_tickets/:id/update_ticket", to: "catalyst/api/support_tickets#update_ticket"
-          get "/api-docs/v1/swagger.yaml", to: "catalyst/api/api_docs#swagger_v1"
           url = "/ct_api/ct_support_tickets/\#{ticket_id}/sync_comment"
         RUBY
       end
