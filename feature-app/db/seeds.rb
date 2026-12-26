@@ -175,14 +175,16 @@ LeaveType.find_or_create_by!(name: "Compensatory Leave") do |record|
   record.is_compensatory = true
   record.expiry_days = 30
 end
-calendar_year = Constant.find_or_create_by!(name: Date.current.year.to_s, constant_type: :calendar_year)
-
-EmployeeLeaveBalance.find_or_create_by!(
-  user: leave_user, leave_type: annual_leave, calendar_year:
-) { |balance| balance.total_credited = 20 }
-
 request_date = Date.current + 7.days
 request_date += 1.day while request_date.saturday? || request_date.sunday?
+
+[Date.current.year, request_date.year].uniq.each do |year|
+  calendar_year = Constant.find_or_create_by!(name: year.to_s, constant_type: :calendar_year)
+  EmployeeLeaveBalance.find_or_create_by!(
+    user: leave_user, leave_type: annual_leave, calendar_year:
+  ) { |balance| balance.total_credited = 20 }
+end
+
 LeaveRequest.find_or_create_by!(user: leave_user, leave_type: annual_leave, start_date: request_date) do |request|
   request.end_date = request_date
   request.duration_type = :one_day

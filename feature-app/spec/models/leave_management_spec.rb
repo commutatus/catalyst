@@ -33,6 +33,7 @@ RSpec.describe "Leave management models" do
 
   describe LeaveRequest do
     it "sets the end date to the start date for single-day requests" do
+      travel_to(Date.new(2026, 6, 15))
       user = FactoryBot.create(:user)
       leave_type = FactoryBot.create(:leave_type)
       FactoryBot.create(:employee_leave_balance, user:, leave_type:)
@@ -76,6 +77,7 @@ RSpec.describe "Leave management models" do
     end
 
     it "assigns the signed-in user when creating a request without an applicant" do
+      travel_to(Date.new(2026, 6, 15))
       user = FactoryBot.create(:user)
       Current.user = user
       leave_type = FactoryBot.create(:leave_type)
