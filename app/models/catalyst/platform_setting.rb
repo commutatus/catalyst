@@ -15,8 +15,12 @@ class Catalyst::PlatformSetting < ApplicationRecord
      category: "RichText Templates"},
     {name: "CT Bot Greeting", description: "The greeting message shown at the start of every Catalyst AI chat.",
      value: "Hi! How can I help you today?", category: "Catalyst AI"},
+    {name: "CT Bot Endpoint", category: "Catalyst AI",
+     description: "The base URL of an OpenAI-compatible API to use for Catalyst AI replies instead of OpenRouter " \
+       "(e.g. https://llm.example.com/v1). Set CT Bot Model to a model it serves. Leave blank to use OpenRouter."},
     {name: "CT Bot Model", category: "Catalyst AI",
-     description: "The OpenRouter model ID used by Catalyst AI (e.g. openai/gpt-5.6). Leave blank for the default."},
+     description: "The model ID used by Catalyst AI: an OpenRouter ID (e.g. openai/gpt-5.6), or the name used by the " \
+       "CT Bot Endpoint. Leave blank for the default OpenRouter model."},
     {name: "CT Bot Queue", description: "The Sidekiq queue used to process Catalyst AI replies.",
      value: "default", category: "Catalyst AI"},
     {name: "CT Bot Transcription Model", category: "Catalyst AI",
@@ -32,6 +36,8 @@ class Catalyst::PlatformSetting < ApplicationRecord
   has_one_attached :file
 
   validates :name, :slug, presence: true, uniqueness: {case_sensitive: false}
+  validates :value, format: {with: %r{\Ahttps?://[^\s/?#]+[^\s?#]*\z}i, message: "must be a URL starting with http:// or https://"},
+    allow_blank: true, if: -> { slug == Catalyst::CustomEndpointProvider::SETTING_SLUG }
 
   belongs_to :category, class_name: "Constant", optional: true
   belongs_to :created_by, polymorphic: true, optional: true
