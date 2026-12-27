@@ -10,17 +10,17 @@ When working with files in this directory, always reference the official documen
 
 ## Documentation Reference
 
-The catalyst gem ships its documentation as Markdown, matching the version in `Gemfile.lock`. Read it locally instead of fetching the website:
+The Catalyst gem ships its documentation as Markdown, matching the version in `Gemfile.lock`. Read it locally instead of fetching the website:
 
 ```bash
-CATALYST_DOCS="$(bundle info catalyst --path)/docs-site/docs"
+CATALYST_DOCS="$(bundle info better-platforms-catalyst --path)/docs-site/docs"
 grep -rl "<dsl_method>" "$CATALYST_DOCS"   # find the page for a DSL method
 ```
 
 The DSL reference is `reference/dsl-methods.md`; the other `views/` pages cover each action.
 
 <instructions>
-1. Before making changes, search the bundled catalyst docs for relevant DSL methods
+1. Before making changes, search the bundled Catalyst docs for relevant DSL methods
 2. Read the page that covers the current task
 3. Follow the patterns and methods described in the official docs
 4. When unsure about any DSL syntax, always search the bundled docs first
@@ -38,13 +38,13 @@ First, add the following permission helper methods to your User model:
 
 ```ruby
 def permission_with_scope?(model_name:, action_name:, scope_name:)
-  cm_role.cm_permissions.where(ar_model_name: model_name, action_name:, scope_name:).exists?
+  ct_role.ct_permissions.where(ar_model_name: model_name, action_name:, scope_name:).exists?
 end
 
 def has_permission?(model_name, action_name)
-  return false unless cm_role.present?
+  return false unless ct_role.present?
 
-  cm_role.cm_permissions.exists?(ar_model_name: model_name, action_name: action_name)
+  ct_role.ct_permissions.exists?(ar_model_name: model_name, action_name: action_name)
 end
 ```
 
@@ -72,6 +72,6 @@ column :note_type, header: 'Note Type', field_type: :enum, display_if: lambda { 
 
 Avoid using role-based checks like:
 - `Current.user&.role?('admin')`
-- `Current.user.cm_role.name == 'admin'`
+- `Current.user.ct_role.name == 'admin'`
 
 Instead, always use the permission methods defined above which provide fine-grained access control based on the user's role permissions.
