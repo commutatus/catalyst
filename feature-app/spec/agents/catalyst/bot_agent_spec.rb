@@ -5,32 +5,40 @@ RSpec.describe Catalyst::BotAgent do
   let(:endpoint) { "https://llm.example.com/v1" }
 
   around do |example|
-    keys = %i[openrouter_api_key custom_endpoint_api_key].index_with { |key| RubyLLM.config.public_send(key) }
-    RubyLLM.config.openrouter_api_key = "openrouter-key"
-    RubyLLM.config.custom_endpoint_api_key = "endpoint-key"
+    keys = %i[openrouter_api_key custom_endpoint_api_base custom_endpoint_api_key].index_with { |key| RubyLLM.config.public_send(key) }
     example.run
   ensure
     keys.each { |key, value| RubyLLM.config.public_send(:"#{key}=", value) }
   end
 
-  before { ::Current.user = user }
+  before do
+    ::Current.user = user
+    use_openrouter
+  end
+
   after { ::Current.reset }
 
   def set(name, value)
     Catalyst::PlatformSetting.find_or_initialize_by(name:).update!(value:)
   end
 
-  def use_endpoint(model: "local-model")
-    set("CT Bot Endpoint", endpoint)
-    set("CT Bot Model", model)
+  def configure_ai(env)
+    stub_catalyst_ai(env:)
+    Catalyst::AiEndpoint.chat.apply_to(RubyLLM.config)
+  end
+
+  def use_openrouter = configure_ai("CATALYST_AI_API_KEY" => "openrouter-key")
+
+  def use_endpoint(model: "local-model", url: endpoint, key: "endpoint-key")
+    configure_ai({"CATALYST_AI_ENDPOINT" => url, "CATALYST_AI_API_KEY" => key}.compact)
+    set("Catalyst AI Model", model)
   end
 
   def create_chat = described_class.create(title: "Test", user:)
 
   def provider_of(chat) = chat.to_llm.instance_variable_get(:@provider)
 
-  it "uses OpenRouter when the endpoint setting is blank" do
-    set("CT Bot Endpoint", "")
+  it "uses OpenRouter when no other endpoint is set" do
     chat = create_chat
 
     expect(chat).to have_attributes(provider: "openrouter", model_id: "openai/gpt-5.6-sol")
@@ -47,8 +55,7 @@ RSpec.describe Catalyst::BotAgent do
   end
 
   it "sends no key when the endpoint has none" do
-    RubyLLM.config.custom_endpoint_api_key = nil
-    use_endpoint
+    use_endpoint(key: nil)
 
     expect(provider_of(create_chat).headers).to eq({})
   end
@@ -59,40 +66,39 @@ RSpec.describe Catalyst::BotAgent do
     expect(create_chat.to_llm.render[:messages].first[:role]).to eq("system")
   end
 
-  it "moves an existing chat to the endpoint and back when the setting changes" do
+  it "moves an existing chat to the endpoint and back when the endpoint changes" do
     chat = create_chat
 
     use_endpoint
     expect(described_class.find(chat.id)).to have_attributes(provider: "custom_endpoint", model_id: "local-model")
 
-    set("CT Bot Endpoint", "")
-    set("CT Bot Model", "")
+    use_openrouter
+    set("Catalyst AI Model", "")
     expect(described_class.find(chat.id)).to have_attributes(provider: "openrouter", model_id: "openai/gpt-5.6-sol")
   end
 
   it "follows the model setting on the endpoint but keeps a chat's model on OpenRouter" do
     openrouter_chat = create_chat
-    set("CT Bot Model", "openai/gpt-5.6")
+    set("Catalyst AI Model", "openai/gpt-5.6")
     expect(described_class.find(openrouter_chat.id).model_id).to eq("openai/gpt-5.6-sol")
 
     use_endpoint(model: "first-model")
     endpoint_chat = create_chat
-    set("CT Bot Model", "second-model")
+    set("Catalyst AI Model", "second-model")
     expect(described_class.find(endpoint_chat.id).model_id).to eq("second-model")
   end
 
   it "is configured with an endpoint and no OpenRouter key" do
-    RubyLLM.config.openrouter_api_key = nil
+    configure_ai({})
     expect(described_class).not_to be_configured
 
-    use_endpoint
+    use_endpoint(key: nil)
     expect(described_class).to be_configured
   end
 
   it "rejects an endpoint that isn't an http(s) URL" do
-    setting = Catalyst::PlatformSetting.new(name: "CT Bot Endpoint", value: "llm.example.com/v1")
+    use_endpoint(url: "llm.example.com/v1")
 
-    expect(setting).not_to be_valid
-    expect(setting.errors[:value]).to be_present
+    expect { provider_of(create_chat).api_base }.to raise_error(RubyLLM::ConfigurationError, /custom_endpoint_api_base/)
   end
 end

@@ -12,7 +12,7 @@ class Catalyst::BotConversation < ApplicationRecord
   has_paper_trail skip: %i[claim_token claimed_until]
 
   DEFAULT_GREETING = "Hi! How can I help you today?".freeze
-  GREETING_SETTING_SLUG = "ct-bot-greeting".freeze
+  GREETING_SETTING_SLUG = "catalyst-ai-greeting".freeze
 
   belongs_to :user, class_name: Catalyst.config.user_class.to_s
 
