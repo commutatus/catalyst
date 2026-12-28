@@ -34,7 +34,18 @@ RSpec.describe RenameCatalystAiPlatformSettings do
     expect(Catalyst::PlatformSettings.fetch("catalyst-ai-model", nil)).to eq("local-model")
   end
 
-  it "leaves both settings alone when the new name is taken" do
+  it "keeps the old value when the new setting only has its default" do
+    create_setting("CT Bot Model", "local-model")
+    create_setting("CT Bot Queue", "ai")
+    Catalyst::PlatformSetting.add_ct_default_settings
+    expect(pending_migrations).to include("rename_catalyst_ai_platform_settings")
+    migrate
+
+    expect(Catalyst::PlatformSetting.where(slug: %w[catalyst-ai-model catalyst-ai-queue]).pluck(:value)).to match_array(%w[local-model ai])
+    expect(Catalyst::PlatformSetting.where("slug LIKE 'ct-bot-%'")).to be_empty
+  end
+
+  it "leaves both settings alone when the new one has its own value" do
     old = create_setting("CT Bot Model", "old")
     new = create_setting("Catalyst AI Model", "new")
     migrate

@@ -188,7 +188,7 @@ module Catalyst
           rename_column: {regex: /rename_column\s+:(\w+),\s+:(\w+),\s+:(\w+)/, keys: %i[table old_column new_column]},
           remove_column: {regex: /remove_column\s+:(\w+),\s+:(\w+)/, keys: %i[table column]},
           add_reference: {regex: /add_reference\s+:(\w+),\s+:(\w+)/, keys: %i[table reference]},
-          rename_platform_setting: {regex: /rename_platform_setting\s+"([^"]+)",\s+"([^"]+)"/, keys: %i[old_name new_name]},
+          rename_platform_setting: {regex: /rename_platform_setting\s+"([^"]+)"/, keys: [:old_name]},
           drop_compatibility_view: {regex: /drop_compatibility_view\s+:(\w+)/, keys: [:view]}
         }.freeze
 
@@ -215,7 +215,7 @@ module Catalyst
           rename_column: ->(op) { table_exists?(op[:table]) && column_exists?(op[:table], op[:old_column]) && !column_exists?(op[:table], op[:new_column]) },
           remove_column: ->(op) { table_exists?(op[:table]) && column_exists?(op[:table], op[:column]) },
           add_reference: ->(op) { table_exists?(op[:table]) && !column_exists?(op[:table], "#{op[:reference]}_id") },
-          rename_platform_setting: ->(op) { platform_setting_exists?(op[:old_name]) && !platform_setting_exists?(op[:new_name]) },
+          rename_platform_setting: ->(op) { platform_setting_exists?(op[:old_name]) },
           drop_compatibility_view: ->(op) { ActiveRecord::Base.connection.view_exists?(op[:view]) }
         }.freeze
 

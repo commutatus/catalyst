@@ -2,9 +2,9 @@ class RenameCatalystAiPlatformSettings < ActiveRecord::Migration[8.0]
   def up
     return unless table_exists?(:ct_platform_settings)
 
-    rename_platform_setting "CT Bot Greeting", "Catalyst AI Greeting"
+    rename_platform_setting "CT Bot Greeting", "Catalyst AI Greeting", default: "Hi! How can I help you today?"
     rename_platform_setting "CT Bot Model", "Catalyst AI Model"
-    rename_platform_setting "CT Bot Queue", "Catalyst AI Queue"
+    rename_platform_setting "CT Bot Queue", "Catalyst AI Queue", default: "default"
     rename_platform_setting "CT Bot Transcription Model", "Catalyst AI Transcription Model"
     update_model_description
     retire_endpoint_setting
@@ -21,7 +21,13 @@ class RenameCatalystAiPlatformSettings < ActiveRecord::Migration[8.0]
 
   private
 
-  def rename_platform_setting(from, to)
+  # Default settings created before this migration already use the new name, so an unchanged one gives way to the old value.
+  def rename_platform_setting(from, to, default: "")
+    execute <<~SQL.squish
+      DELETE FROM ct_platform_settings
+      WHERE slug = #{quote(to.parameterize)} AND COALESCE(value, '') IN ('', #{quote(default)})
+        AND EXISTS (SELECT 1 FROM ct_platform_settings WHERE slug = #{quote(from.parameterize)})
+    SQL
     execute <<~SQL.squish
       UPDATE ct_platform_settings SET name = #{quote(to)}, slug = #{quote(to.parameterize)}
       WHERE slug = #{quote(from.parameterize)}
