@@ -62,6 +62,15 @@ class Catalyst::BotMessage < ApplicationRecord
 
   private
 
+  # The model copies the prompt into its own replies when it sees it in the history.
+  def extract_content
+    text = super
+    prompt = Catalyst::CtBotReplyService::CONFIRMATION_PROMPT
+    return text unless assistant? && text.to_s.include?(prompt) && tool_call?
+
+    text.gsub(/\s*#{Regexp.escape(prompt)}/, "").strip
+  end
+
   def set_completed_at
     self.completed_at = Time.current
   end

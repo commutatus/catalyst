@@ -283,6 +283,7 @@ Limits apply to each user and are on by default. Daily limits count the last 24 
 | Limit                       | Default                                                      | What it limits                                             |
 | --------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
 | `tool_rounds_per_reply`     | `1000`                                                       | Times the model can ask for tools in one reply             |
+| `reply_tokens`              | `16_000`                                                     | Output tokens, including thinking, in each model response  |
 | `message_length`            | `20_000`                                                     | Characters in one message or typed answer                  |
 | `attachments_per_message`   | `5`                                                          | Files on one message. Each file can be up to 10 MB         |
 | `attachment_types`          | PNG, JPEG, GIF, WebP, PDF, text, CSV, Markdown, JSON, Word and Excel | Content types a message accepts                    |
