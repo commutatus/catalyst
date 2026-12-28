@@ -35,7 +35,7 @@ column(field_name, options = {})
 | `prefix`                | `String`                   | Prefix to display before the field value.                                                                                                                                                                                                                                                                     |
 | `suffix`                | `String`                   | Suffix to display after the field value.                                                                                                                                                                                                                                                                      |
 | `exportable`            | `Boolean`                  | Whether the column is exportable. Default is `true`.                                                                                                                                                                                                                                                          |
-| `round`                 | `Integer`                  | Number of decimal places to round numeric values to.                                                                                                                                                                                                                                                          |
+| `precision`             | `Integer`                  | Number of decimal places shown for `:decimal` columns. Default is `2`.                                                                                                                                                                                                                                        |
 | `height`                | `Integer`                  | The height of the field for image fields.                                                                                                                                                                                                                                                                     |
 | `width`                 | `Integer`                  | The width of the field for image fields.                                                                                                                                                                                                                                                                      |
 | `ct_css_class`          | `String`                   | CSS class to apply to the column.                                                                                                                                                                                                                                                                             |
@@ -93,7 +93,7 @@ column :download_url, field_type: :link, link_text: :download_link_text   # Symb
 ```ruby
 column :salary, field_type: :money
 column :price, field_type: :money_with_symbol
-column :rating, field_type: :decimal, round: 1
+column :rating, field_type: :decimal, precision: 1
 column :is_featured, field_type: :boolean
 ```
 

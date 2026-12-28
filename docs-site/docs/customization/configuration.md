@@ -48,6 +48,7 @@ end
 | `enable_webhook_processing`           | `Boolean`               | `false`                                         | Logs incoming webhooks to `ct_webhook_events` and processes them asynchronously.                                                                         |
 | `email_template_settings`             | `Hash`                  | `{ show_copyright: true, footer_content: nil }` | Default email template options (copyright footer, custom footer content).                                                                                |
 | `email_unsubscribe_base_url`          | `String\|nil`           | `nil`                                           | Base URL for unsubscribe links. Falls back to `credentials[:be_url]`.                                                                                    |
+| `message_id_domain`                   | `String\|nil`           | `nil`                                           | Domain used to build message IDs for email threading. Required when `thread_identifier` is a record, string or symbol.                                   |
 | `hotwire_native_enabled`              | `Boolean`               | `false`                                         | Mounts the Hotwire Native path-configuration and More-page routes used by the mobile apps.                                                                |
 | `hotwire_native_icons`                | `Hash`                  | `{}`                                            | Maps Font Awesome sidebar icon names to SF Symbols and Material Symbols names, for mobile tabs whose icon has no generated image.                       |
 | `mcp_enabled`                         | `Boolean`               | `false`                                         | Mounts the built-in MCP server endpoint at `<mount_path>/mcp`.                                                                                           |
@@ -92,7 +93,7 @@ When provided, replaces the auto-generated sidebar with custom navigation entrie
 ```ruby
 config.sidebar = [
   { label: 'Dashboard', path: '/dashboard', icon: 'fa-solid fa-gauge' },
-  { label: 'Users', path: '/cm_admin/users', icon: 'fa-solid fa-users' }
+  { label: 'Users', path: '/admin/users', icon: 'fa-solid fa-users' }
 ]
 ```
 
@@ -269,6 +270,14 @@ config.email_template_settings = {
 ```
 
 Both keys can be overridden on individual `Catalyst.send_email` calls via the `email_template_settings:` argument.
+
+### `message_id_domain`
+
+Domain for the message IDs that thread related emails together. Set it before passing a record, string or symbol as `thread_identifier` to `Catalyst.send_email`; without it, the call raises an error. A full message ID, such as `"<thread-42@example.com>"`, doesn't need it.
+
+```ruby
+config.message_id_domain = "ct-message-ids.example.com"
+```
 
 ## Webhooks
 

@@ -84,7 +84,7 @@ RSpec.describe "Invoice admin", type: :request do
     expect(response).to have_http_status(:ok)
 
     get catalyst_path(Invoice, :edit, invoice)
-    expect(response).to redirect_to("/cm_admin/access-denied")
+    expect(response).to redirect_to("/admin/access-denied")
   end
 end
 ```

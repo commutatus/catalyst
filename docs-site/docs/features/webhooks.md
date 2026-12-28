@@ -323,7 +323,7 @@ end
 
 `Catalyst::WebhookRouter` resolves `:service` to a controller by convention — `service=postmark` dispatches to `Catalyst::PostmarkWebhooksController#receive`, `service=bright_data` to `Catalyst::BrightDataWebhooksController#receive` — and responds with `404` when no matching `WebhooksController` subclass exists. The optional `:event_id` segment is exposed as `params[:event_id]`, which pre-create flows use to look up the event.
 
-Any `Catalyst::XxxWebhooksController < Catalyst::WebhooksController` is therefore automatically reachable at `POST /cm_admin/webhooks/xxx` (and `POST /cm_admin/webhooks/xxx/:event_id`) — no host-app route needed. Add a custom route only when you need a non-conventional path:
+Any `Catalyst::XxxWebhooksController < Catalyst::WebhooksController` is therefore automatically reachable at `POST /admin/webhooks/xxx` (and `POST /admin/webhooks/xxx/:event_id`) — no host-app route needed. Add a custom route only when you need a non-conventional path:
 
 ```ruby
 # config/routes.rb (host app)
@@ -344,7 +344,7 @@ Catalyst includes a `PostmarkWebhooksController` that inherits from `WebhooksCon
 - Permits the full payload for storage: message/delivery/bounce fields, `FirstOpen`, `OriginalLink`, `ClickLocation`, `UserAgent`, `Platform`, and the nested `Client`/`OS`/`Geo` objects
 - When logging is disabled, processes inline via `PostmarkWebhookService.process(webhook_payload)`
 
-The route is available at `POST /cm_admin/webhooks/postmark` (via the generic webhook router).
+The route is available at `POST /admin/webhooks/postmark` (via the generic webhook router).
 
 ## Catalyst::WebhookEvent Model
 

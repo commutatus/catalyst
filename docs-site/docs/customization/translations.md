@@ -68,7 +68,7 @@ Apps upgrading from CM Admin that used `config.scope = "cm_admin"` must change t
 
 ### Add a translation
 
-Open `/cm_admin/translations` and create a translation with:
+Open `/admin/translations` and create a translation with:
 
 - **key** — the source text, e.g. `Edit`
 - **value** — the translated text, e.g. `يحرر`

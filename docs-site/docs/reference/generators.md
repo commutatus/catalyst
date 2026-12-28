@@ -78,7 +78,6 @@ rails generate catalyst:install
 - Installs Action Text for rich text editing
 - Creates the Catalyst initializer (`config/initializers/catalyst.rb`)
 - Sets up custom JavaScript and CSS files
-- Creates the application policy for authorization
 - Mounts the Catalyst engine in routes
 - Creates migrations for the `ct_file_imports`, `ct_file_exports` and `ct_index_preferences` tables
 - Installs i18n ActiveRecord for translations, with an initializer (`config/initializers/i18n_active_record.rb`) that lets the app boot before the database exists
