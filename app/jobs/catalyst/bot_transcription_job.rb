@@ -1,7 +1,7 @@
 class Catalyst::BotTranscriptionJob < ApplicationJob
   ERROR_MESSAGE = "Couldn't transcribe the recording. Please try again.".freeze
 
-  queue_as { Catalyst::PlatformSettings.fetch("ct-bot-queue", "default") }
+  queue_as { Catalyst::PlatformSettings.fetch("catalyst-ai-queue", "default") }
 
   def perform(transcription_id)
     transcription = Catalyst::BotTranscription.find_by(id: transcription_id)

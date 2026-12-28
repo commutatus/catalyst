@@ -188,6 +188,7 @@ module Catalyst
           rename_column: {regex: /rename_column\s+:(\w+),\s+:(\w+),\s+:(\w+)/, keys: %i[table old_column new_column]},
           remove_column: {regex: /remove_column\s+:(\w+),\s+:(\w+)/, keys: %i[table column]},
           add_reference: {regex: /add_reference\s+:(\w+),\s+:(\w+)/, keys: %i[table reference]},
+          rename_platform_setting: {regex: /rename_platform_setting\s+"([^"]+)",\s+"([^"]+)"/, keys: %i[old_name new_name]},
           drop_compatibility_view: {regex: /drop_compatibility_view\s+:(\w+)/, keys: [:view]}
         }.freeze
 
@@ -214,6 +215,7 @@ module Catalyst
           rename_column: ->(op) { table_exists?(op[:table]) && column_exists?(op[:table], op[:old_column]) && !column_exists?(op[:table], op[:new_column]) },
           remove_column: ->(op) { table_exists?(op[:table]) && column_exists?(op[:table], op[:column]) },
           add_reference: ->(op) { table_exists?(op[:table]) && !column_exists?(op[:table], "#{op[:reference]}_id") },
+          rename_platform_setting: ->(op) { platform_setting_exists?(op[:old_name]) && !platform_setting_exists?(op[:new_name]) },
           drop_compatibility_view: ->(op) { ActiveRecord::Base.connection.view_exists?(op[:view]) }
         }.freeze
 
@@ -256,6 +258,14 @@ module Catalyst
           legacy = LEGACY_COLUMNS[column_name.to_s]
           connection = ActiveRecord::Base.connection
           connection.column_exists?(table, column_name) || (!legacy.nil? && connection.column_exists?(table, legacy))
+        end
+
+        def platform_setting_exists?(name)
+          table = existing_table("ct_platform_settings")
+          return false unless table
+
+          connection = ActiveRecord::Base.connection
+          connection.select_value("SELECT 1 FROM #{table} WHERE slug = #{connection.quote(name.parameterize)}").present?
         end
 
         def index_exists_by_name?(table_name, index_name)

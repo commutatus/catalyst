@@ -19,10 +19,10 @@ class Catalyst::BotAgent < RubyLLM::Agent
 
     private
 
-    def custom_endpoint? = Catalyst::CustomEndpointProvider.url.present?
+    def custom_endpoint? = RubyLLM.config.custom_endpoint_api_base.present?
 
     def model_options
-      model = Catalyst::PlatformSettings.fetch("ct-bot-model", DEFAULT_MODEL)
+      model = Catalyst::PlatformSettings.fetch("catalyst-ai-model", DEFAULT_MODEL)
       return {model:, provider: :openrouter} unless custom_endpoint?
 
       {model:, provider: :custom_endpoint, assume_model_exists: true}

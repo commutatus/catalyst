@@ -7,7 +7,7 @@ sidebar_position: 10
 
 # Catalyst AI
 
-Catalyst AI (CT Bot) is an opt-in chat assistant inside the admin panel. It answers questions with [MCP tools](./mcp-server.md) on your models, streams replies, asks clarifying questions and asks for confirmation before changing data. What you get:
+Catalyst AI is an opt-in chat assistant inside the admin panel. It answers questions with [MCP tools](./mcp-server.md) on your models, streams replies, asks clarifying questions and asks for confirmation before changing data. What you get:
 
 - **Floating chat widget** on every admin page — history, unread badges, file attachments, Lexxy composer
 - **Streaming replies** over ActionCable
@@ -27,7 +27,8 @@ rails db:migrate
 
 ```yaml title="rails credentials:edit"
 catalyst_ai:
-  openrouter_api_key: sk-or-...
+  api_key: sk-or-...
+  transcription_api_key: sk-or-... # voice input
 ```
 
 Then register the models, declare `mcp_actions` on the models it may query and enable **Catalyst AI** on a role. See [Setup](#setup).
@@ -70,9 +71,10 @@ or association accordingly. See
 config.included_models = [..., Catalyst::BotConversation, Catalyst::BotMessage, Catalyst::BotTranscription, RubyLlmUsage]
 ```
 
-### 3. Add your OpenRouter API key
+### 3. Add your API keys
 
-To use another API instead, see [Use your own model endpoint](#use-your-own-model-endpoint).
+Replies and voice input each have their own endpoint and key. Both endpoints default to
+[OpenRouter](https://openrouter.ai), so an app that uses it only needs the keys:
 
 ```bash
 rails credentials:edit
@@ -80,8 +82,21 @@ rails credentials:edit
 
 ```yaml
 catalyst_ai:
-  openrouter_api_key: sk-or-...
+  api_key: sk-or-...
+  transcription_api_key: sk-or-...
 ```
+
+| Credential                            | Environment variable                 | Default                        |
+| ------------------------------------- | ------------------------------------ | ------------------------------ |
+| `catalyst_ai.endpoint`                | `CATALYST_AI_ENDPOINT`               | `https://openrouter.ai/api/v1` |
+| `catalyst_ai.api_key`                 | `CATALYST_AI_API_KEY`                | None                           |
+| `catalyst_ai.transcription_endpoint`  | `CATALYST_AI_TRANSCRIPTION_ENDPOINT` | `https://openrouter.ai/api/v1` |
+| `catalyst_ai.transcription_api_key`   | `CATALYST_AI_TRANSCRIPTION_API_KEY`  | None                           |
+
+A credential is used before its environment variable. The two keys are never used for each other: without
+`transcription_api_key` the microphone button is hidden, even if the same OpenRouter key would work for both.
+
+To use another API instead, see [Use your own model endpoint](#use-your-own-model-endpoint).
 
 ### 4. Configure ActionCable
 
@@ -221,43 +236,45 @@ end
 
 ## Platform settings
 
-Five admin-managed settings under the **Catalyst AI** category configure
+Four admin-managed settings under the **Catalyst AI** category configure
 runtime behavior (create them via
 `Catalyst::PlatformSetting.add_ct_default_settings` or the Platform Settings page):
 
-| Setting                    | Slug                         | Purpose                                                                            | Default                         |
-| -------------------------- | ---------------------------- | ---------------------------------------------------------------------------------- | ------------------------------- |
-| CT Bot Greeting            | `ct-bot-greeting`            | Message shown at the start of every new chat                                       | `Hi! How can I help you today?` |
-| CT Bot Endpoint            | `ct-bot-endpoint`            | Base URL of an OpenAI-compatible API to use instead of OpenRouter                  | Blank (OpenRouter)              |
-| CT Bot Model               | `ct-bot-model`               | OpenRouter model ID (e.g. `openai/gpt-5.6`), or the endpoint's model name          | `openai/gpt-5.6-sol`            |
-| CT Bot Queue               | `ct-bot-queue`               | Sidekiq queue used for `Catalyst::BotReplyJob` and `Catalyst::BotTranscriptionJob` | `default`                       |
-| CT Bot Transcription Model | `ct-bot-transcription-model` | OpenRouter model ID used to transcribe voice input                                 | `openai/gpt-transcribe`         |
+| Setting                         | Slug                              | Purpose                                                                            | Default                         |
+| ------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------- |
+| Catalyst AI Greeting            | `catalyst-ai-greeting`            | Message shown at the start of every new chat                                       | `Hi! How can I help you today?` |
+| Catalyst AI Model               | `catalyst-ai-model`               | OpenRouter model ID (e.g. `openai/gpt-5.6`), or the endpoint's model name          | `openai/gpt-5.6-sol`            |
+| Catalyst AI Queue               | `catalyst-ai-queue`               | Sidekiq queue used for `Catalyst::BotReplyJob` and `Catalyst::BotTranscriptionJob` | `default`                       |
+| Catalyst AI Transcription Model | `catalyst-ai-transcription-model` | OpenRouter model ID, or the endpoint's model name, used to transcribe voice input  | `openai/gpt-transcribe`         |
+
+Apps that still have these settings under their old **CT Bot** names get a migration that renames them from
+`rails catalyst:install_migrations`.
 
 ## Use your own model endpoint
 
-Replies go to OpenRouter by default. To use another API that supports OpenAI-style chat completions, such as a
+Replies and voice input go to OpenRouter by default. Each can use another OpenAI-compatible API instead, such as a
 self-hosted model:
 
-1. Set **CT Bot Endpoint** to its base URL, such as `https://llm.example.com/v1`, without `/chat/completions`.
-2. Set **CT Bot Model** to the model name the API expects. The default is an OpenRouter model, so don't leave it blank.
-3. If the API needs a key, add it to credentials, or set `CATALYST_AI_CUSTOM_ENDPOINT_API_KEY`, and deploy:
+```yaml title="rails credentials:edit"
+catalyst_ai:
+  endpoint: https://llm.example.com/v1
+  api_key: ... # leave out if the API needs no key
+  transcription_endpoint: https://speech.example.com/v1
+  transcription_api_key: ...
+```
 
-   ```yaml title="rails credentials:edit"
-   catalyst_ai:
-     custom_endpoint_api_key: ...
-   ```
+1. Set the endpoint to the API's base URL, without `/chat/completions` or `/audio/transcriptions`, and deploy.
+2. Set **Catalyst AI Model**, or **Catalyst AI Transcription Model** for voice input, to the model name the API expects.
+   The defaults are OpenRouter models, so don't leave them blank.
 
-If the settings don't exist yet, create them with `Catalyst::PlatformSetting.add_ct_default_settings`.
-
-- Changes to the settings apply from the next reply, in existing chats too. Clear **CT Bot Endpoint** to go back to
-  OpenRouter, and set **CT Bot Model** back to an OpenRouter model.
-- The OpenRouter key is never sent to the endpoint. The endpoint's key is sent to whichever URL is set, along with
-  the chat, so limit who can edit platform settings.
+- A new endpoint applies from the next reply after a deploy, in existing chats too. To go back to OpenRouter, remove the
+  endpoint, and set the key and the model back to OpenRouter's.
+- Each key is only sent to its own endpoint, along with the chat or the recording.
 - The app server and Sidekiq must both be able to reach the endpoint. There is no fallback to OpenRouter: when the
   endpoint is down, replies fail with an error message.
-- The model must support tool calls and streaming.
-- Voice input still uses OpenRouter. Without an OpenRouter key, the microphone button is hidden.
-- No cost is recorded for these replies, so the cost limits don't apply. The message limits still do.
+- The reply model must support tool calls and streaming. The voice endpoint must accept file uploads at
+  `/audio/transcriptions`, as OpenAI's does, in the format the browser records (usually WebM or MP4).
+- No cost is recorded for a custom endpoint, so the cost limits don't apply to it. The message and voice limits still do.
 
 ## Limits
 

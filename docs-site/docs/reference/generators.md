@@ -41,7 +41,7 @@ Catalyst ships Rails generators that create the migrations, initializers and boi
 | `rails generate catalyst:add_webhook_event_recipient`          | Adds recipient link and original_link columns to ct_webhook_events           |
 | `rails generate catalyst:add_state_transitions`                | Creates the ct_state_transitions table that logs state machine moves         |
 | `rails generate catalyst:ct_page_view`                         | Creates ct_page_views table for Saved Views (replaces index preferences)     |
-| `rails generate catalyst:add_bot_conversations`                | Creates the tables for the Catalyst AI (CT Bot) chat feature                 |
+| `rails generate catalyst:add_bot_conversations`                | Creates the tables for the Catalyst AI chat feature                          |
 | `rails generate catalyst:add_bot_transcriptions`               | Creates the ct_bot_transcriptions table for Catalyst AI voice input          |
 | `rails generate catalyst:add_ruby_llm_persistence`             | Upgrades an existing Catalyst AI install to RubyLLM persistence tables       |
 | `rails generate catalyst:add_trackable_columns`                | Adds `created_by_id` / `updated_by_id` to models that include `Trackable`    |
@@ -734,14 +734,14 @@ rails generate catalyst:add_bot_conversations
 - Add `Catalyst::BotConversation, Catalyst::BotMessage, RubyLlmUsage` to `config.included_models` in `catalyst.rb`
 - Upgrading an existing Catalyst AI install? Don't rerun this generator — run `catalyst:add_ruby_llm_persistence` instead (below)
 - Run `rails db:migrate`
-- Add your OpenRouter key to credentials: `catalyst_ai.openrouter_api_key`
+- Add your OpenRouter key to credentials: `catalyst_ai.api_key`, and `catalyst_ai.transcription_api_key` for voice input
 - Ensure `config/cable.yml` exists (Redis adapter recommended in production) — replies stream over ActionCable
 - Declare `mcp_actions` on the models the assistant may query
 - Enable **Catalyst AI** on each `Catalyst::Role` that should see the widget
 
 **Why you need it:**
 
-Sets up **Catalyst AI (CT Bot)** — an in-app chat widget that answers admin users' questions using your MCP-enabled models. See [Catalyst AI](../features/catalyst-ai.md) for the full feature guide.
+Sets up **Catalyst AI** — an in-app chat widget that answers admin users' questions using your MCP-enabled models. See [Catalyst AI](../features/catalyst-ai.md) for the full feature guide.
 
 ---
 
