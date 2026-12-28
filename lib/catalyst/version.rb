@@ -1,3 +1,3 @@
 module Catalyst
-  VERSION = "11.0.4"
+  VERSION = "11.1.0"
 end
