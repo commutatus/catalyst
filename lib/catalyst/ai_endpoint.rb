@@ -1,20 +1,23 @@
 module Catalyst
-  # An OpenAI-compatible API used by Catalyst AI, with its URL and key from credentials or the environment.
-  # The chat URL can also be set in platform settings, which are used first.
+  # An OpenAI-compatible API used by Catalyst AI, with its key from credentials or the environment.
+  # The URL comes from platform settings, then credentials, then the environment.
   class AiEndpoint
     OPENROUTER_URL = "https://openrouter.ai/api/v1".freeze
-    CHAT_SETTING_SLUG = "catalyst-ai-endpoint".freeze
+    SETTING_SLUGS = [
+      CHAT_SETTING_SLUG = "catalyst-ai-endpoint".freeze,
+      TRANSCRIPTION_SETTING_SLUG = "catalyst-ai-transcription-endpoint".freeze
+    ].freeze
 
     class << self
-      def chat = new(:endpoint, :api_key, setting_slug: CHAT_SETTING_SLUG)
+      def chat = new(CHAT_SETTING_SLUG, :endpoint, :api_key)
 
-      def transcription = new(:transcription_endpoint, :transcription_api_key)
+      def transcription = new(TRANSCRIPTION_SETTING_SLUG, :transcription_endpoint, :transcription_api_key)
     end
 
-    def initialize(url_name, api_key_name, setting_slug: nil)
+    def initialize(setting_slug, url_name, api_key_name)
+      @setting_slug = setting_slug
       @url_name = url_name
       @api_key_name = api_key_name
-      @setting_slug = setting_slug
     end
 
     def url = (platform_setting || setting(@url_name) || OPENROUTER_URL).chomp("/")
@@ -35,7 +38,7 @@ module Catalyst
 
     private
 
-    def platform_setting = @setting_slug && Catalyst::PlatformSettings.fetch(@setting_slug, nil)
+    def platform_setting = Catalyst::PlatformSettings.fetch(@setting_slug, nil)
 
     def setting(name)
       Rails.application.credentials.dig(:catalyst_ai, name).presence || ENV["CATALYST_AI_#{name.upcase}"].presence

@@ -23,9 +23,12 @@ class Catalyst::PlatformSetting < ApplicationRecord
        "Catalyst AI Endpoint. Leave blank for the default OpenRouter model."},
     {name: "Catalyst AI Queue", description: "The Sidekiq queue used to process Catalyst AI replies.",
      value: "default", category: "Catalyst AI"},
+    {name: "Catalyst AI Transcription Endpoint", category: "Catalyst AI",
+     description: "The base URL of an OpenAI-compatible API to use for voice input instead of OpenRouter " \
+       "(e.g. https://speech.example.com/v1). The CATALYST_AI_TRANSCRIPTION_API_KEY key is sent to it. Leave blank to use OpenRouter."},
     {name: "Catalyst AI Transcription Model", category: "Catalyst AI",
      description: "The model ID used by Catalyst AI for voice input: an OpenRouter ID (e.g. openai/gpt-transcribe), or the name " \
-       "used by the API set in CATALYST_AI_TRANSCRIPTION_ENDPOINT. Leave blank for the default OpenRouter model."},
+       "used by the Catalyst AI Transcription Endpoint. Leave blank for the default OpenRouter model."},
     {name: "Enable User Groups",
      description: "When on, roles can be mapped to user groups and role dropdowns filter by the selected user group. " \
        "Create the user groups and map roles first — dropdowns are empty for a user group that has no roles or doesn't exist.",
@@ -38,7 +41,7 @@ class Catalyst::PlatformSetting < ApplicationRecord
 
   validates :name, :slug, presence: true, uniqueness: {case_sensitive: false}
   validates :value, format: {with: %r{\Ahttps?://[^\s/?#]+[^\s?#]*\z}i, message: "must be a URL starting with http:// or https://"},
-    allow_blank: true, if: -> { slug == Catalyst::AiEndpoint::CHAT_SETTING_SLUG }
+    allow_blank: true, if: -> { Catalyst::AiEndpoint::SETTING_SLUGS.include?(slug) }
 
   belongs_to :category, class_name: "Constant", optional: true
   belongs_to :created_by, polymorphic: true, optional: true

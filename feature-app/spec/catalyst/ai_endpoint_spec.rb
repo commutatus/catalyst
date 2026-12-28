@@ -31,23 +31,26 @@ RSpec.describe Catalyst::AiEndpoint do
     expect(chat).to have_attributes(url: "https://env.example.com/v1", api_key: "env-key")
   end
 
-  it "uses the platform setting first for the chat URL only" do
-    stub_catalyst_ai(credentials: {endpoint: "https://credentials.example.com/v1", api_key: "key"})
-    setting = Catalyst::PlatformSetting.create!(name: "Catalyst AI Endpoint", value: "https://setting.example.com/v1/")
-
-    expect(chat).to have_attributes(url: "https://setting.example.com/v1", api_key: "key", provider: :custom_endpoint)
+  it "uses each platform setting before the other sources of its URL" do
+    stub_catalyst_ai(credentials: {endpoint: "https://credentials.example.com/v1", api_key: "chat-key", transcription_api_key: "voice-key"})
+    setting = Catalyst::PlatformSetting.create!(name: "Catalyst AI Endpoint", value: "https://chat.example.com/v1/")
+    expect(chat).to have_attributes(url: "https://chat.example.com/v1", api_key: "chat-key", provider: :custom_endpoint)
     expect(transcription.url).to eq("https://openrouter.ai/api/v1")
 
+    Catalyst::PlatformSetting.create!(name: "Catalyst AI Transcription Endpoint", value: "https://voice.example.com/v1")
     setting.update!(value: "")
     expect(chat.url).to eq("https://credentials.example.com/v1")
+    expect(transcription).to have_attributes(url: "https://voice.example.com/v1", api_key: "voice-key", provider: :custom_endpoint)
   end
 
-  it "accepts only http(s) URLs in the platform setting" do
-    setting = Catalyst::PlatformSetting.new(name: "Catalyst AI Endpoint", value: "llm.example.com/v1")
-    expect(setting).not_to be_valid
+  it "accepts only http(s) URLs in the platform settings" do
+    ["Catalyst AI Endpoint", "Catalyst AI Transcription Endpoint"].each do |name|
+      setting = Catalyst::PlatformSetting.new(name:, value: "llm.example.com/v1")
+      expect(setting).not_to be_valid
 
-    setting.value = "https://llm.example.com/v1"
-    expect(setting).to be_valid
+      setting.value = "https://llm.example.com/v1"
+      expect(setting).to be_valid
+    end
   end
 
   it "ignores the names it replaced" do
