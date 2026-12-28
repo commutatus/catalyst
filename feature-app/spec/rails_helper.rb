@@ -10,10 +10,10 @@ require_relative "support/catalyst_ai_helpers"
 require_relative "support/error_reporting_helpers"
 
 ENV["RAILS_ENV"] ||= "test"
+ENV["CATALYST_AI_API_KEY"] ||= "test"
 require_relative "../config/environment"
 # Prevent database truncation if the environment is production
 abort("The Rails environment is running in production mode!") if Rails.env.production?
-RubyLLM.config.openrouter_api_key ||= "test"
 # Uncomment the line below in case you have `--require rails_helper` in the `.rspec` file
 # that will avoid rails generators crashing because migrations haven't been run yet
 # return unless Rails.env.test?

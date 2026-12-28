@@ -6,23 +6,31 @@ RSpec.describe Catalyst::BotAgent do
 
   around do |example|
     keys = %i[openrouter_api_key custom_endpoint_api_base custom_endpoint_api_key].index_with { |key| RubyLLM.config.public_send(key) }
-    RubyLLM.config.openrouter_api_key = "openrouter-key"
-    RubyLLM.config.custom_endpoint_api_base = nil
-    RubyLLM.config.custom_endpoint_api_key = "endpoint-key"
     example.run
   ensure
     keys.each { |key, value| RubyLLM.config.public_send(:"#{key}=", value) }
   end
 
-  before { ::Current.user = user }
+  before do
+    ::Current.user = user
+    use_openrouter
+  end
+
   after { ::Current.reset }
 
   def set(name, value)
     Catalyst::PlatformSetting.find_or_initialize_by(name:).update!(value:)
   end
 
-  def use_endpoint(model: "local-model")
-    RubyLLM.config.custom_endpoint_api_base = endpoint
+  def configure_ai(env)
+    stub_catalyst_ai(env:)
+    Catalyst::AiEndpoint.chat.apply_to(RubyLLM.config)
+  end
+
+  def use_openrouter = configure_ai("CATALYST_AI_API_KEY" => "openrouter-key")
+
+  def use_endpoint(model: "local-model", url: endpoint, key: "endpoint-key")
+    configure_ai({"CATALYST_AI_ENDPOINT" => url, "CATALYST_AI_API_KEY" => key}.compact)
     set("Catalyst AI Model", model)
   end
 
@@ -47,8 +55,7 @@ RSpec.describe Catalyst::BotAgent do
   end
 
   it "sends no key when the endpoint has none" do
-    RubyLLM.config.custom_endpoint_api_key = nil
-    use_endpoint
+    use_endpoint(key: nil)
 
     expect(provider_of(create_chat).headers).to eq({})
   end
@@ -65,7 +72,7 @@ RSpec.describe Catalyst::BotAgent do
     use_endpoint
     expect(described_class.find(chat.id)).to have_attributes(provider: "custom_endpoint", model_id: "local-model")
 
-    RubyLLM.config.custom_endpoint_api_base = nil
+    use_openrouter
     set("Catalyst AI Model", "")
     expect(described_class.find(chat.id)).to have_attributes(provider: "openrouter", model_id: "openai/gpt-5.6-sol")
   end
@@ -82,16 +89,15 @@ RSpec.describe Catalyst::BotAgent do
   end
 
   it "is configured with an endpoint and no OpenRouter key" do
-    RubyLLM.config.openrouter_api_key = nil
+    configure_ai({})
     expect(described_class).not_to be_configured
 
-    use_endpoint
+    use_endpoint(key: nil)
     expect(described_class).to be_configured
   end
 
   it "rejects an endpoint that isn't an http(s) URL" do
-    use_endpoint
-    RubyLLM.config.custom_endpoint_api_base = "llm.example.com/v1"
+    use_endpoint(url: "llm.example.com/v1")
 
     expect { provider_of(create_chat).api_base }.to raise_error(RubyLLM::ConfigurationError, /custom_endpoint_api_base/)
   end
