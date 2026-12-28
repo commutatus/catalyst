@@ -57,6 +57,31 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
 
       expect(list(sort_column: "api_token", sort_direction: "asc")["data"].pluck("id")).to eq(list["data"].pluck("id"))
     end
+
+    context "when some records have no value in the sort column" do
+      let!(:cheap) { FactoryBot.create(:demo_form, price: 10) }
+      let!(:expensive) { FactoryBot.create(:demo_form, price: 500) }
+
+      before do
+        DemoForm.where(id: [newer.id, older.id]).update_all(price: nil)
+        demo_form_model = Catalyst::Mcp::Registry.find_model!("demo_form")
+        allow(demo_form_model).to receive(:sort_columns).and_return([Catalyst::Models::Sort.new(column: "price")])
+      end
+
+      it "lists them last when sorting descending" do
+        ids = list(sort_column: "price", sort_direction: "desc")["data"].pluck("id")
+
+        expect(ids.first(2)).to eq([expensive.id, cheap.id])
+        expect(ids.last(2)).to contain_exactly(newer.id, older.id)
+      end
+
+      it "lists them last when sorting ascending" do
+        ids = list(sort_column: "price", sort_direction: "asc")["data"].pluck("id")
+
+        expect(ids.first(2)).to eq([cheap.id, expensive.id])
+        expect(ids.last(2)).to contain_exactly(newer.id, older.id)
+      end
+    end
   end
 
   describe "filters" do

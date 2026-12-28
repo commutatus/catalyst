@@ -30,9 +30,10 @@ module Catalyst
 
             def safe_order(records, sort_column, sort_direction)
               return records unless ct_model.sort_columns.map { |sort| sort.column.to_s }.include?(sort_column.to_s)
-              return records unless %w[asc desc].include?(sort_direction.to_s.downcase)
+              direction = sort_direction.to_s.downcase
+              return records unless %w[asc desc].include?(direction)
 
-              records.order(sort_column => sort_direction.to_sym)
+              records.order(model.arel_table[sort_column].public_send(direction).nulls_last)
             end
 
             def paginate(records, args)

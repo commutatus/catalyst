@@ -412,6 +412,8 @@ caller's own record, so no permission scope or `authorize!` check is applied.
 Records are filtered through the scope of the role's `index` permission — the
 same scope used by the Catalyst index page and exports.
 
+Records with no value in `sort_column` are listed last in both directions.
+
 #### Response structure
 
 ```json
