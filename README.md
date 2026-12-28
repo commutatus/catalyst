@@ -1,4 +1,18 @@
-# CmAdmin
+# CmAdmin (deprecated)
+
+> **cm-admin has been renamed to Catalyst.** The new gem is [better-platforms-catalyst](https://rubygems.org/gems/better-platforms-catalyst), developed at [commutatus/catalyst](https://github.com/commutatus/catalyst).
+>
+> cm-admin 4.6.5.1 is the final release. It works the same as 4.6.5 and will get no further updates.
+
+For a new app, install Catalyst instead:
+
+```ruby
+gem 'better-platforms-catalyst'
+```
+
+For an existing app, don't just swap the gem name. Catalyst needs Rails 8, renames the `CmAdmin` classes and has other breaking changes. Follow the [upgrade guides](https://docs.catalyst.betterplatforms.net/docs/upgrading) first.
+
+The rest of this README describes cm-admin 4.6.5.
 
 An admin gem for Ruby on Rails application. Get your admin panel setup running quickly.
 
@@ -26,7 +40,7 @@ Install the gem
 
 ## Documentation
 
-You can find more detailed documentation [here](https://docs.cm-admin.commutatus.com/)
+You can find more detailed documentation in the [docs folder](https://github.com/commutatus/catalyst/tree/v4.6.5/docs)
 
 ## Demo
 
