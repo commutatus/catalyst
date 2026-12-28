@@ -11,9 +11,11 @@ class Catalyst::BotAgent < RubyLLM::Agent
     end
 
     def find(id, **)
-      move_to_current_endpoint(chat_class.find(id))
+      move_to_current_endpoint(chat_class.find(id).with_context(endpoint_context))
       super
     end
+
+    def endpoint_context = RubyLLM.context { |config| Catalyst::AiEndpoint.chat.apply_to(config) }
 
     private
 
@@ -84,6 +86,7 @@ class Catalyst::BotAgent < RubyLLM::Agent
     end
   end
 
+  context { Catalyst::BotAgent.endpoint_context }
   tools AskUserQuestionTool
   mcp Catalyst::BotMcp
   tool_options { {rounds: Catalyst::BotUsageLimits[:tool_rounds_per_reply]} }

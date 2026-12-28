@@ -93,8 +93,11 @@ catalyst_ai:
 | `catalyst_ai.transcription_endpoint`  | `CATALYST_AI_TRANSCRIPTION_ENDPOINT` | `https://openrouter.ai/api/v1` |
 | `catalyst_ai.transcription_api_key`   | `CATALYST_AI_TRANSCRIPTION_API_KEY`  | None                           |
 
-A credential is used before its environment variable. The two keys are never used for each other: without
-`transcription_api_key` the microphone button is hidden, even if the same OpenRouter key would work for both.
+A credential is used before its environment variable. The **Catalyst AI Endpoint** and
+**Catalyst AI Transcription Endpoint** [platform settings](#platform-settings) are used before both.
+
+The two keys are never used for each other: without `transcription_api_key` the microphone button is hidden, even if
+the same OpenRouter key would work for both.
 
 To use another API instead, see [Use your own model endpoint](#use-your-own-model-endpoint).
 
@@ -236,15 +239,17 @@ end
 
 ## Platform settings
 
-Four admin-managed settings under the **Catalyst AI** category configure
+Six admin-managed settings under the **Catalyst AI** category configure
 runtime behavior (create them via
 `Catalyst::PlatformSetting.add_ct_default_settings` or the Platform Settings page):
 
 | Setting                         | Slug                              | Purpose                                                                            | Default                         |
 | ------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------- |
 | Catalyst AI Greeting            | `catalyst-ai-greeting`            | Message shown at the start of every new chat                                       | `Hi! How can I help you today?` |
+| Catalyst AI Endpoint            | `catalyst-ai-endpoint`            | Base URL of an OpenAI-compatible API to use for replies instead of OpenRouter      | Blank (OpenRouter)              |
 | Catalyst AI Model               | `catalyst-ai-model`               | OpenRouter model ID (e.g. `openai/gpt-5.6`), or the endpoint's model name          | `openai/gpt-5.6-sol`            |
 | Catalyst AI Queue               | `catalyst-ai-queue`               | Sidekiq queue used for `Catalyst::BotReplyJob` and `Catalyst::BotTranscriptionJob` | `default`                       |
+| Catalyst AI Transcription Endpoint | `catalyst-ai-transcription-endpoint` | Base URL of an OpenAI-compatible API to use for voice input instead of OpenRouter | Blank (OpenRouter) |
 | Catalyst AI Transcription Model | `catalyst-ai-transcription-model` | OpenRouter model ID, or the endpoint's model name, used to transcribe voice input  | `openai/gpt-transcribe`         |
 
 Apps that still have these settings under their old **CT Bot** names get a migration that renames them from
@@ -263,13 +268,15 @@ catalyst_ai:
   transcription_api_key: ...
 ```
 
-1. Set the endpoint to the API's base URL, without `/chat/completions` or `/audio/transcriptions`, and deploy.
+1. Set the endpoint to the API's base URL, without `/chat/completions` or `/audio/transcriptions`, and deploy. Or
+   set it in the **Catalyst AI Endpoint** or **Catalyst AI Transcription Endpoint** platform setting, which needs no deploy.
 2. Set **Catalyst AI Model**, or **Catalyst AI Transcription Model** for voice input, to the model name the API expects.
    The defaults are OpenRouter models, so don't leave them blank.
 
-- A new endpoint applies from the next reply after a deploy, in existing chats too. To go back to OpenRouter, remove the
+- A new endpoint applies from the next reply or recording, in existing chats too. To go back to OpenRouter, remove the
   endpoint, and set the key and the model back to OpenRouter's.
-- Each key is only sent to its own endpoint, along with the chat or the recording.
+- Each key is only sent to its own endpoint, along with the chat or the recording. A key is sent to whichever URL
+  is in its endpoint setting, so limit who can edit platform settings.
 - The app server and Sidekiq must both be able to reach the endpoint. There is no fallback to OpenRouter: when the
   endpoint is down, replies fail with an error message.
 - The reply model must support tool calls and streaming. The voice endpoint must accept file uploads at
