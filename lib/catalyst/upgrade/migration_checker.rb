@@ -261,11 +261,11 @@ module Catalyst
         end
 
         def platform_setting_exists?(name)
-          table = existing_table("ct_platform_settings")
-          return false unless table
+          table_name = existing_table("ct_platform_settings")
+          return false unless table_name
 
-          connection = ActiveRecord::Base.connection
-          connection.select_value("SELECT 1 FROM #{table} WHERE slug = #{connection.quote(name.parameterize)}").present?
+          settings = Arel::Table.new(table_name)
+          ActiveRecord::Base.connection.select_value(settings.project(settings[:id]).where(settings[:slug].eq(name.parameterize))).present?
         end
 
         def index_exists_by_name?(table_name, index_name)
