@@ -4,13 +4,6 @@ RSpec.describe Catalyst::BotAgent do
   let(:user) { FactoryBot.create(:user) }
   let(:endpoint) { "https://llm.example.com/v1" }
 
-  around do |example|
-    keys = %i[openrouter_api_key custom_endpoint_api_base custom_endpoint_api_key].index_with { |key| RubyLLM.config.public_send(key) }
-    example.run
-  ensure
-    keys.each { |key, value| RubyLLM.config.public_send(:"#{key}=", value) }
-  end
-
   before do
     ::Current.user = user
     use_openrouter
@@ -22,10 +15,7 @@ RSpec.describe Catalyst::BotAgent do
     Catalyst::PlatformSetting.find_or_initialize_by(name:).update!(value:)
   end
 
-  def configure_ai(env)
-    stub_catalyst_ai(env:)
-    Catalyst::AiEndpoint.chat.apply_to(RubyLLM.config)
-  end
+  def configure_ai(env) = stub_catalyst_ai(env:)
 
   def use_openrouter = configure_ai("CATALYST_AI_API_KEY" => "openrouter-key")
 
@@ -52,6 +42,20 @@ RSpec.describe Catalyst::BotAgent do
     expect(chat).to have_attributes(provider: "custom_endpoint", model_id: "local-model")
     expect(provider_of(chat).api_base).to eq(endpoint)
     expect(provider_of(chat).headers).to eq("Authorization" => "Bearer endpoint-key")
+  end
+
+  it "applies a changed endpoint setting to existing chats without a restart" do
+    chat = create_chat
+    set("Catalyst AI Endpoint", endpoint)
+    set("Catalyst AI Model", "local-model")
+
+    moved = described_class.find(chat.id)
+    expect(moved).to have_attributes(provider: "custom_endpoint", model_id: "local-model")
+    expect(provider_of(moved)).to have_attributes(api_base: endpoint, headers: {"Authorization" => "Bearer openrouter-key"})
+
+    set("Catalyst AI Endpoint", "")
+    set("Catalyst AI Model", "")
+    expect(provider_of(described_class.find(chat.id)).api_base).to eq("https://openrouter.ai/api/v1")
   end
 
   it "sends no key when the endpoint has none" do

@@ -31,6 +31,25 @@ RSpec.describe Catalyst::AiEndpoint do
     expect(chat).to have_attributes(url: "https://env.example.com/v1", api_key: "env-key")
   end
 
+  it "uses the platform setting first for the chat URL only" do
+    stub_catalyst_ai(credentials: {endpoint: "https://credentials.example.com/v1", api_key: "key"})
+    setting = Catalyst::PlatformSetting.create!(name: "Catalyst AI Endpoint", value: "https://setting.example.com/v1/")
+
+    expect(chat).to have_attributes(url: "https://setting.example.com/v1", api_key: "key", provider: :custom_endpoint)
+    expect(transcription.url).to eq("https://openrouter.ai/api/v1")
+
+    setting.update!(value: "")
+    expect(chat.url).to eq("https://credentials.example.com/v1")
+  end
+
+  it "accepts only http(s) URLs in the platform setting" do
+    setting = Catalyst::PlatformSetting.new(name: "Catalyst AI Endpoint", value: "llm.example.com/v1")
+    expect(setting).not_to be_valid
+
+    setting.value = "https://llm.example.com/v1"
+    expect(setting).to be_valid
+  end
+
   it "ignores the names it replaced" do
     stub_catalyst_ai(env: {"CATALYST_AI_OPENROUTER_API_KEY" => "old", "CATALYST_AI_CUSTOM_ENDPOINT_API_KEY" => "old"})
 
