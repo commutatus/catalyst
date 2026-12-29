@@ -333,6 +333,8 @@ RSpec.describe "MCP custom and bulk action tools" do
     end
 
     describe "with a search filter on the index" do
+      before { truncate_tables!("demo_forms") }
+
       let!(:alpha) { FactoryBot.create(:demo_form, name: "Alpha", email: "one@example.com", status: "draft", user:) }
       let!(:beta) { FactoryBot.create(:demo_form, name: "Beta", email: "alpha@example.com", status: "draft", user:) }
 
