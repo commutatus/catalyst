@@ -133,5 +133,18 @@ RSpec.describe Catalyst::Mcp::ToolSchema do
       expect(properties["email"]).to include("type" => "string", "x-filter-type" => "string")
       expect(properties["email"]).not_to have_key("x-helper-method")
     end
+
+    it "says that the default of a filter is not applied, without evaluating it" do
+      default_value = -> { raise "evaluated while building the schema" }
+      filters = [
+        Catalyst::Models::Filter.new(db_column_name: :status, filter_type: :multi_select, options: {placeholder: "Status", default_value:}),
+        Catalyst::Models::Filter.new(db_column_name: :email, filter_type: :string, options: {placeholder: "Search email"})
+      ]
+      allow(Catalyst::Models::Action.find_by(ct_model, name: "index")).to receive(:filters).and_return(filters)
+
+      expect(properties["status"]["description"])
+        .to eq("Status. The index page applies a default when this filter isn't set. This tool doesn't, so more records can match")
+      expect(properties["email"]["description"]).to eq("Search email")
+    end
   end
 end

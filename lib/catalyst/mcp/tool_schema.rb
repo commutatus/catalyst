@@ -1,6 +1,7 @@
 module Catalyst
   module Mcp
     class ToolSchema
+      DEFAULT_VALUE_NOTE = "The index page applies a default when this filter isn't set. This tool doesn't, so more records can match".freeze
       SELECT_INPUT_TYPES = %i[single_select multi_select].freeze
       MULTI_VALUE_FORM_INPUT_TYPES = %i[multi_select checkbox_group].freeze
       FORM_INPUT_COLUMN_TYPES = {
@@ -201,6 +202,7 @@ module Catalyst
             "x-filter-type" => filter.filter_type.to_s
           }.with_indifferent_access
           schema[:items] = {type: "string"} if filter.filter_type == :multi_select
+          schema[:description] = "#{schema[:description]}. #{DEFAULT_VALUE_NOTE}" if filter.default_value.present?
           return schema unless SELECT_INPUT_TYPES.include?(filter.filter_type)
 
           enum_values = ar_model&.defined_enums&.dig(filter_name)
