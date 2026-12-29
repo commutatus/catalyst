@@ -81,10 +81,10 @@ module Catalyst
         end
 
         def bar_link(bar)
-          link_to(bar.event.title, bar.event.url, class: ["ct-calendar__bar", "status-tag", bar.event.badge_class,
+          event_tag(bar.event, class: ["ct-calendar__bar", "status-tag", bar.event.badge_class,
             {"ct-calendar__bar--continues-before": bar.continues_before?, "ct-calendar__bar--continues-after": bar.continues_after?}],
             style: "grid-column: #{bar.start_col} / #{bar.end_col + 1}; --lane: #{bar.lane}",
-            title: bar.event.title, aria: {label: bar_label(bar)}, data: {turbo_frame: "_top"})
+            title: bar.event.title, aria: {label: bar_label(bar)})
         end
 
         # Screen readers can't see the CSS placement, so each bar names the days it covers.
@@ -105,8 +105,13 @@ module Catalyst
         end
 
         def event_link(event)
-          link_to(event.title, event.url, class: ["ct-calendar__event", "status-tag", event.badge_class],
-            title: event.title, data: {turbo_frame: "_top"})
+          event_tag(event, class: ["ct-calendar__event", "status-tag", event.badge_class], title: event.title)
+        end
+
+        def event_tag(event, **options)
+          return tag.span(event.title, **options) if event.url.blank?
+
+          link_to(event.title, event.url, **options, data: {turbo_frame: "_top"})
         end
 
         def nav_button(label:, date:, icon: nil, text: nil, variant: :ghost, disabled: false)

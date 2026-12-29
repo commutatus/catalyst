@@ -81,7 +81,7 @@ module Catalyst
         elsif action.parent.present?
           Catalyst::Models::CustomAction.find_by(model, name: action.parent).parent_path
         end
-        show_path = (ct_path(:show, model, response_object.id) if catalyst.respond_to?(:"ct_show_#{model.singular_route_key}_path"))
+        show_path = (ct_path(:show, model, response_object.id) if ct_path?(:show, model))
         configured_url = current_action.redirection_url.presence || action.redirection_url.presence || redirection_url.presence
         redirect_url = configured_url || safe_return_path(request.referrer) || show_path
         allow_other_host = configured_url.present?
