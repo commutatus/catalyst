@@ -12,9 +12,9 @@ module Catalyst
           ::Catalyst::Models::Filter.filtered_data(transform(filters, definitions, search:), records, definitions)
         end
 
-        def search_key(definitions)
-          taken = definitions.any? { |filter| filter.filter_type != :search && filter.db_column_name.to_s == "search" }
-          taken ? "text_search" : "search"
+        def search_filter(definitions)
+          filter = definitions.find { |definition| definition.filter_type == :search }
+          filter if filter && (filter.filter_with.present? || filter.db_column_name.any?)
         end
 
         private
@@ -49,10 +49,10 @@ module Catalyst
         end
 
         def find_definition(definitions, name, search:)
-          return definitions.find { |filter| filter.filter_type == :search } if search && name == search_key(definitions)
-
           matches = definitions.select { |filter| Array(filter.db_column_name).first.to_s == name }
-          (matches.find { |filter| filter.filter_type != :search } if search) || matches.first
+          return matches.first unless search
+
+          (search_filter(definitions) if name == "search") || matches.find { |filter| filter.filter_type != :search } || matches.first
         end
       end
     end

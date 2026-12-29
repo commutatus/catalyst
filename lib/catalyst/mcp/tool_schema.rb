@@ -34,15 +34,15 @@ module Catalyst
           index_action = ::Catalyst::Models::Action.find_by(ct_model, name: "index")
           return {} unless index_action
 
-          index_action.filters.each_with_object({}) do |filter, acc|
-            if filter.filter_type == :search
-              acc[Filters.search_key(index_action.filters)] ||= search_filter_schema(filter) if search && searchable?(filter)
-              next
-            end
+          schema = index_action.filters.each_with_object({}) do |filter, acc|
+            next if filter.filter_type == :search
 
             name = Array(filter.db_column_name).first.to_s
             acc[name] = build_filter_schema(filter, name, ct_model.ar_model)
           end
+          search_filter = Filters.search_filter(index_action.filters) if search
+          schema["search"] = search_filter_schema(search_filter) if search_filter
+          schema
         rescue => e
           Rails.logger.error "[mcp] filter schema error for #{ct_model.name}: #{e.message}"
           {}
@@ -195,10 +195,6 @@ module Catalyst
             entity.row_fields.each { |field| collect_fields(field, fields, &visible) }
             entity.sections.each { |section| collect_fields(section, fields, &visible) }
           end
-        end
-
-        def searchable?(filter)
-          filter.filter_with.present? || filter.db_column_name.any?
         end
 
         def search_filter_schema(filter)

@@ -149,10 +149,10 @@ RSpec.describe Catalyst::Mcp::ToolSchema do
         expect(schema.transform_values { |filter| filter["x-filter-type"] }).to eq("search" => "search", "email" => "string")
       end
 
-      it "names the search filter text_search when another filter is called search" do
-        schema = search_schema(build_filter(:search, :string), build_filter(%i[name], :search))
+      it "gives the search key to the search filter over a filter called search" do
+        schema = search_schema(build_filter(%i[name], :search), build_filter(:search, :string))
 
-        expect(schema.transform_values { |filter| filter["x-filter-type"] }).to eq("search" => "string", "text_search" => "search")
+        expect(schema.transform_values { |filter| filter["x-filter-type"] }).to eq("search" => "search")
       end
 
       it "leaves out a search filter without columns or a scope" do

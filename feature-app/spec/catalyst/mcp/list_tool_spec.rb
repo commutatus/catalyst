@@ -110,12 +110,24 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
       expect(ids(search: "plan", email: "one")).to eq([alpha.id])
     end
 
-    it "searches with text_search when another filter is called search" do
-      stub_scope(:email_search) { |value| DemoForm.where(email: value) }
-      stub_filters(build_filter(:search, :string, filter_with: :email_search), build_filter(%i[name], :search))
+    describe "with a filter called search" do
+      let(:search_column_filter) { build_filter(:search, :string, filter_with: :email_search) }
 
-      expect(ids(text_search: "alpha")).to eq([alpha.id])
-      expect(ids(search: "alpha@example.com")).to eq([beta.id])
+      before { stub_scope(:email_search) { |value| DemoForm.where(email: value) } }
+
+      it "searches when the model has a search filter" do
+        stub_filters(search_column_filter, build_filter(%i[name], :search))
+
+        expect(ids(search: "alpha")).to eq([alpha.id])
+      end
+
+      it "applies that filter when no search is offered" do
+        stub_filters(search_column_filter)
+        expect(ids(search: "alpha@example.com")).to eq([beta.id])
+
+        stub_filters(build_filter([], :search), search_column_filter)
+        expect(ids(search: "alpha@example.com")).to eq([beta.id])
+      end
     end
 
     it "searches through a filter_with scope" do
