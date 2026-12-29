@@ -370,6 +370,16 @@ RSpec.describe "MCP custom and bulk action tools" do
         expect(published).to be_empty
       end
 
+      it "rejects a date that doesn't exist without running the action" do
+        %w[demo_form_bulk_approve demo_form_filtered_count].each do |tool_name|
+          result = serve(tool_name, created_at: {from: "2026-02-30"})
+
+          expect(result).to include("isError" => true)
+          expect(result.dig("content", 0, "text")).to include("invalid date")
+        end
+        expect(published).to be_empty
+      end
+
       it "never runs on unfiltered records when the range is badly shaped" do
         %w[demo_form_bulk_approve demo_form_filtered_count].product(bad_ranges).each do |tool_name, range|
           result = serve(tool_name, age: range)
