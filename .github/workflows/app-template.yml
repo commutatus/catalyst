@@ -1,0 +1,76 @@
+name: App template
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - ".github/workflows/app-template.yml"
+      - "*.gemspec"
+      - "app/**"
+      - "config/**"
+      - "docs-site/static/template.rb"
+      - "lib/**"
+      - "package*.json"
+
+concurrency:
+  group: app-template-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  new-app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CATALYST_GEM_PATH: ${{ github.workspace }}
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          working-directory: feature-app
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+
+      - name: Create an app from the template
+        working-directory: ${{ runner.temp }}
+        run: |
+          cp "$GITHUB_WORKSPACE/feature-app/.ruby-version" .
+          gem install rails --no-document
+          rails new template_app -d postgresql -m "$GITHUB_WORKSPACE/docs-site/static/template.rb"
+
+      - name: Sign in to the new app
+        working-directory: ${{ runner.temp }}/template_app
+        run: |
+          cp "$GITHUB_WORKSPACE/.github/app-template/admin_test.rb" test/integration/
+          bin/rails db:test:prepare test
+          bin/rails db:seed

@@ -4,25 +4,21 @@ An admin gem for Ruby on Rails application. Get your admin panel setup running q
 
 ## Installation
 
-Add these lines to your application's Gemfile:
+New app:
 
-```ruby
-gem "better-platforms-catalyst"
+```bash
+rails new myapp -d postgresql -m https://docs.catalyst.betterplatforms.net/template.rb
 ```
 
-And then execute:
+Existing app:
 
-    $ bundle install
+```bash
+bin/rails app:template LOCATION=https://docs.catalyst.betterplatforms.net/template.rb
+```
 
-Or install it yourself as:
+Both set up sign-in, roles, an admin user and a Users page. To set up each part yourself, see [Installation](https://docs.catalyst.betterplatforms.net/docs/getting-started/installation).
 
-    $ gem install better-platforms-catalyst
-
-## Usage
-
-Install the gem
-
-    $ rails g catalyst:install
+Using a coding agent? Give it [this prompt](https://docs.catalyst.betterplatforms.net/docs/getting-started/agents).
 
 ## Documentation
 
@@ -31,7 +27,6 @@ You can find more detailed documentation [here](https://docs.catalyst.betterplat
 ## Demo
 
 For demo check [here](https://demo.betterplatforms.net/users/sign_in)
-For demo repo check [here](https://github.com/commutatus/cm-admin-panel-demo)
 
 ## Development
 

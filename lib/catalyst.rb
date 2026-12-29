@@ -101,10 +101,9 @@ ActiveSupport.on_load(:active_record) do
     def self.catalyst(&block)
       Catalyst::StateMachine::Collector.collect(self, &block)
 
-      # skip initialization for db migrate task.
-      return if db_task_running? || assets_task_running?
+      return if assets_task_running?
 
-      include(Catalyst::ActionTextAttachable)
+      include(Catalyst::ActionTextAttachable) unless db_task_running?
 
       Catalyst.defer_model_initialization(self, &block)
     end
@@ -190,22 +189,31 @@ module Catalyst
     # loading, so it sees enums and other macros declared after the Catalyst
     # concern is included. Autoloaded models are initialized from the Zeitwerk
     # on_load hook (see engine.rb); anything still pending is initialized the
-    # first time the registered models are read.
+    # first time the registered models are read. In db: tasks they stay pending until the seeds run.
     def defer_model_initialization(entity, &block)
       pending_models[entity] = block
     end
 
     def initialize_pending_model(entity)
-      return if Catalyst::Engine.excluded_process_running?
+      return if model_initialization_skipped?
 
       block = pending_models.delete(entity)
       initialize_model(entity, &block) if block
     end
 
     def initialize_pending_models
-      return if Catalyst::Engine.excluded_process_running?
+      return if model_initialization_skipped?
 
       initialize_pending_model(pending_models.each_key.first) until pending_models.empty?
+    end
+
+    # db: tasks skip the admin models because the tables may not exist yet, but by the time they seed, they do.
+    def with_models_for_seeds
+      @seeding = true
+      apply_deferred_configuration! unless @configuration_prepared
+      yield
+    ensure
+      @seeding = false
     end
 
     def pending_models
@@ -219,6 +227,10 @@ module Catalyst
       ensure_unique_singular_route_key!(entity)
 
       config.catalyst_models << Catalyst::Model.new(entity, &)
+    end
+
+    def model_initialization_skipped?
+      !@seeding && (Catalyst::Engine.excluded_process_running? || ActiveRecord::Base.db_task_running?)
     end
 
     def ensure_unique_singular_route_key!(entity)
