@@ -49,7 +49,6 @@ module Catalyst
           end
         end
 
-        # The index page sends ranges as "from to to", which the filters and custom scopes read.
         def range_value(name, value)
           from, to = value.with_indifferent_access.values_at(:from, :to) if value.is_a?(Hash)
           raise ArgumentError, "#{name} needs from, to, or both" if from.blank? && to.blank?
