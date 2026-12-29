@@ -13,6 +13,7 @@ Catalyst ships Rails generators that create the migrations, initializers and boi
 
 | Command                                                        | Description                                                                  |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `rails generate catalyst:setup`                                | Full setup: install, sign-in, roles, an admin user and a Users page          |
 | `rails generate catalyst:install`                              | Initial setup - creates migrations, initializer, and mounts the engine       |
 | `rails generate catalyst:install_role`                         | Sets up role-based access control with permissions                           |
 | `rails generate catalyst:install_user_groups`                  | Creates User Groups tables and seeds the Enable User Groups setting          |
@@ -65,7 +66,23 @@ The generated files are versioned so that a migration always runs after the migr
 
 ## Core Generators
 
-### Install Generator
+### Setup Generator
+
+Takes an app with no sign-in, or with Devise, to a working admin. The [app template](../getting-started/quickstart.md) runs it for you.
+
+```bash
+rails generate catalyst:setup --path /admin
+```
+
+| Option       | Default             | Description                              |
+| ------------ | ------------------- | ---------------------------------------- |
+| `--path`     | `/catalyst`         | Where to mount the admin                 |
+| `--email`    | `admin@example.com` | Email of the development admin user      |
+| `--password` | `password`          | Password of the development admin user   |
+
+It runs the install and role generators and every remaining migration, creates `app/models/concerns/catalyst/admin/user.rb`, and builds the stylesheets. An app that already uses Devise keeps its own sign-in, and no admin user is created: give yourself the Admin role as the last message shows.
+
+## Install Generator
 
 **Command:**
 

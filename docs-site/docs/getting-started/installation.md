@@ -9,6 +9,10 @@ sidebar_position: 2
 
 Add Catalyst to an existing Rails app and mount it at `/catalyst`.
 
+:::tip
+One command does all of this for a new app, or for an app with no sign-in or with Devise: see [Quickstart](./quickstart.md). Follow the steps below for any other setup.
+:::
+
 ## Requirements
 
 | Requirement | Version                                                                                                                           |
