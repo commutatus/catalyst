@@ -1,4 +1,4 @@
-# A default role with every permission. Run `bin/rails db:seed` after adding a model, and after creating a new database.
+# A default role with every permission. Run `bin/rails db:seed` after adding a model.
 role = Catalyst::Role.find_or_create_by!(name: "Admin")
 Catalyst.config.catalyst_models.each do |model|
   model.available_actions.each do |action|

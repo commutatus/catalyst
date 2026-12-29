@@ -87,6 +87,10 @@ module Catalyst
       Catalyst::ApplicationController.include(Catalyst::SendsContentSecurityPolicy)
     end
 
+    initializer "catalyst.models_for_seeds" do |app|
+      app.class.set_callback(:load_seed, :around) { |_app, seeds| Catalyst.with_models_for_seeds(&seeds) }
+    end
+
     # Evaluate each model's catalyst block once its file has finished loading,
     # after any enums declared below the Catalyst concern (see Catalyst.defer_model_initialization).
     initializer "catalyst.deferred_model_initialization" do
