@@ -68,6 +68,8 @@ module Catalyst
           raise ArgumentError, "Invalid range for #{name}: from is after to" if from.present? && to.present? && from > to
 
           "#{from} to #{to}"
+        rescue Date::Error
+          raise ArgumentError, "Invalid date for #{name}"
         end
 
         def find_definition(definitions, name, search:)

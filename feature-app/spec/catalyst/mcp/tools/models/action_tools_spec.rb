@@ -375,7 +375,7 @@ RSpec.describe "MCP custom and bulk action tools" do
           result = serve(tool_name, created_at: {from: "2026-02-30"})
 
           expect(result).to include("isError" => true)
-          expect(result.dig("content", 0, "text")).to include("invalid date")
+          expect(result.dig("content", 0, "text")).to include("Invalid date for created_at")
         end
         expect(published).to be_empty
       end
