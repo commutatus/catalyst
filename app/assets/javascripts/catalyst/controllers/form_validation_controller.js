@@ -48,9 +48,28 @@ export function syncTelInputsToE164(form) {
   });
 }
 
+function showRequiredMessage(control) {
+  const formField = control.closest(".form-field");
+  if (formField?.querySelector(".invalid-feedback")) return;
+  const label =
+    formField?.querySelector(".field-label")?.textContent.trim() ||
+    control.labels?.[0]?.textContent.trim() ||
+    "This field";
+  const message = document.createElement("div");
+  message.className = "invalid-feedback d-block";
+  message.dataset.ctRequiredMessage = "";
+  message.textContent = `${label} is required`;
+  if (formField) formField.append(message);
+  else control.after(message);
+}
+
 export function validateForm(element) {
   if (!element) return [];
   const errors = [];
+
+  element
+    .querySelectorAll("[data-ct-required-message]")
+    .forEach((message) => message.remove());
 
   syncTelInputsToE164(element);
 
@@ -91,6 +110,7 @@ export function validateForm(element) {
       } else {
         errors.push(field);
       }
+      showRequiredMessage(fileLabel || field);
     });
 
   element.querySelectorAll(".combobox-toggle.required").forEach((field) => {
@@ -98,6 +118,7 @@ export function validateForm(element) {
     field.classList.toggle("is-invalid", !field.value);
     if (field.value) return;
     errors.push(field);
+    showRequiredMessage(field);
   });
 
   element.querySelectorAll(".nested_input_validation").forEach((field) => {
