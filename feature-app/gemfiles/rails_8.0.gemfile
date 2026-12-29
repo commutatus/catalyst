@@ -52,5 +52,6 @@ group :test do
   gem "airbrake"
   gem "capybara"
   gem "parallel_tests"
+  gem "propshaft", require: false
   gem "selenium-webdriver"
 end
