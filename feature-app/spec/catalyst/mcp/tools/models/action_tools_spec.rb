@@ -328,8 +328,70 @@ RSpec.describe "MCP custom and bulk action tools" do
 
       expect(response.error?).to be(true)
       expect(data).to include("error" => "ArgumentError")
-      expect(data["message"]).to include("Unknown filters for DemoForm: stauts", "Allowed: name, status")
+      expect(data["message"]).to include("Unknown filters for DemoForm: stauts", "Allowed: status")
       expect(records.map { |r| r.reload.status }).to all(eq("draft"))
+    end
+
+    describe "with a search filter on the index" do
+      let!(:alpha) { FactoryBot.create(:demo_form, name: "Alpha", email: "one@example.com", status: "draft", user:) }
+      let!(:beta) { FactoryBot.create(:demo_form, name: "Beta", email: "alpha@example.com", status: "draft", user:) }
+
+      def build_filter(columns, type, **options)
+        Catalyst::Models::Filter.new(db_column_name: columns, filter_type: type, options:)
+      end
+
+      def stub_filters(*filters)
+        allow(Catalyst::Models::Action.find_by(ct_model, name: "index")).to receive(:filters).and_return(filters)
+      end
+
+      def statuses = [alpha, beta].map { |record| record.reload.status }
+
+      %w[demo_form_bulk_approve demo_form_filtered_count].each do |tool_name|
+        it "rejects the search and its first column in #{tool_name}" do
+          %w[search name].each do |key|
+            response, data = call_tool(tool_name, "filters" => {key => "alpha"})
+
+            expect(response.error?).to be(true)
+            expect(data["message"]).to start_with("Unknown filters for DemoForm: #{key}. Allowed: status, ")
+          end
+          expect(statuses).to eq(%w[draft draft])
+        end
+
+        it "says filters are not supported in #{tool_name} when the model only has a search" do
+          stub_filters(build_filter(%i[name], :search))
+
+          _, data = call_tool(tool_name, "filters" => {"name" => "alpha"})
+
+          expect(data["message"]).to eq("DemoForm does not support filters")
+          expect(statuses).to eq(%w[draft draft])
+        end
+      end
+
+      it "applies a filter on the first search column, whichever is declared first" do
+        search = build_filter(%i[email name], :search)
+        email = build_filter(:email, :string)
+
+        [[search, email], [email, search]].each do |filters|
+          stub_filters(*filters)
+          _, data = call_tool("demo_form_filtered_count", "filters" => {"email" => "alpha"})
+          expect(data["record"]).to eq("count" => 1)
+        end
+
+        stub_filters(search, email)
+        call_tool("demo_form_bulk_approve", "filters" => {"email" => "alpha"})
+        expect(statuses).to eq(%w[draft published])
+      end
+
+      it "applies a filter called search" do
+        without_partial_double_verification do
+          allow(DemoForm).to receive(:email_search) { |value| DemoForm.where(email: value) }
+        end
+        stub_filters(build_filter(%i[name], :search), build_filter(:search, :string, filter_with: :email_search))
+
+        call_tool("demo_form_bulk_approve", "filters" => {"search" => "alpha@example.com"})
+
+        expect(statuses).to eq(%w[draft published])
+      end
     end
 
     it "rejects filters with empty values without running the action" do
