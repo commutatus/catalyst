@@ -211,6 +211,13 @@ module Catalyst
       app.config.assets.precompile += %w[catalyst_manifest lexxy.min.js local-time.es2017-esm.js]
     end
 
+    initializer "catalyst.propshaft" do |app|
+      if defined?(::Propshaft::Railtie)
+        require "catalyst/propshaft_asset_urls"
+        app.config.assets.compilers.unshift(["text/css", Catalyst::PropshaftAssetUrls])
+      end
+    end
+
     rake_tasks do
       load Catalyst::Engine.root.join("lib/tasks/catalyst_ai.rake")
       load Catalyst::Engine.root.join("lib/tasks/catalyst_css.rake")
