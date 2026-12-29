@@ -76,6 +76,14 @@ RSpec.describe "Installing Catalyst on a new app" do
   describe Catalyst::Generators::InstallGenerator do
     subject(:generator) { described_class.new([], {}, destination_root: migrate_dir) }
 
+    it "mounts the engine at /catalyst" do
+      allow(generator).to receive_messages(generate: nil, rake: nil, route: nil)
+
+      expect { generator.copy_initializer }.to output.to_stdout
+
+      expect(generator).to have_received(:route).with('mount Catalyst::Engine => "/catalyst"')
+    end
+
     it "keeps its own i18n initializer when the i18n-active_record generator runs" do
       allow(generator).to receive_messages(generate: nil, rake: nil, route: nil)
       allow(generator).to receive(:generate).with("i18n:active_record:install", any_args) do |name, *args|
