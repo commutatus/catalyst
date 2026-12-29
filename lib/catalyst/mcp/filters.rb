@@ -2,14 +2,19 @@ module Catalyst
   module Mcp
     class Filters
       class << self
-        def apply(records, ct_model, filters, strict: false)
+        def apply(records, ct_model, filters, strict: false, search: false)
           return records if filters.blank?
 
           definitions = ::Catalyst::Models::Action.find_by(ct_model, name: "index")&.filters.to_a
           validate!(filters, definitions, ct_model) if strict
           return records if definitions.empty?
 
-          ::Catalyst::Models::Filter.filtered_data(transform(filters, definitions), records, definitions)
+          ::Catalyst::Models::Filter.filtered_data(transform(filters, definitions, search:), records, definitions)
+        end
+
+        def search_filter(definitions)
+          filter = definitions.find { |definition| definition.filter_type == :search }
+          filter if filter && (filter.filter_with.present? || filter.db_column_name.any?)
         end
 
         private
@@ -27,9 +32,9 @@ module Catalyst
           raise ArgumentError, "Filter values must not be empty: #{blank.join(", ")}" if blank.any?
         end
 
-        def transform(filters, filter_definitions)
+        def transform(filters, filter_definitions, search:)
           filters.each_with_object({}) do |(column_name, value), acc|
-            filter_def = filter_definitions.find { |f| Array(f.db_column_name).first.to_s == column_name.to_s }
+            filter_def = find_definition(filter_definitions, column_name.to_s, search:)
             next unless filter_def
 
             filter_type = filter_def.filter_type.to_s
@@ -53,6 +58,13 @@ module Catalyst
           "#{from} to #{to}"
         rescue Date::Error
           raise ArgumentError, "Invalid date for #{name}: use real dates as YYYY-MM-DD"
+        end
+
+        def find_definition(definitions, name, search:)
+          return definitions.find { |filter| Array(filter.db_column_name).first.to_s == name } unless search
+
+          (search_filter(definitions) if name == "search") ||
+            definitions.find { |filter| filter.filter_type != :search && filter.db_column_name.to_s == name }
         end
       end
     end

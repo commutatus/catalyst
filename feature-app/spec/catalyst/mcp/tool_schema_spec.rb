@@ -113,8 +113,43 @@ RSpec.describe Catalyst::Mcp::ToolSchema do
   describe ".filter_schema" do
     let(:properties) { json(described_class.filter_schema(ct_model)) }
 
-    it "leaves out the search filter" do
-      expect(properties).not_to have_key("name")
+    it "leaves out the search filter by default" do
+      expect(properties.keys & %w[name search]).to be_empty
+    end
+
+    describe "with search" do
+      def search_schema(*filters)
+        index_action = Catalyst::Models::Action.find_by(ct_model, name: "index")
+        allow(index_action).to receive(:filters).and_return(filters)
+        json(described_class.filter_schema(ct_model, search: true))
+      end
+
+      def build_filter(columns, type, **options)
+        Catalyst::Models::Filter.new(db_column_name: columns, filter_type: type, options:)
+      end
+
+      it "describes the search filter only as a text search, without its columns or placeholder" do
+        text_search = {"search" => {"type" => "string", "description" => "Text search", "x-filter-type" => "search"}}
+
+        expect(search_schema(build_filter([:email, {user: %i[first_name]}], :search, placeholder: "Email, Name"))).to eq(text_search)
+        expect(search_schema(build_filter(:search_across, :search, filter_with: :search_across))).to eq(text_search)
+      end
+
+      it "keeps a filter on the same column as the search filter" do
+        schema = search_schema(build_filter(%i[email name], :search), build_filter(:email, :string))
+
+        expect(schema.transform_values { |filter| filter["x-filter-type"] }).to eq("search" => "search", "email" => "string")
+      end
+
+      it "gives the search key to the search filter over a filter called search" do
+        schema = search_schema(build_filter(%i[name], :search), build_filter(:search, :string))
+
+        expect(schema.transform_values { |filter| filter["x-filter-type"] }).to eq("search" => "search")
+      end
+
+      it "leaves out a search filter without columns or a scope" do
+        expect(search_schema(build_filter([], :search))).to eq({})
+      end
     end
 
     it "declares a multi select filter as an array of strings" do

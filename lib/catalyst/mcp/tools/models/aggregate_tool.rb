@@ -20,7 +20,8 @@ module Catalyst
             def perform(args, _server_context)
               Catalyst::Authorization.authorize!(model.name, model, :index)
               records = Catalyst::Authorization.records_for(model.name, :index, listing: ct_model.find_action("index"))
-              records = Filters.apply(records, ct_model, args["filters"] || {})
+              records = Filters.apply(records, ct_model, args["filters"] || {}, search: true)
+              records = without_distinct(records)
               function, column, group_by = args.values_at("function", "column", "group_by")
               validate_params(function, column, group_by)
 
@@ -32,6 +33,11 @@ module Catalyst
             end
 
             private
+
+            # Searching association columns selects distinct rows, which would make sum and avg skip repeated values.
+            def without_distinct(records)
+              records.distinct_value ? model.unscoped.where(id: records.reorder(nil).select(:id)) : records
+            end
 
             def input_schema_hash(ct_model, model)
               numeric_columns = declared_numeric_columns(ct_model, model)
@@ -54,7 +60,7 @@ module Catalyst
                   description: "Column to aggregate (required for #{AGGREGATE_FUNCTIONS.join(", ")}; optional for count)"
                 }
               end
-              filters = ToolSchema.filters_property(ct_model)
+              filters = ToolSchema.filters_property(ct_model, search: true)
               properties[:filters] = filters if filters
 
               {type: "object", properties: properties, required: ["function"]}
