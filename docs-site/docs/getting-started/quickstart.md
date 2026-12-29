@@ -80,7 +80,7 @@ Catalyst.configure do |config|
 end
 ```
 
-Restart the server and open `http://localhost:3000/admin` — the model appears in the sidebar with index, show and form pages working out of the box.
+Restart the server and open `http://localhost:3000/catalyst` — the model appears in the sidebar with index, show and form pages working out of the box.
 
 ## A complete example
 
@@ -247,7 +247,7 @@ Register it as `Billing::Invoice` in `config.included_models`. Everything Cataly
 
 | What                                  | Name                                                                                  |
 | ------------------------------------- | ------------------------------------------------------------------------------------- |
-| Admin URL                             | `/admin/billing_invoices`                                                             |
+| Admin URL                             | `/catalyst/billing_invoices`                                                          |
 | Route helpers                         | `ct_index_billing_invoice_path`, `ct_show_billing_invoice_path`, …                    |
 | Form params                           | `billing_invoice[...]`                                                                |
 | Custom views                          | `app/views/catalyst/billing_invoice/`                                                 |

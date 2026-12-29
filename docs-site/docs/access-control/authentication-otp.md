@@ -110,7 +110,7 @@ Rails.application.routes.draw do
     post 'update_password', to: 'users/sessions#update_password'
   end
 
-  mount Catalyst::Engine => '/admin'
+  mount Catalyst::Engine => '/catalyst'
 end
 ```
 

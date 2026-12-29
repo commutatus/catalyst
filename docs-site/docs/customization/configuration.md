@@ -93,7 +93,7 @@ When provided, replaces the auto-generated sidebar with custom navigation entrie
 ```ruby
 config.sidebar = [
   { label: 'Dashboard', path: '/dashboard', icon: 'fa-solid fa-gauge' },
-  { label: 'Users', path: '/admin/users', icon: 'fa-solid fa-users' }
+  { label: 'Users', path: '/catalyst/users', icon: 'fa-solid fa-users' }
 ]
 ```
 

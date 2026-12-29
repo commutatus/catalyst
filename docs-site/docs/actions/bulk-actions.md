@@ -115,7 +115,7 @@ end
 
 ```ruby
 bulk_action name: "publish", display_name: "Publish", display_type: :button,
-            execution_mode: :bulk, redirection_url: "/admin/posts" do |ids|
+            execution_mode: :bulk, redirection_url: "/catalyst/posts" do |ids|
   ::Post.where(id: ids).update_all(status: :published)
 end
 ```

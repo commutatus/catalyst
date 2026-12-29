@@ -38,7 +38,7 @@ end
 When `mcp_enabled` is `true`:
 
 - The endpoint is served by `Catalyst::McpController` at `<catalyst_engine_mount_path>/mcp` (e.g.
-  `/admin/mcp` if you mount Catalyst at `/admin`).
+  `/catalyst/mcp` if you mount Catalyst at `/catalyst`).
 - Models with `mcp_actions` explicitly called in their catalyst block are MCP-enabled with `list`, `get` and `aggregate`.
 
 When `mcp_enabled` is `false` (default), the route is not drawn and no MCP
@@ -286,14 +286,14 @@ PAT=...   # your token
 HOST=http://localhost:3000
 
 # Discovery
-curl -s -X POST "$HOST/admin/mcp" \
+curl -s -X POST "$HOST/catalyst/mcp" \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
   -H "Authorization: Bearer $PAT" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 
 # List the first 5 users
-curl -s -X POST "$HOST/admin/mcp" \
+curl -s -X POST "$HOST/catalyst/mcp" \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
   -H "Authorization: Bearer $PAT" \
@@ -301,7 +301,7 @@ curl -s -X POST "$HOST/admin/mcp" \
        "params":{"name":"user_list","arguments":{"per_page":5}}}'
 
 # Show a single record
-curl -s -X POST "$HOST/admin/mcp" \
+curl -s -X POST "$HOST/catalyst/mcp" \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
   -H "Authorization: Bearer $PAT" \
@@ -456,7 +456,7 @@ Returns the fields declared on `show` (empty when none are declared), plus:
 {
   "...": "...record fields...",
   "friendly_id": "CT-123",
-  "record_url": "https://be.example.com/admin/ct_support_tickets/123",
+  "record_url": "https://be.example.com/catalyst/ct_support_tickets/123",
   "nested_fields": {
     "<association_name>": [{ "id": 1, "<field>": "..." }]
   }
@@ -638,7 +638,7 @@ and appear as `Catalyst::McpController#handle`.
 ## Architecture (for the curious)
 
 ```
-HTTP POST /admin/mcp
+HTTP POST /catalyst/mcp
        │
        ▼
 Catalyst::McpController                  ← ActionController::API; before_action validates Bearer PAT, sets Current/Catalyst::Current
