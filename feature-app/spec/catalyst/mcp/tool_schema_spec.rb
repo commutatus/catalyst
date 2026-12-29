@@ -178,13 +178,6 @@ RSpec.describe Catalyst::Mcp::ToolSchema do
       expect(properties["created_at"].dig("properties", "from")).to include("format" => "date")
     end
 
-    it "requires both ends when a scope reads the range" do
-      filter = Catalyst::Models::Filter.new(db_column_name: :age, filter_type: :range, options: {filter_with: :custom_age_range})
-      allow(Catalyst::Models::Action.find_by(ct_model, name: "index")).to receive(:filters).and_return([filter])
-
-      expect(properties["age"]).to include("required" => %w[from to])
-    end
-
     it "declares a single select filter as a string" do
       expect(properties["user_id"]).to include("type" => "string", "x-filter-type" => "single_select")
     end

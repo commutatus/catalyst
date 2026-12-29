@@ -224,13 +224,10 @@ module Catalyst
         def range_schema(filter, description, ar_model)
           date_column = %i[date datetime].include?(ar_model&.columns_hash&.dig(filter.db_column_name.to_s)&.type)
           bound = RANGE_BOUNDS[date_column ? :date : filter.filter_type]
-          schema = {
+          {
             type: "object", description: "#{description} (inclusive)",
             properties: {from: bound, to: bound}, minProperties: 1, additionalProperties: false
           }
-          # A custom scope may not handle a range that is open on one side.
-          schema[:required] = %w[from to] if filter.filter_with.present?
-          schema
         end
       end
     end
