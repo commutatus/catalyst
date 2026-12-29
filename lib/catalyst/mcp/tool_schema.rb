@@ -6,6 +6,7 @@ module Catalyst
       FORM_INPUT_COLUMN_TYPES = {
         integer: :integer, decimal: :decimal, switch: :boolean, check_box: :boolean, date: :date, datetime: :datetime
       }.freeze
+      SEARCH_SCHEMA = {:type => "string", :description => "Text search", "x-filter-type" => "search"}.freeze
 
       class << self
         def index_properties(ct_model)
@@ -40,8 +41,7 @@ module Catalyst
             name = Array(filter.db_column_name).first.to_s
             acc[name] = build_filter_schema(filter, name, ct_model.ar_model)
           end
-          search_filter = Filters.search_filter(index_action.filters) if search
-          schema["search"] = search_filter_schema(search_filter) if search_filter
+          schema["search"] = SEARCH_SCHEMA if search && Filters.search_filter(index_action.filters)
           schema
         rescue => e
           Rails.logger.error "[mcp] filter schema error for #{ct_model.name}: #{e.message}"
@@ -194,23 +194,6 @@ module Catalyst
           when Catalyst::Models::Row
             entity.row_fields.each { |field| collect_fields(field, fields, &visible) }
             entity.sections.each { |section| collect_fields(section, fields, &visible) }
-          end
-        end
-
-        def search_filter_schema(filter)
-          description = if filter.filter_with.present?
-            ["Text search", filter.placeholder.presence].compact.join(": ")
-          else
-            "Text search across #{search_columns(filter).to_sentence}"
-          end
-          {:type => "string", :description => description, "x-filter-type" => "search"}.with_indifferent_access
-        end
-
-        def search_columns(filter)
-          filter.db_column_name.flat_map do |column|
-            next column.to_s unless column.is_a?(Hash)
-
-            column.flat_map { |association, names| Array(names).map { |name| "#{association}.#{name}" } }
           end
         end
 
