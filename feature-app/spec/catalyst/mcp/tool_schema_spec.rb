@@ -160,6 +160,24 @@ RSpec.describe Catalyst::Mcp::ToolSchema do
       expect(properties["status"]).not_to have_key("x-model-name")
     end
 
+    it "declares range and date filters as from and to" do
+      number = {"type" => "number"}
+      date = {"type" => "string", "format" => "date", "pattern" => "^\\d{4}-\\d{2}-\\d{2}$"}
+
+      expect(properties["age"]).to eq(
+        "type" => "object", "description" => "Form Age (inclusive)", "x-filter-type" => "range",
+        "properties" => {"from" => number, "to" => number}, "minProperties" => 1, "additionalProperties" => false
+      )
+      expect(properties["created_at"]).to include("type" => "object", "properties" => {"from" => date, "to" => date})
+    end
+
+    it "declares a range on a date column with dates" do
+      filter = Catalyst::Models::Filter.new(db_column_name: :created_at, filter_type: :range, options: {})
+      allow(Catalyst::Models::Action.find_by(ct_model, name: "index")).to receive(:filters).and_return([filter])
+
+      expect(properties["created_at"].dig("properties", "from")).to include("format" => "date")
+    end
+
     it "declares a single select filter as a string" do
       expect(properties["user_id"]).to include("type" => "string", "x-filter-type" => "single_select")
     end

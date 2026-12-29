@@ -35,6 +35,78 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
     end
   end
 
+  describe "range and date filters" do
+    before do
+      truncate_tables!("demo_forms")
+      [10, 15, 20, 30].each do |number|
+        FactoryBot.create(:demo_form, name: number.to_s, age: number, created_at: Time.zone.local(2026, 1, number, 12))
+      end
+    end
+
+    def names(filters) = list(filters:)["data"].pluck("name")
+
+    def schema_errors(filters)
+      tool = Catalyst::Mcp::Server.tools.find { |mcp_tool| mcp_tool.tool_name == "demo_form_list" }
+      tool.input_schema.validate_arguments(filters:)
+      nil
+    rescue MCP::Tool::InputSchema::ValidationError => e
+      e.message
+    end
+
+    it "filters numbers by both ends, one end, or an exact value" do
+      expect(names(age: {from: 10, to: 20})).to contain_exactly("10", "15", "20")
+      expect(names(age: {from: 20})).to contain_exactly("20", "30")
+      expect(names(age: {to: 15})).to contain_exactly("10", "15")
+      expect(names(age: {from: 10, to: 10})).to eq(["10"])
+    end
+
+    it "takes zero, negative and decimal numbers" do
+      expect(names(age: {from: 0, to: 10})).to eq(["10"])
+      expect(names(age: {from: -5, to: 10.5})).to eq(["10"])
+    end
+
+    it "includes the whole last day" do
+      FactoryBot.create(:demo_form, name: "late", age: 1, created_at: Time.zone.local(2026, 1, 20, 23, 59, 59))
+
+      expect(names(created_at: {from: "2026-01-20", to: "2026-01-20"})).to contain_exactly("20", "late")
+    end
+
+    it "filters dates by both ends, one end, or an exact day" do
+      expect(names(created_at: {from: "2026-01-10", to: "2026-01-20"})).to contain_exactly("10", "15", "20")
+      expect(names(created_at: {from: "2026-01-20"})).to contain_exactly("20", "30")
+      expect(names(created_at: {to: "2026-01-15"})).to contain_exactly("10", "15")
+      expect(names(created_at: {from: "2026-01-10", to: "2026-01-10"})).to eq(["10"])
+    end
+
+    it "passes a range to a custom scope the way the index page does" do
+      filter = Catalyst::Models::Filter.new(db_column_name: :age, filter_type: :range, options: {filter_with: :in_age_range})
+      allow(Catalyst::Models::Action.find_by(Catalyst::Model.find_by(name: "DemoForm"), name: "index")).to receive(:filters).and_return([filter])
+
+      without_partial_double_verification do
+        allow(DemoForm).to receive(:in_age_range) { |value| DemoForm.ct_range_filter_condition(column: :age, value:) }
+
+        expect(names(age: {from: 10, to: 20})).to contain_exactly("10", "15", "20")
+        expect(names(age: {from: 20})).to contain_exactly("20", "30")
+        expect(names(age: {to: 15})).to contain_exactly("10", "15")
+        ["10 to 20", "20 to ", " to 15"].each { |value| expect(DemoForm).to have_received(:in_age_range).with(value, any_args) }
+      end
+    end
+
+    it "accepts only the declared format" do
+      expect(schema_errors(age: {from: 10}, created_at: {from: "2026-01-10", to: "2026-01-20"})).to be_nil
+
+      [
+        {age: "10 to 20"}, {age: {}}, {age: {from: "10"}}, {age: {min: 10}},
+        {created_at: "2026-01-10"}, {created_at: {from: ""}}, {created_at: {from: "10 Jan 2026"}}
+      ].each { |filters| expect(schema_errors(filters)).to start_with("Invalid arguments"), filters.inspect }
+    end
+
+    it "rejects a date that doesn't exist" do
+      expect(list(filters: {created_at: {from: "2026-02-30"}}))
+        .to include("message" => "Invalid date for created_at: use real dates as YYYY-MM-DD")
+    end
+  end
+
   describe "sorting" do
     let!(:newer) { FactoryBot.create(:demo_form, created_at: 1.day.ago) }
     let!(:older) { FactoryBot.create(:demo_form, created_at: 2.days.ago) }

@@ -7,6 +7,10 @@ module Catalyst
         integer: :integer, decimal: :decimal, switch: :boolean, check_box: :boolean, date: :date, datetime: :datetime
       }.freeze
       SEARCH_SCHEMA = {:type => "string", :description => "Text search", "x-filter-type" => "search"}.freeze
+      RANGE_BOUNDS = {
+        date: {type: "string", format: "date", pattern: "^\\d{4}-\\d{2}-\\d{2}$"},
+        range: {type: "number"}
+      }.freeze
 
       class << self
         def index_properties(ct_model)
@@ -203,6 +207,7 @@ module Catalyst
             :description => filter.placeholder || filter.display_name || filter_name.humanize,
             "x-filter-type" => filter.filter_type.to_s
           }.with_indifferent_access
+          schema.merge!(range_schema(filter, schema[:description], ar_model)) if RANGE_BOUNDS.key?(filter.filter_type)
           schema[:items] = {type: "string"} if filter.filter_type == :multi_select
           return schema unless SELECT_INPUT_TYPES.include?(filter.filter_type)
 
@@ -214,6 +219,15 @@ module Catalyst
             (schema[:items] || schema)[:enum] = enum_values.keys
           end
           schema
+        end
+
+        def range_schema(filter, description, ar_model)
+          date_column = %i[date datetime].include?(ar_model&.columns_hash&.dig(filter.db_column_name.to_s)&.type)
+          bound = RANGE_BOUNDS[date_column ? :date : filter.filter_type]
+          {
+            type: "object", description: "#{description} (inclusive)",
+            properties: {from: bound, to: bound}, minProperties: 1, additionalProperties: false
+          }
         end
       end
     end
