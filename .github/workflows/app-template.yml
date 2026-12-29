@@ -6,6 +6,7 @@ on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
     paths:
+      - ".github/app-template/**"
       - ".github/workflows/app-template.yml"
       - "*.gemspec"
       - "app/**"
@@ -74,3 +75,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/.github/app-template/admin_test.rb" test/integration/
           bin/rails db:test:prepare test
           bin/rails db:seed
+
+      - name: Deploy the new app like Render does
+        working-directory: ${{ runner.temp }}/template_app
+        run: $GITHUB_WORKSPACE/.github/app-template/deploy.sh

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Prepares the production database. It is safe to run on every deploy.
+set -o errexit
+
+bin/rails catalyst:load_missing_schemas
+bin/rails db:migrate
+# Creates the first user, and gives the default role access to models added since the last deploy.
+bin/rails db:seed

@@ -19,6 +19,8 @@ bin/rails app:template LOCATION=https://docs.catalyst.betterplatforms.net/templa
 
 Start the server, open `http://localhost:3000/catalyst` and sign in as `admin@example.com` with the password `password`.
 
+The README of your app gets buttons that [deploy it](./deploy.md) to Render or Replit.
+
 Using a coding agent? Give it [this prompt](./agents.md) instead.
 
 To set up each part yourself, follow [Installation](./installation.md).

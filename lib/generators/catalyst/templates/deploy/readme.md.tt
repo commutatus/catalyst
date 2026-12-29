@@ -1,0 +1,20 @@
+## Deploy
+
+<%= buttons %>
+
+**Render** creates a free web service and a free Postgres database from `render.yaml`.
+<%- if first_user? -%>
+Enter your email as `FIRST_USER_EMAIL`, then sign in with the `FIRST_USER_PASSWORD` that Render generates (see Environment in its dashboard).
+<%- end -%>
+A private repository needs [Render's GitHub App](https://render.com/docs/github) first.
+
+**Replit** opens the code in its editor, set up by `.replit`. Open the preview in a new tab, because the app doesn't allow other sites, such as Replit's editor, to embed it.
+Before you publish, add `SECRET_KEY_BASE` (from `bin/rails secret`)<%= ", `FIRST_USER_EMAIL` and `FIRST_USER_PASSWORD`" if first_user? %> to the production app secrets.
+The button only works for public repositories. Import a private one at <https://replit.com/import>.
+
+Before real use:
+
+- On Render, a free database expires after 30 days and a free service sleeps when idle.
+- Uploaded files are lost on every deploy, and exports fail, until you set up [cloud storage](https://guides.rubyonrails.org/active_storage_overview.html).
+- Emails, such as password resets, need an SMTP server in `config/environments/production.rb`.
+- Catalyst's cron jobs and Sidekiq dashboard need Redis and a Sidekiq process, which these buttons don't create.

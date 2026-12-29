@@ -1,0 +1,41 @@
+# Every field: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: <%= service_name %>
+    runtime: ruby
+    plan: free
+    buildCommand: bundle install && bin/rails assets:precompile && bin/deploy-database
+    startCommand: bin/rails server
+<%- if health_check? -%>
+    healthCheckPath: /up
+<%- end -%>
+    envVars:
+<%- database_variables.each do |variable| -%>
+      - key: <%= variable %>
+        fromDatabase:
+          name: <%= service_name %>-db
+          property: connectionString
+<%- end -%>
+      - key: SECRET_KEY_BASE
+        generateValue: true
+<%- if first_user? -%>
+      # Render asks for the email. Find the generated password under Environment in the Render dashboard.
+      - key: FIRST_USER_EMAIL
+        sync: false
+      - key: FIRST_USER_PASSWORD
+        generateValue: true
+<%- end -%>
+<%- if queue_in_puma? -%>
+      # Render has no free worker, so jobs run inside the web service.
+      - key: SOLID_QUEUE_IN_PUMA
+        value: "true"
+      - key: SOLID_QUEUE_SUPERVISOR_MODE
+        value: async
+<%- end -%>
+      # One process fits in the free plan's 512 MB. Raise this on a larger plan, and move jobs to a worker.
+      - key: WEB_CONCURRENCY
+        value: "0"
+
+databases:
+  - name: <%= service_name %>-db
+    plan: free

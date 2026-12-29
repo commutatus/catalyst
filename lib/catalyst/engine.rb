@@ -22,7 +22,8 @@ module Catalyst
     # can run in an image build with no database. `db:seed` is excluded because
     # seeds legitimately need the admin models and routes. catalyst:install_migrations
     # installs the migration that renames the engine's tables, so it runs before they exist.
-    EXCLUDED_PROCESSES = %w[db: assets: catalyst:install_migrations].freeze
+    # catalyst:load_missing_schemas runs on an empty database.
+    EXCLUDED_PROCESSES = %w[db: assets: catalyst:install_migrations catalyst:load_missing_schemas].freeze
     GENERATOR_COMMANDS = %w[Rails::Command::GenerateCommand Rails::Command::DestroyCommand].freeze
 
     # True for processes that never serve a request: db:/assets: rake tasks and

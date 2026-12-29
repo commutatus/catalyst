@@ -79,6 +79,18 @@ RSpec.describe Catalyst::Generators::SetupGenerator do
       expect(user.ct_role.ct_permissions.where(ar_model_name: "BlogPost", scope_name: "all").pluck(:action_name)).to include("index", "create", "destroy")
     end
 
+    it "creates the first production user only from the environment variables" do
+      allow_any_instance_of(User).to receive(:password_match)
+      allow(Rails.env).to receive(:local?).and_return(false)
+      allow(User).to receive(:none?).and_return(true, false)
+      seeds = read("db/seeds.rb")
+      expect { eval(seeds) }.not_to change(User, :count) # standard:disable Security/Eval
+
+      stub_const("ENV", ENV.to_h.merge("FIRST_USER_EMAIL" => "first@example.com", "FIRST_USER_PASSWORD" => "It's secret2"))
+      expect { 2.times { eval(seeds) } }.to change(User, :count).by(1) # standard:disable Security/Eval
+      expect(User.find_by!(email: "first@example.com").ct_role.name).to eq("Admin")
+    end
+
     it "writes Ruby files that parse" do
       Dir[File.join(app_dir, "**/*.rb")].each { |file| expect { RubyVM::InstructionSequence.compile_file(file) }.not_to raise_error }
     end
@@ -99,6 +111,13 @@ RSpec.describe Catalyst::Generators::SetupGenerator do
       expect(read("db/seeds.rb")).to include("Catalyst::Role.find_or_create_by!")
       expect(read("db/seeds.rb")).not_to include("User")
     end
+  end
+
+  it "adds the deploy buttons unless told not to" do
+    generator.add_deploy_buttons
+    described_class.new([], {deploy_buttons: false}, destination_root: app_dir, quiet: true).tap { |other| expect(other).not_to receive(:run) }.add_deploy_buttons
+
+    expect(commands).to eq(["bin/rails generate catalyst:deploy_buttons"])
   end
 
   it "keeps running migrations until none are pending" do

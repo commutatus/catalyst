@@ -1,0 +1,33 @@
+# Every setting: https://docs.replit.com/features/project-setup/configuration
+modules = ["ruby-4.0", "nodejs-26", "postgresql-16"]
+run = ["bash", "-c", """
+set -e
+bundle install
+bin/rails db:prepare catalyst:scss:build
+RAILS_DEVELOPMENT_HOSTS=$REPLIT_DEV_DOMAIN exec bin/rails server -b 0.0.0.0 -p 3000
+"""]
+
+[nix]
+channel = "stable-25_05"
+packages = ["libyaml"]
+
+[[ports]]
+localPort = 3000
+externalPort = 80
+
+[deployment]
+deploymentTarget = "autoscale"
+build = ["bash", "-c", "bundle install && RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile"]
+run = ["bash", "-c", """
+set -e
+export RAILS_ENV=production<%= " SOLID_QUEUE_IN_PUMA=true SOLID_QUEUE_SUPERVISOR_MODE=async" if queue_in_puma? %>
+<%- if extra_databases.any? -%>
+export <%= extra_databases.map { |name| "#{name.upcase}_DATABASE_URL=$DATABASE_URL" }.join(" ") %>
+<%- end -%>
+bin/deploy-database
+exec bin/rails server -b 0.0.0.0 -p 3000
+"""]
+
+# Rails migrations change the production database, not Replit.
+[deployment.database]
+replitManagedMigrations = false

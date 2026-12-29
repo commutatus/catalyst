@@ -7,11 +7,12 @@ Catalyst.config.catalyst_models.each do |model|
 end
 <%- if @new_user_model -%>
 
-# In production, create your first user in the console instead.
 if Rails.env.local?
   User.find_or_create_by!(email: <%= options[:email].inspect %>) do |user|
     user.password = <%= options[:password].inspect %>
     user.ct_role = role
   end
+elsif ENV["FIRST_USER_EMAIL"].present? && ENV["FIRST_USER_PASSWORD"].present? && User.none?
+  User.create!(email: ENV["FIRST_USER_EMAIL"], password: ENV["FIRST_USER_PASSWORD"], ct_role: role)
 end
 <%- end -%>

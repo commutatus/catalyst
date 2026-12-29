@@ -19,6 +19,7 @@ module Catalyst
       class_option :path, type: :string, default: DEFAULT_PATH, desc: "Where to mount the admin"
       class_option :email, type: :string, default: "admin@example.com", desc: "Email of the development admin user"
       class_option :password, type: :string, default: "password", desc: "Password of the development admin user"
+      class_option :deploy_buttons, type: :boolean, default: true, desc: "Add Render and Replit deploy buttons"
 
       def check_app
         if File.exist?(in_app(INITIALIZER))
@@ -96,6 +97,10 @@ module Catalyst
           append_to_file ".gitignore", "\n/app/assets/builds/*\n!/app/assets/builds/.keep\n"
         end
         rails! "catalyst:scss:build"
+      end
+
+      def add_deploy_buttons
+        rails! "generate catalyst:deploy_buttons" if options[:deploy_buttons]
       end
 
       def show_next_steps
