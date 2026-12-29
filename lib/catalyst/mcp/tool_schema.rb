@@ -6,7 +6,10 @@ module Catalyst
       FORM_INPUT_COLUMN_TYPES = {
         integer: :integer, decimal: :decimal, switch: :boolean, check_box: :boolean, date: :date, datetime: :datetime
       }.freeze
-      RANGE_EXAMPLES = {date: %w[2026-01-10 2026-01-20], range: %w[10 20]}.freeze
+      RANGE_BOUNDS = {
+        date: {type: "string", format: "date", pattern: "^\\d{4}-\\d{2}-\\d{2}$"},
+        range: {type: "number"}
+      }.freeze
 
       class << self
         def index_properties(ct_model)
@@ -201,7 +204,7 @@ module Catalyst
             :description => filter.placeholder || filter.display_name || filter_name.humanize,
             "x-filter-type" => filter.filter_type.to_s
           }.with_indifferent_access
-          schema[:description] = "#{schema[:description]}. #{range_format(filter)}" if RANGE_EXAMPLES.key?(filter.filter_type)
+          schema.merge!(range_schema(filter, schema[:description], ar_model)) if RANGE_BOUNDS.key?(filter.filter_type)
           schema[:items] = {type: "string"} if filter.filter_type == :multi_select
           return schema unless SELECT_INPUT_TYPES.include?(filter.filter_type)
 
@@ -215,11 +218,16 @@ module Catalyst
           schema
         end
 
-        def range_format(filter)
-          from, to = RANGE_EXAMPLES[filter.filter_type]
-          return "Use a range such as '#{from} to #{to}'" if filter.filter_with.present?
-
-          "Use a range such as '#{from} to #{to}', '#{from} to ' or ' to #{to}' (keep the space), or one value such as '#{from}'"
+        def range_schema(filter, description, ar_model)
+          date_column = %i[date datetime].include?(ar_model&.columns_hash&.dig(filter.db_column_name.to_s)&.type)
+          bound = RANGE_BOUNDS[date_column ? :date : filter.filter_type]
+          schema = {
+            type: "object", description: "#{description} (inclusive)",
+            properties: {from: bound, to: bound}, minProperties: 1, additionalProperties: false
+          }
+          # A custom scope may not handle a range that is open on one side.
+          schema[:required] = %w[from to] if filter.filter_with.present?
+          schema
         end
       end
     end

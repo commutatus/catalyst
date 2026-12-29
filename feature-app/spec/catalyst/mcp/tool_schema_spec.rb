@@ -125,19 +125,29 @@ RSpec.describe Catalyst::Mcp::ToolSchema do
       expect(properties["status"]).not_to have_key("x-model-name")
     end
 
-    it "describes the format of range and date filters" do
-      expect(properties["age"]["description"])
-        .to eq("Form Age. Use a range such as '10 to 20', '10 to ' or ' to 20' (keep the space), or one value such as '10'")
-      expect(properties["created_at"]["description"])
-        .to eq("Created at. Use a range such as '2026-01-10 to 2026-01-20', '2026-01-10 to ' or ' to 2026-01-20' (keep the space), " \
-          "or one value such as '2026-01-10'")
+    it "declares range and date filters as from and to" do
+      number = {"type" => "number"}
+      date = {"type" => "string", "format" => "date", "pattern" => "^\\d{4}-\\d{2}-\\d{2}$"}
+
+      expect(properties["age"]).to eq(
+        "type" => "object", "description" => "Form Age (inclusive)", "x-filter-type" => "range",
+        "properties" => {"from" => number, "to" => number}, "minProperties" => 1, "additionalProperties" => false
+      )
+      expect(properties["created_at"]).to include("type" => "object", "properties" => {"from" => date, "to" => date})
     end
 
-    it "promises only a full range when a scope reads the value" do
-      filter = Catalyst::Models::Filter.new(db_column_name: :age, filter_type: :range, options: {placeholder: "Age", filter_with: :custom_age_range})
+    it "declares a range on a date column with dates" do
+      filter = Catalyst::Models::Filter.new(db_column_name: :created_at, filter_type: :range, options: {})
       allow(Catalyst::Models::Action.find_by(ct_model, name: "index")).to receive(:filters).and_return([filter])
 
-      expect(properties["age"]["description"]).to eq("Age. Use a range such as '10 to 20'")
+      expect(properties["created_at"].dig("properties", "from")).to include("format" => "date")
+    end
+
+    it "requires both ends when a scope reads the range" do
+      filter = Catalyst::Models::Filter.new(db_column_name: :age, filter_type: :range, options: {filter_with: :custom_age_range})
+      allow(Catalyst::Models::Action.find_by(ct_model, name: "index")).to receive(:filters).and_return([filter])
+
+      expect(properties["age"]).to include("required" => %w[from to])
     end
 
     it "declares a single select filter as a string" do

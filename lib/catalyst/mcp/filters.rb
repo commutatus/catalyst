@@ -34,6 +34,7 @@ module Catalyst
 
             filter_type = filter_def.filter_type.to_s
             value = Array(value) if filter_type == "multi_select"
+            value = range_value(column_name, value) if %w[date range].include?(filter_type)
 
             if filter_type == "search"
               acc[filter_type] = value
@@ -41,6 +42,17 @@ module Catalyst
               (acc[filter_type] ||= {})[column_name] = value
             end
           end
+        end
+
+        # The index page sends ranges as "from to to", which the filters and custom scopes read.
+        def range_value(name, value)
+          from, to = value.with_indifferent_access.values_at(:from, :to) if value.is_a?(Hash)
+          raise ArgumentError, "#{name} needs from, to, or both" if from.blank? && to.blank?
+
+          [from, to].grep(String).each { |date| Date.iso8601(date) }
+          "#{from} to #{to}"
+        rescue Date::Error
+          raise ArgumentError, "Invalid date for #{name}: use real dates as YYYY-MM-DD"
         end
       end
     end
