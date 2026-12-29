@@ -1,4 +1,5 @@
 require "rails/generators"
+require "rails/generators/active_record"
 
 module Catalyst
   module Generators
@@ -25,8 +26,8 @@ module Catalyst
 
         say "\nFound `versions` table missing audit metadata columns: #{@missing.join(", ")}"
 
-        timestamp = Time.current.strftime("%Y%m%d%H%M%S")
-        migration_file = "db/migrate/#{timestamp}_add_audit_metadata_to_versions.rb"
+        version = ActiveRecord::Generators::Base.next_migration_number(File.join(destination_root, "db/migrate"))
+        migration_file = "db/migrate/#{version}_add_audit_metadata_to_versions.rb"
 
         template "migrations/add_audit_metadata_to_versions.tt", migration_file
 

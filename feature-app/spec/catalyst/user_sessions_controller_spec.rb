@@ -135,6 +135,16 @@ RSpec.describe Users::SessionsController, type: :controller do
     end
   end
 
+  describe "GET #reset_password_email" do
+    render_views
+
+    it "submits the form to the action that sends the email" do
+      get :reset_password_email
+
+      expect(response.body).to include('action="/send_reset_password_email"')
+    end
+  end
+
   describe "POST #send_reset_password_email" do
     it "sends a reset email and saves a reset token for an eligible account" do
       expect(Catalyst).to receive(:send_email).with(

@@ -405,6 +405,48 @@ RSpec.describe "MCP custom and bulk action tools" do
       expect(data["message"]).to eq("Filter values must not be empty: status")
     end
 
+    describe "with range filters" do
+      let(:bad_ranges) { ["10 to 20", {}, {"min" => 10}, {"from" => nil}, {"from" => ""}] }
+
+      before do
+        truncate_tables!("demo_forms")
+        [10, 40].each { |age| FactoryBot.create(:demo_form, name: age.to_s, age:, status: "draft", user:) }
+      end
+
+      def serve(tool_name, filters)
+        request = {jsonrpc: "2.0", id: 1, method: "tools/call", params: {name: tool_name, arguments: {filters:}}}
+        JSON.parse(Catalyst::Mcp::Server.build(user:).handle_json(request.to_json))["result"]
+      end
+
+      def published = DemoForm.where(status: "published").pluck(:name)
+
+      it "runs only on the records in the range" do
+        expect(JSON.parse(serve("demo_form_filtered_count", age: {from: 30}).dig("content", 0, "text"))["record"]).to eq("count" => 1)
+
+        serve("demo_form_bulk_approve", age: {from: 5, to: 20})
+        expect(published).to eq(["10"])
+      end
+
+      it "rejects a reversed range without running the action" do
+        result = serve("demo_form_bulk_approve", age: {from: 40, to: 10})
+
+        expect(result.dig("content", 0, "text")).to include("Invalid range for age: from is after to")
+        expect(published).to be_empty
+      end
+
+      it "never runs on unfiltered records when the range is badly shaped" do
+        %w[demo_form_bulk_approve demo_form_filtered_count].product(bad_ranges).each do |tool_name, range|
+          result = serve(tool_name, age: range)
+          expect(result).to include("isError" => true), "#{tool_name} #{range}"
+          expect(result.dig("content", 0, "text")).to start_with("Invalid arguments")
+
+          response, = call_tool(tool_name, "filters" => {"age" => range})
+          expect(response.error?).to be(true), "#{tool_name} #{range} without schema validation"
+        end
+        expect(published).to be_empty
+      end
+    end
+
     it "rejects filters that are not an object" do
       response, data = call_tool("demo_form_bulk_approve", "filters" => "status=draft")
 
