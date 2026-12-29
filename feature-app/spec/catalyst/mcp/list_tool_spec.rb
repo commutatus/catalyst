@@ -109,7 +109,7 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
 
     it "rejects a date that doesn't exist" do
       expect(list(filters: {created_at: {from: "2026-02-30"}}))
-        .to include("message" => "Invalid date for created_at: use real dates as YYYY-MM-DD")
+        .to include("message" => "invalid date")
     end
   end
 
