@@ -35,6 +35,30 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
     end
   end
 
+  describe "range and date filters in the described formats" do
+    before do
+      [10, 15, 20, 30].each do |number|
+        FactoryBot.create(:demo_form, name: number.to_s, age: number, created_at: Time.zone.local(2026, 1, number, 12))
+      end
+    end
+
+    def names(filters) = list(filters:)["data"].pluck("name")
+
+    it "accepts a full range, an open range and one value" do
+      expect(names(age: "10 to 20")).to contain_exactly("10", "15", "20")
+      expect(names(age: "20 to ")).to contain_exactly("20", "30")
+      expect(names(age: " to 15")).to contain_exactly("10", "15")
+      expect(names(age: "10")).to eq(["10"])
+    end
+
+    it "accepts a full date range, an open range and one day" do
+      expect(names(created_at: "2026-01-10 to 2026-01-20")).to contain_exactly("10", "15", "20")
+      expect(names(created_at: "2026-01-20 to ")).to contain_exactly("20", "30")
+      expect(names(created_at: " to 2026-01-15")).to contain_exactly("10", "15")
+      expect(names(created_at: "2026-01-10")).to eq(["10"])
+    end
+  end
+
   describe "sorting" do
     let!(:newer) { FactoryBot.create(:demo_form, created_at: 1.day.ago) }
     let!(:older) { FactoryBot.create(:demo_form, created_at: 2.days.ago) }

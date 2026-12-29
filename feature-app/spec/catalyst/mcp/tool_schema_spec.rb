@@ -125,6 +125,21 @@ RSpec.describe Catalyst::Mcp::ToolSchema do
       expect(properties["status"]).not_to have_key("x-model-name")
     end
 
+    it "describes the format of range and date filters" do
+      expect(properties["age"]["description"])
+        .to eq("Form Age. Use a range such as '10 to 20', '10 to ' or ' to 20' (keep the space), or one value such as '10'")
+      expect(properties["created_at"]["description"])
+        .to eq("Created at. Use a range such as '2026-01-10 to 2026-01-20', '2026-01-10 to ' or ' to 2026-01-20' (keep the space), " \
+          "or one value such as '2026-01-10'")
+    end
+
+    it "promises only a full range when a scope reads the value" do
+      filter = Catalyst::Models::Filter.new(db_column_name: :age, filter_type: :range, options: {placeholder: "Age", filter_with: :custom_age_range})
+      allow(Catalyst::Models::Action.find_by(ct_model, name: "index")).to receive(:filters).and_return([filter])
+
+      expect(properties["age"]["description"]).to eq("Age. Use a range such as '10 to 20'")
+    end
+
     it "declares a single select filter as a string" do
       expect(properties["user_id"]).to include("type" => "string", "x-filter-type" => "single_select")
     end

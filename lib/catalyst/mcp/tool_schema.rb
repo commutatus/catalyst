@@ -6,6 +6,7 @@ module Catalyst
       FORM_INPUT_COLUMN_TYPES = {
         integer: :integer, decimal: :decimal, switch: :boolean, check_box: :boolean, date: :date, datetime: :datetime
       }.freeze
+      RANGE_EXAMPLES = {date: %w[2026-01-10 2026-01-20], range: %w[10 20]}.freeze
 
       class << self
         def index_properties(ct_model)
@@ -200,6 +201,7 @@ module Catalyst
             :description => filter.placeholder || filter.display_name || filter_name.humanize,
             "x-filter-type" => filter.filter_type.to_s
           }.with_indifferent_access
+          schema[:description] = "#{schema[:description]}. #{range_format(filter)}" if RANGE_EXAMPLES.key?(filter.filter_type)
           schema[:items] = {type: "string"} if filter.filter_type == :multi_select
           return schema unless SELECT_INPUT_TYPES.include?(filter.filter_type)
 
@@ -211,6 +213,13 @@ module Catalyst
             (schema[:items] || schema)[:enum] = enum_values.keys
           end
           schema
+        end
+
+        def range_format(filter)
+          from, to = RANGE_EXAMPLES[filter.filter_type]
+          return "Use a range such as '#{from} to #{to}'" if filter.filter_with.present?
+
+          "Use a range such as '#{from} to #{to}', '#{from} to ' or ' to #{to}' (keep the space), or one value such as '#{from}'"
         end
       end
     end
