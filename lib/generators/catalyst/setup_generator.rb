@@ -83,10 +83,8 @@ module Catalyst
         rails! "db:test:prepare"
       end
 
-      def add_admin_user
-        return unless @new_user_model
-
-        seeds = ERB.new(File.read(template_path("seeds.rb.tt"))).result(binding)
+      def add_seeds
+        seeds = ERB.new(File.read(template_path("seeds.rb.tt")), trim_mode: "-").result(binding)
         append_to_file "db/seeds.rb", "\n#{seeds}"
         # Not db:seed, which would run the app's own seeds too.
         run! "bin/rails runner #{Shellwords.escape(seeds)}"

@@ -121,13 +121,13 @@ end
 config.included_models = [Event, Venue, User, Catalyst::Role, Catalyst::FileImport, Catalyst::FileExport]
 ```
 
-## 3. Give the Admin role access
+## 3. Give the role access
 
 ```bash
 bin/rails db:seed
 ```
 
-Run this after adding a model or an action. Until then even an Admin is denied access to it.
+The seeds give the default role every permission. Run them after adding a model or an action, because until then every role is denied access to it.
 
 ## Rules
 

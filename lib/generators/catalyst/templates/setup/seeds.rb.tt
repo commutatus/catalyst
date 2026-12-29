@@ -1,7 +1,17 @@
-# Admin user for development. In production, create one in the console with your own password.
+# A default role with every permission. Run `bin/rails db:seed` after adding a model, and after creating a new database.
+role = Catalyst::Role.find_or_create_by!(name: "Admin")
+Catalyst.config.catalyst_models.each do |model|
+  model.available_actions.each do |action|
+    role.ct_permissions.find_or_create_by!(ar_model_name: model.name, action_name: action.name) { |permission| permission.scope_name = "all" }
+  end
+end
+<%- if @new_user_model -%>
+
+# In production, create your first user in the console instead.
 if Rails.env.local?
   User.find_or_create_by!(email: <%= options[:email].inspect %>) do |user|
     user.password = <%= options[:password].inspect %>
-    user.ct_role = Catalyst::Role.find_by!(name: "Admin")
+    user.ct_role = role
   end
 end
+<%- end -%>

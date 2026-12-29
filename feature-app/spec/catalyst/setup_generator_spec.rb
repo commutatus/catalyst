@@ -13,7 +13,7 @@ RSpec.describe Catalyst::Generators::SetupGenerator do
   before do
     write "Gemfile", %(gem "paper_trail"\n)
     write "config/routes.rb", %(Rails.application.routes.draw do\n  mount Catalyst::Engine => "/catalyst"\nend\n)
-    write "db/seeds.rb", "Catalyst::Role.grant_admin_access!\n"
+    write "db/seeds.rb", ""
     allow(generator).to receive(:run) { |command, **| commands << command }
   end
 
@@ -55,7 +55,7 @@ RSpec.describe Catalyst::Generators::SetupGenerator do
       generator.install_catalyst
       generator.add_sign_in
       generator.add_admin_files
-      generator.add_admin_user
+      generator.add_seeds
     end
 
     it "mounts the admin at the given path and adds the sign-in routes" do
@@ -76,7 +76,7 @@ RSpec.describe Catalyst::Generators::SetupGenerator do
 
       user = User.find_by!(email: "owner@example.com")
       expect(user.valid_password?("It's secret1")).to be(true)
-      expect(user.ct_role.name).to eq("Admin")
+      expect(user.ct_role.ct_permissions.where(ar_model_name: "BlogPost", scope_name: "all").pluck(:action_name)).to include("index", "create", "destroy")
     end
 
     it "writes Ruby files that parse" do
@@ -89,15 +89,15 @@ RSpec.describe Catalyst::Generators::SetupGenerator do
       write "app/models/user.rb", "class User < ApplicationRecord\n  devise :database_authenticatable\nend\n"
       generator.add_sign_in
       generator.add_admin_files
-      generator.add_admin_user
+      generator.add_seeds
     end
 
     it "keeps its sign-in and only adds the role and the Users page" do
       expect(read("app/models/user.rb")).to include("devise :database_authenticatable\n", "include Catalyst::Admin::User", "belongs_to :ct_role")
       expect(read("config/routes.rb")).not_to include("users/sessions")
       expect(read("config/initializers/catalyst.rb")).not_to include("auth_method")
+      expect(read("db/seeds.rb")).to include("Catalyst::Role.find_or_create_by!")
       expect(read("db/seeds.rb")).not_to include("User")
-      expect(commands).to be_empty
     end
   end
 
