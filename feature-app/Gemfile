@@ -20,12 +20,12 @@ gem "postmark-rails"
 gem "puma"
 gem "rails"
 gem "redis"
-gem "sassc-rails"
+gem "sassc-rails", require: false
 gem "scout_apm"
 gem "sidekiq"
 gem "simple_form"
 gem "slim"
-gem "sprockets-rails"
+gem "sprockets-rails", require: false
 gem "stimulus-rails"
 gem "turbo-rails"
 gem "tzinfo-data", platforms: %i[windows jruby]
