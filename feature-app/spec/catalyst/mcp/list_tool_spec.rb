@@ -83,8 +83,12 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
       allow(Catalyst::Models::Action.find_by(Catalyst::Model.find_by(name: "DemoForm"), name: "index")).to receive(:filters).and_return([filter])
 
       without_partial_double_verification do
-        expect(DemoForm).to receive(:in_age_range).with("10 to 20", any_args) { DemoForm.where(age: 15) }
-        expect(names(age: {from: 10, to: 20})).to eq(["15"])
+        allow(DemoForm).to receive(:in_age_range) { |value| DemoForm.ct_range_filter_condition(column: :age, value:) }
+
+        expect(names(age: {from: 10, to: 20})).to contain_exactly("10", "15", "20")
+        expect(names(age: {from: 20})).to contain_exactly("20", "30")
+        expect(names(age: {to: 15})).to contain_exactly("10", "15")
+        ["10 to 20", "20 to ", " to 15"].each { |value| expect(DemoForm).to have_received(:in_age_range).with(value, any_args) }
       end
     end
 
