@@ -128,19 +128,11 @@ RSpec.describe Catalyst::Mcp::ToolSchema do
         Catalyst::Models::Filter.new(db_column_name: columns, filter_type: type, options:)
       end
 
-      it "describes the search filter by its columns under a fixed key" do
-        schema = search_schema(build_filter([:email, :name, {user: %i[first_name last_name]}], :search))
+      it "describes the search filter only as a text search, without its columns or placeholder" do
+        text_search = {"search" => {"type" => "string", "description" => "Text search", "x-filter-type" => "search"}}
 
-        expect(schema).to eq("search" => {
-          "type" => "string", "x-filter-type" => "search",
-          "description" => "Text search across email, name, user.first_name, and user.last_name"
-        })
-      end
-
-      it "describes a search scope by its placeholder, since its columns are unknown" do
-        schema = search_schema(build_filter(:search_across, :search, filter_with: :search_across, placeholder: "Search by email"))
-
-        expect(schema["search"]["description"]).to eq("Text search: Search by email")
+        expect(search_schema(build_filter([:email, {user: %i[first_name]}], :search, placeholder: "Email, Name"))).to eq(text_search)
+        expect(search_schema(build_filter(:search_across, :search, filter_with: :search_across))).to eq(text_search)
       end
 
       it "keeps a filter on the same column as the search filter" do
