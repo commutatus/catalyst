@@ -16,8 +16,8 @@ module Catalyst
           field_properties(ct_model, :show).merge("friendly_id" => {"type" => %w[string null], "description" => "Friendly ID if available"})
         end
 
-        def filters_property(ct_model)
-          properties = filter_schema(ct_model)
+        def filters_property(ct_model, search: false)
+          properties = filter_schema(ct_model, search:)
           return if properties.empty?
 
           {type: "object", description: "Filter parameters. Use fetch_options for select filters.", properties:}
@@ -30,12 +30,15 @@ module Catalyst
           {type: "object", properties:}
         end
 
-        def filter_schema(ct_model)
+        def filter_schema(ct_model, search: false)
           index_action = ::Catalyst::Models::Action.find_by(ct_model, name: "index")
           return {} unless index_action
 
           index_action.filters.each_with_object({}) do |filter, acc|
-            next if filter.filter_type == :search
+            if filter.filter_type == :search
+              acc[Filters.search_key(index_action.filters)] ||= search_filter_schema(filter) if search && searchable?(filter)
+              next
+            end
 
             name = Array(filter.db_column_name).first.to_s
             acc[name] = build_filter_schema(filter, name, ct_model.ar_model)
@@ -191,6 +194,27 @@ module Catalyst
           when Catalyst::Models::Row
             entity.row_fields.each { |field| collect_fields(field, fields, &visible) }
             entity.sections.each { |section| collect_fields(section, fields, &visible) }
+          end
+        end
+
+        def searchable?(filter)
+          filter.filter_with.present? || filter.db_column_name.any?
+        end
+
+        def search_filter_schema(filter)
+          description = if filter.filter_with.present?
+            ["Text search", filter.placeholder.presence].compact.join(": ")
+          else
+            "Text search across #{search_columns(filter).to_sentence}"
+          end
+          {:type => "string", :description => description, "x-filter-type" => "search"}.with_indifferent_access
+        end
+
+        def search_columns(filter)
+          filter.db_column_name.flat_map do |column|
+            next column.to_s unless column.is_a?(Hash)
+
+            column.flat_map { |association, names| Array(names).map { |name| "#{association}.#{name}" } }
           end
         end
 

@@ -71,6 +71,61 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
     end
   end
 
+  describe "search" do
+    let!(:alpha) { FactoryBot.create(:demo_form, name: "Alpha plan", email: "one@example.com") }
+    let!(:beta) { FactoryBot.create(:demo_form, name: "Beta plan", email: "alpha@example.com") }
+
+    def stub_filters(*filters)
+      index_action = Catalyst::Models::Action.find_by(Catalyst::Model.find_by(name: "DemoForm"), name: "index")
+      allow(index_action).to receive(:filters).and_return(filters)
+    end
+
+    def build_filter(columns, type, **options)
+      Catalyst::Models::Filter.new(db_column_name: columns, filter_type: type, options:)
+    end
+
+    def stub_scope(name, &)
+      without_partial_double_verification { allow(DemoForm).to receive(name, &) }
+    end
+
+    def ids(filters) = list(filters:)["data"].pluck("id")
+
+    it "offers the search filter" do
+      expect(mcp_tool("demo_form", "list").input_schema.to_h.dig(:properties, :filters, :properties)).to include(:search)
+    end
+
+    it "returns only records matching the search" do
+      expect(ids(search: "alpha")).to eq([alpha.id])
+    end
+
+    it "still accepts the first search column as the key" do
+      expect(ids(name: "alpha")).to eq([alpha.id])
+    end
+
+    it "applies both the search and a filter on its first column" do
+      stub_filters(build_filter(%i[email name], :search), build_filter(:email, :string))
+
+      expect(ids(search: "alpha")).to contain_exactly(alpha.id, beta.id)
+      expect(ids(email: "alpha")).to eq([beta.id])
+      expect(ids(search: "plan", email: "one")).to eq([alpha.id])
+    end
+
+    it "searches with text_search when another filter is called search" do
+      stub_scope(:email_search) { |value| DemoForm.where(email: value) }
+      stub_filters(build_filter(:search, :string, filter_with: :email_search), build_filter(%i[name], :search))
+
+      expect(ids(text_search: "alpha")).to eq([alpha.id])
+      expect(ids(search: "alpha@example.com")).to eq([beta.id])
+    end
+
+    it "searches through a filter_with scope" do
+      stub_scope(:search_across) { |value| DemoForm.where("email ILIKE ?", "%#{value}%") }
+      stub_filters(build_filter(:search_across, :search, filter_with: :search_across))
+
+      expect(ids(search: "alpha")).to eq([beta.id])
+    end
+  end
+
   it "returns the declared index fields of each record" do
     demo_form = FactoryBot.create(:demo_form, name: "Quarterly plan")
 

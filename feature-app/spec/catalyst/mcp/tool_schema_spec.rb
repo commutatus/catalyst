@@ -113,8 +113,51 @@ RSpec.describe Catalyst::Mcp::ToolSchema do
   describe ".filter_schema" do
     let(:properties) { json(described_class.filter_schema(ct_model)) }
 
-    it "leaves out the search filter" do
-      expect(properties).not_to have_key("name")
+    it "leaves out the search filter by default" do
+      expect(properties.keys & %w[name search]).to be_empty
+    end
+
+    describe "with search" do
+      def search_schema(*filters)
+        index_action = Catalyst::Models::Action.find_by(ct_model, name: "index")
+        allow(index_action).to receive(:filters).and_return(filters)
+        json(described_class.filter_schema(ct_model, search: true))
+      end
+
+      def build_filter(columns, type, **options)
+        Catalyst::Models::Filter.new(db_column_name: columns, filter_type: type, options:)
+      end
+
+      it "describes the search filter by its columns under a fixed key" do
+        schema = search_schema(build_filter([:email, :name, {user: %i[first_name last_name]}], :search))
+
+        expect(schema).to eq("search" => {
+          "type" => "string", "x-filter-type" => "search",
+          "description" => "Text search across email, name, user.first_name, and user.last_name"
+        })
+      end
+
+      it "describes a search scope by its placeholder, since its columns are unknown" do
+        schema = search_schema(build_filter(:search_across, :search, filter_with: :search_across, placeholder: "Search by email"))
+
+        expect(schema["search"]["description"]).to eq("Text search: Search by email")
+      end
+
+      it "keeps a filter on the same column as the search filter" do
+        schema = search_schema(build_filter(%i[email name], :search), build_filter(:email, :string))
+
+        expect(schema.transform_values { |filter| filter["x-filter-type"] }).to eq("search" => "search", "email" => "string")
+      end
+
+      it "names the search filter text_search when another filter is called search" do
+        schema = search_schema(build_filter(:search, :string), build_filter(%i[name], :search))
+
+        expect(schema.transform_values { |filter| filter["x-filter-type"] }).to eq("search" => "string", "text_search" => "search")
+      end
+
+      it "leaves out a search filter without columns or a scope" do
+        expect(search_schema(build_filter([], :search))).to eq({})
+      end
     end
 
     it "declares a multi select filter as an array of strings" do

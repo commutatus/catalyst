@@ -444,6 +444,10 @@ metadata. Use the `fetch_options` tool with this value to retrieve the current o
 dynamically. This keeps the schema small and ensures options are
 always fresh.
 
+For `<model>_list` and `<model>_aggregate`, the schema also includes the model's `:search`
+filter as `search`, or as `text_search` when another filter is called `search`. Custom and bulk
+action tools leave it out, so a loose text match doesn't decide which records an action changes.
+
 ### `<model>_get`
 
 | Argument | Type   | Default | Description                                                     |
