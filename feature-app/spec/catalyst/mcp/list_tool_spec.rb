@@ -98,8 +98,8 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
       expect(ids(search: "alpha")).to eq([alpha.id])
     end
 
-    it "still accepts the first search column as the key" do
-      expect(ids(name: "alpha")).to eq([alpha.id])
+    it "ignores the first search column as a key" do
+      expect(ids(name: "alpha")).to contain_exactly(alpha.id, beta.id)
     end
 
     it "applies both the search and a filter on its first column" do

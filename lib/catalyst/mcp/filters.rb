@@ -49,10 +49,10 @@ module Catalyst
         end
 
         def find_definition(definitions, name, search:)
-          matches = definitions.select { |filter| Array(filter.db_column_name).first.to_s == name }
-          return matches.first unless search
+          return definitions.find { |filter| Array(filter.db_column_name).first.to_s == name } unless search
 
-          (search_filter(definitions) if name == "search") || matches.find { |filter| filter.filter_type != :search } || matches.first
+          (search_filter(definitions) if name == "search") ||
+            definitions.find { |filter| filter.filter_type != :search && filter.db_column_name.to_s == name }
         end
       end
     end
