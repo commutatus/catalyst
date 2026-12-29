@@ -70,6 +70,11 @@ RSpec.describe Catalyst::Mcp::Tools::Models::AggregateTool do
     expect(aggregate(function: "count", filters: {status: ["published"]})["result"]).to eq(1)
   end
 
+  it "rejects unknown filters and badly formatted ranges" do
+    expect(aggregate(function: "count", filters: {stauts: ["draft"]})["message"]).to start_with("Unknown filters for DemoForm: stauts. Allowed: search, status")
+    expect(aggregate(function: "count", filters: {age: "10-20"})["message"]).to start_with("Invalid value for age: 10-20")
+  end
+
   describe "search" do
     it "offers the search filter" do
       expect(mcp_tool("demo_form", "aggregate").input_schema.to_h.dig(:properties, :filters, :properties)).to include(:search)

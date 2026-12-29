@@ -71,6 +71,65 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
     end
   end
 
+  describe "filter values" do
+    before do
+      [10, 20, 30].each do |number|
+        FactoryBot.create(:demo_form, name: number.to_s, age: number, created_at: Time.zone.local(2026, 1, number, 12))
+      end
+    end
+
+    def names(filters) = list(filters:)["data"].pluck("name")
+
+    it "rejects a badly formatted number range" do
+      ["10-20", ">15", "10 to", "10 to 20 to 30", {from: 10, to: 20}].each do |value|
+        expect(list(filters: {age: value})).to include(
+          "error" => "ArgumentError",
+          "message" => a_string_starting_with("Invalid value for age: ").and(ending_with(
+            "Use a range such as '10 to 20', '10 to ' or ' to 20' (keep the space), or one value such as '10'"
+          ))
+        )
+      end
+    end
+
+    it "rejects a badly formatted date range" do
+      ["2026-01-10/2026-01-20", "last week", "2026-02-30", 20].each do |value|
+        expect(list(filters: {created_at: value})["message"]).to start_with("Invalid value for created_at: ")
+      end
+    end
+
+    it "accepts ranges, open ranges and one value" do
+      expect(names(age: "10 to 20")).to contain_exactly("10", "20")
+      expect(names(age: "20 to ")).to contain_exactly("20", "30")
+      expect(names(age: " to 20")).to contain_exactly("10", "20")
+      expect(names(age: "20")).to eq(["20"])
+      expect(names(created_at: "2026-01-10 to 2026-01-20")).to contain_exactly("10", "20")
+      expect(names(created_at: "2026-01-10T00:00 to 2026-01-10T18:00")).to eq(["10"])
+      expect(names(created_at: "2026-01-20")).to eq(["20"])
+    end
+
+    it "accepts a plain number as an exact value" do
+      expect(names(age: 20)).to eq(["20"])
+    end
+
+    it "ignores blank values" do
+      expect(names(age: "", status: [], search: nil)).to contain_exactly("10", "20", "30")
+    end
+
+    it "leaves the format to the scope of a filter_with filter" do
+      filter = Catalyst::Models::Filter.new(db_column_name: :age, filter_type: :range, options: {filter_with: :older_than})
+      allow(Catalyst::Models::Action.find_by(Catalyst::Model.find_by(name: "DemoForm"), name: "index")).to receive(:filters).and_return([filter])
+      without_partial_double_verification do
+        allow(DemoForm).to receive(:older_than) { |value| DemoForm.where(age: value.delete(">").to_i..) }
+      end
+
+      expect(names(age: ">20")).to contain_exactly("20", "30")
+    end
+
+    it "rejects filters that are not an object" do
+      expect(list(filters: "status=draft")["message"]).to eq("filters must be an object")
+    end
+  end
+
   describe "search" do
     let!(:alpha) { FactoryBot.create(:demo_form, name: "Alpha plan", email: "one@example.com") }
     let!(:beta) { FactoryBot.create(:demo_form, name: "Beta plan", email: "alpha@example.com") }
@@ -98,8 +157,14 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
       expect(ids(search: "alpha")).to eq([alpha.id])
     end
 
-    it "ignores the first search column as a key" do
-      expect(ids(name: "alpha")).to contain_exactly(alpha.id, beta.id)
+    it "rejects the first search column as a key" do
+      expect(list(filters: {name: "alpha"})["message"]).to start_with("Unknown filters for DemoForm: name. Allowed: search, status")
+    end
+
+    it "allows search only when the model offers it" do
+      stub_filters(build_filter([], :search), build_filter(:email, :string))
+
+      expect(list(filters: {search: "alpha"})["message"]).to eq("Unknown filters for DemoForm: search. Allowed: email")
     end
 
     it "applies both the search and a filter on its first column" do
