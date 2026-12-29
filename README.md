@@ -2,6 +2,44 @@
 
 An admin gem for Ruby on Rails application. Get your admin panel setup running quickly.
 
+## Features
+
+Describe your admin in Ruby, next to your models, and Catalyst builds the pages. Everything below is included in the gem. Some features need a generator or a setting to turn them on.
+
+**Pages and data**
+
+- [Table, card, kanban and calendar views](https://docs.catalyst.betterplatforms.net/docs/views/index-page), with [saved views](https://docs.catalyst.betterplatforms.net/docs/filters-search/saved-views) for each user
+- [Show pages](https://docs.catalyst.betterplatforms.net/docs/views/show-page) with tabs, sections and associated records
+- [Forms](https://docs.catalyst.betterplatforms.net/docs/fields/form-fields) with [conditional](https://docs.catalyst.betterplatforms.net/docs/fields/conditional-fields) and [nested](https://docs.catalyst.betterplatforms.net/docs/views/nested-form-fields) fields, [multi-step forms](https://docs.catalyst.betterplatforms.net/docs/actions/progressive-form) and [inline editing](https://docs.catalyst.betterplatforms.net/docs/fields/inline-edit)
+- [Filters](https://docs.catalyst.betterplatforms.net/docs/filters-search/filters), [AND / OR conditions](https://docs.catalyst.betterplatforms.net/docs/filters-search/advanced-filters) and [global search](https://docs.catalyst.betterplatforms.net/docs/filters-search/global-search) with Cmd/Ctrl + K
+- [CSV and Excel import](https://docs.catalyst.betterplatforms.net/docs/actions/importer) and export
+- [Dashboards](https://docs.catalyst.betterplatforms.net/docs/features/dashboards) with metric cards, charts and tables
+
+**Actions and workflows**
+
+- [Custom actions](https://docs.catalyst.betterplatforms.net/docs/actions/custom-actions) and [bulk actions](https://docs.catalyst.betterplatforms.net/docs/actions/bulk-actions), as buttons, modals, forms or pages
+- [State machines](https://docs.catalyst.betterplatforms.net/docs/actions/state-machines) that add their own buttons, bulk actions and filter
+- [Comments with @mentions](https://docs.catalyst.betterplatforms.net/docs/features/comments-mentions)
+- [Email](https://docs.catalyst.betterplatforms.net/docs/features/email), [incoming webhooks](https://docs.catalyst.betterplatforms.net/docs/features/webhooks) and [cron jobs](https://docs.catalyst.betterplatforms.net/docs/features/cron-jobs), each with logs
+
+**Access and history**
+
+- [Roles and permissions](https://docs.catalyst.betterplatforms.net/docs/access-control/roles) that admins edit in the panel, with access closed by default
+- [Password and one-time passcode sign-in](https://docs.catalyst.betterplatforms.net/docs/access-control/authentication-otp)
+- [Change history](https://docs.catalyst.betterplatforms.net/docs/features/record-history) that shows [which action made each change](https://docs.catalyst.betterplatforms.net/docs/features/auditing)
+
+**AI and mobile**
+
+- [MCP server](https://docs.catalyst.betterplatforms.net/docs/features/mcp-server), so AI clients such as Claude and Cursor can use your admin with the signed-in user's permissions
+- [Catalyst AI](https://docs.catalyst.betterplatforms.net/docs/features/catalyst-ai), an optional chat assistant that asks before it changes data
+- [iOS and Android apps](https://docs.catalyst.betterplatforms.net/docs/features/mobile-app) generated from your admin panel with Hotwire Native
+
+**For developers**
+
+- [Specs](https://docs.catalyst.betterplatforms.net/docs/getting-started/testing) that check every admin definition and open every page
+- [Runtime settings](https://docs.catalyst.betterplatforms.net/docs/features/platform-settings) and [translations](https://docs.catalyst.betterplatforms.net/docs/customization/translations) that admins can edit
+- [Generators](https://docs.catalyst.betterplatforms.net/docs/reference/generators) for each optional feature, and a [GraphQL API setup](https://docs.catalyst.betterplatforms.net/docs/graphql)
+
 ## Installation
 
 Add these lines to your application's Gemfile:
