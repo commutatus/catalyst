@@ -45,9 +45,8 @@ Working on the gem itself? See [Contributing](../contributing/local-setup.md).
 ## Demo
 
 - Live demo: [demo.betterplatforms.net](https://demo.betterplatforms.net/users/sign_in)
-- Demo app source: [commutatus/cm-admin-panel-demo](https://github.com/commutatus/cm-admin-panel-demo)
 
 ## Next steps
 
-1. [Install Catalyst](./installation.md)
-2. [Build your first admin page](./quickstart.md)
+1. [Get a working admin and add your first model](./quickstart.md)
+2. [Build with an AI agent](./agents.md)

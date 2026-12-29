@@ -1,0 +1,46 @@
+module Catalyst
+  module Admin::User
+    extend ActiveSupport::Concern
+
+    included do
+      catalyst do
+        actions only: %i[index show new create edit update]
+        icon_name "fa-solid fa-user"
+
+        index do
+          page_title "Users"
+          filter %i[email], :search, placeholder: "Search by email"
+
+          column :email
+          column :ct_role_name, header: "Role"
+          column :created_at, field_type: :date, format: "%d %b %Y", header: "Created"
+        end
+
+        show page_title: :email do
+          tab :profile, "" do
+            section "Details" do
+              field :email
+              field :ct_role_name, label: "Role"
+              field :created_at, field_type: :date, format: "%d %b %Y", label: "Created"
+            end
+          end
+        end
+
+        new page_title: "Add User" do
+          section "Details" do
+            form_field :email
+            form_field :password, html_attrs: { type: "password", autocomplete: "new-password" }
+            form_field :ct_role_id, input_type: :single_select, label: "Role", placeholder: "Select a role", helper_method: :select_options_for_ct_role
+          end
+        end
+
+        edit page_title: "Edit User" do
+          section "Details" do
+            form_field :email
+            form_field :ct_role_id, input_type: :single_select, label: "Role", placeholder: "Select a role", helper_method: :select_options_for_ct_role
+          end
+        end
+      end
+    end
+  end
+end

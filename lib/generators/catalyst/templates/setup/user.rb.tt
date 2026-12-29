@@ -1,0 +1,13 @@
+class User < ApplicationRecord
+  include Catalyst::Admin::User
+
+  devise :database_authenticatable, :recoverable, :rememberable, :validatable, :catalyst_authenticatable
+
+  belongs_to :ct_role, class_name: "Catalyst::Role", optional: true
+
+  delegate :name, to: :ct_role, prefix: true, allow_nil: true
+
+  def can_access_admin_panel?
+    ct_role.present?
+  end
+end

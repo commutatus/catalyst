@@ -116,4 +116,3 @@ bin/rails tmp:clear
 ## Related
 
 - [Catalyst Introduction](../getting-started/introduction.md)
-- [Catalyst Starter Pack](https://github.com/commutatus/cm-admin-panel-demo) — example Rails app using `Catalyst`
