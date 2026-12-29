@@ -1,0 +1,15 @@
+Catalyst.configure do |config|
+  config.layout = "admin"
+  config.project_name = "<%= app_name %>"
+<%- if @new_user_model -%>
+  config.auth_method = :password
+<%- end -%>
+  # Every model shown in the admin. Run `bin/rails db:seed` after adding one, so the Admin role gets access to it.
+  config.included_models = [ User, Catalyst::Role, Catalyst::FileImport, Catalyst::FileExport ]
+end
+
+Rails.configuration.x.project_settings.name = "<%= app_name %>"
+<%- if File.exist?(in_app("public/icon.png")) -%>
+Rails.configuration.x.project_settings.logo_url = "/icon.png"
+Rails.configuration.x.project_settings.favicon_url = "/icon.png"
+<%- end -%>

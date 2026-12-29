@@ -1,0 +1,7 @@
+# Admin user for development. In production, create one in the console with your own password.
+if Rails.env.local?
+  User.find_or_create_by!(email: <%= options[:email].inspect %>) do |user|
+    user.password = <%= options[:password].inspect %>
+    user.ct_role = Catalyst::Role.find_by!(name: "Admin")
+  end
+end
