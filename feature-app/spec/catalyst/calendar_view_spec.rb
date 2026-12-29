@@ -59,6 +59,7 @@ RSpec.describe "Calendar view", type: :system do
   it "falls back to a gray chip when the colour column has no badge_class" do
     helper = Object.new.extend(Catalyst::ViewHelpers::CalendarHelper)
     def helper.ct_path(*) = "/catalyst/leave_requests/1"
+    def helper.ct_path?(*) = true
     calendar = {date_field: :start_date, color_by: :status, title: :user_full_name, badge_class: nil}
 
     event = helper.calendar_events([leave_request], calendar).sole

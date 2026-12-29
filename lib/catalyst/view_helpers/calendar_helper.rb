@@ -8,7 +8,7 @@ module Catalyst
 
           Catalyst::UI::Calendar::Component::Event.new(
             title: (calendar[:title] ? record.public_send(calendar[:title]) : "##{record.id}").to_s,
-            url: ct_path(:show, record, record),
+            url: (ct_path(:show, record, record) if ct_path?(:show, record)),
             starts_on:,
             ends_on: calendar[:end_field] && record.public_send(calendar[:end_field])&.to_date,
             badge_class: calendar[:color_by] && (calendar[:badge_class] || {})[record.public_send(calendar[:color_by])]

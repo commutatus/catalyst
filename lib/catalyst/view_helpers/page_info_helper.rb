@@ -13,7 +13,7 @@ module Catalyst
         begin
           if @action.present? && title.present? && (!title.is_a?(Symbol) || @ar_object.present?)
             title.instance_of?(Symbol) ? @ar_object.send(title) : title
-          elsif show_action.page_title.present? &&
+          elsif show_action&.page_title.present? &&
               (%i[custom tab].include?(@action&.action_type) ||
                %i[form_modal form_page].include?(@action&.display_type) ||
                %i[history].include?(@action&.name&.to_sym))

@@ -16,6 +16,16 @@ module Catalyst
       routes.public_send(:"ct_#{action}_#{RouteHelper.route_model_name(model)}_path", *args, **opts)
     end
 
+    def ct_path?(action, model)
+      routes = respond_to?(:catalyst, true) ? catalyst : Catalyst::Engine.routes.url_helpers
+      routes.respond_to?(:"ct_#{action}_#{RouteHelper.route_model_name(model)}_path")
+    end
+
+    # The record's show page, or the index for models without one.
+    def ct_record_path(model, record)
+      ct_path?(:show, model) ? ct_path(:show, model, record) : ct_path(:index, model)
+    end
+
     def safe_return_path(url)
       uri = URI.parse(url.to_s)
       return unless uri.path.to_s.match?(%r{\A/(?!/)})

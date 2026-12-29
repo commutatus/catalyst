@@ -268,12 +268,12 @@ module Catalyst
             current_action.redirect_to.call(ar_object)
           else
             back_to_form = %w[submit_and_add_another save_and_continue].include?(params["commit_action"])
-            safe_return_path(back_to_form ? request.referrer : params["referrer"]) || ct_path(:show, model, ar_object)
+            safe_return_path(back_to_form ? request.referrer : params["referrer"]) || ct_record_path(model, ar_object)
           end
         end
 
         def save_success_message
-          if current_action&.name == "new" && params["commit_action"] == "submit_and_add_another"
+          if current_action&.name == "new" && params["commit_action"] == "submit_and_add_another" && ct_path?(:show, model)
             show_path = ct_path(:show, model, ar_object)
             helpers.safe_join(["#{model&.formatted_name} was created. ", helpers.link_to("View now.", show_path, class: "toast-link", target: "_blank")])
           elsif current_action&.name == "new"
