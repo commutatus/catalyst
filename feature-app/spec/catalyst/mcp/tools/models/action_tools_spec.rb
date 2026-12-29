@@ -78,6 +78,16 @@ RSpec.describe "MCP custom and bulk action tools" do
       expect(schema["properties"].keys).not_to include("id")
       expect(schema["required"].to_a).not_to include("id")
     end
+
+    it "leaves the search filter out of bulk and collection custom actions" do
+      %w[demo_form_bulk_approve demo_form_export_all].each do |name|
+        schema = tools.find { |t| t.tool_name == name }.input_schema_value.to_h.deep_stringify_keys
+        filters = schema.dig("properties", "filters", "properties")
+        expect(filters).to include("status")
+        expect(filters).not_to include("search")
+        expect(filters).not_to include("name")
+      end
+    end
   end
 
   describe "custom action tools" do

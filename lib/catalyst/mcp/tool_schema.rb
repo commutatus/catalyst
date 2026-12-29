@@ -6,6 +6,7 @@ module Catalyst
       FORM_INPUT_COLUMN_TYPES = {
         integer: :integer, decimal: :decimal, switch: :boolean, check_box: :boolean, date: :date, datetime: :datetime
       }.freeze
+      SEARCH_SCHEMA = {:type => "string", :description => "Text search", "x-filter-type" => "search"}.freeze
 
       class << self
         def index_properties(ct_model)
@@ -16,8 +17,8 @@ module Catalyst
           field_properties(ct_model, :show).merge("friendly_id" => {"type" => %w[string null], "description" => "Friendly ID if available"})
         end
 
-        def filters_property(ct_model)
-          properties = filter_schema(ct_model)
+        def filters_property(ct_model, search: false)
+          properties = filter_schema(ct_model, search:)
           return if properties.empty?
 
           {type: "object", description: "Filter parameters. Use fetch_options for select filters.", properties:}
@@ -30,16 +31,18 @@ module Catalyst
           {type: "object", properties:}
         end
 
-        def filter_schema(ct_model)
+        def filter_schema(ct_model, search: false)
           index_action = ::Catalyst::Models::Action.find_by(ct_model, name: "index")
           return {} unless index_action
 
-          index_action.filters.each_with_object({}) do |filter, acc|
+          schema = index_action.filters.each_with_object({}) do |filter, acc|
             next if filter.filter_type == :search
 
             name = Array(filter.db_column_name).first.to_s
             acc[name] = build_filter_schema(filter, name, ct_model.ar_model)
           end
+          schema["search"] = SEARCH_SCHEMA if search && Filters.search_filter(index_action.filters)
+          schema
         rescue => e
           Rails.logger.error "[mcp] filter schema error for #{ct_model.name}: #{e.message}"
           {}

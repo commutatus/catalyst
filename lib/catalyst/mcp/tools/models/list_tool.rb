@@ -19,7 +19,7 @@ module Catalyst
             def perform(args, _server_context)
               Catalyst::Authorization.authorize!(model.name, model, :index)
               records = Catalyst::Authorization.records_for(model.name, :index, listing: ct_model.find_action("index"))
-              records = Filters.apply(records, ct_model, args["filters"] || {})
+              records = Filters.apply(records, ct_model, args["filters"] || {}, search: true)
               if args["sort_column"]
                 records = safe_order(records, args["sort_column"], args["sort_direction"] || "asc")
               end
@@ -91,7 +91,7 @@ module Catalyst
                 },
                 sort_direction: {type: "string", enum: %w[asc desc], description: "Sort direction"}
               }
-              filters = ToolSchema.filters_property(model)
+              filters = ToolSchema.filters_property(model, search: true)
               properties[:filters] = filters if filters
               properties
             end
