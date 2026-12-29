@@ -43,7 +43,7 @@ def select_options_for_setting_category(_ = nil, _ = nil)
 end
 ```
 
-- We can create a translation by going to `/cm_admin/ct_platform_settings`.
+- We can create a translation by going to `/catalyst/ct_platform_settings`.
 
 ```
   - setting - The name of the setting. Eg: Project Name

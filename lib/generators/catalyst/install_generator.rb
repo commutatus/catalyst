@@ -13,7 +13,7 @@ module Catalyst
         copy_file "custom.js", "app/assets/javascripts/catalyst/custom.js"
         copy_file "custom.css", "app/assets/stylesheets/catalyst/custom.css"
         remove_file "app/assets/stylesheets/actiontext.css"
-        route 'mount Catalyst::Engine => "/admin"'
+        route 'mount Catalyst::Engine => "/catalyst"'
         migration_template "migrations/create_ct_file_imports.tt", "db/migrate/create_ct_file_imports.rb"
         migration_template "migrations/migrate_file_exports.tt", "db/migrate/create_ct_file_exports.rb"
         migration_template "migrations/create_ct_index_preferences.tt", "db/migrate/create_ct_index_preferences.rb"

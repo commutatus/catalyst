@@ -42,7 +42,7 @@ module Catalyst
 end
 ```
 
-The dashboard is served at `/admin/<models>/<name>` (here `/admin/users/user_dashboard`). Enable its permission for each role in **Roles → Permissions**.
+The dashboard is served at `/catalyst/<models>/<name>` (here `/catalyst/users/user_dashboard`). Enable its permission for each role in **Roles → Permissions**.
 
 ## Options
 

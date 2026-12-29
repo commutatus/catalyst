@@ -44,7 +44,7 @@ class BlogPost < ApplicationRecord
 end
 ```
 
-Then add `BlogPost` to `config.included_models` in `config/initializers/catalyst.rb`. Its pages are served under `/admin/blog_posts`.
+Then add `BlogPost` to `config.included_models` in `config/initializers/catalyst.rb`. Its pages are served under `/catalyst/blog_posts`.
 
 ## Model settings
 
