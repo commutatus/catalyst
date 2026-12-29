@@ -1,6 +1,5 @@
 require "test_helper"
 
-# Copied into an app made from docs-site/static/template.rb by the "App template" workflow.
 class AdminTest < ActionDispatch::IntegrationTest
   test "the seeded admin signs in and sees the Users page" do
     Rails.application.load_seed

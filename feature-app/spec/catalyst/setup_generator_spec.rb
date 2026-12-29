@@ -69,7 +69,6 @@ RSpec.describe Catalyst::Generators::SetupGenerator do
     end
 
     it "creates the admin user from seeds that run again safely" do
-      # The feature app's own rule, which needs a confirmation.
       allow_any_instance_of(User).to receive(:password_match)
       seeds = read("db/seeds.rb")
       eval(seeds) # standard:disable Security/Eval

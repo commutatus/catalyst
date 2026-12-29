@@ -1,7 +1,3 @@
-# Adds Catalyst to a new or an existing Rails app, with sign-in, roles, an admin user and a Users page:
-#   rails new myapp -d postgresql -m https://docs.catalyst.betterplatforms.net/template.rb
-#   bin/rails app:template LOCATION=https://docs.catalyst.betterplatforms.net/template.rb
-
 require "bundler"
 
 def set_up_catalyst
@@ -15,7 +11,7 @@ def set_up_catalyst
   rails_command "generate catalyst:setup #{ENV["CATALYST_SETUP_OPTIONS"]}".strip, abort_on_failure: true
 end
 
-# `rails new` installs importmap, Turbo and Stimulus after the bundle, and those must run before Catalyst is added.
+# In a new app, importmap, Turbo and Stimulus must be installed before Catalyst.
 if respond_to?(:after_bundle, true) && !File.exist?("Gemfile.lock")
   after_bundle { set_up_catalyst }
 else

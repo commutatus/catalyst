@@ -4,14 +4,12 @@ require "shellwords"
 
 module Catalyst
   module Generators
-    # Takes an app from "gem added" to a working admin: sign-in, roles, an admin user and a Users page.
     class SetupGenerator < Rails::Generators::Base
       include ActiveRecord::Generators::Migration
 
       DEFAULT_PATH = "/catalyst".freeze
       USER_MODEL = "app/models/user.rb".freeze
       INITIALIZER = "config/initializers/catalyst.rb".freeze
-      # Some migrations change tables that an earlier round creates.
       MAX_MIGRATION_ROUNDS = 5
 
       source_root File.expand_path("templates", __dir__)
@@ -81,7 +79,7 @@ module Catalyst
 
           rails! "db:migrate"
         end
-        # Tests load the app before their schema, and registering the models needs their tables.
+        # Tests load the app before their schema, which fails without these tables.
         rails! "db:test:prepare"
       end
 

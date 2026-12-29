@@ -26,7 +26,6 @@ module Catalyst
 
         say "\nFound `versions` table missing audit metadata columns: #{@missing.join(", ")}"
 
-        # Not the current time, which another migration created in the same second may already use.
         version = ActiveRecord::Generators::Base.next_migration_number(File.join(destination_root, "db/migrate"))
         migration_file = "db/migrate/#{version}_add_audit_metadata_to_versions.rb"
 
