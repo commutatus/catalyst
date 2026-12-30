@@ -31,10 +31,8 @@ module Catalyst
         end
 
         def allowed_names(definitions, search:)
-          return definitions.map { |f| Array(f.db_column_name).first.to_s } unless search
-
           names = definitions.reject { |filter| filter.filter_type == :search }.map { |filter| filter.db_column_name.to_s }
-          names.unshift("search") if search_filter(definitions)
+          names.unshift("search") if search && search_filter(definitions)
           names.uniq
         end
 
@@ -73,9 +71,7 @@ module Catalyst
         end
 
         def find_definition(definitions, name, search:)
-          return definitions.find { |filter| Array(filter.db_column_name).first.to_s == name } unless search
-
-          (search_filter(definitions) if name == "search") ||
+          (search_filter(definitions) if search && name == "search") ||
             definitions.find { |filter| filter.filter_type != :search && filter.db_column_name.to_s == name }
         end
       end
