@@ -31,7 +31,7 @@ module Catalyst
 
       def filtered_object(records, applied_filter_params)
         if params[:view_type] == "kanban"
-          kanban_filter_by(params, records, model.filter_params(params), is_turbo_stream: request.format.turbo_stream?)
+          kanban_filter_by(params, records, applied_filter_params, is_turbo_stream: request.format.turbo_stream?)
         elsif params[:view_type] == "calendar" && action.calendar?
           calendar_filter_by(params, records, applied_filter_params)
         else
