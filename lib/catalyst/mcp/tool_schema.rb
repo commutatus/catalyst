@@ -137,6 +137,7 @@ module Catalyst
 
         def field_schema(field, model)
           return {type: %w[string null]} unless model
+          return {} if custom_export?(field)
 
           owner = field_owner(field, model)
           if owner && !field.field_name.is_a?(Array)
@@ -151,6 +152,10 @@ module Catalyst
 
           schema = map_column_type_to_json_schema(field.field_type)
           (schema[:type] == %w[string null]) ? {} : schema
+        end
+
+        def custom_export?(field)
+          field.field_type.to_s == "custom" && field.respond_to?(:export_method) && field.export_method.to_s != field.field_name.to_s
         end
 
         def field_owner(field, model)

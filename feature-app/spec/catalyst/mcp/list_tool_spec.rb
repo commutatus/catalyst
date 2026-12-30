@@ -240,6 +240,19 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
     expect(list["data"]).to contain_exactly(a_hash_including("id" => demo_form.id, "name" => "Quarterly plan"))
   end
 
+  it "loads the records its columns read from together" do
+    FactoryBot.create_list(:demo_form, 3, :with_currency)
+    column = Catalyst::Models::Column.new(:short_code, field_type: :association, association_name: "currency", association_type: "belongs_to")
+    allow(Catalyst::Mcp::RecordSerializer).to receive(:visible_fields).and_return([column])
+    queries = []
+    count = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?('FROM "constants"') }
+
+    data = ActiveSupport::Notifications.subscribed(count, "sql.active_record") { list["data"] }
+
+    expect(data.pluck("currency_short_code")).to eq(%w[INR INR INR])
+    expect(queries.size).to eq(1)
+  end
+
   it "returns no records when there are none" do
     expect(list).to include("data" => [], "pagination" => a_hash_including("total_count" => 0, "has_more" => false))
   end

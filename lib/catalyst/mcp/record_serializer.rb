@@ -38,21 +38,31 @@ module Catalyst
 
         private
 
-        def field_value(record, field)
-          field_name = field.field_name
-          field_type = field.respond_to?(:field_type) ? field.field_type : nil
-
-          value = if field_type.to_s == "association"
-            resolve_association_value(field, record)
-          else
-            record.send(field_name)
-          end
-
-          value = value.body.to_s if field_type == :rich_text && value.respond_to?(:body)
-          value = attachment_value(value) if field_type.to_s.in?(%w[attachment image])
-          cast_value(value, field_type)
+        def field_value(record, field, cast_as: field_type(field))
+          cast_value(read_value(record, field), cast_as)
         rescue
           nil
+        end
+
+        def field_type(field)
+          field.field_type if field.respond_to?(:field_type)
+        end
+
+        def read_value(record, field)
+          case field_type(field).to_s
+          when "association" then resolve_association_value(field, record)
+          when "attachment", "image" then attachment_value(record.send(field.field_name))
+          when "rich_text"
+            value = record.send(field.field_name)
+            value.respond_to?(:body) ? value.body.to_s : value
+          when "custom" then record.send(custom_value_method(record, field))
+          else record.send(field.field_name)
+          end
+        end
+
+        def custom_value_method(record, field)
+          export_method = field.try(:export_method)
+          (export_method && record.respond_to?(export_method)) ? export_method : field.field_name
         end
 
         def cast_value(value, type)
@@ -101,48 +111,46 @@ module Catalyst
         end
 
         def nested_fields_for(ct_model, ar_object)
-          result = {}
-          Array(ct_model.available_fields[:show]).each do |entity|
-            next unless entity.is_a?(::Catalyst::Models::Section)
-
+          Array(ct_model.available_fields[:show]).each_with_object({}) do |entity, result|
             collect_nested_fields(entity, ar_object, result)
           end
-          result
         end
 
-        def collect_nested_fields(section, ar_object, result)
-          return unless section_visible?(section, ar_object)
+        def collect_nested_fields(entity, ar_object, result)
+          return unless visible?(entity, ar_object)
 
-          section.section_fields.each do |item|
-            case item[:type]
-            when :nested_field
-              nested = item[:object]
-              next unless nested.display_if.call(ar_object)
-
-              result[nested.field_name.to_s] = serialize_nested(nested, ar_object)
-            when :nested_section
-              collect_nested_fields(item[:object], ar_object, result)
-            end
+          case entity
+          when ::Catalyst::Models::NestedField
+            result[entity.field_name.to_s] = serialize_nested(entity, ar_object)
+          when ::Catalyst::Models::Section
+            children = entity.section_fields.map { |item| item[:object] } + entity.rows
+            children.each { |child| collect_nested_fields(child, ar_object, result) }
+          when ::Catalyst::Models::Row
+            (entity.row_fields + entity.sections).each { |child| collect_nested_fields(child, ar_object, result) }
           end
+        end
+
+        def visible?(entity, record)
+          display_if = entity.try(:display_if)
+          display_if.respond_to?(:call) ? display_if.call(record) : true
         end
 
         def serialize_nested(nested_field, ar_object)
           return [] unless ar_object.respond_to?(nested_field.field_name)
 
-          records = Array(ar_object.send(nested_field.field_name))
-          attrs = nested_field.fields.map { |f| f.field_name.to_s }
-          records.map { |r| record_subset(r, attrs) }
+          records = ar_object.send(nested_field.field_name)
+          records = records.preload_associations_lazily.load if records.is_a?(::ActiveRecord::Relation)
+          Array(records).map { |record| record_subset(record, nested_field.fields) }
         end
 
-        def section_visible?(section, ar_object)
-          section.display_if.respond_to?(:call) ? section.display_if.call(ar_object) : true
-        end
+        def record_subset(record, nested_fields)
+          fields = nested_fields.select { |field| visible?(field, record) }
+          attrs = fields.map { |field| field.field_name.to_s }
+          base_data = fields.each_with_object({"id" => record.try(:id)}) do |field, acc|
+            next unless field_type(field).to_s == "association" || record.respond_to?(field.field_name)
 
-        def record_subset(record, attrs)
-          base_data = attrs.each_with_object({"id" => record.try(:id)}) do |attr, acc|
-            next unless record.respond_to?(attr)
-
-            acc[attr] = record.send(attr)
+            # A nested field's type is inferred from the parent model, so an untyped integer may be marked as a string.
+            acc[ToolSchema.field_key(field)] = field_value(record, field, cast_as: nil)
           end
 
           if record.is_a?(::ActiveRecord::Base) && record.class.respond_to?(:rich_text_association_names)
