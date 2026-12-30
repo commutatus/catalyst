@@ -25,7 +25,7 @@
       - if title_column
         - if is_show_action_available(@model, ar_object) && [:link, :custom, :attachment, :drawer, :image].exclude?(title_column.field_type)
           h6.card-title *ct_field_attributes(title_column)
-            - link_field_text = ar_object.send(title_column.field_name).presence || ct_path(:show, ar_object, ar_object)
+            - link_field_text = safe_first_column_field_text(ar_object, title_column) || ct_path(:show, ar_object, ar_object)
             = link_to link_field_text, ct_path(:show, ar_object, ar_object, view_type: 'kanban'), data: { turbo_frame: "_top" }
         - else
           h6.card-title *ct_field_attributes(title_column)
