@@ -6,7 +6,8 @@ module Catalyst
           return records if filters.blank?
 
           definitions = ::Catalyst::Models::Action.find_by(ct_model, name: "index")&.filters.to_a
-          validate!(filters, definitions, ct_model) if strict
+          validate_names!(filters, definitions, ct_model, search:) if strict || search
+          validate_present!(filters) if strict
           return records if definitions.empty?
 
           ::Catalyst::Models::Filter.filtered_data(transform(filters, definitions, search:), records, definitions)
@@ -19,15 +20,25 @@ module Catalyst
 
         private
 
-        def validate!(filters, definitions, ct_model)
+        def validate_names!(filters, definitions, ct_model, search:)
           raise ArgumentError, "filters must be an object" unless filters.is_a?(Hash)
 
-          known = definitions.map { |f| Array(f.db_column_name).first.to_s }
+          known = allowed_names(definitions, search:)
           raise ArgumentError, "#{ct_model.name} does not support filters" if known.empty?
 
           unknown = filters.keys.map(&:to_s) - known
           raise ArgumentError, "Unknown filters for #{ct_model.name}: #{unknown.join(", ")}. Allowed: #{known.join(", ")}" if unknown.any?
+        end
 
+        def allowed_names(definitions, search:)
+          return definitions.map { |f| Array(f.db_column_name).first.to_s } unless search
+
+          names = definitions.reject { |filter| filter.filter_type == :search }.map { |filter| filter.db_column_name.to_s }
+          names.unshift("search") if search_filter(definitions)
+          names.uniq
+        end
+
+        def validate_present!(filters)
           blank = filters.select { |_name, value| Array(value).compact_blank.empty? }.keys
           raise ArgumentError, "Filter values must not be empty: #{blank.join(", ")}" if blank.any?
         end
@@ -54,9 +65,11 @@ module Catalyst
           raise ArgumentError, "#{name} needs from, to, or both" if from.blank? && to.blank?
 
           [from, to].grep(String).each { |date| Date.iso8601(date) }
+          raise ArgumentError, "Invalid range for #{name}: from is after to" if from.present? && to.present? && from > to
+
           "#{from} to #{to}"
         rescue Date::Error
-          raise ArgumentError, "Invalid date for #{name}: use real dates as YYYY-MM-DD"
+          raise ArgumentError, "Invalid date for #{name}"
         end
 
         def find_definition(definitions, name, search:)

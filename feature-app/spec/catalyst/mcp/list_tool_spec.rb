@@ -101,9 +101,15 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
       ].each { |filters| expect(schema_errors(filters)).to start_with("Invalid arguments"), filters.inspect }
     end
 
+    it "rejects a range that ends before it starts" do
+      expect(list(filters: {age: {from: 20, to: 10}})["message"]).to eq("Invalid range for age: from is after to")
+      expect(list(filters: {created_at: {from: "2026-01-20", to: "2026-01-10"}})["message"])
+        .to eq("Invalid range for created_at: from is after to")
+    end
+
     it "rejects a date that doesn't exist" do
       expect(list(filters: {created_at: {from: "2026-02-30"}}))
-        .to include("message" => "Invalid date for created_at: use real dates as YYYY-MM-DD")
+        .to include("message" => "Invalid date for created_at")
     end
   end
 
@@ -143,6 +149,18 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
     end
   end
 
+  describe "filter values" do
+    it "ignores blank values" do
+      form = FactoryBot.create(:demo_form)
+
+      expect(list(filters: {status: [], search: nil})["data"].pluck("id")).to eq([form.id])
+    end
+
+    it "rejects filters that are not an object" do
+      expect(list(filters: "status=draft")["message"]).to eq("filters must be an object")
+    end
+  end
+
   describe "search" do
     let!(:alpha) { FactoryBot.create(:demo_form, name: "Alpha plan", email: "one@example.com") }
     let!(:beta) { FactoryBot.create(:demo_form, name: "Beta plan", email: "alpha@example.com") }
@@ -170,8 +188,14 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
       expect(ids(search: "alpha")).to eq([alpha.id])
     end
 
-    it "ignores the first search column as a key" do
-      expect(ids(name: "alpha")).to contain_exactly(alpha.id, beta.id)
+    it "rejects the first search column as a key" do
+      expect(list(filters: {name: "alpha"})["message"]).to start_with("Unknown filters for DemoForm: name. Allowed: search, status")
+    end
+
+    it "allows search only when the model offers it" do
+      stub_filters(build_filter([], :search), build_filter(:email, :string))
+
+      expect(list(filters: {search: "alpha"})["message"]).to eq("Unknown filters for DemoForm: search. Allowed: email")
     end
 
     it "applies both the search and a filter on its first column" do
