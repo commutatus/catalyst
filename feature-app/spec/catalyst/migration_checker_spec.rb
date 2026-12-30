@@ -151,6 +151,14 @@ RSpec.describe Catalyst::Upgrade::MigrationChecker do
         .to output(/- create_otp_requests.*rails catalyst:install_migrations/m).to_stdout
     end
 
+    it "stays silent while generators, db: tasks or catalyst:install_migrations run" do
+      allow(Rails.env).to receive(:development?).and_return(true)
+      allow(Catalyst::Engine).to receive(:excluded_process_running?).and_return(true)
+      allow(described_class).to receive(:pending_migrations).and_return(["create_otp_requests"])
+
+      expect { described_class.check_pending_migrations! }.not_to output.to_stdout
+    end
+
     it "stays silent outside development" do
       expect { described_class.check_pending_migrations! }.not_to output.to_stdout
     end
