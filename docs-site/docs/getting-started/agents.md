@@ -127,7 +127,7 @@ config.included_models = [Event, Venue, User, Catalyst::Role, Catalyst::FileImpo
 bin/rails db:seed
 ```
 
-The seeds give the default role every permission. Run them after adding a model or an action, because until then every role is denied access to it.
+The seeds give the default role every permission. Run them after adding a model or an action, because until then every role is denied access to it. This is for development: on a server, turn on the permissions under **Roles** in the admin instead.
 
 ## Rules
 

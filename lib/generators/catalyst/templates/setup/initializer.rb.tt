@@ -4,7 +4,7 @@ Catalyst.configure do |config|
 <%- if @new_user_model -%>
   config.auth_method = :password
 <%- end -%>
-  # Every model shown in the admin. Run `bin/rails db:seed` after adding one, so the default role gets access to it.
+  # Every model shown in the admin. After adding one, give roles access to it: run `bin/rails db:seed` in development, or use the Roles page on a server.
   config.included_models = [ User, Catalyst::Role, Catalyst::FileImport, Catalyst::FileExport ]
 end
 

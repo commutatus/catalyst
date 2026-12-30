@@ -91,6 +91,28 @@ RSpec.describe Catalyst::Generators::SetupGenerator do
       expect(User.find_by!(email: "first@example.com").ct_role.name).to eq("Admin")
     end
 
+    it "sets the role's permissions in production only when it creates the role" do
+      allow(User).to receive(:none?).and_return(false)
+      allow(Rails.env).to receive(:local?).and_return(false)
+      Catalyst::Role.where(name: "Admin").update_all(name: "Old admin")
+      seeds = read("db/seeds.rb")
+      eval(seeds) # standard:disable Security/Eval
+      permissions = Catalyst::Role.find_by!(name: "Admin").ct_permissions
+      expect(permissions.where(ar_model_name: "BlogPost").pluck(:action_name)).to include("index", "destroy")
+
+      permissions.where(ar_model_name: "BlogPost", action_name: "destroy").destroy_all
+      permissions.where(ar_model_name: "BlogCategory").destroy_all
+      expect { eval(seeds) }.not_to change(permissions, :count) # standard:disable Security/Eval
+    end
+
+    it "leaves no role behind when its permissions can't be created" do
+      Catalyst::Role.where(name: "Admin").update_all(name: "Old admin")
+      allow(Catalyst.config).to receive(:catalyst_models).and_raise("broken model")
+
+      expect { eval(read("db/seeds.rb")) }.to raise_error("broken model") # standard:disable Security/Eval
+      expect(Catalyst::Role.where(name: "Admin")).not_to exist
+    end
+
     it "writes Ruby files that parse" do
       Dir[File.join(app_dir, "**/*.rb")].each { |file| expect { RubyVM::InstructionSequence.compile_file(file) }.not_to raise_error }
     end

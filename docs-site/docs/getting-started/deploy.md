@@ -52,7 +52,13 @@ if ENV["FIRST_USER_EMAIL"].present? && ENV["FIRST_USER_PASSWORD"].present? && Us
 end
 ```
 
-Seeds run on every deploy, so that the default role gets access to new models. Write your own seeds so that they can run again safely. Permissions you remove from the default role come back on the next deploy; use another role to restrict someone.
+Seeds run on every deploy, so write your own so that they can run again safely.
+
+## Permissions after a deploy
+
+The first deploy creates the default role with every permission. Later deploys never change its permissions, so what you set on the Roles page stays.
+
+A model or action you add later is closed to every role until you turn on its permissions under **Roles** in the admin.
 
 ## Before real use
 

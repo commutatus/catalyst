@@ -14,6 +14,7 @@ The button only works for public repositories. Import a private one at <https://
 
 Before real use:
 
+- A model you add after the first deploy is hidden until you give a role access to it on the Roles page.
 - On Render, a free database expires after 30 days and a free service sleeps when idle.
 - Uploaded files are lost on every deploy, and exports fail, until you set up [cloud storage](https://guides.rubyonrails.org/active_storage_overview.html).
 - Emails, such as password resets, need an SMTP server in `config/environments/production.rb`.

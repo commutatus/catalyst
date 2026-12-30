@@ -4,5 +4,5 @@ set -o errexit
 
 bin/rails catalyst:load_missing_schemas
 bin/rails db:migrate
-# Creates the first user, and gives the default role access to models added since the last deploy.
+# Creates the default role and the first user, if they are missing.
 bin/rails db:seed

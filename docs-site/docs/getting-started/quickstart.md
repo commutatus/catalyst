@@ -108,7 +108,7 @@ A new model is closed to every role until you grant [permissions](../access-cont
 bin/rails db:seed
 ```
 
-Otherwise, turn them on under **Roles** in the admin.
+Otherwise, and on a server, turn them on under **Roles** in the admin.
 
 Restart the server and open `http://localhost:3000/catalyst`: the model appears in the sidebar with its index, show and form pages.
 
