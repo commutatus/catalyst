@@ -29,7 +29,7 @@ module Catalyst
             private
 
             def safe_order(records, sort_column, sort_direction)
-              return records unless ct_model.sort_columns.map { |sort| sort.column.to_s }.include?(sort_column.to_s)
+              return records unless ToolSchema.sort_columns(ct_model).include?(sort_column.to_s)
               return records unless %w[asc desc].include?(sort_direction.to_s.downcase)
 
               records.order(sort_column => sort_direction.to_sym)
@@ -80,7 +80,7 @@ module Catalyst
             end
 
             def input_schema_properties(model)
-              sort_columns = model.sort_columns.map(&:column)
+              sort_columns = ToolSchema.sort_columns(model)
               properties = {
                 page: {type: "integer", description: "Page number (default: 1)"},
                 per_page: {type: "integer", description: "Records per page (default: 20, max: 100)"},

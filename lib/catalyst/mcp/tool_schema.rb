@@ -36,16 +36,14 @@ module Catalyst
         end
 
         def filter_schema(ct_model, search: false)
-          index_action = ::Catalyst::Models::Action.find_by(ct_model, name: "index")
-          return {} unless index_action
-
-          schema = index_action.filters.each_with_object({}) do |filter, acc|
+          filters = Filters.definitions(ct_model)
+          schema = filters.each_with_object({}) do |filter, acc|
             next if filter.filter_type == :search
 
             name = Array(filter.db_column_name).first.to_s
             acc[name] = build_filter_schema(filter, name, ct_model.ar_model)
           end
-          schema["search"] = SEARCH_SCHEMA if search && Filters.search_filter(index_action.filters)
+          schema["search"] = SEARCH_SCHEMA if search && Filters.search_filter(filters)
           schema
         rescue => e
           Rails.logger.error "[mcp] filter schema error for #{ct_model.name}: #{e.message}"
@@ -55,14 +53,35 @@ module Catalyst
         # Tool schemas are built once for every user, so they list all fields; responses pass a block to keep only the
         # ones the current user may see.
         def action_fields(ct_model, action_name, &visible)
+          hidden = hidden_fields(ct_model).map { |field| field_key(field) }
+          fields = ct_model.available_fields[action_name]
           if action_name == :index
-            fields = ct_model.available_fields[action_name]
-            return visible ? fields.select(&visible) : fields
+            fields = fields.select(&visible) if visible
+          else
+            fields = fields.each_with_object([]) { |entity, acc| collect_fields(entity, acc, &visible) }
           end
+          fields.reject { |field| hidden.include?(field_key(field)) }
+        end
 
-          ct_model.available_fields[action_name].each_with_object([]) do |entity, acc|
-            collect_fields(entity, acc, &visible)
-          end
+        # Fields declared with mcp: false on the index or show page. Hiding a field on one page hides it on both.
+        def hidden_fields(ct_model)
+          fields = ct_model.available_fields.values_at(:index, :show).flat_map { |entities| flatten_entities(Array(entities)) }
+          fields.select { |field| field.try(:mcp) == false && !field.is_a?(Catalyst::Models::NestedField) }
+        end
+
+        # The database columns behind hidden fields, which tools must not filter, sort or aggregate by.
+        def hidden_columns(ct_model)
+          monetized = ct_model.ar_model.try(:monetized_attributes).to_h
+          hidden_fields(ct_model).reject { |field| field.field_type.to_s == "association" }
+            .flat_map { |field| [field.field_name.to_s, monetized[field.field_name.to_s]] }.compact
+        end
+
+        def sort_columns(ct_model)
+          ct_model.sort_columns.map { |sort| sort.column.to_s } - hidden_columns(ct_model)
+        end
+
+        def custom_export?(field)
+          field.field_type.to_s == "custom" && field.respond_to?(:export_method) && field.export_method.to_s != field.field_name.to_s
         end
 
         def form_field_schema(field, ar_model)
@@ -137,7 +156,7 @@ module Catalyst
 
         def field_schema(field, model)
           return {type: %w[string null]} unless model
-          return {} if custom_export?(field)
+          return {} if custom_export?(field) || (field.field_type.to_s == "custom" && field.helper_method.present?)
 
           owner = field_owner(field, model)
           if owner && !field.field_name.is_a?(Array)
@@ -152,10 +171,6 @@ module Catalyst
 
           schema = map_column_type_to_json_schema(field.field_type)
           (schema[:type] == %w[string null]) ? {} : schema
-        end
-
-        def custom_export?(field)
-          field.field_type.to_s == "custom" && field.respond_to?(:export_method) && field.export_method.to_s != field.field_name.to_s
         end
 
         def field_owner(field, model)
@@ -187,6 +202,16 @@ module Catalyst
           return {type: %w[array null], items: schema} if array
 
           schema
+        end
+
+        def flatten_entities(entities)
+          entities.flat_map do |entity|
+            case entity
+            when Catalyst::Models::Section then flatten_entities(entity.section_fields.map { |item| item[:object] } + entity.rows)
+            when Catalyst::Models::Row then flatten_entities(entity.row_fields + entity.sections)
+            else [entity]
+            end
+          end
         end
 
         def collect_fields(entity, fields, &visible)

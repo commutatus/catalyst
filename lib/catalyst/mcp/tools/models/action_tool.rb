@@ -76,8 +76,9 @@ module Catalyst
             end
 
             def row_identifier(record)
-              column = ct_model.available_fields[:index].first
-              column ? record.send(column.field_name) : record.id
+              column = RecordSerializer.visible_fields(ct_model, :index).first
+              value = RecordSerializer.fields(record, ct_model, :index, visible: [column]).values.first if column
+              value.nil? ? record.id : value
             rescue
               record.id
             end

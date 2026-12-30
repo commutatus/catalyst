@@ -92,7 +92,7 @@ RSpec.describe "MCP nested lists and custom columns" do
 
   describe "custom columns" do
     def column(name, **)
-      Catalyst::Models::Column.new(name, field_type: :custom, helper_method: :tag_links, **)
+      Catalyst::Models::Column.new(name, field_type: :custom, **)
     end
 
     def list_value(column)

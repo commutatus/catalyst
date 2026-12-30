@@ -17,7 +17,7 @@ module Catalyst
         :ct_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :badge_class,
         :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
         :card_image, :card_footer, :card_title, :no_wrap, :display_as_local_time, :field_identifier, :copyable, :copy_format,
-        :timezone, :precision, :badge_helper_texts, :inline_edit
+        :timezone, :precision, :badge_helper_texts, :inline_edit, :mcp
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -74,6 +74,7 @@ module Catalyst
 
       def set_default_values
         self.exportable = true
+        self.mcp = true
         self.managable = true
         self.lockable = false
         self.viewable = true

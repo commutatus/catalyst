@@ -401,6 +401,7 @@ module Catalyst
       # @params badge_helper_texts [Hash] the helper text shown as a tooltip icon next to the badge, example: { approved: 'Reviewed by admin', rejected: 'Check rejection reason' }
       # @params display_if [Proc] A lambda that takes the current object and return true or false
       # @params no_wrap [Boolean] whether to wrap the content of the field or not. Default false.
+      # @params mcp [Boolean] whether the MCP tools and the AI chat can read the field. Default true.
       # @params inline_edit [Boolean, Hash] inline editing of the column value in place. On by default for
       #   supported field types; pass +false+ to turn it off. +true+ picks an
       #   editor based on the field type (+:boolean+ -> toggle switch, +:enum+/+:badge+ -> dropdown, otherwise
