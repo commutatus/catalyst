@@ -235,7 +235,7 @@ module Catalyst
                 concat(content_tag(:i, "", class: bulk_action.icon_name))
               end
             end)
-            concat(content_tag(:span, I18n.t(bulk_action.display_name, default: bulk_action.display_name)))
+            concat(content_tag(:span, I18n.t(custom_action_title(bulk_action), default: custom_action_title(bulk_action))))
           end
         end)
       end
@@ -251,7 +251,7 @@ module Catalyst
                 concat(content_tag(:i, "", class: bulk_action.icon_name))
               end
             end)
-            concat(content_tag(:span, I18n.t(bulk_action.display_name, default: bulk_action.display_name)))
+            concat(content_tag(:span, I18n.t(custom_action_title(bulk_action), default: custom_action_title(bulk_action))))
           end
         end)
       end
