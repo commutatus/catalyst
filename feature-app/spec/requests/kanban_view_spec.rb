@@ -67,6 +67,12 @@ RSpec.describe "Kanban view", type: :request do
     expect(grouped_queries).to all(match(/GROUP BY "demo_forms"\."status"/))
   end
 
+  it "returns 404 for view_type=kanban on an index without a kanban view" do
+    get "/catalyst/jobs", params: {view_type: "kanban"}
+
+    expect(response).to have_http_status(:not_found)
+  end
+
   it "shows the error marker on a card whose title raises, and still loads the board", catalyst_errors: :allow do
     allow_any_instance_of(DemoForm).to receive(:name).and_raise("title failed")
 
@@ -75,12 +81,6 @@ RSpec.describe "Kanban view", type: :request do
     expect(response).to have_http_status(:ok)
     titles = Nokogiri::HTML(response.body).css(".kanban-card .card-title").map(&:text)
     expect(titles).to include("ERR: Contact Support")
-  end
-
-  it "returns 404 for view_type=kanban on an index without a kanban view" do
-    get "/catalyst/jobs", params: {view_type: "kanban"}
-
-    expect(response).to have_http_status(:not_found)
   end
 
   it "caps per_page" do
