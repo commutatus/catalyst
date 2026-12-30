@@ -9,10 +9,7 @@ module Catalyst
         def load_dashboard_records
           records = model.ar_model
           records = apply_scopes(records) if current_action.scopes.present?
-          if current_action.filters.present?
-            records = Catalyst::Models::Filter.filtered_data(model.filter_params(params, action: current_action), records, current_action.filters)
-          end
-          records
+          model.filter_records(records, params[:filters], current_action.filters, defaults: params[:clear_filters].blank?)
         end
 
         def filter_by(params, records, parent_record: nil, filter_params: {}, _sort_params: {}, filter_definition_list: nil)
@@ -205,8 +202,7 @@ module Catalyst
           records = records.lazy_preload(*index_action.eager_load_associations) if index_action.eager_load_associations.present?
           records = apply_scopes(records, index_action)
 
-          filter_params = model.filter_params(referrer_params, action: index_action)
-          records = Catalyst::Models::Filter.filtered_data(filter_params, records, index_action.filters)
+          records = model.filter_records(records, referrer_params["filters"], index_action.filters, defaults: referrer_params["clear_filters"].blank?)
 
           records.where(id: selected_ids.map(&:to_i)).pluck(:id)
         end

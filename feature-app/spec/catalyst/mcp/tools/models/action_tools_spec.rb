@@ -168,7 +168,7 @@ RSpec.describe "MCP custom and bulk action tools" do
     it "passes the filtered collection to the code block" do
       FactoryBot.create(:demo_form, :published, user:)
 
-      _, data = call_tool("demo_form_filtered_count", "filters" => {"status" => ["draft"], "user_id" => [user.id]})
+      _, data = call_tool("demo_form_filtered_count", "filters" => {"status" => ["draft"], "user_id" => user.id.to_s})
 
       expect(data["success"]).to be(true)
       expect(data["record"]["count"]).to eq(2)
@@ -200,7 +200,7 @@ RSpec.describe "MCP custom and bulk action tools" do
     it "resolves records through the index filters" do
       other = FactoryBot.create(:demo_form, :published, user:)
 
-      _, data = call_tool("demo_form_bulk_approve", "filters" => {"status" => ["draft"], "user_id" => [user.id]})
+      _, data = call_tool("demo_form_bulk_approve", "filters" => {"status" => ["draft"], "user_id" => user.id.to_s})
 
       expect(data["success_count"]).to eq(2)
       expect(other.reload.status).to eq("published")
@@ -316,7 +316,7 @@ RSpec.describe "MCP custom and bulk action tools" do
     it "reports when the filters match no records" do
       expect(Catalyst::BulkActionProcessor).not_to receive(:new)
 
-      _, data = call_tool("demo_form_bulk_approve", "filters" => {"status" => ["archived"], "user_id" => [user.id]})
+      _, data = call_tool("demo_form_bulk_approve", "filters" => {"status" => ["archived"], "user_id" => user.id.to_s})
 
       expect(data).to include("success" => false, "success_count" => 0, "error_message" => "No records matched the selection")
     end
@@ -403,6 +403,19 @@ RSpec.describe "MCP custom and bulk action tools" do
 
       expect(response.error?).to be(true)
       expect(data["message"]).to eq("Filter values must not be empty: status")
+    end
+
+    it "never runs on unfiltered records when a value has the wrong type" do
+      records
+      wrong_values = {"email" => ["a"], "user_id" => [1], "status" => [["draft"]]}
+
+      %w[demo_form_bulk_approve demo_form_filtered_count].product(wrong_values.to_a).each do |tool_name, (name, value)|
+        response, data = call_tool(tool_name, "filters" => {name => value})
+
+        expect(response.error?).to be(true), "#{tool_name} #{name}"
+        expect(data["message"]).to eq("Invalid value for #{name}")
+      end
+      expect(DemoForm.where(id: records).pluck(:status)).to all(eq("draft"))
     end
 
     describe "with range filters" do

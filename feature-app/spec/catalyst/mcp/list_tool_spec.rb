@@ -156,6 +156,11 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
       expect(list(filters: {status: [], search: nil})["data"].pluck("id")).to eq([form.id])
     end
 
+    it "rejects a value of the wrong type" do
+      expect(list(filters: {email: ["a"]})["message"]).to eq("Invalid value for email")
+      expect(list(filters: {search: ["a"]})["message"]).to eq("Invalid value for search")
+    end
+
     it "rejects filters that are not an object" do
       expect(list(filters: "status=draft")["message"]).to eq("filters must be an object")
     end

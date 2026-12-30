@@ -42,9 +42,8 @@ module Exportable
     filtered_data = if params[:table_source_method].present?
       records
     else
-      filter_definitions = export_filter_definitions(params, current_action)
-      filter_params = permitted_export_filters(model, filter_definitions)
-      Catalyst::Models::Filter.filtered_data(filter_params, records, filter_definitions)
+      filters = Catalyst::Utils.decode_filter_params(params[:filters], raise_if_too_large: true)
+      model.filter_records(records, filters, export_filter_definitions(params, current_action))
     end
     sort_params = params[:sort].to_h
     if sort_params.present? && filtered_data.respond_to?(:order) && !filtered_data.is_a?(Array)

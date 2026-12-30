@@ -8,9 +8,8 @@ module Catalyst
           definitions = ::Catalyst::Models::Action.find_by(ct_model, name: "index")&.filters.to_a
           validate_names!(filters, definitions, ct_model, search:) if strict || search
           validate_present!(filters) if strict
-          return records if definitions.empty?
 
-          ::Catalyst::Models::Filter.filtered_data(transform(filters, definitions, search:), records, definitions)
+          ct_model.filter_records(records, transform(filters, definitions, search:), definitions)
         end
 
         def search_filter(definitions)
@@ -49,6 +48,7 @@ module Catalyst
             filter_type = filter_def.filter_type.to_s
             value = Array(value) if filter_type == "multi_select"
             value = range_value(column_name, value) if %w[date range].include?(filter_type)
+            validate_value!(column_name, value, filter_type)
 
             if filter_type == "search"
               acc[filter_type] = value
@@ -56,6 +56,11 @@ module Catalyst
               (acc[filter_type] ||= {})[column_name] = value
             end
           end
+        end
+
+        def validate_value!(name, value, filter_type)
+          values = (filter_type == "multi_select") ? value : [value]
+          raise ArgumentError, "Invalid value for #{name}" if values.any?(Enumerable)
         end
 
         def range_value(name, value)

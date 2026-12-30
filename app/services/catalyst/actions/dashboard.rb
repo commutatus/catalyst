@@ -6,7 +6,7 @@ module Catalyst
         applied_filter_params = model.filter_params(params, action:)
         records = model.ar_model
         records = apply_scopes(records) if action.scopes.present?
-        records = Catalyst::Models::Filter.filtered_data(model.filter_params(params, action:), records, action.filters) if action.filters.present?
+        records = Catalyst::Models::Filter.filtered_data(applied_filter_params, records, action.filters)
         assign_instance_variable(:@ar_object, records)
 
         redirect_url = filter_redirect(applied_filter_params)
