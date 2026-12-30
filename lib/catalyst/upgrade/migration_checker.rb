@@ -60,7 +60,7 @@ module Catalyst
 
       class << self
         def check_pending_migrations!
-          return unless Rails.env.development?
+          return if !Rails.env.development? || Catalyst::Engine.excluded_process_running?
 
           pending = pending_migrations
           display_pending_migrations_warning(pending) if pending.any?
