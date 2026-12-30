@@ -582,6 +582,35 @@ In `<association>_attributes` rows, `id` selects an existing child to update
 (omitting it creates a new child, still gated by `is_creatable`), and
 `"_destroy": true` removes the child (gated by `is_deletable`).
 
+## Hide fields
+
+Set `mcp: false` to keep a field out of the MCP tools and the AI chat. It still shows in the admin.
+
+```ruby
+column :internal_note, mcp: false
+
+section "Details" do
+  field :internal_note, mcp: false
+
+  nested_form_field :adjustments, mcp: false do   # the whole list
+    field :reason
+  end
+
+  nested_form_field :line_items do
+    field :title
+    field :cost_price, mcp: false                 # one field of the list
+  end
+end
+```
+
+- Hiding a column or show field on one page hides it on both.
+- A hidden field is left out of responses and output schemas, and the tools can't filter, search, sort or aggregate by it.
+  A search filter with a `filter_with` scope runs as written, so check what that scope searches.
+- `create` and `update` tools still accept the inputs on the model's forms.
+
+A `:custom` field returns the text its `helper_method` displays, without the HTML. A column with an `export_method` returns
+that value instead.
+
 ## Permissions
 
 The MCP server checks the same [role permissions](../access-control/roles.md) as the web UI:

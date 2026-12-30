@@ -82,7 +82,15 @@ module Catalyst
             end
 
             def group_columns(ct_model, model)
-              ToolSchema.index_properties(ct_model).keys & model.column_names
+              ToolSchema.index_properties(ct_model).keys & model.column_names - ToolSchema.hidden_columns(ct_model) - helper_columns(ct_model, model)
+            end
+
+            # Grouping returns stored values, not the text a custom column's helper displays.
+            def helper_columns(ct_model, model)
+              custom = ct_model.available_fields[:index].select { |field| field.field_type.to_s == "custom" && field.helper_method.present? }
+              custom.map { |field| field.field_name.to_s }.reject do |name|
+                model.defined_enums.key?(name) || name.end_with?("_id") || model.columns_hash[name]&.type == :boolean
+              end
             end
 
             def hidden_columns
@@ -127,7 +135,7 @@ module Catalyst
             # Numeric columns behind a field the index or show page declares.
             def declared_numeric_columns(ct_model, model)
               fields = ct_model.available_fields[:index] + ToolSchema.action_fields(ct_model, :show)
-              numeric_columns(model) & fields.flat_map { |field| backing_columns(model, field) }
+              numeric_columns(model) & fields.flat_map { |field| backing_columns(model, field) } - ToolSchema.hidden_columns(ct_model)
             end
 
             # Columns this user sees on every record; record-dependent conditions count as hidden.
@@ -136,7 +144,7 @@ module Catalyst
               shown = RecordSerializer.visible_fields(ct_model, :index)
               fields = shown + ToolSchema.action_fields(ct_model, :show) { |entity| shown_without_record?(entity) }
               hidden = (index - shown).flat_map { |field| backing_columns(model, field) }
-              numeric_columns(model) & fields.flat_map { |field| backing_columns(model, field) } - hidden
+              numeric_columns(model) & fields.flat_map { |field| backing_columns(model, field) } - hidden - ToolSchema.hidden_columns(ct_model)
             end
 
             def shown_without_record?(entity)

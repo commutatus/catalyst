@@ -8,7 +8,7 @@ module Catalyst
       attr_accessor :field_name, :display_type, :fields, :associated_fields, :parent_field,
         :header, :label, :submit_text, :is_deletable, :is_creatable, :is_positionable,
         :show_serial_numbers, :is_clonable, :display_if, :allowed_grid_fields,
-        :grid_column_count, :default_view_type, :enable_floating_label, :html_attrs
+        :grid_column_count, :default_view_type, :enable_floating_label, :html_attrs, :mcp
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -35,6 +35,7 @@ module Catalyst
         self.default_view_type = :table
         self.enable_floating_label = true
         self.html_attrs = {}
+        self.mcp = true
       end
 
       private

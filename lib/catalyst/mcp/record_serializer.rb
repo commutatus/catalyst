@@ -55,14 +55,16 @@ module Catalyst
           when "rich_text"
             value = record.send(field.field_name)
             value.respond_to?(:body) ? value.body.to_s : value
-          when "custom" then record.send(custom_value_method(record, field))
+          when "custom" then custom_value(record, field)
           else record.send(field.field_name)
           end
         end
 
-        def custom_value_method(record, field)
-          export_method = field.try(:export_method)
-          (export_method && record.respond_to?(export_method)) ? export_method : field.field_name
+        def custom_value(record, field)
+          return record.send(field.export_method) if ToolSchema.custom_export?(field) && record.respond_to?(field.export_method)
+          return record.send(field.field_name) if field.helper_method.blank?
+
+          HelperView.text(field.helper_method, record, field.field_name)
         end
 
         def cast_value(value, type)
@@ -117,7 +119,7 @@ module Catalyst
         end
 
         def collect_nested_fields(entity, ar_object, result)
-          return unless visible?(entity, ar_object)
+          return if entity.try(:mcp) == false || !visible?(entity, ar_object)
 
           case entity
           when ::Catalyst::Models::NestedField
@@ -144,7 +146,7 @@ module Catalyst
         end
 
         def record_subset(record, nested_fields)
-          fields = nested_fields.select { |field| visible?(field, record) }
+          fields = nested_fields.select { |field| field.mcp != false && visible?(field, record) }
           attrs = fields.map { |field| field.field_name.to_s }
           base_data = fields.each_with_object({"id" => record.try(:id)}) do |field, acc|
             next unless field_type(field).to_s == "association" || record.respond_to?(field.field_name)

@@ -76,12 +76,12 @@ module Catalyst
         field_name field_type header format prefix suffix exportable round height width ct_css_class link url
         custom_method helper_method managable lockable drawer_partial badge_class display_if association_name
         association_type viewable link_text export_method add_to_filter card_image card_footer card_title no_wrap
-        display_as_local_time field_identifier copyable copy_format timezone precision badge_helper_texts inline_edit ar_model
+        display_as_local_time field_identifier copyable copy_format timezone precision badge_helper_texts inline_edit mcp ar_model
       ],
       field: %i[
         field_name label label_method header field_type format precision width helper_method preview link_text
         prefix suffix badge_class height display_if association_name association_type col_size header_html_attrs
-        display_as_local_time copyable copy_format timezone badge_helper_texts inline_edit ar_model
+        display_as_local_time copyable copy_format timezone badge_helper_texts inline_edit mcp ar_model
       ],
       form_field: %i[
         field_name label header input_type disabled helper_method placeholder display_if html_attrs
@@ -91,7 +91,7 @@ module Catalyst
       nested_form_field: %i[
         field_name display_type fields associated_fields parent_field header label submit_text is_deletable
         is_creatable is_positionable show_serial_numbers is_clonable display_if allowed_grid_fields
-        grid_column_count default_view_type enable_floating_label html_attrs
+        grid_column_count default_view_type enable_floating_label html_attrs mcp
       ],
       filter: %i[
         db_column_name filter_type placeholder filter_with helper_method display_name active_by_default

@@ -18,7 +18,7 @@ module Catalyst
       attr_accessor :field_name, :label, :label_method, :header, :field_type, :format, :precision,
         :width, :helper_method, :preview, :link_text, :prefix, :suffix, :badge_class, :height,
         :display_if, :association_name, :association_type, :col_size, :header_html_attrs,
-        :display_as_local_time, :copyable, :copy_format, :timezone, :badge_helper_texts, :inline_edit
+        :display_as_local_time, :copyable, :copy_format, :timezone, :badge_helper_texts, :inline_edit, :mcp
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -48,6 +48,7 @@ module Catalyst
 
       def set_default_values
         self.precision = 2
+        self.mcp = true
         self.badge_class = {}
         self.badge_helper_texts = {}
         self.header_html_attrs = {}
