@@ -18,7 +18,7 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
     context "with roles" do
       let!(:admin_role) do
         FactoryBot.create(:ct_role, name: "Admin Role", default_redirect_path: "/catalyst/users",
-          created_at: 1.day.ago, updated_at: 1.day.ago)
+          created_at: 5.days.ago, updated_at: 3.days.ago)
       end
       let!(:user_role) do
         FactoryBot.create(:ct_role, name: "User Role", default_redirect_path: "/catalyst/demo_forms",
@@ -72,6 +72,10 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
       end
 
       context "table columns" do
+        def admin_role_cell(header)
+          find("tbody tr", text: "Admin Role").find("td[data-label='#{header}']")
+        end
+
         it "displays Name column" do
           visit "/catalyst/ct_roles"
 
@@ -83,15 +87,13 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
         it "displays Created At column with formatted date" do
           visit "/catalyst/ct_roles"
 
-          expect(page).to have_content("CREATED AT")
-          expect(page).to have_content(1.day.ago.strftime("%d %b, %Y"))
+          expect(admin_role_cell("Created At")).to have_content(admin_role.created_at.strftime("%d %b, %Y"))
         end
 
         it "displays Updated At column with formatted date" do
           visit "/catalyst/ct_roles"
 
-          expect(page).to have_content("UPDATED AT")
-          expect(page).to have_content(1.day.ago.strftime("%d %b, %Y"))
+          expect(admin_role_cell("Updated At")).to have_content(admin_role.updated_at.strftime("%d %b, %Y"))
         end
 
         it "displays record count" do

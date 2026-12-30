@@ -14,6 +14,12 @@ RSpec.describe "Sort - UI", type: :system do
     find("tbody tr:first-child")
   end
 
+  def expect_rows_in_order(*names)
+    names.each.with_index(1) do |name, position|
+      expect(page).to have_css("tbody tr:nth-child(#{position})", text: name)
+    end
+  end
+
   context "User" do
     let!(:user_old) do
       FactoryBot.create(:admin_user, first_name: "Alice", last_name: "Old",
@@ -113,12 +119,12 @@ RSpec.describe "Sort - UI", type: :system do
       it "reorders records when sort column is changed via dropdown" do
         visit "/catalyst/users"
 
-        expect(page).to have_content(user_new.full_name)
+        expect(first_row).to have_text(user.full_name)
 
         find("button.sort-button").click
         select_combobox_option "Last Updated At", "input[name='sort_column']"
 
-        expect(page).to have_content(user_old.full_name)
+        expect_rows_in_order(user.full_name, user_old.full_name, user_new.full_name, user_mid.full_name)
       end
 
       it "reorders records when sort direction is changed" do
@@ -168,9 +174,9 @@ RSpec.describe "Sort - UI", type: :system do
   end
 
   context "Constant" do
-    let!(:const_a) { FactoryBot.create(:constant, name: "ZZZ Test Alpha #{Time.now.to_i}", created_at: 3.days.ago, constant_type: "currency") }
-    let!(:const_b) { FactoryBot.create(:constant, name: "ZZZ Test Beta #{Time.now.to_i + 1}", created_at: 2.days.ago, constant_type: "tag") }
-    let!(:const_c) { FactoryBot.create(:constant, name: "ZZZ Test Gamma #{Time.now.to_i + 2}", created_at: 1.day.ago, constant_type: "category") }
+    let!(:const_a) { FactoryBot.create(:constant, name: "ZZZ Test Alpha #{Time.now.to_i}", created_at: 3.days.ago, constant_type: "currency", override_position: 200) }
+    let!(:const_b) { FactoryBot.create(:constant, name: "ZZZ Test Beta #{Time.now.to_i + 1}", created_at: 2.days.ago, constant_type: "tag", override_position: 300) }
+    let!(:const_c) { FactoryBot.create(:constant, name: "ZZZ Test Gamma #{Time.now.to_i + 2}", created_at: 1.day.ago, constant_type: "category", override_position: 100) }
 
     context "sort UI elements" do
       it "displays sort columns configured at model level" do
@@ -189,12 +195,12 @@ RSpec.describe "Sort - UI", type: :system do
       it "reorders records when sort column is changed via dropdown" do
         visit "/catalyst/constants"
 
-        expect(page).to have_content(const_c.name)
+        expect(first_row).to have_text(const_c.name)
 
         find("button.sort-button").click
         select_combobox_option "Position", "input[name='sort_column']"
 
-        expect(page).to have_content(const_a.name)
+        expect_rows_in_order(const_b.name, const_a.name, const_c.name)
       end
     end
   end
