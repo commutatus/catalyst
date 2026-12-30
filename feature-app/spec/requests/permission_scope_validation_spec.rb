@@ -16,15 +16,6 @@ RSpec.describe "Permission scope validation", type: :request do
     role.touch
   end
 
-  it "shows the permissions page in an app without a Constant model" do
-    hide_const("Constant")
-    catalyst_sign_in(role: catalyst_role(Catalyst::Role => %i[show permissions]))
-    catalyst_request :get, "/catalyst/ct_roles/#{target_role.id}/permissions"
-
-    expect(response).to have_http_status(:ok)
-    expect(response.body).to include("role_permission[Catalyst::Role][rich_text_templates]")
-  end
-
   describe "saving from the role page" do
     before { catalyst_sign_in(role: manager_role) }
 

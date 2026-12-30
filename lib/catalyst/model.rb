@@ -197,9 +197,7 @@ module Catalyst
 
     def permission_scope_options(action)
       if action.name == "rich_text_templates"
-        # Only apps with prompts have a Constant model.
-        categories = defined?(::Constant) ? ::Constant.ct_prompt_category : []
-        return categories.map { |category| ["#{category.name} Only", "#{category.name.downcase}_only"] } + [%w[All all]]
+        return Constant.ct_prompt_category.map { |category| ["#{category.name} Only", "#{category.name.downcase}_only"] } + [%w[All all]]
       end
 
       scopes = action.tab_action? ? Catalyst::Model.find_by(name: action.associated_model_name)&.policy_scopes : policy_scopes
