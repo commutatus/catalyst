@@ -23,3 +23,4 @@ pin "@joplin/turndown-plugin-gfm", to: "@joplin--turndown-plugin-gfm.js" # 1.0.7
 pin_all_from Catalyst::Engine.root.join("app/assets/javascripts/catalyst/modules"), under: "catalyst/modules"
 pin_all_from Catalyst::Engine.root.join("app/assets/javascripts/catalyst/controllers"), under: "catalyst/controllers"
 pin_all_from Catalyst::Engine.root.join("app/assets/javascripts/catalyst/utils"), under: "catalyst/utils"
+pin_all_from Catalyst::Engine.root.join("app/assets/javascripts/catalyst/constants"), under: "catalyst/constants"

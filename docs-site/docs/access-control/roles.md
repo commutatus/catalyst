@@ -69,7 +69,7 @@ module Authentication
 end
 ```
 
-3. Add `belongs_to :ct_role, optional: true` to the User model.
+3. Add `belongs_to :ct_role, class_name: "Catalyst::Role", optional: true` to the User model.
 4. Add `Catalyst::Role` to `config.included_models` in `config/initializers/catalyst.rb`.
 5. Set `ct_role_id` on a user and log in as that user.
 
@@ -92,7 +92,7 @@ Only scopes declared here can be granted. Saving or importing a permission with 
 ```ruby
 module Catalyst
   module CustomHelper
-    include Catalyst::Admin::PermissionHelper
+    include Catalyst::PermissionHelper
 
     def select_options_for_users(_ = nil, _ = nil)
       ct_permission_scoped_records(::User).map { |user| [user.ct_display_name, user.id] }

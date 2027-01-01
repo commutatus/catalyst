@@ -19,7 +19,7 @@ module Catalyst
             def perform(args, _server_context)
               Catalyst::Authorization.authorize!(model.name, model, :index)
               records = Catalyst::Authorization.records_for(model.name, :index, listing: ct_model.find_action("index"))
-              records = Filters.apply(records, ct_model, args["filters"] || {})
+              records = Filters.apply(records, ct_model, args["filters"] || {}, search: true)
               if args["sort_column"]
                 records = safe_order(records, args["sort_column"], args["sort_direction"] || "asc")
               end
@@ -41,7 +41,7 @@ module Catalyst
               page = [(args["page"] || 1).to_i, 1].max
               total_count = records.count
               total_pages = (total_count.to_f / per_page).ceil
-              page_records = records.limit(per_page).offset((page - 1) * per_page)
+              page_records = records.limit(per_page).offset((page - 1) * per_page).preload_associations_lazily
               visible = RecordSerializer.visible_fields(ct_model, :index)
               data = page_records.map { |record| RecordSerializer.fields(record, ct_model, :index, visible:) }
 
@@ -92,7 +92,7 @@ module Catalyst
                 },
                 sort_direction: {type: "string", enum: %w[asc desc], description: "Sort direction"}
               }
-              filters = ToolSchema.filters_property(model)
+              filters = ToolSchema.filters_property(model, search: true)
               properties[:filters] = filters if filters
               properties
             end

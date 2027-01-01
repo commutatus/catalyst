@@ -9,6 +9,10 @@ Rails.application.configure do
   config.action_mailer.postmark_settings = {api_token: ENV.fetch("POSTMARK_API_TOKEN", nil)}
   config.action_mailer.default_url_options = {host: ENV.fetch("APP_HOST", "localhost"), protocol: "https"}
 
+  # The review-app workflow provides one OpenRouter key, under the name of its GitHub secret.
+  ENV["CATALYST_AI_API_KEY"] ||= ENV["CATALYST_AI_OPENROUTER_API_KEY"]
+  ENV["CATALYST_AI_TRANSCRIPTION_API_KEY"] ||= ENV["CATALYST_AI_OPENROUTER_API_KEY"]
+
   # Uploads go to the app's Tigris bucket (see the workflow) so they survive redeploys.
   config.active_storage.service = :tigris
 

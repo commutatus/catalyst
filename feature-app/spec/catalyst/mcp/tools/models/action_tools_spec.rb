@@ -78,6 +78,16 @@ RSpec.describe "MCP custom and bulk action tools" do
       expect(schema["properties"].keys).not_to include("id")
       expect(schema["required"].to_a).not_to include("id")
     end
+
+    it "leaves the search filter out of bulk and collection custom actions" do
+      %w[demo_form_bulk_approve demo_form_export_all].each do |name|
+        schema = tools.find { |t| t.tool_name == name }.input_schema_value.to_h.deep_stringify_keys
+        filters = schema.dig("properties", "filters", "properties")
+        expect(filters).to include("status")
+        expect(filters).not_to include("search")
+        expect(filters).not_to include("name")
+      end
+    end
   end
 
   describe "custom action tools" do
@@ -318,8 +328,72 @@ RSpec.describe "MCP custom and bulk action tools" do
 
       expect(response.error?).to be(true)
       expect(data).to include("error" => "ArgumentError")
-      expect(data["message"]).to include("Unknown filters for DemoForm: stauts", "Allowed: name, status")
+      expect(data["message"]).to include("Unknown filters for DemoForm: stauts", "Allowed: status")
       expect(records.map { |r| r.reload.status }).to all(eq("draft"))
+    end
+
+    describe "with a search filter on the index" do
+      before { truncate_tables!("demo_forms") }
+
+      let!(:alpha) { FactoryBot.create(:demo_form, name: "Alpha", email: "one@example.com", status: "draft", user:) }
+      let!(:beta) { FactoryBot.create(:demo_form, name: "Beta", email: "alpha@example.com", status: "draft", user:) }
+
+      def build_filter(columns, type, **options)
+        Catalyst::Models::Filter.new(db_column_name: columns, filter_type: type, options:)
+      end
+
+      def stub_filters(*filters)
+        allow(Catalyst::Models::Action.find_by(ct_model, name: "index")).to receive(:filters).and_return(filters)
+      end
+
+      def statuses = [alpha, beta].map { |record| record.reload.status }
+
+      %w[demo_form_bulk_approve demo_form_filtered_count].each do |tool_name|
+        it "rejects the search and its first column in #{tool_name}" do
+          %w[search name].each do |key|
+            response, data = call_tool(tool_name, "filters" => {key => "alpha"})
+
+            expect(response.error?).to be(true)
+            expect(data["message"]).to start_with("Unknown filters for DemoForm: #{key}. Allowed: status, ")
+          end
+          expect(statuses).to eq(%w[draft draft])
+        end
+
+        it "says filters are not supported in #{tool_name} when the model only has a search" do
+          stub_filters(build_filter(%i[name], :search))
+
+          _, data = call_tool(tool_name, "filters" => {"name" => "alpha"})
+
+          expect(data["message"]).to eq("DemoForm does not support filters")
+          expect(statuses).to eq(%w[draft draft])
+        end
+      end
+
+      it "applies a filter on the first search column, whichever is declared first" do
+        search = build_filter(%i[email name], :search)
+        email = build_filter(:email, :string)
+
+        [[search, email], [email, search]].each do |filters|
+          stub_filters(*filters)
+          _, data = call_tool("demo_form_filtered_count", "filters" => {"email" => "alpha"})
+          expect(data["record"]).to eq("count" => 1)
+        end
+
+        stub_filters(search, email)
+        call_tool("demo_form_bulk_approve", "filters" => {"email" => "alpha"})
+        expect(statuses).to eq(%w[draft published])
+      end
+
+      it "applies a filter called search" do
+        without_partial_double_verification do
+          allow(DemoForm).to receive(:email_search) { |value| DemoForm.where(email: value) }
+        end
+        stub_filters(build_filter(%i[name], :search), build_filter(:search, :string, filter_with: :email_search))
+
+        call_tool("demo_form_bulk_approve", "filters" => {"search" => "alpha@example.com"})
+
+        expect(statuses).to eq(%w[draft published])
+      end
     end
 
     it "rejects filters with empty values without running the action" do
@@ -329,6 +403,58 @@ RSpec.describe "MCP custom and bulk action tools" do
 
       expect(response.error?).to be(true)
       expect(data["message"]).to eq("Filter values must not be empty: status")
+    end
+
+    describe "with range filters" do
+      let(:bad_ranges) { ["10 to 20", {}, {"min" => 10}, {"from" => nil}, {"from" => ""}] }
+
+      before do
+        truncate_tables!("demo_forms")
+        [10, 40].each { |age| FactoryBot.create(:demo_form, name: age.to_s, age:, status: "draft", user:) }
+      end
+
+      def serve(tool_name, filters)
+        request = {jsonrpc: "2.0", id: 1, method: "tools/call", params: {name: tool_name, arguments: {filters:}}}
+        JSON.parse(Catalyst::Mcp::Server.build(user:).handle_json(request.to_json))["result"]
+      end
+
+      def published = DemoForm.where(status: "published").pluck(:name)
+
+      it "runs only on the records in the range" do
+        expect(JSON.parse(serve("demo_form_filtered_count", age: {from: 30}).dig("content", 0, "text"))["record"]).to eq("count" => 1)
+
+        serve("demo_form_bulk_approve", age: {from: 5, to: 20})
+        expect(published).to eq(["10"])
+      end
+
+      it "rejects a reversed range without running the action" do
+        result = serve("demo_form_bulk_approve", age: {from: 40, to: 10})
+
+        expect(result.dig("content", 0, "text")).to include("Invalid range for age: from is after to")
+        expect(published).to be_empty
+      end
+
+      it "rejects a date that doesn't exist without running the action" do
+        %w[demo_form_bulk_approve demo_form_filtered_count].each do |tool_name|
+          result = serve(tool_name, created_at: {from: "2026-02-30"})
+
+          expect(result).to include("isError" => true)
+          expect(result.dig("content", 0, "text")).to include("Invalid date for created_at")
+        end
+        expect(published).to be_empty
+      end
+
+      it "never runs on unfiltered records when the range is badly shaped" do
+        %w[demo_form_bulk_approve demo_form_filtered_count].product(bad_ranges).each do |tool_name, range|
+          result = serve(tool_name, age: range)
+          expect(result).to include("isError" => true), "#{tool_name} #{range}"
+          expect(result.dig("content", 0, "text")).to start_with("Invalid arguments")
+
+          response, = call_tool(tool_name, "filters" => {"age" => range})
+          expect(response.error?).to be(true), "#{tool_name} #{range} without schema validation"
+        end
+        expect(published).to be_empty
+      end
     end
 
     it "rejects filters that are not an object" do

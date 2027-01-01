@@ -47,7 +47,7 @@
       .chat-widget__composer-actions
         label.chat-widget__attach.me-3[for=form.field_id(:attachments) data-chat-widget-target="tooltip" aria-label="Attach file" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Attach file" data-multi-file-upload-target="label"]
           i.fa-regular.fa-paperclip
-        - if RubyLLM.config.openrouter_api_key.present?
+        - if Catalyst::AiEndpoint.transcription.configured?
           = render Catalyst::UI::Button::Component.new(variant: nil, class: 'chat-widget__mic', icon: 'fa-regular fa-microphone', 'aria-label': 'Record voice message', data: { chat_widget_target: 'tooltip', bs_toggle: 'tooltip', bs_placement: 'top', bs_title: 'Record voice message', action: 'chat-voice-input#start' })
       .chat-widget__composer-actions
         = render Catalyst::UI::Button::Component.new(variant: nil, type: :submit, class: 'chat-widget__send', icon: 'fa-regular fa-arrow-right', 'aria-label': 'Send message', data: { chat_widget_target: 'submit tooltip', bs_toggle: 'tooltip', bs_placement: 'top', bs_title: 'Send message (⏎)' })

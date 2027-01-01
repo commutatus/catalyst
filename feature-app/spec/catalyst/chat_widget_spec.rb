@@ -42,6 +42,16 @@ RSpec.describe "Chat widget", type: :request do
       expect(response.body).to include("New Chat")
       expect(response.body).to include(Catalyst::BotConversation.greeting)
     end
+
+    it "shows the microphone only when voice input has its own key" do
+      stub_catalyst_ai(env: {"CATALYST_AI_API_KEY" => "chat-key"})
+      get "/catalyst/bot_conversations/new"
+      expect(response.body).not_to include("Record voice message")
+
+      stub_catalyst_ai(env: {"CATALYST_AI_TRANSCRIPTION_API_KEY" => "voice-key"})
+      get "/catalyst/bot_conversations/new"
+      expect(response.body).to include("Record voice message")
+    end
   end
 
   describe "GET /catalyst/bot_conversations/:id" do

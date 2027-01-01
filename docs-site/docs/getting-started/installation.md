@@ -7,7 +7,11 @@ sidebar_position: 2
 
 # Installation
 
-Add Catalyst to an existing Rails app and mount it at `/admin`.
+Add Catalyst to an existing Rails app and mount it at `/catalyst`.
+
+:::tip
+One command does all of this for a new app, or for an app with no sign-in or with Devise: see [Quickstart](./quickstart.md). Follow the steps below for any other setup.
+:::
 
 ## Requirements
 
@@ -35,7 +39,17 @@ bundle install
 rails generate catalyst:install
 ```
 
-This installs Action Text and `i18n-active_record`, mounts the engine at `/admin`, creates `config/initializers/catalyst.rb` and the `catalyst/custom.js` / `custom.css` assets, and runs the file import/export migrations. See the [Install generator](../reference/generators.md#install-generator) for the full list.
+This installs Action Text and `i18n-active_record`, mounts the engine at `/catalyst`, creates `config/initializers/catalyst.rb` and the `catalyst/custom.js` / `custom.css` assets, and runs the file import/export migrations. See the [Install generator](../reference/generators.md#install-generator) for the full list.
+
+### Use a different path
+
+To serve the admin somewhere else, change the mount line the generator added:
+
+```ruby title="config/routes.rb"
+mount Catalyst::Engine => "/admin"
+```
+
+Catalyst reads the path from this line, so its links and redirects follow. If your app is already in use, also update paths saved outside the code: each role's default redirect path, `mount_path` in `config/catalyst_mobile.yml` if you set it, and the server URL in MCP clients.
 
 ## 3. Set up authentication
 
@@ -102,7 +116,7 @@ user.update!(ct_role: Catalyst::Role.find_by(name: "Admin"))
 
 ## Verify
 
-Start the server and open `http://localhost:3000/admin`. Devise sends you to your app's root page after signing in, so open `/admin` again: you should see the first page your role can open, with the sidebar.
+Start the server and open `http://localhost:3000/catalyst`. Devise sends you to your app's root page after signing in, so open `/catalyst` again: you should see the first page your role can open, with the sidebar.
 
 :::tip
 Missing a model in the sidebar? Every model must be listed in `config.included_models` in `config/initializers/catalyst.rb`.

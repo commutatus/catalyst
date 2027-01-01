@@ -13,6 +13,7 @@ Catalyst ships Rails generators that create the migrations, initializers and boi
 
 | Command                                                        | Description                                                                  |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `rails generate catalyst:setup`                                | Full setup: install, sign-in, roles, an admin user and a Users page          |
 | `rails generate catalyst:install`                              | Initial setup - creates migrations, initializer, and mounts the engine       |
 | `rails generate catalyst:install_role`                         | Sets up role-based access control with permissions                           |
 | `rails generate catalyst:install_user_groups`                  | Creates User Groups tables and seeds the Enable User Groups setting          |
@@ -41,7 +42,7 @@ Catalyst ships Rails generators that create the migrations, initializers and boi
 | `rails generate catalyst:add_webhook_event_recipient`          | Adds recipient link and original_link columns to ct_webhook_events           |
 | `rails generate catalyst:add_state_transitions`                | Creates the ct_state_transitions table that logs state machine moves         |
 | `rails generate catalyst:ct_page_view`                         | Creates ct_page_views table for Saved Views (replaces index preferences)     |
-| `rails generate catalyst:add_bot_conversations`                | Creates the tables for the Catalyst AI (CT Bot) chat feature                 |
+| `rails generate catalyst:add_bot_conversations`                | Creates the tables for the Catalyst AI chat feature                          |
 | `rails generate catalyst:add_bot_transcriptions`               | Creates the ct_bot_transcriptions table for Catalyst AI voice input          |
 | `rails generate catalyst:add_ruby_llm_persistence`             | Upgrades an existing Catalyst AI install to RubyLLM persistence tables       |
 | `rails generate catalyst:add_trackable_columns`                | Adds `created_by_id` / `updated_by_id` to models that include `Trackable`    |
@@ -59,13 +60,31 @@ rails catalyst:install_migrations
 
 This detects the same pending migrations the development boot warning lists ("The following Catalyst migrations may not be applied") and generates them into `db/migrate` — it does not run `db:migrate`, so you can review the files and apply them yourself. Migrations the app already has a file for are not reported as pending, templates superseded by a later migration (like `create_ct_index_preferences`, whose table `ct_page_view` drops) are left out, and templates that need generator-specific input are skipped with a hint to run their generator instead.
 
+The boot warning appears when you start the server or console in development. It is not shown while `rails generate`, `rails destroy`, `db:` tasks or `catalyst:install_migrations` run.
+
 The generated files are versioned so that a migration always runs after the migrations creating the tables it references or inserts into (for example `create_ct_cron_jobs` before `create_ct_cron_job_logs`). Migrations that add columns to a Catalyst table are only reported once that table exists, so on a fresh app run the task again after `rails db:migrate`.
 
 ---
 
 ## Core Generators
 
-### Install Generator
+### Setup Generator
+
+Takes an app with no sign-in, or with Devise, to a working admin. The [app template](../getting-started/quickstart.md) runs it for you.
+
+```bash
+rails generate catalyst:setup --path /admin
+```
+
+| Option       | Default             | Description                              |
+| ------------ | ------------------- | ---------------------------------------- |
+| `--path`     | `/catalyst`         | Where to mount the admin                 |
+| `--email`    | `admin@example.com` | Email of the development admin user      |
+| `--password` | `password`          | Password of the development admin user   |
+
+It runs the install and role generators and every remaining migration, creates `app/models/concerns/catalyst/admin/user.rb`, and builds the stylesheets. An app that already uses Devise keeps its own sign-in, and no admin user is created: give yourself the Admin role as the last message shows.
+
+## Install Generator
 
 **Command:**
 
@@ -78,7 +97,6 @@ rails generate catalyst:install
 - Installs Action Text for rich text editing
 - Creates the Catalyst initializer (`config/initializers/catalyst.rb`)
 - Sets up custom JavaScript and CSS files
-- Creates the application policy for authorization
 - Mounts the Catalyst engine in routes
 - Creates migrations for the `ct_file_imports`, `ct_file_exports` and `ct_index_preferences` tables
 - Installs i18n ActiveRecord for translations, with an initializer (`config/initializers/i18n_active_record.rb`) that lets the app boot before the database exists
@@ -734,14 +752,14 @@ rails generate catalyst:add_bot_conversations
 - Add `Catalyst::BotConversation, Catalyst::BotMessage, RubyLlmUsage` to `config.included_models` in `catalyst.rb`
 - Upgrading an existing Catalyst AI install? Don't rerun this generator — run `catalyst:add_ruby_llm_persistence` instead (below)
 - Run `rails db:migrate`
-- Add your OpenRouter key to credentials: `catalyst_ai.openrouter_api_key`
+- Add your OpenRouter key to credentials: `catalyst_ai.api_key`, and `catalyst_ai.transcription_api_key` for voice input
 - Ensure `config/cable.yml` exists (Redis adapter recommended in production) — replies stream over ActionCable
 - Declare `mcp_actions` on the models the assistant may query
 - Enable **Catalyst AI** on each `Catalyst::Role` that should see the widget
 
 **Why you need it:**
 
-Sets up **Catalyst AI (CT Bot)** — an in-app chat widget that answers admin users' questions using your MCP-enabled models. See [Catalyst AI](../features/catalyst-ai.md) for the full feature guide.
+Sets up **Catalyst AI** — an in-app chat widget that answers admin users' questions using your MCP-enabled models. See [Catalyst AI](../features/catalyst-ai.md) for the full feature guide.
 
 ---
 

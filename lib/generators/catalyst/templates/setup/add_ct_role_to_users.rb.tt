@@ -1,0 +1,5 @@
+class AddCtRoleToUsers < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    add_reference :users, :ct_role, foreign_key: true
+  end
+end

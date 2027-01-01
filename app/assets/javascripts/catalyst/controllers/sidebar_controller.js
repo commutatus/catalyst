@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 
-import { DESKTOP_BREAKPOINT } from "../constants/global";
+import { DESKTOP_BREAKPOINT } from "catalyst/constants/global";
 
 export default class extends Controller {
   static targets = ["mobileToggle", "desktopToggle"];

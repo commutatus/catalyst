@@ -6,6 +6,11 @@ module Catalyst
       FORM_INPUT_COLUMN_TYPES = {
         integer: :integer, decimal: :decimal, switch: :boolean, check_box: :boolean, date: :date, datetime: :datetime
       }.freeze
+      SEARCH_SCHEMA = {:type => "string", :description => "Text search", "x-filter-type" => "search"}.freeze
+      RANGE_BOUNDS = {
+        date: {type: "string", format: "date", pattern: "^\\d{4}-\\d{2}-\\d{2}$"},
+        range: {type: "number"}
+      }.freeze
 
       class << self
         def index_properties(ct_model)
@@ -16,8 +21,8 @@ module Catalyst
           field_properties(ct_model, :show).merge("friendly_id" => {"type" => %w[string null], "description" => "Friendly ID if available"})
         end
 
-        def filters_property(ct_model)
-          properties = filter_schema(ct_model)
+        def filters_property(ct_model, search: false)
+          properties = filter_schema(ct_model, search:)
           return if properties.empty?
 
           {type: "object", description: "Filter parameters. Use fetch_options for select filters.", properties:}
@@ -30,16 +35,18 @@ module Catalyst
           {type: "object", properties:}
         end
 
-        def filter_schema(ct_model)
+        def filter_schema(ct_model, search: false)
           index_action = ::Catalyst::Models::Action.find_by(ct_model, name: "index")
           return {} unless index_action
 
-          index_action.filters.each_with_object({}) do |filter, acc|
+          schema = index_action.filters.each_with_object({}) do |filter, acc|
             next if filter.filter_type == :search
 
             name = Array(filter.db_column_name).first.to_s
             acc[name] = build_filter_schema(filter, name, ct_model.ar_model)
           end
+          schema["search"] = SEARCH_SCHEMA if search && Filters.search_filter(index_action.filters)
+          schema
         rescue => e
           Rails.logger.error "[mcp] filter schema error for #{ct_model.name}: #{e.message}"
           {}
@@ -130,6 +137,7 @@ module Catalyst
 
         def field_schema(field, model)
           return {type: %w[string null]} unless model
+          return {} if custom_export?(field)
 
           owner = field_owner(field, model)
           if owner && !field.field_name.is_a?(Array)
@@ -144,6 +152,10 @@ module Catalyst
 
           schema = map_column_type_to_json_schema(field.field_type)
           (schema[:type] == %w[string null]) ? {} : schema
+        end
+
+        def custom_export?(field)
+          field.field_type.to_s == "custom" && field.respond_to?(:export_method) && field.export_method.to_s != field.field_name.to_s
         end
 
         def field_owner(field, model)
@@ -200,6 +212,7 @@ module Catalyst
             :description => filter.placeholder || filter.display_name || filter_name.humanize,
             "x-filter-type" => filter.filter_type.to_s
           }.with_indifferent_access
+          schema.merge!(range_schema(filter, schema[:description], ar_model)) if RANGE_BOUNDS.key?(filter.filter_type)
           schema[:items] = {type: "string"} if filter.filter_type == :multi_select
           return schema unless SELECT_INPUT_TYPES.include?(filter.filter_type)
 
@@ -211,6 +224,15 @@ module Catalyst
             (schema[:items] || schema)[:enum] = enum_values.keys
           end
           schema
+        end
+
+        def range_schema(filter, description, ar_model)
+          date_column = %i[date datetime].include?(ar_model&.columns_hash&.dig(filter.db_column_name.to_s)&.type)
+          bound = RANGE_BOUNDS[date_column ? :date : filter.filter_type]
+          {
+            type: "object", description: "#{description} (inclusive)",
+            properties: {from: bound, to: bound}, minProperties: 1, additionalProperties: false
+          }
         end
       end
     end

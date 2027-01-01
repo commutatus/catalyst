@@ -20,8 +20,7 @@ RSpec.describe Catalyst::CtBotReplyService do
         permission.scope_name = "all"
       end
     end
-    @openrouter_api_key = RubyLLM.config.openrouter_api_key
-    RubyLLM.config.openrouter_api_key = "test"
+    stub_catalyst_ai(env: {"CATALYST_AI_API_KEY" => "test"})
     allow(Catalyst::BotReplyJob).to receive(:perform_later)
     allow_any_instance_of(RubyLLM::Chat).to receive(:generate_once) do |chat|
       sent_messages.replace(chat.messages.dup)
@@ -34,7 +33,6 @@ RSpec.describe Catalyst::CtBotReplyService do
   end
 
   after do
-    RubyLLM.config.openrouter_api_key = @openrouter_api_key
     Current.reset
     Catalyst::Current.reset
   end

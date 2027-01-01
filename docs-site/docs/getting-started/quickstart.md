@@ -7,7 +7,25 @@ sidebar_position: 3
 
 # Quickstart
 
-Build an admin page for an existing model after [installing Catalyst](./installation.md). It takes three steps: write a concern, include it in the model and register the model.
+Start with a working admin: sign-in, roles, an admin user and a Users page.
+
+```bash
+# New app
+rails new myapp -d postgresql -m https://docs.catalyst.betterplatforms.net/template.rb
+
+# Existing app
+bin/rails app:template LOCATION=https://docs.catalyst.betterplatforms.net/template.rb
+```
+
+Start the server, open `http://localhost:3000/catalyst` and sign in as `admin@example.com` with the password `password`.
+
+Using a coding agent? Give it [this prompt](./agents.md) instead.
+
+To set up each part yourself, follow [Installation](./installation.md).
+
+## Add a model
+
+It takes four steps: write a concern, include it in the model, register the model and give your role access to it.
 
 ```ruby title="app/models/concerns/catalyst/admin/blog_category.rb"
 module Catalyst
@@ -54,7 +72,7 @@ module Catalyst
 end
 ```
 
-## 1. Write the admin concern
+### 1. Write the admin concern
 
 Catalyst config lives in a concern under `app/models/concerns/catalyst/admin/`, named after the model. The `catalyst` block declares which [actions](../reference/dsl-methods.md#catalyst-block) the model supports and what each page shows:
 
@@ -62,7 +80,7 @@ Catalyst config lives in a concern under `app/models/concerns/catalyst/admin/`, 
 - `show` — the detail page: `tab` groups content, `section` adds a titled section, `field` renders an attribute. See [Show page](../views/show-page.md).
 - `new` / `edit` — the forms: `form_field` renders an input. See [New page](../views/new-page.md) and [Edit page](../views/edit-page.md).
 
-## 2. Include it in the model
+### 2. Include it in the model
 
 ```ruby title="app/models/blog_category.rb"
 class BlogCategory < ApplicationRecord
@@ -70,7 +88,7 @@ class BlogCategory < ApplicationRecord
 end
 ```
 
-## 3. Register the model
+### 3. Register the model
 
 Add the model class to `config.included_models` in `config/initializers/catalyst.rb`:
 
@@ -80,7 +98,17 @@ Catalyst.configure do |config|
 end
 ```
 
-Restart the server and open `http://localhost:3000/admin` — the model appears in the sidebar with index, show and form pages working out of the box.
+### 4. Give your role access
+
+A new model is closed to every role until you grant [permissions](../access-control/roles.md) on it. If you used the command above, run the seeds, which give the default role every permission:
+
+```bash
+bin/rails db:seed
+```
+
+Otherwise, turn them on under **Roles** in the admin.
+
+Restart the server and open `http://localhost:3000/catalyst`: the model appears in the sidebar with its index, show and form pages.
 
 ## A complete example
 
@@ -247,7 +275,7 @@ Register it as `Billing::Invoice` in `config.included_models`. Everything Cataly
 
 | What                                  | Name                                                                                  |
 | ------------------------------------- | ------------------------------------------------------------------------------------- |
-| Admin URL                             | `/admin/billing_invoices`                                                             |
+| Admin URL                             | `/catalyst/billing_invoices`                                                          |
 | Route helpers                         | `ct_index_billing_invoice_path`, `ct_show_billing_invoice_path`, …                    |
 | Form params                           | `billing_invoice[...]`                                                                |
 | Custom views                          | `app/views/catalyst/billing_invoice/`                                                 |

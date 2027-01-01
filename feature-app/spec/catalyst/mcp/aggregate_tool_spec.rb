@@ -70,6 +70,33 @@ RSpec.describe Catalyst::Mcp::Tools::Models::AggregateTool do
     expect(aggregate(function: "count", filters: {status: ["published"]})["result"]).to eq(1)
   end
 
+  it "rejects unknown filters and reversed ranges" do
+    expect(aggregate(function: "count", filters: {stauts: ["draft"]})["message"]).to start_with("Unknown filters for DemoForm: stauts. Allowed: search, status")
+    expect(aggregate(function: "count", filters: {age: {from: 20, to: 10}})["message"]).to eq("Invalid range for age: from is after to")
+  end
+
+  describe "search" do
+    it "offers the search filter" do
+      expect(mcp_tool("demo_form", "aggregate").input_schema.to_h.dig(:properties, :filters, :properties)).to include(:search)
+    end
+
+    it "only aggregates records matching the search" do
+      FactoryBot.create(:demo_form, name: "Alpha plan", age: 50)
+
+      expect(aggregate(function: "sum", column: "age", filters: {search: "alpha"})["result"]).to eq(50)
+    end
+
+    it "sums equal values of every record when searching association columns" do
+      user = FactoryBot.create(:user, first_name: "Zelda")
+      FactoryBot.create_list(:demo_form, 2, user:, age: 50)
+      filter = Catalyst::Models::Filter.new(db_column_name: [:name, {user: [:first_name]}], filter_type: :search)
+      allow(Catalyst::Models::Action.find_by(ct_model, name: "index")).to receive(:filters).and_return([filter])
+
+      expect(aggregate(function: "sum", column: "age", filters: {search: "zelda"})["result"]).to eq(100)
+      expect(aggregate(function: "count", group_by: "status", filters: {search: "zelda"})["results"]).to eq("draft" => 2)
+    end
+  end
+
   describe "columns the pages don't show for every record" do
     it "rejects a column only shown for some records" do
       expect(aggregate(function: "sum", column: "price")["message"]).to eq("Invalid column: price")

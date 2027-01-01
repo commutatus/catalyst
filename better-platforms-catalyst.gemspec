@@ -18,6 +18,7 @@ Gem::Specification.new do |spec|
   spec.metadata = {
     "allowed_push_host" => "https://rubygems.org",
     "homepage_uri" => spec.homepage,
+    "documentation_uri" => "https://docs.catalyst.betterplatforms.net/",
     "source_code_uri" => "https://github.com/commutatus/catalyst",
     "changelog_uri" => "https://github.com/commutatus/catalyst/releases",
     "bug_tracker_uri" => "https://github.com/commutatus/catalyst/issues",

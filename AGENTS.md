@@ -153,6 +153,8 @@ bundle exec rspec spec/cm_admin/display_if_spec.rb:42
 - `SCREENSHOTS=1` captures a screenshot for every system example. Failing examples always get one.
   They are written to `feature-app/artifacts/screenshots/`.
 - To test another Rails version, set `RAILS_TEST_VERSION` to it and repeat steps 3, 5 and 6.
+- The feature app uses Sprockets. To test with Propshaft, the default in new Rails apps, delete `public/assets`, export
+  `ASSET_PIPELINE=propshaft` and repeat step 6. CI does this on Rails 8.1. Delete `public/assets` again when switching back.
 
 ## Contribution workflow
 

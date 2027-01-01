@@ -103,8 +103,12 @@ const config: Config = {
       {
         title: "Catalyst",
         description:
-          "Ruby on Rails admin panel gem. These docs also ship inside the gem: run `bundle show Catalyst` and read `docs-site/docs/` for docs matching the installed version.",
+          "Ruby on Rails admin panel gem. These docs also ship inside the gem: run `bundle show better-platforms-catalyst` and read `docs-site/docs/` for docs matching the installed version.",
         generateMarkdownFiles: true,
+        includeOrder: [
+          "docs/getting-started/agents.md",
+          "docs/getting-started/*.md",
+        ],
       },
     ],
   ],

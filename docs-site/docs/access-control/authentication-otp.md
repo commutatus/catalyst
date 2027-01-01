@@ -80,7 +80,7 @@ module Users
     layout 'ct_session'
     helper Catalyst::ViewHelpers
 
-    include Catalyst::Admin::OtpSessions
+    include Catalyst::OtpSessions
 
     # Add any custom actions or overrides here
     # e.g. reset_password_email, send_reset_password_email, update_password
@@ -110,7 +110,7 @@ Rails.application.routes.draw do
     post 'update_password', to: 'users/sessions#update_password'
   end
 
-  mount Catalyst::Engine => '/cm_admin'
+  mount Catalyst::Engine => '/catalyst'
 end
 ```
 
@@ -289,7 +289,7 @@ If your host app previously had its own copies of these files, you can remove th
 
 4. **OTP methods from User model concern** — If your User model had inline `create_otp_request`, `verify_otp?`, etc. (e.g. in an `Auth::User` concern), or an `include OtpAuthenticatable` line from the v9 setup, delete them — the concern is removed in Catalyst 10. Custom callers move to `Catalyst::OtpRequest.generate!` and `Catalyst::OtpRequest.verify?`.
 
-5. **Session controller actions** — If your `Users::SessionsController` had `validate_email`, `validate_credentials`, `validate_otp`, `resend_otp`, `sign_in_with_credentials` methods, replace them with `include Catalyst::Admin::OtpSessions`. Keep only host-app-specific actions like `reset_password_email`, `send_reset_password_email`, `update_password`.
+5. **Session controller actions** — If your `Users::SessionsController` had `validate_email`, `validate_credentials`, `validate_otp`, `resend_otp`, `sign_in_with_credentials` methods, replace them with `include Catalyst::OtpSessions`. Keep only host-app-specific actions like `reset_password_email`, `send_reset_password_email`, `update_password`.
 
 ### What stays in the host app
 

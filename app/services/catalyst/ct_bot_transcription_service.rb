@@ -1,7 +1,6 @@
 module Catalyst
   class CtBotTranscriptionService
     DEFAULT_MODEL = "openai/gpt-transcribe".freeze
-    PROVIDER = :openrouter
     NO_SPEECH_MESSAGE = "No speech detected.".freeze
 
     attr_reader :transcription
@@ -35,18 +34,21 @@ module Catalyst
     private
 
     def transcribe(path)
-      RubyLLM.transcribe(
+      endpoint = Catalyst::AiEndpoint.transcription
+      RubyLLM.context { |config| endpoint.apply_to(config) }.transcribe(
         path,
         model: transcription_model,
-        provider: PROVIDER,
+        provider: endpoint.provider,
         assume_model_exists: true,
         owner: transcription,
-        provider_options: {input_audio: {format: self.class.audio_format(transcription.audio.content_type)}}
+        provider_options: endpoint.openrouter? ? {input_audio: {format: audio_format}} : {}
       )
     end
 
+    def audio_format = self.class.audio_format(transcription.audio.content_type)
+
     def transcription_model
-      Catalyst::PlatformSettings.fetch("ct-bot-transcription-model", DEFAULT_MODEL)
+      Catalyst::PlatformSettings.fetch("catalyst-ai-transcription-model", DEFAULT_MODEL)
     end
   end
 end

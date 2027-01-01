@@ -87,6 +87,10 @@ module Catalyst
       Catalyst::ApplicationController.include(Catalyst::SendsContentSecurityPolicy)
     end
 
+    initializer "catalyst.models_for_seeds" do |app|
+      app.class.set_callback(:load_seed, :around) { |_app, seeds| Catalyst.with_models_for_seeds(&seeds) }
+    end
+
     # Evaluate each model's catalyst block once its file has finished loading,
     # after any enums declared below the Catalyst concern (see Catalyst.defer_model_initialization).
     initializer "catalyst.deferred_model_initialization" do
@@ -209,6 +213,13 @@ module Catalyst
       app.config.assets.paths << root.join("node_modules")
       app.config.assets.paths << Lexxy::Engine.root.join("app/assets/stylesheets")
       app.config.assets.precompile += %w[catalyst_manifest lexxy.min.js local-time.es2017-esm.js]
+    end
+
+    initializer "catalyst.propshaft" do |app|
+      if defined?(::Propshaft::Railtie)
+        require "catalyst/propshaft_asset_urls"
+        app.config.assets.compilers.unshift(["text/css", Catalyst::PropshaftAssetUrls])
+      end
     end
 
     rake_tasks do

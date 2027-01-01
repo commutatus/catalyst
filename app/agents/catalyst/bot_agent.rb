@@ -4,25 +4,25 @@ class Catalyst::BotAgent < RubyLLM::Agent
   DEFAULT_MODEL = "openai/gpt-5.6-sol".freeze
 
   class << self
-    def configured?
-      custom_endpoint? || RubyLLM.config.openrouter_api_key.present?
-    end
+    def configured? = Catalyst::AiEndpoint.chat.configured?
 
     def create(**options)
       super(**model_options, **options)
     end
 
     def find(id, **)
-      move_to_current_endpoint(chat_class.find(id))
+      move_to_current_endpoint(chat_class.find(id).with_context(endpoint_context))
       super
     end
 
+    def endpoint_context = RubyLLM.context { |config| Catalyst::AiEndpoint.chat.apply_to(config) }
+
     private
 
-    def custom_endpoint? = Catalyst::CustomEndpointProvider.url.present?
+    def custom_endpoint? = !Catalyst::AiEndpoint.chat.openrouter?
 
     def model_options
-      model = Catalyst::PlatformSettings.fetch("ct-bot-model", DEFAULT_MODEL)
+      model = Catalyst::PlatformSettings.fetch("catalyst-ai-model", DEFAULT_MODEL)
       return {model:, provider: :openrouter} unless custom_endpoint?
 
       {model:, provider: :custom_endpoint, assume_model_exists: true}
@@ -86,6 +86,7 @@ class Catalyst::BotAgent < RubyLLM::Agent
     end
   end
 
+  context { Catalyst::BotAgent.endpoint_context }
   tools AskUserQuestionTool
   mcp Catalyst::BotMcp
   tool_options { {rounds: Catalyst::BotUsageLimits[:tool_rounds_per_reply]} }
