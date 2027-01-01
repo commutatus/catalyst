@@ -44,7 +44,7 @@ tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil,
 | `view_type`               | `Symbol`           | `nil`         | `:table` or `:card` for association lists.                                  |
 | `show_count`              | `Boolean`          | `true`        | Show the record count badge.                                                |
 | `associated_model_name`   | `String`           | inferred      | Class name of the associated model when it differs from the association.    |
-| `allow_create_action`     | `Proc`             | `-> { true }` | Whether the Add button is shown in the tab.                                 |
+| `allow_create_action`     | `Proc \| false`    | `-> { true }` | Whether the Add button is shown in the tab. `false` also removes the tab's "New" permission from **Roles → Permissions**. |
 | `eager_load_associations` | `Array`            | `nil`         | Associations to preload for the listed records.                             |
 | `relationship_type`       | `Symbol`           | `:has_many`   | `:has_many` or `:has_one`. See [Has One Tab](./has-one-tab.md).             |
 | `group_name`              | `String \| Symbol` | `nil`         | Group this tab under a dropdown menu with other tabs sharing the name.    |

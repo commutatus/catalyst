@@ -402,6 +402,23 @@ RSpec.describe "Catalyst::OptionKeys per-method callable arities" do
     RUBY
   end
 
+  it "accepts false for allow_create_action on tab only" do
+    expect_offense(<<~RUBY)
+      catalyst do
+        actions only: []
+        show do
+          tab :items, "items", associated_model: "items", allow_create_action: false
+        end
+        new allow_create_action: false do
+                                 ^^^^^ Catalyst/OptionKeys: `allow_create_action:` for `new` must be a callable — false raises NoMethodError at request time.
+          section "s" do
+            form_field :name
+          end
+        end
+      end
+    RUBY
+  end
+
   it "allows literals and arity-1 lambdas on form_field default_value" do
     expect_no_offenses(<<~RUBY)
       catalyst do

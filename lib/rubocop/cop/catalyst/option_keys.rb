@@ -168,6 +168,7 @@ module RuboCop
 
           value = pair.value
           return if value.nil_type?
+          return if value.false_type? && node.method?(:tab) && key == :allow_create_action
 
           if value.block_type?
             check_lambda_arity(node, pair, key, expected, value)

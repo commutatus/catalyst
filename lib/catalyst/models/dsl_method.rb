@@ -279,6 +279,8 @@ module Catalyst
       # @param view_type [Symbol] view type of page +:table+ or +:card+
       # @param show_count [Boolean] show count of records in tab, default is true
       # @param associated_model_name [String] the name of associated model, if not provided, it will be the child_records class name
+      # @param allow_create_action [Proc, false] A lambda that determines if the Add button should be shown, or +false+ to
+      #   never show it and leave its permission out of the roles and permissions page
       # @param relationship_type [Symbol] the type of relationship, +:has_many+ or +:has_one+
       # @param group_name [String] or [Symbol] group this tab under a dropdown menu with other tabs sharing the name
       #
@@ -308,17 +310,19 @@ module Catalyst
             action_type: :tab, display_type: :page, model_name: name, view_type:,
             associated_model_name:, allow_create_action:, eager_load_associations:,
             relationship_type:)
-          nested_new_action = Catalyst::Models::Action.new(
-            name: "new_#{action_name}", child_records: associated_model, action_type: :tab_scoped,
-            associated_model_name:, route_type: "collection"
-          )
+          if allow_create_action
+            nested_new_action = Catalyst::Models::Action.new(
+              name: "new_#{action_name}", child_records: associated_model, action_type: :tab_scoped,
+              associated_model_name:, route_type: "collection"
+            )
+          end
           nested_export_action = Catalyst::Models::Action.new(
             name: "export_#{action_name}", child_records: associated_model, action_type: :tab_scoped,
             associated_model_name:, route_type: "collection"
           )
           @current_action = action
           @available_actions << action
-          @available_actions << nested_new_action
+          @available_actions << nested_new_action if nested_new_action
           @available_actions << nested_export_action
           @available_tabs << Catalyst::Models::Tab.new(tab_name, action_name, display_if, show_count, relationship_type:,
             group_name:, &block)
