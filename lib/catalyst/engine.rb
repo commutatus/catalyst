@@ -7,6 +7,7 @@ require "sidekiq"
 require "sidekiq-cron"
 require "lexxy"
 require "money-rails"
+require "propshaft"
 require "ruby_llm"
 require_relative "mcp"
 require_relative "webhook_router"
@@ -52,6 +53,15 @@ module Catalyst
 
     paths.add "app/contracts", eager_load: true
     paths.add "app/blueprints", eager_load: true
+
+    # Sprockets and Propshaft both own `config.assets`, so an app that loads both breaks in confusing ways.
+    initializer "catalyst.reject_sprockets", before: :load_environment_config do
+      if defined?(::Sprockets::Railtie)
+        raise "Catalyst serves assets with Propshaft and doesn't support Sprockets. Run `bin/rails catalyst:propshaft` to move this app. " \
+          "Remove sprockets-rails and sassc-rails from your Gemfile, " \
+          "and any `require \"sprockets/railtie\"`. If they are not there, look in Gemfile.lock for the gem that depends on them."
+      end
+    end
 
     # `code` is matched exactly so fields such as country_code and postcode stay readable in logs.
     FILTERED_PARAMETERS = [:otp, :token, :client_secret, :code_verifier, :project_key, /\Acode\z/].freeze
@@ -141,15 +151,6 @@ module Catalyst
       end
     end
 
-    initializer "RailsAdmin precompile hook", group: :all do |app|
-      app.config.assets.precompile += %w[
-        catalyst/application.css
-        catalyst/ct_session.css
-        catalyst/custom.js
-        catalyst/custom.css
-      ]
-    end
-
     initializer "field_error_proc" do |_app|
       ActionView::Base.field_error_proc = proc do |html_tag, _instance|
         html_tag.html_safe
@@ -205,21 +206,11 @@ module Catalyst
       app.config.importmap.cache_sweepers << root.join("vendor/javascript")
     end
 
-    # NOTE: add engine manifest to precompile assets in production
     initializer "catalyst.assets" do |app|
-      app.config.assets.paths << root.join("app/assets/builds")
+      # Propshaft skips folders that don't exist at boot, and the first CSS build creates this one after that.
+      app.config.assets.paths << app.root.join("app/assets/builds")
       app.config.assets.paths << root.join("vendor/javascript")
-      # npm packages, installed by Catalyst::CssBundler before assets compile. The manifest links only the files Catalyst uses.
-      app.config.assets.paths << root.join("node_modules")
-      app.config.assets.paths << Lexxy::Engine.root.join("app/assets/stylesheets")
-      app.config.assets.precompile += %w[catalyst_manifest lexxy.min.js local-time.es2017-esm.js]
-    end
-
-    initializer "catalyst.propshaft" do |app|
-      if defined?(::Propshaft::Railtie)
-        require "catalyst/propshaft_asset_urls"
-        app.config.assets.compilers.unshift(["text/css", Catalyst::PropshaftAssetUrls])
-      end
+      app.config.assets.excluded_paths << root.join("app/assets/stylesheets")
     end
 
     rake_tasks do
@@ -227,7 +218,6 @@ module Catalyst
       load Catalyst::Engine.root.join("lib/tasks/catalyst_css.rake")
       load Catalyst::Engine.root.join("lib/tasks/catalyst_deploy_config.rake")
       load Catalyst::Engine.root.join("lib/tasks/catalyst_verify.rake")
-      load Catalyst::Engine.root.join("lib/tasks/catalyst_upgrade.rake")
     end
 
     initializer "catalyst.deprecator" do |app|

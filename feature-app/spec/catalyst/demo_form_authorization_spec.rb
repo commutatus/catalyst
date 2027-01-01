@@ -14,7 +14,16 @@ RSpec.describe "DemoForm authorization", type: :request do
   end
 
   context "when the role has every permission" do
-    it_behaves_like "catalyst access", DemoForm, allowed: :all
+    it_behaves_like "catalyst access", DemoForm, allowed: :all, skip: %i[filtered_count]
+
+    it "allows filtered_count as JSON" do
+      catalyst_sign_in(role: catalyst_role(DemoForm => %i[filtered_count]))
+
+      get "/catalyst/demo_forms/filtered_count", headers: {"Accept" => "application/json"}
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to eq("count" => DemoForm.count)
+    end
   end
 
   describe "what an allowed request does" do

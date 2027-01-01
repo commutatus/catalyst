@@ -1,6 +1,8 @@
 require "catalyst/font_awesome"
 
 module Catalyst::CssBundler
+  PHONE_INPUT_IMAGES = %w[flags.webp flags@2x.webp globe.webp globe@2x.webp].freeze
+
   module_function
 
   def engine_root
@@ -20,9 +22,16 @@ module Catalyst::CssBundler
     system("npm install#{omit_dev}", chdir: engine_root) || raise("Catalyst `npm install` failed")
   end
 
+  def copy_phone_input_images!
+    target = File.join(output_dir, "catalyst/intl-tel-input")
+    FileUtils.mkdir_p(target)
+    FileUtils.cp(PHONE_INPUT_IMAGES.map { |image| File.join(engine_root, "node_modules/intl-tel-input/build/img", image) }, target)
+  end
+
   def run_npm!(script, env: {})
     ensure_output_dir
     npm_install!
+    copy_phone_input_images!
     Catalyst::FontAwesome.prepare!(output_dir)
     system(env, "npm run #{script}", chdir: engine_root) || raise("Catalyst `npm run #{script}` failed")
   end

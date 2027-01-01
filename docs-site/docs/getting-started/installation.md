@@ -17,9 +17,10 @@ One command does all of this for a new app, or for an app with no sign-in or wit
 
 | Requirement | Version                                                                                                                           |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Ruby        | 3.3 or later                                                                                                                      |
-| Rails       | 8.0 or later                                                                                                                      |
+| Ruby        | 4.0 or later                                                                                                                      |
+| Rails       | 8.1 or later                                                                                                                      |
 | Node.js     | Needed at build time: `assets:precompile` compiles Catalyst's CSS with Dart Sass ([CSS bundler](../customization/css-bundler.md)) |
+| Assets      | Propshaft, installed with Catalyst. Sprockets isn't supported ([moving from Sprockets](../customization/css-bundler.md#2-remove-sprockets)) |
 | PaperTrail  | Needed for roles and record history (`paper_trail` gem)                                                                           |
 
 ## 1. Add the gem

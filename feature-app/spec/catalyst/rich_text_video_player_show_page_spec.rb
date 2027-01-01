@@ -3,13 +3,21 @@ require "rails_helper"
 RSpec.describe "Rich text video player on show page", type: :system do
   include Warden::Test::Helpers
 
+  around do |example|
+    previewers = ActiveStorage.previewers
+    ActiveStorage.previewers = []
+    example.run
+  ensure
+    ActiveStorage.previewers = previewers
+  end
+
   let!(:admin_user) { FactoryBot.create(:admin_user) }
   let(:video_blob) do
     ActiveStorage::Blob.create_and_upload!(io: StringIO.new("video"), filename: "demo-clip.mp4",
       content_type: "video/mp4", identify: false)
   end
   let(:pdf_blob) do
-    ActiveStorage::Blob.create_and_upload!(io: StringIO.new("pdf"), filename: "report.pdf",
+    ActiveStorage::Blob.create_and_upload!(io: File.open(Rails.root.join("spec/support/fixtures/sample.pdf")), filename: "report.pdf",
       content_type: "application/pdf", identify: false)
   end
   let!(:demo_form) do

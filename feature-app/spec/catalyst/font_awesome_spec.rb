@@ -71,7 +71,7 @@ RSpec.describe Catalyst::FontAwesome do
       expect(fonts).not_to include(a_string_starting_with("fa-v4compatibility"))
 
       entry = File.read(described_class.entry_path)
-      expect(entry).to include('$fa-font-path: "catalyst/webfonts";', "fontawesome-free/scss/fontawesome", "_font_awesome_free_fallback")
+      expect(entry).to include('$fa-font-path: "/catalyst/webfonts";', "fontawesome-free/scss/fontawesome", "_font_awesome_free_fallback")
     end
 
     it "installs Pro from Font Awesome's registry without writing the token to disk" do

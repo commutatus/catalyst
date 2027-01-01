@@ -45,8 +45,7 @@ RSpec.describe "Catalyst::SupportTicket admin configuration", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include("Tasks", "Platform Ticket")
 
-      get "/catalyst/ct_support_tickets/#{ticket.id}/tasks"
-      expect(response).to have_http_status(:not_found)
+      expect { get "/catalyst/ct_support_tickets/#{ticket.id}/tasks" }.to raise_error(ActionController::RoutingError)
     end
   end
 

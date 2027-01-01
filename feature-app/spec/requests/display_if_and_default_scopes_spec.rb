@@ -212,9 +212,9 @@ RSpec.describe "display_if and default_scopes", type: :request do
     end
 
     it "is not found by an update" do
-      patch "/catalyst/demo_forms/#{draft.id}", params: {demo_form: {name: "Renamed"}}
-
-      expect(response).to have_http_status(:not_found)
+      expect {
+        patch "/catalyst/demo_forms/#{draft.id}", params: {demo_form: {name: "Renamed"}}
+      }.to raise_error(ActiveRecord::RecordNotFound)
       expect(draft.reload.name).to eq("Draft form")
     end
 

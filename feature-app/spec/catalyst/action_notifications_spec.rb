@@ -28,10 +28,10 @@ RSpec.describe "action.catalyst notifications", type: :request do
     it "reports the message of an exception the action rescued" do
       post catalyst_path(DemoForm, :quick_edit, draft_form), params: {demo_form: {name: "Renamed", status: "bogus"}}
 
-      # Rails 8.2 appends the valid values to ActiveRecord enum error messages.
+      # Rails versions quote the value differently and may append the valid values.
       expect(events).to match([{model: "DemoForm", action: "quick_edit", action_type: "custom", succeeded_ids: [],
                                 failed_ids: [draft_form.id],
-                                errors: [{ids: [draft_form.id], message: a_string_starting_with("'bogus' is not a valid status")}]}])
+                                errors: [{ids: [draft_form.id], message: a_string_matching(/\A["']bogus["'] is not a valid status/)}]}])
     end
 
     it "reports the validation errors of the record the action returned" do

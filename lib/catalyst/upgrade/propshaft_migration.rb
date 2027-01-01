@@ -1,0 +1,8 @@
+require_relative "../upgrade"
+require_relative "propshaft_migration/asset_index"
+require_relative "propshaft_migration/ruby_rewriter"
+require_relative "propshaft_migration/template_rewriter"
+require_relative "propshaft_migration/stylesheet_rewriter"
+require_relative "propshaft_migration/script_rewriter"
+require_relative "propshaft_migration/checker"
+require_relative "propshaft_migration/runner"

@@ -30,7 +30,7 @@ jobs:
         id: ruby-version
         run: echo "version=$(awk '$1 == "ruby" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
 
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
         with:
           ruby-version: ${{ steps.ruby-version.outputs.version }}
           bundler-cache: true

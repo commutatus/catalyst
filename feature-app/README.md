@@ -42,7 +42,7 @@ This is a sample description of the project, just mention a line about the clien
 
 **System Requirements**
 
-- [Ruby](https://www.ruby-lang.org/en/downloads/) version **3.3.0** or above.
+- [Ruby](https://www.ruby-lang.org/en/downloads/) version **4.0** or above.
 - [Imagemagick](https://imagemagick.org/) for image processing
 
 ---

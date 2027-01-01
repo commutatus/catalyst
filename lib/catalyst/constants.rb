@@ -50,6 +50,6 @@ module Catalyst
   }.freeze
   REJECTABLE_FIELDS = %w[id created_at updated_at].freeze
   NO_ACCESS = "No Access".freeze
-  FILE_NOT_AVAILABLE_IMAGE_PATH = "/assets/image_not_available.svg".freeze
-  PREVIEW_NOT_AVAILABLE_IMAGE_PATH = "/assets/preview_unavailable.svg".freeze
+  FILE_NOT_AVAILABLE_IMAGE_PATH = "image_not_available.svg".freeze
+  PREVIEW_NOT_AVAILABLE_IMAGE_PATH = "preview_unavailable.svg".freeze
 end

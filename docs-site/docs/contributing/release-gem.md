@@ -26,7 +26,7 @@ Catalyst is published to **RubyGems.org** via two manually dispatched GitHub wor
 build (main branch only)
   ├─ Checkout with MARVIN_GH_PAT
   ├─ Check release protection           → stops here if approvals aren't enforced
-  ├─ Set up Ruby 3.4 + bundler cache
+  ├─ Set up Ruby 4.0 + bundler cache
   ├─ gem install gem-release
   ├─ gem bump --version <bump_type>     → updates lib/catalyst/version.rb
   ├─ bundle install                     → refreshes Gemfile.lock

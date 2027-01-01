@@ -78,10 +78,9 @@ RSpec.describe "LeaveRequest policy scopes", type: :request do
     end
 
     it "does not update another user's record" do
-      patch catalyst_path(LeaveRequest, :update, other_request), params: {leave_request: {reason: "Changed by out-of-scope user"}}
-
-      expect(response).to have_http_status(:not_found)
-
+      expect {
+        patch catalyst_path(LeaveRequest, :update, other_request), params: {leave_request: {reason: "Changed by out-of-scope user"}}
+      }.to raise_error(ActiveRecord::RecordNotFound)
       expect(other_request.reload.reason).not_to eq("Changed by out-of-scope user")
     end
 
@@ -126,18 +125,14 @@ RSpec.describe "LeaveRequest policy scopes", type: :request do
     end
 
     it "does not destroy another user's record" do
-      expect {
-        delete catalyst_path(LeaveRequest, :destroy, other_request)
+      count = LeaveRequest.count
 
-        expect(response).to have_http_status(:not_found)
-      }.not_to change(LeaveRequest, :count)
+      expect { delete catalyst_path(LeaveRequest, :destroy, other_request) }.to raise_error(ActiveRecord::RecordNotFound)
+      expect(LeaveRequest.count).to eq(count)
     end
 
     it "does not run member custom actions on another user's record" do
-      result = catalyst_run(other_request, :cancel)
-
-      expect(result).not_to succeed
-      expect(response).to have_http_status(:not_found)
+      expect { catalyst_run(other_request, :cancel) }.to raise_error(ActiveRecord::RecordNotFound)
       expect(other_request.reload.status).to eq("pending")
     end
 

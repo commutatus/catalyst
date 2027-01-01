@@ -7,7 +7,6 @@ require_relative "support/catalyst_helpers"
 require_relative "support/screenshot_helper"
 require_relative "support/mcp_helpers"
 require_relative "support/catalyst_ai_helpers"
-require_relative "support/error_reporting_helpers"
 
 ENV["RAILS_ENV"] ||= "test"
 ENV["CATALYST_AI_API_KEY"] ||= "test"
@@ -22,6 +21,7 @@ Capybara.save_path = Rails.root.join("artifacts/screenshots").to_s
 FileUtils.mkdir_p(Capybara.save_path)
 # Add additional requires below this line. Rails is not loaded until this point!
 require "catalyst/testing/rspec"
+require "active_support/testing/error_reporter_assertions"
 
 # Requires supporting ruby files with custom matchers and macros, etc, in
 # spec/support/ and its subdirectories. Files matching `spec/**/*_spec.rb` are
@@ -56,7 +56,7 @@ RSpec.configure do |config|
   config.include CatalystHelpers
   config.include ViewComponent::TestHelpers, type: :component
   config.include Capybara::RSpecMatchers, type: :component
-  config.include ErrorReportingHelpers
+  config.include ActiveSupport::Testing::ErrorReporterAssertions
   config.define_derived_metadata(file_path: %r{/spec/components/}) { |metadata| metadata[:type] ||= :component }
 
   # If you're not using ActiveRecord, or you'd prefer not to run each of your

@@ -6,16 +6,18 @@ Setup and test guide for AI coding agents working on Catalyst (formerly cm-admin
 
 | Path           | What it is                                                                                                    |
 | -------------- | ------------------------------------------------------------------------------------------------------------- |
-| `/` (root)     | The `catalyst` Rails engine / gem (`better-platforms-catalyst.gemspec`, Ruby >= 3.3). Code lives in `app/`, `lib/`, `config/`. |
+| `/` (root)     | The `catalyst` Rails engine / gem (`better-platforms-catalyst.gemspec`, Ruby >= 4.0). Code lives in `app/`, `lib/`, `config/`. |
 | `feature-app/` | A Rails app that mounts the engine via `gem "better-platforms-catalyst", path: "../"`. **All real specs run here.**            |
 | `docs-site/`   | Docusaurus 3 documentation site.                                                                              |
 | `mobile-template/` | Templates for the iOS and Android shells (Hotwire Native), packaged with the gem. See [Mobile shells](#mobile-shells). |
 | `mobile/`      | **Generated** from `mobile-template/` for `feature-app/`. Don't edit it by hand.                              |
 
 `feature-app/` runs its specs under an [Appraisal](https://github.com/thoughtbot/appraisal) matrix
-(`feature-app/Appraisals`): `rails-8.0`, `rails-8.1` and `rails-8.2`. CI runs all three. Until Rails
-8.2 ships on RubyGems, the `rails-8.2` appraisal tracks the `rails/rails` `main` branch, and its CI
-job installs `shared-mime-info` (the marcel conflict with caxlsx pulls in mimemagic).
+(`feature-app/Appraisals`): `rails-8.1` and `rails-8.2`. CI runs Rails 8.1 on Ruby 4.0 and 4.1, and
+Rails 8.2 on Ruby 4.0 and 4.1. Until Rails 8.2 ships on RubyGems, the `rails-8.2` appraisal tracks the
+`rails/rails` `main` branch, and its CI job installs `shared-mime-info` (the marcel conflict with
+caxlsx pulls in mimemagic). The support policy and monthly version-review process are in
+`docs-site/docs/contributing/version-support.md`.
 
 ## Toolchain
 
@@ -69,7 +71,7 @@ sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
 
 ### 3. Ruby gems
 
-`RAILS_TEST_VERSION` picks the appraisal (`8.0`, `8.1` or `8.2`); CI uses it for every step below.
+`RAILS_TEST_VERSION` picks the appraisal (`8.1` or `8.2`); CI uses it for every step below.
 
 ```bash
 export RAILS_TEST_VERSION=8.1
@@ -153,8 +155,8 @@ bundle exec rspec spec/cm_admin/display_if_spec.rb:42
 - `SCREENSHOTS=1` captures a screenshot for every system example. Failing examples always get one.
   They are written to `feature-app/artifacts/screenshots/`.
 - To test another Rails version, set `RAILS_TEST_VERSION` to it and repeat steps 3, 5 and 6.
-- The feature app uses Sprockets. To test with Propshaft, the default in new Rails apps, delete `public/assets`, export
-  `ASSET_PIPELINE=propshaft` and repeat step 6. CI does this on Rails 8.1. Delete `public/assets` again when switching back.
+- Assets are served by Propshaft, a dependency of the gem. While `public/assets/.manifest.json` exists, Propshaft serves only
+  the precompiled files: repeat step 6 after an asset change, or run `bundle exec rails assets:clobber` to serve them live.
 
 ## Contribution workflow
 

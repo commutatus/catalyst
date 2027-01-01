@@ -53,7 +53,7 @@ Catalyst uses Bootstrap 6 (`6.0.0-alpha.2`), having moved from Bootstrap 5. If y
 
 | Area           | Bootstrap 5                         | Bootstrap 6 (use this)                                                                                      |
 | -------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| CSS build      | `sassc-rails`                       | Dart Sass via the [CSS bundler](../css-bundler.md)                                                          |
+| CSS build      | `sassc-rails`                       | Dart Sass via the [CSS bundler](../css-bundler.md), served by Propshaft (Sprockets isn't supported)         |
 | Modals         | `.modal` + `data-bs-toggle="modal"` | `<dialog class="dialog">` + `data-bs-toggle="dialog"`                                                       |
 | Dropdowns      | `.dropdown`/`.dropdown-item`        | `.menu`/`.menu-item` + `data-bs-toggle="menu"`                                                              |
 | Offcanvas      | `.offcanvas`                        | `<dialog class="drawer">`                                                                                   |

@@ -314,12 +314,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.datetime "sent_at"
     t.integer "status", default: 0, null: false
     t.string "subject"
-    t.string "email_purpose", default: "transactional", null: false
     t.string "template_name"
     t.text "to"
     t.bigint "triggered_by_id"
     t.string "triggered_by_type"
     t.datetime "updated_at", null: false
+    t.string "email_purpose", default: "transactional", null: false
     t.index ["created_at"], name: "index_ct_email_logs_on_created_at"
     t.index ["email_purpose"], name: "index_ct_email_logs_on_email_purpose"
     t.index ["message_id"], name: "index_ct_email_logs_on_message_id"
@@ -331,14 +331,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
   end
 
   create_table "ct_email_unsubscriptions", force: :cascade do |t|
-    t.bigint "ct_email_log_id"
-    t.datetime "created_at", null: false
     t.citext "email", null: false
+    t.string "email_purpose", default: "transactional", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "unsubscribed_at"
     t.datetime "resubscribed_at"
     t.bigint "resubscribed_by_id"
-    t.integer "status", default: 0, null: false
-    t.string "email_purpose", default: "transactional", null: false
-    t.datetime "unsubscribed_at"
+    t.bigint "ct_email_log_id"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["email", "email_purpose"], name: "index_ct_email_unsubscriptions_on_email_and_email_purpose", unique: true
     t.index ["email_purpose"], name: "index_ct_email_unsubscriptions_on_email_purpose"
@@ -380,18 +380,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
   end
 
   create_table "ct_form_drafts", force: :cascade do |t|
-    t.string "owner_type", null: false
-    t.bigint "owner_id", null: false
-    t.string "form_id", null: false
-    t.string "ar_model_name", null: false
     t.string "ar_action_name", null: false
-    t.string "record_id", default: "new", null: false
-    t.jsonb "data", default: {}
+    t.string "ar_model_name", null: false
     t.jsonb "attachments", default: {}
-    t.integer "step_index"
     t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
+    t.jsonb "data", default: {}
     t.datetime "expiry_at"
+    t.string "form_id", null: false
+    t.bigint "owner_id", null: false
+    t.string "owner_type", null: false
+    t.string "record_id", default: "new", null: false
+    t.integer "step_index"
+    t.datetime "updated_at", null: false
     t.index ["form_id"], name: "index_ct_form_drafts_on_form_id", unique: true
     t.index ["owner_type", "owner_id"], name: "index_ct_form_drafts_on_owner"
   end
@@ -526,10 +526,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.bigint "created_by_id"
     t.string "default_redirect_path", default: "/catalyst/users"
     t.boolean "is_catalyst_ai_enabled", default: false, null: false
-    t.boolean "is_sidekiq_enabled", default: false, null: false
     t.string "name"
     t.datetime "updated_at", null: false
     t.bigint "updated_by_id"
+    t.boolean "is_sidekiq_enabled", default: false, null: false
     t.index ["created_by_id"], name: "index_ct_roles_on_created_by_id"
     t.index ["updated_by_id"], name: "index_ct_roles_on_updated_by_id"
   end
@@ -587,8 +587,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
   end
 
   create_table "ct_user_groups", force: :cascade do |t|
-    t.string "name", null: false
     t.datetime "created_at", null: false
+    t.string "name", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_ct_user_groups_on_name", unique: true
   end
@@ -621,7 +621,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.bigint "recipient_id"
     t.string "original_link"
     t.index ["created_at"], name: "index_ct_webhook_events_on_created_at"
-    t.index ["ct_service", "event_id", "event_type"], name: "idx_on_ct_service_event_id_event_type_0ec8616dcf"
+    t.index ["ct_service", "event_id", "event_type"], name: "idx_on_ct_service_event_id_event_type_8c6dc931e6"
     t.index ["ct_service"], name: "index_ct_webhook_events_on_ct_service"
     t.index ["event_id"], name: "index_ct_webhook_events_on_event_id"
     t.index ["event_type"], name: "index_ct_webhook_events_on_event_type"
@@ -638,6 +638,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.integer "age"
     t.string "api_token"
     t.date "birth_date"
+    t.bigint "budget_cents"
+    t.string "formatted_id"
     t.bigint "category_ids", default: [], array: true
     t.datetime "created_at", null: false
     t.bigint "currency_id"
@@ -658,8 +660,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.string "theme_color"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
-    t.bigint "budget_cents"
-    t.string "formatted_id"
     t.index ["currency_id"], name: "index_demo_forms_on_currency_id"
     t.index ["position"], name: "index_demo_forms_on_position"
     t.index ["user_id"], name: "index_demo_forms_on_user_id"
@@ -958,8 +958,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.index ["owner_type", "owner_id"], name: "index_ruby_llm_usages_on_owner_type_and_owner_id"
     t.index ["status"], name: "index_ruby_llm_usages_on_status"
     t.index ["workflow_id"], name: "index_ruby_llm_usages_on_workflow_id"
-    t.check_constraint "operation::text = ANY (ARRAY['chat'::character varying, 'embedding'::character varying, 'moderation'::character varying, 'image'::character varying, 'speech'::character varying, 'transcription'::character varying, 'ocr'::character varying, 'rerank'::character varying, 'judgment'::character varying, 'video'::character varying, 'research'::character varying, 'code_execution'::character varying]::text[])"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'succeeded'::character varying, 'failed'::character varying, 'cancelled'::character varying]::text[])"
+    t.check_constraint "operation::text = ANY (ARRAY['chat'::character varying::text, 'embedding'::character varying::text, 'moderation'::character varying::text, 'image'::character varying::text, 'speech'::character varying::text, 'transcription'::character varying::text, 'ocr'::character varying::text, 'rerank'::character varying::text, 'judgment'::character varying::text, 'video'::character varying::text, 'research'::character varying::text, 'code_execution'::character varying::text])"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'succeeded'::character varying::text, 'failed'::character varying::text, 'cancelled'::character varying::text])"
   end
 
   create_table "solid_queue_blocked_executions", force: :cascade do |t|
@@ -1198,6 +1198,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
-  add_foreign_key "sub_forms", "demo_forms"
   add_foreign_key "users", "ct_roles"
 end
