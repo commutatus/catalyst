@@ -174,26 +174,27 @@ export default class extends Controller {
   }
 
   renderModal({ visible = [], hidden = [] }) {
-    const items = new Map(
-      [...this.element.querySelectorAll(ITEM_SELECTOR)].map((item) => [
-        item.querySelector(CHECKBOX_SELECTOR).value,
-        item,
-      ]),
-    );
+    // Columns of different associations can share a name, so each name keeps a list of items.
+    const items = new Map();
+    this.element.querySelectorAll(ITEM_SELECTOR).forEach((item) => {
+      const name = item.querySelector(CHECKBOX_SELECTOR).value;
+      items.set(name, [...(items.get(name) || []), item]);
+    });
 
     const place = (name, list, checked) => {
-      const item = items.get(name);
-      if (!item || !list) return;
+      if (!list) return;
+
+      const item = items.get(name)?.shift();
+      if (!item) return;
 
       item.querySelector(CHECKBOX_SELECTOR).checked = checked;
       list.appendChild(item);
-      items.delete(name);
     };
 
     visible.forEach((name) => place(name, this.visibleColumnsList(), true));
     hidden.forEach((name) => place(name, this.hiddenColumnsList(), false));
-    [...items.keys()].forEach((name) =>
-      place(name, this.visibleColumnsList(), true),
+    [...items].forEach(([name, unplaced]) =>
+      [...unplaced].forEach(() => place(name, this.visibleColumnsList(), true)),
     );
 
     this.toggleHiddenWrapper();

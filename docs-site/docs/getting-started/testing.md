@@ -34,7 +34,7 @@ RSpec.describe "Catalyst", type: :request do
 end
 ```
 
-- **`valid catalyst model definitions`** checks that every attribute, association, helper, partial and scope a `catalyst` block names exists, and calls each `filter_with` scope to check its arguments.
+- **`valid catalyst model definitions`** checks that every attribute, association, helper, partial and scope a `catalyst` block names exists, that no two columns on a page share a field name, and calls each `filter_with` scope to check its arguments.
 - **`catalyst pages render`** signs in a full-access user and opens every page a model declares (see the table below). It also fails on fields that show **ERR: Contact Support**, which still return 200.
 
 | Declared in the `catalyst` block                          | What is opened                            | Example id                           |
