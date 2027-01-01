@@ -201,6 +201,8 @@ module Catalyst
             node = text.node
             quote = node.opening_loc&.slice
             next unless ['"', "'"].include?(quote) && node.closing_loc&.slice == quote
+            # Escapes such as "\xFF" can make a string invalid in a valid file.
+            next unless node.unescaped.valid_encoding?
 
             match = node.unescaped.match(@hardcoded)
             logical_path = match && @index.find(match[1])
