@@ -77,7 +77,7 @@
               li
                 = action_item
     
-    - elsif @current_action.name == 'show'
+    - elsif @current_action.name == 'show' || @current_action.tab_action? || @current_action.name == 'history' || (@current_action.parent == 'show' && @current_action.display_type != :form_page)
       .custom-action-list
         - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :member}
         - if import_action && Catalyst::Authorization.allowed?(@model.name, @ar_object, 'import') && import_action.display_if.call(@ar_object)
@@ -86,7 +86,7 @@
         - non_group_member_actions = available_member_actions.select{ |act| act.group_name.blank? && !act.import? }
         - grouped_member_actions = available_member_actions.select{ |act| act.group_name.present? && Catalyst::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name)
         - non_group_member_actions.each do |action|
-          = custom_action_items(action, 'show')
+          = custom_action_items(action, 'show', @model.name)
         - grouped_member_actions.each do |group_name, actions|
           - next if actions.blank?
 
@@ -99,7 +99,7 @@
             ul.menu(aria-labelledby="#{group_name.underscore}_Dropdown")
               - actions.each do |action|
                 li
-                  = custom_action_items(action, 'show')
+                  = custom_action_items(action, 'show', @model.name)
 
         - edit_action = @model.available_actions.find{|act| act.action_type.eql?(:default) && act.name.eql?('edit')}
         - destroy_action = available_actions(@model, @ar_object, 'destroy')&.first
@@ -134,4 +134,4 @@
                 | #{group_name}
             - actions.each do |action|
               li
-                = custom_action_items(action, 'show')
+                = custom_action_items(action, 'show', @model.name)

@@ -22,14 +22,15 @@ template#custom-action-loading-overlay-template
   - custom_action_with_modals.each do |custom_action|
     - next unless custom_action.route_type.to_sym == :collection
     = render partial: '/layouts/custom_action_modal', locals: { custom_action: custom_action, ar_object: @ar_object }
-- elsif @current_action&.name == 'show'
+- member_action_page = @ar_object.present? && (@current_action&.name == 'show' || @current_action&.tab_action? || @current_action&.name == 'history' || (@current_action&.parent == 'show' && @current_action&.display_type != :form_page))
+- if member_action_page
   - custom_action_with_modals.each do |custom_action|
-    - next unless custom_action.route_type.to_sym == :member
+    - next unless custom_action.route_type.to_sym == :member && custom_action.model_name == @model.name
     = render partial: '/layouts/custom_action_modal', locals: { custom_action: custom_action, ar_object: @ar_object }
   - if destroy_action.present?
-    = render partial: '/layouts/destroy_action_modal', locals: { ar_object: @ar_object, from_action: @current_action&.name, current_action: destroy_action.first }
+    = render partial: '/layouts/destroy_action_modal', locals: { ar_object: @ar_object, from_action: 'show', current_action: destroy_action.first }
 
-- elsif %i[custom tab].include?(@current_action&.action_type) && (@associated_ar_object.respond_to?(:data) && @associated_ar_object&.data.present?)
+- if %i[custom tab].include?(@current_action&.action_type) && (@associated_ar_object.respond_to?(:data) && @associated_ar_object&.data.present?)
   - @associated_ar_object.data.each do |ar_object|
     - custom_action_with_modals.filter{ |custom_action| custom_action.model_name == @current_action.child_records.to_s.classify }.each do |custom_action|
       = render partial: '/layouts/custom_action_modal', locals: { custom_action: custom_action, ar_object: ar_object }

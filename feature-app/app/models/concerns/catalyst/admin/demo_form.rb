@@ -81,6 +81,10 @@ module Catalyst
             display_if: lambda(&:is_active?), group_name: "Related Records" do
             column :name
           end
+          tab :sub_forms, "sub_forms", associated_model: "sub_forms", layout_type: "ct_association_index" do
+            column :name
+            column :position
+          end
         end
 
         new page_title: "Add Demo Form", page_description: "Enter all details to add Demo Form" do

@@ -25,7 +25,7 @@ module Catalyst
               field :slug
             end
             row do
-              show_section "Log Details" do
+              section "Log Details" do
                 field :created_at, label: "Created At", field_type: :date, format: "%d %b, %Y"
                 field :updated_at, label: "Updated At", field_type: :date, format: "%d %b, %Y"
               end
