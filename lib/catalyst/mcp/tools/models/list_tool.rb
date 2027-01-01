@@ -78,15 +78,16 @@ module Catalyst
 
             def input_schema_properties(model)
               sort_columns = model.sort_columns.map(&:column)
+              default_sort = ::Catalyst::Models::Sort.default_sort_params(sort_entity: model).map { |column, sort| "#{column} #{sort[:dir]}" }.join(", ")
               properties = {
                 page: {type: "integer", description: "Page number (default: 1)"},
                 per_page: {type: "integer", description: "Records per page (default: 20, max: 100)"},
                 sort_column: {
                   type: "string",
-                  description: "Column to sort by (default: the index page's sort order)",
+                  description: "Column to sort by (default: #{default_sort})",
                   enum: sort_columns
                 },
-                sort_direction: {type: "string", enum: %w[asc desc], description: "Sort direction"}
+                sort_direction: {type: "string", enum: %w[asc desc], description: "Direction for sort_column (default: asc)"}
               }
               filters = ToolSchema.filters_property(model, search: true)
               properties[:filters] = filters if filters

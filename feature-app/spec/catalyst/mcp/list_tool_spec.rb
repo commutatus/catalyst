@@ -142,6 +142,12 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
       expect(list["data"].pluck("id")).to eq([newer.id, older.id])
     end
 
+    it "names the default sort in the tool schema" do
+      description = mcp_tool("demo_form", "list").input_schema.to_h.dig(:properties, :sort_column, :description)
+
+      expect(description).to eq("Column to sort by (default: created_at desc)")
+    end
+
     context "with other sort columns" do
       let(:demo_form_model) { Catalyst::Mcp::Registry.find_model!("demo_form") }
 

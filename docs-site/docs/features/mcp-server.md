@@ -413,7 +413,8 @@ Records are filtered through the scope of the role's `index` permission — the
 same scope used by the Catalyst index page and exports.
 
 Records are sorted the same way as on the index page, including `sort_with` scopes and association columns. Without
-`sort_column`, the [default sort](../filters-search/sorting.md) applies. Records with no value in the sort column come
+`sort_column`, the model's [default sort](../filters-search/sorting.md) applies, and the tool schema names it, such as
+`created_at desc`. Records with no value in the sort column come
 last in both directions, unless a `sort_with` scope orders them differently.
 
 #### Response structure
