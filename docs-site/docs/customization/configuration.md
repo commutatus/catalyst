@@ -36,6 +36,8 @@ end
 | `user_lookup`                         | `Proc`                  | email/phone lookup                              | Lambda that resolves a user from an identifier (email or phone). Override for custom lookup logic.                                                       |
 | `otp_delivery_channel`                | `Symbol`                | `:email`                                        | How OTPs are delivered. Valid values: `:email`, `:phone`, `:phone_or_email`.                                                                             |
 | `otp_delivery_provider`               | `Symbol\|Object`        | `nil`                                           | Phone delivery provider. `:gupshup` or any object responding to `#deliver`. Required when channel is `:phone` or `:phone_or_email`.                      |
+| `otp_expiry`                          | `ActiveSupport::Duration` | `15.minutes`                                    | How long a one-time code works.                                                                                                                          |
+| `otp_max_attempts`                    | `Integer`               | `5`                                             | How many times a one-time code can be tried before it stops working.                                                                                     |
 | `display_role_on_sidebar`             | `Boolean`               | `true`                                          | Whether to show the current user's role on the sidebar.                                                                                                  |
 | `display_date_format`                 | `String`                | `'%b %-d, %Y'`                                  | `strftime` format date pickers show values in. See [Date Format](../fields/date-format.md).                                                              |
 | `display_datetime_format`             | `String`                | `'%b %-d, %Y, %-I:%M %p'`                       | `strftime` format date-time pickers show values in. See [Date Format](../fields/date-format.md).                                                         |
@@ -202,6 +204,24 @@ config.otp_delivery_channel = :phone_or_email
 - `:email` — sends OTP via email only (using `Catalyst::DeliveryProviders::Email`).
 - `:phone` — sends OTP via the configured `otp_delivery_provider` only.
 - `:phone_or_email` — the login screen shows a toggle between phone and email login. A phone field (with country-code selector) is shown by default, with a "Use email instead" link to switch to an email field (and a "Use phone instead" link to switch back). OTP delivery follows the chosen identifier: phone numbers are sent via the phone provider only, emails via email only.
+
+### `otp_expiry`
+
+How long a one-time code works after it is sent. The sign-in email shows this time. If you send codes by phone, update the time in your message template too.
+
+```ruby
+config.otp_expiry = 10.minutes
+```
+
+### `otp_max_attempts`
+
+How many times a one-time code can be tried. After that the code stops working, and the user has to request a new one.
+
+```ruby
+config.otp_max_attempts = 3
+```
+
+Attempts are counted in `Rails.cache`. In production, use a cache store shared by all processes, such as Redis or Solid Cache.
 
 ### `otp_delivery_provider`
 

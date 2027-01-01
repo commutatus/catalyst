@@ -67,7 +67,7 @@ end
 The sign-in flow runs on `Catalyst::OtpRequest`'s class methods, which you can use for custom flows (invitations, signup verification, …) too:
 
 - `Catalyst::OtpRequest.generate!(user:, delivery_channel:)` — generates a 6-digit OTP, creates the request, delivers it, and cancels any previous active requests. Pass `email:` instead of `user:` for flows without a user record. Raises `ActiveRecord::RecordInvalid` when the resend limit is hit.
-- `Catalyst::OtpRequest.verify?(user:, otp:)` — validates the OTP against the latest active request. Accepts `email:` instead of `user:` for email-only flows.
+- `Catalyst::OtpRequest.verify?(user:, otp:)` — validates the OTP against the latest active request. Accepts `email:` instead of `user:` for email-only flows. A code stops working after `config.otp_max_attempts` attempts.
 
 ### 4. Configure the sessions controller
 
@@ -148,7 +148,8 @@ end
 `Catalyst::OtpRequest` (`app/models/catalyst/otp_request.rb`) manages OTP lifecycle:
 
 - **Statuses**: `created`, `verified`, `resent`, `time_out`, `cancelled`
-- **Expiry**: 15 minutes (scoped via `active` and `timed_out`)
+- **Expiry**: 15 minutes by default (scoped via `active` and `timed_out`). Change it with [`otp_expiry`](../customization/configuration.md#otp_expiry)
+- **Attempts**: 5 per code by default. Change it with [`otp_max_attempts`](../customization/configuration.md#otp_max_attempts)
 - **Rate limiting**: Max 5 OTP requests per 30 seconds per user or email
 - **Delivery**: `after_create` callback calls `Catalyst.send_otp` or `Catalyst.send_otp_email`
 

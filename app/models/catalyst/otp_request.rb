@@ -2,7 +2,6 @@ class Catalyst::OtpRequest < ApplicationRecord
   self.table_name = "otp_requests"
 
   belongs_to :user, class_name: Catalyst.config.user_class.to_s, optional: true
-  OTP_EXPIRY_IN_MINUTES = 15
 
   enum :status, {created: 0, verified: 1, resent: 2, time_out: 3, cancelled: 4}
   enum :delivery_channel, {email: 0, phone: 1}
@@ -11,8 +10,8 @@ class Catalyst::OtpRequest < ApplicationRecord
 
   validate :validate_otp_sent_recently, on: :create
 
-  scope :timed_out, -> { where(status: :created).where("created_at < ?", OTP_EXPIRY_IN_MINUTES.minutes.ago) }
-  scope :active, -> { where(status: :created).where("created_at > ?", OTP_EXPIRY_IN_MINUTES.minutes.ago) }
+  scope :timed_out, -> { where(status: :created).where("created_at < ?", Catalyst.config.otp_expiry.ago) }
+  scope :active, -> { where(status: :created).where("created_at > ?", Catalyst.config.otp_expiry.ago) }
 
   def deliver_otp
     send_otp
@@ -55,7 +54,7 @@ class Catalyst::OtpRequest < ApplicationRecord
     otp_requests.timed_out.update_all(status: :time_out, expired_at: DateTime.now)
 
     active_otp = otp_requests.active.last
-    return false unless active_otp.present? && active_otp.otp.to_s == otp.to_s
+    return false unless active_otp&.claim_attempt && active_otp.otp.to_s == otp.to_s
 
     verified = otp_requests.active.where(id: active_otp.id, status: :created)
       .update_all(status: :verified, verified_at: DateTime.now)
@@ -64,6 +63,11 @@ class Catalyst::OtpRequest < ApplicationRecord
     otp_requests.active.update_all(status: :cancelled, expired_at: DateTime.now)
     active_otp.reload.after_verified
     true
+  end
+
+  def claim_attempt
+    attempts = with_lock { Rails.cache.increment("catalyst/otp_attempts/#{id}", 1, expires_in: Catalyst.config.otp_expiry) }
+    attempts.to_i <= Catalyst.config.otp_max_attempts
   end
 
   private

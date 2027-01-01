@@ -95,6 +95,15 @@ RSpec.describe Catalyst::OtpRequest, type: :model do
       expect(request.expired_at).to be_present
     end
 
+    it "uses the configured expiry" do
+      allow(Catalyst.config).to receive(:otp_expiry).and_return(5.minutes)
+      request = user.otp_requests.create!(otp: "123456", status: :created)
+      request.update_column(:created_at, 6.minutes.ago)
+
+      expect(described_class.verify?(user:, otp: "123456")).to be false
+      expect(request.reload).to be_time_out
+    end
+
     it "cancels other active requests once one is verified" do
       older = user.otp_requests.create!(otp: "123456", status: :created)
       newest = user.otp_requests.create!(otp: "222222", status: :created)
@@ -111,12 +120,59 @@ RSpec.describe Catalyst::OtpRequest, type: :model do
       expect(request.reload).to be_verified
     end
 
+    context "with a cache store" do
+      before { allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new) }
+
+      it "accepts the code on the last allowed attempt" do
+        user.otp_requests.create!(otp: "123456", status: :created)
+        (Catalyst.config.otp_max_attempts - 1).times { described_class.verify?(user:, otp: "654321") }
+
+        expect(described_class.verify?(user:, otp: "123456")).to be true
+      end
+
+      it "rejects the code once the attempts are used up" do
+        user.otp_requests.create!(otp: "123456", status: :created)
+        Catalyst.config.otp_max_attempts.times { described_class.verify?(user:, otp: "654321") }
+
+        expect(described_class.verify?(user:, otp: "123456")).to be false
+      end
+
+      it "uses the configured number of attempts" do
+        allow(Catalyst.config).to receive(:otp_max_attempts).and_return(1)
+        user.otp_requests.create!(otp: "123456", status: :created)
+        described_class.verify?(user:, otp: "654321")
+
+        expect(described_class.verify?(user:, otp: "123456")).to be false
+      end
+
+      it "allows new attempts on a new code" do
+        user.otp_requests.create!(otp: "123456", status: :created)
+        Catalyst.config.otp_max_attempts.times { described_class.verify?(user:, otp: "654321") }
+        request = described_class.generate!(user:)
+
+        expect(described_class.verify?(user:, otp: request.otp)).to be true
+      end
+    end
+
     it "returns false when neither user nor email is given" do
       expect(described_class.verify?(otp: "123456")).to be false
     end
 
     it "returns false for a blank OTP" do
       expect(described_class.verify?(user:, otp: "")).to be false
+    end
+  end
+
+  describe "configuration" do
+    let(:config) { Catalyst::Configuration.new }
+
+    it "allows five attempts in fifteen minutes by default" do
+      expect(config).to have_attributes(otp_max_attempts: 5, otp_expiry: 15.minutes)
+    end
+
+    it "rejects values that would disable sign-in or the limit" do
+      [nil, 0, "5"].each { |value| expect { config.otp_max_attempts = value }.to raise_error(ArgumentError) }
+      [nil, 0.minutes, 15].each { |value| expect { config.otp_expiry = value }.to raise_error(ArgumentError) }
     end
   end
 
@@ -170,6 +226,14 @@ RSpec.describe Catalyst::OtpRequest, type: :model do
         record: request
       )
       expect(request).to be_persisted
+    end
+
+    it "shows the configured expiry in the email" do
+      allow(Catalyst.config).to receive(:otp_expiry).and_return(10.minutes)
+
+      body = ApplicationController.render(partial: "catalyst/mailers/otp/otp_email", locals: {otp: "123456", project_name: "Demo"})
+
+      expect(body).to include("valid for 10 minutes")
     end
 
     it "uses email as the only delivery channel" do
