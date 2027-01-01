@@ -135,6 +135,82 @@ RSpec.describe Catalyst::Mcp::Tools::Models::ListTool do
 
       expect(list(sort_column: "api_token", sort_direction: "asc")["data"].pluck("id")).to eq(list["data"].pluck("id"))
     end
+
+    it "uses the default sort without a sort column" do
+      newer.touch
+
+      expect(list["data"].pluck("id")).to eq([newer.id, older.id])
+    end
+
+    it "names the default sort in the tool schema" do
+      description = mcp_tool("demo_form", "list").input_schema.to_h.dig(:properties, :sort_column, :description)
+
+      expect(description).to eq("Column to sort by (default: created_at desc)")
+    end
+
+    context "with other sort columns" do
+      let(:demo_form_model) { Catalyst::Mcp::Registry.find_model!("demo_form") }
+
+      def declare_sort(**options)
+        allow(demo_form_model).to receive(:sort_columns).and_return([Catalyst::Models::Sort.new(**options)])
+      end
+
+      it "sorts by an association column" do
+        newer.user.update_columns(email: "a@example.test")
+        older.user.update_columns(email: "b@example.test")
+        declare_sort(column: "user_email")
+
+        expect(list(sort_column: "user_email", sort_direction: "asc")["data"].pluck("id")).to eq([newer.id, older.id])
+        expect(list(sort_column: "user_email", sort_direction: "desc")["data"].pluck("id")).to eq([older.id, newer.id])
+      end
+
+      it "sorts by a has_many column" do
+        newer.constants << FactoryBot.create(:constant, name: "Alpha")
+        older.constants << FactoryBot.create(:constant, name: "Beta")
+        declare_sort(column: "constants_name")
+
+        result = list(sort_column: "constants_name", sort_direction: "desc")
+
+        expect(result["data"].pluck("id")).to eq([older.id, newer.id])
+        expect(result["pagination"]["total_count"]).to eq(2)
+      end
+
+      it "uses the sort_with scope" do
+        newer.update_columns(price: nil)
+        older.update_columns(price: 10)
+        without_partial_double_verification do
+          allow(DemoForm).to receive(:sort_by_price_nulls_first) { |direction| DemoForm.order(Arel.sql("price #{direction} NULLS FIRST")) }
+        end
+        declare_sort(column: "price", sort_with: :sort_by_price_nulls_first)
+
+        expect(list(sort_column: "price", sort_direction: "desc")["data"].pluck("id")).to eq([newer.id, older.id])
+      end
+    end
+
+    context "when some records have no value in the sort column" do
+      let!(:cheap) { FactoryBot.create(:demo_form, price: 10) }
+      let!(:expensive) { FactoryBot.create(:demo_form, price: 500) }
+
+      before do
+        DemoForm.where(id: [newer.id, older.id]).update_all(price: nil)
+        demo_form_model = Catalyst::Mcp::Registry.find_model!("demo_form")
+        allow(demo_form_model).to receive(:sort_columns).and_return([Catalyst::Models::Sort.new(column: "price")])
+      end
+
+      it "lists them last when sorting descending" do
+        ids = list(sort_column: "price", sort_direction: "desc")["data"].pluck("id")
+
+        expect(ids.first(2)).to eq([expensive.id, cheap.id])
+        expect(ids.last(2)).to contain_exactly(newer.id, older.id)
+      end
+
+      it "lists them last when sorting ascending" do
+        ids = list(sort_column: "price", sort_direction: "asc")["data"].pluck("id")
+
+        expect(ids.first(2)).to eq([cheap.id, expensive.id])
+        expect(ids.last(2)).to contain_exactly(newer.id, older.id)
+      end
+    end
   end
 
   describe "filters" do
