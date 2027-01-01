@@ -3,12 +3,13 @@ module Catalyst
     module InlineEdit
       # Edits one attribute in place. The inline-edit Stimulus controller saves it through the record's update action.
       class Component < Catalyst::ApplicationComponent
-        TYPES = %i[input dropdown toggle].freeze
+        TYPES = %i[input textarea dropdown toggle].freeze
+        INPUT_TYPES = %i[text number].freeze
 
         Option = Struct.new(:value, :label, :selected)
 
         def initialize(type:, url:, field_name:, model_name:, action_name:, param_key:, label:, display:, saved_value:,
-          options: [])
+          options: [], input_type: :text, step: nil)
           @type = validate_inclusion!(:type, type.to_sym, TYPES)
           @url = url
           @field_name = field_name
@@ -18,6 +19,8 @@ module Catalyst
           @label = label
           @display = display
           @saved_value = saved_value
+          @input_type = validate_inclusion!(:input_type, input_type.to_sym, INPUT_TYPES)
+          @step = step
           @options = options.map { |option| option.is_a?(Option) ? option : Option.new(**option) }
         end
 
@@ -58,11 +61,15 @@ module Catalyst
 
         def input? = @type == :input
 
+        def textarea? = @type == :textarea
+
+        def text_editor? = input? || textarea?
+
         def dropdown? = @type == :dropdown
 
         def toggle? = @type == :toggle
 
-        def menu? = !input?
+        def menu? = !text_editor?
 
         def checked? = @saved_value.to_s == "true"
       end

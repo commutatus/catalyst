@@ -45,7 +45,17 @@ export default class extends Controller {
 
     this.rejectedDraft = null;
     this.showEditor(this.savedValue);
-    this.inputTarget.select();
+    // Controls normalize what they hold (e.g. line breaks), so compare drafts with this and not savedValue.
+    this.openedDraft = this.inputTarget.value;
+    if (this.typeValue === "textarea") {
+      this.resizeInput();
+      this.inputTarget.setSelectionRange(
+        this.openedDraft.length,
+        this.openedDraft.length,
+      );
+    } else {
+      this.inputTarget.select();
+    }
   }
 
   showEditor(draft, message = null) {
@@ -59,7 +69,11 @@ export default class extends Controller {
   }
 
   keydown(event) {
+    if (event.isComposing) return;
+
     if (event.key === "Enter" && event.target === this.inputTarget) {
+      if (event.shiftKey && this.typeValue === "textarea") return;
+
       event.preventDefault();
       this.commit();
       if (this.editorTarget.hidden) this.triggerTarget.focus();
@@ -70,6 +84,15 @@ export default class extends Controller {
     }
   }
 
+  resizeInput() {
+    const input = this.inputTarget;
+    input.style.height = "auto";
+    // scrollHeight leaves out the borders, so add them or the text would scroll.
+    const borders = input.offsetHeight - input.clientHeight;
+    input.style.height = `${input.scrollHeight + borders}px`;
+  }
+
+  // Safari doesn't focus clicked buttons, so focusout would save before Cancel could run.
   keepFocus(event) {
     event.preventDefault();
   }
@@ -93,11 +116,20 @@ export default class extends Controller {
   commit({ leaving = false } = {}) {
     if (this.editorTarget.hidden) return;
 
-    const draft = this.inputTarget.value;
-    if (draft === this.savedValue) {
+    const { value: draft, validity } = this.inputTarget;
+    if (!validity.valid) {
+      if (leaving) this.closeEditor();
+      else
+        this.showInvalid(
+          validity.stepMismatch ? "Enter a whole number" : "Enter a number",
+        );
+      return;
+    }
+    if (draft === this.openedDraft) {
       this.closeEditor();
       return;
     }
+    // The server already refused this draft, so don't send it again.
     if (draft === this.rejectedDraft) {
       if (leaving) this.closeEditor();
       return;
@@ -141,7 +173,7 @@ export default class extends Controller {
 
   async persist(value, options = {}) {
     const previous = this.savedValue;
-    const previousDisplay = this.valueTarget.cloneNode(true).childNodes;
+    const previousDisplay = [...this.valueTarget.cloneNode(true).childNodes];
     this.lastAttempt = [value, options];
 
     this.clearError();
@@ -176,16 +208,52 @@ export default class extends Controller {
       this.renderDisplay(data.display);
       this.syncEditors();
       this.setState("saved");
-      if (options.toast) window.toastMessage(options.toast);
+      if (options.toast) {
+        window.toastMessage(options.toast, "success", {
+          label: "Undo",
+          onClick: () => this.undo(previous, previousDisplay),
+        });
+      }
     } catch {
       this.restore(previous, previousDisplay);
       this.fail(0, null, value);
     }
   }
 
+  undo(value, display) {
+    const cell = this.element.isConnected ? this : this.replacementCell();
+    if (cell.saving) return;
+
+    cell.persist(value, {
+      optimistic: () =>
+        cell.valueTarget.replaceChildren(
+          ...display.map((node) => node.cloneNode(true)),
+        ),
+    });
+  }
+
+  // The table may have reloaded since the save, leaving this controller on a detached cell.
+  replacementCell() {
+    const element = [
+      ...document.querySelectorAll('[data-controller~="inline-edit"]'),
+    ].find(
+      ({ dataset }) =>
+        dataset.inlineEditUrlValue === this.urlValue &&
+        dataset.inlineEditFieldValue === this.fieldValue,
+    );
+    return (
+      (element &&
+        this.application.getControllerForElementAndIdentifier(
+          element,
+          this.identifier,
+        )) ||
+      this
+    );
+  }
+
   fail(status, message, attempted) {
     const rejected = [403, 422].includes(status) && Boolean(message);
-    if (status === 422 && rejected && this.typeValue === "input") {
+    if (status === 422 && rejected && this.hasEditorTarget) {
       this.setState(null);
       this.rejectedDraft = String(attempted);
       this.showEditor(this.rejectedDraft, message);
@@ -196,6 +264,7 @@ export default class extends Controller {
     this.errorMessageTarget.textContent = rejected
       ? `${message}. Change reverted.`
       : "Couldn't save — change reverted.";
+    // Retry only helps when the request never arrived or the server failed.
     this.retryTarget.hidden = !(status === 0 || status >= 500);
     this.errorTarget.hidden = false;
   }

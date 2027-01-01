@@ -4,11 +4,11 @@ module Catalyst
       module InlineEdit
         extend ActiveSupport::Concern
 
-        INLINE_EDIT_TYPES = %i[input toggle dropdown].freeze
+        INLINE_EDIT_TYPES = %i[input textarea toggle dropdown].freeze
         INLINE_EDITABLE_FIELD_TYPES = %i[string text integer decimal boolean enum badge].freeze
 
         # Normalizes the `inline_edit` DSL option into a hash:
-        #   { type: :input | :toggle | :dropdown, collection: [...], helper_method: :sym }
+        #   { type: :input | :textarea | :toggle | :dropdown, collection: [...], helper_method: :sym }
         #
         #   column :name, inline_edit: true
         #   column :status, inline_edit: { type: :dropdown }
@@ -57,6 +57,7 @@ module Catalyst
           case field_type&.to_sym
           when :boolean then :toggle
           when :enum, :badge then :dropdown
+          when :text then :textarea
           else :input
           end
         end

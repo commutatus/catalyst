@@ -8,6 +8,16 @@ module Catalyst
             saved_value: "Alpha Onboarding Form")
         end
 
+        def number_input
+          render Component.new(**base_args, type: :input, input_type: :number, step: 1, label: "Age", display: "35",
+            saved_value: "35")
+        end
+
+        def textarea
+          render Component.new(**base_args, type: :textarea, label: "Description", display: "First line\nSecond line",
+            saved_value: "First line\nSecond line")
+        end
+
         def empty_input
           render Component.new(**base_args, type: :input, label: "Description",
             display: helpers_placeholder("description"), saved_value: "")

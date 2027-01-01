@@ -177,7 +177,8 @@ module Catalyst
           label: inline_edit_label(field),
           saved_value: inline_edit_saved_value(ar_object, field),
           display: inline_edit_value(ar_object, field, for_show_page:),
-          options: inline_edit_options(ar_object, field)
+          options: inline_edit_options(ar_object, field),
+          **inline_edit_input_options(field)
         )
       rescue => e
         capture_field_error(e, ar_object, field.field_name)
@@ -282,6 +283,14 @@ module Catalyst
       def inline_edit_saved_value(ar_object, field)
         value = ar_object.send(field.field_name)
         (field.inline_edit[:type] == :toggle) ? value.present?.to_s : value.to_s
+      end
+
+      def inline_edit_input_options(field)
+        case field.field_type&.to_sym
+        when :integer then {input_type: :number, step: 1}
+        when :decimal then {input_type: :number, step: "any"}
+        else {}
+        end
       end
 
       def inline_edit_options(ar_object, field)
