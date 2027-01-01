@@ -422,12 +422,11 @@ module Catalyst
 
     def filter_params(params, action: nil)
       params = params.with_indifferent_access if params.is_a?(Hash)
-      filter_list = (action&.filters || []).compact
-      raw_filters = Catalyst::Utils.decode_filter_params(params[:filters])
-      permitted_params = extract_permitted_filter_params(raw_filters, filter_list)
-      return permitted_params if params[:clear_filters].present?
+      prepare_filters(params[:filters], action&.filters, defaults: params[:clear_filters].blank?)
+    end
 
-      apply_default_filters(permitted_params, action:)
+    def filter_records(records, filters, filter_list, defaults: false)
+      Catalyst::Models::Filter.filtered_data(prepare_filters(filters, filter_list, defaults:), records, filter_list)
     end
 
     # Keeps only the filter values the given filter definitions declare. Used for filters that arrive encoded in
@@ -455,6 +454,11 @@ module Catalyst
     end
 
     private
+
+    def prepare_filters(filters, filter_list, defaults:)
+      permitted_params = permitted_filter_params(Catalyst::Utils.decode_filter_params(filters), filter_list)
+      defaults ? apply_default_filters(permitted_params, filter_list) : permitted_params
+    end
 
     def mcp_exposable_action_names
       mcp_exposable_actions.map { |action| action.name.to_sym }
@@ -515,8 +519,8 @@ module Catalyst
       filter_list.select { |x| x.filter_type.eql?(:multi_select) }.map { |x| {x.db_column_name.to_s => []} }
     end
 
-    def apply_default_filters(permitted_params, action: nil)
-      defaults = default_filters(action:)
+    def apply_default_filters(permitted_params, filter_list)
+      defaults = default_filters(filter_list:)
       return defaults if permitted_params.blank?
 
       defaults = defaults.slice("search") if permitted_params["advanced"].present?
