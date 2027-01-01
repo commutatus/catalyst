@@ -155,7 +155,7 @@ A user may run an action on a model only when their role has a permission for th
 
 ## Sidekiq dashboard
 
-Catalyst mounts the Sidekiq web UI (with Sidekiq-Cron's tab) at `/sidekiq` under the path you mount Catalyst at (for example `/catalyst/sidekiq`). Only signed-in users whose role has **Background jobs** switched on can open it. Signed-out visitors are redirected to sign in, and users without access are sent to the access-denied page.
+Catalyst mounts the Sidekiq web UI (with Sidekiq-Cron's tab) at `/sidekiq` under the path you mount Catalyst at (for example `/catalyst/sidekiq`). Only signed-in users whose role has **Background jobs** switched on can open it. Signed-out visitors are redirected to sign in, and users without access are sent to the access-denied page. Users who can open it also get a **Background Jobs** link above **Logout** in the sidebar's profile menu.
 
 Install the migration that adds the switch to roles, then turn it on from a role's edit page:
 
