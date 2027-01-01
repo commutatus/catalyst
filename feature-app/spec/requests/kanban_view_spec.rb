@@ -73,6 +73,16 @@ RSpec.describe "Kanban view", type: :request do
     expect(response).to have_http_status(:not_found)
   end
 
+  it "shows the error marker on a card whose title raises, and still loads the board", catalyst_errors: :allow do
+    allow_any_instance_of(DemoForm).to receive(:name).and_raise("title failed")
+
+    get "/catalyst/demo_forms", params: {view_type: "kanban"}
+
+    expect(response).to have_http_status(:ok)
+    titles = Nokogiri::HTML(response.body).css(".kanban-card .card-title").map(&:text)
+    expect(titles).to include("ERR: Contact Support")
+  end
+
   it "caps per_page" do
     FactoryBot.create_list(:demo_form, 3, status: :draft)
     allow_any_instance_of(Catalyst::Actions::Index).to receive(:pagy).and_wrap_original do |original, collection, **vars|
