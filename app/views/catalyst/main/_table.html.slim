@@ -13,6 +13,7 @@
   - table_columns = @selected_columns + @hidden_columns
   div class="table-info-section #{bulk_actions.present? ? 'with-bulk-actions' : ''}"
     p.table-total-count = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name, estimated: @ar_object.pagy.vars[:estimated_count])}"
+    = render 'catalyst/main/table_loading_status', name: @model.formatted_name
     - if show_checkboxes
       p.table-selected-count.hidden data-section="ct-selected-count"
         span.table-info-separator aria-hidden="true"

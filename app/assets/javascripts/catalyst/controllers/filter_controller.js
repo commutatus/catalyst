@@ -13,6 +13,7 @@ const FILTER_FIELD_SELECTOR = '[data-filter-target="filter"]';
 const SELECT_OPTION_SELECTOR = ".menu-item[data-bs-value]";
 const DATEPICKER_INPUT_SELECTOR = '[data-datepicker-target="input"]';
 const SELECT_ALL_VALUE = "ct_select_all";
+const FILTER_DEBOUNCE_MS = 300;
 const UNSAFE_PARAM_KEYS = ["__proto__", "constructor", "prototype"];
 
 function hasValue(value) {
@@ -189,12 +190,38 @@ export function getFilteredData(
   visitWithFilterParams(params);
 }
 
+let pendingVisit = null;
+
+function cancelPendingVisit() {
+  clearTimeout(pendingVisit);
+  pendingVisit = null;
+}
+
+// A page visit, such as Clear all or a saved view, replaces the filters this request was for.
+document.addEventListener("turbo:visit", () => {
+  // Page links in a table also fire this, only to update the URL.
+  if (Turbo.navigator.currentVisit?.willRender === false) return;
+
+  cancelPendingVisit();
+});
+
+// A late table response would put its own URL back, dropping the filters that are waiting.
+document.addEventListener("turbo:before-fetch-response", (event) => {
+  if (pendingVisit && event.target.id === filterFrameName())
+    event.preventDefault();
+});
+
 export function visitWithFilterParams(params) {
   const query = serializeParams(params);
   const filterUrl = `${window.location.pathname}${query ? `?${query}` : ""}`;
   markViewChanged();
-  Turbo.visit(filterUrl, { frame: filterFrameName() });
+  // Later filter changes build on the URL, so it updates now while the request waits for the last change.
   window.history.pushState({}, "", filterUrl);
+  cancelPendingVisit();
+  pendingVisit = setTimeout(() => {
+    pendingVisit = null;
+    Turbo.visit(filterUrl, { frame: filterFrameName() });
+  }, FILTER_DEBOUNCE_MS);
 }
 
 export default class extends Controller {
