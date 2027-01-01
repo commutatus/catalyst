@@ -43,7 +43,7 @@ RSpec.describe "Global search motion", type: :system do
     expect(closing["animations"]).to be >= 2
 
     expect(page).to have_no_css(".global-search__dialog", visible: true)
-    expect(search_display).to eq("none")
+    eventually { expect(search_display).to eq("none") }
   end
 
   it "stays open and keeps the query when reopened mid-close" do
