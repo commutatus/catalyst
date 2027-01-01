@@ -20,26 +20,22 @@ module Catalyst
               Catalyst::Authorization.authorize!(model.name, model, :index)
               records = Catalyst::Authorization.records_for(model.name, :index, listing: ct_model.find_action("index"))
               records = Filters.apply(records, ct_model, args["filters"] || {}, search: true)
-              if args["sort_column"]
-                records = safe_order(records, args["sort_column"], args["sort_direction"] || "asc")
-              end
+              records = ::Catalyst::Models::Sort.apply_sorts(ct_model:, records:, sort_params: sort_params(args), ar_object: model.new)
               paginate(records, args)
             end
 
             private
 
-            def safe_order(records, sort_column, sort_direction)
-              return records unless ct_model.sort_columns.map { |sort| sort.column.to_s }.include?(sort_column.to_s)
-              direction = sort_direction.to_s.downcase
-              return records unless %w[asc desc].include?(direction)
+            def sort_params(args)
+              return {} if args["sort_column"].blank?
 
-              records.order(model.arel_table[sort_column].public_send(direction).nulls_last)
+              {args["sort_column"] => {"dir" => args["sort_direction"] || "asc"}}
             end
 
             def paginate(records, args)
               per_page = (args["per_page"] || 20).to_i.clamp(1, 100)
               page = [(args["page"] || 1).to_i, 1].max
-              total_count = records.count
+              total_count = records.count(:all)
               total_pages = (total_count.to_f / per_page).ceil
               page_records = records.limit(per_page).offset((page - 1) * per_page).preload_associations_lazily
               visible = RecordSerializer.visible_fields(ct_model, :index)
@@ -87,7 +83,7 @@ module Catalyst
                 per_page: {type: "integer", description: "Records per page (default: 20, max: 100)"},
                 sort_column: {
                   type: "string",
-                  description: "Column to sort by",
+                  description: "Column to sort by (default: the index page's sort order)",
                   enum: sort_columns
                 },
                 sort_direction: {type: "string", enum: %w[asc desc], description: "Sort direction"}

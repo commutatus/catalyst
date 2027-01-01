@@ -412,7 +412,9 @@ caller's own record, so no permission scope or `authorize!` check is applied.
 Records are filtered through the scope of the role's `index` permission — the
 same scope used by the Catalyst index page and exports.
 
-Records with no value in `sort_column` are listed last in both directions.
+Records are sorted the same way as on the index page, including `sort_with` scopes and association columns. Without
+`sort_column`, the [default sort](../filters-search/sorting.md) applies. Records with no value in the sort column come
+last in both directions, unless a `sort_with` scope orders them differently.
 
 #### Response structure
 
