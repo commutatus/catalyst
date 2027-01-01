@@ -67,7 +67,7 @@ end
 The sign-in flow runs on `Catalyst::OtpRequest`'s class methods, which you can use for custom flows (invitations, signup verification, …) too:
 
 - `Catalyst::OtpRequest.generate!(user:, delivery_channel:)` — generates a 6-digit OTP, creates the request, delivers it, and cancels any previous active requests. Pass `email:` instead of `user:` for flows without a user record. Raises `ActiveRecord::RecordInvalid` when the resend limit is hit.
-- `Catalyst::OtpRequest.verify?(user:, otp:)` — validates the OTP against the latest active request. Accepts `email:` instead of `user:` for email-only flows.
+- `Catalyst::OtpRequest.verify?(user:, otp:)` — validates the OTP against the latest active request. Accepts `email:` instead of `user:` for email-only flows. A code stops working after 5 attempts, counted in `Rails.cache`, so production needs a cache store shared by all processes, such as Redis or Solid Cache.
 
 ### 4. Configure the sessions controller
 

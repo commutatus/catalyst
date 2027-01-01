@@ -111,6 +111,32 @@ RSpec.describe Catalyst::OtpRequest, type: :model do
       expect(request.reload).to be_verified
     end
 
+    context "with a cache store" do
+      before { allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new) }
+
+      it "accepts the code on the last allowed attempt" do
+        user.otp_requests.create!(otp: "123456", status: :created)
+        (described_class::MAX_VERIFY_ATTEMPTS - 1).times { described_class.verify?(user:, otp: "654321") }
+
+        expect(described_class.verify?(user:, otp: "123456")).to be true
+      end
+
+      it "rejects the code once the attempts are used up" do
+        user.otp_requests.create!(otp: "123456", status: :created)
+        described_class::MAX_VERIFY_ATTEMPTS.times { described_class.verify?(user:, otp: "654321") }
+
+        expect(described_class.verify?(user:, otp: "123456")).to be false
+      end
+
+      it "allows new attempts on a new code" do
+        user.otp_requests.create!(otp: "123456", status: :created)
+        described_class::MAX_VERIFY_ATTEMPTS.times { described_class.verify?(user:, otp: "654321") }
+        request = described_class.generate!(user:)
+
+        expect(described_class.verify?(user:, otp: request.otp)).to be true
+      end
+    end
+
     it "returns false when neither user nor email is given" do
       expect(described_class.verify?(otp: "123456")).to be false
     end
