@@ -21,7 +21,7 @@ module Catalyst
       :email_unsubscribe_base_url, :message_id_domain, :default_phone_country, :catalyst_ai_trusted_hosts,
       :catalyst_ai_save_request_payloads, :content_security_policy_sources, :authenticate_with, :allow_unauthenticated,
       :font_awesome_styles
-    attr_reader :font_awesome, :import_limits, :cron_jobs, :mcp_max_inline_upload_size, :content_security_policy_mode, :gtm_container_id, :auth_method, :otp_delivery_provider, :otp_delivery_channel
+    attr_reader :font_awesome, :import_limits, :cron_jobs, :mcp_max_inline_upload_size, :content_security_policy_mode, :gtm_container_id, :auth_method, :otp_delivery_provider, :otp_delivery_channel, :otp_expiry, :otp_max_attempts
     attr_writer :catalyst_models
 
     def initialize
@@ -58,6 +58,8 @@ module Catalyst
       @user_lookup = method(:default_user_lookup)
       @otp_delivery_provider = nil
       @otp_delivery_channel = :email
+      @otp_expiry = 15.minutes
+      @otp_max_attempts = 5
       @count_threshold = 50_000
       @import_limits = DEFAULT_IMPORT_LIMITS
       @email_unsubscribe_base_url = nil
@@ -150,6 +152,18 @@ module Catalyst
       end
 
       @otp_delivery_channel = channel
+    end
+
+    def otp_expiry=(duration)
+      raise ArgumentError, "otp_expiry must be a positive duration, such as 10.minutes" unless duration.is_a?(ActiveSupport::Duration) && duration.positive?
+
+      @otp_expiry = duration
+    end
+
+    def otp_max_attempts=(attempts)
+      raise ArgumentError, "otp_max_attempts must be a positive number" unless attempts.is_a?(Integer) && attempts.positive?
+
+      @otp_max_attempts = attempts
     end
 
     def otp_delivery_provider=(provider)
