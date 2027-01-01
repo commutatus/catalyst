@@ -10,7 +10,12 @@ module Catalyst
 
         def edited? = before != after
 
-        def changed_lines = before.to_s.lines.zip(after.to_s.lines).count { |old_line, new_line| old_line != new_line }
+        def changed_lines
+          old_lines, new_lines = [before, after].map { |content| content.to_s.lines.tally }
+          [[old_lines, new_lines], [new_lines, old_lines]].map do |lines, others|
+            lines.sum { |line, count| [count - others.fetch(line, 0), 0].max }
+          end.max
+        end
       end
 
       Flag = Struct.new(:path, :line, :message)
@@ -71,7 +76,7 @@ module Catalyst
       def report(io = $stdout, diff: false, applied: false)
         moved = changes.select(&:moved?)
         edited = changes.select(&:edited?)
-        io.puts(applied ? "Catalyst upgrade" : "Catalyst upgrade (dry run: nothing is written)")
+        io.puts(applied ? title : "#{title} (dry run: nothing is written)")
         io.puts
         io.puts "Move #{moved.size} file(s):"
         moved.each { |change| io.puts "  #{change.from} -> #{change.to}" }
@@ -93,12 +98,20 @@ module Catalyst
 
       private
 
+      def title = "Catalyst upgrade"
+
+      def scanned = SCANNED
+
+      def skipped = SKIPPED
+
+      def moved_directories = Names::DIRECTORIES.map(&:first)
+
       def rewriter
         @rewriter ||= Rewriter.new(host_concerns:)
       end
 
       def files
-        @files ||= SCANNED.flat_map { |entry| expand(entry) }.reject { |path| path.match?(SKIPPED) }.sort
+        @files ||= scanned.flat_map { |entry| expand(entry) }.reject { |path| path.match?(skipped) }.sort
       end
 
       def expand(entry)
@@ -247,7 +260,7 @@ module Catalyst
       end
 
       def remove_empty_directories
-        Names::DIRECTORIES.map { |from, _| root.join(from) }.select(&:directory?).each do |directory|
+        moved_directories.map { |directory| root.join(directory) }.select(&:directory?).each do |directory|
           Dir.glob("**/", base: directory).sort_by { |relative| -relative.count("/") }.each do |relative|
             path = directory.join(relative)
             path.rmdir if path.directory? && path.empty?

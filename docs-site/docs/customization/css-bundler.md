@@ -29,12 +29,29 @@ Catalyst compiles its Sass/SCSS stylesheets — and any host-app stylesheets you
 
 ### 2. Remove Sprockets
 
-Catalyst serves assets with [Propshaft](https://github.com/rails/propshaft), which it installs for you, so your `Gemfile` doesn't need it. Sprockets isn't supported: the app raises an error at boot if it is loaded. When moving an app from Sprockets:
+Catalyst serves assets with [Propshaft](https://github.com/rails/propshaft), which it installs for you, so your `Gemfile` doesn't need it. Sprockets isn't supported: the app raises an error at boot if it is loaded.
+
+To move an app from Sprockets, update Catalyst, leave the Sprockets gems in the `Gemfile`, and run the codemod:
+
+```bash
+bin/rails catalyst:propshaft           # dry run: lists the edits and the things to change by hand
+DIFF=1 bin/rails catalyst:propshaft    # also prints a diff of every edited file
+APPLY=1 bin/rails catalyst:propshaft   # writes the changes; needs a clean git status, or FORCE=1
+```
+
+Then run `bundle install` and `bin/rails assets:clobber`, change what it lists by hand, and run it again until the list is empty. Asset names built at runtime, such as `image_tag "#{status}.png"`, can't be checked, so open those pages too.
+
+The codemod makes these changes where it can, and lists the rest:
 
 - Remove `sprockets-rails`, `sassc-rails` and any `require "sprockets/railtie"`, then run `bundle install`. If another gem still brings Sprockets in, look in `Gemfile.lock` for the gem that depends on it.
 - Delete `app/assets/config/manifest.js`. Propshaft publishes every file in the asset paths.
+- Replace Sprockets directives: `*= require reset` in a `.css` file becomes `@import url("/reset.css")`. `//= require` in JavaScript needs an import or an importmap pin.
 - Remove `config.assets.css_compressor`, `config.assets.js_compressor`, `config.assets.compile` and `config.assets.precompile`. They have no effect.
 - Replace hardcoded paths such as `/assets/logo.png` with `image_tag "logo.png"` or `asset_path("logo.png")`. Propshaft only serves URLs that include the digest.
+- Replace `"/assets/logo.png"` in JavaScript with `RAILS_ASSET_URL("/logo.png")`. Propshaft replaces it with the digested URL.
+- Move images used by `config/` or static pages such as `public/404.html` to `public/`, and use their path there (`"/logo.png"`).
+- Fix helpers that name a missing file, as Propshaft raises an error for them.
+- Convert `.css.erb`, `.js.erb` and CoffeeScript assets to plain CSS and JavaScript. Propshaft has no preprocessors.
 - Replace `asset-url("logo.png")` and `image-url("logo.png")` in stylesheets with `url("/logo.png")`. Propshaft adds the digest.
 - Sass files are only compiled if they are imported by `application.scss` or listed in [`layout_css_files`](#custom-layout-css-files).
 - Run `bin/rails assets:clobber` once to delete the files Sprockets compiled.

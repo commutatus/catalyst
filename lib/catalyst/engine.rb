@@ -57,8 +57,9 @@ module Catalyst
     # Sprockets and Propshaft both own `config.assets`, so an app that loads both breaks in confusing ways.
     initializer "catalyst.reject_sprockets", before: :load_environment_config do
       if defined?(::Sprockets::Railtie)
-        raise "Catalyst serves assets with Propshaft and doesn't support Sprockets. Remove sprockets-rails and sassc-rails from your " \
-          "Gemfile, and any `require \"sprockets/railtie\"`. If they are not there, look in Gemfile.lock for the gem that depends on them."
+        raise "Catalyst serves assets with Propshaft and doesn't support Sprockets. Run `bin/rails catalyst:propshaft` to move this app. " \
+          "Remove sprockets-rails and sassc-rails from your Gemfile, " \
+          "and any `require \"sprockets/railtie\"`. If they are not there, look in Gemfile.lock for the gem that depends on them."
       end
     end
 
@@ -217,7 +218,6 @@ module Catalyst
       load Catalyst::Engine.root.join("lib/tasks/catalyst_css.rake")
       load Catalyst::Engine.root.join("lib/tasks/catalyst_deploy_config.rake")
       load Catalyst::Engine.root.join("lib/tasks/catalyst_verify.rake")
-      load Catalyst::Engine.root.join("lib/tasks/catalyst_upgrade.rake")
     end
 
     initializer "catalyst.deprecator" do |app|
