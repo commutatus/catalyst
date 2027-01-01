@@ -102,9 +102,10 @@ RSpec.describe "Installing Catalyst on a new app" do
     let(:initializer) { File.join(Catalyst::Generators::InstallGenerator.source_root, "i18n_active_record.rb") }
 
     # Runs in its own process because the initializer replaces I18n.backend and patches the Simple backend.
-    def boot_with(database_config, script)
+    def boot_with(database_config, script, before: "")
       setup = <<~RUBY
         require "active_record"
+        #{before}
         ActiveRecord::Base.establish_connection(JSON.parse(ENV.fetch("DATABASE_CONFIG")))
         load ENV.fetch("INITIALIZER")
       RUBY
@@ -119,6 +120,16 @@ RSpec.describe "Installing Catalyst on a new app" do
 
         expect(status).to be_success, output
         expect(output).to end_with("I18n::Backend::Simple\nfallback\n")
+      end
+    end
+
+    it "boots without a database server only in database and asset tasks" do
+      {true => "I18n::Backend::Simple", false => "ActiveRecord::ConnectionNotEstablished"}.each do |excluded, expected|
+        before = "module Catalyst; class Engine; def self.rake_task_excluded? = #{excluded}; end; end"
+        output, status = boot_with({port: 1}, "puts I18n.backend.class", before:)
+
+        expect(status.success?).to be(excluded), output
+        expect(output).to include(expected)
       end
     end
 

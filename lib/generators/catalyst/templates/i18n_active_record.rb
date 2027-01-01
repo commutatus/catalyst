@@ -2,10 +2,14 @@ require "i18n/backend/active_record"
 
 Translation = I18n::Backend::ActiveRecord::Translation
 
-# db:create, db:prepare and db:setup boot the app before the database exists.
+# db:create, db:prepare and db:setup boot the app before the database exists, and assets:precompile often runs without one.
 translations_table_exists = begin
   Translation.table_exists?
 rescue ActiveRecord::NoDatabaseError
+  false
+rescue ActiveRecord::ConnectionNotEstablished
+  raise unless Catalyst::Engine.rake_task_excluded?
+
   false
 end
 

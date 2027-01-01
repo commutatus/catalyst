@@ -19,6 +19,8 @@ bin/rails app:template LOCATION=https://docs.catalyst.betterplatforms.net/templa
 
 Start the server, open `http://localhost:3000/catalyst` and sign in as `admin@example.com` with the password `password`.
 
+The README of your app gets a button that [deploys it](./deploy.md) to Render.
+
 Using a coding agent? Give it [this prompt](./agents.md) instead.
 
 To set up each part yourself, follow [Installation](./installation.md).
@@ -106,7 +108,7 @@ A new model is closed to every role until you grant [permissions](../access-cont
 bin/rails db:seed
 ```
 
-Otherwise, turn them on under **Roles** in the admin.
+Otherwise, and on a server, turn them on under **Roles** in the admin.
 
 Restart the server and open `http://localhost:3000/catalyst`: the model appears in the sidebar with its index, show and form pages.
 
