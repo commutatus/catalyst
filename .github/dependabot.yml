@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # Bumps actions in .github/workflows to new major versions; minor/patch updates arrive on their own via the floating major tags
+  # Keeps the SHA-pinned actions in .github/workflows up to date, version comments included
   - package-ecosystem: github-actions
     directory: /
     schedule:

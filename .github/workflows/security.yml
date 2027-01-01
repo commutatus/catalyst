@@ -20,16 +20,16 @@ jobs:
       pull-requests: write # reviewdog comments; read-only on fork PRs, where it writes annotations instead
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
         env:
           BUNDLE_JOBS: 4
 
       - name: brakeman
-        uses: reviewdog/action-brakeman@v2
+        uses: reviewdog/action-brakeman@0fee43fec04facd0f7fb907e2e70ce622a3b7ddb # v2.21.0
         with:
           reporter: github-pr-review
 

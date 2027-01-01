@@ -57,19 +57,19 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
         with:
           ruby-version: ${{ matrix.ruby-version }}
           working-directory: feature-app
 
       - name: Restore Ruby gems
         id: gem-cache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: feature-app/vendor/bundle
           key: ${{ runner.os }}-${{ runner.arch }}-ruby-${{ matrix.ruby-version }}-rails-${{ matrix.rails-version }}-${{ hashFiles('feature-app/Gemfile.lock', format('feature-app/gemfiles/rails_{0}.gemfile.lock', matrix.rails-version)) }}
@@ -91,13 +91,13 @@ jobs:
 
       - name: Save Ruby gems
         if: steps.gem-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: feature-app/vendor/bundle
           key: ${{ steps.gem-cache.outputs.cache-primary-key }}
 
       - name: Install Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .tool-versions
 
@@ -128,7 +128,7 @@ jobs:
 
       - name: Upload screenshots
         if: always() && (github.ref == 'refs/heads/main' || failure())
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: spec-screenshots-${{ matrix.rails-version }}-${{ matrix.ruby-version }}
           path: feature-app/artifacts/screenshots
