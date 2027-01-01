@@ -6,8 +6,8 @@ RSpec.describe "Catalyst placeholder images" do
 
   describe "placeholder image constants" do
     it "points at the packaged SVG assets" do
-      expect(Catalyst::FILE_NOT_AVAILABLE_IMAGE_PATH).to eq("/assets/image_not_available.svg")
-      expect(Catalyst::PREVIEW_NOT_AVAILABLE_IMAGE_PATH).to eq("/assets/preview_unavailable.svg")
+      expect(Catalyst::FILE_NOT_AVAILABLE_IMAGE_PATH).to eq("image_not_available.svg")
+      expect(Catalyst::PREVIEW_NOT_AVAILABLE_IMAGE_PATH).to eq("preview_unavailable.svg")
     end
 
     it "ships the referenced assets in the engine" do
@@ -25,7 +25,7 @@ RSpec.describe "Catalyst placeholder images" do
 
       html = display_view.show_field_value(ar_object, field)
 
-      expect(html).to include(Catalyst::FILE_NOT_AVAILABLE_IMAGE_PATH)
+      expect(html).to include(display_view.image_path(Catalyst::FILE_NOT_AVAILABLE_IMAGE_PATH))
       expect(html).to include("ct-file-placeholder")
       expect(html).not_to include("s3.ap-south-1.amazonaws.com")
     end
@@ -35,7 +35,7 @@ RSpec.describe "Catalyst placeholder images" do
 
       html = display_view.send(:attachment_with_preview, attachment, field)
 
-      expect(html).to include(Catalyst::FILE_NOT_AVAILABLE_IMAGE_PATH)
+      expect(html).to include(display_view.image_path(Catalyst::FILE_NOT_AVAILABLE_IMAGE_PATH))
       expect(html).to include("ct-file-placeholder")
       expect(html).not_to include("s3.ap-south-1.amazonaws.com")
     end
@@ -53,7 +53,7 @@ RSpec.describe "Catalyst placeholder images" do
 
       html = form_view.attachment_with_icon(ct_field, attachment, attachment_name: "files")
 
-      expect(html).to include(Catalyst::PREVIEW_NOT_AVAILABLE_IMAGE_PATH)
+      expect(html).to include(form_view.image_path(Catalyst::PREVIEW_NOT_AVAILABLE_IMAGE_PATH))
       expect(html).not_to include("preview_unavailable.png")
     end
   end

@@ -1,4 +1,4 @@
-export const DEFAULT_PREVIEW_IMAGE_SRC = "/assets/preview_unavailable.svg";
+export const DEFAULT_PREVIEW_SRC = RAILS_ASSET_URL("/preview_unavailable.svg");
 
 export const DESTROY_ATTACHMENT_SECTION = "destroy-attachment";
 export const DESTROY_ATTACHMENT_SELECTOR = `[data-section="${DESTROY_ATTACHMENT_SECTION}"]`;
@@ -80,7 +80,7 @@ export const buildFilePreviewElement = (file) => {
     try {
       img.src = URL.createObjectURL(file);
     } catch (_e) {
-      img.src = DEFAULT_PREVIEW_IMAGE_SRC;
+      img.src = DEFAULT_PREVIEW_SRC;
       img.classList.add("ct-file-placeholder");
     }
     return img;

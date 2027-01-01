@@ -5,10 +5,10 @@
 @use "intl-tel-input/build/css/intlTelInput";
 
 :root {
-  --iti-path-flags-1x: url("intl-tel-input/build/img/flags.webp");
-  --iti-path-flags-2x: url("intl-tel-input/build/img/flags@2x.webp");
-  --iti-path-globe-1x: url("intl-tel-input/build/img/globe.webp");
-  --iti-path-globe-2x: url("intl-tel-input/build/img/globe@2x.webp");
+  --iti-path-flags-1x: url("/catalyst/intl-tel-input/flags.webp");
+  --iti-path-flags-2x: url("/catalyst/intl-tel-input/flags@2x.webp");
+  --iti-path-globe-1x: url("/catalyst/intl-tel-input/globe.webp");
+  --iti-path-globe-2x: url("/catalyst/intl-tel-input/globe@2x.webp");
 }
 
 // Bootstrap 6 puts its own styles in cascade layers and its utilities no longer use

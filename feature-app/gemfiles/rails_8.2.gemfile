@@ -21,12 +21,10 @@ gem "postmark-rails"
 gem "puma"
 gem "rails", branch: "main", git: "https://github.com/rails/rails.git"
 gem "redis"
-gem "sassc-rails", require: false
 gem "scout_apm"
 gem "sidekiq"
 gem "simple_form"
 gem "slim"
-gem "sprockets-rails", require: false
 gem "stimulus-rails"
 gem "turbo-rails"
 gem "tzinfo-data", platforms: [:windows, :jruby]
@@ -49,10 +47,8 @@ group :development do
 end
 
 group :test do
-  # Only for the specs of Catalyst::AirbrakeErrorSubscriber, which host apps on Airbrake use.
   gem "airbrake"
   gem "capybara"
   gem "parallel_tests"
-  gem "propshaft", require: false
   gem "selenium-webdriver"
 end

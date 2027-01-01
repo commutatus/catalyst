@@ -21,13 +21,12 @@ permissions:
 
 jobs:
   test:
-    name: test (${{ matrix.rails-version }}, Ruby ${{ matrix.ruby-version }}${{ matrix.asset-pipeline == 'propshaft' && ', Propshaft' || '' }})
+    name: test (${{ matrix.rails-version }}, Ruby ${{ matrix.ruby-version }})
     if: ${{ github.event_name == 'pull_request' || !contains(github.event.head_commit.message, '[skip-tests]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       BUNDLE_PATH: ${{ github.workspace }}/feature-app/vendor/bundle
-      ASSET_PIPELINE: ${{ matrix.asset-pipeline }}
 
     strategy:
       fail-fast: false
@@ -35,16 +34,12 @@ jobs:
         include:
           - rails-version: "8.1"
             ruby-version: "4.0"
-            asset-pipeline: sprockets
           - rails-version: "8.1"
             ruby-version: "4.1"
-            asset-pipeline: sprockets
-          - rails-version: "8.1"
-            ruby-version: "4.0"
-            asset-pipeline: propshaft
           - rails-version: "8.2"
             ruby-version: "4.0"
-            asset-pipeline: sprockets
+          - rails-version: "8.2"
+            ruby-version: "4.1"
 
     services:
       postgres:
@@ -135,7 +130,7 @@ jobs:
         if: always() && (github.ref == 'refs/heads/main' || failure())
         uses: actions/upload-artifact@v7
         with:
-          name: spec-screenshots-${{ matrix.rails-version }}-${{ matrix.ruby-version }}-${{ matrix.asset-pipeline }}
+          name: spec-screenshots-${{ matrix.rails-version }}-${{ matrix.ruby-version }}
           path: feature-app/artifacts/screenshots
           retention-days: 30
           if-no-files-found: warn

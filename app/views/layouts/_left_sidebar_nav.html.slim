@@ -5,8 +5,8 @@
   .ct-sidebar__logo-header
     = link_to(respond_to?(:root_path) ? root_path : Catalyst::Engine.mount_path) do
       .ct-sidebar__logo
-        = image_tag(Rails.configuration.x.project_settings.logo_url.presence || '/assets/logo.png', alt: 'logo image')
-        = image_tag(Rails.configuration.x.project_settings.favicon_url.presence || '/assets/favicon.png', alt: 'favicon image')
+        = image_tag(Rails.configuration.x.project_settings.logo_url.presence || 'logo.png', alt: 'logo image')
+        = image_tag(Rails.configuration.x.project_settings.favicon_url.presence || 'logo.png', alt: 'favicon image')
     .ct-sidebar__desktop-toggle data-sidebar-target="desktopToggle" data-action="click->sidebar#toggleDesktop" aria-label="Collapse sidebar"
       i.fa-solid.fa-sidebar
 

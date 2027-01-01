@@ -25,25 +25,21 @@ Catalyst compiles its Sass/SCSS stylesheets — and any host-app stylesheets you
 
 - Optional: skip it if your app doesn't use Sass, and only Catalyst's own stylesheets are built.
 - It must be a `.scss` file — this is the entry point, pull in other stylesheets with `@import`.
-- Remove any Sprockets directives (`*= require_tree .`, `*= require_self`) from it and from `catalyst/app/assets/stylesheets/catalyst/custom.css`.
+- Remove any Sprockets directives (`*= require_tree .`, `*= require_self`) from it and from `app/assets/stylesheets/catalyst/custom.css`. They no longer do anything.
 
-### 2. Remove `sassc-rails`
+### 2. Remove Sprockets
 
-```ruby
-# Gemfile — remove this line, then `bundle install`
-gem 'sassc-rails'
-```
+Catalyst serves assets with [Propshaft](https://github.com/rails/propshaft), which it installs for you, so your `Gemfile` doesn't need it. Sprockets isn't supported: the app raises an error at boot if it is loaded. When moving an app from Sprockets:
 
-### 3. Update `manifest.js`
+- Remove `sprockets-rails`, `sassc-rails` and any `require "sprockets/railtie"`, then run `bundle install`. If another gem still brings Sprockets in, look in `Gemfile.lock` for the gem that depends on it.
+- Delete `app/assets/config/manifest.js`. Propshaft publishes every file in the asset paths.
+- Remove `config.assets.css_compressor`, `config.assets.js_compressor`, `config.assets.compile` and `config.assets.precompile`. They have no effect.
+- Replace hardcoded paths such as `/assets/logo.png` with `image_tag "logo.png"` or `asset_path("logo.png")`. Propshaft only serves URLs that include the digest.
+- Replace `asset-url("logo.png")` and `image-url("logo.png")` in stylesheets with `url("/logo.png")`. Propshaft adds the digest.
+- Sass files are only compiled if they are imported by `application.scss` or listed in [`layout_css_files`](#custom-layout-css-files).
+- Run `bin/rails assets:clobber` once to delete the files Sprockets compiled.
 
-```javascript
-// app/assets/config/manifest.js
-
-//= link_tree ../builds        // add
-//= link_directory ../stylesheets .css   // remove
-```
-
-### 4. Create the builds directory and ignore its output
+### 3. Create the builds directory and ignore its output
 
 ```bash
 touch app/assets/builds/.keep
@@ -53,11 +49,6 @@ touch app/assets/builds/.keep
 /app/assets/builds/*
 !/app/assets/builds/.keep
 ```
-
-:::warning
-Required since Bootstrap 6
-Catalyst uses Bootstrap 6, which can only be compiled with Dart Sass. Catalyst's stylesheets are therefore always built by this bundler; `sassc-rails` can't compile them. If your application still depends on `sassc-rails` for other stylesheets, set `config.assets.css_compressor = nil` in every non-development environment, otherwise libsass tries to re-compress the built CSS and fails on modern CSS syntax.
-:::
 
 ## Custom layout CSS files
 

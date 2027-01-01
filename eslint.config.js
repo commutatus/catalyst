@@ -17,6 +17,7 @@ const catalystGlobals = {
   LocalTime: "readonly",
   moment: "readonly",
   pako: "readonly",
+  RAILS_ASSET_URL: "readonly",
   select2: "readonly",
   Sortable: "readonly",
   Stimulus: "readonly",

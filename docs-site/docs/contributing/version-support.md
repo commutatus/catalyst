@@ -11,11 +11,10 @@ sidebar_position: 6
 
 ## CI coverage
 
-| Rails                         | Ruby     | Asset pipeline       |
-| ----------------------------- | -------- | -------------------- |
-| Latest Rails 8.1 patch        | 4.0, 4.1 | Sprockets            |
-| Latest Rails 8.1 patch        | 4.0      | Propshaft            |
-| Rails `main` (the future 8.2) | 4.0      | Sprockets            |
+| Rails                         | Ruby     |
+| ----------------------------- | -------- |
+| Latest Rails 8.1 patch        | 4.0, 4.1 |
+| Rails `main` (the future 8.2) | 4.0, 4.1 |
 
 Rails 8.1 uses `~> 8.1.0` in `feature-app/Appraisals`, so a lock refresh picks up new patch releases without a manual constraint change. Rails 8.2 is not released yet, so its appraisal tracks the `rails/rails` `main` branch.
 

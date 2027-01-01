@@ -111,7 +111,7 @@ bin/rails tmp:clear
 - **Bundle cannot find the local gem**: Double-check the relative `path:` in the host app's Gemfile.
 - **Changes not appearing**: Restart the Rails server. The gem is loaded at boot time, not on every request.
 - **Database errors in `feature-app`**: Run `bin/rails db:prepare` or `bin/rails db:create db:migrate` before starting the server.
-- **Sprockets or asset errors**: Make sure the host app includes the required `Catalyst` assets in its manifests.
+- **Missing or outdated assets**: Run `bin/rails catalyst:scss:build`. If `public/assets/.manifest.json` exists, run `bin/rails assets:clobber` too, as Propshaft only serves the precompiled files while it is there.
 
 ## Related
 
