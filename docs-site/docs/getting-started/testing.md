@@ -1,41 +1,57 @@
 ---
 title: Testing Your App
 sidebar_label: 🧪 Testing Your App
-description: Check every Catalyst model definition and render every admin page from one spec.
+description: Check every Catalyst model definition, admin page, filter, remote select and action with one command.
 sidebar_position: 4
 ---
 
 # Testing Your App
 
-One spec checks every `catalyst` block in your app and opens every admin page. Catalyst's own suite already tests the engine, so you only test your model definitions and the code your app owns.
+One command checks every `catalyst` block in your app, opens every admin page, runs every index filter, searches every remote select and presses every action. New models, pages and filters are covered without touching anything. Catalyst's own suite already tests the engine, so you only test your model definitions and the code your app owns.
+
+The checks live in Catalyst. Your app only holds its factories.
 
 ## 1. Set up
 
-Add one line to `spec/rails_helper.rb`, after `require "rspec/rails"`:
+Add the test gems to your `Gemfile`:
+
+```ruby
+# Gemfile
+group :development, :test do
+  gem "rspec-rails"
+  gem "factory_bot_rails" # or "fabrication"
+end
+```
+
+Draft the factories, then run the checks:
+
+```bash
+bin/rails catalyst:factories
+bin/rails catalyst:test
+```
+
+You need no `rails_helper.rb`, spec file or generator. If your app has a `spec/rails_helper.rb`, the command uses it.
+
+### Your own specs
+
+To use the Catalyst helpers and matchers in specs you write, add one line to `spec/rails_helper.rb`, after `require "rspec/rails"`:
 
 ```ruby
 # spec/rails_helper.rb
 require "catalyst/testing/rspec"
 ```
 
-That is the whole setup. Every request spec now has the Catalyst helpers and matchers: a spec under `spec/requests/` (when you use `infer_spec_type_from_file_location!`) or one tagged `type: :request`.
+Every request spec then has them: a spec under `spec/requests/` (when you use `infer_spec_type_from_file_location!`) or one tagged `type: :request`. Put the line in `rails_helper.rb`, not in a spec file. The helpers only reach specs that are loaded after it, and Catalyst warns if it is loaded too late.
 
-Put the line in `rails_helper.rb`, not in a spec file. The helpers only reach specs that are loaded after it, and Catalyst warns if it is loaded too late.
+## 2. What it checks
 
-## 2. Add the spec
-
-```ruby
-# spec/requests/catalyst_spec.rb
-require "rails_helper"
-
-RSpec.describe "Catalyst", type: :request do
-  it_behaves_like "valid catalyst model definitions"
-  it_behaves_like "catalyst pages render"
-end
-```
+It runs these checks for every model your app declares. Models that ship with Catalyst are left out. You can also use each one on its own in a spec:
 
 - **`valid catalyst model definitions`** checks that every attribute, association, helper, partial and scope a `catalyst` block names exists, and calls each `filter_with` scope to check its arguments.
 - **`catalyst pages render`** signs in a full-access user and opens every page a model declares (see the table below). It also fails on fields that show **ERR: Contact Support**, which still return 200.
+- **`catalyst filters`** runs every index filter with a sample value. On its own it takes a model: `it_behaves_like "catalyst filters", Invoice`.
+- **`catalyst option search`** types each word of an option's label into every select that uses [`fetch_config`](../fields/select-options.md#remote-options), and fails if the option is not found. Users search for what they see, so a label that shows a city needs a search that covers the city.
+- **`catalyst actions run`** presses every custom and bulk action once and fails if it crashes. See [Custom actions](#custom-actions).
 
 | Declared in the `catalyst` block                          | What is opened                            | Example id                           |
 | --------------------------------------------------------- | ----------------------------------------- | ------------------------------------ |
@@ -45,15 +61,89 @@ end
 | `dashboard`                                               | The dashboard and each widget             | `Invoice#dashboard/revenue_1a2b3c4d` |
 | `importable`                                              | The import form                           | `Invoice#import`                     |
 
-It needs `rspec-rails`, `factory_bot_rails`, and a `user` and `ct_role` factory.
-
 ## 3. Add a factory per model
 
-Name each factory after its model, and make `FactoryBot.create(:invoice)` work with no arguments. Put whatever a model needs to be created in its factory, not in the spec. A model with no factory shows as pending.
+Draft all the missing ones at once:
+
+```bash
+bin/rails catalyst:factories
+```
+
+It reads each model's columns, enums, validations and required associations, writes a factory (or a fabricator, if your app uses Fabrication), then builds one record of every model and lists the ones that fail:
+
+```
+created  spec/factories/invoices.rb
+created  spec/factories/payments.rb
+
+11 of 12 models can be built
+
+Fix these 1:
+  Payment: RecordInvalid: Validation failed: Invoice must be approved
+```
+
+What is left are your app's own rules, so fix those by hand. It never changes a file that exists, so you can run it again after adding a model. It also reports existing factories that are broken. It runs in the test environment, rolls back the records it builds, and exits with an error while any model fails.
+
+It covers the user model, the models with a `catalyst` block and the models they require. To choose others:
+
+| Option                   | What it covers                                                              |
+| ------------------------ | --------------------------------------------------------------------------- |
+| `ALL=1`                  | Every model that inherits from `ApplicationRecord`                          |
+| `ONLY=Invoice,Payment`   | Just these models and the ones they require                                 |
+| `EXCEPT=AuditLog`        | Leaves these out; combines with the options above                           |
+| `STYLE=fabrication`      | Writes `fabrication` or `factory_bot` definitions, if your app has both     |
+
+Name each factory or fabricator after its model, and make `FactoryBot.create(:invoice)` or `Fabricate(:invoice)` work with no arguments. Put whatever a model needs to be created in its factory, not in the spec.
+
+**A model with no factory fails** on the pages that show or list records, on its filters and in `"catalyst access"`, because nothing would be tested. Add the factory, or leave the model out with `skip:`. A factory that raises fails with its own error, so don't rescue errors in `catalyst_record_for`.
 
 ## 4. Run it in CI
 
-`bundle exec rspec` runs both checks. `bin/rails catalyst:verify` checks the model definitions alone, without factories.
+```bash
+bin/rails catalyst:test
+```
+
+One command for CI and for your own machine. It:
+
+1. Creates an empty test database and loads `db/seeds.rb` into it, so a broken seed fails the build.
+2. Empties the database again, so your specs never depend on seeded records.
+3. Runs the checks above and your app's own specs.
+
+```
+== Result
+passed  Database
+FAILED  Seed
+passed  Specs
+```
+
+It exits with an error if any step fails. The specs run even when the seed fails, so you see every problem at once.
+
+To change what is checked, add a spec with [options](#options) such as `skip:`. The command then uses yours instead of its own:
+
+```ruby
+# spec/requests/catalyst_spec.rb
+require "rails_helper"
+
+RSpec.describe "Catalyst", type: :request do
+  it_behaves_like "a catalyst host app", skip: ["Invoice#pay"]
+end
+```
+
+It always runs in the test environment and **empties the test database**. It refuses to start if the test environment uses the same database as another environment. Build your assets first, as you would for `rspec`.
+
+### GitHub Actions
+
+In your app's own workflow, such as `.github/workflows/test.yml`, replace the step that runs `rspec` with this one:
+
+```yaml
+- name: Check the seed, the admin and the app's specs
+  run: RAILS_ENV=test bundle exec rails catalyst:test
+```
+
+Keep the steps before it. It needs the same things as `rspec`: a PostgreSQL service, the gems, the schema and the built assets. The environment variables of the old step, such as `DATABASE_URL`, must reach this one too.
+
+Once the workflow passes, make it a required check in the repository's branch rules, so a failing pull request cannot be merged.
+
+`bundle exec rspec` runs the specs without the seed. `bin/rails catalyst:verify` checks the model definitions alone, without factories.
 
 ## Options
 
@@ -62,10 +152,44 @@ Name each factory after its model, and make `FactoryBot.create(:invoice)` work w
 | Accept a reported problem       | `ignore: [/\AInvoice action :index/]`                                             |
 | Don't call filter scopes        | `probe: false`                                                                    |
 | Don't open some models or pages | `skip: ["Invoice", "Payment#edit", /dashboard/]`                                  |
-| Open only some models or pages  | `only: ["Invoice", "Payment#show"]`                                               |
+| Don't search one select         | `skip: ["Invoice#index filter :vendor_id"]`                                       |
+| Open only some models or pages  | `only: ["Invoice", "Payment#show"]` (`catalyst pages render` only)                |
 | Change the user or record       | Define `catalyst_user` or `catalyst_record_for(ct_model)` above `it_behaves_like` |
 
-`skip` and `only` take model names, page ids and regular expressions. Naming a dashboard also covers its widgets.
+`skip` and `only` take model names, page ids and regular expressions. Naming a dashboard also covers its widgets. `skip` does not affect the definition check; use `ignore` for that.
+
+When `catalyst option search` says a select lists no options, its scope found nothing for the record your factory builds. Have the factory create what the scope needs, or skip that select.
+
+## Custom actions
+
+A crash inside an action is easy to miss, because Catalyst shows it to the user as a normal error alert. `catalyst actions run` presses each `:button`, `:modal`, `:form_modal` and `:form_page` action, and each bulk action, on a record your factory builds. It fills in the form from what the page offers: existing values, the first option of each select, and sample text.
+
+- **It fails** when the code breaks, for example with a `NoMethodError`, an unknown column or a block that returns `nil`.
+- **It covers workflows**: each `state_machine` move is pressed on a record in a state that allows it.
+- **It passes** when the action works or refuses the record, for example with "Only pending requests can be approved".
+
+It can't tell whether an action did the right thing, so test your workflows yourself:
+
+```ruby
+it "goes from draft to approved" do
+  catalyst_sign_in
+  claim = create(:expense_claim)
+
+  expect(catalyst_run(claim, :submit)).to succeed
+  expect(catalyst_run(claim, :approve)).to succeed
+  expect(claim.reload).to be_approved
+end
+```
+
+An action it can't press is listed as pending with the reason, so you know which ones need a spec of their own:
+
+| Pending because                    | What it means                                                                                                   |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Not offered for any record         | `display_if` was false for the factory's record, for one owned by the signed-in user, for each enum and boolean value, and for each combination of `state_machine` states |
+| Nothing to fill in for a field     | A required file, or a select with no options                                                                    |
+| Calls a service                    | The action tried to reach another machine. The connection is blocked, so nothing real is sent                   |
+
+Jobs are queued but not run. Connections made by a program or library outside Ruby's own sockets, such as `curl`, are not blocked: use `skip: ["Invoice#pay"]` for those. `:route`, `:page` and `:link` actions are not pressed.
 
 ## Spec helpers
 

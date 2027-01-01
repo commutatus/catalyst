@@ -30,7 +30,7 @@ For demo check [here](https://demo.betterplatforms.net/users/sign_in)
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. Tests live in `feature-app/spec` — run `bundle exec rspec` from the `feature-app` directory. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+After checking out the repo, run `bin/setup` to install dependencies. Tests live in `feature-app/spec` and `spec` — run `bundle exec rspec spec ../spec` from the `feature-app` directory. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
 
 To install this gem onto your local machine, run `bundle exec rake install`.
 

@@ -1,5 +1,5 @@
 require "rails_helper"
-require_relative "../../support/sandboxed_example_groups"
+require_relative "../support/sandboxed_example_groups"
 
 RSpec.describe Catalyst::Testing::Smoke do
   def pages(model_name)

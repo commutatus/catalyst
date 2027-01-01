@@ -45,7 +45,8 @@ module Catalyst
       end
 
       # Published after a custom or bulk action has run, so specs and host apps can observe the outcome
-      # that the response only shows as a flash or modal alert. errors is a list of {ids:, message:}.
+      # that the response only shows as a flash or modal alert. errors is a list of {ids:, message:}, with
+      # the exception: when the block raised one.
       def notify_action(succeeded_ids: [], failed_ids: [], errors: [])
         ActiveSupport::Notifications.instrument(
           Catalyst::ACTION_NOTIFICATION,
