@@ -5,6 +5,8 @@ module Catalyst
     BROADCAST_INTERVAL = 0.25
     TOOL_LIMIT_MESSAGE = "This needed too many steps, so I stopped. " \
                          "Send a message to continue, or ask a narrower question.".freeze
+    REPLY_LIMIT_MESSAGE = "This reply got too long, so I stopped. " \
+                          "Send a message to continue, or ask a narrower question.".freeze
     CONFIRMATION_PROMPT = "Please review the details below and confirm before I proceed.".freeze
 
     attr_reader :conversation
@@ -31,6 +33,7 @@ module Catalyst
       return save_notice(limit_message) if limit_message
 
       response = stream_reply
+      return save_notice(REPLY_LIMIT_MESSAGE) if response.max_tokens? && chat.pending_questions.empty?
       if chat.pending_questions.empty? && (!response.stopped? || response.content.blank?)
         raise "Unexpected finish_reason: #{response.finish_reason.inspect}"
       end
@@ -53,6 +56,7 @@ module Catalyst
 
     def chat
       @chat ||= Catalyst::BotAgent.find(conversation.id).tap do |chat|
+        chat.with_max_output_tokens(Catalyst::BotUsageLimits[:reply_tokens])
         chat.before_request { |payload| @request_payloads << payload } if save_request_payloads?
       end
     end
@@ -76,9 +80,10 @@ module Catalyst
       chat.complete do |chunk|
         next if chunk.content.blank?
 
-        chunk.message.content = markdown_to_html(content << chunk.content)
+        content << chunk.content
         next if Process.clock_gettime(Process::CLOCK_MONOTONIC) - broadcasted_at < BROADCAST_INTERVAL
 
+        chunk.message.content = markdown_to_html(content)
         chunk.message.broadcast
         broadcasted_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       end

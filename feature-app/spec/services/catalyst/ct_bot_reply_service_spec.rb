@@ -109,6 +109,26 @@ RSpec.describe Catalyst::CtBotReplyService do
     expect(tool_result.tool_call_id).to eq("call_1")
   end
 
+  it "does not send the confirmation prompt back to the model" do
+    prompt = described_class::CONFIRMATION_PROMPT
+    request_create.ct_bot_artifacts.sole.decide!(true)
+    llm_responses << assistant_message(content: "Created Bot Form.")
+    run_reply
+
+    request = sent_messages.find(&:tool_call?)
+    expect(request.content).to eq("Creating the form.")
+    expect(request.tool_calls.keys).to eq(["call_1"])
+    expect(conversation.ct_bot_messages.assistant.first.content.to_plain_text).to include(prompt)
+  end
+
+  it "removes confirmation prompts the model already repeated in an existing chat" do
+    prompt = described_class::CONFIRMATION_PROMPT
+    reply = request_create
+    reply.update!(content: "<p>Creating the form.</p>" + "<p>#{prompt}</p>" * 3)
+
+    expect(reply.reload.to_llm.content).to eq("Creating the form.")
+  end
+
   def request_two_creates
     llm_responses << assistant_message(content: "Creating both.", tool_calls: {
       "call_a" => {id: "call_a", name: "demo_form_create", arguments: create_args.merge("name" => "Form A")},
@@ -169,6 +189,24 @@ RSpec.describe Catalyst::CtBotReplyService do
       expect(reply_to("Continue").content.to_plain_text).to eq("Found it.")
     end
 
+    it "caps the length of a reply and explains when it was cut off" do
+      limit(:reply_tokens, 500)
+      caps = []
+      allow_any_instance_of(RubyLLM::Chat).to receive(:generate_once) do |chat|
+        caps << chat.max_output_tokens
+        chat.send(:run_callbacks, :before_message)
+        message = chat.add_message(RubyLLM::Message.new(role: :assistant, content: "A long", finish_reason: :max_tokens))
+        chat.send(:run_callbacks, :after_message, message)
+        message
+      end
+
+      reply = reply_to("Write a lot")
+
+      expect(caps).to eq([500])
+      expect(reply).to have_attributes(status: "success")
+      expect(reply.content.to_plain_text).to eq(described_class::REPLY_LIMIT_MESSAGE)
+    end
+
     it "does not call the model once the user is over the daily message limit" do
       limit(:messages_per_day, 1)
       FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation, artifact_reply: true)
@@ -195,6 +233,19 @@ RSpec.describe Catalyst::CtBotReplyService do
       expect(run_reply.content.to_plain_text).to eq(Catalyst::BotUsageLimits::CHAT_COST_MESSAGE)
       expect(sent_tool_names).to be_empty
     end
+  end
+
+  it "converts a streamed reply only when it is broadcast" do
+    allow_any_instance_of(Catalyst::BotConversation).to receive(:complete) do |chat, &block|
+      message = chat.ct_bot_messages.create!(role: :assistant, status: :pending)
+      20.times { block.call(double(content: "word ", message:)) }
+      message.update!(content: "word " * 20)
+      assistant_message(content: "word " * 20)
+    end
+    allow(Commonmarker).to receive(:to_html).and_call_original
+
+    expect(reply_to("Hi").content.to_plain_text).to include("word word")
+    expect(Commonmarker).to have_received(:to_html).at_most(5).times
   end
 
   describe "request payloads" do

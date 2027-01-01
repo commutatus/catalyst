@@ -2,6 +2,7 @@ module Catalyst
   class BotUsageLimits
     DEFAULTS = {
       tool_rounds_per_reply: 1000,
+      reply_tokens: 16_000,
       message_length: 20_000,
       attachments_per_message: 5,
       attachment_types: %w[
