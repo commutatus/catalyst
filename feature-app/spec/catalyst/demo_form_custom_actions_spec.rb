@@ -49,6 +49,19 @@ RSpec.describe "DemoForm custom actions", type: :request do
         expect(response).to redirect_to("/catalyst/demo_forms#row-#{demo_form.id}")
         expect(flash[:alert]).to include("cannot be approved")
       end
+
+      it "redirects HTML requests without a referrer to the record" do
+        approve
+
+        expect(response).to redirect_to("/catalyst/demo_forms/#{demo_form.id}#row-#{demo_form.id}")
+        expect(flash[:alert]).to include("cannot be approved")
+      end
+
+      it "doesn't redirect HTML requests to another host's referrer" do
+        approve("Referer" => "https://example.org/elsewhere")
+
+        expect(response).to redirect_to("/catalyst/demo_forms/#{demo_form.id}#row-#{demo_form.id}")
+      end
     end
 
     context "when the code block raises" do

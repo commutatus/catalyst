@@ -81,9 +81,8 @@ module Catalyst
         elsif action.parent.present?
           Catalyst::Models::CustomAction.find_by(model, name: action.parent).parent_path
         end
-        show_path = (ct_path(:show, model, response_object.id) if catalyst.respond_to?(:"ct_show_#{model.singular_route_key}_path"))
         configured_url = current_action.redirection_url.presence || action.redirection_url.presence || redirection_url.presence
-        redirect_url = configured_url || safe_return_path(request.referrer) || show_path
+        redirect_url = configured_url || return_path(response_object)
         allow_other_host = configured_url.present?
         success_alert = alert_hash(action.success_message.call(ar_object), :success_message)
         flash_alerts = [{
@@ -128,9 +127,18 @@ module Catalyst
 
       def code_block_error_response(alert)
         {
-          html: {flash_alerts: [alert], redirect_to: "#{request.referrer}#{row_anchor}"},
+          html: {flash_alerts: [alert], redirect_to: "#{return_path(ar_object)}#{row_anchor}"},
           turbo_stream: modal_alerts_format([alert])
         }
+      end
+
+      def return_path(record)
+        safe_return_path(request.referrer) || show_path(record) || Catalyst::Engine.mount_path
+      end
+
+      def show_path(record)
+        id = record_ids(record).first
+        ct_path(:show, model, id) if id && catalyst.respond_to?(:"ct_show_#{model.singular_route_key}_path")
       end
 
       def custom_action_redirection_url(response_object)
