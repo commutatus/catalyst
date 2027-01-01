@@ -24,9 +24,7 @@ RSpec.describe "Mounting Catalyst at a custom path", type: :request do
   end
 
   it "no longer serves the default path" do
-    get "/catalyst/demo_forms"
-
-    expect(response).to have_http_status(:not_found)
+    expect { get "/catalyst/demo_forms" }.to raise_error(ActionController::RoutingError)
   end
 
   context "when the user's role has no permissions" do

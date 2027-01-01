@@ -44,9 +44,7 @@ RSpec.describe "History action and PaperTrail", type: :request do
       let(:job) { FactoryBot.create(:job) }
 
       it "has no history route" do
-        get "/catalyst/jobs/#{job.id}/history"
-
-        expect(response).to have_http_status(:not_found)
+        expect { get "/catalyst/jobs/#{job.id}/history" }.to raise_error(ActionController::RoutingError)
       end
 
       it "renders the show page without a history tab" do

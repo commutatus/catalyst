@@ -106,14 +106,18 @@ RSpec.describe "Action authorization", type: :request do
       catalyst_sign_in(role: catalyst_role(LeaveRequest => {show: :user_only, edit: :user_only, destroy: :user_only, history: :all}))
     end
 
-    it "returns a 404 for the page, drawer, history, row actions and modal" do
+    it "is not found for the page, drawer, history, row actions and modal" do
       paths = [leave_request.id, "fetch_drawer?action_name=show&ar_object_id=#{leave_request.id}", "#{leave_request.id}/history",
-        "#{leave_request.id}/row_actions", "#{leave_request.id}/custom_action_modal/destroy"]
+        "#{leave_request.id}/custom_action_modal/destroy"]
 
       paths.each do |path|
-        catalyst_request(:get, "/catalyst/leave_requests/#{path}", headers: turbo_stream)
-        expect(response).to have_http_status(:not_found), "#{path} returned #{response.status}"
+        expect {
+          catalyst_request(:get, "/catalyst/leave_requests/#{path}", headers: turbo_stream)
+        }.to raise_error(ActiveRecord::RecordNotFound)
       end
+
+      catalyst_request(:get, "/catalyst/leave_requests/#{leave_request.id}/row_actions", headers: turbo_stream)
+      expect(response).to have_http_status(:not_found)
     end
   end
 

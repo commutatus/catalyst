@@ -146,7 +146,10 @@ RSpec.describe "MCP OAuth", type: :request do
 
     it "rejects a cross-site approval request" do
       allow_forgery_protection = ActionController::Base.allow_forgery_protection
+      env_config = Rails.application.env_config
+      show_exceptions = env_config["action_dispatch.show_exceptions"]
       ActionController::Base.allow_forgery_protection = true
+      env_config["action_dispatch.show_exceptions"] = :all
       sign_in user
 
       # 8.1 rejects the missing token; 8.2's header strategy rejects the cross-site marker.
@@ -157,6 +160,7 @@ RSpec.describe "MCP OAuth", type: :request do
       expect(Catalyst::OauthGrant.count).to eq(0)
     ensure
       ActionController::Base.allow_forgery_protection = allow_forgery_protection
+      env_config["action_dispatch.show_exceptions"] = show_exceptions
     end
 
     it "returns access_denied when the user denies" do

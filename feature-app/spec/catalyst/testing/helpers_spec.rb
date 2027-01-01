@@ -123,8 +123,7 @@ RSpec.describe Catalyst::Testing::Helpers, type: :request do
       leave_request = FactoryBot.create(:leave_request)
       catalyst_sign_in(role: catalyst_role(LeaveRequest => {index: :all, show: :user_only}))
 
-      catalyst_request(:get, catalyst_path(LeaveRequest, :show, leave_request))
-      expect(response).to have_http_status(:not_found)
+      expect { catalyst_request(:get, catalyst_path(LeaveRequest, :show, leave_request)) }.to raise_error(ActiveRecord::RecordNotFound)
 
       catalyst_request(:get, catalyst_path(LeaveRequest, :index))
       expect(response).to have_http_status(:ok)

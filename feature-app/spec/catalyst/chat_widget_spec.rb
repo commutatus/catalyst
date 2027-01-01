@@ -182,9 +182,7 @@ RSpec.describe "Chat widget", type: :request do
     it "returns 404 for another user's conversation" do
       other_conversation = FactoryBot.create(:ct_bot_conversation)
 
-      get "/catalyst/bot_conversations/#{other_conversation.id}"
-
-      expect(response).to have_http_status(:not_found)
+      expect { get "/catalyst/bot_conversations/#{other_conversation.id}" }.to raise_error(ActiveRecord::RecordNotFound)
     end
   end
 
@@ -267,9 +265,9 @@ RSpec.describe "Chat widget", type: :request do
     it "returns 404 for another user's conversation" do
       other_conversation = FactoryBot.create(:ct_bot_conversation)
 
-      patch "/catalyst/bot_conversations/#{other_conversation.id}/read"
-
-      expect(response).to have_http_status(:not_found)
+      expect {
+        patch "/catalyst/bot_conversations/#{other_conversation.id}/read"
+      }.to raise_error(ActiveRecord::RecordNotFound)
     end
   end
 
@@ -290,10 +288,10 @@ RSpec.describe "Chat widget", type: :request do
     it "returns 404 for another user's conversation" do
       other_conversation = FactoryBot.create(:ct_bot_conversation)
 
-      post "/catalyst/bot_conversations/#{other_conversation.id}/messages",
-        params: {ct_bot_message: {content: "Hello"}}
-
-      expect(response).to have_http_status(:not_found)
+      expect {
+        post "/catalyst/bot_conversations/#{other_conversation.id}/messages",
+          params: {ct_bot_message: {content: "Hello"}}
+      }.to raise_error(ActiveRecord::RecordNotFound)
     end
   end
 
@@ -388,9 +386,9 @@ RSpec.describe "Chat widget", type: :request do
     it "returns 404 for an artifact in another user's conversation" do
       other_conversation = FactoryBot.create(:ct_bot_conversation)
 
-      post answer_url.gsub(conversation.id.to_s, other_conversation.id.to_s), params: {answers: {"0" => {selected: ["Option A"]}}}
-
-      expect(response).to have_http_status(:not_found)
+      expect {
+        post answer_url.gsub(conversation.id.to_s, other_conversation.id.to_s), params: {answers: {"0" => {selected: ["Option A"]}}}
+      }.to raise_error(ActiveRecord::RecordNotFound)
     end
   end
 
@@ -443,9 +441,9 @@ RSpec.describe "Chat widget", type: :request do
     it "returns 404 for an artifact in another user's conversation" do
       other_conversation = FactoryBot.create(:ct_bot_conversation)
 
-      post confirm_url.gsub(conversation.id.to_s, other_conversation.id.to_s), params: {decision: "confirm"}
-
-      expect(response).to have_http_status(:not_found)
+      expect {
+        post confirm_url.gsub(conversation.id.to_s, other_conversation.id.to_s), params: {decision: "confirm"}
+      }.to raise_error(ActiveRecord::RecordNotFound)
     end
   end
 

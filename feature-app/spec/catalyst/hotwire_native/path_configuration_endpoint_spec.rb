@@ -96,8 +96,6 @@ RSpec.describe "Hotwire Native path configuration endpoint", type: :request do
   end
 
   it "has no route for other platforms" do
-    get "/catalyst/hotwire_native/windows"
-
-    expect(response).to have_http_status(:not_found)
+    expect { get "/catalyst/hotwire_native/windows" }.to raise_error(ActionController::RoutingError)
   end
 end

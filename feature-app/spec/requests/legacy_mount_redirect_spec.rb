@@ -27,8 +27,6 @@ RSpec.describe "Redirects from the old /cm_admin mount path", type: :request do
   end
 
   it "leaves paths that only start with the old name alone" do
-    get "/cm_admin_other"
-
-    expect(response).to have_http_status(:not_found)
+    expect { get "/cm_admin_other" }.to raise_error(ActionController::RoutingError)
   end
 end

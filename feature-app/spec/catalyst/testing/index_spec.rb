@@ -46,6 +46,8 @@ RSpec.describe "catalyst_index", type: :request do
     end
 
     it "sends page and per_page" do
+      FactoryBot.create_list(:demo_form, 10, user:)
+
       catalyst_index(DemoForm, page: 2, per_page: 10)
 
       expect(request.query_parameters).to include("page" => "2", "per_page" => "10")
@@ -65,8 +67,7 @@ RSpec.describe "catalyst_index", type: :request do
     end
 
     it "stays signed in after a request that ended in an exception" do
-      get catalyst_path(DemoForm, :show, DemoForm.maximum(:id) + 1)
-      expect(response).to have_http_status(:not_found)
+      expect { get catalyst_path(DemoForm, :show, DemoForm.maximum(:id) + 1) }.to raise_error(ActiveRecord::RecordNotFound)
 
       expect(catalyst_index(DemoForm, search: "Index")).to list_records(alpha, beta)
     end

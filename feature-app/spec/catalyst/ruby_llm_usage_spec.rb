@@ -33,8 +33,7 @@ RSpec.describe Catalyst::RubyLlmUsage, type: :request do
     get "/catalyst/ruby_llm_usages/#{own.id}"
     expect(response).to have_http_status(:ok)
 
-    get "/catalyst/ruby_llm_usages/#{other.id}"
-    expect(response).not_to have_http_status(:ok)
+    expect { get "/catalyst/ruby_llm_usages/#{other.id}" }.to raise_error(ActiveRecord::RecordNotFound)
   end
 
   it "deletes saved request payloads with the purge task" do
