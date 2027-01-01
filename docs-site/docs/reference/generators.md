@@ -14,7 +14,7 @@ Catalyst ships Rails generators that create the migrations, initializers and boi
 | Command                                                        | Description                                                                  |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `rails generate catalyst:setup`                                | Full setup: install, sign-in, roles, an admin user and a Users page          |
-| `rails generate catalyst:deploy_buttons`                       | Adds Render and Replit deploy buttons to the README, with their config files |
+| `rails generate catalyst:deploy_buttons`                       | Adds a Deploy to Render button to the README, with its config files          |
 | `rails generate catalyst:install`                              | Initial setup - creates migrations, initializer, and mounts the engine       |
 | `rails generate catalyst:install_role`                         | Sets up role-based access control with permissions                           |
 | `rails generate catalyst:install_user_groups`                  | Creates User Groups tables and seeds the Enable User Groups setting          |
@@ -92,7 +92,7 @@ It runs the install and role generators and every remaining migration, creates `
 rails generate catalyst:deploy_buttons
 ```
 
-`catalyst:setup` runs this for you. Run it again after your first push, so that the buttons point at your repository. It reads the `origin` remote, keeps `render.yaml`, `.replit` and `bin/deploy-database` if they exist, and only changes the button lines of a README that already has them. See [Deploy](../getting-started/deploy.md).
+`catalyst:setup` runs this for you. Run it again after your first push, so that the button points at your repository. It reads the `origin` remote, keeps `render.yaml` and `bin/deploy-database` if they exist, and only changes the button in a README that already has it. See [Deploy](../getting-started/deploy.md).
 
 ## Install Generator
 

@@ -42,16 +42,15 @@ RSpec.describe Catalyst::Generators::DeployButtonsGenerator do
       expect(generate).to include("After your first push")
 
       expect(read("README.md")).to include("(https://render.com/deploy)", "bin/rails generate catalyst:deploy_buttons", "How to use this app.")
-      expect(read("README.md")).not_to include("replit.com/badge")
     end
 
-    it "points the buttons at the repository when run again, keeping other changes" do
+    it "points the button at the repository when run again, keeping other changes" do
       generate
       write "README.md", read("README.md").sub("Before real use:", "My own notes:")
       git "remote", "add", "origin", "git@github.com:acme/my.shop.git"
 
       expect(generate).not_to include("After your first push")
-      expect(read("README.md")).to include("https://render.com/deploy?repo=https://github.com/acme/my.shop)", "https://replit.com/github.com/acme/my.shop)", "My own notes:")
+      expect(read("README.md")).to include("https://render.com/deploy?repo=https://github.com/acme/my.shop)", "My own notes:")
       expect(read("README.md")).not_to include("After your first push")
       expect { generate }.not_to change { read("README.md") }
     end
@@ -69,7 +68,6 @@ RSpec.describe Catalyst::Generators::DeployButtonsGenerator do
 
         expect(read("README.md")).to include("https://render.com/deploy?repo=#{url})")
         expect(read("README.md")).not_to include("user:secret")
-        expect(read("README.md").include?("replit.com/badge")).to eq(url.include?("github.com"))
       end
     end
 
@@ -103,7 +101,6 @@ RSpec.describe Catalyst::Generators::DeployButtonsGenerator do
       expect(web_service["name"]).to eq("my-shop")
       expect(web_service["envVars"].map { |variable| variable["key"] }).to eq(%w[DATABASE_URL CACHE_DATABASE_URL QUEUE_DATABASE_URL SECRET_KEY_BASE WEB_CONCURRENCY])
       expect(web_service["envVars"]).to include("key" => "SECRET_KEY_BASE", "generateValue" => true)
-      expect(read(".replit")).to include("export CACHE_DATABASE_URL=$DATABASE_URL QUEUE_DATABASE_URL=$DATABASE_URL\n", "replitManagedMigrations = false")
       expect(File.executable?(File.join(app_dir, "bin/deploy-database"))).to be(true)
     end
 
@@ -115,7 +112,6 @@ RSpec.describe Catalyst::Generators::DeployButtonsGenerator do
 
       expect(web_service["healthCheckPath"]).to eq("/up")
       expect(web_service["envVars"]).to include({"key" => "FIRST_USER_EMAIL", "sync" => false}, {"key" => "FIRST_USER_PASSWORD", "generateValue" => true}, {"key" => "SOLID_QUEUE_IN_PUMA", "value" => "true"}, {"key" => "SOLID_QUEUE_SUPERVISOR_MODE", "value" => "async"})
-      expect(read(".replit")).to include("SOLID_QUEUE_IN_PUMA=true")
     end
 
     it "lets jobs run in Puma's own process once, when Solid Queue supports it" do
@@ -129,7 +125,7 @@ RSpec.describe Catalyst::Generators::DeployButtonsGenerator do
     end
 
     it "keeps files that already exist" do
-      files = %w[render.yaml .replit bin/deploy-database]
+      files = %w[render.yaml bin/deploy-database]
       files.each { |file| write file, "mine\n" }
       generate
 

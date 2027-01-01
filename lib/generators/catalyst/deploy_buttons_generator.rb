@@ -12,11 +12,10 @@ module Catalyst
 
       source_root File.expand_path("templates/deploy", __dir__)
 
-      desc "Adds Deploy to Render and Run on Replit buttons to the README, with the files they need"
+      desc "Adds a Deploy to Render button to the README, with the files it needs"
 
       def add_config
         template "render.yaml.tt", "render.yaml", skip: true
-        template "replit.tt", ".replit", skip: true
         copy_file "deploy-database", "bin/deploy-database", skip: true
         chmod "bin/deploy-database", 0o755
       end
@@ -31,12 +30,12 @@ module Catalyst
         RUBY
       end
 
-      def add_buttons
+      def add_button
         create_file README, "# #{app_title}\n" unless File.exist?(in_app(README))
         readme = File.read(in_app(README))
 
         if readme.include?(START_MARKER)
-          gsub_file README, /#{Regexp.escape(START_MARKER)}.*?#{Regexp.escape(END_MARKER)}/mo, buttons
+          gsub_file README, /#{Regexp.escape(START_MARKER)}.*?#{Regexp.escape(END_MARKER)}/mo, button
         elsif readme.include?("render.com/deploy")
           say_status :skip, "#{README} already has a deploy button", :yellow
         else
@@ -47,7 +46,7 @@ module Catalyst
       def show_next_steps
         return if repository
 
-        say "\n👉 After your first push, run `bin/rails generate catalyst:deploy_buttons` again to point the deploy buttons at your repository."
+        say "\n👉 After your first push, run `bin/rails generate catalyst:deploy_buttons` again to point the deploy button at your repository."
       end
 
       private
@@ -58,30 +57,23 @@ module Catalyst
 
       def deploy_section = ERB.new(File.read(find_in_source_paths("readme.md.tt")), trim_mode: "-").result(binding)
 
-      def buttons
+      def button
         render_url = "https://render.com/deploy"
-        render_url += "?repo=#{repository[:url]}" if repository
-        links = ["[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](#{render_url})"]
-        links << "[![Run on Replit](https://replit.com/badge)](https://replit.com/github.com/#{repository[:path]})" if on_github?
+        render_url += "?repo=#{repository}" if repository
+        link = "[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](#{render_url})"
+        unless repository
+          link += "\n\nThis button needs your repository's address. After your first push, run " \
+            "`bin/rails generate catalyst:deploy_buttons` again, then commit and push the README."
+        end
 
-        [START_MARKER, links.join("\n"), *buttons_note, END_MARKER].join("\n")
+        [START_MARKER, link, END_MARKER].join("\n")
       end
-
-      def buttons_note
-        return if on_github?
-        return "\nReplit's button only works with GitHub, so import this repository at <https://replit.com/import>." if repository
-
-        "\nThese buttons need your repository's address. After your first push, run " \
-          "`bin/rails generate catalyst:deploy_buttons` again, then commit and push the README."
-      end
-
-      def on_github? = repository&.fetch(:host) == "github.com"
 
       def repository
         return @repository if defined?(@repository)
 
         match = REMOTE.match(git("remote", "get-url", "origin")) if git("rev-parse", "--show-prefix") == ""
-        @repository = match && {host: match[:host], path: match[:path], url: "https://#{match[:host]}/#{match[:path]}"}
+        @repository = match && "https://#{match[:host]}/#{match[:path]}"
       end
 
       def git(*arguments)
