@@ -67,6 +67,55 @@ RSpec.describe "Kanban view", type: :request do
     expect(grouped_queries).to all(match(/GROUP BY "demo_forms"\."status"/))
   end
 
+  describe "filters" do
+    let(:user) { FactoryBot.create(:user) }
+    let!(:draft_form) { FactoryBot.create(:demo_form, status: :draft, name: "Draft form", email: "draft@kanban.test", age: 20, created_at: 1.year.ago) }
+    let!(:published_form) do
+      FactoryBot.create(:demo_form, status: :published, name: "Published form", email: "published@kanban.test", age: 50, user:, created_at: Time.current)
+    end
+
+    def get_board(filters, **params)
+      get "/catalyst/demo_forms", params: {view_type: "kanban", filters: Catalyst::Utils.encode_filter_params(filters), **params}.compact
+    end
+
+    {
+      "text" => -> { {string: {email: "published@kanban.test"}} },
+      "range" => -> { {string: {email: "kanban.test"}, range: {age: "40 to 60"}} },
+      "multi-select" => -> { {string: {email: "kanban.test"}, multi_select: {status: ["published"]}} },
+      "single-select" => -> { {single_select: {user_id: user.id}} },
+      "date" => -> { {string: {email: "kanban.test"}, date: {created_at: "#{Date.yesterday} to #{Date.tomorrow}"}} }
+    }.each do |type, filters|
+      it "applies a #{type} filter" do
+        get_board(instance_exec(&filters))
+
+        expect(response.body).to include("Published form")
+        expect(response.body).not_to include("Draft form")
+      end
+    end
+
+    it "applies filters when a column loads more cards" do
+      get "/catalyst/demo_forms", headers: {"Accept" => "text/vnd.turbo-stream.html"}, params: {
+        view_type: "kanban", kanban_column: "draft", page: 1,
+        filters: Catalyst::Utils.encode_filter_params(string: {email: "published@kanban.test"})
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include("Draft form")
+    end
+
+    it "applies a default value until the filters are cleared" do
+      email_filter = Catalyst::Model.find_by(name: "DemoForm").find_action(:index).filters.find { |filter| filter.db_column_name == :email }
+      allow(email_filter).to receive(:default_value).and_return(-> { "published@kanban.test" })
+
+      get_board({search: "form"})
+      expect(response.body).to include("Published form")
+      expect(response.body).not_to include("Draft form")
+
+      get_board({search: "form"}, clear_filters: true)
+      expect(response.body).to include("Published form", "Draft form")
+    end
+  end
+
   it "returns 404 for view_type=kanban on an index without a kanban view" do
     get "/catalyst/jobs", params: {view_type: "kanban"}
 
