@@ -17,9 +17,9 @@ When developing new features or fixing bugs, you typically want to point a host 
 
 ## Prerequisites
 
-- Ruby 3.3.0 or higher
+- Ruby 4.0 or higher
 - Bundler
-- A supported Rails application (the `feature-app/` in this repo or another project)
+- A Rails 8.1 or newer application (the `feature-app/` in this repo or another project)
 - PostgreSQL (if running the `feature-app/`)
 - Node.js (if building the documentation site)
 

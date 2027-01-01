@@ -11,7 +11,8 @@ from {PREV_VERSION} to {VERSION} needs the host app to do something, for example
     JS controllers, CSS classes, config options or initializers
   - deprecated or removed APIs, options, generators, field types or settings
   - structural shifts: renamed or moved tables, models, files, namespaces;
-    changed defaults; new required gems, Ruby/Rails/Node version bumps
+    changed defaults; new required gems, Ruby/Rails/Node version bumps (when
+    either the Ruby or Rails minimum changes, state both exact new minimums)
   - new required configuration, credentials, ENV vars, platform settings,
     `config.included_models` entries, Sidekiq/cron jobs or restarts
 Pure bug fixes, internal refactors, specs, docs and opt-in features that need no

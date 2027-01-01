@@ -19,7 +19,7 @@ gem "pg"
 gem "positioning"
 gem "postmark-rails"
 gem "puma"
-gem "rails", "8.1"
+gem "rails", "~> 8.1.0"
 gem "redis"
 gem "sassc-rails", require: false
 gem "scout_apm"

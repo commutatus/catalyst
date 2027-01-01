@@ -13,7 +13,7 @@ Gem::Specification.new do |spec|
                      "Its robust features empower developers to effortlessly generate and manage administrative interfaces with precision and ease."
   spec.homepage = "https://github.com/commutatus/catalyst"
   spec.license = "Apache-2.0"
-  spec.required_ruby_version = ">= 3.3.0"
+  spec.required_ruby_version = ">= 4.0"
 
   spec.metadata = {
     "allowed_push_host" => "https://rubygems.org",
@@ -65,7 +65,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "nokogiri", ">= 1.19.5"
   spec.add_dependency "ostruct", ">= 0.6.0"
   spec.add_dependency "pagy", "~> 4.11.0"
-  spec.add_dependency "rails", ">= 8.0.2"
+  spec.add_dependency "rails", ">= 8.1"
   spec.add_dependency "roo", ">= 2.10.0"
   spec.add_dependency "ruby_llm", ">= 2.2.3"
   spec.add_dependency "sidekiq", ">= 7.0.0"

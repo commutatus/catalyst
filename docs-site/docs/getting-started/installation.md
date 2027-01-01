@@ -17,8 +17,8 @@ One command does all of this for a new app, or for an app with no sign-in or wit
 
 | Requirement | Version                                                                                                                           |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Ruby        | 3.3 or later                                                                                                                      |
-| Rails       | 8.0 or later                                                                                                                      |
+| Ruby        | 4.0 or later                                                                                                                      |
+| Rails       | 8.1 or later                                                                                                                      |
 | Node.js     | Needed at build time: `assets:precompile` compiles Catalyst's CSS with Dart Sass ([CSS bundler](../customization/css-bundler.md)) |
 | PaperTrail  | Needed for roles and record history (`paper_trail` gem)                                                                           |
 

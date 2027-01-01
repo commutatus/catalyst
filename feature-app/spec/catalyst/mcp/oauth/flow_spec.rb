@@ -149,7 +149,7 @@ RSpec.describe "MCP OAuth", type: :request do
       ActionController::Base.allow_forgery_protection = true
       sign_in user
 
-      # 8.0/8.1 reject the missing token; 8.2's header strategy rejects the cross-site marker.
+      # 8.1 rejects the missing token; 8.2's header strategy rejects the cross-site marker.
       post "/catalyst/oauth/authorize", params: authorize_params.merge(decision: "approve"),
         headers: {"Sec-Fetch-Site" => "cross-site"}
 

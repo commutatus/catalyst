@@ -44,7 +44,7 @@ RAILS_ENV=test bundle exec rails db:create db:migrate
 bundle exec rspec spec/path/to/your_spec.rb
 ```
 
-The suite runs against Rails 8.0, 8.1 and the Rails `main` branch through [Appraisal](https://github.com/thoughtbot/appraisal); CI runs all three on every pull request.
+The suite runs against Rails 8.1 and the Rails `main` branch through [Appraisal](https://github.com/thoughtbot/appraisal); CI runs Rails 8.1 on Ruby 4.0 and 4.1, and Rails `main` on Ruby 4.0. The [version support process](docs-site/docs/contributing/version-support.md) explains how these versions are kept current.
 
 #### **Code style and commits**
 
